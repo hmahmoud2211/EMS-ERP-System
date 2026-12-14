@@ -17,9 +17,12 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import Settings
+from app.shared.services import audit
 
 
 def create_engine(settings: Settings, url: str | None = None) -> AsyncEngine:
+    # Every session the API opens records its changes in the audit log (D-073).
+    audit.install()
     return create_async_engine(
         url or settings.database_url.get_secret_value(),
         pool_size=settings.database_pool_size,

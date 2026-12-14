@@ -40,6 +40,7 @@ STAFF_ADMIN: Final = (
     "employees.create",
     "employees.update",
 )
+AUDIT_VIEWS: Final = ("audit.view", "audit.security_events.view", "audit.login_history.view")
 
 
 def at(scope: str, *codes: str) -> dict[str, str]:
@@ -53,7 +54,14 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "ceo": (
         True,
         "internal",
-        at(ALL, "users.view", "organizations.view", "employees.directory.view", "employees.view"),
+        at(
+            ALL,
+            "users.view",
+            "organizations.view",
+            "employees.directory.view",
+            "employees.view",
+            "audit.view",
+        ),
     ),
     "general_manager": (
         True,
@@ -65,6 +73,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "organizations.view",
             "employees.directory.view",
             "employees.view",
+            "audit.view",
         ),
     ),
     "department_manager": (
@@ -84,13 +93,14 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *STRUCTURE_ADMIN,
             *STAFF_ADMIN,
             "employees.delete",
+            "audit.view",
         ),
     ),
     "hr_officer": (True, "internal", at(ORG, "users.view", "organizations.view", *STAFF_ADMIN)),
     "finance_manager": (
         True,
         "internal",
-        at(ORG, "users.view", "organizations.view", "employees.directory.view"),
+        at(ORG, "users.view", "organizations.view", "employees.directory.view", "audit.view"),
     ),
     "accountant": (True, "internal", VIEWS_STRUCTURE),
     "sales_manager": (False, "internal", at(ORG, "users.view", "organizations.view")),
@@ -114,6 +124,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "access.assignments.manage",
             "organizations.view",
             "employees.directory.view",
+            "audit.security_events.view",
+            "audit.login_history.view",
         ),
     ),
     "employee": (False, "internal", at(ORG, "organizations.view", "employees.directory.view")),
@@ -127,6 +139,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "organizations.view",
             "employees.directory.view",
             "employees.view",
+            *AUDIT_VIEWS,
         ),
     ),
     "external_customer": (False, "external_customer", {}),

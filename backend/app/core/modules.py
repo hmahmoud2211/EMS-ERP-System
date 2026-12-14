@@ -22,7 +22,7 @@ def register_modules(registry: ModuleRegistry, module_ids: Iterable[str]) -> Non
         cast(ModuleDefinition, definition).register(registry)
 
 
-KERNEL_MODELS = ("app.shared.models.reference",)
+KERNEL_MODELS = ("app.shared.models.reference", "app.shared.models.audit")
 
 
 def import_models(module_ids: Iterable[str]) -> None:

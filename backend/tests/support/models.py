@@ -11,6 +11,7 @@ from typing import Any, ClassVar
 from sqlalchemy import ForeignKey, MetaData, Numeric, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
+from app.shared.models.audited import AuditPolicy
 from app.shared.models.base import (
     NAMING_CONVENTION,
     Base,
@@ -52,3 +53,19 @@ class FixtureChild(UuidPrimaryKeyMixin, FixtureBase):
     __tablename__ = "fixture_children"
 
     parent_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("fixture_parents.id"))
+
+
+class AuditedItem(UuidPrimaryKeyMixin, TimestampMixin, VersionMixin, FixtureBase):
+    """A synthetic audited record: a redacted column, a hashed one, and an ignored counter."""
+
+    __tablename__ = "fixture_audited_items"
+    __audit__ = AuditPolicy(
+        "fixtures.audited_item", redacted=frozenset({"note"}), ignored=frozenset({"views"})
+    )
+
+    organization_id: Mapped[uuid.UUID | None]
+    name: Mapped[str] = mapped_column(String(100))
+    amount: Mapped[Decimal] = mapped_column(Numeric(19, 4))
+    note: Mapped[str | None] = mapped_column(String(100))
+    token_hash: Mapped[str | None] = mapped_column(String(64))
+    views: Mapped[int] = mapped_column(default=0)
