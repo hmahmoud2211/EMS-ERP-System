@@ -97,7 +97,7 @@ async def test_rejects_forged_and_malformed_tokens(
         "wrong-issuer": _token(claims | {"iss": "someone-else"}),
         "no-jti": _token(_claims(tokens, settings, jti=None)),
         "no-sid": _token(_claims(tokens, settings, sid=None)),
-        "alg-none": jwt.encode(claims, None, algorithm="none", headers={"kid": "test-current"}),
+        "alg-none": jwt.encode(claims, "", algorithm="none", headers={"kid": "test-current"}),
         "garbage": "not.a.token",
     }[forge]
     response = await _me(client, forged)
