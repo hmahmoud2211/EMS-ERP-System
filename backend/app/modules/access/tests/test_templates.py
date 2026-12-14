@@ -1,0 +1,174 @@
+"""The seeded roles: the system role and 22 templates, with their Phase 1 grants (PERMISSIONS §5).
+
+The table below is written out from PERMISSIONS §5, independently of the migration that seeds the
+roles, so a change to either one fails here until both agree.
+"""
+
+from typing import Final
+
+from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
+
+from app.main import build_registry
+from app.modules.access.models import Role, RolePermission
+
+ORG: Final = "organization"
+ALL: Final = "all"
+
+USERS_ADMIN: Final = (
+    "users.view",
+    "users.create",
+    "users.update",
+    "users.suspend",
+    "users.unlock",
+    "users.sessions.revoke",
+    "users.reset_mfa",
+)
+ACCESS_READ: Final = ("access.permissions.view", "access.roles.view", "access.assignments.view")
+STRUCTURE_ADMIN: Final = (
+    "organizations.view",
+    "organizations.update",
+    "organizations.branches.manage",
+    "organizations.departments.manage",
+    "organizations.teams.manage",
+    "organizations.positions.manage",
+)
+STAFF_ADMIN: Final = (
+    "employees.directory.view",
+    "employees.view",
+    "employees.create",
+    "employees.update",
+)
+
+
+def at(scope: str, *codes: str) -> dict[str, str]:
+    return dict.fromkeys(codes, scope)
+
+
+VIEWS_STRUCTURE: Final = at(ORG, "organizations.view")
+
+# code: (requires MFA, user type, grants). `super_admin` is checked separately: it holds everything.
+EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
+    "ceo": (
+        True,
+        "internal",
+        at(ALL, "users.view", "organizations.view", "employees.directory.view", "employees.view"),
+    ),
+    "general_manager": (
+        True,
+        "internal",
+        at(
+            ORG,
+            "users.view",
+            *ACCESS_READ,
+            "organizations.view",
+            "employees.directory.view",
+            "employees.view",
+        ),
+    ),
+    "department_manager": (
+        False,
+        "internal",
+        at("department", "users.view", "organizations.view", "employees.view"),
+    ),
+    "hr_manager": (
+        True,
+        "internal",
+        at(
+            ORG,
+            "users.view",
+            "users.create",
+            "users.update",
+            *ACCESS_READ,
+            *STRUCTURE_ADMIN,
+            *STAFF_ADMIN,
+            "employees.delete",
+        ),
+    ),
+    "hr_officer": (True, "internal", at(ORG, "users.view", "organizations.view", *STAFF_ADMIN)),
+    "finance_manager": (
+        True,
+        "internal",
+        at(ORG, "users.view", "organizations.view", "employees.directory.view"),
+    ),
+    "accountant": (True, "internal", VIEWS_STRUCTURE),
+    "sales_manager": (False, "internal", at(ORG, "users.view", "organizations.view")),
+    "sales_engineer": (False, "internal", VIEWS_STRUCTURE),
+    "project_manager": (False, "internal", VIEWS_STRUCTURE),
+    "project_engineer": (False, "internal", VIEWS_STRUCTURE),
+    "site_engineer": (False, "internal", VIEWS_STRUCTURE),
+    "procurement_manager": (False, "internal", VIEWS_STRUCTURE),
+    "purchasing_officer": (False, "internal", VIEWS_STRUCTURE),
+    "warehouse_manager": (False, "internal", at("branch", "organizations.view")),
+    "warehouse_keeper": (False, "internal", at("branch", "organizations.view")),
+    "maintenance_engineer": (False, "internal", VIEWS_STRUCTURE),
+    "it_admin": (
+        True,
+        "internal",
+        at(
+            ORG,
+            *USERS_ADMIN,
+            *ACCESS_READ,
+            "access.roles.update",
+            "access.assignments.manage",
+            "organizations.view",
+            "employees.directory.view",
+        ),
+    ),
+    "employee": (False, "internal", at(ORG, "organizations.view", "employees.directory.view")),
+    "auditor": (
+        True,
+        "internal",
+        at(
+            ALL,
+            "users.view",
+            *ACCESS_READ,
+            "organizations.view",
+            "employees.directory.view",
+            "employees.view",
+        ),
+    ),
+    "external_customer": (False, "external_customer", {}),
+    "external_supplier": (False, "external_supplier", {}),
+}
+
+
+async def _group_roles(session: AsyncSession) -> dict[str, Role]:
+    statement = (
+        select(Role)
+        .where(Role.organization_id.is_(None))
+        .options(selectinload(Role.permissions).selectinload(RolePermission.permission))
+    )
+    return {role.code: role for role in (await session.execute(statement)).scalars()}
+
+
+def _grants(role: Role) -> dict[str, str]:
+    return {grant.permission.code: grant.data_scope for grant in role.permissions}
+
+
+async def test_the_templates_grant_the_documented_permissions(db_session: AsyncSession) -> None:
+    roles = await _group_roles(db_session)
+    assert set(roles) == {*EXPECTED, "super_admin"}
+    for code, (requires_mfa, user_type, grants) in EXPECTED.items():
+        role = roles[code]
+        assert (role.requires_mfa, role.user_type, _grants(role)) == (
+            requires_mfa,
+            user_type,
+            grants,
+        ), code
+        assert (role.template_code, role.is_system) == (code, False), code
+        assert role.name_en, code
+        assert role.name_ar, code
+
+
+async def test_the_system_role_holds_every_permission_group_wide(db_session: AsyncSession) -> None:
+    role = (await _group_roles(db_session))["super_admin"]
+    assert (role.is_system, role.requires_mfa, role.template_code) == (True, True, "super_admin")
+    assert _grants(role) == at(ALL, *build_registry().permissions)
+
+
+async def test_templates_grant_only_registered_permissions(db_session: AsyncSession) -> None:
+    registered = set(build_registry().permissions)
+    for role in (await _group_roles(db_session)).values():
+        assert set(_grants(role)) <= registered, role.code

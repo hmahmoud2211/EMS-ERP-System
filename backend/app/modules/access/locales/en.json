@@ -1,0 +1,30 @@
+{
+  "errors": {
+    "access": {
+      "self_grant": "You can't grant roles or permissions to yourself. Ask another administrator.",
+      "super_admin_required": "Only a super admin can assign or revoke this role.",
+      "group_scope_required": "This needs a group-wide grant: it affects every organization.",
+      "system_role": "The super admin role can't be changed or deleted.",
+      "template_role": "Role templates can't be deleted. Create a custom role instead.",
+      "user_type_mismatch": "This role is for a different type of account.",
+      "scope_not_supported": "Project-scoped roles become available with the projects module."
+    }
+  },
+  "permissions": {
+    "access": {
+      "permissions": {
+        "view": "View the permission catalogue"
+      },
+      "roles": {
+        "view": "View roles and the permissions they grant",
+        "create": "Create custom roles",
+        "update": "Change roles: names, two-step verification requirement, permissions",
+        "delete": "Delete custom roles that were never assigned"
+      },
+      "assignments": {
+        "view": "View who holds which role, and where",
+        "manage": "Assign and revoke roles, never to yourself"
+      }
+    }
+  }
+}
