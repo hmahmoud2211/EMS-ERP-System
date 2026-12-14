@@ -20,6 +20,8 @@ CONSTRAINTS: Final = {
     "fk_employees_organization_id_team_id_teams": "team_id",
     "fk_employees_organization_id_job_position_id_job_positions": "job_position_id",
     "fk_employees_organization_id_manager_employee_id_employees": "manager_employee_id",
+    "uq_employees_organization_id_user_id": "user_id",
+    "fk_employees_user_id_users": "user_id",
 }
 
 

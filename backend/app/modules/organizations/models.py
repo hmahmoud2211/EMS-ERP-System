@@ -23,6 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.modules.organizations.enums import OrganizationLocale, RecordStatus
+from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import any_present, enum_check
 from app.shared.models.reference import Country, Currency
@@ -31,7 +32,7 @@ from app.shared.models.tenant import TenantMixin
 __all__ = ["Branch", "Country", "Currency", "Department", "JobPosition", "Organization", "Team"]
 
 
-class StructureRecord(UuidPrimaryKeyMixin, TimestampMixin, VersionMixin):
+class StructureRecord(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin):
     code: Mapped[str] = mapped_column(String(20), sort_order=-80)
     status: Mapped[str] = mapped_column(
         String(20), server_default=RecordStatus.ACTIVE.value, sort_order=90

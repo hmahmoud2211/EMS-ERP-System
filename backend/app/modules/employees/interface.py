@@ -5,18 +5,21 @@
   employee records are linked to user accounts (P1-09, P1-12).
 - `manager_chain` and `report_ids`: the reporting line, for manager-based approval routing
   (Phase 2) and the `team` scope.
+- `login_user_id`: the account behind an employee code, so `auth` can sign people in with it.
 """
 
 import uuid
 from dataclasses import dataclass
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.employees.enums import CURRENT_STATUSES
+from app.modules.employees.models import Employee
 from app.modules.employees.repositories.employees import EmployeeRepository
 from app.shared.services.scope import DataScope, OrgScope
 
-__all__ = ["Placement", "get_placement", "manager_chain", "report_ids"]
+__all__ = ["Placement", "get_placement", "login_user_id", "manager_chain", "report_ids"]
 
 
 @dataclass(frozen=True)
@@ -69,3 +72,12 @@ async def report_ids(
 ) -> list[uuid.UUID]:
     """Everyone below the employee in the reporting line, direct reports first."""
     return await _repository(session, organization_id).report_ids(employee_id)
+
+
+async def login_user_id(session: AsyncSession, employee_code: str) -> uuid.UUID | None:
+    """The account of a current employee, by code. Codes are unique in the deployment (A-010)."""
+    statement = select(Employee.user_id).where(
+        Employee.employee_code == employee_code.strip().upper(),
+        Employee.status.in_(CURRENT_STATUSES),
+    )
+    return (await session.execute(statement)).scalar_one_or_none()

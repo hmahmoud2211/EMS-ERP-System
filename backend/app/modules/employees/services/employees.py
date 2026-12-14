@@ -15,6 +15,7 @@ from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.modules.employees.exceptions import EmployeesError, employees_error
 from app.modules.employees.models import Employee
 from app.modules.employees.schemas.employees import EmployeeCreate, EmployeeUpdate
+from app.modules.employees.services.accounts import check_account
 from app.modules.employees.services.base import CONSTRAINTS, EmployeeServiceBase
 from app.modules.employees.services.placement import PLACEMENT_FIELDS, check_placement
 from app.shared.services.integrity import delete_unreferenced, guarded_write
@@ -50,6 +51,7 @@ class EmployeeService(EmployeeServiceBase):
         _check_team_lead(values)
         await check_placement(self.session, self.scope, values, changed=PLACEMENT_FIELDS)
         await self._check_manager(None, values["manager_employee_id"])
+        await check_account(self.session, values["user_id"])
         employee = Employee(organization_id=self.scope.organization_id, **values)
         async with guarded_write(self.session, CONSTRAINTS):
             self.session.add(employee)
@@ -71,6 +73,8 @@ class EmployeeService(EmployeeServiceBase):
         manager_id = changes.get("manager_employee_id", employee.manager_employee_id)
         if manager_id != employee.manager_employee_id:
             await self._check_manager(employee.id, manager_id)
+        if changes.get("user_id", employee.user_id) != employee.user_id:
+            await check_account(self.session, changes["user_id"])
         async with guarded_write(self.session, CONSTRAINTS):
             apply(employee, changes)
         return await self._committed(employee.id)

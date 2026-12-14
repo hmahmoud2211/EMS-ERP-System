@@ -4,6 +4,8 @@ import uuid
 from datetime import date, datetime
 from typing import ClassVar
 
+from pydantic import Field
+
 from app.modules.employees.enums import EmployeeStatus
 from app.modules.organizations.interface import (
     BranchSummary,
@@ -28,6 +30,7 @@ class EmployeeCreate(RequestSchema):
     team_id: uuid.UUID | None = None
     job_position_id: uuid.UUID | None = None
     manager_employee_id: uuid.UUID | None = None
+    user_id: uuid.UUID | None = Field(default=None, description="The person's internal account")
     is_department_head: bool = False
     is_team_lead: bool = False
     joined_on: date
@@ -57,6 +60,7 @@ class EmployeeUpdate(UpdateSchema):
     team_id: uuid.UUID | None = None
     job_position_id: uuid.UUID | None = None
     manager_employee_id: uuid.UUID | None = None
+    user_id: uuid.UUID | None = None
     is_department_head: bool | None = None
     is_team_lead: bool | None = None
     joined_on: date | None = None
@@ -90,6 +94,7 @@ class EmployeeRead(EmployeeSummary):
     team: TeamSummary | None
     job_position: JobPositionSummary | None
     manager: EmployeeSummary | None
+    user_id: uuid.UUID | None
     is_department_head: bool
     is_team_lead: bool
     joined_on: date

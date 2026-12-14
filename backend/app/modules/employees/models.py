@@ -10,6 +10,7 @@ from datetime import date
 
 from sqlalchemy import (
     CheckConstraint,
+    ForeignKey,
     ForeignKeyConstraint,
     Index,
     String,
@@ -21,6 +22,7 @@ from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, remote
 
 from app.modules.employees.enums import EmployeeStatus
 from app.modules.organizations.interface import Branch, Department, JobPosition, Team
+from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import any_present, enum_check
 from app.shared.models.tenant import TenantMixin
@@ -32,7 +34,7 @@ def _same_organization(column: str, table: str) -> ForeignKeyConstraint:
     )
 
 
-class Employee(TenantMixin, UuidPrimaryKeyMixin, TimestampMixin, VersionMixin, Base):
+class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Base):
     __tablename__ = "employees"
 
     employee_code: Mapped[str] = mapped_column(String(20), sort_order=-80)
@@ -45,6 +47,8 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, TimestampMixin, VersionMixin, B
     team_id: Mapped[uuid.UUID | None]
     job_position_id: Mapped[uuid.UUID | None]
     manager_employee_id: Mapped[uuid.UUID | None]
+    # The person's sign-in account (D-062): an internal user, at most one employee per organization.
+    user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     is_department_head: Mapped[bool] = mapped_column(server_default=false())
     is_team_lead: Mapped[bool] = mapped_column(server_default=false())
     joined_on: Mapped[date]
@@ -84,6 +88,7 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, TimestampMixin, VersionMixin, B
         # Employee codes are unique across the deployment (A-010, Q-011).
         UniqueConstraint("employee_code"),
         UniqueConstraint("organization_id", "id"),
+        UniqueConstraint("organization_id", "user_id"),
         Index(
             "uq_employees_department_head",
             "department_id",
@@ -101,6 +106,7 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, TimestampMixin, VersionMixin, B
         Index(None, "organization_id", "team_id"),
         Index(None, "organization_id", "job_position_id"),
         Index(None, "organization_id", "manager_employee_id"),
+        Index(None, "user_id"),
         CheckConstraint("manager_employee_id <> id", name="not_self_manager"),
         CheckConstraint("NOT is_team_lead OR team_id IS NOT NULL", name="team_lead_has_team"),
         CheckConstraint("(status = 'left') = (left_on IS NOT NULL)", name="left_on_matches_status"),
