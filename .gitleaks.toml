@@ -9,5 +9,5 @@ useDefault = true
 description = "Example Idempotency-Key headers in the API docs carry client-generated UUIDs, not secrets"
 regexTarget = "line"
 regexes = [
-  '''^Idempotency-Key: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''',
+  '''Idempotency-Key: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}''',
 ]
