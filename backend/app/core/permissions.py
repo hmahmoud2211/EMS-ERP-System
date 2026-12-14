@@ -1,0 +1,139 @@
+"""The authorization contract (ARCHITECTURE §6.1, PERMISSIONS §1, API_CONVENTIONS §17).
+
+Every route under /api/v1 declares exactly one access rule as a dependency:
+
+- `require_permission("module.resource.action")`: a permission in the active organization
+  (`X-Organization-ID`). The route receives an AccessContext with the grant's data scope.
+- `require_authenticated`: any signed-in user, for self-service routes such as /me.
+- `public_access`: no authentication, for routes such as /auth/login.
+
+The access module (P1-12) registers the resolver that turns role assignments into grants. Until a
+resolver is registered, every permission check is denied: the API fails closed.
+"""
+
+import re
+import uuid
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass
+from typing import Annotated, Any
+
+from fastapi import Depends, Header, Request
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.database import DbSession
+from app.core.exceptions import AppError, ErrorCode
+from app.core.request_context import organization_id_var
+from app.core.security import CurrentPrincipal, Principal
+from app.shared.registries import get_registry
+from app.shared.services.scope import DataScope, OrgScope
+
+_PERMISSION_CODE = re.compile(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}")
+
+
+@dataclass(frozen=True)
+class PermissionDefinition:
+    """A permission a module declares (PERMISSIONS §2). Synced to the database by `access`."""
+
+    code: str
+    description: str
+
+    def __post_init__(self) -> None:
+        if not _PERMISSION_CODE.fullmatch(self.code):
+            msg = f"Permission code {self.code!r} must look like module[.resource].action"
+            raise ValueError(msg)
+
+
+@dataclass(frozen=True)
+class Grant:
+    """A permission the caller holds in the active organization, with its data scope."""
+
+    permission: str
+    scope: DataScope
+
+
+# Returns the caller's grant for one permission in one organization, or None if not granted.
+type PermissionResolver = Callable[
+    [AsyncSession, Principal, uuid.UUID, str], Awaitable[Grant | None]
+]
+
+
+@dataclass(frozen=True)
+class AccessContext:
+    principal: Principal
+    organization_id: uuid.UUID
+    grant: Grant
+
+    @property
+    def scope(self) -> OrgScope:
+        return OrgScope(self.organization_id, self.grant.scope)
+
+
+async def get_active_organization_id(
+    x_organization_id: Annotated[
+        uuid.UUID | None,
+        Header(
+            alias="X-Organization-ID", description="The active organization (API_CONVENTIONS §8)"
+        ),
+    ] = None,
+) -> uuid.UUID:
+    if x_organization_id is None:
+        raise AppError(ErrorCode.ORGANIZATION_CONTEXT_REQUIRED)
+    organization_id_var.set(str(x_organization_id))
+    return x_organization_id
+
+
+ActiveOrganizationId = Annotated[uuid.UUID, Depends(get_active_organization_id)]
+
+
+class AccessRule:
+    """Base of the dependencies that declare who may call a route."""
+
+    def openapi_extension(self) -> dict[str, Any]:
+        raise NotImplementedError
+
+
+@dataclass(frozen=True)
+class RequirePermission(AccessRule):
+    permission: str
+
+    async def __call__(
+        self,
+        request: Request,
+        session: DbSession,
+        principal: CurrentPrincipal,
+        organization_id: ActiveOrganizationId,
+    ) -> AccessContext:
+        resolver = get_registry(request.app).permission_resolver
+        grant = None
+        if resolver is not None:
+            grant = await resolver(session, principal, organization_id, self.permission)
+        if grant is None or grant.permission != self.permission:
+            raise AppError(ErrorCode.PERMISSION_DENIED)
+        return AccessContext(principal, organization_id, grant)
+
+    def openapi_extension(self) -> dict[str, Any]:
+        return {"x-permissions": [self.permission]}
+
+
+class RequireAuthenticated(AccessRule):
+    async def __call__(self, principal: CurrentPrincipal) -> Principal:
+        return principal
+
+    def openapi_extension(self) -> dict[str, Any]:
+        return {"x-access": "authenticated"}
+
+
+class PublicAccess(AccessRule):
+    async def __call__(self) -> None:
+        return None
+
+    def openapi_extension(self) -> dict[str, Any]:
+        return {"x-access": "public"}
+
+
+def require_permission(permission: str) -> RequirePermission:
+    return RequirePermission(permission)
+
+
+require_authenticated = RequireAuthenticated()
+public_access = PublicAccess()

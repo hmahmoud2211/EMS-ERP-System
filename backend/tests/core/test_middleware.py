@@ -9,9 +9,9 @@ import pytest
 from fastapi import APIRouter
 
 from app.core.config import Settings
-from tests.support.http import app_with_routers, running_client
+from tests.support.http import PUBLIC, app_with_routers, running_client
 
-router = APIRouter(prefix="/echo", tags=["echo"])
+router = APIRouter(prefix="/echo", tags=["echo"], dependencies=PUBLIC)
 
 
 @router.get("/{item_id}", name="echo_get_item")

@@ -14,9 +14,9 @@ from sqlalchemy.orm.exc import StaleDataError
 from app.core.config import Settings
 from app.core.exceptions import AppError, ErrorCode
 from app.shared.schemas.base import RequestSchema
-from tests.support.http import app_with_routers, running_client
+from tests.support.http import PUBLIC, app_with_routers, running_client
 
-router = APIRouter(prefix="/probes", tags=["probes"])
+router = APIRouter(prefix="/probes", tags=["probes"], dependencies=PUBLIC)
 
 
 class LineIn(RequestSchema):

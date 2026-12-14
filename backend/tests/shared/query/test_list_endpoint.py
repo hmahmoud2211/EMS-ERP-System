@@ -19,11 +19,11 @@ from app.shared.schemas.pagination import ListResponse
 from app.shared.services.query import ListQuery, ListQueryDependency, paginate
 from tests.shared.query.item_spec import ITEM_SPEC
 from tests.support.factories import QueryItemFactory
-from tests.support.http import app_with_routers, running_client
+from tests.support.http import PUBLIC, app_with_routers, running_client
 from tests.support.models import QueryItem
 
 item_list_query = ListQueryDependency(ITEM_SPEC)
-router = APIRouter(prefix="/fixture-items", tags=["fixtures"])
+router = APIRouter(prefix="/fixture-items", tags=["fixtures"], dependencies=PUBLIC)
 
 
 class ItemListItem(ResponseSchema):

@@ -4,10 +4,14 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import APIRouter, FastAPI
+from fastapi import APIRouter, Depends, FastAPI
 
 from app.core.config import Settings
+from app.core.permissions import public_access
 from app.main import build_registry, create_app
+
+# Test routers declare their access rule like any module router (API_CONVENTIONS §17).
+PUBLIC = [Depends(public_access)]
 
 
 def app_with_routers(settings: Settings, *routers: APIRouter) -> FastAPI:

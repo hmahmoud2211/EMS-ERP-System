@@ -2,18 +2,19 @@
 
 Each module adds its extensions in `register(registry)`, so lower layers never import higher ones.
 Registries hold code only. Database configuration may select registered entries but never adds
-behaviour. Further registries (permissions, event handlers, placement providers, ...) come with
-their consumers.
+behaviour. Further registries (event handlers, placement providers, ...) come with their consumers.
 """
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from fastapi import APIRouter
+from fastapi import APIRouter, FastAPI
 
 if TYPE_CHECKING:
+    from app.core.permissions import PermissionDefinition, PermissionResolver
     from app.core.resources import AppResources
+    from app.core.security import Authenticator
 
 type ReadinessCheck = Callable[[AppResources], Awaitable[None]]
 
@@ -26,6 +27,10 @@ class RegistryError(Exception):
 class ModuleRegistry:
     routers: list[APIRouter] = field(default_factory=list)
     readiness_checks: dict[str, ReadinessCheck] = field(default_factory=dict)
+    permissions: dict[str, PermissionDefinition] = field(default_factory=dict)
+    # Set by `auth` (P1-09) and `access` (P1-12). While unset, protected routes fail closed.
+    authenticator: Authenticator | None = None
+    permission_resolver: PermissionResolver | None = None
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
@@ -39,3 +44,31 @@ class ModuleRegistry:
             msg = f"Readiness check {name!r} is already registered"
             raise RegistryError(msg)
         self.readiness_checks[name] = check
+
+    def add_permissions(self, module_id: str, *definitions: PermissionDefinition) -> None:
+        """Declares a module's permissions. Each code must start with the module id."""
+        for definition in definitions:
+            if not definition.code.startswith(f"{module_id}."):
+                msg = f"Permission {definition.code!r} is outside module {module_id!r}"
+                raise RegistryError(msg)
+            if definition.code in self.permissions:
+                msg = f"Permission {definition.code!r} is already registered"
+                raise RegistryError(msg)
+            self.permissions[definition.code] = definition
+
+    def set_authenticator(self, authenticator: Authenticator) -> None:
+        if self.authenticator is not None:
+            msg = "An authenticator is already registered"
+            raise RegistryError(msg)
+        self.authenticator = authenticator
+
+    def set_permission_resolver(self, resolver: PermissionResolver) -> None:
+        if self.permission_resolver is not None:
+            msg = "A permission resolver is already registered"
+            raise RegistryError(msg)
+        self.permission_resolver = resolver
+
+
+def get_registry(app: FastAPI) -> ModuleRegistry:
+    registry: ModuleRegistry = app.state.registry
+    return registry
