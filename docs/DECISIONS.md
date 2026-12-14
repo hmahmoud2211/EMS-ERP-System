@@ -949,7 +949,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
   | `project` assignment scopes and the `project` data scope | The projects module (Phase 5). Until then they are refused (`422 access.scope_not_supported`). |
   | Caching resolved grants | When measurements show the need. The resolver runs a few indexed queries per check. |
   | The organization's stricter MFA policy | Settings (P1-14) |
-  | Security events for role changes | `audit` (P1-13) |
+  | Security events for role changes | `audit` (P1-13). Done: D-073. |
   | The bootstrap super admin and the sync command | P1-15 |
   | Field-level permissions on real fields | The first restricted fields. `FieldMask` is ready and tested. |
 
@@ -959,6 +959,53 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - Capping by assignment place gives managers their department without a role per department.
 - Membership from employment and assignments lets each company administer its own people (D-064's open point) without a separate membership table that could drift from them.
 - Refusing narrow writes keeps the Phase 1 rule simple: a narrow grant never changes shared organization data.
+
+
+### D-073 · 2026-12-15 · Accepted — How the audit trail is built (P1-13)
+
+**Decision:**
+
+- **Capture in the kernel.** `app/shared/services/audit` listens to every ORM session; the engine factory installs it. A model opts in with `__audit__ = AuditPolicy(...)`:
+  - an insert records the new values (`{"after": …}`), a delete the last ones (`{"before": …}`), an update only the changed columns, before and after;
+  - orphans of a delete-orphan cascade, such as a grant removed from its role, are deletes too;
+  - columns named `*_hash` or `*secret*`, and those the policy lists, are recorded as `"[REDACTED]"`. Bookkeeping (`id`, timestamps, authors, `version`) is never recorded. Ignored columns, such as sign-in counters, are left out, and a change to them alone is no event.
+  - Audited in Phase 1: organizations, branches, departments, teams, job positions, employees, accounts, roles, role grants, and role assignments. Not audited: the permission catalogue (synced from code), sessions, tokens, MFA factors and codes, and password history. Their changes reach the trail as security events or the login history.
+  - Bulk statements bypass capture. Today they only write derived or ignored columns (descendant department paths after a move, sign-in counters). A bulk change to audited data must record its own event.
+- **Written with the change.** The outermost commit writes the events in its own transaction (`before_commit`), so they commit with the change or not at all.
+  - Releasing a savepoint writes nothing. A savepoint that rolls back drops its own events. A rollback or a closed session forgets the rest.
+  - An event recorded before any statement starts the transaction, so a rollback drops it too.
+- **Chains.**
+  - Each organization has its own chain. Records without one (accounts, group-wide roles, account security events) are in the deployment chain, `00000000-0000-0000-0000-000000000000`.
+  - The commit locks each chain's head row (`FOR UPDATE`), in chain id order, so concurrent commits append in turn without deadlocking each other.
+  - `hash = SHA-256(prev_hash ‖ canonical JSON of every other column)`. The JSON has sorted keys, no spaces, and UTF-8 text. The first `prev_hash` is 32 zero bytes. Verification reports the first sequence number in doubt: a changed, missing, or renumbered event, or the end of the chain when the head disagrees.
+- **Who and where.** The actor is the signed-in user, `anonymous` for a request without one, or `system` outside requests. The request id, the client IP, and the user agent come from the request context.
+- **Append-only.** Triggers refuse `UPDATE`, `DELETE`, and `TRUNCATE` on `audit_events` and `login_events`, and the application role has lost those privileges. On `security_events` only `alerted_at` may change. Chain heads are never deleted.
+- **Security events.** `record_security_event` adds the `security_events` row and its audit event, `security.<type>`, to the same commit. Severity comes from a fixed map: high for token reuse, critical for a chain break. After the commit the event is logged to `ems.security`, without its details. Recorded for:
+  - **auth:** temporary locks, refresh-token reuse, password resets;
+  - **users:** password changes, MFA turned on or off, recovery codes regenerated or used, suspension, reactivation, unlocking, sessions ended by an administrator, MFA reset;
+  - **access:** role creation, change, and deletion (`role_changed`), and role assignment and revocation.
+- **Viewers (module `audit`).**
+  - `GET /audit-events`, `GET /security-events`, and `GET /login-events`, newest first, with filters.
+  - Organization-wide readers see the organization's records and the deployment-level records about its members' accounts. Narrower readers see those of the accounts in reach. `all` sees everything, including sign-in attempts that matched no account.
+  - `POST /audit-events/actions/verify-chain` needs an organization-wide grant and verifies the organization's chain. With `all` it verifies every chain. A break records a critical `hash_chain_break` security event.
+  - Template grants: `audit.view` for `ceo` (`all`) and for `general_manager`, `hr_manager`, and `finance_manager` (organization). `it_admin` gets the security events and the login history (organization). `auditor` and `super_admin` get all three (`all`).
+- **Routine sign-ins stay in `login_events`**, outside the chains. Otherwise every sign-in would lock the deployment chain.
+- **Deferred:**
+
+  | Item | Arrives with |
+  |---|---|
+  | The nightly verification job | The Celery worker (Phase 2) |
+  | Alert notifications. `alerted_at` stays null until then; high and critical events are logged. | Notifications (Phase 2) |
+  | Detecting bursts of permission denials | Phase 2, with alerting |
+  | `audit.export` | The export service |
+  | `on_behalf_of_user_id` and `workflow_instance_id` | Approvals (Phase 2) |
+  | Anchoring chain heads outside the database, retention, archiving, and partitioning | Phase 11 (backups and operations) |
+
+**Why:**
+
+- Capturing in the ORM means no service can forget to audit a change, and the event can't outlive a change that rolled back.
+- One chain per organization keeps lock contention inside one organization (D-024).
+- The chains reveal any change by someone who can't rewrite the whole chain. An attacker with the owner role could recompute every hash; anchoring the heads outside the database (Phase 11) closes that gap.
 
 ---
 

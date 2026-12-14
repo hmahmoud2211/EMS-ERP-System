@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-12 are done and merged into `main`, the last on the branch `feature/access`. Next is P1-13 (`audit`: the audit trail, security events, login history).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-13 are done and merged into `main`, the last on the branch `feature/audit`. Next is P1-14 (`settings`: module settings, feature flags, and `GET /me/bootstrap`).
 
 ## Completed
 
@@ -82,28 +82,38 @@
 | | **Kernel:** `placement_provider` and `membership_queries` registries, `FieldMask`, `record_scope`, and the request body size limit deferred from P1-05 (`REQUEST_BODY_MAX_BYTES`) |
 | | **Tests:** 192 `access` tests and 26 kernel tests; the matrices of `organizations`, `employees`, and `users` now check what narrow grants read. 1358 in total. Mutation check: 25 of 25 deliberate bugs caught. |
 | | **Docs:** DECISIONS D-072 (and D-064 amended); PERMISSIONS §1, §3, §4.1, §5, §5.1, §8, §9; SECURITY §3.7, §4, §10; API_CONVENTIONS §7; DATABASE_SCHEMA §5; ARCHITECTURE §6.3; TESTING; `.env.example` |
+| 2026-12-15 | P1-12 fast-forward merged into `main` |
+| 2026-12-15 | **P1-13 `audit`**, on branch `feature/audit`: |
+| | **Kernel writer:** `app/shared/services/audit/` captures inserts, changed columns, deletes, and delete-orphan cascades of models with an `AuditPolicy`, redacts secrets and hashes, and writes the events in the outermost commit (D-073) |
+| | **Chains:** one per organization plus the deployment chain; the head row is locked per commit; SHA-256 over the canonical JSON; verification names the first sequence number in doubt |
+| | **Append-only:** triggers and revoked privileges on `audit_events`, `login_events`, and `security_events` (only `alerted_at` may change). Migration `bdc562fc2c38`, with the 3 audit permissions and their template grants. |
+| | **Security events:** locks, token reuse, password resets and changes, MFA changes, recovery codes, account actions, role changes, assignments, revocations; logged to `ems.security` after the commit |
+| | **Module `audit`:** 7 endpoints to read the trail, the security events, and the login history, and to verify the chains (a break records a critical event) |
+| | **Tests:** 60 kernel audit tests and 86 `audit` tests; the `auth`, `users`, and `access` tests assert their security events; the middleware tests cover the client context. 1511 in total. Mutation check: 21 of 22 caught, the 22nd hit dead code, which was removed. |
+| | **Docs:** DECISIONS D-073; SECURITY §13, §14; DATABASE_SCHEMA §4, §6; PERMISSIONS §4.1, §5.1; ARCHITECTURE; TESTING; DEVELOPMENT_ROADMAP |
 
 ## Modules
 
 | Status | Modules |
 |---|---|
-| Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09 to P1-11), access (P1-12); backend only, the mobile screens follow the mobile foundation (P1-16) |
-| In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09, data scopes, memberships, field masking, and the body size limit in P1-12) |
-| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers audit, settings, dashboard (system), the CLIs, and the mobile foundation. |
+| Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09 to P1-11), access (P1-12), audit (P1-13); backend only, the mobile screens follow the mobile foundation (P1-16) |
+| In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09, data scopes, memberships, field masking, and the body size limit in P1-12, the audit writer in P1-13) |
+| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers settings, dashboard (system), the CLIs, and the mobile foundation. |
 
 ## Known Issues and Blockers
 
 | Item | Status / action |
 |---|---|
 | No account to sign in with yet | Roles and the resolver work in the running API (P1-12), but there is no account or role assignment yet: the super-admin bootstrap and the permission-sync command come with P1-15. The migration already seeds the catalogue and the templates. |
-| Deferred from P1-12 (D-072) | `project` assignments and the `project` data scope (Phase 5); a cache for resolved grants, if measurements ask for it; the organization's stricter MFA policy (P1-14); the MFA rule for custom roles with payroll or payment permissions (Phase 6); security events for role changes (P1-13); restricted fields for `FieldMask` (with the first such field) |
-| Deferred from P1-09 (D-063) | Security events and notifications for locks and token reuse (P1-13; the login history already records them); per-organization password policies (P1-14); the `read`/`write`/`export` rate-limit classes; a Redis cache for the per-request session check, if profiling asks for it |
+| Deferred from P1-12 (D-072) | `project` assignments and the `project` data scope (Phase 5); a cache for resolved grants, if measurements ask for it; the organization's stricter MFA policy (P1-14); the MFA rule for custom roles with payroll or payment permissions (Phase 6); restricted fields for `FieldMask` (with the first such field) |
+| Deferred from P1-09 (D-063) | Notifications for locks and token reuse (Phase 2; the security events are recorded since P1-13); per-organization password policies (P1-14); the `read`/`write`/`export` rate-limit classes; a Redis cache for the per-request session check, if profiling asks for it |
 | Deferred from P1-10 (D-067, D-068) | Emails go through request background tasks, with no retry, until the notifications outbox and worker (Phase 2). Verify-before-change for a new email address waits for self-service email change. Whether an organization requires verification is a setting (P1-14). The links open the app (`emserp://`); a web fallback page is a deployment choice (Phase 11). |
-| Deferred from P1-11 (D-070) | The organization's MFA policy (P1-14); required MFA by role is built (P1-12). Security events for MFA changes (P1-13). Step-up on the other sensitive permissions arrives with their routes. |
+| Deferred from P1-11 (D-070) | The organization's MFA policy (P1-14); required MFA by role is built (P1-12). Step-up on the other sensitive permissions arrives with their routes. |
 | `DATA_ENCRYPTION_KEYS` in development | Without it, TOTP secrets sealed in one run of the API can't be opened after a restart; set it in `.env` to keep MFA working across restarts (D-069). |
+| Deferred from P1-13 (D-073) | The nightly chain verification (Celery worker, Phase 2); alert notifications for high and critical security events (Phase 2; `alerted_at` stays null, they are logged); detecting bursts of permission denials (Phase 2); `audit.export` (the export service); `on_behalf_of_user_id` and `workflow_instance_id` (approvals, Phase 2); anchoring chain heads outside the database, retention, archiving, and partitioning (Phase 11). Bulk statements bypass capture: a bulk change to audited data must record its own event. |
 | Proxy headers | Per-IP sign-in limits see the peer address. A deployment behind a reverse proxy must run uvicorn with trusted proxy headers (SECURITY §3.9). |
-| Not yet in `organizations` | Audit events (P1-13); brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
-| Not yet in `employees` | Audit events (P1-13); `employees.export` (with the shared export service) (D-062). Structure changes (moving a team, limiting a department to a branch) don't move employees; HR updates the placement, and the next placement change is checked again (D-059). |
+| Not yet in `organizations` | Brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
+| Not yet in `employees` | `employees.export` (with the shared export service) (D-062). Structure changes (moving a team, limiting a department to a branch) don't move employees; HR updates the placement, and the next placement change is checked again (D-059). |
 | No GitHub repository and no `gh` CLI | CI passes locally with the same scripts. Running it on GitHub needs a repository that the owner creates or authorizes. |
 | The folder name still contains a space (R-013) | The backend is unaffected. **Rename the folder to `ems-erp` before the first native iOS build (P1-16).** Afterwards run `uv sync` in `backend/`. |
 | Object storage server for staging and production (R-019) | The MinIO community edition is archived. Development uses the Chainguard build. Choose the production server before P2-06. |
@@ -125,7 +135,8 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 |---|---|
 | `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check (341 files) with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
-| pytest | 1358 passed (249 kernel, 403 `organizations`, 211 `employees`, 202 `users`, 101 `auth`, 192 `access`), against PostgreSQL 18.7, Redis 8.12, and Mailpit 1.35 |
+| pytest | 1511 passed (316 kernel, 403 `organizations`, 211 `employees`, 202 `users`, 101 `auth`, 192 `access`, 86 `audit`), against PostgreSQL 18.7, Redis 8.12, and Mailpit 1.35 |
+| Mutation check (P1-13) | 22 deliberate bugs, one at a time; 21 were caught. Writer: a savepoint release writing, a rolled-back savepoint or an ended session keeping its events, an event recorded outside a transaction, the chain head not locked, orphans not captured, redaction off, `*_hash` columns not redacted, ignored columns recorded, role grants in the deployment chain. Verification: hashes not recomputed, the head not compared, a break not recorded, verification with a narrow grant. Viewers: every account's events or security events shown, a narrow trail seeing the organization, the login history unfiltered. Call sites: lockout, token reuse, and revocation not recorded. The miss, equal values recorded, changed a branch that could never run (SQLAlchemy reports an equal value as unchanged); it was removed. |
 | Mutation check (P1-12) | 25 deliberate bugs, one at a time, were each caught. Resolver: other organizations' assignments counting, a branch-scoped `all` grant crossing organizations, required MFA not enforced, the `employee` template without employment, a missing organization reached, revoked or expired assignments live, the assignment cap ignored, deprecated permissions granting, `team` widened. Services: narrow writes allowed, assignments not filtered by reach, self-assignment, administration roles or `all`-scope roles without the needed grant, revoking twice, the place check skipped, holders widening their role, custom roles granting `all`, templates editable without `all`, other organizations' roles visible. Users: shared accounts changeable by one organization, organization-wide grants seeing every account. Body limit: the declared-length and the streaming checks. |
 | Mutation check (P1-11) | 17 deliberate bugs, one at a time, were each caught: TOTP replay allowed, a wider drift window, reusable recovery codes, unlimited or reusable challenges, MFA skipped at sign-in, a suspended user finishing MFA, no per-user code limit, step-up that never expires, step-up removed from turning MFA off and from the administrator reset, a reset that keeps sessions, enrollment without the password, recovery codes or a wrong password accepted for step-up, secrets not bound to their user, and the GCM tag unchecked. |
 | Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
@@ -136,10 +147,9 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 
 ## Next Recommended Task
 
-**P1-13 `audit`** (DEVELOPMENT_ROADMAP §4, DATABASE_SCHEMA §6, SECURITY §13–§14):
+**P1-14 `settings`** (DEVELOPMENT_ROADMAP §4, DATABASE_SCHEMA §7, MODULE_REGISTRY §1 and §5, ARCHITECTURE §9, PERMISSIONS §4.1):
 
-1. The audit writer, used by every module's services, with field redaction and the actor and organization from the request.
-2. The append-only table: a trigger refuses updates and deletes, and a per-organization hash chain lets anyone verify that nothing was changed or removed.
-3. Security events (sign-in failures, locks, token reuse, MFA and role changes) and the login history, with the viewer API (`audit.view`, `audit.security_events.view`, `audit.login_history.view`).
-4. Audit events for the changes already built: organizations, employees, users, MFA, roles, and assignments.
-5. Immutability and chain-verification tests.
+1. `module_settings` and `feature_flags`: each organization's enabled modules and flags, with deployment defaults, audited (D-073), and cached in Redis.
+2. The settings endpoints for administrators (`settings.modules.manage`, `settings.feature_flags.manage`), and a module that is off refuses its routes.
+3. `GET /me/bootstrap`: the account, the organizations it can act in, the effective permissions, the enabled modules, the active flags, the language and theme preferences, and the minimum app version; with a contract test.
+4. The deferred items that wait for settings: the `426 client_upgrade_required` check (P1-05), the organization's MFA and password policy where the docs place them, and the brand colours (DATABASE_SCHEMA §3).

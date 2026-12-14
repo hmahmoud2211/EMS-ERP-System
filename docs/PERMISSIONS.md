@@ -107,9 +107,9 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, and the login-account link (P1-09). `update` also covers the status actions: suspend, reinstate, end employment. **Built (P1-08b).** |
 | | `employees.delete` | Delete only records that nothing references yet; otherwise end the employment. **Built (P1-08b).** |
 | | `employees.export` | Registered with the shared export service, which doesn't exist yet (D-062) |
-| `audit` | `audit.view` | **Sensitive**. The audit trail. |
-| | `audit.export` | Requires step-up |
-| | `audit.login_history.view`, `audit.security_events.view` | |
+| `audit` | `audit.view` | **Sensitive**. The audit trail, and verifying the hash chains (organization-wide grants only; `all` verifies every chain). An organization-wide grant shows the organization's events and the account events of its members; a narrower one, what the accounts in its reach did (D-073). **Built (P1-13).** |
+| | `audit.export` | Requires step-up. Arrives with the shared export service. |
+| | `audit.login_history.view`, `audit.security_events.view` | The members' sign-ins and security events. Sign-in attempts that matched no account need `all`. **Built (P1-13).** |
 | `settings` | `settings.view` | |
 | | `settings.modules.manage`, `settings.feature_flags.manage` | |
 | | `settings.password_policy.manage`, `settings.branding.manage` | |
@@ -190,23 +190,23 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
 | `super_admin` | Every permission at `all`. The permission sync keeps this complete. |
-| `ceo` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view` (`all`) |
-| `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view` (`organization`) |
+| `ceo` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view` (`all`) |
+| `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view` (`organization`) |
 | `department_manager` | `users.view`, `organizations.view`, `employees.view` (`department`) |
-| `hr_manager` | `users.view`, `users.create`, `users.update`; the three `access` views; `organizations.view`, `organizations.update`, and the four structure `manage` permissions; `employees.directory.view`, `employees.view`, `employees.create`, `employees.update`, `employees.delete` (`organization`) |
+| `hr_manager` | `users.view`, `users.create`, `users.update`; the three `access` views; `organizations.view`, `organizations.update`, and the four structure `manage` permissions; `employees.directory.view`, `employees.view`, `employees.create`, `employees.update`, `employees.delete`; `audit.view` (`organization`) |
 | `hr_officer` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `employees.create`, `employees.update` (`organization`) |
-| `finance_manager` | `users.view`, `organizations.view`, `employees.directory.view` (`organization`) |
+| `finance_manager` | `users.view`, `organizations.view`, `employees.directory.view`, `audit.view` (`organization`) |
 | `sales_manager` | `users.view`, `organizations.view` (`organization`) |
 | `accountant`, `sales_engineer`, `project_manager`, `project_engineer`, `site_engineer`, `procurement_manager`, `purchasing_officer`, `maintenance_engineer` | `organizations.view` (`organization`) |
 | `warehouse_manager`, `warehouse_keeper` | `organizations.view` (`branch`) |
-| `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view` (`organization`) |
+| `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view`; `audit.security_events.view`, `audit.login_history.view` (`organization`) |
 | `employee` | `organizations.view`, `employees.directory.view` (`organization`) |
-| `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view` (`all`) |
+| `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, and the three `audit` views (`all`) |
 | `external_customer`, `external_supplier` | None until the portals (Phase 9). Only accounts of the matching type can hold them. |
 
 The three `access` views are `access.permissions.view`, `access.roles.view`, and `access.assignments.view`.

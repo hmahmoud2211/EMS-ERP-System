@@ -332,18 +332,28 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 **Redaction**
 
-- Restricted fields are recorded as `"changed": true` or a masked value, never in plain text.
-- Every entity defines its own redaction list.
+- Restricted fields are recorded as `"[REDACTED]"`: the trail shows that they changed, never their values.
+- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted.
+
+**As built (P1-13, D-073)**
+
+- The kernel captures every insert, update, and delete of an audited model in the same transaction as the change. Updates record only the changed fields, before and after.
+- Audited in Phase 1: organizations, branches, departments, teams, job positions, employees, accounts, roles, role grants, and role assignments.
+- Each event records the actor (`user`, `anonymous`, or `system`), the request id, the client IP, and the user agent.
+- Account events, and events about group-wide roles, are in a deployment-level chain. Each organization's records are in its own chain.
 
 **Tamper evidence**
 
 - **Append-only:** the `audit_events` table has a trigger that rejects `UPDATE` and `DELETE`. The application's database role has only `INSERT` and `SELECT` on it.
 - **Hash chain:** for each organization, every row stores `prev_hash` and `hash = SHA-256(prev_hash ‖ canonical_json(row))`.
-- **Nightly verification:** a Celery job recomputes the chain. Any break raises a **critical** security event.
+- **Append-only, as built:** triggers refuse `UPDATE`, `DELETE`, and `TRUNCATE` on `audit_events` and on the login history (`login_events`), even for the owner role, and the application role has no such privileges.
+- **Verification:** `POST /audit-events/actions/verify-chain` recomputes the organization's chain (every chain with `all`). Any break raises a **critical** `hash_chain_break` security event. The nightly Celery job arrives with the worker (Phase 2).
+- **Limit:** someone with the owner role could rewrite a whole chain. Anchoring the chain heads outside the database (Phase 11) closes that gap.
 
 **Access**
 
-- Reading the audit log requires `audit.view`, held by `auditor` and `super_admin`.
+- Reading the audit log requires `audit.view` (sensitive). The templates grant it to `ceo` and `auditor` (`all`), and to `general_manager`, `hr_manager`, and `finance_manager` (organization). `super_admin` holds every permission.
+- An organization-wide reader sees the organization's events and the account events of its members. A narrower one sees what the accounts in its reach did. `all` sees every organization's events.
 - Nobody, including `super_admin`, can modify or delete audit records through the application.
 
 **Retention**
@@ -374,6 +384,14 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - a mass-export burst
 - Thresholds are configurable.
 - Monitoring and alerting use open-source tooling, chosen in Phase 11. There are no paid services without approval.
+
+**As built (P1-13, D-073)**
+
+- `security_events` rows are written with their audit event (`security.<type>`) in the same commit. Only `alerted_at` may change afterwards.
+- **Recorded:** temporary locks, refresh-token reuse (high), password changes and resets, MFA turned on, off, or reset, recovery codes regenerated or used, suspension and reactivation, unlocking, sessions ended by an administrator, role changes, role assignments and revocations, and hash-chain breaks (critical).
+- Each event is logged to `ems.security` after the commit, at a level that follows its severity, without its details.
+- **Reading:** `audit.security_events.view` (`it_admin` for the organization; `auditor` with `all`) and `audit.login_history.view` (the same roles). Organization-wide readers see the organization's events and those about its members' accounts. Sign-in attempts that matched no account need `all`.
+- **Deferred:** in-app and email alerts (notifications, Phase 2), and detecting bursts of permission denials.
 
 ## 15. Mobile App Security
 

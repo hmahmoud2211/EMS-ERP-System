@@ -373,7 +373,7 @@ erDiagram
 | `password_history` | `users` | As above | |
 | `auth_sessions` | `auth` | As above, plus `created_at` and `authenticated_at` (the last sign-in or step-up; P1-11). `mfa_verified_at` came with P1-11. | |
 | `refresh_tokens` | `auth` | As above | |
-| `login_events` | `auth` | As above, plus `session_id` (→ `auth_sessions`). Event types so far: `login_success`, `login_failure`, `logout`, `token_reuse`, `locked`, `password_reset_requested`, `password_reset` (the last two from P1-10). | `unlocked` and `password_changed` with the audit module (P1-13). `mfa_required` and `mfa_failure` came with P1-11 (a finished MFA sign-in is `login_success`). |
+| `login_events` | `auth` | As above, plus `session_id` (→ `auth_sessions`). Event types so far: `login_success`, `login_failure`, `logout`, `token_reuse`, `locked`, `password_reset_requested`, `password_reset` (the last two from P1-10). | Unlocks and password changes are security events (§6, P1-13), not login events. `mfa_required` and `mfa_failure` came with P1-11 (a finished MFA sign-in is `login_success`). Append-only since P1-13: triggers refuse updates, deletes, and truncation. |
 | `password_reset_tokens` | `auth` | As above, plus `created_at` (P1-10) | |
 | `email_verification_tokens` | `auth` | As above, plus `email` (the address the link was sent to) and `created_at` (P1-10) | |
 | `mfa_factors` | `users` | As above, plus `created_at`; `status` is `confirmed_at` (null while pending). Unique per user and type. | Factor types other than `totp` |
@@ -390,7 +390,7 @@ erDiagram
 
 **Rules**
 
-- **Refresh-token reuse:** presenting a refresh token whose `used_at` is already set revokes the whole session (D-025). The event is recorded as `login_events.token_reuse` and in the audit log.
+- **Refresh-token reuse:** presenting a refresh token whose `used_at` is already set revokes the whole session (D-025). The event is recorded as `login_events.token_reuse` and as a high-severity security event (§6).
 - **Password policy:** when a user belongs to several organizations, the **strictest** policy applies to them.
 - **MFA secrets:** encrypted with the application's data-encryption key (SECURITY.md).
 
@@ -472,64 +472,76 @@ erDiagram
 - **Uniqueness:** `uq_role_assignments_active` on `(user_id, role_id, organization_id, scope_type, scope_id)` where `revoked_at` is null, `NULLS NOT DISTINCT`. `uq_role_assignments_organization_id_id` lets future tables reference an assignment within its organization (D-054).
 - **History:** revoking sets `revoked_at` and `revoked_by_id`; the row stays. `ck_role_assignments_validity_order` keeps `valid_until` on or after `valid_from`.
 
-## 6. Audit (module `audit`, Phase 1)
+## 6. Audit (kernel writer, module `audit` reader, Phase 1)
+
+The kernel owns these tables (`app/shared/models/audit.py`), because every module writes to them; the `audit` module only reads them. As built in P1-13 (D-073).
 
 ```mermaid
 erDiagram
   audit_events {
     uuid id PK
-    bigint chain_seq UK "monotonic"
+    uuid chain_id UK "with chain_seq; the organization, or the deployment chain"
+    bigint chain_seq UK "1, 2, 3, ... within the chain"
     timestamptz occurred_at
-    uuid organization_id
+    uuid organization_id "null for deployment-level events"
     uuid actor_user_id
-    string actor_type "user, system, integration, ai_assistant"
-    uuid on_behalf_of_user_id "delegation"
-    string action "e.g. finance.journal_entry.posted"
-    string entity_type
+    string actor_type "user, anonymous, system"
+    string action "e.g. organizations.branch.updated, security.token_reuse"
+    string entity_type "e.g. organizations.branch, users.user"
     uuid entity_id
     string request_id
-    string ip_address
-    jsonb changes "redacted before and after values"
-    jsonb metadata
-    uuid workflow_instance_id
-    bytea prev_hash
-    bytea hash "sha256 of prev_hash and canonical event"
+    inet ip_address
+    string user_agent
+    jsonb changes "redacted: after, before, or both"
+    jsonb details
+    bytea prev_hash "32 bytes"
+    bytea hash "sha256 of prev_hash and the canonical event"
   }
   audit_chain_heads {
-    uuid organization_id PK "a fixed sentinel UUID for deployment-level events"
+    uuid chain_id PK "an organization id, or the deployment chain"
     bigint last_seq
     bytea last_hash
+    timestamptz updated_at
   }
   security_events {
     uuid id PK
     timestamptz occurred_at
     uuid organization_id
-    uuid user_id
-    string event_type "token_reuse, mfa_disabled, permission_denied_burst, malware_detected, hash_chain_break, ..."
+    uuid user_id "whose account it concerns"
+    string event_type "token_reuse, account_locked, mfa_disabled, role_changed, hash_chain_break, ..."
     string severity "info, warning, high, critical"
-    string ip_address
-    jsonb details "redacted"
+    inet ip_address
+    jsonb details
     uuid audit_event_id FK
-    timestamptz alerted_at
+    timestamptz alerted_at "the only column that may change"
   }
+  audit_events ||--o| security_events : records
 ```
 
-**Tamper resistance (D-024)**
+**Columns and constraints**
 
-- A `BEFORE UPDATE OR DELETE` trigger raises an exception, so rows cannot be changed or removed.
-- The application database role has only `INSERT` and `SELECT` on `audit_events`.
-- **There is one hash chain per organization.** An insert takes that organization's `audit_chain_heads` row `FOR UPDATE` inside the business transaction, which keeps write contention limited to one organization.
-- A nightly beat job checks every chain.
+- Ids have no foreign keys, so the history neither blocks nor follows changes to other tables. The exception is `security_events.audit_event_id`.
+- `(chain_id, chain_seq)` is unique, and `chain_seq > 0`. `action` matches `^[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*)+$`. Both hashes are exactly 32 bytes. `actor_type`, `event_type`, and `severity` are allowlisted.
+- The deployment chain is `00000000-0000-0000-0000-000000000000`. It holds account events, group-wide role events, and account security events.
 
-**Security events:** `security_events` feeds alerting, as described in [SECURITY.md](SECURITY.md) §14. Each row links to the audit event that triggered it.
+**Tamper resistance (D-024, D-073)**
 
-**Redaction:** each model declares its sensitive fields, and those fields are stored as `"[REDACTED]"` in `changes`.
+- Triggers refuse `UPDATE`, `DELETE`, and `TRUNCATE` on `audit_events` and on `login_events` (§4), for every role. The application role also lacks the privileges.
+- On `security_events` a trigger allows an update only of `alerted_at`, and refuses deletes. The application role may update only that column.
+- The application role can't delete `audit_chain_heads` rows.
+- **There is one hash chain per organization.** The commit locks the chain's `audit_chain_heads` row `FOR UPDATE`, inside the business transaction, which keeps write contention inside one organization. Chains are locked in id order.
+- Chains are verified on demand (`POST /audit-events/actions/verify-chain`). The nightly beat job arrives with the worker (Phase 2).
+
+**Security events:** `security_events` feeds alerting, as described in [SECURITY.md](SECURITY.md) §14. Each row links to the audit event that records it.
+
+**Redaction:** each model declares an `AuditPolicy` with its sensitive and ignored fields. Sensitive fields, and every column named `*_hash` or `*secret*`, are stored as `"[REDACTED]"` in `changes`.
+
+**Not yet built:** `on_behalf_of_user_id` and `workflow_instance_id` (approvals, Phase 2).
 
 **Indexes and growth**
 
-- `(entity_type, entity_id, occurred_at)`
-- `(actor_user_id, occurred_at)`
-- `(organization_id, occurred_at)`
+- `audit_events`: `(entity_type, entity_id, occurred_at)`, `(actor_user_id, occurred_at)`, `(organization_id, occurred_at)`, and the unique `(chain_id, chain_seq)`.
+- `security_events`: `(organization_id, occurred_at)`, `(user_id, occurred_at)`, `(audit_event_id)`.
 - Partitioning by month is evaluated in Phase 11.
 
 ## 7. Settings and Platform Configuration (module `settings`, Phases 1–2)

@@ -2,6 +2,37 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-13, the audit trail and security events (`audit`)
+
+On branch `feature/audit`.
+
+### Added
+
+- **The kernel audit writer** (`app/shared/services/audit/`, D-073):
+  - A model opts in with `__audit__ = AuditPolicy(...)`. Inserts, updates (changed columns only, before and after), deletes, and delete-orphan cascades are captured from the ORM session, so no service can forget them.
+  - Columns named `*_hash` or `*secret*`, and those a policy lists, are recorded as `"[REDACTED]"`. Bookkeeping columns are never recorded, and ignored columns (sign-in counters) make no event.
+  - The events are written by the outermost commit, in the same transaction as the change. A savepoint or a transaction that rolls back drops its own events.
+  - The actor, the request id, the client IP, and the user agent come from the request context (two new context variables, set by the middleware).
+- **Hash chains:** one per organization, plus the deployment chain for accounts and group-wide roles. Each commit locks the chain head and appends `SHA-256(prev_hash ‖ canonical JSON)`. Verification reports the first sequence number in doubt.
+- **Append-only storage:** triggers refuse `UPDATE`, `DELETE`, and `TRUNCATE` on `audit_events` and `login_events`, and the application role lost those privileges. On `security_events` only `alerted_at` may change. Migration `bdc562fc2c38`.
+- **Security events** (`record_security_event`), with a fixed severity map, written with their audit event and logged to `ems.security` after the commit. Recorded by `auth` (locks, token reuse, password resets), `users` (password changes, MFA changes, recovery codes, suspension, reactivation, unlocking, sessions ended, MFA reset), and `access` (role changes, assignments, revocations).
+- **Audited models:** organizations, branches, departments, teams, job positions, employees, accounts, roles, role grants, and role assignments.
+- **The `audit` module:** `GET /audit-events` (and `/{id}`), `GET /security-events` (and `/{id}`), `GET /login-events` (and `/{id}`), and `POST /audit-events/actions/verify-chain`, which records a critical `hash_chain_break` when a chain is broken. 3 permissions and 7 endpoints. Readers see their organization's records and the deployment-level records about its members' accounts; narrow scopes see the accounts in reach.
+- **Template grants:** `audit.view` for `ceo`, `general_manager`, `hr_manager`, and `finance_manager`; the security events and the login history for `it_admin`; all three for `auditor` and `super_admin`.
+
+### Changed
+
+- `auth` exposes `LoginEvent` and `LoginEventType` through its new `interface.py`.
+- Role edits set `updated_at` instead of flagging the row as modified, so an edit that changes nothing records nothing.
+
+### Tests
+
+- 60 kernel audit tests: capture, redaction, savepoints and rollbacks, canonical hashing, seven tampering cases, append-only privileges and triggers (as `ems_app` and as the owner), and eight concurrent commits to one chain.
+- 86 `audit` tests: the endpoint matrix, the trail, the chain verification, the security events, and the login history.
+- The `auth`, `users`, and `access` tests now also assert the security events their actions record.
+- 5 middleware tests for the client context: the address normalized, the user agent cut to 300 characters, both reset after the request. 1511 tests in total.
+- Mutation check: 21 of 22 deliberate bugs caught. The 22nd changed dead code, which was then removed.
+
 ## 2026-12-15: P1-12, roles, assignments, and data scopes (`access`)
 
 On branch `feature/access`.

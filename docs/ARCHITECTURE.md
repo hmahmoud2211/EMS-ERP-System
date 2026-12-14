@@ -228,7 +228,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Shared record rules (scope, lookups, names, references, status) | `shared/services/records.py` (D-061)                           | 1     |
 | Usage checks across modules                                    | `shared/services/usage.py`, `registries.usage_checks` (D-058)   | 1     |
 | Advisory locks for rules that span records                     | `shared/services/locks.py` (D-060)                              | 1     |
-| Audit logging                                                  | `shared/services/audit.py` (writer), `modules/audit` (reader) | 1     |
+| Audit logging, hash chains, security events                    | `shared/services/audit/` (writer, D-073), `modules/audit` (reader) | 1     |
 | Feature flags and module enablement                            | `modules/settings`                                              | 1     |
 | Idempotency keys                                               | `shared/services/idempotency.py`                                | 2     |
 | Transactional outbox and domain events                         | `shared/services/outbox.py`, `workers/`                       | 2     |

@@ -46,8 +46,8 @@ The mobile commands (`npm test`, lint, typecheck) are added with the mobile foun
 |---|---|
 | `backend/tests/core/` | Configuration, localization and module catalogs, logging and redaction, the error envelope, the request-context middleware, the authorization contract and startup route checks, health endpoints, the app factory, and module boundaries (imports between modules go through `interface.py`, D-061) |
 | `backend/tests/db/` | Migrations (upgrade, drift check, downgrade, upgrade again on a scratch database), database roles and privileges, savepoint isolation, the base model mixins |
-| `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, the shared field types, the usage-check registry, and advisory locks |
-| `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP clients (`http.py`, including `module_client`), the authentication and authorization doubles (`access.py`), the endpoint table and request helpers (`api.py`), schema-test helpers (`constraints.py`), and advisory-lock inspection (`locks.py`) |
+| `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, the shared field types, the usage-check registry, advisory locks, and the audit writer (`shared/audit/`: capture, redaction, savepoints, chains, tampering, append-only privileges and triggers, concurrent commits) |
+| `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP clients (`http.py`, including `module_client`), the authentication and authorization doubles (`access.py`), the endpoint table and request helpers (`api.py`), schema-test helpers (`constraints.py`), advisory-lock inspection (`locks.py`), and security-event queries (`audit.py`) |
 | `backend/app/modules/<module>/tests/` | Each module's own tests (D-057). `organizations` and `employees` each have an access matrix over all of their endpoints, API tests per resource, and database-constraint tests. `employees` also tests its public interface, the structure usage checks, and the locks its rules take. |
 
 ## 4. Test Database Lifecycle
@@ -90,6 +90,12 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
   - The header authenticator treats callers as just signed in. Send `STALE_AUTHENTICATION` (`tests/support/access.py`) to test a `403 reauthentication_required`.
   - With real tokens, move `auth_sessions.authenticated_at` into the past instead.
   - Without `DATA_ENCRYPTION_KEYS`, tests seal TOTP secrets with one random key per process.
+- **Audit** (from P1-13, D-073):
+  - Audited models write their events when the outermost transaction commits. In `db_session` that is a savepoint release, which writes nothing, so a test that checks events calls `db_session.commit()` and reads `audit_events` before the rollback.
+  - `tests/support/audit.py` returns the security events of an account (`security_events_of`) and the details of the latest event of a type (`security_details`). Module tests assert both the change and its event.
+  - The fixture model `AuditedItem` (`tests/support/models.py`) has a redacted column, a `*_hash` column, and an ignored column, so the kernel tests need no module.
+  - Tampering tests use `owner_session` (`tests/shared/audit/conftest.py`), a session as the owner role whose transaction is always rolled back. The chain tests switch the append-only trigger off inside it and then change, delete, or renumber events. The immutability tests run each change as `ems_app` (`permission denied`) and as the owner with the trigger on (refused by the trigger).
+  - The concurrency test commits for real, on a chain of its own, so other tests never see its rows.
 - **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.
 
 ## 6. Continuous Integration
