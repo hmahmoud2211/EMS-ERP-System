@@ -2,10 +2,9 @@
 
 Creating an organization, changing the group structure (`parent_organization_id`), and changing
 an organization's status act across organizations, so they need a group-wide grant (`all` scope).
-Other updates need `organizations.update` in the organization itself. Like every structure record,
-an organization needs an organization-wide grant: a narrower one (branch, department, own) is
-refused until P1-12. The base currency is fixed at creation, because changing it would invalidate
-the ledger (ACCOUNTING_RULES).
+Other updates need an organization-wide `organizations.update` in the organization itself. A
+narrower `organizations.view` shows the active organization only (D-072). The base currency is
+fixed at creation, because changing it would invalidate the ledger (ACCOUNTING_RULES).
 """
 
 import uuid
@@ -31,7 +30,7 @@ from app.shared.services.records import (
     ensure_named,
     found,
     merged,
-    organization_wide_scope,
+    record_scope,
 )
 from app.shared.services.usage import UsageChecks
 from app.shared.services.versioning import ensure_version
@@ -48,7 +47,7 @@ NAMES = ("legal_name_en", "legal_name_ar")
 class OrganizationService:
     def __init__(self, session: AsyncSession, access: AccessContext) -> None:
         self.session = session
-        self.scope = organization_wide_scope(access)
+        self.scope = record_scope(access)
 
     async def page(self, query: ListQuery) -> Page[Organization]:
         return await repository.page(self.session, self.scope, query)

@@ -1,8 +1,8 @@
 """Fixtures for the `organizations` module: two organizations, callers, and an HTTP client.
 
-Authentication and authorization use the test doubles in `tests/support/access.py`, because the
-real `auth` (P1-09) and `access` (P1-12) modules don't exist yet. Other modules' tests reuse the
-structure factories and `ALL_PERMISSIONS`.
+Authentication and authorization use the test doubles in `tests/support/access.py`, so each test
+grants exactly what it needs (D-057). Other modules' tests reuse the structure factories and
+`ALL_PERMISSIONS`.
 """
 
 from collections.abc import AsyncIterator

@@ -1,13 +1,13 @@
 """Queries for branches, departments, teams, and positions. Repositories never commit (Rule §11).
 
 Every query starts from `scoped()`, which applies the organization filter from the caller's
-OrgScope, so a record of another organization is never found.
+OrgScope, so a record of another organization is never found, and a narrow grant's reach.
 """
 
 import uuid
 from typing import Any
 
-from sqlalchemy import Select, exists, func, select, update
+from sqlalchemy import ColumnElement, Select, exists, func, or_, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql.base import ExecutableOption
@@ -21,7 +21,7 @@ from app.modules.organizations.models import (
     TenantStructureRecord,
 )
 from app.shared.services.query import ListQuery, Page, paginate
-from app.shared.services.scope import OrgScope
+from app.shared.services.scope import OrgScope, Reach
 
 # The summaries each record's Read schema embeds, loaded with the record (no N+1).
 _SUMMARIES: dict[type[TenantStructureRecord], tuple[ExecutableOption, ...]] = {
@@ -32,17 +32,36 @@ _SUMMARIES: dict[type[TenantStructureRecord], tuple[ExecutableOption, ...]] = {
 }
 
 
+def in_reach(model: type[TenantStructureRecord], reach: Reach) -> ColumnElement[bool]:
+    """What a narrow grant shows of the structure (D-052, D-072): the branches it reaches, the
+    departments in those branches or under its departments, their teams and positions, and the
+    positions that belong to no department."""
+    departments = or_(
+        reach.in_branches(Department.branch_id), reach.in_departments(Department.path)
+    )
+    if model is Branch:
+        return reach.in_branches(Branch.id)
+    if model is Department:
+        return departments
+    department_ids = select(Department.id).where(departments)
+    if model is Team:
+        return Team.department_id.in_(department_ids)
+    return or_(JobPosition.department_id.is_(None), JobPosition.department_id.in_(department_ids))
+
+
 class StructureRepository[ModelT: TenantStructureRecord]:
     def __init__(self, session: AsyncSession, model: type[ModelT]) -> None:
         self.session = session
         self.model = model
 
     def scoped(self, scope: OrgScope) -> Select[ModelT]:
-        return (
+        statement = (
             select(self.model)
             .where(scope.where(self.model.organization_id))
             .options(*_SUMMARIES[self.model])
         )
+        reach = scope.narrow_reach
+        return statement if reach is None else statement.where(in_reach(self.model, reach))
 
     async def get(self, scope: OrgScope, record_id: uuid.UUID) -> ModelT | None:
         """The record with fresh column values and summaries, or None if outside the scope."""

@@ -3,6 +3,9 @@
 Subclasses add their own create and update rules. This base owns what they share: the
 organization scope, lookups, status actions, deletion, and the transaction (Rule §11: services
 own the unit of work and commit once it succeeds).
+
+Reading works with a narrow `organizations.view` grant, filtered by its reach in the repository.
+Every change needs an organization-wide grant of the record type's `manage` permission (D-072).
 """
 
 import uuid
@@ -27,7 +30,7 @@ from app.shared.services.records import (
     ensure_named,
     found,
     merged,
-    organization_wide_scope,
+    record_scope,
 )
 from app.shared.services.usage import UsageChecks
 from app.shared.services.versioning import ensure_version
@@ -45,7 +48,7 @@ class StructureService[ModelT: TenantStructureRecord]:
     def __init__(self, session: AsyncSession, access: AccessContext) -> None:
         self.session = session
         self.access = access
-        self.scope = organization_wide_scope(access)
+        self.scope = record_scope(access)
         self.repository: StructureRepository[ModelT] = StructureRepository(session, self.model)
 
     async def page(self, query: ListQuery) -> Page[ModelT]:

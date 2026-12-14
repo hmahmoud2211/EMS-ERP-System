@@ -6,5 +6,24 @@
       "parent_inactive": "Activate the parent record first.",
       "active_dependents": "Deactivate or move the active records that depend on this one first."
     }
+  },
+  "permissions": {
+    "organizations": {
+      "view": "View the organization structure: companies, branches, departments, teams, positions",
+      "create": "Create companies and legal entities (group-wide scope only)",
+      "update": "Update companies and legal entities",
+      "branches": {
+        "manage": "Create, update, deactivate, and delete branches"
+      },
+      "departments": {
+        "manage": "Create, update, move, and deactivate departments"
+      },
+      "teams": {
+        "manage": "Create, update, deactivate, and delete teams"
+      },
+      "positions": {
+        "manage": "Create, update, deactivate, and delete job positions"
+      }
+    }
   }
 }

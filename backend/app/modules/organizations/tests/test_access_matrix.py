@@ -80,17 +80,26 @@ async def test_denies_an_organization_the_caller_has_no_role_in(
 
 @each_endpoint
 @pytest.mark.parametrize("scope", NARROW_SCOPES)
-async def test_refuses_grants_narrower_than_the_organization(
+async def test_a_narrow_grant_reads_only_its_reach_and_changes_nothing(
     client: httpx.AsyncClient,
     grants: GrantTable,
     org_a: OrgRecords,
     endpoint: OrgEndpoint,
     scope: DataScope,
 ) -> None:
-    """Narrow scopes need the caller's placement, which arrives with P1-12; until then, deny."""
+    """Without a reach (the caller works nowhere) a narrow grant shows only the active
+    organization itself. Changes need an organization-wide grant (D-052, D-072)."""
     caller = caller_with(grants, org_a.organization_id, *ALL_PERMISSIONS, scope=scope)
     response = await send(client, endpoint, caller.headers, org_a)
-    assert error_code(response) == (403, "permission_denied")
+    if endpoint.method != "GET":
+        assert error_code(response) == (403, "permission_denied")
+    elif endpoint.resource == "organization":
+        assert response.status_code == 200
+    elif endpoint.kind == "list":
+        assert response.status_code == 200
+        assert response.json()["items"] == []
+    else:
+        assert error_code(response) == (404, "not_found")
 
 
 @pytest.mark.parametrize("endpoint", LISTS, ids=endpoint_id)
