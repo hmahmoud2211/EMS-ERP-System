@@ -1,0 +1,18 @@
+"""Allowlisted values of sessions and the login history (DATABASE_SCHEMA §4)."""
+
+from enum import StrEnum
+
+
+class ClientPlatform(StrEnum):
+    """From the `X-Client-Platform` header (API_CONVENTIONS §1)."""
+
+    IOS = "ios"
+    ANDROID = "android"
+
+
+class LoginEventType(StrEnum):
+    LOGIN_SUCCESS = "login_success"
+    LOGIN_FAILURE = "login_failure"
+    LOGOUT = "logout"
+    TOKEN_REUSE = "token_reuse"  # noqa: S105  # An event type, not a credential.
+    LOCKED = "locked"
