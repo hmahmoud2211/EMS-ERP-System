@@ -70,3 +70,15 @@ class Caller:
     @property
     def headers(self) -> dict[str, str]:
         return {TEST_USER_HEADER: str(self.user_id), "X-Organization-ID": str(self.organization_id)}
+
+
+def caller_with(
+    grants: GrantTable,
+    organization_id: uuid.UUID,
+    *permissions: str,
+    scope: DataScope = DataScope.ORGANIZATION,
+) -> Caller:
+    """A new synthetic user holding `permissions` in one organization."""
+    caller = Caller(uuid.uuid7(), organization_id)
+    grants.grant(caller.user_id, organization_id, *permissions, scope=scope)
+    return caller

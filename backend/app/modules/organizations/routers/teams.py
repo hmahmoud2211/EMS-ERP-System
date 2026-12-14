@@ -6,20 +6,20 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
-from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.repositories.specs import TEAM_SPEC
 from app.modules.organizations.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
     CanManageTeams,
     CanView,
-    set_location,
 )
 from app.modules.organizations.schemas.teams import TeamCreate, TeamRead, TeamUpdate
 from app.modules.organizations.services.teams import TeamService
+from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.query import ListQuery, ListQueryDependency
+from app.shared.services.usage import ActiveUsage
 
 router = APIRouter(prefix="/teams", tags=TAGS)
 list_query = ListQueryDependency(TEAM_SPEC)
@@ -73,9 +73,7 @@ async def activate_team(
 ) -> TeamRead:
     """The team's department must be active."""
     service = TeamService(session, access)
-    return TeamRead.model_validate(
-        await service.set_status(team_id, RecordStatus.ACTIVE, payload.version)
-    )
+    return TeamRead.model_validate(await service.activate(team_id, payload.version))
 
 
 @router.post(
@@ -84,12 +82,14 @@ async def activate_team(
     responses=CONFLICT_RESPONSES,
 )
 async def deactivate_team(
-    team_id: uuid.UUID, payload: ActionRequest, session: DbSession, access: CanManageTeams
+    team_id: uuid.UUID,
+    payload: ActionRequest,
+    session: DbSession,
+    access: CanManageTeams,
+    usage: ActiveUsage,
 ) -> TeamRead:
     service = TeamService(session, access)
-    return TeamRead.model_validate(
-        await service.set_status(team_id, RecordStatus.INACTIVE, payload.version)
-    )
+    return TeamRead.model_validate(await service.deactivate(team_id, payload.version, usage))
 
 
 @router.delete(

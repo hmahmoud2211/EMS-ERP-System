@@ -6,7 +6,6 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
-from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.repositories.specs import ORGANIZATION_SPEC
 from app.modules.organizations.routers.common import (
     CONFLICT_RESPONSES,
@@ -14,7 +13,6 @@ from app.modules.organizations.routers.common import (
     CanCreateOrganizations,
     CanUpdateOrganizations,
     CanView,
-    set_location,
 )
 from app.modules.organizations.schemas.organizations import (
     OrganizationCreate,
@@ -23,9 +21,11 @@ from app.modules.organizations.schemas.organizations import (
     OrganizationUpdate,
 )
 from app.modules.organizations.services.organizations import OrganizationService
+from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.query import ListQuery, ListQueryDependency
+from app.shared.services.usage import ActiveUsage
 
 router = APIRouter(prefix="/organizations", tags=TAGS)
 list_query = ListQueryDependency(ORGANIZATION_SPEC)
@@ -96,7 +96,7 @@ async def activate_organization(
 ) -> OrganizationRead:
     """Needs a group-wide (`all`) grant. The parent organization must be active."""
     service = OrganizationService(session, access)
-    organization = await service.set_status(organization_id, RecordStatus.ACTIVE, payload.version)
+    organization = await service.activate(organization_id, payload.version)
     return OrganizationRead.model_validate(organization)
 
 
@@ -110,8 +110,9 @@ async def deactivate_organization(
     payload: ActionRequest,
     session: DbSession,
     access: CanUpdateOrganizations,
+    usage: ActiveUsage,
 ) -> OrganizationRead:
     """Needs a group-wide (`all`) grant. Active child organizations must be deactivated first."""
     service = OrganizationService(session, access)
-    organization = await service.set_status(organization_id, RecordStatus.INACTIVE, payload.version)
+    organization = await service.deactivate(organization_id, payload.version, usage)
     return OrganizationRead.model_validate(organization)

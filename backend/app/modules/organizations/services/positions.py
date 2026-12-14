@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from typing import ClassVar
 
 from app.core.exceptions import AppError
+from app.modules.organizations import usage
 from app.modules.organizations.models import Department, JobPosition
 from app.modules.organizations.schemas.positions import JobPositionCreate, JobPositionUpdate
 from app.modules.organizations.services.structure import StructureService
@@ -13,6 +14,7 @@ from app.shared.services.versioning import ensure_version
 
 class JobPositionService(StructureService[JobPosition]):
     model = JobPosition
+    usage_target = usage.JOB_POSITION
     names = ("title_en", "title_ar")
     constraints: ClassVar[Mapping[str, str]] = {
         "uq_job_positions_organization_id_code": "code",

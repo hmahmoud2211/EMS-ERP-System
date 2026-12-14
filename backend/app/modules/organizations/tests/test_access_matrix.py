@@ -4,31 +4,27 @@ Each test runs once per endpoint of the module. `endpoints.py` lists them, and t
 checks that the list matches the module's routes and their declared permissions.
 """
 
-import re
 import uuid
 
 import httpx
 import pytest
-from fastapi.routing import APIRoute
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.api.v1.router import access_rules
-from app.core.permissions import RequirePermission
 from app.modules.organizations.models import Branch, Department, JobPosition, Team
 from app.modules.organizations.routers import ROUTERS
-from app.modules.organizations.tests.conftest import ALL_PERMISSIONS, caller_with
+from app.modules.organizations.tests.conftest import ALL_PERMISSIONS
 from app.modules.organizations.tests.endpoints import (
     CREATES,
     ENDPOINTS,
     LISTS,
     RECORD_ENDPOINTS,
-    Endpoint,
-    endpoint_id,
+    OrgEndpoint,
+    placeholder_records,
 )
 from app.modules.organizations.tests.factories import OrgRecords
-from app.modules.organizations.tests.helpers import error_code, field_errors, send, send_as
 from app.shared.services.scope import DataScope
-from tests.support.access import TEST_USER_HEADER, Caller, GrantTable
+from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_with
+from tests.support.api import declared_routes, endpoint_id, error_code, field_errors, send
 
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 TENANT_MODELS = {"branch": Branch, "department": Department, "team": Team, "position": JobPosition}
@@ -36,56 +32,49 @@ TENANT_CREATES = [endpoint for endpoint in CREATES if endpoint.resource in TENAN
 NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "all"}]
 
 
-def _declared_routes() -> dict[tuple[str, str], str]:
-    declared: dict[tuple[str, str], str] = {}
-    for router in ROUTERS:
-        for route in router.routes:
-            assert isinstance(route, APIRoute)
-            (rule,) = access_rules(route)
-            assert isinstance(rule, RequirePermission)
-            path = "/api/v1" + re.sub(r"\{[a-z_]+\}", "{id}", route.path)
-            for method in route.methods or ():
-                declared[method, path] = rule.permission
-    return declared
-
-
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
-    assert {(e.method, e.path): e.permission for e in ENDPOINTS} == _declared_routes()
+    assert {(e.method, e.path): e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
     assert len(ENDPOINTS) == 34
 
 
 @each_endpoint
-async def test_requires_authentication(client: httpx.AsyncClient, endpoint: Endpoint) -> None:
-    response = await send(client, endpoint, {"X-Organization-ID": str(uuid.uuid7())})
+async def test_requires_authentication(client: httpx.AsyncClient, endpoint: OrgEndpoint) -> None:
+    response = await send(
+        client, endpoint, {"X-Organization-ID": str(uuid.uuid7())}, placeholder_records()
+    )
     assert error_code(response) == (401, "authentication_required")
     assert response.headers["WWW-Authenticate"] == "Bearer"
 
 
 @each_endpoint
 async def test_requires_an_active_organization(
-    client: httpx.AsyncClient, endpoint: Endpoint
+    client: httpx.AsyncClient, endpoint: OrgEndpoint
 ) -> None:
-    response = await send(client, endpoint, {TEST_USER_HEADER: str(uuid.uuid7())})
+    response = await send(
+        client, endpoint, {TEST_USER_HEADER: str(uuid.uuid7())}, placeholder_records()
+    )
     assert error_code(response) == (400, "organization_context_required")
 
 
 @each_endpoint
 async def test_denies_a_caller_without_the_endpoint_permission(
-    client: httpx.AsyncClient, grants: GrantTable, org_a: OrgRecords, endpoint: Endpoint
+    client: httpx.AsyncClient, grants: GrantTable, org_a: OrgRecords, endpoint: OrgEndpoint
 ) -> None:
     """Every other permission of the module, even group-wide, does not stand in for this one."""
     others = [code for code in ALL_PERMISSIONS if code != endpoint.permission]
     caller = caller_with(grants, org_a.organization_id, *others, scope=DataScope.ALL)
-    response = await send_as(client, endpoint, caller, org_a)
+    response = await send(client, endpoint, caller.headers, org_a)
     assert error_code(response) == (403, "permission_denied")
 
 
 @each_endpoint
 async def test_denies_an_organization_the_caller_has_no_role_in(
-    client: httpx.AsyncClient, admin: Caller, org_b: OrgRecords, endpoint: Endpoint
+    client: httpx.AsyncClient, admin: Caller, org_b: OrgRecords, endpoint: OrgEndpoint
 ) -> None:
     """Naming another organization in `X-Organization-ID` grants nothing there."""
-    response = await send_as(client, endpoint, Caller(admin.user_id, org_b.organization_id), org_b)
+    response = await send(
+        client, endpoint, Caller(admin.user_id, org_b.organization_id).headers, org_b
+    )
     assert error_code(response) == (403, "permission_denied")
 
 
@@ -95,12 +84,12 @@ async def test_refuses_grants_narrower_than_the_organization(
     client: httpx.AsyncClient,
     grants: GrantTable,
     org_a: OrgRecords,
-    endpoint: Endpoint,
+    endpoint: OrgEndpoint,
     scope: DataScope,
 ) -> None:
     """Narrow scopes need the caller's placement, which arrives with P1-12; until then, deny."""
     caller = caller_with(grants, org_a.organization_id, *ALL_PERMISSIONS, scope=scope)
-    response = await send_as(client, endpoint, caller, org_a)
+    response = await send(client, endpoint, caller.headers, org_a)
     assert error_code(response) == (403, "permission_denied")
 
 
@@ -110,7 +99,7 @@ async def test_lists_show_only_the_active_organization(
     admin: Caller,
     org_a: OrgRecords,
     org_b: OrgRecords,
-    endpoint: Endpoint,
+    endpoint: OrgEndpoint,
 ) -> None:
     response = await client.get(endpoint.url(), headers=admin.headers, params={"limit": 100})
     assert response.status_code == 200
@@ -118,7 +107,7 @@ async def test_lists_show_only_the_active_organization(
     assert ids == {str(org_a.id_of(endpoint.resource))}
 
 
-def _reader(endpoint: Endpoint) -> Endpoint:
+def _reader(endpoint: OrgEndpoint) -> OrgEndpoint:
     return next(
         e for e in RECORD_ENDPOINTS if e.resource == endpoint.resource and e.method == "GET"
     )
@@ -130,13 +119,13 @@ async def test_cannot_reach_another_organizations_record(
     admin: Caller,
     admin_b: Caller,
     org_b: OrgRecords,
-    endpoint: Endpoint,
+    endpoint: OrgEndpoint,
 ) -> None:
     """Another organization's record is `404`, as if it did not exist, and stays unchanged.
 
     Organization status actions need the group-wide scope, so they are refused first (`403`).
     """
-    response = await send_as(client, endpoint, admin, org_b)
+    response = await send(client, endpoint, admin.headers, org_b)
     group_only = endpoint.resource == "organization" and "/actions/" in endpoint.path
     expected = (403, "permission_denied") if group_only else (404, "not_found")
     assert error_code(response) == expected
@@ -154,7 +143,7 @@ async def test_creates_place_the_record_in_the_active_organization(
     admin_b: Caller,
     org_a: OrgRecords,
     org_b: OrgRecords,
-    endpoint: Endpoint,
+    endpoint: OrgEndpoint,
 ) -> None:
     """The organization comes from the caller's context. The body cannot name one (SECURITY §6)."""
     smuggled = (endpoint.payload(org_a) or {}) | {"organization_id": str(org_b.organization_id)}
@@ -162,7 +151,7 @@ async def test_creates_place_the_record_in_the_active_organization(
     assert error_code(refused) == (422, "validation_error")
     assert field_errors(refused) == {("organization_id", "unknown_field")}
 
-    created = await send_as(client, endpoint, admin, org_a)
+    created = await send(client, endpoint, admin.headers, org_a)
     assert created.status_code == 201
     record_id = uuid.UUID(created.json()["id"])
     record = await db_session.get(TENANT_MODELS[endpoint.resource], record_id)
@@ -202,5 +191,10 @@ async def test_creating_an_organization_needs_the_group_wide_scope(
 ) -> None:
     """A new company is outside every existing organization, so an organization grant can't."""
     endpoint = next(e for e in CREATES if e.resource == "organization")
-    assert error_code(await send(client, endpoint, admin.headers)) == (403, "permission_denied")
-    assert (await send(client, endpoint, group_admin.headers)).status_code == 201
+    assert error_code(await send(client, endpoint, admin.headers, placeholder_records())) == (
+        403,
+        "permission_denied",
+    )
+    assert (
+        await send(client, endpoint, group_admin.headers, placeholder_records())
+    ).status_code == 201

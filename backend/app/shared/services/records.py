@@ -1,14 +1,20 @@
-"""Rules shared by every structure record: scope, names, references, and status changes."""
+"""Rules that every business record shares: scope, lookups, names, references, status changes.
+
+They were first written for the organization structure (P1-08). Every module reuses them instead
+of keeping its own copy (Rule §12).
+"""
 
 from collections.abc import Mapping
-from typing import Any, Protocol
+from typing import Any, Final, Protocol
 
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, ErrorDetail, FieldErrorCode
 from app.core.permissions import AccessContext
-from app.modules.organizations.enums import RecordStatus
 from app.shared.services.scope import OrgScope
 from app.shared.services.versioning import ensure_version
+
+# The status value that every record type uses for "in use and selectable".
+ACTIVE: Final = "active"
 
 
 class StatusRecord(Protocol):
@@ -16,12 +22,12 @@ class StatusRecord(Protocol):
     version: int
 
 
-def structure_scope(access: AccessContext) -> OrgScope:
-    """The scope for structure records, which are visible organization-wide.
+def organization_wide_scope(access: AccessContext) -> OrgScope:
+    """The caller's scope, which must cover the whole active organization.
 
-    A grant narrower than the organization (branch, department, team, own) needs the caller's
-    placement, which the data-scope resolver provides from P1-12. Until then such grants are
-    refused rather than widened.
+    A grant narrower than the organization (branch, department, team, project, own) needs the
+    caller's placement, which the data-scope resolver provides from P1-12. Until then such grants
+    are refused rather than widened (D-052).
     """
     scope = access.scope
     if not scope.is_organization_wide:
@@ -63,7 +69,7 @@ class ReferenceCheck:
     def check[RecordT: StatusRecord](self, field: str, record: RecordT | None) -> RecordT | None:
         if record is None:
             self.details.append(field_detail(field, FieldErrorCode.INVALID_REFERENCE))
-        elif record.status != RecordStatus.ACTIVE:
+        elif record.status != ACTIVE:
             self.details.append(field_detail(field, FieldErrorCode.INACTIVE_REFERENCE))
         return record
 
@@ -73,9 +79,9 @@ class ReferenceCheck:
 
 
 def change_status(
-    record: StatusRecord, target: RecordStatus, version: int, blocker: AppError | None = None
+    record: StatusRecord, target: str, version: int, blocker: AppError | None = None
 ) -> None:
-    """Activates or deactivates a record (API_CONVENTIONS §2: status changes are actions).
+    """Moves a record to `target` (API_CONVENTIONS §2: status changes are actions).
 
     `blocker` is the error to raise when a business rule forbids the change.
     """

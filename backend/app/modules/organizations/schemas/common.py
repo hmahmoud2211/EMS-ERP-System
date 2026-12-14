@@ -35,3 +35,17 @@ class DepartmentSummary(ResponseSchema):
     code: str
     name_en: str | None
     name_ar: str | None
+
+
+class TeamSummary(ResponseSchema):
+    id: uuid.UUID
+    code: str
+    name_en: str | None
+    name_ar: str | None
+
+
+class JobPositionSummary(ResponseSchema):
+    id: uuid.UUID
+    code: str
+    title_en: str | None
+    title_ar: str | None

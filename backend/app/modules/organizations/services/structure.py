@@ -17,7 +17,9 @@ from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.exceptions import OrganizationsError, organizations_error
 from app.modules.organizations.models import TenantStructureRecord
 from app.modules.organizations.repositories.structure import StructureRepository
-from app.modules.organizations.services.common import (
+from app.shared.services.integrity import delete_unreferenced, guarded_write
+from app.shared.services.query import ListQuery, Page
+from app.shared.services.records import (
     ReferenceCheck,
     StatusRecord,
     apply,
@@ -25,10 +27,9 @@ from app.modules.organizations.services.common import (
     ensure_named,
     found,
     merged,
-    structure_scope,
+    organization_wide_scope,
 )
-from app.shared.services.integrity import delete_unreferenced, guarded_write
-from app.shared.services.query import ListQuery, Page
+from app.shared.services.usage import UsageChecks
 from app.shared.services.versioning import ensure_version
 
 
@@ -38,11 +39,13 @@ class StructureService[ModelT: TenantStructureRecord]:
     constraints: ClassVar[Mapping[str, str]]
     # The bilingual pair of which at least one value is required.
     names: ClassVar[tuple[str, str]] = ("name_en", "name_ar")
+    # The name other modules register usage checks under (`organizations.usage`).
+    usage_target: ClassVar[str]
 
     def __init__(self, session: AsyncSession, access: AccessContext) -> None:
         self.session = session
         self.access = access
-        self.scope = structure_scope(access)
+        self.scope = organization_wide_scope(access)
         self.repository: StructureRepository[ModelT] = StructureRepository(session, self.model)
 
     async def page(self, query: ListQuery) -> Page[ModelT]:
@@ -51,15 +54,20 @@ class StructureService[ModelT: TenantStructureRecord]:
     async def get(self, record_id: uuid.UUID) -> ModelT:
         return found(await self.repository.get(self.scope, record_id))
 
-    async def set_status(self, record_id: uuid.UUID, target: RecordStatus, version: int) -> ModelT:
+    async def activate(self, record_id: uuid.UUID, version: int) -> ModelT:
         record = await self.get(record_id)
-        if target is RecordStatus.ACTIVE:
-            blocker = await self.activation_blocker(record)
-        else:
-            blocker = await self.deactivation_blocker(record)
-        async with guarded_write(self.session, self.constraints):
-            change_status(record, target, version, blocker)
-        return await self._committed(record_id)
+        blocker = await self.activation_blocker(record)
+        return await self._change_status(record, RecordStatus.ACTIVE, version, blocker)
+
+    async def deactivate(self, record_id: uuid.UUID, version: int, usage: UsageChecks) -> ModelT:
+        """Refused while active structure records, or records of other modules, depend on it."""
+        record = await self.get(record_id)
+        blocker = await self.deactivation_blocker(record)
+        if blocker is None and await usage.in_use(
+            self.session, self.usage_target, record.organization_id, record.id
+        ):
+            blocker = organizations_error(OrganizationsError.ACTIVE_DEPENDENTS)
+        return await self._change_status(record, RecordStatus.INACTIVE, version, blocker)
 
     async def delete(self, record_id: uuid.UUID) -> None:
         """Deletes a record nothing refers to. A record in use must be deactivated instead."""
@@ -74,6 +82,13 @@ class StructureService[ModelT: TenantStructureRecord]:
     async def deactivation_blocker(self, record: ModelT) -> AppError | None:
         """The error that forbids deactivating `record`, if any. Overridden per record type."""
         return None
+
+    async def _change_status(
+        self, record: ModelT, target: RecordStatus, version: int, blocker: AppError | None
+    ) -> ModelT:
+        async with guarded_write(self.session, self.constraints):
+            change_status(record, target, version, blocker)
+        return await self._committed(record.id)
 
     async def _insert(self, values: Mapping[str, Any]) -> ModelT:
         ensure_named(values, *self.names)

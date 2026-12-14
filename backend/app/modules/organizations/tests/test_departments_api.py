@@ -11,8 +11,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.organizations.models import Department
 from app.modules.organizations.tests.factories import OrgRecords, StructureFactories
-from app.modules.organizations.tests.helpers import error_code, field_errors
 from tests.support.access import Caller
+from tests.support.api import error_code, field_errors
 
 URL = "/api/v1/departments"
 

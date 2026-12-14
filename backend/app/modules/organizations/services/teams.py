@@ -5,6 +5,7 @@ from collections.abc import Mapping
 from typing import ClassVar
 
 from app.core.exceptions import AppError
+from app.modules.organizations import usage
 from app.modules.organizations.models import Department, Team
 from app.modules.organizations.schemas.teams import TeamCreate, TeamUpdate
 from app.modules.organizations.services.structure import StructureService
@@ -13,6 +14,7 @@ from app.shared.services.versioning import ensure_version
 
 class TeamService(StructureService[Team]):
     model = Team
+    usage_target = usage.TEAM
     constraints: ClassVar[Mapping[str, str]] = {
         "uq_teams_organization_id_code": "code",
         "fk_teams_organization_id_department_id_departments": "department_id",

@@ -6,14 +6,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
-from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.repositories.specs import JOB_POSITION_SPEC
 from app.modules.organizations.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
     CanManagePositions,
     CanView,
-    set_location,
 )
 from app.modules.organizations.schemas.positions import (
     JobPositionCreate,
@@ -21,9 +19,11 @@ from app.modules.organizations.schemas.positions import (
     JobPositionUpdate,
 )
 from app.modules.organizations.services.positions import JobPositionService
+from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.query import ListQuery, ListQueryDependency
+from app.shared.services.usage import ActiveUsage
 
 router = APIRouter(prefix="/job-positions", tags=TAGS)
 list_query = ListQueryDependency(JOB_POSITION_SPEC)
@@ -89,7 +89,7 @@ async def activate_job_position(
 ) -> JobPositionRead:
     """The position's department, if it has one, must be active."""
     service = JobPositionService(session, access)
-    position = await service.set_status(position_id, RecordStatus.ACTIVE, payload.version)
+    position = await service.activate(position_id, payload.version)
     return JobPositionRead.model_validate(position)
 
 
@@ -103,9 +103,10 @@ async def deactivate_job_position(
     payload: ActionRequest,
     session: DbSession,
     access: CanManagePositions,
+    usage: ActiveUsage,
 ) -> JobPositionRead:
     service = JobPositionService(session, access)
-    position = await service.set_status(position_id, RecordStatus.INACTIVE, payload.version)
+    position = await service.deactivate(position_id, payload.version, usage)
     return JobPositionRead.model_validate(position)
 
 

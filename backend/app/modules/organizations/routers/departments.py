@@ -6,14 +6,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
-from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.repositories.specs import DEPARTMENT_SPEC
 from app.modules.organizations.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
     CanManageDepartments,
     CanView,
-    set_location,
 )
 from app.modules.organizations.schemas.departments import (
     DepartmentCreate,
@@ -21,9 +19,11 @@ from app.modules.organizations.schemas.departments import (
     DepartmentUpdate,
 )
 from app.modules.organizations.services.departments import DepartmentService
+from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.query import ListQuery, ListQueryDependency
+from app.shared.services.usage import ActiveUsage
 
 router = APIRouter(prefix="/departments", tags=TAGS)
 list_query = ListQueryDependency(DEPARTMENT_SPEC)
@@ -91,7 +91,7 @@ async def activate_department(
 ) -> DepartmentRead:
     """The parent department and the branch must be active."""
     service = DepartmentService(session, access)
-    department = await service.set_status(department_id, RecordStatus.ACTIVE, payload.version)
+    department = await service.activate(department_id, payload.version)
     return DepartmentRead.model_validate(department)
 
 
@@ -105,10 +105,11 @@ async def deactivate_department(
     payload: ActionRequest,
     session: DbSession,
     access: CanManageDepartments,
+    usage: ActiveUsage,
 ) -> DepartmentRead:
     """Active sub-departments, teams, and positions must be deactivated or moved first."""
     service = DepartmentService(session, access)
-    department = await service.set_status(department_id, RecordStatus.INACTIVE, payload.version)
+    department = await service.deactivate(department_id, payload.version, usage)
     return DepartmentRead.model_validate(department)
 
 

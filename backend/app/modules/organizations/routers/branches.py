@@ -6,14 +6,12 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
-from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.repositories.specs import BRANCH_SPEC
 from app.modules.organizations.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
     CanManageBranches,
     CanView,
-    set_location,
 )
 from app.modules.organizations.schemas.branches import (
     BranchCreate,
@@ -22,9 +20,11 @@ from app.modules.organizations.schemas.branches import (
     BranchUpdate,
 )
 from app.modules.organizations.services.branches import BranchService
+from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.query import ListQuery, ListQueryDependency
+from app.shared.services.usage import ActiveUsage
 
 router = APIRouter(prefix="/branches", tags=TAGS)
 list_query = ListQueryDependency(BRANCH_SPEC)
@@ -78,7 +78,7 @@ async def activate_branch(
     branch_id: uuid.UUID, payload: ActionRequest, session: DbSession, access: CanManageBranches
 ) -> BranchRead:
     service = BranchService(session, access)
-    branch = await service.set_status(branch_id, RecordStatus.ACTIVE, payload.version)
+    branch = await service.activate(branch_id, payload.version)
     return BranchRead.model_validate(branch)
 
 
@@ -88,11 +88,15 @@ async def activate_branch(
     responses=CONFLICT_RESPONSES,
 )
 async def deactivate_branch(
-    branch_id: uuid.UUID, payload: ActionRequest, session: DbSession, access: CanManageBranches
+    branch_id: uuid.UUID,
+    payload: ActionRequest,
+    session: DbSession,
+    access: CanManageBranches,
+    usage: ActiveUsage,
 ) -> BranchRead:
     """Active departments limited to the branch must be moved or deactivated first."""
     service = BranchService(session, access)
-    branch = await service.set_status(branch_id, RecordStatus.INACTIVE, payload.version)
+    branch = await service.deactivate(branch_id, payload.version, usage)
     return BranchRead.model_validate(branch)
 
 

@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from typing import ClassVar
 
 from app.core.exceptions import AppError
+from app.modules.organizations import usage
 from app.modules.organizations.exceptions import OrganizationsError, organizations_error
 from app.modules.organizations.models import Branch, Department
 from app.modules.organizations.repositories.structure import (
@@ -34,6 +35,7 @@ def _ensure_same_branch(parent: Department | None, branch_id: uuid.UUID | None) 
 
 class DepartmentService(StructureService[Department]):
     model = Department
+    usage_target = usage.DEPARTMENT
     constraints: ClassVar[Mapping[str, str]] = {
         "uq_departments_organization_id_code": "code",
         "fk_departments_organization_id_branch_id_branches": "branch_id",

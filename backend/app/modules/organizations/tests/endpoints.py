@@ -6,45 +6,18 @@ module's routes exactly, so a new endpoint can't ship without both tests.
 
 import uuid
 from collections.abc import Callable
-from dataclasses import dataclass
 from typing import Any
 
 from app.modules.organizations import permissions
 from app.modules.organizations.tests.factories import OrgRecords
+from tests.support.api import Endpoint
 
 type Body = Callable[[OrgRecords], dict[str, Any]]
+type OrgEndpoint = Endpoint[OrgRecords]
 
 
-@dataclass(frozen=True)
-class Endpoint:
-    method: str
-    path: str
-    permission: str
-    resource: str
-    body: Body | None = None
-
-    @property
-    def kind(self) -> str:
-        """`list`, `create`, or `record` (acts on one existing record)."""
-        if "{id}" in self.path:
-            return "record"
-        return "list" if self.method == "GET" else "create"
-
-    @property
-    def name(self) -> str:
-        return f"{self.method} {self.path}"
-
-    def url(self, records: OrgRecords | None = None) -> str:
-        record_id = records.id_of(self.resource) if records else uuid.uuid7()
-        return self.path.format(id=record_id)
-
-    def payload(self, records: OrgRecords | None) -> dict[str, Any] | None:
-        if self.body is None:
-            return None
-        return self.body(records) if records else self.body(_placeholder_records())
-
-
-def _placeholder_records() -> OrgRecords:
+def placeholder_records() -> OrgRecords:
+    """Random ids, for requests that are refused before any record is looked up."""
     return OrgRecords(*(uuid.uuid7() for _ in range(5)))
 
 
@@ -54,7 +27,7 @@ def _version(_: OrgRecords) -> dict[str, Any]:
 
 def _endpoints(
     resource: str, prefix: str, permission: str, create: Body, update: Body, *, delete: bool = True
-) -> list[Endpoint]:
+) -> list[OrgEndpoint]:
     item = f"/api/v1/{prefix}/{{id}}"
     collection = f"/api/v1/{prefix}"
     endpoints = [
@@ -101,7 +74,7 @@ ORGANIZATION_ENDPOINTS = [
     )
 ]
 
-ENDPOINTS: list[Endpoint] = [
+ENDPOINTS: list[OrgEndpoint] = [
     *ORGANIZATION_ENDPOINTS,
     *_endpoints(
         "branch",
@@ -149,7 +122,3 @@ ENDPOINTS: list[Endpoint] = [
 LISTS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "list"]
 CREATES = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "create"]
 RECORD_ENDPOINTS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
-
-
-def endpoint_id(endpoint: Endpoint) -> str:
-    return endpoint.name

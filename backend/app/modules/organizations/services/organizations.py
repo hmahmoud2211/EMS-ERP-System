@@ -15,23 +15,25 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.permissions import AccessContext
+from app.modules.organizations import usage
 from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.exceptions import OrganizationsError, organizations_error
 from app.modules.organizations.models import Organization
 from app.modules.organizations.repositories import organizations as repository
 from app.modules.organizations.schemas.organizations import OrganizationCreate, OrganizationUpdate
-from app.modules.organizations.services.common import (
+from app.shared.repositories.reference import get_currency
+from app.shared.services.integrity import guarded_write
+from app.shared.services.query import ListQuery, Page
+from app.shared.services.records import (
     ReferenceCheck,
     apply,
     change_status,
     ensure_named,
     found,
     merged,
-    structure_scope,
+    organization_wide_scope,
 )
-from app.shared.repositories.reference import get_currency
-from app.shared.services.integrity import guarded_write
-from app.shared.services.query import ListQuery, Page
+from app.shared.services.usage import UsageChecks
 from app.shared.services.versioning import ensure_version
 
 CONSTRAINTS = {
@@ -46,7 +48,7 @@ NAMES = ("legal_name_en", "legal_name_ar")
 class OrganizationService:
     def __init__(self, session: AsyncSession, access: AccessContext) -> None:
         self.session = session
-        self.scope = structure_scope(access)
+        self.scope = organization_wide_scope(access)
 
     async def page(self, query: ListQuery) -> Page[Organization]:
         return await repository.page(self.session, self.scope, query)
@@ -78,19 +80,36 @@ class OrganizationService:
             apply(organization, changes)
         return await self._committed(organization.id)
 
-    async def set_status(
-        self, organization_id: uuid.UUID, target: RecordStatus, version: int
-    ) -> Organization:
-        """Mirrors the department tree: a parent stays active while it has active children."""
+    async def activate(self, organization_id: uuid.UUID, version: int) -> Organization:
+        """Mirrors the department tree: a child can't be active under an inactive parent."""
         self._require_group_scope()
         organization = await self.get(organization_id)
         blocker = None
-        if target is RecordStatus.ACTIVE:
-            parent = organization.parent_organization
-            if parent is not None and parent.status != RecordStatus.ACTIVE:
-                blocker = organizations_error(OrganizationsError.PARENT_INACTIVE)
-        elif await repository.has_active_children(self.session, organization.id):
+        parent = organization.parent_organization
+        if parent is not None and parent.status != RecordStatus.ACTIVE:
+            blocker = organizations_error(OrganizationsError.PARENT_INACTIVE)
+        return await self._change_status(organization, RecordStatus.ACTIVE, version, blocker)
+
+    async def deactivate(
+        self, organization_id: uuid.UUID, version: int, checks: UsageChecks
+    ) -> Organization:
+        """Refused while it has active child organizations or records of other modules in use."""
+        self._require_group_scope()
+        organization = await self.get(organization_id)
+        blocker = None
+        if await repository.has_active_children(self.session, organization.id) or (
+            await checks.in_use(self.session, usage.ORGANIZATION, organization.id, organization.id)
+        ):
             blocker = organizations_error(OrganizationsError.ACTIVE_DEPENDENTS)
+        return await self._change_status(organization, RecordStatus.INACTIVE, version, blocker)
+
+    async def _change_status(
+        self,
+        organization: Organization,
+        target: RecordStatus,
+        version: int,
+        blocker: AppError | None,
+    ) -> Organization:
         async with guarded_write(self.session, CONSTRAINTS):
             change_status(organization, target, version, blocker)
         return await self._committed(organization.id)

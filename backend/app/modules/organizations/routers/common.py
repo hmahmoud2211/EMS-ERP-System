@@ -2,7 +2,7 @@
 
 from typing import Annotated, Any
 
-from fastapi import Depends, Request, Response
+from fastapi import Depends
 
 from app.core.exceptions import error_responses
 from app.core.permissions import AccessContext, require_permission
@@ -24,9 +24,3 @@ CanManageTeams = Annotated[AccessContext, Depends(require_permission(permissions
 CanManagePositions = Annotated[
     AccessContext, Depends(require_permission(permissions.POSITIONS_MANAGE))
 ]
-
-
-def set_location(request: Request, response: Response, route_name: str, **params: Any) -> None:
-    """The `Location` header of a `201 Created` response."""
-    path = request.app.url_path_for(route_name, **{k: str(v) for k, v in params.items()})
-    response.headers["Location"] = str(path)

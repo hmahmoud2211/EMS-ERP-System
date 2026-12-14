@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
     from app.core.resources import AppResources
     from app.core.security import Authenticator
+    from app.shared.services.usage import UsageCheck
 
 type ReadinessCheck = Callable[[AppResources], Awaitable[None]]
 
@@ -31,6 +32,8 @@ class ModuleRegistry:
     # Set by `auth` (P1-09) and `access` (P1-12). While unset, protected routes fail closed.
     authenticator: Authenticator | None = None
     permission_resolver: PermissionResolver | None = None
+    # `<module>.<resource>` -> checks that records of higher modules still depend on a record.
+    usage_checks: dict[str, list[UsageCheck]] = field(default_factory=dict)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
@@ -55,6 +58,14 @@ class ModuleRegistry:
                 msg = f"Permission {definition.code!r} is already registered"
                 raise RegistryError(msg)
             self.permissions[definition.code] = definition
+
+    def add_usage_check(self, target: str, check: UsageCheck) -> None:
+        """Registers a check that `target` records (`<module>.<resource>`) are still in use."""
+        checks = self.usage_checks.setdefault(target, [])
+        if check in checks:
+            msg = f"Usage check for {target!r} is already registered"
+            raise RegistryError(msg)
+        checks.append(check)
 
     def set_authenticator(self, authenticator: Authenticator) -> None:
         if self.authenticator is not None:
