@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.modules.auth.models import AuthSession, RefreshToken
 from app.modules.auth.services.events import ClientInfo
-from app.modules.auth.services.tokens import codec_for, new_refresh_token
+from app.modules.auth.services.tokens import codec_for, new_opaque_token
 
 SESSION_LIFETIME: Final = timedelta(days=90)
 IDLE_TIMEOUT: Final = timedelta(days=30)
@@ -66,7 +66,7 @@ def issue_tokens(
     rotated_from_id: uuid.UUID | None = None,
 ) -> IssuedTokens:
     """A new access token and a new refresh token in the session's chain."""
-    token, token_hash = new_refresh_token()
+    token, token_hash = new_opaque_token()
     session.add(
         RefreshToken(
             session_id=auth_session.id,

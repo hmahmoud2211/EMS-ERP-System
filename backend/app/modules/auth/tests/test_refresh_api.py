@@ -8,7 +8,7 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.auth.models import AuthSession, LoginEvent, RefreshToken
-from app.modules.auth.services.tokens import hash_refresh_token
+from app.modules.auth.services.tokens import hash_token
 from app.modules.auth.tests.api import ME, refresh, sign_in, tokens_of
 from app.modules.users.interface import User
 from app.modules.users.tests.factories import Account
@@ -16,7 +16,7 @@ from tests.support.api import error_code
 
 
 async def _token_row(session: AsyncSession, token: str) -> RefreshToken:
-    statement = select(RefreshToken).where(RefreshToken.token_hash == hash_refresh_token(token))
+    statement = select(RefreshToken).where(RefreshToken.token_hash == hash_token(token))
     return (await session.execute(statement.execution_options(populate_existing=True))).scalar_one()
 
 

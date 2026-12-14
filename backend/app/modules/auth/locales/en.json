@@ -1,0 +1,23 @@
+{
+  "errors": {
+    "auth": {
+      "reset_token_invalid": "This password reset link is invalid or has expired. Ask for a new one.",
+      "verification_token_invalid": "This verification link is invalid or has expired. Ask for a new one.",
+      "email_already_verified": "Your email address is already verified."
+    }
+  },
+  "emails": {
+    "auth": {
+      "password_reset": {
+        "subject": "Reset your EMS ERP password",
+        "body": "Hello {name},\n\nSomeone asked to reset the password of your EMS ERP account. Open this link on your phone to choose a new password. It works once, for {minutes} minutes.\n\nIf you didn't ask for this, ignore this email: your password stays the same.",
+        "action": "Reset password"
+      },
+      "email_verification": {
+        "subject": "Verify your EMS ERP email address",
+        "body": "Hello {name},\n\nOpen this link on your phone to confirm that this address belongs to your EMS ERP account. It works once, for {hours} hours.\n\nIf you don't use EMS ERP, ignore this email.",
+        "action": "Verify email address"
+      }
+    }
+  }
+}

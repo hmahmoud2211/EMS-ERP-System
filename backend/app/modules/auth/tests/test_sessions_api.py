@@ -104,7 +104,7 @@ async def test_a_password_change_ends_every_other_session(
     client = unlimited_client
     current = await sign_in(client, member)
     other = await sign_in(client, member)
-    body = {"current_password": PASSWORD, "new_password": "synthetic-new-pass-2"}
+    body = {"current_password": PASSWORD, "new_password": "maple-river-stone-2"}
 
     assert (
         await client.post(f"{ME}/password", headers=current.headers, json=body)
@@ -113,7 +113,7 @@ async def test_a_password_change_ends_every_other_session(
     assert (await client.get(ME, headers=current.headers)).status_code == 200
     assert error_code(await client.get(ME, headers=other.headers)) == (401, "token_invalid")
     assert error_code(await login(client, member.email)) == (401, "invalid_credentials")
-    assert (await login(client, member.email, "synthetic-new-pass-2")).status_code == 200
+    assert (await login(client, member.email, "maple-river-stone-2")).status_code == 200
 
 
 async def test_a_forced_password_change_blocks_everything_but_me(
@@ -139,7 +139,7 @@ async def test_a_forced_password_change_blocks_everything_but_me(
     )
     assert (await client.get(ME, headers=tokens.headers)).status_code == 200
     assert (await client.get(SESSIONS, headers=tokens.headers)).status_code == 200
-    body = {"current_password": PASSWORD, "new_password": "synthetic-new-pass-2"}
+    body = {"current_password": PASSWORD, "new_password": "maple-river-stone-2"}
     assert (
         await client.post(f"{ME}/password", headers=tokens.headers, json=body)
     ).status_code == 204

@@ -16,3 +16,5 @@ class LoginEventType(StrEnum):
     LOGOUT = "logout"
     TOKEN_REUSE = "token_reuse"  # noqa: S105  # An event type, not a credential.
     LOCKED = "locked"
+    PASSWORD_RESET_REQUESTED = "password_reset_requested"  # noqa: S105
+    PASSWORD_RESET = "password_reset"  # noqa: S105

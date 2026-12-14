@@ -24,7 +24,7 @@ from app.modules.auth.models import AuthSession, RefreshToken
 from app.modules.auth.repositories.sessions import SessionRepository
 from app.modules.auth.services.events import ClientInfo, record_event
 from app.modules.auth.services.issuing import IssuedTokens, is_usable, issue_tokens
-from app.modules.auth.services.tokens import hash_refresh_token
+from app.modules.auth.services.tokens import hash_token
 from app.modules.users.interface import UserStatus
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
@@ -44,7 +44,7 @@ class RefreshService:
         self.repository = SessionRepository(session)
 
     async def refresh(self, token: str, client: ClientInfo) -> IssuedTokens:
-        token_hash = hash_refresh_token(token)
+        token_hash = hash_token(token)
         session_id = await self.repository.session_id_of(token_hash)
         if session_id is None:
             raise _invalid()

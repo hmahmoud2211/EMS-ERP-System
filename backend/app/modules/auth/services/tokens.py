@@ -111,11 +111,11 @@ def codec_for(settings: Settings) -> AccessTokenCodec:
     )
 
 
-def new_refresh_token() -> tuple[str, bytes]:
-    """A new refresh token and the hash to store."""
+def new_opaque_token() -> tuple[str, bytes]:
+    """A new 256-bit token and the hash to store: refresh, reset, and verification tokens."""
     token = secrets.token_urlsafe(32)
-    return token, hash_refresh_token(token)
+    return token, hash_token(token)
 
 
-def hash_refresh_token(token: str) -> bytes:
+def hash_token(token: str) -> bytes:
     return hashlib.sha256(token.encode()).digest()

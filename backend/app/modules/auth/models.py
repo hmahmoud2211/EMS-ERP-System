@@ -64,6 +64,37 @@ class RefreshToken(UuidPrimaryKeyMixin, Base):
     )
 
 
+class _OneTimeToken(UuidPrimaryKeyMixin):
+    """A token sent by email: single use, short-lived, stored as a SHA-256 hash (SECURITY §3.3)."""
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id"))
+    token_hash: Mapped[bytes] = mapped_column(LargeBinary(32), unique=True)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    expires_at: Mapped[datetime]
+    used_at: Mapped[datetime | None]
+
+
+class PasswordResetToken(_OneTimeToken, Base):
+    __tablename__ = "password_reset_tokens"
+
+    __table_args__ = (
+        Index(None, "user_id"),
+        CheckConstraint("octet_length(token_hash) = 32", name="token_hash_sha256"),
+    )
+
+
+class EmailVerificationToken(_OneTimeToken, Base):
+    __tablename__ = "email_verification_tokens"
+
+    # The address being verified. Changing the account's email makes the token useless.
+    email: Mapped[str] = mapped_column(String(254))
+
+    __table_args__ = (
+        Index(None, "user_id"),
+        CheckConstraint("octet_length(token_hash) = 32", name="token_hash_sha256"),
+    )
+
+
 class LoginEvent(UuidPrimaryKeyMixin, Base):
     """One sign-in attempt, logout, or token event (SECURITY §3.2). Never updated."""
 
