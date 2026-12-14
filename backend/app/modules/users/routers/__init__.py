@@ -2,6 +2,6 @@
 
 from fastapi import APIRouter
 
-from app.modules.users.routers import actions, me, users
+from app.modules.users.routers import actions, me, mfa, users
 
-ROUTERS: tuple[APIRouter, ...] = (users.router, actions.router, me.router)
+ROUTERS: tuple[APIRouter, ...] = (users.router, actions.router, me.router, mfa.router)

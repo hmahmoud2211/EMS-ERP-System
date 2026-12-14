@@ -53,6 +53,7 @@ class UserListItem(UserSummary):
     status: UserStatus
     locked_until: datetime | None
     last_login_at: datetime | None
+    mfa_enabled: bool
     version: int
 
 

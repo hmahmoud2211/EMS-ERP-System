@@ -6,6 +6,7 @@
   `auth` owns the session that a successful check opens.
 - `get_user_summary` and `get_user_type`: for responses, and for `employees` to check that the
   account it links to an employee is an internal one.
+- `verify_second_factor`: a TOTP or recovery code, for MFA at sign-in and for step-up (§3.7).
 - `get_recovery_account`, `reset_password`, and `mark_email_verified`: for the password-reset and
   email-verification flows of `auth` (SECURITY §3.6). `NewPassword` is the field for a new one.
 """
@@ -33,12 +34,18 @@ from app.modules.users.services.recovery import (
     mark_email_verified,
 )
 from app.modules.users.services.recovery import reset_password as _reset_password
+from app.modules.users.services.second_factor import SecondFactorCheck
+from app.modules.users.services.second_factor import (
+    verify_second_factor as _verify_second_factor,
+)
 from app.shared.services.email import EmailQueue
+from app.shared.services.encryption import secret_box_for
 
 __all__ = [
     "FailureReason",
     "NewPassword",
     "RecoveryAccount",
+    "SecondFactorCheck",
     "SignInOutcome",
     "SignInResult",
     "User",
@@ -52,6 +59,7 @@ __all__ = [
     "get_user_type",
     "mark_email_verified",
     "reset_password",
+    "verify_second_factor",
 ]
 
 
@@ -90,3 +98,22 @@ async def reset_password(
 ) -> None:
     """Applies the password policy and sets the password; the caller commits and ends sessions."""
     await _reset_password(session, passwords_for(settings), user_id, password, emails)
+
+
+async def verify_second_factor(
+    session: AsyncSession,
+    settings: Settings,
+    user_id: uuid.UUID,
+    code: str,
+    *,
+    allow_recovery_code: bool,
+    emails: EmailQueue | None = None,
+) -> SecondFactorCheck:
+    """Checks a TOTP code (never twice) or, if allowed, uses up a recovery code. Caller commits.
+
+    `emails` receives the notice that a recovery code was used.
+    """
+    box = secret_box_for(settings)
+    return await _verify_second_factor(
+        session, box, user_id, code, allow_recovery_code=allow_recovery_code, emails=emails
+    )

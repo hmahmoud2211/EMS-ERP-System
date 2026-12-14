@@ -21,6 +21,7 @@ CanUnlock = Annotated[AccessContext, Depends(require_permission(permissions.UNLO
 CanRevokeSessions = Annotated[
     AccessContext, Depends(require_permission(permissions.REVOKE_SESSIONS))
 ]
+CanResetMfa = Annotated[AccessContext, Depends(require_permission(permissions.RESET_MFA))]
 
 
 def _passwords(resources: Resources) -> Passwords:

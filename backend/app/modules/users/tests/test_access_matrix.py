@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.api.v1.router import access_rules
 from app.core.permissions import require_authenticated
 from app.modules.users.models import User
-from app.modules.users.routers import actions, me, users
+from app.modules.users.routers import actions, me, mfa, users
 from app.modules.users.tests.conftest import ALL_PERMISSIONS
 from app.modules.users.tests.endpoints import ENDPOINTS, UserEndpoint, placeholder_records
 from app.modules.users.tests.factories import Account, UserRecords
@@ -35,17 +35,18 @@ PRECONDITION: dict[str, dict[str, object]] = {
     "POST /api/v1/users/{id}/actions/unlock": {
         "locked_until": datetime.now(UTC) + timedelta(days=365)
     },
+    "POST /api/v1/users/{id}/actions/reset-mfa": {"mfa_enabled": True},
 }
 
 
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
     routes = declared_routes([users.router, actions.router])
     assert {(e.method, e.path): e.permission for e in ENDPOINTS} == routes
-    assert len(ENDPOINTS) == 8
+    assert len(ENDPOINTS) == 9
 
 
 def test_me_routes_need_only_a_signed_in_user() -> None:
-    for route in me.router.routes:
+    for route in [*me.router.routes, *mfa.router.routes]:
         assert access_rules(route) == [require_authenticated]  # type: ignore[arg-type]
 
 

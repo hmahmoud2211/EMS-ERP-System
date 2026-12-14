@@ -17,6 +17,10 @@ class UserStatus(StrEnum):
     SUSPENDED = "suspended"
 
 
+class MfaFactorType(StrEnum):
+    TOTP = "totp"
+
+
 class Locale(StrEnum):
     AR = "ar"
     EN = "en"

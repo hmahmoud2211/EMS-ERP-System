@@ -2,13 +2,15 @@
 
 import uuid
 
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Depends, status
 
 from app.core.database import DbSession
+from app.core.permissions import require_recent_authentication
 from app.core.security import Sessions
 from app.modules.users.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
+    CanResetMfa,
     CanRevokeSessions,
     CanSuspend,
     CanUnlock,
@@ -16,6 +18,7 @@ from app.modules.users.routers.common import (
 from app.modules.users.schemas.users import SuspendUserRequest, UserRead
 from app.modules.users.services.accounts import UserAdminService
 from app.shared.schemas.base import ActionRequest
+from app.shared.services.email import Emails
 
 router = APIRouter(prefix="/users/{user_id}/actions", tags=TAGS)
 
@@ -61,3 +64,25 @@ async def revoke_sessions(
 ) -> None:
     """Ends every session of the user, for example after a lost phone."""
     await UserAdminService(session, access).revoke_sessions(user_id, sessions)
+
+
+@router.post(
+    "/reset-mfa",
+    name="users_reset_mfa",
+    responses=CONFLICT_RESPONSES,
+    dependencies=[Depends(require_recent_authentication)],
+)
+async def reset_mfa(
+    user_id: uuid.UUID,
+    payload: ActionRequest,
+    session: DbSession,
+    access: CanResetMfa,
+    *,
+    sessions: Sessions,
+    emails: Emails,
+) -> UserRead:
+    """Turns MFA off, for a user who lost their phone and codes. Ends every session. Step-up."""
+    service = UserAdminService(session, access)
+    return UserRead.model_validate(
+        await service.reset_mfa(user_id, payload.version, sessions, emails)
+    )

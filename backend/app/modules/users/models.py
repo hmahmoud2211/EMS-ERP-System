@@ -1,4 +1,4 @@
-"""User accounts and their password history (DATABASE_SCHEMA §4).
+"""User accounts, their password history, and their second factors (DATABASE_SCHEMA §4).
 
 Users are global: one account can work in several organizations of the group (SECURITY §3.1).
 Email addresses are stored lower-case and are unique.
@@ -7,10 +7,21 @@ Email addresses are stored lower-case and are unique.
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, ForeignKey, Index, String, false, func, text
+from sqlalchemy import (
+    BigInteger,
+    CheckConstraint,
+    ForeignKey,
+    Index,
+    LargeBinary,
+    String,
+    UniqueConstraint,
+    false,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.modules.users.enums import Locale, UserStatus, UserType
+from app.modules.users.enums import Locale, MfaFactorType, UserStatus, UserType
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import enum_check
@@ -37,6 +48,8 @@ class User(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Bas
     last_failed_login_at: Mapped[datetime | None]
     locked_until: Mapped[datetime | None]
     last_login_at: Mapped[datetime | None]
+    # True while a confirmed TOTP factor exists: sign-in then asks for a code (SECURITY §3.7).
+    mfa_enabled: Mapped[bool] = mapped_column(server_default=false())
     status: Mapped[str] = mapped_column(
         String(20), server_default=UserStatus.ACTIVE.value, sort_order=90
     )
@@ -61,3 +74,39 @@ class PasswordHistory(UuidPrimaryKeyMixin, Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     __table_args__ = (Index(None, "user_id", "created_at"),)
+
+
+class MfaFactor(UuidPrimaryKeyMixin, Base):
+    """A second factor. Only TOTP for now; one per user, pending until its first code."""
+
+    __tablename__ = "mfa_factors"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    factor_type: Mapped[str] = mapped_column(String(20))
+    # Sealed with the data-encryption key and bound to the user (SECURITY §8, D-069).
+    secret_encrypted: Mapped[bytes] = mapped_column(LargeBinary)
+    # The last time step whose code was accepted: no code of that step or before works again.
+    last_used_step: Mapped[int | None] = mapped_column(BigInteger)
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    confirmed_at: Mapped[datetime | None]
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "factor_type"),
+        enum_check("factor_type", MfaFactorType),
+    )
+
+
+class MfaRecoveryCode(UuidPrimaryKeyMixin, Base):
+    """A single-use recovery code, stored as a SHA-256 hash."""
+
+    __tablename__ = "mfa_recovery_codes"
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    code_hash: Mapped[bytes] = mapped_column(LargeBinary(32))
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    used_at: Mapped[datetime | None]
+
+    __table_args__ = (
+        UniqueConstraint("user_id", "code_hash"),
+        CheckConstraint("octet_length(code_hash) = 32", name="code_hash_sha256"),
+    )

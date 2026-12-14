@@ -20,6 +20,7 @@ class MeRead(ResponseSchema):
     must_change_password: bool
     password_changed_at: datetime | None
     last_login_at: datetime | None
+    mfa_enabled: bool
 
 
 class PasswordChangeRequest(RequestSchema):

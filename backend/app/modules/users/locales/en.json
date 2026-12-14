@@ -1,7 +1,10 @@
 {
   "errors": {
     "users": {
-      "self_suspension": "You can't suspend your own account."
+      "self_suspension": "You can't suspend your own account.",
+      "mfa_already_enabled": "Two-step verification is already on. Turn it off first to set it up again.",
+      "mfa_not_enabled": "Two-step verification is not on for this account.",
+      "mfa_enrollment_not_started": "Start setting up two-step verification first."
     }
   },
   "emails": {
@@ -9,6 +12,26 @@
       "password_changed": {
         "subject": "Your EMS ERP password was changed",
         "body": "Hello {name},\n\nThe password of your EMS ERP account was just changed, and every other device was signed out.\n\nIf you didn't do this, contact your IT administrator at once."
+      },
+      "mfa_enabled": {
+        "subject": "Two-step verification is on for your EMS ERP account",
+        "body": "Hello {name},\n\nTwo-step verification was just turned on for your EMS ERP account. Signing in now needs a code from your authenticator app. Keep your recovery codes somewhere safe.\n\nIf you didn't do this, contact your IT administrator at once."
+      },
+      "mfa_disabled": {
+        "subject": "Two-step verification is off for your EMS ERP account",
+        "body": "Hello {name},\n\nTwo-step verification was just turned off for your EMS ERP account, and its recovery codes were deleted.\n\nIf you didn't do this, change your password and contact your IT administrator at once."
+      },
+      "mfa_reset": {
+        "subject": "An administrator turned off two-step verification",
+        "body": "Hello {name},\n\nAn administrator turned off two-step verification for your EMS ERP account and signed out every device. Sign in with your password and set it up again.\n\nIf you didn't ask for this, contact your IT administrator at once."
+      },
+      "recovery_codes_replaced": {
+        "subject": "New recovery codes for your EMS ERP account",
+        "body": "Hello {name},\n\nNew recovery codes were just created for your EMS ERP account. The old codes no longer work.\n\nIf you didn't do this, contact your IT administrator at once."
+      },
+      "recovery_code_used": {
+        "subject": "A recovery code was used for your EMS ERP account",
+        "body": "Hello {name},\n\nA recovery code was just used to confirm your identity in EMS ERP. You have {left} codes left. Create new ones from the security settings before they run out.\n\nIf you didn't do this, change your password and contact your IT administrator at once."
       }
     }
   }

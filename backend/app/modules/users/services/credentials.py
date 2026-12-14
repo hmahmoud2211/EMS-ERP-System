@@ -54,6 +54,8 @@ class SignInResult:
     # This attempt was the one that locked the account.
     locked_now: bool = False
     password_change_required: bool = False
+    # The password was right, and sign-in still needs a second-factor code (SECURITY §3.2).
+    mfa_required: bool = False
 
 
 def backoff(failures: int) -> timedelta:
@@ -95,7 +97,10 @@ async def check_password(
         rehash["password_hash"] = await passwords.hash(password)
     await repository.record_sign_in(user.id, now, **rehash)
     return SignInResult(
-        SignInOutcome.OK, user.id, password_change_required=user.must_change_password
+        SignInOutcome.OK,
+        user.id,
+        password_change_required=user.must_change_password,
+        mfa_required=user.mfa_enabled,
     )
 
 

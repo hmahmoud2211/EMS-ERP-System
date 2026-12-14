@@ -1,6 +1,6 @@
 """Permissions of the `users` module (PERMISSIONS §4.1).
 
-`users.export` comes with the shared export service and `users.reset_mfa` with MFA (P1-11).
+`users.export` comes with the shared export service. `users.reset_mfa` needs step-up (§9).
 """
 
 from typing import Final
@@ -15,6 +15,7 @@ UPDATE: Final = "users.update"
 SUSPEND: Final = "users.suspend"
 UNLOCK: Final = "users.unlock"
 REVOKE_SESSIONS: Final = "users.sessions.revoke"
+RESET_MFA: Final = "users.reset_mfa"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW, "View user accounts"),
@@ -23,4 +24,5 @@ PERMISSIONS: Final = (
     PermissionDefinition(SUSPEND, "Suspend and reactivate user accounts; suspending ends sessions"),
     PermissionDefinition(UNLOCK, "Clear a temporary sign-in lock"),
     PermissionDefinition(REVOKE_SESSIONS, "End another user's sessions"),
+    PermissionDefinition(RESET_MFA, "Turn off another user's MFA, for example after a lost phone"),
 )

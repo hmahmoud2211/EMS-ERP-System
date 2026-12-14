@@ -1,4 +1,4 @@
-"""Account administration: create, update, suspend, reactivate, unlock, and end sessions.
+"""Account administration: create, update, suspend, reactivate, unlock, end sessions, reset MFA.
 
 User accounts belong to no single organization, so every action needs a grant that spans all of
 them (`all` scope, D-064) until `access` defines organization membership (P1-12). Suspending an
@@ -17,11 +17,14 @@ from app.core.security import SessionEndReason, SessionRevocation
 from app.modules.users.enums import UserStatus, UserType
 from app.modules.users.exceptions import UsersError, users_error
 from app.modules.users.models import User
+from app.modules.users.repositories.mfa import MfaRepository
 from app.modules.users.repositories.users import UserRepository
 from app.modules.users.schemas.users import SuspendUserRequest, UserCreate, UserUpdate
 from app.modules.users.services.credentials import BACKOFF_AFTER
+from app.modules.users.services.notices import account_email
 from app.modules.users.services.passwords import Passwords
 from app.modules.users.services.policy import ensure_not_guessable, remember_password
+from app.shared.services.email import EmailQueue
 from app.shared.services.integrity import guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import apply, change_status, found, group_wide_scope
@@ -104,6 +107,22 @@ class UserAdminService:
         user = await self.get(user_id)
         await sessions.revoke(self.session, user.id, SessionEndReason.ADMIN)
         await self.session.commit()
+
+    async def reset_mfa(
+        self, user_id: uuid.UUID, version: int, sessions: SessionRevocation, emails: EmailQueue
+    ) -> User:
+        """Turns MFA off, for example after a lost phone, and ends every session (step-up)."""
+        user = await self.get(user_id)
+        ensure_version(user.version, version)
+        if not user.mfa_enabled:
+            raise users_error(UsersError.MFA_NOT_ENABLED)
+        await MfaRepository(self.session).remove_all(user.id)
+        apply(user, {"mfa_enabled": False})
+        await self.session.flush()
+        await sessions.revoke(self.session, user.id, SessionEndReason.ADMIN)
+        reset = await self._committed(user.id)
+        emails.queue(account_email("mfa_reset", reset))
+        return reset
 
     async def _committed(self, user_id: uuid.UUID) -> User:
         await self.session.commit()

@@ -50,4 +50,5 @@ ENDPOINTS: list[UserEndpoint] = [
     Endpoint("POST", f"{_ACTIONS}/reactivate", permissions.SUSPEND, "user", _version),
     Endpoint("POST", f"{_ACTIONS}/unlock", permissions.UNLOCK, "user", _version),
     Endpoint("POST", f"{_ACTIONS}/revoke-sessions", permissions.REVOKE_SESSIONS, "user"),
+    Endpoint("POST", f"{_ACTIONS}/reset-mfa", permissions.RESET_MFA, "user", _version),
 ]
