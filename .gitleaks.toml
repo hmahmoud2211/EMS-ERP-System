@@ -11,3 +11,13 @@ regexTarget = "line"
 regexes = [
   '''Idempotency-Key: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}''',
 ]
+
+[[allowlists]]
+description = "Synthetic word-list passphrases used only by the backend test suites (D-071); never valid credentials anywhere"
+condition = "AND"
+paths = [
+  '''(^|/)backend/app/modules/[a-z_]+/tests/[a-z_]+\.py$''',
+]
+regexes = [
+  '''^(maple-river-stone|cedar-valley-brook)-[0-9]$''',
+]
