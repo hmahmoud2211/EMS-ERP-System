@@ -8,7 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.permissions import AccessContext
 from app.modules.employees.models import Employee
 from app.modules.employees.repositories.employees import EmployeeRepository
-from app.shared.services.records import found, organization_wide_scope
+from app.shared.services.records import found, record_scope
 
 # Constraint name -> request field, for violations reported by the database.
 CONSTRAINTS: Final = {
@@ -28,7 +28,7 @@ CONSTRAINTS: Final = {
 class EmployeeServiceBase:
     def __init__(self, session: AsyncSession, access: AccessContext) -> None:
         self.session = session
-        self.scope = organization_wide_scope(access)
+        self.scope = record_scope(access)
         self.repository = EmployeeRepository(session, self.scope)
 
     async def get(self, employee_id: uuid.UUID) -> Employee:

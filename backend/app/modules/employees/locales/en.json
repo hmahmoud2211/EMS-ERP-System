@@ -6,5 +6,16 @@
       "placement_inactive": "The employee's branch, department, team, position, or manager is inactive. Update the placement first.",
       "has_direct_reports": "Assign the employee's direct reports to another manager first."
     }
+  },
+  "permissions": {
+    "employees": {
+      "directory": {
+        "view": "View the employee directory: names, positions, departments, work contacts"
+      },
+      "view": "View full employee records, including placement and status",
+      "create": "Create employee records",
+      "update": "Update employee records: placement, manager, head and lead flags, status",
+      "delete": "Delete employee records that nothing refers to"
+    }
   }
 }

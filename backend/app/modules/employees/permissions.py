@@ -1,5 +1,7 @@
 """Permissions of the `employees` module (PERMISSIONS §4.1).
 
+Their descriptions are `permissions.employees.*` in the module's catalogs.
+
 `employees.export` comes with the shared export service, which doesn't exist yet. The Phase 3 field
 permissions (salary, bank accounts, national id, medical) come with those fields.
 """
@@ -17,13 +19,9 @@ UPDATE: Final = "employees.update"
 DELETE: Final = "employees.delete"
 
 PERMISSIONS: Final = (
-    PermissionDefinition(
-        DIRECTORY_VIEW, "View the employee directory: names, positions, departments, work contacts"
-    ),
-    PermissionDefinition(VIEW, "View full employee records, including placement and status"),
-    PermissionDefinition(CREATE, "Create employee records"),
-    PermissionDefinition(
-        UPDATE, "Update employee records: placement, manager, head and lead flags, status"
-    ),
-    PermissionDefinition(DELETE, "Delete employee records that nothing refers to"),
+    PermissionDefinition(DIRECTORY_VIEW),
+    PermissionDefinition(VIEW),
+    PermissionDefinition(CREATE),
+    PermissionDefinition(UPDATE),
+    PermissionDefinition(DELETE),
 )

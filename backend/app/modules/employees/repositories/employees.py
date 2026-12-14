@@ -1,7 +1,8 @@
 """Queries for employee records and reporting lines. Repositories never commit (Rule §11).
 
-Every query applies the organization filter from the caller's OrgScope. Reporting lines are walked
-with recursive queries, one round trip each, and a depth limit that stops a corrupted chain.
+Every query applies the organization filter from the caller's OrgScope, and record lookups also
+apply a narrow grant's reach. Reporting lines are walked with recursive queries, one round trip
+each, and a depth limit that stops a corrupted chain.
 """
 
 import uuid
@@ -13,6 +14,7 @@ from sqlalchemy.orm import selectinload
 
 from app.modules.employees.enums import CURRENT_STATUSES, EmployeeStatus
 from app.modules.employees.models import Employee
+from app.modules.employees.repositories.reach import in_reach
 from app.shared.services.locks import lock_for_transaction
 from app.shared.services.query import ListQuery, Page, paginate
 from app.shared.services.scope import OrgScope
@@ -37,7 +39,10 @@ class EmployeeRepository:
         self.scope = scope
 
     def scoped(self) -> Select[Employee]:
-        return select(Employee).where(self.scope.where(Employee.organization_id))
+        """The organization's records, narrowed to the reach of a narrow grant (D-072)."""
+        statement = select(Employee).where(self.scope.where(Employee.organization_id))
+        reach = self.scope.narrow_reach
+        return statement if reach is None else statement.where(in_reach(reach))
 
     def directory(self) -> Select[Employee]:
         """Active employees only, with the summaries a directory entry shows."""

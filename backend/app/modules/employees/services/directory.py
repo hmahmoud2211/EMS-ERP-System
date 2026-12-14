@@ -12,7 +12,7 @@ from app.core.permissions import AccessContext
 from app.modules.employees.models import Employee
 from app.modules.employees.repositories.employees import EmployeeRepository
 from app.shared.services.query import ListQuery, Page, paginate
-from app.shared.services.records import found, organization_wide_scope
+from app.shared.services.records import found, record_scope
 
 
 @dataclass(frozen=True)
@@ -25,7 +25,7 @@ class ReportingLineRecords:
 class DirectoryService:
     def __init__(self, session: AsyncSession, access: AccessContext) -> None:
         self.session = session
-        self.repository = EmployeeRepository(session, organization_wide_scope(access))
+        self.repository = EmployeeRepository(session, record_scope(access))
 
     async def page(self, query: ListQuery) -> Page[Employee]:
         return await paginate(self.session, self.repository.directory(), query)

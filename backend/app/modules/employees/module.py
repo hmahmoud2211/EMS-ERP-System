@@ -1,6 +1,7 @@
 """Registers the `employees` module with the kernel (ARCHITECTURE §6.3)."""
 
 from app.modules.employees.permissions import MODULE_ID, PERMISSIONS
+from app.modules.employees.placement import EmployeePlacements, memberships
 from app.modules.employees.repositories.usage import USAGE_CHECKS
 from app.modules.employees.routers import ROUTERS
 from app.shared.registries import ModuleRegistry
@@ -13,3 +14,6 @@ def register(registry: ModuleRegistry) -> None:
     # Structure records stay active while anyone still employed is placed in them.
     for target, check in USAGE_CHECKS.items():
         registry.add_usage_check(target, check)
+    # Where each signed-in user works, for the data scopes, and who belongs where (D-072).
+    registry.set_placement_provider(EmployeePlacements())
+    registry.add_membership_query(memberships)
