@@ -48,6 +48,7 @@
     "inactive_reference": "السجل المشار إليه غير مفعّل.",
     "incorrect": "هذه القيمة غير صحيحة.",
     "password_reused": "اختر كلمة مرور لم تستخدمها مؤخرًا.",
+    "too_common": "كلمة المرور هذه سهلة التخمين.",
     "current_version": "الإصدار الحالي هو {current_version}."
   }
 }

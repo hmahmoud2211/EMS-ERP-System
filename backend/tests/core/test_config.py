@@ -8,6 +8,7 @@ VALID = {
     "database_migration_url": "postgresql+psycopg://ems_owner:synthetic@localhost:5433/ems_erp",
     "redis_url": "redis://:synthetic@localhost:6379/0",
     "auth_jwt_keys": "k1:" + "s" * 48,
+    "smtp_security": "starttls",
 }
 
 
@@ -72,3 +73,17 @@ def test_rejects_malformed_signing_keys_without_echoing_them(raw: str) -> None:
     assert raw not in str(error.value)
     assert "sssss" not in str(error.value)
     assert "aaaaa" not in str(error.value)
+
+
+def test_smtp_must_be_encrypted_outside_development_and_tests() -> None:
+    for environment in (Environment.STAGING, Environment.PRODUCTION):
+        with pytest.raises(ValidationError, match="SMTP_SECURITY"):
+            make_settings(app_environment=environment, smtp_security="none")
+        assert make_settings(app_environment=environment, smtp_security="tls")
+    for environment in (Environment.DEVELOPMENT, Environment.TEST):
+        assert make_settings(app_environment=environment, smtp_security="none")
+
+
+def test_the_smtp_password_never_appears_in_the_settings_repr() -> None:
+    settings = make_settings(smtp_username="relay", smtp_password="synthetic-smtp-secret")
+    assert "synthetic-smtp-secret" not in repr(settings)

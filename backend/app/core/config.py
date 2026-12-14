@@ -40,6 +40,12 @@ def parse_signing_keys(raw: str) -> tuple[tuple[str, str], ...]:
     return tuple(keys)
 
 
+class SmtpSecurity(StrEnum):
+    NONE = "none"  # Development and tests only (Mailpit).
+    STARTTLS = "starttls"
+    TLS = "tls"
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=_ROOT_ENV_FILE,
@@ -76,6 +82,20 @@ class Settings(BaseSettings):
     password_hash_parallelism: int = Field(default=4, ge=1, le=16)
     # Redis rate limits (API_CONVENTIONS §18). Only tests that don't exercise them turn them off.
     rate_limits_enabled: bool = True
+    # Prefixes the rate-limit keys when several deployments share one Redis.
+    rate_limit_namespace: str = Field(default="", pattern=r"^[a-z0-9-]{0,32}$")
+
+    # Outgoing email (D-067). Development and tests use Mailpit, which keeps every message.
+    smtp_host: str = "localhost"
+    smtp_port: int = Field(default=1025, ge=1, le=65535)
+    smtp_security: SmtpSecurity = SmtpSecurity.NONE
+    smtp_username: str | None = None
+    smtp_password: SecretStr | None = None
+    smtp_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
+    email_from_address: str = "no-reply@ems-erp.invalid"
+    email_from_name: str = "EMS ERP"
+    # Where links in emails point: the mobile app's URL scheme or a universal-link domain.
+    email_link_base_url: str = "emserp://"
 
     @field_validator("database_url", "database_migration_url")
     @classmethod
@@ -122,6 +142,11 @@ class Settings(BaseSettings):
             self.auth_jwt_keys is None
         ):
             msg = "AUTH_JWT_KEYS is required in staging and production"
+            raise ValueError(msg)
+        if self.app_environment in {Environment.STAGING, Environment.PRODUCTION} and (
+            self.smtp_security is SmtpSecurity.NONE
+        ):
+            msg = "SMTP_SECURITY must be starttls or tls in staging and production"
             raise ValueError(msg)
         return self
 

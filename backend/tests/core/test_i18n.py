@@ -50,8 +50,9 @@ def test_module_messages_are_merged_under_their_own_namespace() -> None:
         module_id = directory.parent.name
         for locale in SUPPORTED_LOCALES:
             data = json.loads((directory / f"{locale}.json").read_text("utf-8"))
-            for key in data["errors"][module_id]:
-                assert has_message(f"errors.{module_id}.{key}", locale)
+            for section, content in data.items():
+                for key in flatten(content[module_id]):
+                    assert has_message(f"{section}.{module_id}.{key}", locale)
 
 
 @pytest.mark.parametrize(
@@ -61,6 +62,8 @@ def test_module_messages_are_merged_under_their_own_namespace() -> None:
         {"errors": {"organizations": {}, "not_found": "Replaces a core message"}},
         {"errors": {"organizations": {}}, "fields": {"required": "Replaces a core message"}},
         {"errors": "not an object"},
+        {"emails": {"other_module": {"subject": "Message"}}},
+        {},
     ],
 )
 def test_a_module_catalog_cannot_leave_its_namespace(data: dict[str, Any]) -> None:

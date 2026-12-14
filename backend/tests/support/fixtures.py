@@ -4,6 +4,7 @@ Tests that request `settings`, `db_engine`, or `db_session` need the Docker Comp
 (`docker compose up -d`). Pure unit tests need nothing.
 """
 
+import uuid
 from collections.abc import AsyncIterator, Iterator
 
 import pytest
@@ -54,6 +55,8 @@ def settings(test_database: DatabaseUrls) -> Settings:
             "password_hash_time_cost": 2,
             "password_hash_memory_kib": 19456,
             "password_hash_parallelism": 1,
+            # Fresh rate-limit counters for every run: synthetic identifiers repeat across runs.
+            "rate_limit_namespace": f"test-{uuid.uuid7().hex[-12:]}",
         }
     )
 

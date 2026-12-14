@@ -108,6 +108,8 @@ class FieldErrorCode(StrEnum):
     INCORRECT = "incorrect"
     # A new password that was used recently (SECURITY §3.1).
     PASSWORD_REUSED = "password_reused"  # noqa: S105  # A field error code, not a credential.
+    # A common password, a simple pattern, or one built from the account's own details.
+    TOO_COMMON = "too_common"
 
 
 class ErrorDetail(BaseModel):

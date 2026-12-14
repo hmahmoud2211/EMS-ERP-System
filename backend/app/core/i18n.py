@@ -2,7 +2,7 @@
 
 Messages are for display and logs only. Clients branch on stable codes, never on message text.
 The core catalog lives in `core/locales/`. A module adds its own messages, namespaced as
-`errors.<module_id>.*`, in `app/modules/<module_id>/locales/<locale>.json`.
+`errors.<module_id>.*` and `emails.<module_id>.*`, in its `locales/<locale>.json`.
 """
 
 import json
@@ -27,13 +27,26 @@ def _read(path: Path) -> dict[str, Any]:
     return data
 
 
-def _module_messages(module_id: str, data: dict[str, Any]) -> dict[str, Any]:
-    """A module may only define `errors.<module_id>`, so it can never replace a core message."""
-    errors = data.get("errors")
-    if set(data) != {"errors"} or not isinstance(errors, dict) or set(errors) != {module_id}:
-        msg = f"Module catalog for {module_id!r} must contain only errors.{module_id}"
+# The sections a module catalog may add to, each only under the module's own id.
+MODULE_SECTIONS: Final = frozenset({"errors", "emails"})
+
+
+def _module_messages(module_id: str, data: dict[str, Any]) -> dict[str, dict[str, Any]]:
+    """A module may only define `errors.<module_id>` and `emails.<module_id>`.
+
+    So it can never replace a core message or another module's.
+    """
+    sections = set(data)
+    if not sections or not sections <= MODULE_SECTIONS:
+        msg = f"Module catalog for {module_id!r} may contain only {sorted(MODULE_SECTIONS)}"
         raise CatalogError(msg)
-    messages: dict[str, Any] = errors[module_id]
+    messages: dict[str, dict[str, Any]] = {}
+    for section in sections:
+        content = data[section]
+        if not isinstance(content, dict) or set(content) != {module_id}:
+            msg = f"Module catalog for {module_id!r} must contain only {section}.{module_id}"
+            raise CatalogError(msg)
+        messages[section] = content[module_id]
     return messages
 
 
@@ -42,7 +55,8 @@ def _catalog(locale: str) -> dict[str, Any]:
     catalog = _read(_CORE_LOCALES_DIR / f"{locale}.json")
     for path in sorted(_MODULES_DIR.glob(f"*/locales/{locale}.json")):
         module_id = path.parents[1].name
-        catalog["errors"][module_id] = _module_messages(module_id, _read(path))
+        for section, messages in _module_messages(module_id, _read(path)).items():
+            catalog.setdefault(section, {})[module_id] = messages
     return catalog
 
 

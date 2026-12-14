@@ -49,6 +49,17 @@ async def test_subjects_are_counted_apart_and_hashed(redis: Redis) -> None:
     assert all("example" not in key for key in keys)
 
 
+async def test_namespaces_keep_counts_apart(redis: Redis) -> None:
+    limit, key, run = _limit(limit=1), subject("synthetic"), uuid.uuid7().hex[-8:]
+    first = RateLimiter(redis, namespace=f"a-{run}")
+    second = RateLimiter(redis, namespace=f"b-{run}")
+    assert (await first.hit(limit, key)).allowed
+    assert (await second.hit(limit, key)).allowed
+    assert not (await first.hit(limit, key)).allowed
+    keys = {k async for k in redis.scan_iter(f"{KEY_PREFIX}:*-{run}:{limit.name}:*")}
+    assert keys == {f"{KEY_PREFIX}:{ns}-{run}:{limit.name}:{key}" for ns in ("a", "b")}
+
+
 async def test_a_disabled_limiter_allows_everything(redis: Redis) -> None:
     limiter, limit = RateLimiter(redis, enabled=False), _limit(limit=1)
     assert all([(await limiter.hit(limit, "s")).allowed for _ in range(3)])

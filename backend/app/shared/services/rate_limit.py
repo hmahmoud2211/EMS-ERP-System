@@ -82,15 +82,17 @@ def subject(*parts: object) -> str:
 
 
 class RateLimiter:
-    def __init__(self, redis: Redis, *, enabled: bool = True) -> None:
+    def __init__(self, redis: Redis, *, enabled: bool = True, namespace: str = "") -> None:
         self.redis = redis
         self.enabled = enabled
+        # Separates deployments, or test runs, that share one Redis.
+        self.prefix = f"{KEY_PREFIX}:{namespace}" if namespace else KEY_PREFIX
 
     async def hit(self, limit: RateLimit, subject_key: str) -> RateLimitResult:
         """Counts one hit for the subject, if it fits in the window."""
         if not self.enabled:
             return RateLimitResult(True, limit.limit, limit.limit, limit.window_seconds)
-        key = f"{KEY_PREFIX}:{limit.name}:{subject_key}"
+        key = f"{self.prefix}:{limit.name}:{subject_key}"
         window_ms = limit.window_seconds * 1000
         try:
             raw = await self.redis.eval(
@@ -115,7 +117,12 @@ class RateLimiter:
 
 
 def _request_limiter(resources: Resources) -> RateLimiter:
-    return RateLimiter(resources.redis, enabled=resources.settings.rate_limits_enabled)
+    settings = resources.settings
+    return RateLimiter(
+        resources.redis,
+        enabled=settings.rate_limits_enabled,
+        namespace=settings.rate_limit_namespace,
+    )
 
 
 # FastAPI dependency: the rate limiter of the running app.
