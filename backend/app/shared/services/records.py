@@ -35,6 +35,18 @@ def organization_wide_scope(access: AccessContext) -> OrgScope:
     return scope
 
 
+def group_wide_scope(access: AccessContext) -> OrgScope:
+    """The caller's scope, which must span every organization (`all`).
+
+    For records that belong to no single organization, such as user accounts, or that change the
+    group's shape, such as a new company (D-052, D-064).
+    """
+    scope = access.scope
+    if not scope.spans_all_organizations:
+        raise AppError(ErrorCode.PERMISSION_DENIED)
+    return scope
+
+
 def found[RecordT](record: RecordT | None) -> RecordT:
     """The record, or `404 not_found` when it does not exist or is outside the caller's scope."""
     if record is None:

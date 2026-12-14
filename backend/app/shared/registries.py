@@ -14,7 +14,7 @@ from fastapi import APIRouter, FastAPI
 if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
     from app.core.resources import AppResources
-    from app.core.security import Authenticator
+    from app.core.security import Authenticator, SessionRevoker
     from app.shared.services.usage import UsageCheck
 
 type ReadinessCheck = Callable[[AppResources], Awaitable[None]]
@@ -32,6 +32,8 @@ class ModuleRegistry:
     # Set by `auth` (P1-09) and `access` (P1-12). While unset, protected routes fail closed.
     authenticator: Authenticator | None = None
     permission_resolver: PermissionResolver | None = None
+    # Set by `auth`: ends a user's sessions on suspension or a password change.
+    session_revoker: SessionRevoker | None = None
     # `<module>.<resource>` -> checks that records of higher modules still depend on a record.
     usage_checks: dict[str, list[UsageCheck]] = field(default_factory=dict)
 
@@ -66,6 +68,12 @@ class ModuleRegistry:
             msg = f"Usage check for {target!r} is already registered"
             raise RegistryError(msg)
         checks.append(check)
+
+    def set_session_revoker(self, revoker: SessionRevoker) -> None:
+        if self.session_revoker is not None:
+            msg = "A session revoker is already registered"
+            raise RegistryError(msg)
+        self.session_revoker = revoker
 
     def set_authenticator(self, authenticator: Authenticator) -> None:
         if self.authenticator is not None:

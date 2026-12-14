@@ -23,6 +23,7 @@ class ErrorCode(StrEnum):
     PERMISSION_DENIED = "permission_denied"
     MODULE_DISABLED = "module_disabled"
     REAUTHENTICATION_REQUIRED = "reauthentication_required"
+    PASSWORD_CHANGE_REQUIRED = "password_change_required"  # noqa: S105  # An error code.
     SELF_APPROVAL_FORBIDDEN = "self_approval_forbidden"
     NOT_FOUND = "not_found"
     METHOD_NOT_ALLOWED = "method_not_allowed"
@@ -51,6 +52,7 @@ _FORBIDDEN_CODES = (
     ErrorCode.PERMISSION_DENIED,
     ErrorCode.MODULE_DISABLED,
     ErrorCode.REAUTHENTICATION_REQUIRED,
+    ErrorCode.PASSWORD_CHANGE_REQUIRED,
     ErrorCode.SELF_APPROVAL_FORBIDDEN,
 )
 _CONFLICT_CODES = (
@@ -102,6 +104,10 @@ class FieldErrorCode(StrEnum):
     INVALID_REFERENCE = "invalid_reference"
     INACTIVE_REFERENCE = "inactive_reference"
     UNKNOWN_FIELD = "unknown_field"
+    # The value doesn't match what is stored, such as the current password (D-063).
+    INCORRECT = "incorrect"
+    # A new password that was used recently (SECURITY §3.1).
+    PASSWORD_REUSED = "password_reused"  # noqa: S105  # A field error code, not a credential.
 
 
 class ErrorDetail(BaseModel):

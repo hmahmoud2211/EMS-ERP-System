@@ -1,8 +1,9 @@
 """Process-wide resources, opened in the application lifespan and closed on shutdown."""
 
 from dataclasses import dataclass
+from typing import Annotated
 
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Request
 from redis.asyncio import Redis
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -37,3 +38,11 @@ def open_resources(settings: Settings) -> AppResources:
 def get_resources(app: FastAPI) -> AppResources:
     resources: AppResources = app.state.resources
     return resources
+
+
+def _request_resources(request: Request) -> AppResources:
+    return get_resources(request.app)
+
+
+# FastAPI dependency: the settings, Redis client, and session factory of the running app.
+Resources = Annotated[AppResources, Depends(_request_resources)]

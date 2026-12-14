@@ -1,11 +1,12 @@
 """Application settings, read from environment variables (Rule §16: no secrets in code)."""
 
+import re
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 # The repository-root .env is shared with Docker Compose. Real environment variables win over it.
@@ -19,12 +20,34 @@ class Environment(StrEnum):
     PRODUCTION = "production"
 
 
+_KEY_ID = re.compile(r"[A-Za-z0-9_-]{1,32}")
+# HS256 keys need at least 256 bits; 32 random URL-safe characters carry about 190.
+_MIN_SECRET_LENGTH = 43
+
+
+def parse_signing_keys(raw: str) -> tuple[tuple[str, str], ...]:
+    """Parses `kid:secret,kid:secret`. Errors never include a secret."""
+    keys: list[tuple[str, str]] = []
+    for pair in raw.split(","):
+        kid, _, secret = pair.strip().partition(":")
+        if not _KEY_ID.fullmatch(kid) or len(secret) < _MIN_SECRET_LENGTH:
+            msg = "AUTH_JWT_KEYS must be kid:secret pairs, each secret at least 43 characters"
+            raise ValueError(msg)
+        keys.append((kid, secret))
+    if len({kid for kid, _ in keys}) != len(keys):
+        msg = "AUTH_JWT_KEYS has a repeated key id"
+        raise ValueError(msg)
+    return tuple(keys)
+
+
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
         env_file=_ROOT_ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",
         frozen=True,
+        # A startup error must not print a secret, such as a malformed signing key or database URL.
+        hide_input_in_errors=True,
     )
 
     app_environment: Environment = Environment.DEVELOPMENT
@@ -39,6 +62,20 @@ class Settings(BaseSettings):
     redis_url: SecretStr
 
     readiness_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
+
+    # Access-token signing keys (SECURITY §3.3): `kid:secret` pairs separated by commas. The first
+    # signs; the others only verify, during a rotation. Required in staging and production. In
+    # development and tests a random key is used, so tokens end when the process restarts.
+    auth_jwt_keys: SecretStr | None = None
+    auth_jwt_issuer: str = "ems-erp"
+    auth_jwt_audience: str = "ems-erp-api"
+    auth_access_token_minutes: int = Field(default=15, ge=5, le=60)
+    # Argon2id cost (SECURITY §3.1). The lower bounds are the OWASP baseline (19 MiB, t=2, p=1).
+    password_hash_time_cost: int = Field(default=3, ge=2, le=10)
+    password_hash_memory_kib: int = Field(default=65536, ge=19456, le=1_048_576)
+    password_hash_parallelism: int = Field(default=4, ge=1, le=16)
+    # Redis rate limits (API_CONVENTIONS §18). Only tests that don't exercise them turn them off.
+    rate_limits_enabled: bool = True
 
     @field_validator("database_url", "database_migration_url")
     @classmethod
@@ -64,6 +101,29 @@ class Settings(BaseSettings):
             msg = "must be DEBUG, INFO, WARNING, ERROR, or CRITICAL"
             raise ValueError(msg)
         return level
+
+    @field_validator("auth_jwt_keys")
+    @classmethod
+    def _check_signing_keys(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None:
+            parse_signing_keys(value.get_secret_value())
+        return value
+
+    @property
+    def jwt_signing_keys(self) -> tuple[tuple[str, str], ...]:
+        """`(kid, secret)` pairs, the signing key first; empty when none is configured."""
+        if self.auth_jwt_keys is None:
+            return ()
+        return parse_signing_keys(self.auth_jwt_keys.get_secret_value())
+
+    @model_validator(mode="after")
+    def _require_signing_keys_outside_development(self) -> Settings:
+        if self.app_environment in {Environment.STAGING, Environment.PRODUCTION} and (
+            self.auth_jwt_keys is None
+        ):
+            msg = "AUTH_JWT_KEYS is required in staging and production"
+            raise ValueError(msg)
+        return self
 
     @property
     def is_production(self) -> bool:

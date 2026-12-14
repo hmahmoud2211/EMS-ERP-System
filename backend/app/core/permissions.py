@@ -103,6 +103,8 @@ class RequirePermission(AccessRule):
         principal: CurrentPrincipal,
         organization_id: ActiveOrganizationId,
     ) -> AccessContext:
+        if principal.password_change_required:
+            raise AppError(ErrorCode.PASSWORD_CHANGE_REQUIRED)
         resolver = get_registry(request.app).permission_resolver
         grant = None
         if resolver is not None:

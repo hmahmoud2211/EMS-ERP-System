@@ -12,6 +12,7 @@
     "permission_denied": "ليست لديك صلاحية لتنفيذ هذا الإجراء.",
     "module_disabled": "هذه الوحدة غير مفعّلة.",
     "reauthentication_required": "أكّد هويتك للمتابعة.",
+    "password_change_required": "غيّر كلمة المرور للمتابعة.",
     "self_approval_forbidden": "لا يمكنك اعتماد طلبك بنفسك.",
     "not_found": "العنصر المطلوب غير موجود.",
     "method_not_allowed": "هذه العملية غير مدعومة هنا.",
@@ -45,6 +46,8 @@
     "invalid_reference": "السجل المشار إليه غير موجود.",
     "unknown_field": "هذا الحقل غير معروف.",
     "inactive_reference": "السجل المشار إليه غير مفعّل.",
+    "incorrect": "هذه القيمة غير صحيحة.",
+    "password_reused": "اختر كلمة مرور لم تستخدمها مؤخرًا.",
     "current_version": "الإصدار الحالي هو {current_version}."
   }
 }

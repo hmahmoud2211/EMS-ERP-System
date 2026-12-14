@@ -7,6 +7,7 @@ VALID = {
     "database_url": "postgresql+psycopg://ems_app:synthetic@localhost:5433/ems_erp",
     "database_migration_url": "postgresql+psycopg://ems_owner:synthetic@localhost:5433/ems_erp",
     "redis_url": "redis://:synthetic@localhost:6379/0",
+    "auth_jwt_keys": "k1:" + "s" * 48,
 }
 
 
@@ -44,3 +45,30 @@ def test_api_docs_are_disabled_in_production_only() -> None:
 
 def test_secrets_never_appear_in_the_settings_repr() -> None:
     assert "synthetic" not in repr(make_settings())
+    assert "s" * 48 not in repr(make_settings())
+
+
+def test_signing_keys_are_required_outside_development_and_tests() -> None:
+    for environment in (Environment.STAGING, Environment.PRODUCTION):
+        with pytest.raises(ValidationError, match="AUTH_JWT_KEYS is required"):
+            make_settings(app_environment=environment, auth_jwt_keys=None)
+    for environment in (Environment.DEVELOPMENT, Environment.TEST):
+        assert make_settings(app_environment=environment, auth_jwt_keys=None).jwt_signing_keys == ()
+
+
+def test_parses_signing_keys_with_the_signing_key_first() -> None:
+    settings = make_settings(auth_jwt_keys=f"new:{'n' * 48}, old:{'o' * 48}")
+    assert settings.jwt_signing_keys == (("new", "n" * 48), ("old", "o" * 48))
+
+
+@pytest.mark.parametrize(
+    "raw",
+    ["k1", "k1:short", f":{'s' * 48}", f"bad kid:{'s' * 48}", f"k1:{'a' * 48},k1:{'b' * 48}"],
+    ids=["no-secret", "short-secret", "no-kid", "bad-kid", "repeated-kid"],
+)
+def test_rejects_malformed_signing_keys_without_echoing_them(raw: str) -> None:
+    with pytest.raises(ValidationError) as error:
+        make_settings(auth_jwt_keys=raw)
+    assert raw not in str(error.value)
+    assert "sssss" not in str(error.value)
+    assert "aaaaa" not in str(error.value)

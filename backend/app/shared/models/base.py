@@ -1,7 +1,7 @@
 """Declarative base, constraint naming convention, and base column mixins (DATABASE_SCHEMA §1).
 
-The tenant column (`organization_id`) is in tenant.py. `created_by_id` / `updated_by_id` arrive
-with the `users` table in P1-09, together with the foreign keys they need.
+The tenant column (`organization_id`) is in tenant.py, and `created_by_id` / `updated_by_id` are in
+authorship.py.
 """
 
 import uuid

@@ -14,7 +14,12 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 from app.core.error_handlers import error_response
 from app.core.exceptions import ErrorCode
 from app.core.i18n import negotiate_locale
-from app.core.request_context import locale_var, request_id_var
+from app.core.request_context import (
+    locale_var,
+    organization_id_var,
+    request_id_var,
+    user_id_var,
+)
 
 access_logger = logging.getLogger("ems.access")
 error_logger = logging.getLogger("ems.errors")
@@ -46,6 +51,9 @@ class RequestContextMiddleware:
         locale = negotiate_locale(headers.get("accept-language"))
         request_id_token = request_id_var.set(request_id)
         locale_token = locale_var.set(locale)
+        # Authentication and the organization context fill these in; they never outlive a request.
+        user_token = user_id_var.set(None)
+        organization_token = organization_id_var.set(None)
         is_api = scope["path"].startswith("/api/")
         status_code = 500
         response_started = False
@@ -75,6 +83,8 @@ class RequestContextMiddleware:
             self._log_access(scope, headers, status_code, started_at)
             request_id_var.reset(request_id_token)
             locale_var.reset(locale_token)
+            user_id_var.reset(user_token)
+            organization_id_var.reset(organization_token)
 
     @staticmethod
     def _log_access(scope: Scope, headers: Headers, status_code: int, started_at: float) -> None:
