@@ -1,0 +1,218 @@
+# Screen Inventory
+
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14).
+> **Detail level:** Phase 1–2 screens are listed **one by one**. Later phases are listed **per module** and expanded when their phase starts.
+> **Rules:** Every screen is ≤ 150 lines (Rule §2), composes shared components (Rule §3), and handles every standard state (Rule §19). Module ids, routes, and tabs come from [MODULE_REGISTRY.md](MODULE_REGISTRY.md). Permissions come from [PERMISSIONS.md](PERMISSIONS.md).
+
+---
+
+## 1. Screen Types
+
+| Type | Meaning | Built from |
+|---|---|---|
+| **L** list | Searchable, filterable, sortable, infinite list | `InfiniteList`, `SearchBar`, `FilterBar`, `FilterSheet`, `SortSelector`, `StatusBadge`, `EmptyState`, `ErrorState` |
+| **D** detail | Record header, sections, and actions that depend on permissions | `ScreenHeader`, `AppCard`, `SectionHeader`, `AppTabs`, `ActivityLog`, `CanAccess` |
+| **F** form | Create or edit, using React Hook Form and Zod | `FormSection` and the `Form*` components, or `DynamicForm` when the definition comes from the backend |
+| **G** generic | One screen that serves many request or record types through configuration | `DynamicForm`, `RequestCard`, `ApprovalTimeline`, `ApprovalCard` |
+| **S** specialized | A screen with an interaction no generic screen can provide (Rule §4) | Feature components |
+
+Every **L** and **D** screen takes its data from a query hook, never from direct API calls. Every **F** screen re-validates on the server.
+
+## 2. Phase 1: Foundation
+
+### Authentication (`app/(auth)/…`, no session)
+
+| Screen | Route | Type | Notes |
+|---|---|---|---|
+| Login | `/login` | F | Email or employee ID (`auth.employee_id_login`), password, language toggle |
+| MFA challenge | `/mfa` | F | TOTP or recovery code |
+| Forgot password | `/forgot-password` | F | The response is identical whether or not the account exists (SECURITY §3) |
+| Reset password | `/reset-password` | F | Opened by a deep link with a single-use token. Enforces the password policy. |
+| Verify email | `/verify-email` | D | Deep-link result |
+| Forced password change | `/change-password-required` | F | When `must_change_password` is set |
+| Biometric unlock | `/unlock` | S | Local unlock before the stored refresh token is used (D-025) |
+
+### Tabs (`app/(protected)/(tabs)/…`)
+
+| Screen | Route | Type | Phase-1 behaviour |
+|---|---|---|---|
+| Home | `/home` | S | Dashboard grid showing the permitted widgets: my profile summary, security status (MFA, active sessions), organization summary for administrators (user, department, and pending-invite counts) |
+| Work | `/work` | S | Module grid from the registry, grouped by category. In Phase 1 only the Administration entries exist. |
+| Requests | `/requests` | — | **Hidden** until Phase 2 (`module.approvals`) |
+| Notifications | `/notifications` | — | **Hidden** until Phase 2 (`module.notifications`) |
+| More | `/more` | S | Profile, preferences, security, administration (when permitted), about, log out |
+
+### Account and Preferences (More)
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| My profile | `/profile` | D | Self |
+| Edit contact details | `/profile/edit` | F | Self (allowed fields only) |
+| Preferences | `/settings/preferences` | F | Self: language (with the reload confirmation from D-008), theme, timezone |
+| Security | `/settings/security` | D | Self |
+| Change password | `/settings/security/password` | F | Self |
+| MFA enrollment | `/settings/security/mfa` | S | Self: QR code and secret, confirm code, show recovery codes once |
+| Active sessions | `/settings/security/sessions` | L | Self: revoke one session, or all (step-up) |
+| About | `/about` | D | App version and environment |
+
+### Administration (`/admin/…`)
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Administration home | `/admin` | S | Any admin permission. Lists the admin sections the user may open. |
+| Users | `/admin/users` | L | `users.view` |
+| User detail | `/admin/users/[userId]` | D | `users.view`. Actions: suspend, unlock, reset MFA, revoke sessions. |
+| Create or edit user | `/admin/users/new`, `/admin/users/[userId]/edit` | F | `users.create` / `users.update` |
+| User role assignments | `/admin/users/[userId]/roles` | S | `access.assignments.manage` (step-up) |
+| Roles | `/admin/roles` | L | `access.roles.view` |
+| Role detail | `/admin/roles/[roleId]` | D | `access.roles.view` |
+| Role permission editor | `/admin/roles/[roleId]/permissions` | S | `access.roles.update`. Grouped by module, with a data-scope picker for each permission. |
+| Create or edit role | `/admin/roles/new`, `/admin/roles/[roleId]/edit` | F | `access.roles.create` / `access.roles.update` |
+| Organizations | `/admin/organizations` | L | `organizations.view` |
+| Organization detail and edit | `/admin/organizations/[organizationId]` (`/edit`) | D, F | `organizations.view` / `organizations.update` |
+| Branches | `/admin/organizations/[organizationId]/branches` (`/new`, `/[branchId]`) | L, F | `organizations.branches.manage` |
+| Departments tree | `/admin/departments` | S | `organizations.view`. A collapsible tree. |
+| Department detail and edit | `/admin/departments/[departmentId]` (`/edit`) | D, F | `organizations.departments.manage` |
+| Teams | `/admin/departments/[departmentId]/teams` | L, F | `organizations.teams.manage` |
+| Job positions | `/admin/positions` (`/new`, `/[positionId]`) | L, F | `organizations.positions.manage` |
+| Audit log | `/admin/audit` | L | `audit.view` |
+| Audit event detail | `/admin/audit/[eventId]` | D | `audit.view` (redacted values) |
+| Login history | `/admin/audit/logins` | L | `audit.login_history.view` |
+| Security events | `/admin/audit/security` | L | `audit.security_events.view` |
+| Modules and feature flags | `/admin/settings/modules` | S | `settings.modules.manage`, `settings.feature_flags.manage` |
+| Password policy | `/admin/settings/password-policy` | F | `settings.password_policy.manage` |
+| Branding | `/admin/settings/branding` | F | `settings.branding.manage`. Previews the contrast check. |
+
+### Employees (HR, `/employees/…`)
+
+HR maintains these records directly: placement, direct manager, and department-head and team-lead flags (D-036).
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Employee directory | `/employees` | L | `employees.directory.view` (all internal users; basic fields) |
+| Employee detail | `/employees/[employeeId]` | D | `employees.directory.view` for basic fields; `employees.view` for the full record |
+| Create or edit employee (placement, manager, head/lead flags, login link) | `/employees/new`, `/employees/[employeeId]/edit` | F | `employees.create` / `employees.update` |
+| Reporting line | `/employees/[employeeId]/reporting-line` | S | `employees.directory.view`. The manager chain up and the direct reports down. |
+
+**Phase 1 total:** about 48 route files. Most are thin wrappers over shared L, D, and F patterns.
+
+## 3. Phase 2: Shared Business Infrastructure
+
+### Requests Tab (`approvals`)
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Requests home (segments: My requests, Approvals inbox) | `/requests` | S | Self; the inbox shows assigned and delegated tasks |
+| New request catalogue | `/requests/new` | G | `approvals.requests.create`, filtered to the request types the user may raise |
+| Request form | `/requests/new/[requestTypeCode]` | G | A `DynamicForm` driven by the published form version. Typed request types route to their own module's form. |
+| Request detail | `/requests/[requestId]` | G | Requester, approver, or scoped viewer. `ApprovalTimeline` and permitted actions. |
+| Approval task | `/requests/tasks/[taskId]` | G | Assignee: approve, reject, request changes, or return, with a comment. SoD rules are enforced. |
+| My delegations | `/requests/delegations` (`/new`) | L, F | Self |
+
+### Notifications Tab
+
+| Screen | Route | Type | Notes |
+|---|---|---|---|
+| Notifications | `/notifications` | L | Unread and all, mark read, deep links (allowlisted routes only) |
+| Notification preferences | `/settings/notifications` | F | Per type and channel |
+
+### Workspace (More)
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Documents browser | `/documents` | S | `documents.view`. Folders and a breadcrumb. |
+| Document detail and versions | `/documents/[documentId]` | D | `documents.view`, plus confidentiality permissions |
+| Upload or new version | `/documents/upload` | F | `documents.create` (presigned upload flow) |
+| Document preview | `/documents/[documentId]/preview` | S | Short-lived URL. Access is logged. |
+| Global search | `/search` | S | Results filtered by permission |
+| Calendar (month and agenda) | `/calendar` | S | `calendar.view` |
+| Event detail and form | `/calendar/[eventId]`, `/calendar/new` | D, F | `calendar.events.create` |
+
+### Administration Additions
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Workflow definitions | `/admin/workflows` | L | `approvals.workflows.view` |
+| Workflow version editor (ordered steps, parallel groups) | `/admin/workflows/[definitionId]/versions/[versionId]` | S | `approvals.workflows.manage` |
+| Step editor (resolver, condition builder, SLA) | `/admin/workflows/…/steps/[stepId]` | S | `approvals.workflows.manage`. **Constrained on mobile:** see §6. |
+| Request types | `/admin/request-types` | L, F | `approvals.request_types.manage` |
+| Form definitions and field editor | `/admin/forms` (`/[formId]`) | S | `approvals.forms.manage`. **Constrained on mobile:** see §6. |
+| Document sequences | `/admin/settings/sequences` | L, F | `settings.sequences.manage` |
+| Notification types | `/admin/settings/notifications` | L, F | `settings.notification_types.manage` |
+| Cost centers | `/admin/cost-centers` | L, F | `organizations.cost_centers.manage` |
+| Work calendars and holidays | `/admin/calendars` | L, F | `calendar.work_calendars.manage`, `calendar.holidays.manage` |
+| Integrations | `/admin/integrations` | L, D | `integrations.view` / `integrations.manage` |
+| Chart of accounts (tree) | `/finance/accounts` | S | `finance.accounts.view` / `finance.accounts.manage` |
+| Fiscal years and periods (lock) | `/finance/periods` | L, S | `finance.fiscal_years.manage`, `finance.periods.lock` |
+| Journal entries | `/finance/journal-entries` (`/[entryId]`, `/new`) | L, D, F | `finance.journal_entries.*`. SoD-02 applies to posting. |
+| Exchange rates | `/finance/exchange-rates` | L, F | `finance.exchange_rates.manage` |
+| Tax codes | `/finance/tax-codes` | L, F | `finance.tax_codes.manage` |
+
+## 4. Later Phases (per module)
+
+The "Generic reuse" column lists the parts each module gets from shared screens (G): requests, approvals, documents, and dynamic forms.
+
+| Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
+|---|---|---|---|---|
+| 3 | `employees` | Adds the full HR profile to the Phase 1 screens: profile tabs for employment, qualifications, certifications, documents, assets, and restricted personal details gated by permission; contracts; multi-step onboarding form | Documents, approvals | — |
+| 3 | `attendance` | **Check-in/out** (S, location only with the flag on and consent shown), my attendance history, team attendance board, schedules and shifts admin, attendance report | Correction request (G) | Queued check-in (idempotent) |
+| 3 | `leave` | My balances, **leave request** (S: working-day calculation and balance preview), team leave calendar, leave types and policies admin | Approval (G) | — |
+| 3 | `timesheets` | **My week** (S), day entry, timesheet history | Approval (G) | Draft timesheets |
+| 3 | `employee_services` | Self-service hub (S), service catalogue | Document, equipment, and IT requests (G) | — |
+| 3 | `communication` | Announcements list, detail, compose | — | — |
+| 4 | `crm` | Customers (L, D, F), contacts, leads (L, D, F), **opportunity Kanban** (S), opportunity list and calendar, opportunity detail with activities, pipeline stage admin | Documents | — |
+| 4 | `sales` | Quotations list, **quotation builder with BOQ sections** (S), revision history and compare, PDF preview | Approval (G) | — |
+| 4 | `tenders` | Tenders list, detail, form, deadlines calendar, tender documents | Documents, approval | — |
+| 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
+| 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
+| 6 | `procurement` | Purchase requests (L, D, F), RFQs, **supplier quotation comparison** (S), purchase orders, **goods receipt** (S, barcode scan), quality inspection, supplier invoices and match exceptions, suppliers, price lists | Approval (G) | — |
+| 6 | `inventory` | Products (L, D, F), **barcode scanner** (S), stock by location, movement ledger, transfers, adjustments, **inventory count** (S), reservations, warehouses and bins, serial trace | Approval (G) | Count drafts |
+| 7 | `finance` | Customer invoices, supplier invoices, payments (prepare and authorize), bank accounts, **bank reconciliation** (S, see §6), expense claims (self and review), budgets, financial reports viewer, fixed assets | Approval (G) | — |
+| 7 | `payroll` | Payroll runs (L, D), **run review** (S), my payslips with screenshot protection, compensation (restricted), loans and advances, payroll rules admin | Approval (G) | **Never** (restricted data) |
+| 8 | `maintenance` | Tickets (L, D, F), **work order execution** (S: checklist, parts, hours, photos), **signature capture** (S), service report, installed equipment, service contracts and SLAs, preventive plans | Approval, documents | Work orders, checklists, photos, signatures |
+| 8 | `assets` | Assets (L, D, F), assign and return, **custody acknowledgment** (S), transfers, incidents, disposal, licenses | Approval (G) | — |
+| 8 | `qhse` | **Safety inspection checklist** (S), incident report (restricted), near miss, NCR, CAPA, risk register, certificates | Approval, documents | Inspection drafts |
+| 9 | `restaurant` | Today's selection and vote, menu, **order** (S), my orders, admin (restaurants, menus, daily summary and export, subsidies) | — | — |
+| 9 | `communication` | Record discussions and mentions, direct messages (flag) | — | — |
+| 9 | `recruitment` | Vacancies, **candidate pipeline** (S), interviews and feedback, offers, onboarding checklist, hire conversion | Approval (G) | — |
+| 9 | `performance` | Evaluation periods, my evaluation, team evaluations, objectives, department KPIs | — | — |
+| 9 | `portals` | **Customer home**: projects with approved progress, quotations (accept), invoices, payment status, service requests and tickets, service reports, feedback. **Supplier home**: RFQs, quotation submission, purchase orders, delivery confirmation, invoices, payment status. | Documents (shared only) | — |
+| 10 | `reporting` | Report catalogue, **report viewer** (filters, grouping, drill-down), saved reports, schedules, exports (PDF, Excel, CSV) | — | — |
+| 10 | `dashboard` | Executive widgets added to Home, widget customization (S) | — | — |
+| 10 | `ai_assistant` | **Assistant chat** (S: record citations, proposed actions need confirmation through normal screens) | — | — |
+
+## 5. Shared Components First Needed
+
+| Phase | Components |
+|---|---|
+| 1 | AppText, AppButton, AppInput, AppIcon, AppCard, AppBadge, AppAvatar, AppSwitch, AppDivider, AppSkeleton, AppSpinner · FormInput, FormSelect, FormCheckbox, FormErrorMessage, FormSection · ScreenContainer, ScreenHeader, SectionHeader, KeyboardAwareContainer, AppModal, ConfirmationDialog, AppTabs · DataList, InfiniteList, ListItem, SearchBar, FilterBar, FilterSheet, StatusBadge, EmptyState, ErrorState, LoadingState · DashboardGrid, DashboardWidget, StatCard · CanAccess, PermissionGuard · EmployeeCard, EmployeeSelector · AppToast, OfflineBanner (DESIGN_SYSTEM proposal) |
+| 2 | DynamicForm, FormMultiSelect, FormDatePicker, FormTimePicker, FormTextArea, FormFileUpload, FormSearchableDropdown, UserSelector, DepartmentSelector · RequestCard, ApprovalCard, ApprovalTimeline, ActivityLog, Timeline, DocumentCard, NotificationCard · BottomSheet, SortSelector, FloatingActionButton |
+| 3+ | FormCurrencyInput, FormNumberInput, CurrencyDisplay, ProjectSelector, ProjectCard, TaskCard, CustomerCard, SupplierCard, ProductCard, InvoiceCard, ProgressIndicator, charts (LineChart, BarChart, PieChart, ProgressChart, ChartContainer), KPICard, QuickActionCard, SummaryCard, DataTable, Pagination |
+
+Each component is created when it is first needed and documented in COMPONENT_LIBRARY.md (D-002).
+
+## 6. Screens Constrained on Mobile (candidates for the deferred web app)
+
+The web app is deferred (D-012), so the screens below get **simplified, functional mobile versions**. They are the strongest reasons to prioritize the web expansion later (risk R-003 in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)).
+
+| Screen | Mobile approach |
+|---|---|
+| Workflow step and condition editor | Ordered step list. The condition builder supports a fixed set of field, operator, and value rows. |
+| Form definition editor | A list of fields with a type picker from the allowlist. Drag to reorder. |
+| Role permission editor | One module at a time, with a scope picker for each permission |
+| Gantt charts | A read-only horizontal timeline per WBS level. Editing is done on the task form. |
+| Bank reconciliation | Statement lines on one side, with a suggested match on a sheet |
+| Wide financial reports and DataTable | Frozen first column with horizontal scrolling. Export to PDF or Excel for full width. |
+| BOQ editing | Section-by-section editing with totals pinned to the bottom |
+
+## 7. Future Web Platform Inventory (deferred, D-012)
+
+This is recorded only so that APIs stay client-agnostic. Nothing here is built until it is approved.
+
+- **Admin console:** users, the roles × permissions grid, visual workflow designer, form builder, settings.
+- **Finance back-office:** journals, reconciliation, period close, full-width reports.
+- **Projects:** interactive Gantt, resource planning, portfolio dashboards.
+- **Procurement:** wide comparison tables, supplier management.
+- **Reporting and BI:** report designer, scheduled delivery management.
+- **Customer and supplier web portals:** the same APIs as the mobile portals.
+- **Shell:** global navigation shell (collapsible sidebar, global search, organization and branch selector, breadcrumbs, notification center, quick-create), per requirements §28.

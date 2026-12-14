@@ -1,0 +1,490 @@
+# EMS ERP — System Architecture
+
+> **Status:** **Approved.** The owner signed off Phase 0 on 2026-12-14. This document is binding; changes are recorded in [DECISIONS.md](DECISIONS.md).
+> **Inputs:** [PRODUCT_REQUIREMENTS.md](PRODUCT_REQUIREMENTS.md) for the business needs, and [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) for the engineering rules, which take precedence.
+> **Related:** [MODULE_REGISTRY.md](MODULE_REGISTRY.md) · [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) · [PERMISSIONS.md](PERMISSIONS.md) · [BUSINESS_WORKFLOWS.md](BUSINESS_WORKFLOWS.md) · [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md) · [API_CONVENTIONS.md](API_CONVENTIONS.md) · [SECURITY.md](SECURITY.md)
+
+---
+
+## 1. Architecture at a Glance
+
+| Concern    | Choice                                                                                                                                                                                  |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Client     | One React Native (Expo) app for Android and iOS, used by internal staff and, from Phase 9, external customers and suppliers. A web admin app is a **deferred** expansion (D-012). |
+| Backend    | A FastAPI **modular monolith**: one deployable unit with strict module boundaries (D-011, Rule §10)                                                                              |
+| Data       | PostgreSQL as the single source of truth, managed through SQLAlchemy 2.0 and Alembic                                                                                                    |
+| Async work | Celery workers and Celery beat, with Redis as broker and cache                                                                                                                          |
+| Real-time  | WebSockets with Redis pub/sub, used for notification and update pushes (D-033)                                                                                                          |
+| Files      | S3-compatible object storage: MinIO in development and on-prem, any S3 service in the cloud                                                                                             |
+| Tenancy    | **Single-tenant per deployment** for the EMS group. `organizations` are the group's companies and legal entities (D-013).                                                       |
+| Deployment | Docker images orchestrated by Docker Compose. The same images run in the cloud or on-prem. Nginx is the reverse proxy in staging and production (D-028).                                |
+
+## 2. System Context
+
+```mermaid
+flowchart LR
+  subgraph People
+    EMP["Employees and field engineers"]
+    MGR["Managers and executives"]
+    ADM["Administrators"]
+    CUS["Customer users - Phase 9"]
+    SUP["Supplier users - Phase 9"]
+  end
+  APP["EMS ERP mobile app - iOS and Android"]
+  API["EMS ERP backend - FastAPI modular monolith"]
+  EMP --> APP
+  MGR --> APP
+  ADM --> APP
+  CUS --> APP
+  SUP --> APP
+  APP -->|HTTPS REST + WebSocket| API
+  API --> SMTP["Email - SMTP"]
+  API --> PUSH["Push gateway - APNs and FCM"]
+  API --> STORE["Object storage - S3 or MinIO"]
+  API -.->|optional, admin-authorized| AI["AI provider - cloud or local"]
+  API -.->|adapter, no auto-transmission| ETA["Egyptian e-invoicing"]
+  API -.->|adapters| CAL["Outlook / Google Workspace"]
+  API -.->|adapter| BIO["Biometric attendance devices"]
+  API -.->|read-only export| BI["BI tools"]
+  GW["Industrial read-only gateway"] -.->|telemetry, alarms, events| API
+```
+
+Dashed lines are optional integrations, each switched on by a feature flag. The industrial gateway **pushes** read-only data into the ERP. The ERP never connects into operational technology (OT) networks and never sends control commands (D-032).
+
+## 3. Containers and Deployment
+
+```mermaid
+flowchart TB
+  MOB["Mobile app"] --> NGX["Nginx - TLS, staging and production only"]
+  NGX --> API["api - FastAPI on Uvicorn"]
+  API --> PG[("PostgreSQL")]
+  API --> RD[("Redis")]
+  API --> S3[("Object storage")]
+  WRK["worker - Celery"] --> PG
+  WRK --> RD
+  WRK --> S3
+  BEAT["scheduler - Celery beat"] --> RD
+  WRK --> MAIL["SMTP"]
+  WRK --> PUSHG["Push gateway"]
+  API -.-> AV["ClamAV - optional"]
+  WRK -.-> AIP["AI provider - optional"]
+```
+
+| Environment                   | Topology                                                                                                    | Notes                                                                                        |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------- |
+| Development                   | Docker Compose: postgres, redis, minio, mailpit (captures email), api, worker, beat                         | The mobile app runs on the iOS simulator through a local dev build (D-020)                   |
+| Staging                       | The same images plus Nginx, with production-like configuration and synthetic data only                      | All release candidates are verified here                                                     |
+| Production (cloud or on-prem) | The same images plus Nginx; managed or self-hosted PostgreSQL with automated encrypted backups; S3 or MinIO | Backups must have a **tested** restore procedure (Phase 11, [SECURITY.md](SECURITY.md)) |
+
+Configuration comes only from environment variables. Each environment has its own secrets, and no secret is committed (Rule §16).
+
+## 4. Repository Structure (D-014)
+
+```text
+ems-erp/                         # repository root (the owner renames the folder before Phase 1)
+  CLAUDE.md
+  README.md
+  docker-compose.yml             # development stack
+  .env.example                   # placeholders only
+  .github/workflows/ci.yml       # Rule §25 checks
+  mobile/                        # Expo app (Rule §5 layout)
+    app/                         # Expo Router route files only
+    src/{components,features,hooks,api,stores,config,constants,providers,
+         theme,localization,types,utils,validation,storage,permissions}
+    assets/  scripts/  tests/
+  backend/
+    app/
+      main.py                    # app factory: loads modules through their register() hooks
+      core/                      # config, database, security, permissions engine, exceptions, logging, middleware
+      api/v1/router.py           # mounts each module's router
+      modules/<module_id>/       # one folder per module id in MODULE_REGISTRY §4
+      shared/                    # cross-module primitives: models, schemas, services, utilities, registries
+      integrations/              # adapter implementations (SMTP, push, storage, AI, e-invoicing, …)
+      workers/                   # Celery app, queues, beat schedule
+    migrations/                  # Alembic
+    scripts/                     # CLIs: bootstrap super admin, synthetic seed, permission sync
+    tests/                       # cross-module and end-to-end API tests
+    Dockerfile  pyproject.toml  uv.lock
+  infrastructure/
+    docker/                      # Dockerfiles and compose overrides for staging and production
+    nginx/                       # reverse-proxy configuration (Phase 11)
+    monitoring/                  # health checks and metrics configuration (Phase 11)
+  scripts/                       # repository tooling, e.g. check-file-lengths.mjs
+  docs/
+```
+
+A `web/` folder and `packages/` (shared types, API client, tokens, validation) are added only when the deferred web app is approved (D-012, D-014).
+
+## 5. Mobile Architecture
+
+The mobile app follows Rules §5–§9, §14–§15, and §17–§21. Here is how its main parts fit together.
+
+| Concern         | Implementation                                                                                                                                                                                                                                                                                                                     |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Startup         | Providers wrap the app in this order: `I18nProvider → ThemeProvider → QueryClientProvider → AuthProvider`. Auth restores the session from SecureStore, then calls `GET /me/bootstrap`.                                                                                                                                      |
+| Session         | Zustand `useAuthStore` holds the access token in memory only, the user, and the active organization. The refresh token stays in SecureStore (D-005).                                                                                                                                                                             |
+| Server data     | TanStack Query with a query-key factory per feature. Mutations invalidate the matching keys.                                                                                                                                                                                                                                       |
+| API             | `src/api/client.ts` holds the Axios instance and its interceptors: auth header, `Accept-Language`, `X-Organization-ID`, `X-Request-ID`, a refresh that runs once even when several requests fail together, and `ApiError` normalization. Types are generated from OpenAPI into `src/api/generated/`.                   |
+| Navigation      | Expo Router uses the groups `(auth)` and `(protected)/(tabs)`. The five tabs (D-027) and the module grid render from `src/config/modules.ts`, filtered using the bootstrap payload (MODULE_REGISTRY §1).                                                                                                                    |
+| Permissions     | `usePermissions`, `hasPermission`, `CanAccess`, `PermissionGuard`, `ProtectedRoute`. They read the effective permissions from the bootstrap payload.                                                                                                                                                                     |
+| Dynamic UI      | `DynamicForm` renders versioned form definitions from the backend, which may use allowlisted field types only. The dashboard renders allowlisted widget types.                                                                                                                                                                   |
+| Theme and i18n  | `src/theme` tokens and `createStyles`. i18next resources live under `src/localization/locales/{ar,en}/<module>.json`. Switching direction triggers a confirmed reload (D-008).                                                                                                                                               |
+| Offline         | Only approved workflows work offline (Rule §21). Data is held in SQLite encrypted with SQLCipher, with a sync queue per entity type. Each entry carries an `Idempotency-Key` and the `version` it was based on. The server answers `409 version_conflict` when versions differ, and the app shows a conflict-resolution UI. |
+| Push            | `expo-notifications`. The device token is registered with the `notifications` module. Push payloads carry only a generic title and a deep link, never confidential content. The choice of gateway is in DECISIONS (open).                                                                                                      |
+| Device features | Camera and barcode scanning through `expo-camera` (Phases 5 and 6), location through `expo-location` (attendance, only when the flag is on), biometrics through `expo-local-authentication` (local unlock only).                                                                                                             |
+
+## 6. Backend Architecture
+
+### 6.1 Request Lifecycle
+
+```mermaid
+sequenceDiagram
+  participant C as Mobile client
+  participant M as Middleware
+  participant R as Router
+  participant P as Permission dependency
+  participant S as Service
+  participant Repo as Repository
+  participant DB as PostgreSQL
+  C->>M: HTTPS request
+  M->>M: request id, structured log, rate limit, locale
+  M->>R: authenticated principal + organization context
+  R->>P: require_permission("projects.update")
+  P-->>R: allowed, with data scope
+  R->>S: call with validated schema + principal
+  S->>Repo: scoped query - organization filter taken from the principal
+  Repo->>DB: SQL with bound parameters
+  S->>S: business rules, state transition, audit + outbox in the same transaction
+  S-->>R: domain result
+  R-->>C: response schema - field masking applied
+```
+
+### 6.2 Layers (Rule §11)
+
+| Layer            | File(s)                                              | Rules                                                                                                                                                    |
+| ---------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Router           | `router.py`                                        | Thin. Validates through Pydantic, declares `require_permission`, calls the service, returns the response schema.                                       |
+| Service          | `service.py` (split into `services/` when large) | Holds the business rules, state machines, calculations, and cross-module calls through public interfaces. **Owns the transaction** (unit of work). |
+| Repository       | `repository.py`                                    | Holds queries, filters, sorting, and keyset pagination. Takes an `OrgScope` built from the principal. **Never commits.**                         |
+| Schemas          | `schemas.py`                                       | `XCreate`, `XUpdate`, `XRead`, `XListItem`. Masks fields by permission.                                                                          |
+| Models           | `models.py`                                        | SQLAlchemy models with constraints and indexes. No HTTP logic.                                                                                           |
+| Policies         | `permissions.py`                                   | Declares the module's permissions and its record-level policy functions                                                                                  |
+| Public interface | `interface.py`                                     | **The only thing other modules may import:** service functions and DTOs                                                                            |
+| Registration     | `module.py`                                        | `register(registry)`, described in §6.3                                                                                                               |
+
+### 6.3 Module Registration (Extension Registries)
+
+Lower layers must never import higher ones. To make that possible, the kernel in `app/shared/registries.py` provides typed registries. At startup, each module adds its own extensions to them.
+
+| Registry                | A module registers…                                                                                              | Consumed by          |
+| ----------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------- |
+| `permissions`         | its permission identifiers and descriptions (synced to the DB)                                                    | `access`           |
+| `routers`             | its API router                                                                                                    | `api/v1/router.py` |
+| `event_handlers`      | handlers for domain events                                                                                        | outbox dispatcher    |
+| `approvable_handlers` | `on_submitted`, `on_approved`, `on_rejected`, `on_returned`, `on_cancelled` for its approvable entities | `approvals`        |
+| `approver_resolvers`  | resolvers such as `project_manager` (registered by `projects`)                                                | `approvals`        |
+| `placement_providers` | the user's employee placement: branch, department path, team, manager chain (registered by `employees`) | `access` (data scopes) |
+| `dashboard_widgets`   | widget types and their data providers                                                                             | `dashboard`        |
+| `search_indexers`     | the indexable entities, with the permission filter for each                                                       | `search`           |
+| `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |
+| `ai_tools`            | read-only, permission-aware query tools                                                                           | `ai_assistant`     |
+| `posting_providers`   | builders that turn source documents into accounting postings                                                      | `finance`          |
+| `scheduled_jobs`      | Celery beat entries                                                                                               | `workers`          |
+
+Registries hold **code** that the module registered. Configuration stored in the database can only *select* entries that already exist in a registry. It never adds new behaviour (Rule §4).
+
+### 6.4 Cross-Module Communication
+
+1. **Synchronous calls** go through the target module's `interface.py`, and only in the allowed dependency direction (§7).
+2. **Asynchronous reactions** use the **transactional outbox**. A service writes an `outbox_events` row in the same transaction as its change. The worker then dispatches the event to the registered handlers, delivering it at least once, and every handler is idempotent. Examples: notifications, search indexing, and asset creation from goods receipts.
+3. **Dependency inversion** through registries (§6.3), for example approvals resolving a project manager without importing `projects`.
+4. **No shared mutable tables across modules.** Each table belongs to exactly one module. Foreign keys may only point toward a module's dependencies.
+
+### 6.5 Transactions, Idempotency, and Concurrency
+
+- Each request runs in one database transaction, opened and committed by the service. Celery tasks open their own session for each task.
+- The operations named in Rule §13 are atomic: financial posting, inventory movements, payroll, payments, approval transitions, and contract changes.
+- **Idempotency** (D-030):
+  - The `Idempotency-Key` header is accepted on retriable financial, inventory, and offline-sync endpoints. Keys are stored in `idempotency_keys`.
+  - Postings are protected by a unique `(source_type, source_id, posting_kind)` key.
+- **Optimistic locking:** every mutable business record has a `version` column. A stale update fails with `409 version_conflict`.
+- **Pessimistic locks** (`SELECT … FOR UPDATE`) are used only where serialization is required: stock quants, document sequences, and period locks.
+
+### 6.6 Shared Infrastructure Catalogue (Rule §12)
+
+| Capability                                                     | Location                                                          | Phase |
+| -------------------------------------------------------------- | ----------------------------------------------------------------- | ----- |
+| Keyset pagination, filtering, sorting, search params           | `shared/services/query.py`                                      | 1     |
+| Error envelope and error codes                                 | `core/exceptions.py`                                            | 1     |
+| Authentication and the principal                               | `modules/auth`, `core/security.py`                            | 1     |
+| Authorization engine (permissions, data scopes, field masking) | `core/permissions.py`, `modules/access`                       | 1     |
+| Organization isolation (`OrgScope`)                          | `shared/services/scope.py`                                      | 1     |
+| Audit logging                                                  | `shared/services/audit.py` (writer), `modules/audit` (reader) | 1     |
+| Feature flags and module enablement                            | `modules/settings`                                              | 1     |
+| Idempotency keys                                               | `shared/services/idempotency.py`                                | 2     |
+| Transactional outbox and domain events                         | `shared/services/outbox.py`, `workers/`                       | 2     |
+| Document numbering                                             | `modules/settings` (sequences)                                  | 2     |
+| Status transitions (state machines declared in code)           | `shared/services/state_machine.py`                              | 2     |
+| Approval workflows                                             | `modules/approvals`                                             | 2     |
+| Notifications (in-app, push, email)                            | `modules/notifications`                                         | 2     |
+| File uploads (presigned URLs, validation, scanning)            | `modules/documents`, `integrations/storage`                   | 2     |
+| Background jobs and scheduling                                 | `workers/`                                                      | 2     |
+| Accounting posting interface                                   | `modules/finance/interface.py`                                  | 2     |
+
+## 7. Module Dependency Graph
+
+Dependencies point **downward only**, from higher layers to lower ones. Cycles are forbidden. Once there are enough modules to make it worthwhile, an import-linter contract will enforce this in CI; that dependency will be justified in DECISIONS when it is added.
+
+```mermaid
+flowchart TB
+  subgraph L5["L5 Insight - read-only consumers"]
+    dashboard; reporting; ai_assistant; portals
+  end
+  subgraph L4b["L4b Operations"]
+    maintenance; assets; qhse; restaurant
+  end
+  subgraph L4a["L4a Business domains"]
+    projects; contracts; tenders; sales; crm
+    procurement; inventory
+    payroll; timesheets; attendance; leave
+    recruitment; performance; employee_services
+  end
+  subgraph L3["L3 Financial core"]
+    finance
+  end
+  subgraph L2["L2 Shared business services"]
+    approvals; notifications; documents; search; calendar; communication
+  end
+  subgraph L1["L1 Platform foundation"]
+    auth; users; access; organizations; employees; audit; settings; integrations
+  end
+  subgraph L0["L0 Kernel"]
+    core; shared
+  end
+  L5 --> L4b --> L4a --> L3 --> L2 --> L1 --> L0
+```
+
+### Allowed Direct Dependencies (Beyond the Lower Layers)
+
+| Module                                         | May depend on                                                                                | Must NOT depend on                                                                                                                                                 |
+| ---------------------------------------------- | -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `finance`                                    | organizations (cost centers), settings (currencies, sequences), approvals, documents         | Any L4 module. Sources call `finance.interface.post(...)` and keep their own `analytic_account_id`.                                                            |
+| `employees` (L1) | organizations, users, access, settings | Every L2+ module. Attachments and photos use generic document links owned by `documents`. HR approvals hook in through kernel registries. |
+| `attendance`, `leave`                      | employees, calendar, approvals                                                               | payroll                                                                                                                                                            |
+| `timesheets`                                 | employees, organizations; `projects` (task validation, from Phase 5 on)                    | payroll                                                                                                                                                            |
+| `payroll`                                    | employees, attendance, leave, timesheets, finance, approvals                                 | —                                                                                                                                                                 |
+| `crm`                                        | organizations, users, documents                                                              | sales, projects                                                                                                                                                    |
+| `sales` (quotations, BOQ)                    | crm, inventory (product catalogue), approvals, documents                                     | contracts, projects                                                                                                                                                |
+| `tenders`                                    | crm, sales, documents, approvals                                                             | contracts                                                                                                                                                          |
+| `contracts`                                  | crm, sales, tenders, finance, approvals, documents                                           | projects                                                                                                                                                           |
+| `projects`                                   | contracts, crm, employees, timesheets, procurement, inventory, finance, approvals, documents | maintenance                                                                                                                                                        |
+| `procurement`                                | inventory, finance, approvals, documents                                                     | projects, maintenance. Requests originate from them through `source_type`/`source_id`, and project budget checks run through a registered `budget_provider`. |
+| `inventory`                                  | organizations, finance, documents                                                            | projects, maintenance. Reservations and issues reference the source document.                                                                                      |
+| `maintenance`                                | crm, contracts, employees, inventory, procurement, finance, approvals, documents             | —                                                                                                                                                                 |
+| `assets`                                     | employees, finance, procurement (events)                                                     | —                                                                                                                                                                 |
+| `qhse`                                       | employees, projects, maintenance, documents                                                  | —                                                                                                                                                                 |
+| `restaurant`                                 | employees; `finance` only when `restaurant.finance_integration` is on                    | Every other business module                                                                                                                                        |
+| `portals`                                    | read-only interfaces of crm, sales, contracts, projects, finance, maintenance, procurement   | Any write path that skips the owning module's service                                                                                                              |
+| `dashboard`, `reporting`, `ai_assistant` | read-only interfaces and registries of every module                                          | Any write path (the AI assistant can only *propose* actions; see §13)                                                                                           |
+
+**Reporting lines live in the HR module (`employees`), at layer L1 (D-036).**
+
+- The employee record holds each person's branch, department, team, position, direct manager, and whether they head a department or lead a team. **HR maintains it directly.**
+- `employees` sits in L1 and its basic record ships in Phase 1. Approvals (L2, Phase 2) can therefore import `employees.interface` to resolve `direct_manager`, `manager_level(n)`, and `department_head`.
+- Inside L1 the order is `users → organizations → access → employees`. `access` needs placement data for the `team` and `department` scopes, so `employees` registers a **placement provider** in the kernel registry (§6.3). This avoids an `access ↔ employees` import cycle.
+- The full HR profile (contracts, qualifications, restricted personal details, bank accounts) is added to the same module in Phase 3.
+
+See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §3.
+
+## 8. Organization Model and Isolation (D-013)
+
+```text
+Deployment (the EMS group)
+└── organizations              companies and legal entities: base currency, fiscal settings, branding
+    ├── branches               business locations
+    ├── departments (tree)     may be limited to one branch
+    │   └── teams
+    ├── job_positions
+    ├── cost_centers
+    └── employees (HR module)  each person's branch, department, team, position, direct manager,
+                               head/lead flags; maintained by HR; may exist without a login account
+users ─┬─ employees            (internal staff with a login)
+       └─ party_contacts       (external customer and supplier users, Phase 9)
+```
+
+**Active organization**
+
+- The client sends `X-Organization-ID`.
+- The backend checks that the principal has an active employee record or a role assignment in that organization. If not, it returns `403 permission_denied`. A missing header returns `400 organization_context_required` ([API_CONVENTIONS.md](API_CONVENTIONS.md) §8).
+
+**Isolation**
+
+- Repositories receive an `OrgScope` taken from the principal, never from the request body or query.
+- Every tenant-scoped query filters on `organization_id`, plus `branch_id` or `department_id` according to the user's data scope (PERMISSIONS §3).
+- Group-level roles with `all` scope, such as the CEO or an auditor, can run consolidated queries across organizations. These queries are audited.
+- **Tests:** every module ships organization-isolation tests (Rule §24). PostgreSQL row-level security is under evaluation as an extra layer of defence (DECISIONS, open).
+
+## 9. Identity and Access Summary
+
+- **Authentication:** Argon2id passwords; a JWT access token of about 15 minutes; rotating refresh tokens with family revocation; sessions; TOTP MFA with recovery codes; login history; suspension; Redis rate limits; per-organization password policies; login by email or employee ID (D-025). Details: [SECURITY.md](SECURITY.md).
+- **Authorization:**
+
+  - permissions use the form `module[.resource].action`
+  - roles are editable bundles of permissions
+  - `role_assignments` carry a scope: organization, branch, department, or project
+  - data scopes are own, team, department, branch, organization, or all
+  - field-level permissions mask sensitive fields
+  - separation-of-duties rules apply (D-019)
+
+  Details: [PERMISSIONS.md](PERMISSIONS.md).
+- **Bootstrap:** `GET /api/v1/me/bootstrap` returns everything the app needs to build its navigation.
+
+## 10. Approval Workflow Engine (D-021)
+
+One engine serves every request type in requirements §20.
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft
+  draft --> submitted: submit
+  submitted --> in_review: first step activated
+  in_review --> in_review: step approved, next step
+  in_review --> approved: final step approved
+  in_review --> rejected: reject
+  in_review --> returned: return for revision or request changes
+  returned --> submitted: resubmit - same workflow version
+  draft --> cancelled: cancel
+  submitted --> cancelled: cancel by requester
+  in_review --> cancelled: cancel by requester, if the definition allows it
+  approved --> [*]
+  rejected --> [*]
+  cancelled --> [*]
+```
+
+| Element              | Design                                                                                                                                                                                                                                                                                                    |
+| -------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Definition           | `workflow_definitions` (one per request type and organization) → `workflow_versions` (immutable once published) → `workflow_steps`                                                                                                                                                                |
+| Step                 | Has an order and an optional parallel group (`all`/`any` of the group must approve). Its condition is a declarative predicate over allowlisted fields, such as `amount >= 50000 EGP` or `department in [...]`, never code. It names a resolver and has an SLA in hours.                           |
+| Resolvers            | `direct_manager`, `manager_level(n)`, `department_head`, `role_in_scope(role, scope)`, `specific_user`, plus resolvers registered by modules, such as `project_manager` and `warehouse_manager`                                                                                             |
+| Instance             | A `workflow_instances` row is pinned to `workflow_version_id` and linked to `(entity_type, entity_id)`. Each approver gets a `workflow_tasks` row. Every action is recorded in `workflow_actions`.                                                                                              |
+| Actions              | approve, reject, request changes, return for revision, cancel, delegate, comment                                                                                                                                                                                                                          |
+| Separation of duties | The requester can never approve their own request. Whoever *prepared* a financial document can never *authorize* it. These rules are checked in the service and tested.                                                                                                                               |
+| Delegation           | `approval_delegations` covers a date range and an optional request-type filter. The delegate acts *on behalf of* the delegator, and both names are recorded.                                                                                                                                          |
+| Escalation           | A beat job finds tasks past their SLA, then notifies or reassigns them according to the step's escalation rule.                                                                                                                                                                                           |
+| Entity hook          | The owning module's registered `approvable_handlers` apply the business effect inside the same transaction as the final approval, for example reserving the leave balance or releasing a purchase order.                                                                                                |
+| Inbox                | `GET /api/v1/approval-tasks?status=pending` lists the open tasks assigned to the user or delegated to them, across all request types. This feeds the Requests tab. Decisions are made only through `POST /api/v1/approval-tasks/{id}/actions/{action}` ([API_CONVENTIONS.md](API_CONVENTIONS.md) §2). |
+
+Workflow configuration screens are in the mobile Administration area (SCREEN_INVENTORY). Simple configurable request types store their dynamic-form values as JSONB, validated against the versioned form definition (D-026). Business-critical requests (leave, expense, purchase, payment, and so on) use typed tables.
+
+## 11. Financial Core (Summary)
+
+The ledger design is in [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md).
+
+**Ledger**
+
+- A double-entry ledger: `journal_entries` and `journal_lines` hold amounts in `Numeric(19,4)` and exchange rates in `Numeric(18,8)`.
+- Every line stores both the transaction currency and the base currency.
+
+**Posting**
+
+- `finance.interface.post(source_ref, posting_kind, lines, idempotency)` is the **only** way to create posted entries.
+- It checks the balance, the period lock, the accounts, and the dimensions.
+- It is idempotent on `(source_type, source_id, posting_kind)`.
+
+**Corrections**
+
+- Posted entries are immutable and are corrected only by reversing entries.
+
+**Analytic dimensions**
+
+- `cost_center_id`, owned by `organizations`.
+- `analytic_account_id`, owned by `finance`. Projects, contracts, and work orders each get an analytic account through the finance interface.
+
+## 12. Inventory Ledger (Summary, D-023)
+
+- `stock_moves` is the immutable movement ledger. Every receipt, issue, transfer, adjustment, or return creates moves, and moves are never edited.
+- `stock_quants` holds the current quantity for each `(product, location, lot/serial)`, updated in the same transaction under `FOR UPDATE`. A check constraint enforces `quantity >= 0` unless an audited negative-stock exception exists, which requires `inventory.negative_stock_exceptions`.
+- `stock_reservations` holds stock against a source document (a project or a maintenance work order). Available quantity is on hand minus reserved.
+- Valuation (requirements §15 requires a configurable method approved by accounting) posts through `posting_providers`. The method is an open owner question (Q-list in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)).
+- Serialized equipment carries `serial_numbers` with their history: procurement → stock → installation (`installed_equipment` in maintenance) → warranty → service → replacement.
+
+## 13. AI Assistant Architecture (D-031, Phase 10)
+
+```mermaid
+flowchart LR
+  U["User question"] --> ORCH["ai_assistant orchestrator"]
+  ORCH --> PROV["Provider adapter: local or cloud, cloud disabled by default"]
+  ORCH --> TOOLS["Registered ai_tools - read-only, permission-aware"]
+  TOOLS --> IFACE["Module interfaces with the user's principal"]
+  ORCH --> RAG["Document retrieval over documents the user may read"]
+  ORCH --> AUD["Audit every tool call"]
+  ORCH --> ANS["Answer with record references"]
+  ORCH -.->|proposal only| ACT["Proposed action: the user confirms it through the normal API"]
+```
+
+- **Access:** no raw SQL and no unrestricted database access. Every tool runs **with the user's own principal and permissions**.
+- **Untrusted content:** text taken from documents is treated as data, never as instructions (prompt-injection mitigations are in SECURITY.md).
+- **External providers:** sending data to one requires `ai.external_providers` plus an administrator's authorization.
+- **No autonomous actions:** the assistant never executes payments, approvals, or record changes. At most it prepares a draft that the user submits themselves.
+- **Uncertainty:** forecasts appear only when enough history exists, and their uncertainty is labelled.
+- **Graceful degradation:** with the AI switched off, the ERP is fully functional.
+- **Vector search:** if semantic search is adopted, the PostgreSQL `pgvector` extension is proposed. That decision is made in Phase 10.
+
+## 14. Integration Architecture (D-032)
+
+| Pattern                                     | Use                                                                                                                                                                                          |
+| ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Outbound adapter (`integrations/<name>/`) | SMTP, push, object storage, calendars, AI providers, e-invoicing, BI exports. Each sits behind a typed interface and is switched on by a flag or configuration.                              |
+| Inbound webhook                             | Signed requests (HMAC), replay protection, an idempotency key, and an allowlisted payload schema                                                                                             |
+| Read-only industrial gateway                | Telemetry, equipment status, maintenance events, and alarms. The gateway pushes into the ERP. The ERP never has a network path to PLCs or control systems and never issues control commands. |
+| E-invoicing (Egypt)                         | A validated adapter. **No live transmission** until it is configured, tested, and approved by an authorized person. No claim of regulatory certification is made.                      |
+
+## 15. Notifications and Real-Time (D-033)
+
+- **Fan-out:** a domain event writes to the outbox. The notifications handler resolves the recipients and their preferences, de-duplicates on `(event_id, recipient, channel)`, and writes the in-app notification. It then delivers by push and email through the worker, and publishes to Redis for live WebSocket updates.
+- **Localization:** each notification is rendered on the server in the recipient's language. Previews never contain confidential content.
+- **WebSocket use:** WebSockets only push changes, such as a new notification or an updated count. The client then refreshes the data through REST.
+
+## 16. Background Jobs and Schedules
+
+| Queue             | Jobs                                                                         |
+| ----------------- | ---------------------------------------------------------------------------- |
+| `default`       | Outbox dispatch, search indexing                                             |
+| `notifications` | Push and email delivery, reminders, escalations                              |
+| `reports`       | Large reports and exports (PDF, Excel, CSV), scheduled report delivery       |
+| `finance`       | Depreciation runs, payroll calculation, exchange-rate imports (later phases) |
+| `integrations`  | Adapter calls with retry and back-off                                        |
+
+Beat schedules include approval escalation, document-expiry reminders, leave accrual, preventive-maintenance scheduling, hash-chain verification of the audit log, idempotency-key cleanup, and backup verification hooks.
+
+## 17. Search, Reporting, Documents, and Localization
+
+| Area                | Design                                                                                                                                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Global search       | A `search_index` table built on PostgreSQL full-text search plus `pg_trgm`, fed by outbox events through registered `search_indexers`. Permission filters are applied when the query runs.                                                       |
+| Reporting           | Reports declared in code through `report_definitions`, each with KPI definitions documented next to it. Heavy reports run on the `reports` queue. Exports to PDF, Excel, and CSV. Results are always filtered by the user's permissions.           |
+| PDF                 | HTML templates rendered on the server. The engine must shape Arabic correctly, so **WeasyPrint** is proposed (it uses HarfBuzz and Pango); it will be verified in Phase 4 before adoption. Documents are bilingual and branded per organization. |
+| Documents           | Versioned files in a private bucket, with metadata in PostgreSQL. Uploads and downloads use presigned URLs. Polymorphic attachments are allowed only through `document_links`.                                                                       |
+| Server localization | Message catalogs for emails, notifications, and PDFs in AR and EN. Errors return stable codes. Timestamps are stored in UTC and rendered in the recipient's timezone.                                                                                  |
+
+## 18. Observability
+
+- **Logs and tracing:** structured JSON logs with `request_id`, `user_id`, and `organization_id`, and never sensitive values (SECURITY.md). The request ID is passed on to Celery tasks.
+- **Health and metrics:** `/health/live` and `/health/ready` check the DB, Redis, and storage. A metrics endpoint and an error-tracking choice (self-hosted, no paid service without approval) are decided in Phase 11.
+- **Security events:** these are logged and also written as audit events (SECURITY.md).
+
+## 19. Quality Gates
+
+CI (Rule §25) runs:
+
+- formatting, linting, and type checks
+- backend tests against PostgreSQL and mobile tests
+- the file-length check (D-003)
+- the Alembic single-head and empty-database upgrade check
+- `pip-audit` and `npm audit`
+- secret scanning
+- an Expo build check (iOS locally until Android tooling is available, D-020)
+
+## 20. Decisions Index
+
+Every architectural decision referenced here is recorded in [DECISIONS.md](DECISIONS.md), from D-011 onward.

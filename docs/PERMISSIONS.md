@@ -1,0 +1,337 @@
+# Permissions and Role Matrix
+
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). The role templates are **editable starting points**, not hardcoded roles (requirements §7).
+> **Rules:** Rule §16 and D-019. Enforcement is described in [SECURITY.md](SECURITY.md) §4. Data model: [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §5. Module ids: [MODULE_REGISTRY.md](MODULE_REGISTRY.md).
+
+---
+
+## 1. Model
+
+```text
+permission  (code in the form module[.resource].action, declared in each module's code, synced to the DB)
+   └─ granted to a role, with a data scope   (role_permissions)
+        └─ role assigned to a user, within a scope   (role_assignments: organization, branch, department, or project)
+```
+
+**How permissions combine**
+
+- A user's **effective permission** for an action is the union of every active assignment that grants it.
+- When several grants apply, the **widest data scope** wins.
+- Assignments can be time-boxed with `valid_from` and `valid_until`.
+
+**Where checks happen**
+
+- **Every check happens in FastAPI.** The mobile app only hides what the user cannot use.
+- Records outside the user's scope return `404`. A visible record with a forbidden action returns `403 permission_denied` (API_CONVENTIONS §7).
+
+**Implicit self-service rights** need no permission.
+
+- Every internal user may view and edit their own profile contact fields, preferences, sessions, MFA settings, and notifications.
+- They may also act on workflow tasks assigned or delegated to them.
+- Every internal user is automatically given the `employee` template (§5).
+
+## 2. Permission Identifier Rules
+
+| Rule | Example |
+|---|---|
+| Primary resource: `<module>.<action>` | `projects.view`, `projects.create` |
+| Sub-resource: `<module>.<resource>.<action>` (resource plural) | `projects.tasks.update`, `finance.journal_entries.post` |
+| Field-level or confidential: `<module>.<field_group>.view` | `employees.salary.view` |
+| Standard actions | `view`, `create`, `update`, `delete`, `approve`, `export`, `manage` (configuration) |
+| Domain actions | `post`, `reverse`, `submit`, `assign`, `issue`, `receive`, `authorize`, `lock`, `suspend`, `unlock`, `sign_off` |
+
+## 3. Data Scopes
+
+| Scope | A user with this scope sees… |
+|---|---|
+| `own` | Records they created, own, are assigned to, or are the subject of |
+| `team` | `own`, plus records of members of teams they lead, and their direct and indirect reports (through `employees.manager_employee_id`) |
+| `project` | Records belonging to projects where they hold a project-scoped role assignment or are a project member |
+| `department` | Records in their department **and its sub-departments** (`departments.path` prefix) |
+| `branch` | Records in their branch |
+| `organization` | All records in the active organization |
+| `all` | All organizations in the deployment. Group-level only. Cross-organization queries are audited. |
+
+A role assignment's scope **narrows** the scope its permissions grant. For example, `department_manager` assigned to the Automation department sees `department` data for that department only.
+
+## 4. Permission Catalogue
+
+### 4.1 Phase 1 (full list)
+
+| Module | Permission | Notes |
+|---|---|---|
+| `users` | `users.view`, `users.create`, `users.update`, `users.export` | Staff and external user accounts |
+| | `users.suspend`, `users.unlock` | Suspending revokes all of the user's sessions |
+| | `users.reset_mfa` | **Sensitive**, requires step-up |
+| | `users.sessions.revoke` | Revoke another user's sessions |
+| `access` | `access.permissions.view` | Read the permission catalogue |
+| | `access.roles.view`, `access.roles.create`, `access.roles.update`, `access.roles.delete` | `super_admin` is a system role and cannot be changed |
+| | `access.assignments.view` | |
+| | `access.assignments.manage` | **Sensitive**, requires step-up. Users can never grant roles to themselves (SoD-06). |
+| `organizations` | `organizations.view` | The organization structure: companies, branches, departments, teams, positions |
+| | `organizations.create`, `organizations.update` | Companies and legal entities |
+| | `organizations.branches.manage`, `organizations.departments.manage`, `organizations.teams.manage`, `organizations.positions.manage` | |
+| | `organizations.cost_centers.manage` (Phase 2), `organizations.locations.manage` (Phase 3) | |
+| `employees` (HR) | `employees.directory.view` | Basic directory: name, position, department, work contacts. Every internal user holds it through the `employee` template. |
+| | `employees.view` | The full employee record, excluding restricted fields |
+| | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, login-account link |
+| | `employees.delete`, `employees.export` | Delete only records that nothing references yet; otherwise set the status to `left` |
+| `audit` | `audit.view` | **Sensitive**. The audit trail. |
+| | `audit.export` | Requires step-up |
+| | `audit.login_history.view`, `audit.security_events.view` | |
+| `settings` | `settings.view` | |
+| | `settings.modules.manage`, `settings.feature_flags.manage` | |
+| | `settings.password_policy.manage`, `settings.branding.manage` | |
+| | `settings.sequences.manage` (Phase 2), `settings.notification_types.manage` (Phase 2) | |
+| `dashboard` | `dashboard.executive.view` | **Sensitive**. Executive KPI widgets. Other widgets require the permissions of the module they come from. |
+
+### 4.2 Phase 2
+
+| Module | Permissions |
+|---|---|
+| `approvals` | `approvals.requests.view` (scoped), `approvals.requests.create`, `approvals.requests.export` · `approvals.workflows.view`, `approvals.workflows.manage` · `approvals.request_types.manage` · `approvals.forms.manage` · `approvals.delegations.manage` (for other users; managing your own needs no permission) |
+| `documents` | `documents.view`, `documents.create`, `documents.update`, `documents.delete`, `documents.approve`, `documents.export` · `documents.confidential.view` and `documents.restricted.view` (**sensitive**) · `documents.folders.manage` · `documents.retention.manage` |
+| `calendar` | `calendar.view`, `calendar.events.create`, `calendar.events.manage` · `calendar.work_calendars.manage`, `calendar.holidays.manage` |
+| `finance` (structures) | `finance.view` · `finance.accounts.view`, `finance.accounts.manage` · `finance.fiscal_years.manage` · `finance.periods.lock` (step-up) · `finance.journal_entries.view`, `finance.journal_entries.create`, `finance.journal_entries.post`, `finance.journal_entries.reverse` · `finance.exchange_rates.manage` · `finance.tax_codes.manage` · `finance.analytic_accounts.view` |
+| `integrations` | `integrations.view` · `integrations.manage` (step-up) |
+| `notifications`, `search` | No permissions of their own. Results are filtered by the permission on each underlying record. |
+
+### 4.3 Later Phases (core set; refined when each phase starts)
+
+| Module | Permissions (`*` = sensitive) |
+|---|---|
+| `employees` (Phase 3 additions; Phase 1 set in §4.1) | `employees.contracts.manage` · `employees.documents.view` · `employees.salary.view`* · `employees.bank_accounts.view`* · `employees.national_id.view`* · `employees.medical.view`* |
+| `attendance` | view · `attendance.records.manage` · `attendance.schedules.manage` · `attendance.policies.manage` · export. Corrections are approved through workflows. |
+| `leave` | view · `leave.types.manage` · `leave.policies.manage` · `leave.balances.adjust`* · `leave.calendar.view` · export |
+| `timesheets` | view · `timesheets.activities.manage` · export. Approval goes through workflows. |
+| `employee_services` | view · `employee_services.requests.fulfil` · `employee_services.catalogue.manage` |
+| `communication` | `communication.announcements.view`, `communication.announcements.publish` · `communication.discussions.participate` · `communication.messages.use` |
+| `payroll` | view · `payroll.compensation.view`*, `payroll.compensation.manage`* · `payroll.runs.prepare` · `payroll.runs.review` · `payroll.runs.approve`* (step-up) · `payroll.payments.authorize`* (step-up) · `payroll.payslips.view_all`* · `payroll.rules.manage`* · `payroll.loans.manage` · `payroll.export`* |
+| `recruitment` | view · `recruitment.vacancies.manage` · `recruitment.candidates.manage` · `recruitment.interviews.feedback` · `recruitment.offers.approve` · `recruitment.hire` |
+| `performance` | view · `performance.evaluations.manage` · `performance.objectives.manage` · `performance.kpis.manage` |
+| `crm` | view, create, update, delete, export · `crm.pipeline.manage` · `crm.activities.manage` |
+| `sales` | view, create, update, export · `sales.quotations.submit` · `sales.quotations.approve` · `sales.quotations.cost_view`* (costs and margins) · `sales.boq.manage` |
+| `tenders` | view, create, update · `tenders.submit` · `tenders.documents.manage` |
+| `contracts` | view, create, update · `contracts.approve` · `contracts.amendments.manage` · `contracts.variations.manage` · `contracts.financials.view`* |
+| `projects` | view, create, update, delete, export · `projects.members.manage` · `projects.tasks.manage` · `projects.budgets.view`, `projects.budgets.manage`, `projects.budgets.approve` · `projects.costs.view`* · `projects.site_reports.submit` · `projects.engineering_docs.manage` · `projects.change_requests.approve` |
+| `procurement` | view · `procurement.requests.create` · `procurement.rfqs.manage` · `procurement.quotations.compare` · `procurement.orders.create`, `procurement.orders.approve` · `procurement.receipts.create` · `procurement.inspections.record` · `procurement.supplier_invoices.manage` · `procurement.match_exceptions.approve`* · `procurement.suppliers.manage` · `procurement.suppliers.bank_details.manage`* (SoD-09) |
+| `inventory` | view · `inventory.products.manage` · `inventory.warehouses.manage` · `inventory.moves.create` · `inventory.reservations.manage` · `inventory.counts.manage` · `inventory.adjustments.approve`* · `inventory.negative_stock.approve`* · `inventory.valuation.view`* |
+| `finance` (Phase 7) | `finance.invoices.create`, `finance.invoices.approve` (above the organization threshold, before posting), `finance.invoices.post` · `finance.payments.prepare` · `finance.payments.authorize`* (step-up) · `finance.bank_reconciliation.manage` · `finance.expenses.review` · `finance.budgets.manage` · `finance.fixed_assets.manage` · `finance.reports.view`, `finance.reports.export` · `finance.e_invoicing.manage`* |
+| `maintenance` | view · `maintenance.tickets.create`, `maintenance.tickets.assign` · `maintenance.work_orders.execute`, `maintenance.work_orders.manage` · `maintenance.contracts.manage` · `maintenance.plans.manage` · `maintenance.reports.sign_off` |
+| `assets` | view · `assets.manage` · `assets.assign` · `assets.dispose` |
+| `qhse` | view · `qhse.inspections.record` · `qhse.incidents.report` · `qhse.incidents.restricted.view`* · `qhse.ncr.manage` · `qhse.capa.manage` · `qhse.risks.manage` |
+| `restaurant` | view (place orders) · `restaurant.manage` · `restaurant.orders.export` · `restaurant.subsidies.manage` |
+| `portals` | `portals.customer.access` and `portals.supplier.access` (external roles only) · `portals.accounts.manage` (internal staff invite or deactivate external users) |
+| `reporting` | view · `reporting.reports.run` · `reporting.reports.schedule` · `reporting.templates.manage` · export |
+| `ai_assistant` | `ai_assistant.use` (always with the user's own permissions) · `ai_assistant.manage`* (provider configuration and external-provider authorization; step-up) |
+
+## 5. Role Templates
+
+Every template is seeded per organization. Administrators can clone templates, edit them, and create custom roles (requirements §7). `super_admin` is the only non-editable system role.
+
+| Role id | Purpose | MFA |
+|---|---|---|
+| `super_admin` | Break-glass platform administration. Holds every permission at `all` scope, and its use is audited. | Required |
+| `ceo` | Group-wide oversight and final approvals | Required |
+| `general_manager` | Organization-wide oversight and approvals | Required |
+| `department_manager` | Line management of a department: team visibility and approvals | Recommended |
+| `hr_manager` | HR administration, including sensitive HR data and payroll review | Required |
+| `hr_officer` | HR operations and payroll preparation | Required |
+| `finance_manager` | Finance administration, posting, payment authorization, payroll approval | Required |
+| `accountant` | Accounting preparation and posting within limits | Required |
+| `sales_manager` | CRM, sales, and tendering ownership | Recommended |
+| `sales_engineer` | Leads, opportunities, quotations | Optional |
+| `project_manager` | Delivery of the projects assigned to them | Recommended |
+| `project_engineer` | Engineering execution on assigned projects | Optional |
+| `site_engineer` | Site execution, reports, and inspections | Optional |
+| `procurement_manager` | Procurement ownership and approvals | Recommended |
+| `purchasing_officer` | RFQs, purchase orders, supplier records | Optional |
+| `warehouse_manager` | Warehouse ownership for a branch | Recommended |
+| `warehouse_keeper` | Stock movements and counts | Optional |
+| `maintenance_engineer` | Field service on assigned work orders | Optional |
+| `it_admin` | User accounts, security settings, integrations, IT assets | Required |
+| `employee` | Self-service, auto-assigned to every internal user | Optional |
+| `auditor` | Read-only access to everything, including audit, with export | Required |
+| `external_customer` | Customer portal for their own company's records | Optional |
+| `external_supplier` | Supplier portal for their own company's records | Optional |
+
+MFA defaults follow [SECURITY.md](SECURITY.md) §3. Any custom role that holds a payroll or payment permission also requires MFA.
+
+## 6. Role × Module Matrix (defaults)
+
+**Legend**
+
+- **Actions:** **V** view · **C** create · **E** edit · **D** delete · **A** approve, post, or authorize · **X** export · **M** manage configuration · **U** use (AI)
+- **Scope:** `own` · `team` · `proj` · `dept` · `br` · `org` · `all` · **self** = only the user's own data, through self-service
+- **Markers:** **\*** includes that module's sensitive permissions · **—** no access · **†** line-manager rights come from the user *also* holding `department_manager` for their department
+- **Approvals:** an **A** in this matrix is a role capability. A specific approval task is still routed by the workflow resolver (ARCHITECTURE §10).
+
+### 6.1 Platform and Administration
+
+| Role | users | access | organizations | settings | audit | integrations | approval config | documents |
+|---|---|---|---|---|---|---|---|---|
+| super_admin | VCEDXM·all\* | VCEDM·all | VCEDM·all | M·all | VX·all | M·all | M·all | VCEDAXM·all\* |
+| ceo | V·all | — | V·all | — | V·all | — | V·all | VX·all |
+| general_manager | V·org | V·org | V·org | V·org | V·org | — | V·org | VCEAX·org |
+| department_manager | V·dept | — | V·dept | — | — | — | — | VCE·dept |
+| hr_manager | VCE·org | V·org | VCE·org | — | V·org | — | V·org | VCEDA·org\* |
+| hr_officer | V·org | — | V·org | — | — | — | — | VCE·org |
+| finance_manager | V·org | — | V·org | — | V·org | — | V·org | VCEA·org |
+| accountant | — | — | V·org | — | — | — | — | VCE·org |
+| sales_manager | V·org | — | V·org | — | — | — | — | VCEA·org |
+| sales_engineer | — | — | V·org | — | — | — | — | VCE·own |
+| project_manager | — | — | V·org | — | — | — | — | VCEA·proj |
+| project_engineer | — | — | V·org | — | — | — | — | VCE·proj |
+| site_engineer | — | — | V·org | — | — | — | — | VC·proj |
+| procurement_manager | — | — | V·org | — | — | — | — | VCEA·org |
+| purchasing_officer | — | — | V·org | — | — | — | — | VCE·org |
+| warehouse_manager | — | — | V·br | — | — | — | — | VCE·br |
+| warehouse_keeper | — | — | V·br | — | — | — | — | VC·br |
+| maintenance_engineer | — | — | V·org | — | — | — | — | VC·own |
+| it_admin | VCEDX·org (suspend, unlock, MFA reset) | VE·org (no self-grant) | V·org | M·org | V·org (login history, security events) | M·org | — | V·org |
+| employee | — | — | V·org (structure) | — | — | — | — | V·org (internal) |
+| auditor | V·all | V·all | V·all | V·all | VX·all | V·all | V·all | VX·all\* |
+| external_customer, external_supplier | — | — | — | — | — | — | — | Portal only (§7) |
+
+### 6.2 People
+
+| Role | employees | attendance | leave | timesheets | payroll | recruitment | performance | employee services |
+|---|---|---|---|---|---|---|---|---|
+| super_admin | all\* | all | all | all | all\* | all | all | all |
+| ceo | V·all | V·all | V·all | V·all | VA·all\* | VA·all | V·all | self |
+| general_manager | V·org | V·org | VA·org | V·org | VA·org\* (final approval) | VA·org | VA·org | self |
+| department_manager | V·dept | VA·dept | VA·dept | VA·dept | self | VC·dept (vacancy requests, interviews) | VCEA·dept | self |
+| hr_manager | VCEDX·org\* (including placement and managers) | VCEDAXM·org | VCEDAXM·org\* | VX·org | VEX·org\* (review) | VCEDAXM·org | VCEDAXM·org | VCEA·org (fulfil) |
+| hr_officer | VCEX·org (including placement and managers) | VCEX·org | VCEX·org | V·org | VC·org\* (prepare) | VCE·org | VCE·org | VCE·org (fulfil) |
+| finance_manager | V·org (basic) | — | — | V·org | VAX·org\* (approve, authorize payment) | — | — | self |
+| accountant | — | — | — | — | V·org (journal aggregates only) | — | — | self |
+| sales_manager, procurement_manager, warehouse_manager | † | † | † | † | self | — | † | self |
+| project_manager | V·proj (basic) | V·proj | V·proj | VA·proj | self | — | † | self |
+| sales_engineer, project_engineer, site_engineer, purchasing_officer, warehouse_keeper, maintenance_engineer | self | self | self | self | self | — | self | self |
+| it_admin | V·org (basic) | self | self | self | self | — | self | VCEA·org (IT tickets, equipment) |
+| employee | self (view; edit contact fields) + directory·org | self (check in and out, history, correction requests) | self | self | self (own payslips) | — | self | self |
+| auditor | VX·all\* | VX·all | VX·all | VX·all | VX·all\* | V·all | V·all | V·all |
+| external roles | — | — | — | — | — | — | — | — |
+
+**Employees column:** from Phase 1 the employee record, including department, team and direct manager, is maintained **by HR directly** (`hr_manager`, `hr_officer`). Other roles read it through `employees.directory.view` (basic fields) or `employees.view` within their scope. The sensitive (\*) parts arrive in Phase 3.
+
+### 6.3 Commercial and Projects
+
+| Role | crm | sales (quotations, BOQ) | tenders | contracts | projects |
+|---|---|---|---|---|---|
+| super_admin | all | all\* | all | all\* | all\* |
+| ceo | VX·all | VAX·all\* | VAX·all | VAX·all\* | VAX·all\* |
+| general_manager | VX·org | VAX·org\* | VAX·org | VAX·org\* | VAX·org\* |
+| department_manager | V·dept | V·dept | V·dept | V·dept | VA·dept |
+| finance_manager | V·org | V·org\* | V·org | VA·org\* (financial terms) | V·org\* (costs) |
+| accountant | V·org | V·org | — | V·org\* | V·org\* |
+| sales_manager | VCEDAXM·org | VCEDAX·org\* | VCEDAX·org | VCEX·org\* | V·org |
+| sales_engineer | VCE·own | VCE·own\* | VCE·team | V·own | V·own (their customers) |
+| project_manager | V·org | V·org | — | V·proj\* | VCEAX·proj\* |
+| project_engineer | — | — | — | V·proj | VCE·proj |
+| site_engineer | — | — | — | — | VE·proj (tasks, site reports, inspections) |
+| procurement_manager | — | — | — | V·org | V·org |
+| purchasing_officer | — | — | — | — | V·org (basic, for request context) |
+| warehouse_manager | — | — | — | — | V·br |
+| maintenance_engineer | V·own (customer details for tickets) | — | — | — | V·proj (when assigned) |
+| employee | — | — | — | — | V·proj (projects they belong to) |
+| auditor | VX·all | VX·all\* | VX·all | VX·all\* | VX·all\* |
+| hr_manager, hr_officer, warehouse_keeper, it_admin | — | — | — | — | — |
+| external_customer | Portal: their projects (approved progress), quotations (view and accept where enabled), invoices, payment status, service tickets (§7) | | | | |
+| external_supplier | — | — | — | — | — |
+
+### 6.4 Operations
+
+| Role | procurement | inventory | maintenance | assets | qhse |
+|---|---|---|---|---|---|
+| super_admin | all\* | all\* | all | all | all\* |
+| ceo | VAX·all\* | VX·all\* | VX·all | VX·all | VX·all\* |
+| general_manager | VAX·org\* | VX·org\* | VX·org | VAX·org | VAX·org\* |
+| department_manager | VC·dept (purchase requests) | V·dept | V·dept | V·dept (custody) | VC·dept |
+| hr_manager | — | — | — | V·org (custody for offboarding) | V·org\* (training, injuries) |
+| hr_officer | — | — | — | V·org | V·org (training records) |
+| finance_manager | VA·org\* (invoices, match exceptions) | V·org\* (valuation) | V·org | VA·org (disposal, depreciation) | — |
+| accountant | V·org (supplier invoices) | V·org\* (valuation) | — | V·org | — |
+| sales_manager | — | V·org (availability) | V·org (customer tickets) | — | — |
+| sales_engineer | — | V·org (catalogue, availability) | V·own | — | — |
+| project_manager | VCA·proj (requests, project-level approval) | VC·proj (reservations, issue requests) | V·proj | V·proj | VCE·proj |
+| project_engineer, site_engineer | VC·proj | VC·proj | — | — | VC·proj (inspections, incident reports) |
+| procurement_manager | VCEDAXM·org\* | V·org | V·org | V·org | V·org (supplier non-conformance) |
+| purchasing_officer | VCE·org (RFQs, draft purchase orders, supplier invoice entry) | V·org | — | — | — |
+| warehouse_manager | VC·br (receipts, requests) | VCEDAXM·br\* | V·br | VC·br (asset intake) | VC·br |
+| warehouse_keeper | VC·br (receipts) | VCE·br (moves, counts) | — | — | VC·br (incident reports) |
+| maintenance_engineer | VC·own (spare-part requests) | VC·own (issue requests) | VCE·own (assigned work orders) | V·own | VC·own |
+| it_admin | VC·org (IT purchases) | — | — | VCEDA·org (IT assets) | — |
+| employee | — | — | — | self (my custody, acknowledgements) | C·self (incident and near-miss reports) |
+| auditor | VX·all\* | VX·all\* | VX·all | VX·all | VX·all\* |
+| external_supplier | Portal: RFQs, quotations, purchase orders, delivery confirmations, invoices, approved payment status (§7) | | | | |
+
+### 6.5 Finance, Insights, and Workspace
+
+| Role | finance | reporting | executive dashboard | AI assistant | calendar | communication | restaurant | portal administration |
+|---|---|---|---|---|---|---|---|---|
+| super_admin | all\* | all | V·all | UM·all | all | all | all | all |
+| ceo | VAX·all\* | VX·all | V·all | U | V | VC (announcements) | self | — |
+| general_manager | VAX·org\* | VX·org | V·org | U | V | VC | self | V·org |
+| department_manager | V·dept (budget vs actual) | VX·dept | — | U | VC·dept | VC·dept | self | — |
+| hr_manager | — | VX·org (HR) | — | U | VCM·org (holidays) | VC·org | VCEX·org | — |
+| hr_officer | — | VX·org (HR) | — | U | V | V | VCEX·org (menus, daily order export) | — |
+| finance_manager | VCEDAXM·org\* | VX·org | V·org | U | V | V | V·org (expense reports) | — |
+| accountant | VCEX·org + A within limits (no payment authorization) | VX·org (finance) | — | U | V | V | self | — |
+| sales_manager | V·org (receivables aging) | VX·org (sales) | — | U | V | V | self | VC·org (customer invites) |
+| procurement_manager | V·org (payables) | VX·org (procurement) | — | U | V | V | self | VC·org (supplier invites) |
+| project_manager | V·proj (project financials) | VX·proj | — | U | VC·proj | VC·proj | self | VC·proj (sharing project progress) |
+| other internal roles | self (own expense claims) | V·own or V·proj where relevant | — | U | V | V | self | — |
+| it_admin | — | V·org (security reports) | — | UM·org (provider configuration, step-up) | V | V | self | M·org (portal accounts) |
+| auditor | VX·all\* | VX·all | V·all | — | V | V | V·all | V·all |
+| external roles | — | — | — | — | — | — | — | Portal only |
+
+**AI assistant rule:** the assistant never adds permissions. It answers only with data the user could already reach (ARCHITECTURE §13).
+
+## 7. External Users (Portals, Phase 9)
+
+- External users have `user_type` `external_customer` or `external_supplier`. Each is linked through `portal_accounts` to one customer or supplier contact.
+- **Every portal query is filtered by that party, in the repository.** The external roles hold no organization, branch, or department scope.
+- **Never exposed** to external users:
+  - internal margins and costs
+  - salaries
+  - private project costs
+  - internal comments and approval chains
+  - other parties' records
+  - unpublished documents
+
+  Requirements §24.
+- Customers see project progress only once it has been **approved for sharing** (`projects.portal_progress.publish`, Phase 9).
+
+## 8. Separation-of-Duties Rules
+
+| Id | Rule | Enforced in |
+|---|---|---|
+| SoD-01 | A requester never approves their own request | Approval engine (`self_approval_forbidden`) |
+| SoD-02 | Whoever prepared a journal entry cannot post it when it is above the organization's dual-control threshold | finance service |
+| SoD-03 | Whoever prepared a payment cannot authorize it | finance service |
+| SoD-04 | Payroll moves through four different people: prepared (`hr_officer`) → reviewed (`hr_manager`) → approved (`general_manager` or `finance_manager`) → payment authorized (`finance_manager`). No one person may do two consecutive steps. | payroll service |
+| SoD-05 | Whoever created a purchase order cannot approve it. Three-way-match exceptions need an approver who was not involved in the purchase order. | procurement service |
+| SoD-06 | No user can grant roles or permissions to themselves. Assigning admin-level roles (`super_admin`, `it_admin`, `auditor`) requires `super_admin`. | access service |
+| SoD-07 | Whoever prepared a quotation cannot approve it internally | sales service |
+| SoD-08 | Whoever requested a stock adjustment cannot approve it | inventory service |
+| SoD-09 | A change to a supplier's bank details needs a second person to approve it before any payment uses the new details (fraud control) | procurement service |
+
+Each rule has automated tests (Rule §24).
+
+## 9. Step-Up Re-Authentication
+
+These actions require a password or TOTP confirmation from the last 5 minutes. Without it they return `403 reauthentication_required` ([SECURITY.md](SECURITY.md) §3).
+
+- `payroll.runs.approve` and `payroll.payments.authorize`
+- `finance.payments.authorize` and `finance.periods.lock`
+- `access.assignments.manage`, `users.reset_mfa`, and `integrations.manage`
+- `ai_assistant.manage` (and enabling external providers in particular)
+- Exports of restricted data (for example `payroll.export` and `audit.export`)
+- Disabling your own MFA, or revoking all your sessions
+
+## 10. Maintenance of this Document
+
+- A permission is added in the module's `permissions.py`, then synced, then added to §4 and to the matrix in the **same** change.
+- Template defaults change only through a data migration and a DECISIONS entry.
+- The organization's own role edits live in the database and are audited.

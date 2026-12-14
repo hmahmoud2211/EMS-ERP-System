@@ -1,0 +1,507 @@
+# Security Design
+
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Binding from Phase 1 onward. Revisit it at every phase gate and in the Phase 11 security review.
+> **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §16 and §21, [API_CONVENTIONS.md](API_CONVENTIONS.md), [PERMISSIONS.md](PERMISSIONS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [DECISIONS.md](DECISIONS.md) (D-005, D-013, D-019, D-024, D-025, D-031, D-032, D-033).
+> **No compliance claims.** This document describes engineering controls. It does not certify compliance with any law or standard. Legal and regulatory points are flagged for specialist review (§20).
+
+---
+
+## 1. Principles and Scope
+
+- **Deny by default.** Every endpoint needs an explicit permission or an explicit public/authenticated-only marker. Every record is scoped.
+- **The backend is the authority.** Frontend checks exist only for usability (Rule §16).
+- **Least privilege.** Roles, data scopes, field-level permissions, and read-only integrations each grant only what is needed.
+- **Defense in depth.** Protection is layered across the router, service, repository, database constraints, and audit.
+- **Minimize sensitive data.** Collect, cache, log, notify, and send to AI only what is needed.
+- **Design for evidence.** Security-relevant actions are audited in a tamper-evident log.
+- **Scope:** the FastAPI backend, PostgreSQL, Redis, object storage, Celery workers, the mobile app, the AI assistant, external integrations, and the deployment (cloud or on-prem, single-tenant per D-013).
+
+## 2. Threat Model Summary (STRIDE)
+
+| Asset | Main threats | Key controls |
+|---|---|---|
+| Credentials and tokens | **S**poofing through credential stuffing or phishing; token theft from a device or logs | Argon2id; rate limits and backoff; MFA for privileged roles; short-lived access JWT; rotating refresh tokens with reuse detection; SecureStore; log redaction |
+| Payroll and HR personal data | **I**nformation disclosure to colleagues, managers outside scope, or portal users; leaks through notifications | Field-level permissions (`employees.salary.view`); data scopes; restricted classification; no restricted data in push, logs, or caches; access audit |
+| Financial records | **T**ampering with posted entries; **R**epudiation of approvals; duplicate postings | Immutable posted entries with reversal only; separation of duties; idempotent posting; period locks; audit hash chain |
+| Documents and drawings | **I**nformation disclosure through guessable URLs or public buckets; malicious uploads | Private buckets; 5-minute presigned URLs after a permission check; random keys; type sniffing; optional ClamAV; no inline HTML or SVG |
+| Audit log | **T**ampering or deletion by an admin or an attacker | Append-only trigger; restricted database grants; hash chain with a nightly verification job |
+| AI assistant | **E**levation of privilege through prompt injection; **I**nformation disclosure to external providers | Read-only typed tools under the user's principal; permission-filtered retrieval; external providers off by default; no autonomous state changes (D-031) |
+| Integrations and OT | **E**levation into control networks; **D**enial of service; untrusted telemetry | Read-only gateways; no inbound path to OT; no command APIs; telemetry treated as untrusted (D-032) |
+| Availability of the platform | **D**enial of service through API floods, expensive reports, or upload abuse | Rate-limit classes; pagination caps; async jobs for heavy work; size limits; Nginx limits (Phase 11) |
+
+## 3. Authentication and Token Lifecycle (D-025)
+
+### 3.1 Identifiers and Passwords
+
+**Login identifier**
+
+- Users log in with a single `identifier` field, which accepts either an **email** or an **employee ID**. It is normalized (trimmed, emails lowercased).
+- Users are global. Organization membership is resolved after login.
+
+**Password hashing**
+
+- Passwords are hashed with **Argon2id**.
+- Parameters are tuned to roughly 250–500 ms on production hardware, and never weaker than the OWASP baseline (m = 19 MiB, t = 2, p = 1).
+- A password is rehashed transparently at the next login whenever the parameters change.
+
+**Password policy** (configured per organization; these are the defaults)
+
+| Rule | Default |
+|---|---|
+| Minimum length | 12. Can never be set below 10. |
+| Common or breached passwords | Rejected against a local list. No external calls without admin authorization. |
+| Reuse | The last 5 passwords cannot be reused. |
+| Forced composition rules | None |
+| Periodic expiry | Off, unless the organization enables it |
+
+### 3.2 Login Flow
+
+1. `POST /api/v1/auth/login` with the `identifier` and password.
+2. **Failure:** always `401 invalid_credentials`, with the same response time whether or not the user exists. A dummy hash is verified for unknown users so timing gives nothing away.
+3. **Success without MFA:** the response contains the access token, the refresh token, and the session info.
+4. **Success with MFA required:** `200 {"mfa_required": true, "challenge_token": "…"}`. The challenge token is valid for 5 minutes, can be used once, and allows at most 5 attempts.
+5. `POST /api/v1/auth/mfa/verify` with a TOTP code or a recovery code issues the tokens.
+6. Every attempt, successful or failed, is written to **login history**: user (if known), IP, user agent, device name, result, reason code, and timestamp.
+
+### 3.3 Token Lifetimes
+
+| Item | Format | Lifetime | Storage |
+|---|---|---|---|
+| Access token | JWT (HS256, signing key ring selected by `kid`) | **15 minutes** | Mobile: memory only (D-005) |
+| Refresh token | Opaque 256-bit random value | 30 days from issue. Rotated on every use. | Mobile: SecureStore. Server: **SHA-256 hash only** |
+| Session (refresh family) | Server record | 90 days absolute, or 30 days without use | `user_sessions` table |
+| MFA challenge token | Opaque | 5 minutes, single use | Server: hashed |
+| Password-reset token | Opaque, sent by email | **30 minutes, single use** | Server: hashed |
+| Email-verification token | Opaque, sent by email | 24 hours, single use | Server: hashed |
+| Step-up ("recent authentication") window | Session flag | 5 minutes | Server |
+
+All lifetimes are configurable within safe bounds per organization policy.
+
+**What the access token contains**
+
+- **Claims:** `sub` (user id), `sid` (session id), `iat`, `exp`, `iss`, `aud`, `jti`.
+- **Permissions are not included.** Effective permissions are resolved on the server and cached in Redis, keyed by user, organization, and an authorization version that changes whenever roles or assignments change. A permission change therefore takes effect immediately.
+
+**Immediate revocation**
+
+- Every request checks that the token's `sid` is still active, using a Redis cache that is invalidated on revoke.
+- Logging out, suspending a user, or revoking a session therefore takes effect immediately, without waiting for the access token to expire.
+
+**Signing key**
+
+- HS256 suits a single verifying service and adds no extra dependency.
+- Keys rotate by `kid`, and the previous key stays valid for 15 minutes after a rotation.
+- Moving to asymmetric signing (EdDSA) is reconsidered only if a second, independent verifier appears.
+
+### 3.4 Refresh Rotation and Reuse Detection
+
+```text
+refresh(token T1) ──► valid & unused ──► issue T2 (same session), mark T1 used(at, successor=T2)
+refresh(T1) again ──► within 30 s reuse interval ──► revoke T2, issue T3 (handles lost responses on mobile networks)
+refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke entire session (all tokens),
+                                                security event `refresh_token_reuse`, notify user + it_admin
+```
+
+- The mobile client sends only one refresh request at a time (single-flight, Rule §9). The 30-second reuse interval exists only to recover when the network loses a refresh response.
+- A refresh fails if the session has been revoked, the user is suspended, or the session's absolute lifetime has passed. The client then clears its local session (§15).
+
+### 3.5 Sessions, Logout, Suspension
+
+| Event | Effect |
+|---|---|
+| `GET /api/v1/me/sessions` | Lists the user's sessions: device, platform, IP (truncated), created time, last used time, current-session flag |
+| `DELETE /api/v1/me/sessions/{session_id}`, or "log out other devices" | Revokes the chosen session(s). Requires step-up when revoking all sessions. |
+| `POST /api/v1/auth/logout` | Revokes the current session. The client wipes its local data (§15). |
+| Password change or reset | Revokes **all other** sessions and emails a notification |
+| Account suspension (`users.suspend`) | Revokes all sessions, blocks login and refresh, returns `403 account_suspended`, and is audit-logged with the reason |
+| Role or assignment change | The authorization version changes and the permission cache is invalidated. Sessions stay valid. |
+
+### 3.6 Password Reset and Email Verification
+
+- `POST /api/v1/auth/password-reset/request` **always returns `202`**, whether or not the account exists. This prevents user enumeration.
+- The reset link carries a single-use token that expires in 30 minutes. Confirming the reset sets the new password, revokes all sessions, and sends a notification email.
+- Email verification is required where the organization's configuration demands it. Changing an email address requires verifying the new one before it takes effect.
+- Emails contain no sensitive data apart from the link. They are sent in the recipient's language.
+
+### 3.7 Multi-Factor Authentication
+
+- **Method:** TOTP (RFC 6238), plus **10 single-use recovery codes**. The recovery codes are stored hashed and shown once.
+- **Enrollment:** requires the current password, then a valid TOTP code to confirm.
+- **Secret storage:** TOTP secrets are encrypted at the application level, with a key from the secret manager.
+- **Required MFA (default policy):**
+  - required for `super_admin`, `it_admin`, `ceo`, `general_manager`, `finance_manager`, `accountant`, `hr_manager`, `hr_officer`, and `auditor`, and for any custom role that holds a payroll or payment permission
+  - optional for everyone else
+  - configurable per organization, which may make it stricter, never looser
+- **Changes to MFA:** disabling MFA or regenerating recovery codes requires step-up, raises a security event, and sends an email notification.
+- **Step-up for sensitive actions:** these require a password or TOTP confirmation within the last 5 minutes, and return `403 reauthentication_required` otherwise:
+  - payroll approval
+  - payment authorization
+  - role and permission changes
+  - export of restricted data
+
+### 3.8 Biometric Unlock (Local Only)
+
+- This is an optional convenience, using `expo-local-authentication`. It is **not a server authentication factor.**
+- Biometrics unlock access to the refresh token in SecureStore (`requireAuthentication`). Where the platform supports it, a change in biometric enrollment invalidates the item, which forces a password login.
+- Password login is always available as a fallback. Biometric unlock never bypasses server-side session checks.
+
+### 3.9 Rate Limits, Backoff, Lockout
+
+**Rate limits** follow [API_CONVENTIONS.md](API_CONVENTIONS.md) §18: login is limited to 5/min per identifier and 20/min per IP.
+
+**Progressive backoff** after consecutive failures on one account:
+
+| Failures | Response |
+|---|---|
+| 5 | An increasing delay before the next attempt |
+| 10 | **Temporary lock for 15 minutes** |
+
+- A temporary lock raises a security event, notifies the user, and can be cleared early by an admin (`users.unlock`).
+- Locks are never permanent. This limits the damage an attacker can do by deliberately locking accounts.
+- Credential-stuffing detection: a spike in failures across many accounts from one IP or ASN triggers an alert (§14).
+
+## 4. Authorization Enforcement Points (D-019)
+
+| Layer | Mechanism | What it enforces |
+|---|---|---|
+| Principal resolution | Middleware and a dependency | Valid token, active session, active user, active organization from `X-Organization-ID` checked against memberships, effective permissions with scopes |
+| Router | `Depends(require_permission("<permission_id>"))` | The action permission exists in the active organization. A route-coverage test fails on any unmarked route. |
+| Service | Policy functions in each module's `permissions.py` | Record data scope (own, team, department, branch, organization, all); state rules; separation of duties; amount-based limits |
+| Repository | A scoped query base that every tenant repository **must** use | `organization_id`, plus branch, department, or project predicates **from the principal**, never from client input. Repositories without scope must be marked global explicitly. |
+| Schema | Field masking | Restricted fields are left out of responses unless the field permission is held (e.g. `employees.salary.view`, `employees.bank_accounts.view`). Input schemas reject writes to fields the user can't write. |
+| Approval engine | Separation-of-duties checks | No self-approval (`403 self_approval_forbidden`). The preparer cannot authorize payments, payroll, or journal postings where the rules require separation. Delegation never passes approval to the requester. |
+| Database | Constraints, an append-only audit trigger, and least-privilege grants | Last line of defense for integrity |
+
+**404 or 403?**
+
+- A record **outside** the caller's data scope returns `404 not_found`. This hides whether the record exists.
+- A record **inside** the scope, where the action isn't allowed, returns `403 permission_denied`.
+
+**Background jobs**
+
+- Celery tasks run with an explicit principal: either the requesting user, or a named system actor with documented permissions. Tasks never run with implicit full access.
+- Report and AI jobs always run as the requesting user.
+
+## 5. Organization Isolation
+
+**Strategy** (single-tenant deployment, several EMS organizations, D-013)
+
+- Every tenant-scoped table has a non-null `organization_id`. Foreign keys to other scoped tables must point within the same organization. Services validate this, and composite foreign keys enforce it where practical.
+- The active organization comes from the validated principal. `organization_id` is never accepted in request bodies or filters from internal users.
+- Cache keys, object-storage prefixes, WebSocket channels, job results, and search indexes all include the organization id.
+- A cross-organization view (for example, group-level executive dashboards) is a separate, explicit permission with scope `all`. It is never a side effect of having several memberships.
+
+**Mandatory isolation tests**
+
+- For every organization-scoped endpoint, a parametrized test seeds organizations A and B. It asserts that a user of A gets `404` or an empty result for B's records, and cannot create, update, or act on them.
+- A meta-test lists every registered route. It fails unless the route is covered by an isolation test or is explicitly marked global.
+- The same tests run against Celery tasks that read scoped data, and against the AI tools.
+
+**Open decision: PostgreSQL Row-Level Security.** RLS, using `SET LOCAL app.organization_id` in each transaction, would add defense in depth. It is evaluated in Phase 1B against its cost in migrations, background jobs, and reporting queries. The application-level scoping above is mandatory either way.
+
+## 6. External Users (Customer and Supplier Portals)
+
+- External users have the role `external_customer` or `external_supplier`, and are linked to **one** customer or supplier record (`external_party_id`).
+- They may only call `/api/v1/portal/*`, `/api/v1/auth/*`, and `/api/v1/me/*`. A route guard rejects any internal route.
+- Portal endpoints use **separate response schemas**, such as `PortalQuotationRead`, which structurally lack internal fields. Tests assert that the portal schemas contain none of the forbidden fields listed below.
+- Records reach portal users only when they belong to the linked party **and** are explicitly shared: approved quotations, shared documents, and published project progress.
+- **External users never see:**
+  - internal costs, margins, profit, or BOQ cost breakdowns
+  - salaries or any HR data
+  - internal comments, approval chains, or approver identities beyond what is published
+  - other customers' or suppliers' data, including competing supplier quotations
+  - private project costs or budgets
+  - audit logs
+- MFA is optional for external users. Their rate limits are stricter, and the session lifetime may be shorter.
+
+## 7. Data Classification and Handling
+
+| Class | Examples | Logs | Push or notification preview | Server caches (Redis) | Mobile local storage | AI assistant | Exports |
+|---|---|---|---|---|---|---|---|
+| **Public** | Company name, published announcements | Allowed | Allowed | Allowed | Allowed | Allowed | Allowed |
+| **Internal** | Org structure, project names, task titles, product catalogue | Allowed | Allowed | Allowed | Encrypted store | Allowed, with permissions | With `*.export` permission |
+| **Confidential** | Contracts, quotations, project financials, supplier prices, financial reports, confidential documents | IDs only | **Generic text only** ("New item awaiting your approval") plus a deep link | Short time-to-live, scoped keys | Only for approved offline workflows (Rule §21) | Allowed, with permissions; external providers only by explicit admin authorization | `*.export`, audit-logged |
+| **Restricted** | Salaries, payslips, bank accounts, national IDs, medical documents, incidents and disciplinary records, credentials, MFA secrets, audit log | **Never** | **Never.** Generic text only. | Not cached | **Never** (no offline payroll or finance without an approved policy) | Only for authorized users; **never sent to external providers** unless an admin explicitly authorizes it for that class | Step-up required, audit-logged, watermarked user and timestamp where possible |
+
+## 8. Encryption
+
+**In transit**
+
+- TLS 1.2 or newer (1.3 preferred) is terminated at Nginx, with HSTS. HTTPS is required everywhere except local development (Rule §16).
+- In staging and production, connections from the app to PostgreSQL, Redis, and object storage use TLS, or a private network segment where TLS isn't available. This is documented per deployment.
+
+**At rest**
+
+| Data | Protection |
+|---|---|
+| PostgreSQL and object storage hosts | Disk or volume encryption: the cloud provider's, or LUKS on-prem |
+| Object storage | Server-side encryption (S3 SSE, or MinIO SSE with KMS) |
+| Backups | Encrypted, with keys held separately from the backups (§19) |
+| Specific application secrets: TOTP secrets, integration credentials, AI provider keys | Application-level encryption with a key from the secret manager |
+| Bank account numbers and national IDs | Field-level encryption is an **open decision** (cost: harder search and reporting) |
+| Mobile device | Offline SQLite encrypted with SQLCipher; key and refresh token in SecureStore (Keychain / Keystore) |
+
+## 9. Secrets Management
+
+- Secrets come from environment variables at runtime. In staging and production they are injected by a secret manager. Which product (Docker secrets, Vault, or a cloud secret manager) is an **open decision** that depends on the deployment target.
+- `.env` is **never committed**. `.env.example` holds placeholders only. CI scans every commit for secrets (§18).
+- The mobile app bundle contains **no secrets**. Anything shipped in the app is treated as public.
+- **Rotation:**
+  - JWT signing keys by `kid`
+  - database and service passwords per the operations runbook
+  - integration and AI keys immediately on suspected exposure
+
+  Every rotation is recorded in the audit log, without the secret values.
+
+## 10. Application Security Controls
+
+| Topic | Control |
+|---|---|
+| Input validation | Pydantic schemas with `extra="forbid"`, length and range limits, enum validation, decimal-string parsing. A JSON body size limit (default 1 MB). |
+| Mass assignment | Separate Create and Update schemas. Fields the server controls (`organization_id`, `status`, `version`, `created_by`, `approved_by`, numbers) are never accepted. |
+| SQL injection | Only the SQLAlchemy ORM or Core with bound parameters. No SQL built from strings. Any `text()` must use bound parameters and be reviewed. Configuration never supplies SQL (Rule §4). |
+| XSS and template injection | No user-supplied HTML is rendered. PDF and email templates use autoescaping (Jinja2). Rich text is not supported at first; if it is added later, it goes through a sanitizing allowlist. Uploaded HTML and SVG are rejected. |
+| CSRF | Not applicable to the bearer-token mobile API. **Required** (SameSite cookies plus CSRF tokens) if a future web client ever uses cookie authentication. |
+| CORS | **Off by default**, because mobile doesn't need it. If the web app arrives, only explicit origins are allowed, never `*` with credentials. |
+| Security headers (Nginx) | HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Content-Security-Policy: frame-ancestors 'none'`. `Cache-Control: no-store` on authenticated API responses. |
+| Error handling | Standard error envelope with generic messages. Internals are logged with the `request_id` and never returned (API_CONVENTIONS §7). |
+| Deserialization and code execution | No `eval` or `pickle` on untrusted data. Configuration is schema-validated and allowlisted (Rule §4). |
+| Static analysis | Ruff security rules (`S`, bandit-equivalent) are enabled in CI. |
+
+## 11. File Upload Pipeline
+
+1. **Request a session.** The declared file name, content type, size, and `purpose` are checked against the allowlist for that purpose (API_CONVENTIONS §11).
+2. **Presigned PUT.** Valid for 5 minutes, it enforces the exact content type and size, and writes to a **quarantine** prefix under a random UUIDv7 key. The user's file name is never used as a storage key.
+3. **Complete.** The server checks the object's size, **sniffs the magic bytes** against the allowlist, and runs the optional **ClamAV** scan (configurable; files wait in `pending_scan` until it finishes). Accepted files move to a private permanent prefix. Rejected files are deleted, and the rejection is logged as a security event.
+4. **Images** are re-encoded and their **EXIF and GPS metadata stripped**. Site photos keep only the capture time and location the business needs, stored as explicit fields.
+5. **Rejected outright:** HTML, SVG, scripts, executables, and archives (archives at least initially).
+6. **Downloads.** A 5-minute presigned URL is issued only after the permission check on the owning record. It always uses `Content-Disposition: attachment`, so nothing is served inline. Downloads of confidential and restricted files are recorded in the download history.
+7. The original file name is stored sanitized, as metadata only.
+
+## 12. Logging and Redaction
+
+- Logs are structured JSON on stdout. Each entry carries: timestamp, level, `request_id`, `user_id`, `organization_id`, route template, status, latency, and client version.
+- **Never logged:**
+  - passwords, tokens, the `Authorization` header, OTP codes, recovery codes, presigned URLs
+  - salaries, bank details, national IDs, medical data, payslip contents
+- A redaction filter masks these keys automatically:
+  - credentials: `password`, `token`, `authorization`, `secret`, `otp`
+  - personal and financial data: `salary`, `iban`, `account_number`, `national_id`, and others
+- Request and response bodies are **not** logged by default. Query strings are scrubbed.
+- Crash reports from the mobile app follow the same rules. Any crash-reporting service is an external data transfer and needs owner authorization.
+- Log retention is an **open owner question**. The proposed default is 90 days for application logs.
+
+## 13. Audit Logging (D-024)
+
+**What is captured** (requirements §32)
+
+- **Fields:** actor user, organization, action, entity type, entity id, timestamp, before and after values (diff, redacted), `request_id`, IP, user agent, and an approval reference where relevant.
+- **Always audited:**
+  - authentication events
+  - permission and role changes
+  - financial postings and reversals
+  - payroll changes
+  - inventory movements
+  - document changes and downloads of confidential or restricted files
+  - administrative actions
+  - exports
+  - AI tool invocations
+
+**Redaction**
+
+- Restricted fields are recorded as `"changed": true` or a masked value, never in plain text.
+- Every entity defines its own redaction list.
+
+**Tamper evidence**
+
+- **Append-only:** the `audit_events` table has a trigger that rejects `UPDATE` and `DELETE`. The application's database role has only `INSERT` and `SELECT` on it.
+- **Hash chain:** for each organization, every row stores `prev_hash` and `hash = SHA-256(prev_hash ‖ canonical_json(row))`.
+- **Nightly verification:** a Celery job recomputes the chain. Any break raises a **critical** security event.
+
+**Access**
+
+- Reading the audit log requires `audit.view`, held by `auditor` and `super_admin`.
+- Nobody, including `super_admin`, can modify or delete audit records through the application.
+
+**Retention**
+
+- Retention is configurable. The minimum depends on legal advice (an open owner question).
+- Expired records are archived, not deleted. Any purge is a documented job that is itself audited, and it anchors the hash chain so verification still works afterwards.
+
+## 14. Security Events and Alerting
+
+**Events logged** (to a `security_events` stream, linked to the audit log)
+
+- **Logins and accounts:** login success and failure, temporary locks, suspensions
+- **MFA:** enrollment, disabling, failures
+- **Tokens and sessions:** refresh-token reuse, session revocation
+- **Passwords:** changes and resets
+- **Authorization:** permission denials (aggregated per user and route), role and permission changes
+- **Data handling:** exports of restricted data, file rejections or malware detections
+- **AI:** denied AI tool calls
+- **Integrity:** hash-chain verification failures, rate-limit spikes
+
+**Alerting**
+
+- **High-severity events** notify `it_admin` and `super_admin` in the app and by email. These are:
+  - refresh-token reuse
+  - a hash-chain break
+  - a malware detection
+  - a credential-stuffing pattern
+  - a mass-export burst
+- Thresholds are configurable.
+- Monitoring and alerting use open-source tooling, chosen in Phase 11. There are no paid services without approval.
+
+## 15. Mobile App Security
+
+| Control | Rule |
+|---|---|
+| Token storage | Access token in memory; refresh token in SecureStore (D-005). Never in AsyncStorage or the SQLite key-value store. |
+| Offline data | SQLCipher-encrypted SQLite, with its key in SecureStore. Only approved workflows (Rule §21). No restricted data. |
+| Logout, revocation, suspension | Wipe SecureStore entries, the SQLite database, the TanStack Query cache, cached files, and pending drafts. Drafts are synced first when possible, after the user confirms. A server response of `token_invalid` or `account_suspended` triggers the same wipe. |
+| Push notifications | No sensitive content: a generic title plus a deep link. The content loads only after authentication (§7). |
+| Sensitive screens | Payslip, salary, and bank screens can optionally block screenshots (an organization setting) and blur the app-switcher snapshot. |
+| Deep links | Validated against the typed route registry (Rule §15). Parameters are parsed and type-checked. Permissions are checked on arrival. |
+| App bundle | No secrets. Environment URLs only. Production builds have debugging disabled. |
+| Minimum version | The server returns `426 client_upgrade_required` to clients below the minimum version (API_CONVENTIONS §1). |
+| Certificate pinning | **Open decision.** It adds operational risk around certificate rotation. |
+| Jailbreak and root detection | **Open decision.** It can be bypassed, and is useful only as a risk signal. |
+
+## 16. AI Assistant Security (D-031)
+
+- **Runs as the user.** Every AI tool runs under the requesting user's principal, with the same permissions, data scopes, field masking, and organization isolation as the REST API.
+- **Typed, read-only tools only.** Tools are allowlisted and call existing service-layer read functions. The assistant **never runs raw SQL** and never gets direct database access.
+- **Retrieval-augmented generation (RAG)** searches only documents the user can access. Permission filtering happens **during the search**, not after results come back.
+- **Prompt-injection defenses:**
+  - Document text, emails, and external content are wrapped as untrusted data and kept separate from system instructions.
+  - Instructions found inside content are ignored.
+  - Tool outputs can never trigger tool calls that change state.
+- **No autonomous changes.** The assistant can at most produce a **draft**, such as a draft purchase request. The user must explicitly confirm it through the normal API, with normal permissions, idempotency, and audit. The assistant never makes payments, approvals, postings, or changes to financial records.
+- **External providers are off by default.** An administrator must authorize sending data to an external provider, per data class (§7). Restricted data is excluded unless explicitly authorized. Locally hosted providers are supported.
+- **Citations.** Every answer cites the ERP records it used (entity type, id, number). Uncertain estimates and forecasts are labelled as such.
+- **Audit.** Every query and tool call is audit-logged: user, tools, record references, the provider used. Prompt text is redacted. Per-user rate limits apply (`ai` class).
+- **AI is optional.** The ERP is fully functional when AI is disabled or unavailable, and a feature flag can turn it off instantly.
+
+## 17. Industrial and OT Integration Security (D-032)
+
+- The ERP **never** connects directly to PLCs, RTUs, SCADA servers, or control networks. **No industrial control commands exist** in the codebase, including in the AI assistant.
+- Telemetry, equipment status, maintenance events, and alarms come in through **approved read-only gateways**. These include a historian, an MQTT or OPC UA broker, or a platform such as ThingsBoard, deployed in a DMZ or integration zone.
+- Connections flow **from the gateway or DMZ toward the ERP**. Nothing provides an inbound path from the ERP or the internet into OT networks, and nothing exposes a control system publicly.
+- Gateway credentials are read-only and scoped to each integration. They are stored encrypted (§8) and can be revoked.
+- Incoming telemetry is **untrusted input**. It is schema-validated, rate-limited, and size-limited, and it can never trigger business transactions without a human workflow.
+- Network segmentation follows the zones-and-conduits approach as design guidance (the IEC 62443 concept). This is not a compliance claim, and each customer site's OT owner approves the integration design.
+
+## 18. Dependencies and Supply Chain
+
+- Lockfiles are committed: `uv.lock` and `package-lock.json`. Versions are pinned. Expo native packages are installed through `npx expo install`.
+- **CI checks:**
+  - `pip-audit`, failing on known vulnerabilities above the agreed severity
+  - `npm audit --audit-level=high`
+  - secret scanning with an open-source scanner, such as the gitleaks binary or TruffleHog OSS
+  - Ruff `S` rules
+- Every new dependency needs a DECISIONS.md entry covering its purpose, license, and maintenance status (Rule §1).
+- Container images:
+  - base images pinned by digest
+  - minimal images
+  - run as a non-root user with a read-only filesystem where practical
+  - no build tools in runtime images
+- Automated dependency update PRs (Dependabot or Renovate, both free) are proposed once the repository is on GitHub.
+
+## 19. Backup and Recovery
+
+**PostgreSQL**
+
+- An automated nightly full backup, plus **WAL archiving for point-in-time recovery**.
+- The tool (pgBackRest or `pg_basebackup` with WAL-G) is chosen in Phase 11.
+
+**Object storage**
+
+- Bucket versioning, plus replication or a scheduled sync to separate storage.
+
+**All backups**
+
+- Encrypted, stored off-host in a separate location or account, and access-controlled separately from production.
+- Proposed retention: 30 daily, 12 monthly. **This is an owner question.**
+
+**Restore procedure**
+
+- Documented step by step in `DEPLOYMENT.md` (Phase 11).
+- **Tested** at least quarterly and before production go-live. A restore test passes only if all of these hold in an isolated environment:
+  1. The latest backup restores.
+  2. `alembic current` matches the expected head.
+  3. The audit hash chain verifies.
+  4. The trial balance balances.
+  5. Smoke tests pass.
+
+  Every restore test is recorded.
+
+**Targets**
+
+- **RPO and RTO are open owner questions.** For example, RPO ≤ 15 minutes and RTO ≤ 4 hours would need to be confirmed against the hosting budget.
+
+## 20. Privacy and Compliance Considerations
+
+- **Egypt's Personal Data Protection Law (Law No. 151 of 2020)** and its executive regulations may apply to employee, customer, and supplier personal data, including consent, purpose limitation, cross-border transfer, and breach notification. **This is flagged for legal review.** The system makes **no compliance claims.**
+- **Data residency.**
+  - The choice of cloud region and any external AI or SaaS provider can mean a cross-border transfer, so each needs legal review and owner authorization.
+  - An on-premises deployment keeps the data local.
+- **Attendance location data.** Location is collected **only at the moment of check-in or check-out**, only when the organization has enabled location-based attendance, and only after the employee is told in the app what is collected and why.
+  - **No background or continuous location tracking.**
+  - Coordinates are kept according to a configurable retention policy.
+  - Reports show the geofence result rather than raw coordinates wherever possible.
+- **Minimization and access:**
+  - Employees can view their own personal data.
+  - Retention policies are configurable for each data class (Rule §13).
+- **Development data.** Development and test environments use **synthetic data only**. Production data is never copied to non-production environments without owner authorization and proper anonymization.
+
+## 21. Incident Response Basics
+
+- **Severity levels:**
+  - **SEV1:** active breach or data exposure
+  - **SEV2:** confirmed vulnerability being exploited, or a hash-chain break
+  - **SEV3:** suspicious activity
+- **Steps:**
+  1. **Detect:** alerts (§14).
+  2. **Contain:** revoke sessions, rotate keys, suspend accounts, turn off the AI provider, integrations, or modules with feature flags.
+  3. **Eradicate.**
+  4. **Recover:** from verified backups if needed.
+  5. **Post-incident review,** recorded in DECISIONS.md or a runbook.
+- **Kill switches that must exist:**
+  - global session revocation
+  - signing-key rotation
+  - a feature flag for each module, for AI, and for each integration
+  - maintenance mode
+- The owner names a security contact and legal counsel. **Breach-notification duties under the PDPL need legal review.**
+
+## 22. Security Testing
+
+- **Automated tests (Rule §24), required before each phase gate:**
+  - authentication: login, MFA, lockout, rotation, reuse detection, revocation, suspension
+  - authorization: permission checks, data scope, field masking, separation of duties
+  - organization isolation, including the route meta-test
+  - portal schema leakage
+  - file-upload rejection
+  - rate limits
+  - audit immutability and the hash chain
+  - idempotency and duplicate prevention
+  - AI tool permission enforcement (Phase 10)
+- **CI:** Ruff security rules, `pip-audit`, `npm audit`, secret scanning.
+- **Phase gates:** the threat model in §2 is reviewed and updated whenever a module adds a new asset type.
+- **Phase 11:**
+  - a full security review and a tested backup restoration
+  - an independent penetration test, which may be a paid service and **needs owner approval**
+
+---
+
+## Open Security Decisions
+
+| Topic | Options | Decide by |
+|---|---|---|
+| PostgreSQL Row-Level Security as defense in depth | Enable for tenant tables, or rely on application scoping alone | Phase 1B |
+| Field-level encryption for bank accounts and national IDs | Encrypt (harder to search), or rely on volume encryption plus field permissions | Phase 3 (HR) |
+| Secret manager | Docker secrets, Vault, or a cloud provider's manager | Phase 11 (depends on hosting) |
+| Certificate pinning (mobile) | Pin, or don't (rotation risk) | Before the first production release |
+| Jailbreak and root detection | Use as a risk signal only, or skip | Before the first production release |
+| JWT algorithm | Keep HS256, or move to EdDSA if a second verifier appears | When a second verifier is introduced |
+| Backup tooling | pgBackRest, or `pg_basebackup` with WAL-G | Phase 11 |
+| Default MFA-required roles | Confirm the §3.7 list | Owner review |

@@ -1,0 +1,590 @@
+# API Conventions
+
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). These conventions are binding for every endpoint from Phase 1 onward.
+> **Applies to:** the FastAPI backend (`backend/app/`) and every client that calls it. The first client is the mobile app; a future web app will follow.
+> **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §9–§12 and Appendix A, [DECISIONS.md](DECISIONS.md) (D-004, D-017, D-030, D-033), [SECURITY.md](SECURITY.md), [PERMISSIONS.md](PERMISSIONS.md).
+
+---
+
+## 1. Base Path and Versioning
+
+- Every business endpoint lives under **`/api/v1`**. Health endpoints are the only exception (§19).
+- **These changes are allowed within v1:**
+  - new endpoints
+  - new optional request fields
+  - new response fields
+  - new enum values
+- Clients must therefore tolerate unknown response fields. They must treat an unknown enum value as "unknown" and must not crash on it.
+- **These changes are breaking:**
+  - removing or renaming a field
+  - changing a field's type or meaning
+  - making an optional request field required
+  - changing an error code
+
+  Breaking changes are never made in place. The affected endpoint gets a new version (`/api/v2/...`), and the v1 endpoint keeps working until its sunset date.
+- **A deprecated endpoint returns these headers:**
+  - `Deprecation: true`
+  - `Sunset: <HTTP-date>` (RFC 8594)
+  - `Link: <successor>; rel="successor-version"`
+
+  Every deprecation is also recorded in [CHANGELOG.md](CHANGELOG.md).
+- Installed mobile apps cannot be updated instantly. The mobile app sends `X-Client-Version` (semver) and `X-Client-Platform` (`ios` or `android`). When a client is below the minimum supported version, the server returns `426 client_upgrade_required`. Clients without the header are allowed during development only.
+
+## 2. Resource Naming
+
+| Rule | Example |
+|---|---|
+| Plural, kebab-case resource paths | `/api/v1/purchase-orders`, `/api/v1/leave-requests` |
+| Path parameters are `<entity>_id` | `/api/v1/purchase-orders/{purchase_order_id}` |
+| Nest only for true ownership (the child cannot exist without the parent) | `/api/v1/purchase-orders/{purchase_order_id}/lines` |
+| Relationships that aren't ownership use filters, not nesting | `/api/v1/projects?customer_id=…`, not `/customers/{id}/projects` |
+| State transitions are action endpoints, `POST /{resource}/{id}/actions/{action}` | `POST /api/v1/purchase-orders/{id}/actions/submit` |
+| Action names are kebab-case verbs | `submit`, `cancel`, `post`, `reverse`, `request-changes`, `issue`, `receive` |
+| Approval decisions go through the **shared approvals endpoints**, never per-module "approve" routes | `POST /api/v1/approval-tasks/{approval_task_id}/actions/approve` |
+| The current user's own resources sit under `/me` | `/api/v1/me`, `/api/v1/me/bootstrap`, `/api/v1/me/sessions` |
+| Authentication flows sit under `/auth` | `/api/v1/auth/login`, `/api/v1/auth/refresh`, `/api/v1/auth/logout` |
+| External (portal) users only call `/portal` routes, plus `/auth` and `/me` | `/api/v1/portal/quotations` |
+
+A status field is **never** changed through `PATCH`. Status changes only happen through action endpoints, so the service layer can enforce valid transitions, permissions, approvals, and audit logging.
+
+## 3. HTTP Methods and Status Codes
+
+| Method | Use | Success |
+|---|---|---|
+| `GET` | Read a resource or a list. Never has side effects. | `200` |
+| `POST` (collection) | Create | `201`, with the created resource and a `Location` header |
+| `POST` (action) | State transition or command | `200` with the updated resource, or `202` for async jobs |
+| `PATCH` | Partial update. An omitted field is unchanged; `null` clears a nullable field. | `200` with the updated resource |
+| `PUT` | Replace a singleton settings document, such as user preferences | `200` |
+| `DELETE` | Delete or soft-delete, where business rules allow it | `204` |
+
+| Status | Meaning |
+|---|---|
+| `400` | Malformed request, invalid query parameter, invalid cursor, or missing organization context |
+| `401` | Not authenticated, or the token is invalid or expired |
+| `403` | Authenticated, and the record is visible, but the action isn't permitted (this includes separation-of-duties blocks) |
+| `404` | The resource doesn't exist **or is outside the caller's data scope**, so its existence isn't revealed (see [SECURITY.md](SECURITY.md) §4) |
+| `409` | Conflict with the current state: version conflict, invalid transition, duplicate, idempotency conflict, locked period, insufficient stock |
+| `413` / `415` | Payload too large / unsupported media type |
+| `422` | Well-formed input that fails validation or a business rule |
+| `426` | The client app version is below the supported minimum |
+| `429` | Rate limit exceeded. Includes `Retry-After`. |
+| `500` / `503` | Unexpected server error / dependency unavailable. Never includes internal details. |
+
+## 4. Request and Response Shapes
+
+- JSON only (`application/json; charset=utf-8`). Field names are **snake_case** (D-004).
+- Single resources are returned **without an envelope**: the object itself.
+- Lists always use this shape:
+
+  ```json
+  {
+    "items": [ ... ],
+    "page": { "limit": 25, "next_cursor": "…", "has_more": true }
+  }
+  ```
+
+  `page.total` appears only when the endpoint allows `include_total=true`, because counting is expensive.
+- Every resource includes `id`, `created_at`, and `updated_at`. Mutable resources also include `version` (§9).
+- IDs are UUIDv7 strings (D-017), and clients treat them as opaque. Human-facing document numbers are separate fields, such as `project_number` or `po_number`.
+- Missing values are returned as `null`, not omitted. The one exception is fields hidden by field-level permissions. Those are **omitted**, and they are declared optional in the schema.
+- Booleans use `is_` or `has_` prefixes: `is_active`, `has_attachments`.
+- Related records are embedded as small summaries, never as full objects. For example, `"customer": {"id": "…", "name_en": "…", "name_ar": "…"}`. The repository loads them eagerly, so there are no N+1 queries.
+- Requests containing unknown fields are rejected (`extra="forbid"`).
+- Fields the server controls are never accepted from clients:
+  - `id`, `organization_id`
+  - `status`, `version`
+  - `created_by`, `approved_by`
+  - document numbers
+- Partial responses through a `fields=` parameter and expansion through `expand=` are **not supported initially**. Endpoints use separate List and Detail schemas instead.
+
+## 5. Pagination
+
+**Cursor (keyset) pagination is the default** for every list endpoint.
+
+| Parameter | Rule |
+|---|---|
+| `limit` | Default `25`, maximum `100`. A larger value gets `400 invalid_query_parameter`. |
+| `cursor` | The opaque value from the previous response's `page.next_cursor`. Omit it for the first page. |
+
+- The cursor is base64url-encoded JSON. It holds the last row's sort-key values, its `id`, and a fingerprint of the sort and filter parameters. Clients must not build or parse cursors.
+- `id` is always added as the final sort key, so ordering is stable even when sort values tie.
+- Changing the sort or filters while passing an old cursor returns `400 invalid_cursor`.
+- The server re-applies organization and data-scope filters to every page. Tampering with a cursor can therefore never widen access.
+- Offset pagination (`page`, `page_size`) may be added **only** for small, bounded admin tables, and only if a future web data table genuinely needs page numbers. Each use needs an entry in DECISIONS.md.
+
+## 6. Filtering, Search, and Sorting
+
+**Filters**
+
+- Each endpoint has its own **allowlist** of filter fields, documented in OpenAPI.
+- An unknown filter field returns `400 invalid_query_parameter`. Unknown filters are never silently ignored.
+
+| Syntax | Meaning | Example |
+|---|---|---|
+| `field=value` | Equals | `status=approved` |
+| `field=a&field=b` | Any of (IN) | `status=approved&status=pending_approval` |
+| `field__ne=` | Not equal | `status__ne=cancelled` |
+| `field__gt=` `__gte=` `__lt=` `__lte=` | Range (dates, numbers, decimal strings) | `created_at__gte=2026-12-01T00:00:00Z` |
+| `field__isnull=true/false` | Null check | `closed_at__isnull=true` |
+| `q=` | Free-text search across the endpoint's documented search fields | `q=chiller` |
+
+**Search (`q`)**
+
+- Searches are server-side and case-insensitive, with a minimum of 2 characters.
+- Arabic text is normalized (alef variants, taa marbuta, diacritics). The exact normalization is decided when the search module is implemented.
+- Clients debounce search input (Rule §20).
+
+**Sorting**
+
+- Format: `sort=-created_at,name_en`. A leading `-` means descending.
+- Each endpoint has an allowlist of sort fields and a documented default sort. An unknown sort field returns `400 invalid_query_parameter`.
+
+**Scope**
+
+- Filters can only narrow results inside the caller's data scope. They can never widen it.
+- `organization_id` is never a client filter for internal users. The organization comes from the context described in §8.
+
+## 7. Errors
+
+Every error response, at every status code, uses this envelope:
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Some fields are invalid.",
+    "details": [
+      { "field": "email", "code": "invalid_format", "message": "Enter a valid email address.", "params": {} }
+    ],
+    "request_id": "0193b1e2-7c4a-7d10-8a2b-3c4d5e6f7a80"
+  }
+}
+```
+
+### Rules
+
+- `code` is a **stable** machine identifier, and clients rely on it.
+  - The mobile app maps `code` to the translation key `errors.<code>`.
+  - If the code is unknown, the app falls back to a generic message for the HTTP status.
+  - `message` is localized from `Accept-Language`, but it is for display and logs only. Never branch on it.
+- `details` lists field-level problems.
+  - `field` is a dotted path, such as `lines.2.quantity`.
+  - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`.
+  - `params` carries values for the message template, such as `{"max_length": 100}`.
+- Module-specific codes are namespaced as `<module>.<code>`, for example `finance.unbalanced_entry` or `leave.insufficient_balance`. Generic codes have no prefix.
+- **Never expose internal details:** no SQL, stack traces, constraint names, file paths, or library messages. Those go to the server logs under the same `request_id`.
+- FastAPI's default validation response is replaced with this envelope.
+
+### Generic Error Codes
+
+| Code | HTTP | When |
+|---|---|---|
+| `malformed_request` | 400 | Invalid JSON or wrong content type |
+| `invalid_query_parameter` | 400 | Unknown or invalid filter, sort, or limit |
+| `invalid_cursor` | 400 | The cursor is malformed or doesn't match the current sort and filters |
+| `organization_context_required` | 400 | An organization-scoped endpoint was called without `X-Organization-ID` |
+| `authentication_required` | 401 | No credentials |
+| `invalid_credentials` | 401 | Login failed. Deliberately non-specific. |
+| `token_expired` | 401 | The access token expired. The client refreshes once and retries. |
+| `token_invalid` | 401 | Bad signature, revoked session, or malformed token |
+| `account_suspended` | 403 | The user is suspended |
+| `permission_denied` | 403 | Missing permission for an action on a visible record |
+| `module_disabled` | 403 | The module, or its feature flag, is disabled for the active organization ([MODULE_REGISTRY.md](MODULE_REGISTRY.md) §1) |
+| `reauthentication_required` | 403 | A sensitive action needs a recent password or MFA confirmation (step-up) |
+| `self_approval_forbidden` | 403 | Separation of duties: approving your own request |
+| `not_found` | 404 | Missing, or outside the caller's scope |
+| `conflict` | 409 | Generic state conflict |
+| `duplicate_record` | 409 | A unique business key already exists |
+| `version_conflict` | 409 | Optimistic-lock mismatch (§9) |
+| `invalid_state_transition` | 409 | The action isn't allowed from the current status |
+| `idempotency_conflict` | 409 | The same `Idempotency-Key` was used with a different payload |
+| `request_in_progress` | 409 | The same `Idempotency-Key` is still being processed. Includes `Retry-After`. |
+| `period_locked` | 409 | The accounting period is closed or locked |
+| `insufficient_stock` | 409 | A stock move would go negative |
+| `payload_too_large` | 413 | Body or file over the size limit |
+| `unsupported_media_type` | 415 | Content type not allowed |
+| `validation_error` | 422 | Field validation failed (see `details`) |
+| `business_rule_violation` | 422 | Valid input that a domain rule rejects. A namespaced code is used when one exists. |
+| `file_rejected` | 422 | Upload failed type sniffing or the malware scan |
+| `client_upgrade_required` | 426 | The app version is too old |
+| `rate_limited` | 429 | Rate limit exceeded |
+| `internal_error` | 500 | Unexpected failure |
+| `service_unavailable` | 503 | A dependency is down or maintenance is under way |
+
+## 8. Standard Headers
+
+| Header | Direction | Rule |
+|---|---|---|
+| `Authorization: Bearer <access_token>` | Request | Required on everything except `/auth/login`, `/auth/refresh`, the password-reset endpoints, and health. |
+| `Accept-Language: ar` or `en` | Request | Sets the language of messages, emails, and generated documents. Fallback order: user preference, then the organization default, then `en`. The response echoes it in `Content-Language`. |
+| `X-Organization-ID: <uuid>` | Request | The **active organization** for organization-scoped endpoints. It is validated against the user's memberships: a non-member gets `403 permission_denied`, and a missing header gets `400 organization_context_required`. It is not needed for `/auth`, `/me`, or `/me/bootstrap`. |
+| `X-Request-ID: <uuid>` | Both | Optional on requests. The server generates one if it is missing or invalid. It is always echoed in the response, in error bodies, in logs, and in audit events. |
+| `Idempotency-Key: <uuid>` | Request | See §9. Generated by the client. |
+| `X-Client-Version`, `X-Client-Platform` | Request | Sent by the mobile app (§1). |
+| `RateLimit-Limit`, `RateLimit-Remaining`, `RateLimit-Reset` | Response | Sent on rate-limited routes. `Retry-After` is added on `429`. |
+| `Cache-Control: no-store` | Response | On every authenticated response. |
+
+The branch is not a header. Users act at the organization level, and the branch scope comes from the user's role assignments and from the record's own `branch_id`.
+
+## 9. Idempotency and Optimistic Locking (D-030)
+
+### Idempotency-Key
+
+- **Required** for:
+  - financial postings, payments, and reversals
+  - stock moves: issue, receive, transfer, adjust
+  - payroll runs
+  - creates submitted from the offline sync queue
+  - state-transition actions that create downstream records
+
+  Each such endpoint is marked `x-idempotency: required` in OpenAPI.
+- **Accepted but optional** on any other `POST`. Not used on `GET`, `PATCH`, or `DELETE`.
+- **Scope:** user + HTTP method + route template + key. The key is a client-generated UUID. Keys are kept for **24 hours**.
+- **What is stored:** a SHA-256 hash of the canonical request body, plus the response status and body.
+
+| Situation | Result |
+|---|---|
+| Same key, same payload, already finished | The **stored response is replayed**, with the same status and body plus `Idempotent-Replayed: true`. Nothing runs again. |
+| Same key, different payload | `409 idempotency_conflict` |
+| Same key, first request still running | `409 request_in_progress` with `Retry-After` |
+
+Idempotency keys work alongside database unique constraints; they do not replace them. Duplicate prevention is enforced at both layers (Rule §13).
+
+### Optimistic Locking
+
+**Decision:** the client sends `version` in the request **body**. ETag / `If-Match` is not used.
+
+**Why:**
+
+- Offline queue entries already store their payloads (Rule §21), so the base version travels with the payload naturally.
+- The version is typed in OpenAPI and in the generated TypeScript types.
+- No custom header handling is needed in Axios.
+
+**How it works:**
+
+- Every mutable resource returns an integer `version`.
+- `PATCH` and every action endpoint **require** `version` in the body.
+- The server updates `… WHERE id = :id AND version = :version`, which SQLAlchemy does through `version_id_col`.
+- A mismatch returns `409 version_conflict`. The `details` include the current `version`, and the client refetches and shows the conflict to the user.
+- A version conflict is never resolved by silently retrying with the newer version.
+
+## 10. Data Formats (D-004)
+
+| Type | Wire format | Example |
+|---|---|---|
+| Money | Object holding a decimal string and an ISO 4217 code | `{"amount": "1250.50", "currency": "EGP"}` |
+| Decimal / quantity / percentage / rate | Plain decimal string: no exponent, no thousands separators | `"12.500"`, `"42.50"` (percent), `"48.25000000"` (exchange rate) |
+| Integer counts | JSON number | `"quantity_lines": 3` |
+| Timestamp | ISO 8601 UTC with `Z` | `"2026-12-14T09:30:00Z"` |
+| Calendar date | `YYYY-MM-DD`, no timezone | `"2027-03-31"` |
+| Time of day | `HH:MM` in 24-hour format, interpreted in the referenced calendar's timezone | `"08:30"` |
+| Timezone | IANA name | `"Africa/Cairo"` |
+| Duration | Integer minutes, with the unit in the name | `"labor_minutes": 450` |
+| Enums | Lowercase snake_case strings | `"pending_approval"` |
+| Bilingual text | Paired `*_en` and `*_ar` fields | `"name_en": "Pump", "name_ar": "مضخة"` |
+
+**Money rules**
+
+- Clients never do arithmetic on money values with JavaScript numbers. Totals come from the server.
+- Rounding to a currency's minor units happens in the service layer, according to [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md).
+- Supported currencies are configuration data. EGP, SAR, OMR, USD, and EUR are seeded.
+
+**Bilingual text**
+
+- Both language fields are always returned.
+- Clients show the user's language and fall back to the other field if it is empty.
+- Which language fields are required is defined for each entity in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
+
+**Enums**
+
+- Built-in enum labels are translated in the client with the key `enums.<enum_name>.<value>`.
+- Statuses that administrators configure (Rule §4) are returned with their own `name_en` and `name_ar`.
+
+## 11. Files (Upload and Download)
+
+Files never pass through the API as base64 or multipart in normal flows. The API hands out **presigned URLs** for private object storage (S3 or MinIO).
+
+```text
+1. POST /api/v1/files/upload-sessions
+     { "filename": "site-photo.jpg", "content_type": "image/jpeg", "size_bytes": 2483021, "purpose": "site_report_photo" }
+   → 201 { "upload_session_id": "…", "upload_url": "…", "required_headers": {…}, "expires_at": "…" }
+2. Client PUTs the bytes directly to upload_url (valid 5 minutes; exact size and content type enforced).
+3. POST /api/v1/files/upload-sessions/{upload_session_id}/actions/complete
+   → 200 { "file_id": "…", "status": "available" | "pending_scan" | "rejected" }
+4. The file_id is attached through the owning resource (e.g. a document version or a site report).
+```
+
+**Downloads**
+
+- `GET /api/v1/files/{file_id}/download-url` returns `{"url": "…", "expires_at": "…"}`. The URL is valid for 5 minutes.
+- The URL is issued only after the permission check on the owning record.
+
+**Validation**
+
+- Each `purpose` has its own allowlist of types and its own size limit. The defaults are configurable:
+  - images: 10 MB
+  - documents: 25 MB
+  - drawings: 100 MB
+- Type sniffing, the malware scan, and metadata stripping are described in [SECURITY.md](SECURITY.md) §11.
+
+## 12. Bulk Operations
+
+- There is **no generic bulk update or bulk delete.**
+- A bulk endpoint is added only when a workflow needs it. It takes the form `POST /api/v1/<resource>/actions/bulk-<action>` and accepts at most **100 IDs**.
+
+| Operation type | Behaviour |
+|---|---|
+| Independent operations (e.g. mark notifications read) | Per-item results: `{"results": [{"id": "…", "status": "succeeded"}, {"id": "…", "status": "failed", "error": {…}}]}` |
+| Financial or inventory operations | **All-or-nothing** in one transaction. An `Idempotency-Key` is required. |
+
+Every item is still permission-checked and audit-logged individually.
+
+## 13. Asynchronous Jobs
+
+Expensive work runs as a Celery job: large reports, exports, payroll calculation previews, and bulk imports.
+
+- **Start:** the endpoint returns `202 Accepted`, `Location: /api/v1/jobs/{job_id}`, and a body of `{"job": {"id": "…", "kind": "report_export", "status": "queued"}}`.
+- **Status:** `GET /api/v1/jobs/{job_id}` returns `status` (`queued`, `running`, `succeeded`, `failed`, `cancelled`), `progress_percent`, and `result` (for example `{"file_id": "…"}`), or an `error` in the standard error shape.
+- **Notification:** when the job finishes, a notification is sent over WebSocket and in-app, so clients don't need to poll aggressively.
+- **Ownership:** only the job's creator can see it. Results expire after 7 days.
+
+## 14. WebSockets (D-033)
+
+**Connection**
+
+- Endpoint: `wss://<host>/api/v1/ws`. Plain `ws://` is allowed in local development only.
+- Authentication:
+  - Within 5 seconds of connecting, the client must send `{"type": "auth", "data": {"access_token": "…"}}`. The **token is never put in the URL**, because URLs end up in logs.
+  - On success, the server replies `auth.ok`.
+  - After a token refresh, the client sends `auth` again.
+
+**Messages**
+
+- Every message uses this envelope:
+
+  ```json
+  { "id": "<uuidv7>", "type": "notification.created", "data": { … }, "sent_at": "2026-12-14T09:30:00Z" }
+  ```
+- **Server to client:** server push only. Types are `auth.ok`, `notification.created`, `approval_task.assigned`, `record.updated`, and `session.revoked`.
+- **Client to server:** only `auth` and `ping`.
+- The server works out each user's channels (user, active organization, role) from the principal. Clients cannot subscribe to arbitrary channels.
+- **Payloads are minimal:** IDs, entity type, `version`, and a non-confidential title key. Clients invalidate the affected TanStack Query keys and refetch over REST.
+
+**Reliability**
+
+- Delivery is at most once. **REST is the source of truth.**
+- After a reconnect, the client resynchronizes over REST (unread count, `GET /notifications?created_at__gt=…`).
+
+**Close codes**
+
+| Code | Meaning |
+|---|---|
+| `4401` | Unauthenticated or token expired |
+| `4403` | Forbidden or session revoked |
+| `4408` | Authentication timeout |
+| `4429` | Rate limited |
+
+## 15. Localization
+
+- `Accept-Language` sets the language of `message` strings, emails, push notification text, and generated PDFs.
+- Push notifications and emails sent in the background, outside any request, use the recipient's stored language preference.
+- The client never depends on server message text. It always maps `code` (§7).
+
+## 16. OpenAPI
+
+- **Tags:** one per backend module id (`organizations`, `auth`, `procurement`, …).
+- **operationId:** `<module>_<verb>_<resource>`, for example `projects_list_projects`, `projects_get_project`, `procurement_submit_purchase_order`, `auth_refresh_token`. The verbs are `list`, `get`, `create`, `update`, `delete`, or the action name. Operation IDs are unique and stable, because the generated TypeScript depends on them.
+- **Schema names:** PascalCase and unique across the API, such as `ProjectRead`, `ProjectListItem`, `PurchaseOrderCreate`. Add a module prefix only when two names collide.
+- **Every operation documents:**
+  - a summary
+  - its permission(s)
+  - its error responses, using the shared `ErrorResponse` schema
+  - at least one example per request and per success response
+  - its filter and sort allowlists
+- **Extensions:**
+  - `x-permissions: ["procurement.purchase_orders.submit"]`, generated automatically from the route's `require_permission` dependency
+  - `x-idempotency: required | optional`
+  - `x-data-scoped: true`
+- **TypeScript generation:** `openapi-typescript` writes `mobile/src/api/generated/`. That folder is generated, never hand-edited, and exempt from line limits.
+- **Swagger UI:** enabled in development and staging. In production it is disabled or restricted to administrators.
+
+## 17. Permissions per Endpoint
+
+- Every route declares its permission through `Depends(require_permission("<permission_id>"))`.
+- Routes that have no permission (`/auth/*`, `/me/*`, health) are explicitly marked **public** or **authenticated-only**.
+- A test lists every registered route and fails if a route declares neither a permission nor an explicit marker.
+- Permission IDs follow [PERMISSIONS.md](PERMISSIONS.md): `<module>.<action>` or `<module>.<resource>.<action>`.
+- Each permission check also applies the data scope that comes from the matched role assignment (own, team, department, branch, organization, all). See [SECURITY.md](SECURITY.md) §4.
+
+## 18. Rate-Limit Classes
+
+These are the defaults. They are configurable, and Redis counts them using a sliding window.
+
+| Class | Applies to | Default limit |
+|---|---|---|
+| `auth_login` | `POST /auth/login`, `/auth/mfa/verify` | 5/min per identifier, plus 20/min per IP |
+| `auth_sensitive` | Password-reset requests, email verification resend | 3/hour per identifier |
+| `auth_refresh` | `POST /auth/refresh` | 30/min per session |
+| `read` | `GET` | 600/min per user |
+| `write` | `POST`, `PATCH`, `PUT`, `DELETE` | 120/min per user |
+| `export` | Exports, report generation | 10/min per user |
+| `ai` | AI assistant queries | 20/min per user |
+
+## 19. Health Endpoints
+
+| Endpoint | Auth | Checks |
+|---|---|---|
+| `GET /health/live` | None | The process is up. No dependencies are checked. |
+| `GET /health/ready` | None | PostgreSQL, Redis, and object storage are reachable. Returns `200` or `503`. In production the body contains only `{"status": "ok"}` or `{"status": "unavailable"}`. |
+
+Health endpoints are not under `/api/v1`, are excluded from rate limiting, and are not logged at info level.
+
+---
+
+## 20. Worked Examples
+
+### Example 1 — List with Cursor Pagination
+
+```http
+GET /api/v1/projects?status=active&status=on_hold&sort=-planned_end_date&limit=2 HTTP/1.1
+Authorization: Bearer eyJhbGciOi…
+Accept-Language: en
+X-Organization-ID: 0193b1d0-1111-7a00-8000-000000000001
+X-Request-ID: 0193b1e2-7c4a-7d10-8a2b-3c4d5e6f7a80
+X-Client-Version: 1.0.0
+X-Client-Platform: ios
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+Content-Language: en
+X-Request-ID: 0193b1e2-7c4a-7d10-8a2b-3c4d5e6f7a80
+Cache-Control: no-store
+```
+
+```json
+{
+  "items": [
+    {
+      "id": "0193b1f0-2222-7b00-8000-00000000a001",
+      "project_number": "PRJ-2026-0042",
+      "name_en": "Synthetic WTP SCADA Upgrade",
+      "name_ar": "تحديث سكادا محطة معالجة (بيانات تجريبية)",
+      "status": "active",
+      "category": { "id": "0193b1f0-3333-7c00-8000-00000000c001", "name_en": "SCADA", "name_ar": "سكادا" },
+      "customer": { "id": "0193b1f0-4444-7d00-8000-00000000d001", "name_en": "Synthetic Water Co.", "name_ar": "شركة مياه تجريبية" },
+      "planned_end_date": "2027-03-31",
+      "contract_value": { "amount": "4850000.00", "currency": "EGP" },
+      "completion_percent": "42.50",
+      "version": 7,
+      "created_at": "2026-06-02T07:00:00Z",
+      "updated_at": "2026-12-10T08:15:22Z"
+    },
+    {
+      "id": "0193b1f0-2222-7b00-8000-00000000a002",
+      "project_number": "PRJ-2026-0031",
+      "name_en": "Synthetic Hospital BMS",
+      "name_ar": "نظام إدارة مبنى مستشفى (بيانات تجريبية)",
+      "status": "on_hold",
+      "category": { "id": "0193b1f0-3333-7c00-8000-00000000c002", "name_en": "BMS", "name_ar": "إدارة المباني" },
+      "customer": { "id": "0193b1f0-4444-7d00-8000-00000000d002", "name_en": "Synthetic Health Group", "name_ar": "مجموعة صحية تجريبية" },
+      "planned_end_date": "2027-02-15",
+      "contract_value": { "amount": "1200000.00", "currency": "USD" },
+      "completion_percent": "18.00",
+      "version": 3,
+      "created_at": "2026-04-18T10:30:00Z",
+      "updated_at": "2026-11-28T13:02:41Z"
+    }
+  ],
+  "page": {
+    "limit": 2,
+    "next_cursor": "eyJrIjpbIjIwMjctMDItMTUiXSwiaWQiOiIwMTkzYjFmMC0yMjIyLTdiMDAtODAwMC0wMDAwMDAwMGEwMDIiLCJmIjoiOWMxZiJ9",
+    "has_more": true
+  }
+}
+```
+
+### Example 2 — Validation Error
+
+```http
+POST /api/v1/employees HTTP/1.1
+Authorization: Bearer eyJhbGciOi…
+Accept-Language: en
+X-Organization-ID: 0193b1d0-1111-7a00-8000-000000000001
+Content-Type: application/json
+
+{ "employee_code": "EMP-0107", "full_name_en": "Synthetic Engineer", "full_name_ar": "", "work_email": "not-an-email",
+  "department_id": "0193b1f0-5555-7e00-8000-00000000e001", "employment_start_date": "2026-13-01" }
+```
+
+```http
+HTTP/1.1 422 Unprocessable Content
+Content-Type: application/json; charset=utf-8
+X-Request-ID: 0193b1e3-0000-7000-8000-000000000042
+```
+
+```json
+{
+  "error": {
+    "code": "validation_error",
+    "message": "Some fields are invalid.",
+    "details": [
+      { "field": "full_name_ar", "code": "required", "message": "Arabic full name is required.", "params": {} },
+      { "field": "work_email", "code": "invalid_format", "message": "Enter a valid email address.", "params": {} },
+      { "field": "employment_start_date", "code": "invalid_format", "message": "Enter a valid date (YYYY-MM-DD).", "params": {} }
+    ],
+    "request_id": "0193b1e3-0000-7000-8000-000000000042"
+  }
+}
+```
+
+### Example 3 — State-Transition Action and a Version Conflict
+
+```http
+POST /api/v1/purchase-orders/0193b200-6666-7f00-8000-00000000f001/actions/submit HTTP/1.1
+Authorization: Bearer eyJhbGciOi…
+Accept-Language: en
+X-Organization-ID: 0193b1d0-1111-7a00-8000-000000000001
+Idempotency-Key: 0193b205-9a7e-7c3b-b1d2-77e0c0a1f001
+Content-Type: application/json
+
+{ "version": 3, "comment": "Prices confirmed with the supplier." }
+```
+
+```http
+HTTP/1.1 200 OK
+Content-Type: application/json; charset=utf-8
+```
+
+```json
+{
+  "id": "0193b200-6666-7f00-8000-00000000f001",
+  "po_number": "PO-2026-0318",
+  "status": "pending_approval",
+  "supplier": { "id": "0193b1f0-7777-7a00-8000-00000000b001", "name_en": "Synthetic Controls Ltd.", "name_ar": "شركة تحكم تجريبية" },
+  "total": { "amount": "286500.00", "currency": "EGP" },
+  "approval": { "workflow_instance_id": "0193b205-aaaa-7b00-8000-000000000001", "current_step_name_en": "Procurement Manager", "current_step_name_ar": "مدير المشتريات" },
+  "version": 4,
+  "created_at": "2026-12-11T09:12:00Z",
+  "updated_at": "2026-12-14T09:31:05Z"
+}
+```
+
+If another user changed the purchase order first, the same request returns this instead:
+
+```http
+HTTP/1.1 409 Conflict
+```
+
+```json
+{
+  "error": {
+    "code": "version_conflict",
+    "message": "This record was changed by someone else. Reload it and try again.",
+    "details": [ { "field": "version", "code": "out_of_range", "message": "Current version is 4.", "params": { "current_version": 4 } } ],
+    "request_id": "0193b205-bbbb-7c00-8000-000000000002"
+  }
+}
+```

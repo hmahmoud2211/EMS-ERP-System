@@ -1,0 +1,171 @@
+# Business Workflows
+
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14).
+> **Scope:** The seven cross-module workflows in requirements §34, the core document lifecycles, and the guarantees every workflow must keep: authorization, valid state transitions, duplicate prevention, transactional consistency, and auditability.
+> **Related:** [ARCHITECTURE.md](ARCHITECTURE.md) §6 and §10 · [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md) (posting kinds) · [PERMISSIONS.md](PERMISSIONS.md) · [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)
+
+---
+
+## 1. Conventions Used Below
+
+| Concept | Meaning |
+|---|---|
+| **Transition** | A state-machine action `POST /…/{id}/actions/{action}` ([API_CONVENTIONS.md](API_CONVENTIONS.md) §2), declared in the owning module's service. Invalid transitions return `409 invalid_state_transition`. |
+| **Approval** | Runs through the shared approval engine (ARCHITECTURE §10). The owning module's `approvable_handlers` apply the effect when the final approval lands, in the same transaction. |
+| **Tx** | One database transaction: the business change, its audit event, and its outbox event commit together or not at all |
+| **Idem** | The duplicate guard: an `Idempotency-Key`, a unique business key, or the posting key `(source_type, source_id, posting_kind)` |
+| **Posting** | A call to `finance.interface.post(...)` with a posting kind from ACCOUNTING_RULES §5. **Idempotent and immutable.** |
+| **Event** | An outbox event, e.g. `procurement.goods_received`, consumed asynchronously by registered handlers (notifications, search, assets, …) |
+| **Audit** | An audit action code written in the same transaction (SECURITY §13) |
+
+Every workflow below ships with an **end-to-end API test** that walks the happy path plus at least these negative cases:
+
+- an unauthorized actor
+- an invalid transition
+- a duplicate submission (idempotency)
+- an organization-isolation breach attempt
+- the separation-of-duties rule for that workflow
+
+## 2. Workflow A: Sales to Project
+
+```mermaid
+flowchart LR
+  L[Lead] --> O[Opportunity] --> Q[Quotation revision] --> QA{Internal approval}
+  QA -->|approved| QS[Sent to customer] --> QC{Customer accepts}
+  QC -->|accepted| CV[Convert: contract] --> CA{Contract approval}
+  CA -->|approved| P[Project + analytic account] --> B[Project budget approved] --> M[Billing milestones]
+  M --> INV[Customer invoice posted] --> PAY[Customer payment posted] --> FR[Financial reports]
+```
+
+| # | Step | Module | Who (permission) | State change | Tx / Idem | Posting / Event |
+|---|---|---|---|---|---|---|
+| A1 | Capture a lead; qualify it into an opportunity | crm | `crm.create` | Lead `new → … → qualified`. Opportunity created at stage *New Lead* | Tx. Unique on `(organization_id, lead_id)` for the conversion | Event `crm.opportunity_created` |
+| A2 | Build the quotation: BOQ, costs, margin | sales | `sales.create`, `sales.quotations.cost_view` | Revision `draft` | Tx | — |
+| A3 | Submit for internal approval | sales → approvals | `sales.quotations.submit` | `draft → submitted → in_review` | Tx. One active workflow instance per revision | Audit `sales.quotation.submitted` |
+| A4 | Approve | approvals | Resolver routing (e.g. sales manager, then GM above a threshold). **SoD-07** | `approved`. **The revision is locked**, and later changes need a new revision. | Tx | Event `sales.quotation_approved` |
+| A5 | Send; the customer accepts (internally, or in the portal in Phase 9) | sales | `sales.update` / `portals.customer.access` | `approved → sent → accepted` | Tx. Idem key on the acceptance | Audit `sales.quotation.accepted` |
+| A6 | Convert to a contract | contracts | `contracts.create` | Contract `draft`, copying the revision once (no re-entry) | Tx. **Unique**: one contract per accepted revision | — |
+| A7 | Approve the contract | approvals | Resolver (GM, finance manager for the financial terms) | `approved → active` | Tx | Event `contracts.contract_activated` |
+| A8 | Create the project from the contract | projects | `projects.create` | Project `planning`. The finance interface creates its analytic account. | Tx. **Unique**: one project per contract, unless multi-project contracts are enabled (Q-list) | Event `projects.project_created` |
+| A9 | Approve the project budget | projects → approvals | `projects.budgets.manage` / `projects.budgets.approve` | Budget `approved` | Tx | — |
+| A10 | Generate billing milestones from the contract terms | contracts | `contracts.update` | Milestones `planned` | Tx | — |
+| A11 | Invoice a milestone | finance | `finance.invoices.create` → `finance.invoices.post` | Invoice `draft → posted`. Milestone `invoiced`. | Tx. Gapless invoice number. Posting key. | Posting `customer_invoice` (retention split out). Event `finance.invoice_posted`. E-invoicing adapter only when `finance.e_invoicing` is on. |
+| A12 | Record the customer payment and allocate it | finance | `finance.payments.prepare` → `finance.payments.authorize` (**SoD-03**) | Payment `posted`. Invoice `partially_paid` or `paid` | Tx. Idem key | Posting `customer_payment` |
+| A13 | Reports | finance, reporting | `finance.reports.view` | — | Read-only | Project profitability shows revenue and cost by analytic account |
+
+## 3. Workflow B: Procurement to Payment
+
+```mermaid
+flowchart LR
+  MR[Material request from project] --> PR[Purchase requisition] --> BV{Budget check} --> AP{Approval}
+  AP --> RFQ[Supplier RFQ] --> SQ[Supplier quotations] --> CMP[Comparison + selection] --> PO[Purchase order approved]
+  PO --> GRN[Goods receipt] --> QI[Quality inspection] --> MV[Stock moves]
+  MV --> SI[Supplier invoice + 3-way match] --> PST[AP posting] --> PA{Payment authorization} --> PM[Payment]
+```
+
+| # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
+|---|---|---|---|---|---|---|
+| B1 | Project raises a material request | projects → procurement | `procurement.requests.create` (scope `proj`) | Purchase request `draft` with `source_type = project` | Tx | — |
+| B2 | Budget verification | procurement → projects (`budget_provider`) | System | The request is flagged `within_budget` or `over_budget`. Over budget routes to an extra approval step. | Read inside Tx | — |
+| B3 | Approve the requisition | approvals | Resolver: project manager, then the procurement manager above a threshold | `approved` | Tx | Event `procurement.request_approved` |
+| B4 | RFQ to suppliers; collect quotations | procurement | `procurement.rfqs.manage` | RFQ `sent → closed` | Tx | Suppliers are notified (portal and email in Phase 9) |
+| B5 | Compare and select | procurement | `procurement.quotations.compare` | Comparison `approved` | Tx | Audit `procurement.supplier_selected` |
+| B6 | Create the purchase order and approve it | procurement → approvals | `procurement.orders.create`, then the approver (**SoD-05**) | Purchase order `draft → approved → sent` | Tx | Project **commitment** recorded. This is *not* a GL posting (ACCOUNTING_RULES §6). |
+| B7 | Goods receipt (partial deliveries allowed) | procurement + inventory | `procurement.receipts.create` | Receipt `posted`. Purchase order `partially_received` or `received` | Tx. Idem key per receipt. **Stock moves are written in the same Tx.** | Posting `goods_receipt` (Dr Inventory or project cost, Cr GRNI). Event `procurement.goods_received` (assets listens for capitalizable items). |
+| B8 | Quality inspection | procurement | `procurement.inspections.record` | Accepted or rejected quantity. Rejections create a `purchase_return`. | Tx | Return reverses the stock moves and the posting through `goods_return` |
+| B9 | Supplier invoice + three-way match | procurement → finance | `procurement.supplier_invoices.manage` | Invoice `matched`, or `exception` (needs `procurement.match_exceptions.approve`) | Tx. **Unique** `(supplier_id, supplier_invoice_no)` | Posting `supplier_invoice` (Dr GRNI ± price variance, Dr input tax, Cr AP) |
+| B10 | Payment approval and payment | finance → approvals | `finance.payments.prepare` → `finance.payments.authorize` (step-up, **SoD-03**, **SoD-09**) | Payment `authorized → posted` | Tx. Idem key | Posting `supplier_payment` (Dr AP, Cr Bank) |
+
+## 4. Workflow C: Inventory to Project
+
+| # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
+|---|---|---|---|---|---|---|
+| C1 | Reserve stock for a project | inventory | `inventory.reservations.manage` (scope `proj`) | Reservation `active`. Available stock drops. | Tx. Quant row locked `FOR UPDATE`. Idem key. | — |
+| C2 | Issue the material (scan barcodes on mobile) | inventory | `inventory.moves.create` | Reservation `consumed`. Move `done`. Serials become `issued`. | Tx. `CHECK quantity >= 0`. Idem key per issue line. | Posting `material_issue` (Dr project cost via the analytic account, Cr Inventory) |
+| C3 | Project cost allocation | projects (reads finance) | — | The project's actual material cost updates through its analytic account | — | Event `inventory.material_issued` |
+| C4 | Return unused material | inventory | `inventory.moves.create` | Return move | Tx. Idem key | Posting `material_return` (the reverse of C2) |
+
+Negative stock is rejected with `insufficient_stock` unless an audited exception is approved through `inventory.negative_stock.approve`, which requires the `inventory.negative_stock_exceptions` flag.
+
+## 5. Workflow D: Employee to Payroll
+
+```mermaid
+flowchart LR
+  ON[Onboarding: member + employee profile + contract] --> AT[Attendance] --> TS[Timesheets] --> LV[Leave] --> OT[Overtime approved]
+  OT --> PC[Payroll calculation] --> RV[Review] --> APR[Approval] --> PS[Payslips] --> JE[Payroll posting] --> PAYM[Payment authorization + payment]
+```
+
+| # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
+|---|---|---|---|---|---|---|
+| D1 | Onboard (HR): create the employee record with placement and direct manager, the restricted personal details, and the contract (from a candidate in Phase 9, with no re-entry) | employees | `employees.create`, `employees.contracts.manage` | Employee `active`. Contract `active`. | Tx. Unique `employee_code`. | Event `employees.employee_onboarded` (asset custody, accounts, …) |
+| D2 | Attendance, leave, overtime, and timesheets are approved over the period | attendance, leave, timesheets | Employee self-service plus the manager through workflows | Records `approved` | Tx per record | — |
+| D3 | Open the period and calculate | payroll | `payroll.runs.prepare` | Run `draft → calculated`. Inputs are **snapshotted**. | Tx. Unique run per `(organization, period, run_type)` | Uses only the **validated, effective-dated** rule versions (requirements §10, Q-004) |
+| D4 | Review | payroll | `payroll.runs.review` (**SoD-04**) | `reviewed`, or `returned` back to the preparer | Tx | — |
+| D5 | Approve | payroll → approvals | `payroll.runs.approve` (step-up, **SoD-04**) | `approved`. Payslips become **immutable**. | Tx | Employees notified that payslips are available (generic text only) |
+| D6 | Post | payroll → finance | System on approval, or `finance.journal_entries.post` | `posted` | Tx. Posting key per run | Posting `payroll` (Dr salary expense by cost center and project, Cr net pay payable, tax payable, social-insurance payable, loan receivable) |
+| D7 | Authorize payment and pay | finance | `payroll.payments.authorize` (step-up, **SoD-04**) | `payment_authorized → paid` | Tx. Idem key | Posting `payroll_payment` (Dr net pay payable, Cr Bank) |
+
+## 6. Workflow E: Maintenance
+
+| # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
+|---|---|---|---|---|---|---|
+| E1 | Customer raises a ticket (staff, or the portal in Phase 9) | maintenance | `maintenance.tickets.create` / `portals.customer.access` | Ticket `open`. SLA clock starts. | Tx. Idem key | Event `maintenance.ticket_opened` |
+| E2 | Assign a technician | maintenance | `maintenance.tickets.assign` | `assigned`. Work order created. | Tx | Technician notified |
+| E3 | Site visit (offline-capable) | maintenance (mobile) | `maintenance.work_orders.execute` (scope `own`) | `in_progress`. Checklist, photos, and labor hours recorded. | Offline queue: idem key plus `version`; a conflict gets `409` | — |
+| E4 | Spare-parts request | maintenance → inventory / procurement | `maintenance.work_orders.execute` | `waiting_for_parts`. Reservation (Workflow C) or purchase request (Workflow B) with `source_type = work_order` | Tx | — |
+| E5 | Complete the work | maintenance | Technician | `resolved`. Parts issued. | Tx | Posting `material_issue` to the work order's analytic account |
+| E6 | Customer verification and signature | maintenance | Technician (signature captured) / portal | `customer_verification → closed` | Tx | Service report PDF (bilingual) stored in documents |
+| E7 | Invoice, if billable (outside warranty or a service contract) | finance | `finance.invoices.create` | Invoice `posted` | Tx. Posting key | Posting `customer_invoice` |
+
+Ticket lifecycle (requirements §17): `open → assigned → in_progress → waiting_for_parts → resolved → customer_verification → closed`.
+
+`waiting_for_parts` returns to `in_progress` when the parts arrive. `customer_verification` may return to `in_progress` if the customer rejects the work.
+
+## 7. Workflow F: Employee Expense
+
+| # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
+|---|---|---|---|---|---|---|
+| F1 | Employee submits an expense claim with receipts (photo upload) | finance (expense claims) | Self-service | `draft → submitted` | Tx. Idem key. Receipts stored as `document_links` with role `receipt` | — |
+| F2 | Manager approval | approvals | `direct_manager` resolver (**SoD-01**) | `in_review → manager_approved` | Tx | — |
+| F3 | Finance review | approvals / finance | `finance.expenses.review` | `approved`, or `returned` | Tx | Posting `expense_claim` (Dr expense by cost center or project, Dr input tax if eligible, Cr employee payable) |
+| F4 | Reimburse | finance | `finance.payments.prepare` → `finance.payments.authorize` | `reimbursed` | Tx. Idem key | Posting `expense_reimbursement` (Dr employee payable, Cr Bank or petty cash) |
+
+## 8. Workflow G: Project Variation
+
+| # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
+|---|---|---|---|---|---|---|
+| G1 | Raise a variation request | contracts | `contracts.variations.manage` (scope `proj`) | Variation `draft → submitted` | Tx | — |
+| G2 | Technical review and cost estimate | contracts, projects | Project manager, engineers | `estimated` | Tx | — |
+| G3 | Internal approval | approvals | Resolver (PM → GM above a threshold) | `internally_approved` | Tx | — |
+| G4 | Customer approval (signed document or portal) | contracts | `contracts.update` / portal | `customer_approved` | Tx. Idem key | Audit `contracts.variation.customer_approved` |
+| G5 | Contract amendment | contracts | System on G4 | Amendment `active`. Contract value updated. | Same Tx as G4 | Event `contracts.contract_amended` |
+| G6 | Budget adjustment | projects | Handler for `contracts.contract_amended` | Budget revision `approved` (automatic or through workflow, configurable) | Tx | — |
+| G7 | Billing milestones updated | contracts | System | Milestones revised. Already-invoiced milestones never change. | Tx | No posting until invoicing (Workflow A11) |
+
+## 9. Core Document Lifecycles
+
+| Document | Lifecycle |
+|---|---|
+| Generic approvable request | `draft → submitted → in_review → approved / rejected / returned / cancelled` (ARCHITECTURE §10) |
+| CRM opportunity | Configurable stages. Default: New Lead → Contacted → Qualified → Technical Evaluation → Quotation → Negotiation → **Won / Lost** (requirements §11). Lost requires a reason. |
+| Quotation revision | `draft → submitted → in_review → approved → sent → accepted / declined / expired`. A new revision supersedes the old one, which is kept read-only. |
+| Contract | `draft → in_review → approved → active → completed / terminated`. Amendments are versioned. |
+| Project | `planning → active ⇄ on_hold → completed → closed`, plus `cancelled` |
+| Purchase order | `draft → submitted → approved → sent → partially_received → received → billed → closed`, plus `cancelled` (only before any receipt) |
+| Journal entry | `draft → posted → reversed`. A reversal creates a new linked entry. |
+| Payroll run | `draft → calculated → reviewed → approved → payment_authorized → paid → posted`. Any step may return to `draft` before approval. |
+| Leave request | `draft → submitted → in_review → approved / rejected / returned / cancelled`. Cancelling after approval restores the balance through the ledger. |
+| Service ticket | §6 |
+| Document (DMS) | `draft → pending_approval → approved → archived`. A new version re-enters approval if its folder requires it. |
+
+## 10. Workflow Acceptance Checklist
+
+For each workflow A–G, the following must hold before its phase can exit:
+
+1. The happy path passes end to end through the API, with real PostgreSQL.
+2. Every step rejects an unauthorized actor and a request from another organization.
+3. Every invalid transition returns `409 invalid_state_transition`.
+4. Repeating each create, post, or payment step with the same idempotency key creates no duplicates.
+5. The ledger and stock invariants hold after the workflow: the trial balance balances and quants equal the sum of moves.
+6. The audit trail can rebuild who did what, and when, for every step.
+7. The SoD rules named in the step tables are tested.

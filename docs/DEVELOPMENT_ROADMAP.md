@@ -1,0 +1,164 @@
+# Development Roadmap
+
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 is next.
+> **Source:** Requirements §36, adjusted for the engineering rules: the web app is deferred (D-012) and the backend is FastAPI (D-011).
+> **Gate rule:** No phase starts until the previous phase meets its acceptance criteria **and** the owner has signed it off (requirements §38 rule 22). Unfinished or unvalidated modules stay behind feature flags (MODULE_REGISTRY §5).
+
+---
+
+## 1. Phase Overview
+
+| Phase | Goal | Modules | Workflows delivered |
+|---|---|---|---|
+| **0** | Architecture and planning | — (docs) | — |
+| **1** | Core foundation | core, auth, users, access, organizations, employees (basic record and reporting lines, maintained by HR), audit, settings (flags and modules), dashboard (system); mobile foundation | — |
+| **2** | Shared business infrastructure | approvals, notifications, documents, search, calendar, settings (sequences), finance (structures and posting interface), integrations (SMTP, push, storage), cost centers | Generic request → approval |
+| **3** | HR and employee services | employees (full HR profile), attendance, leave, timesheets, employee_services, communication (announcements) | D (part 1: onboarding → attendance → leave → timesheets) |
+| **4** | CRM, sales, tendering | crm, sales, tenders, contracts | A (lead → contract) |
+| **5** | Engineering projects | projects (including engineering documents and site reports), timesheets ↔ projects link | A (contract → project → budget → milestones), G |
+| **6** | Procurement and inventory | procurement, inventory | B (up to the goods receipt and stock), C |
+| **7** | Finance and payroll | finance (full ledger, AR/AP, payments, banks, budgets, reports, fixed assets), payroll | A (invoice → payment), B (invoice → payment), D (complete), F |
+| **8** | Maintenance, assets, QHSE | maintenance, assets, qhse | E |
+| **9** | Advanced services and portals | restaurant, communication (full), portals, recruitment, performance | Candidate → employee conversion |
+| **10** | AI and business intelligence | dashboard (executive KPIs), reporting (center), ai_assistant | KPI drill-downs |
+| **11** | Production readiness | Cross-cutting | All workflows re-verified end to end |
+
+**Ordering notes**
+
+- **Posting interface early:** finance *structures* and the posting interface arrive in Phase 2, because Phases 6–7 post through them. Business modules that come before Phase 7 record their source documents, and those documents are posted once the Phase-7 posting providers exist. Phase 6 inventory valuation postings are enabled together with Phase 7.
+- **Timesheets:** Phase 3 timesheets use activity codes and cost centers. Project and task links are added in Phase 5 (Q-015).
+- **Module reports:** each module ships its own operational reports in its own phase. Phase 10 adds the reporting *center*, schedules, and the executive layer.
+
+## 2. Module Definition of Done
+
+This follows requirements §35 and the rules. A module is **done** only when every item is true:
+
+1. Models and Alembic migrations exist. A migration on an empty database succeeds.
+2. The service layer implements the business rules and state machines.
+3. API endpoints are implemented and documented in OpenAPI.
+4. Permissions are enforced on every endpoint. Isolation and permission tests pass.
+5. Mobile screens are connected to the real API. Every standard state is handled (Rule §19). AR/RTL and EN/LTR are both verified.
+6. Validation and error handling work end to end, with localized messages.
+7. Audit logging covers the actions SECURITY §13 requires.
+8. Unit, API, and integration tests pass, run against PostgreSQL.
+9. Docs are updated: PERMISSIONS, DATABASE_SCHEMA (column-level), COMPONENT_LIBRARY, TESTING, CHANGELOG, IMPLEMENTATION_STATUS.
+10. Integration with related modules is verified through the workflow tests (BUSINESS_WORKFLOWS §10).
+11. No screen is over 150 lines. Lint, type checks, and the file-length check are green.
+
+## 3. Phase 0: Architecture and Planning
+
+| Deliverable | File |
+|---|---|
+| Requirements (verbatim) | PRODUCT_REQUIREMENTS.md |
+| System architecture, repository structure, module dependency graph | ARCHITECTURE.md |
+| Module registry and feature flags | MODULE_REGISTRY.md |
+| Proposed ERD | DATABASE_SCHEMA.md |
+| Role and permission matrix | PERMISSIONS.md |
+| Cross-module workflows | BUSINESS_WORKFLOWS.md |
+| Accounting rules | ACCOUNTING_RULES.md |
+| Screen inventory | SCREEN_INVENTORY.md |
+| Design-system proposal | DESIGN_SYSTEM.md |
+| API conventions, security design | API_CONVENTIONS.md, SECURITY.md |
+| Scope, assumptions, open questions, risks | PROJECT_CONTEXT.md |
+| Roadmap and acceptance criteria | this file |
+| Decisions | DECISIONS.md (D-011 onward) |
+
+**Acceptance criteria**
+
+- [x] Every document above exists, and every link between documents resolves.
+- [x] Module ids, permission codes, entity names, and posting kinds are consistent across all documents (checked by script).
+- [x] The owner has answered (or accepted the defaults for) every question marked *Phase 1* in PROJECT_CONTEXT §6: Q-009, Q-010, Q-011, Q-012, Q-014, Q-027. Defaults accepted 2026-12-14 (D-043).
+- [x] The owner signed off Phase 0 on 2026-12-14.
+- [x] The folder has been renamed, to `ERP system`. The name still contains a space; see R-013.
+- [ ] Docker Desktop is running. This is checked at the start of the first Phase 1 session.
+
+## 4. Phase 1: Core Foundation (prioritized backlog)
+
+| Id | Priority | Item | Done when |
+|---|---|---|---|
+| P1-01 | Must | Repository and tooling: `git init`, `.gitignore`, `.editorconfig`, `.env.example`, README | Clean `git status`. No secrets tracked. |
+| P1-02 | Must | `docker-compose.yml`: postgres, redis, minio, mailpit; healthchecks | `docker compose up` reports every service healthy |
+| P1-03 | Must | `scripts/check-file-lengths.mjs` (D-003) with self-tests | It fails on a fixture screen over 150 lines and warns on the soft limits |
+| P1-04 | Must | CI workflow (`.github/workflows/ci.yml`) | Runs locally with the same commands. The workflow file is ready for when the GitHub repository exists. |
+| P1-05 | Must | Backend skeleton (ARCHITECTURE §6): app factory, config, DB session, base model mixins, naming convention, error envelope, request id, JSON logging, health endpoints | Health endpoints are green. Ruff and mypy are clean. |
+| P1-06 | Must | Alembic plus the test harness: PostgreSQL test database, transactional fixtures, factories | `pytest` runs against PostgreSQL. Migrations upgrade from an empty database. |
+| P1-07 | Must | Shared query helpers: keyset pagination, allowlisted filters and sorting (API_CONVENTIONS §5–§6) | Unit-tested |
+| P1-08 | Must | `organizations` module: organizations, branches, departments (tree), teams, positions | CRUD, permission, and isolation tests pass |
+| P1-08b | Must | `employees` module (HR-owned basic record): employee code, names (AR/EN), login link, branch, department, team, position, direct manager, head/lead flags, status; loop-free manager chains; placement provider for data scopes | CRUD, permission, isolation, and manager-chain tests pass |
+| P1-09 | Must | `users` and `auth`: login (email or employee ID), Argon2id, access and refresh tokens with rotation and reuse detection, sessions, logout, suspension, lockout, rate limits | The SECURITY §22 auth tests pass |
+| P1-10 | Must | Password reset and email verification (AR/EN emails through Mailpit) | End-to-end test through Mailpit |
+| P1-11 | Must | TOTP MFA and recovery codes, step-up re-authentication | Tests cover enrollment, challenge, replay, recovery, and step-up expiry |
+| P1-12 | Must | `access`: permission registry and sync, roles, 23 templates (data migration), scoped assignments, `require_permission`, data-scope resolver, field masking, SoD-06 | Permission-matrix tests for the Phase 1 permissions |
+| P1-13 | Must | `audit`: writer, append-only trigger, per-organization hash chain, redaction, viewer API, security events, login history | Immutability and chain-verification tests |
+| P1-14 | Must | `settings`: module settings and feature flags (cached); `GET /me/bootstrap` | Bootstrap contract test |
+| P1-15 | Must | CLIs: super-admin bootstrap (credentials from env or a prompt), permission sync, **synthetic** seed (labelled) | Idempotent re-runs |
+| P1-16 | Must | Mobile foundation: Expo app (pinned SDK), TypeScript strict, ESLint/Prettier/import rules, Jest with React Native Testing Library, path alias | `lint`, `typecheck`, and `test` are green |
+| P1-17 | Must | Theme system (DESIGN_SYSTEM): tokens, `createStyles`, light/dark/system, branding override, fonts | Tokens are snapshot-tested. No colour literals (ESLint). |
+| P1-18 | Must | i18n: AR/EN resources per module, RTL switching with the reload flow (D-008), number and date formatting (Q-010) | RTL tests |
+| P1-19 | Must | API layer: Axios client, interceptors, single-flight refresh, `ApiError`, generated OpenAPI types, query-key factories | Hook tests with a mocked transport cover refresh concurrency |
+| P1-20 | Must | Session and permissions: SecureStore, Zustand stores, `ProtectedRoute`, `CanAccess`, `usePermissions`, module registry, the five-tab shell | Navigation and permission tests |
+| P1-21 | Must | Phase-1 shared components (SCREEN_INVENTORY §5) plus COMPONENT_LIBRARY.md | Component tests: themes, RTL, accessibility labels |
+| P1-22 | Must | Auth screens: login, MFA, forgot and reset password, verify email, forced password change | Each screen is ≤ 150 lines and covers every state |
+| P1-23 | Must | Home (dashboard system and Phase-1 widgets), Work grid, More, profile, preferences, security (password, MFA, sessions) | Verified on the iOS simulator |
+| P1-24 | Must | Administration: users, roles and permission editor, assignments, organization structure, members, audit, login history, security events, modules and flags, password policy, branding | Verified on the iOS simulator against the real API |
+| P1-25 | Should | Opt-in biometric unlock (`expo-local-authentication`) | Device test on the simulator, where biometrics can be simulated |
+| P1-26 | Must | Phase gate: the full suite, simulator screenshots (EN/AR × light/dark), docs (SECURITY, API_CONVENTIONS, TESTING, CHANGELOG, IMPLEMENTATION_STATUS) | Acceptance criteria below are met |
+
+**Phase 1 acceptance criteria**
+
+- [ ] Every Phase-1 endpoint enforces permissions, and **each** has a permission-denied test and a cross-organization isolation test.
+- [ ] The auth security suite passes: lockout, rate limit, refresh rotation, reuse revocation, suspension revoking sessions, MFA replay rejection, step-up expiry, an identical response for unknown accounts.
+- [ ] Audit events cannot be updated or deleted at the database level, and the chain verifies.
+- [ ] `alembic upgrade head` works on an empty database, there is one head, and `alembic check` shows no drift.
+- [ ] On the iOS simulator against the real API: login → bootstrap → permission-driven navigation → an admin CRUD action, in EN/LTR and AR/RTL, light and dark (screenshots stored with the gate report).
+- [ ] No screen is over 150 lines. Lint, type checks, and tests are green for backend and mobile.
+- [ ] Docs are updated, and the owner has signed off.
+
+## 5. Phase 2: Shared Business Infrastructure (prioritized backlog)
+
+| Id | Priority | Item |
+|---|---|---|
+| P2-01 | Must | Transactional outbox, the event dispatcher worker, the idempotency-key service, the state-machine helper |
+| P2-02 | Must | Document sequences (gapless allocation) |
+| P2-03 | Must | Approval engine: definitions, versions, steps, resolvers (`direct_manager`, `department_head`, `role_in_scope`, `specific_user`, registered), conditions, parallel groups, delegation, escalation (beat), SoD-01, the inbox |
+| P2-04 | Must | Request types and dynamic forms (`form_versions`, `generic_requests`), with `DynamicForm` on mobile |
+| P2-05 | Must | Notifications: in-app, push (Q-018), email (SMTP adapter), preferences, de-duplication, WebSocket push |
+| P2-06 | Must | Documents: folders, versions, presigned upload and download, MIME sniffing, size limits, optional ClamAV, access logs, retention policies |
+| P2-07 | Must | Calendar: work calendars, holidays, company events |
+| P2-08 | Should | Global search (`search_index`, indexers, permission-filtered queries) |
+| P2-09 | Must | Finance structures: currencies, exchange rates, fiscal years and periods (locking), chart of accounts and control-account roles, journals, manual journal entries, `finance.interface.post` with I-1 to I-10 tests, analytic accounts, finance partners, cost centers |
+| P2-10 | Must | Mobile: Requests tab, Notifications tab, documents, calendar, search; admin screens for workflows, request types, forms, sequences, notification types, calendars, cost centers, and finance setup |
+| P2-11 | Must | Phase gate: all workflow-engine tests, posting invariant tests, screenshots, docs |
+
+**Phase 2 acceptance criteria**
+
+- [ ] One configurable workflow routes at least 3 different request types: sequential, parallel, conditional on amount, with delegation, escalation, and returns. The version used is pinned per request.
+- [ ] Self-approval is rejected, and every approval action is audited.
+- [ ] Notifications are de-duplicated per event and recipient. Push and email previews contain no restricted data (tested).
+- [ ] Uploaded files are type-sniffed and size-limited. Access goes only through short-lived URLs. Access is logged.
+- [ ] Posting invariants I-1 to I-10 are tested, including concurrent duplicate posting.
+- [ ] Everything else matches the Phase 1 criteria pattern (permissions, isolation, CI green, simulator verification, docs, sign-off).
+
+## 6. Phases 3–11: Scope and Acceptance Criteria
+
+| Phase | Acceptance criteria (in addition to the module definition of done for every module) |
+|---|---|
+| **3 HR** | Employee onboarding completes the employee record, restricted personal details, and contract with no duplicate entry. Check-in/out works offline (queued, idempotent). Location is captured only at check-in and check-out, and only with the flag on. The leave balance always equals the sum of its ledger, and approval and cancellation update it atomically. Timesheet approval runs through the engine. Sensitive HR fields are masked without the permission (tested). |
+| **4 CRM / sales** | Pipeline stages are configurable and mapped to won or lost. Approved quotation revisions are immutable, and a new revision preserves the history. The bilingual branded quotation PDF renders Arabic correctly (WeasyPrint verified, R-006). Quotation → contract conversion is unique and approval-gated (Workflow A steps 1–7). |
+| **5 Projects** | Contract → project → budget → milestones works (A8–A10). Variations follow Workflow G. Budget vs committed vs actual reconciles (ACCOUNTING_RULES §6). Offline site reports with photos sync, with conflict handling. Engineering-document approvals are versioned. |
+| **6 Procurement / inventory** | Workflow B through goods receipt, and Workflow C, pass. Duplicate supplier invoices are blocked. Negative stock is blocked unless an audited exception exists. Quants equal the sum of moves after concurrent tests. Barcode scanning works on the device. |
+| **7 Finance / payroll** | Workflows A, B, D, and F complete through payment. The trial balance is always zero. Period locks and reversals work. Payroll SoD-04 is enforced. Payroll and tax rules are **validated by a specialist** before any non-test use (Q-004). E-invoicing stays off until it is authorized. The accountant signs off on the reports. |
+| **8 Maintenance / assets / QHSE** | Workflow E works end to end, including offline work orders with signatures and the service report PDF. SLA timers and escalation work. Custody acknowledgment and return at offboarding work. Restricted incidents are hidden without the permission. |
+| **9 Portals and advanced** | Portal users see **only** their own party's records (an attempted cross-party access test). Margins, salaries, and internal costs never appear in portal responses (schema tests). Candidate → employee conversion has no re-entry. The restaurant module is isolated unless its flag is on. |
+| **10 AI and BI** | Every KPI has a documented formula and a drill-down to its records. Reports respect permissions. The AI assistant answers only through permission-aware read-only tools, cites its records, makes no external calls unless authorized, and the ERP works fully with AI disabled. Forecasts are shown only when enough data exists, and are labelled. |
+| **11 Production readiness** | Workflows A–G are re-verified end to end. Performance tests at 10× A-004 pass. The security review is done (the owner may commission a penetration test, Q-024). The backup → restore procedure has been **executed and timed** against the RPO/RTO targets (Q-008). DEPLOYMENT.md, the user guide, and the admin guide are written. Android has been verified (D-020). User acceptance testing has been signed off. |
+
+## 7. Ongoing Work in Every Phase
+
+| Area | What happens each phase |
+|---|---|
+| Testing | Tests are written with the code. Coverage of critical modules never goes down (Rule §24). |
+| Security | New endpoints have threat-model notes. Dependency audit and secret scan run in CI. |
+| Localization | Every new string goes into both AR and EN. An RTL screenshot pass at each gate. |
+| Docs | IMPLEMENTATION_STATUS is updated after every session. DECISIONS records every non-trivial choice. |
+| Upgrades | Expo SDK and dependency upgrades only at phase gates, with the full suite (R-010) |
