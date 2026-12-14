@@ -1,0 +1,130 @@
+"""Every permission-checked endpoint: authentication, permission denial, and the scope it needs.
+
+Accounts belong to no single organization, so only grants that span every organization (`all`)
+open these endpoints (D-064). A grant for the whole active organization is not enough.
+"""
+
+import uuid
+from datetime import UTC, datetime, timedelta
+
+import httpx
+import pytest
+from sqlalchemy import update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.api.v1.router import access_rules
+from app.core.permissions import require_authenticated
+from app.modules.users.models import User
+from app.modules.users.routers import actions, me, users
+from app.modules.users.tests.conftest import ALL_PERMISSIONS
+from app.modules.users.tests.endpoints import ENDPOINTS, UserEndpoint, placeholder_records
+from app.modules.users.tests.factories import Account, UserRecords
+from app.shared.services.scope import DataScope
+from tests.support.access import TEST_USER_HEADER, GrantTable, caller_with
+from tests.support.api import declared_routes, endpoint_id, error_code, send
+
+each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
+NOT_GROUP_WIDE = [scope for scope in DataScope if scope != DataScope.ALL]
+SUCCESS = {
+    "POST /api/v1/users": 201,
+    "POST /api/v1/users/{id}/actions/revoke-sessions": 204,
+}
+# The state each action needs, so the valid request succeeds.
+PRECONDITION: dict[str, dict[str, object]] = {
+    "POST /api/v1/users/{id}/actions/reactivate": {"status": "suspended"},
+    "POST /api/v1/users/{id}/actions/unlock": {
+        "locked_until": datetime.now(UTC) + timedelta(days=365)
+    },
+}
+
+
+def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
+    routes = declared_routes([users.router, actions.router])
+    assert {(e.method, e.path): e.permission for e in ENDPOINTS} == routes
+    assert len(ENDPOINTS) == 8
+
+
+def test_me_routes_need_only_a_signed_in_user() -> None:
+    for route in me.router.routes:
+        assert access_rules(route) == [require_authenticated]  # type: ignore[arg-type]
+
+
+@each_endpoint
+async def test_requires_authentication(client: httpx.AsyncClient, endpoint: UserEndpoint) -> None:
+    response = await send(
+        client, endpoint, {"X-Organization-ID": str(uuid.uuid7())}, placeholder_records()
+    )
+    assert error_code(response) == (401, "authentication_required")
+
+
+@each_endpoint
+async def test_requires_an_active_organization(
+    client: httpx.AsyncClient, endpoint: UserEndpoint
+) -> None:
+    response = await send(
+        client, endpoint, {TEST_USER_HEADER: str(uuid.uuid7())}, placeholder_records()
+    )
+    assert error_code(response) == (400, "organization_context_required")
+
+
+@each_endpoint
+async def test_the_endpoint_permission_alone_is_enough(
+    client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    grants: GrantTable,
+    organization_id: uuid.UUID,
+    member: Account,
+    endpoint: UserEndpoint,
+) -> None:
+    caller = caller_with(grants, organization_id, endpoint.permission, scope=DataScope.ALL)
+    if endpoint.name in PRECONDITION:
+        values = PRECONDITION[endpoint.name]
+        await db_session.execute(update(User).where(User.id == member.id).values(**values))
+        await db_session.commit()
+    response = await send(client, endpoint, caller.headers, UserRecords(member.id))
+    assert response.status_code == SUCCESS.get(endpoint.name, 200), response.text
+
+
+@each_endpoint
+async def test_denies_a_caller_without_the_endpoint_permission(
+    client: httpx.AsyncClient,
+    grants: GrantTable,
+    organization_id: uuid.UUID,
+    member: Account,
+    endpoint: UserEndpoint,
+) -> None:
+    others = [code for code in ALL_PERMISSIONS if code != endpoint.permission]
+    caller = caller_with(grants, organization_id, *others, scope=DataScope.ALL)
+    response = await send(client, endpoint, caller.headers, UserRecords(member.id))
+    assert error_code(response) == (403, "permission_denied")
+
+
+@each_endpoint
+@pytest.mark.parametrize("scope", NOT_GROUP_WIDE)
+async def test_refuses_grants_that_do_not_span_every_organization(
+    client: httpx.AsyncClient,
+    grants: GrantTable,
+    organization_id: uuid.UUID,
+    member: Account,
+    endpoint: UserEndpoint,
+    scope: DataScope,
+) -> None:
+    """An organization's administrator can't manage accounts used across the group (D-064)."""
+    caller = caller_with(grants, organization_id, *ALL_PERMISSIONS, scope=scope)
+    response = await send(client, endpoint, caller.headers, UserRecords(member.id))
+    assert error_code(response) == (403, "permission_denied")
+
+
+@each_endpoint
+async def test_grants_in_another_organization_count_for_nothing(
+    client: httpx.AsyncClient,
+    grants: GrantTable,
+    organization_id: uuid.UUID,
+    member: Account,
+    endpoint: UserEndpoint,
+) -> None:
+    """Group-wide grants held in organization A don't apply when the caller names organization B."""
+    caller = caller_with(grants, organization_id, *ALL_PERMISSIONS, scope=DataScope.ALL)
+    headers = caller.headers | {"X-Organization-ID": str(uuid.uuid7())}
+    response = await send(client, endpoint, headers, UserRecords(member.id))
+    assert error_code(response) == (403, "permission_denied")

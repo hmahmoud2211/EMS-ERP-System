@@ -48,5 +48,18 @@ async def set_status(
     await session.commit()
 
 
+async def link_account(session: AsyncSession, employee_id: uuid.UUID, user_id: uuid.UUID) -> str:
+    """Links the employee to an account directly; returns the employee code."""
+    statement = (
+        update(Employee)
+        .where(Employee.id == employee_id)
+        .values(user_id=user_id)
+        .returning(Employee.employee_code)
+    )
+    code: str = (await session.execute(statement)).scalar_one()
+    await session.commit()
+    return code
+
+
 def _json(value: Any) -> Any:
     return str(value) if isinstance(value, uuid.UUID | date) else value

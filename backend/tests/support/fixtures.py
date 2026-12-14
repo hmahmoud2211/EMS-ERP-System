@@ -35,14 +35,25 @@ def test_database() -> Iterator[DatabaseUrls]:
     drop_database(database)
 
 
+# Synthetic, test-only signing keys (never used outside tests).
+TEST_JWT_KEYS = "test-current:" + "c" * 48 + ",test-previous:" + "p" * 48
+
+
 @pytest.fixture(scope="session")
 def settings(test_database: DatabaseUrls) -> Settings:
-    """Settings pointing at the test database, in the test environment."""
+    """Settings pointing at the test database, in the test environment.
+
+    Password hashing uses the OWASP minimum cost, so tests that sign in stay fast.
+    """
     return get_settings().model_copy(
         update={
             "app_environment": Environment.TEST,
             "database_url": SecretStr(test_database.app_url),
             "database_migration_url": SecretStr(test_database.owner_url),
+            "auth_jwt_keys": SecretStr(TEST_JWT_KEYS),
+            "password_hash_time_cost": 2,
+            "password_hash_memory_kib": 19456,
+            "password_hash_parallelism": 1,
         }
     )
 

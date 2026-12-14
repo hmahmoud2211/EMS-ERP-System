@@ -1,5 +1,11 @@
-"""Runs an app with its lifespan and returns an HTTP client bound to it."""
+"""Runs an app with its lifespan and returns an HTTP client bound to it.
 
+Each client gets its own synthetic peer address, so per-IP rate limits, which live in the shared
+Redis, never carry over from one test to another.
+"""
+
+import itertools
+import secrets
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -16,6 +22,18 @@ from tests.support.access import GrantTable, install
 # Test routers declare their access rule like any module router (API_CONVENTIONS §17).
 PUBLIC = [Depends(public_access)]
 
+# Addresses from the benchmarking range 198.18.0.0/15 (RFC 2544), one per client. The start is
+# random, so a quick rerun of the suite doesn't meet the limits counted by the previous run.
+_PEER_COUNT = 125_000
+_PEERS = (
+    f"198.{18 + n // 62_500}.{n // 250 % 250}.{n % 250 + 1}"
+    for n in (i % _PEER_COUNT for i in itertools.count(secrets.randbelow(_PEER_COUNT)))
+)
+
+
+def next_peer() -> str:
+    return next(_PEERS)
+
 
 def app_with_routers(settings: Settings, *routers: APIRouter) -> FastAPI:
     """The real app factory, with no business modules and the given test routers under /api/v1."""
@@ -28,9 +46,35 @@ def app_with_routers(settings: Settings, *routers: APIRouter) -> FastAPI:
 @asynccontextmanager
 async def running_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
     async with app.router.lifespan_context(app):
-        transport = httpx.ASGITransport(app=app)
+        transport = httpx.ASGITransport(app=app, client=(next_peer(), 50000))
         async with httpx.AsyncClient(transport=transport, base_url="http://testserver") as client:
             yield client
+
+
+def _use_session(app: FastAPI, session: AsyncSession) -> None:
+    async def use_test_session() -> AsyncIterator[AsyncSession]:
+        try:
+            yield session
+        finally:
+            await session.rollback()
+
+    app.dependency_overrides[get_db_session] = use_test_session
+
+
+@asynccontextmanager
+async def signed_in_client(
+    settings: Settings, session: AsyncSession, grants: GrantTable
+) -> AsyncIterator[httpx.AsyncClient]:
+    """The real app with every installed module and real sign-in (`auth`), on the test's session.
+
+    Only permissions still come from the grant table, until `access` (P1-12).
+    """
+    registry = build_registry()
+    registry.set_permission_resolver(grants.resolve)
+    app = create_app(settings, registry, configure_logging=False)
+    _use_session(app, session)
+    async with running_client(app) as client:
+        yield client
 
 
 @asynccontextmanager
@@ -45,13 +89,6 @@ async def module_client(
     """
     registry = install(build_registry(module_ids), grants)
     app = create_app(settings, registry, configure_logging=False)
-
-    async def use_test_session() -> AsyncIterator[AsyncSession]:
-        try:
-            yield session
-        finally:
-            await session.rollback()
-
-    app.dependency_overrides[get_db_session] = use_test_session
+    _use_session(app, session)
     async with running_client(app) as client:
         yield client

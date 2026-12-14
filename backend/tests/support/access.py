@@ -1,8 +1,11 @@
-"""Test doubles for authentication and authorization, until `auth` (P1-09) and `access` (P1-12).
+"""Test doubles for authentication and authorization, for module tests (D-057).
 
-Production registers no authenticator or resolver yet, so every protected route fails closed. Tests
-register these instead: the caller is named by a test header, and grants come from an in-memory
-table, so permission and isolation rules can be tested route by route.
+The caller is named by a test header and grants come from an in-memory table, so permission and
+isolation rules can be tested route by route without signing in. The `auth` module's own tests use
+real tokens. Until `access` (P1-12) registers a resolver, production denies every permission.
+
+The header authenticator creates the caller's synthetic account on first use, because records name
+their authors (`created_by_id`, D-066).
 """
 
 import uuid
@@ -10,19 +13,39 @@ from collections import defaultdict
 from dataclasses import dataclass, field
 
 from fastapi import Request
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Grant
 from app.core.security import Principal
+from app.modules.users.interface import User
 from app.shared.registries import ModuleRegistry
 from app.shared.services.scope import DataScope
 
 TEST_USER_HEADER = "X-Test-User"
 
 
-async def header_authenticator(request: Request, _: AsyncSession) -> Principal | None:
+async def ensure_test_user(session: AsyncSession, user_id: uuid.UUID) -> None:
+    """A synthetic account with this id, if there is none yet. It has no password."""
+    statement = (
+        insert(User)
+        .values(
+            id=user_id,
+            email=f"test-user-{user_id}@example.test",
+            display_name="Synthetic test user",
+        )
+        .on_conflict_do_nothing(index_elements=["id"])
+    )
+    await session.execute(statement)
+
+
+async def header_authenticator(request: Request, session: AsyncSession) -> Principal | None:
     value = request.headers.get(TEST_USER_HEADER)
-    return Principal(user_id=uuid.UUID(value)) if value else None
+    if not value:
+        return None
+    user_id = uuid.UUID(value)
+    await ensure_test_user(session, user_id)
+    return Principal(user_id=user_id)
 
 
 @dataclass
