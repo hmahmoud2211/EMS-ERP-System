@@ -1,6 +1,6 @@
 # Testing
 
-> **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §24 · [DECISIONS.md](DECISIONS.md) D-009, D-046, D-047 · [ARCHITECTURE.md](ARCHITECTURE.md)
+> **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §24 · [DECISIONS.md](DECISIONS.md) D-009, D-046, D-047, D-051, D-057 · [ARCHITECTURE.md](ARCHITECTURE.md)
 
 This file describes how the project is tested and how to run the checks. Update it when a new kind of test or a new check is added.
 
@@ -23,6 +23,7 @@ Run these from the repository root. Docker Desktop must be running, with `docker
 | Every backend check (the same steps as CI) | `scripts/ci/backend-checks.sh` |
 | Backend tests only | `cd backend && uv run pytest` |
 | One test file or test | `cd backend && uv run pytest tests/shared/query/test_pagination.py -k walking` |
+| One module's tests | `cd backend && uv run pytest app/modules/organizations` |
 | Lint, format, and types | `cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations` |
 | File-length check | `node scripts/check-file-lengths.mjs` |
 | File-length self-tests | `node --test 'scripts/**/*.test.mjs'` |
@@ -43,11 +44,11 @@ The mobile commands (`npm test`, lint, typecheck) are added with the mobile foun
 
 | Folder | What it covers |
 |---|---|
-| `backend/tests/core/` | Configuration, localization, logging and redaction, the error envelope, the request-context middleware, health endpoints, the app factory |
+| `backend/tests/core/` | Configuration, localization and module catalogs, logging and redaction, the error envelope, the request-context middleware, the authorization contract and startup route checks, health endpoints, the app factory |
 | `backend/tests/db/` | Migrations (upgrade, drift check, downgrade, upgrade again on a scratch database), database roles and privileges, savepoint isolation, the base model mixins |
-| `backend/tests/shared/` | Shared services, such as the query helpers: parsing, cursors, keyset pagination against PostgreSQL, and an end-to-end list endpoint |
-| `backend/tests/support/` | Helpers only, not tests: test-database lifecycle, fixture models, factories, HTTP client helpers |
-| `backend/app/modules/<module>/tests/` | Each module's own tests, from P1-08 onward |
+| `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, and the shared field types |
+| `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP client helpers, and the authentication and authorization doubles (`access.py`) |
+| `backend/app/modules/<module>/tests/` | Each module's own tests (D-057). `organizations` has an access matrix over all of its endpoints, API tests per resource, and database-constraint tests. |
 
 ## 4. Test Database Lifecycle
 
@@ -68,6 +69,10 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
 - **Errors:** assert on the stable `error.code` and the HTTP status, never on the localized message text.
 - **Pagination and filters:** compare paged results against an ordering computed in Python, and walk every page. Ties and `NULL` values must be present in the fixture data.
 - **Permissions and isolation** (from P1-08): every module tests the denied case and access from another organization, not only the allowed case.
+  - Until `auth` (P1-09) and `access` (P1-12) exist, tests install the doubles from `tests/support/access.py` with `install(registry, grants)`. A `Caller` sends `X-Test-User` and `X-Organization-ID`, and a `GrantTable` holds `(user, organization) → {permission: scope}`. The production app registers neither, so it fails closed (D-051).
+  - A module lists its endpoints in `tests/endpoints.py`, each with its permission and a valid request body. `test_access_matrix.py` runs every endpoint without credentials, without an active organization, without its permission, from an organization the caller has no role in, and with each scope narrower than allowed. It also checks lists, record actions, and creates against another organization's data. One test fails if the table and the module's routes differ, so a new endpoint can't skip the matrix.
+  - Copy `app/modules/organizations/tests/` as the pattern for the next module.
+- **The test client** for a module uses the real app factory with only that module installed, and overrides the session dependency with `db_session`. Like the real dependency, the override rolls back whatever a request didn't commit, so tests store ids rather than ORM objects across requests.
 
 ## 6. Continuous Integration
 

@@ -165,7 +165,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Layer | Mechanism | What it enforces |
 |---|---|---|
 | Principal resolution | Middleware and a dependency | Valid token, active session, active user, active organization from `X-Organization-ID` checked against memberships, effective permissions with scopes |
-| Router | `Depends(require_permission("<permission_id>"))` | The action permission exists in the active organization. A route-coverage test fails on any unmarked route. |
+| Router | `Depends(require_permission("<permission_id>"))` | The action permission exists in the active organization. The app refuses to start if a route declares no access rule, more than one, or an unregistered permission. With no authenticator or resolver registered, it denies (D-051). |
 | Service | Policy functions in each module's `permissions.py` | Record data scope (own, team, department, branch, organization, all); state rules; separation of duties; amount-based limits |
 | Repository | A scoped query base that every tenant repository **must** use | `organization_id`, plus branch, department, or project predicates **from the principal**, never from client input. Repositories without scope must be marked global explicitly. |
 | Schema | Field masking | Restricted fields are left out of responses unless the field permission is held (e.g. `employees.salary.view`, `employees.bank_accounts.view`). Input schemas reject writes to fields the user can't write. |

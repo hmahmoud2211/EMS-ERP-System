@@ -563,6 +563,98 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Date-prefixed names keep files in creation order. The head and drift checks catch a missing or conflicting migration before review.
 
+### D-051 · 2026-12-14 · Accepted — The authorization contract, and fail-closed defaults
+
+**Decision:** The kernel defines how a request is authorized, before `auth` (P1-09) and `access` (P1-12) exist.
+
+- **Who is calling:** an *authenticator* turns a request into a `Principal` (the user id). `auth` registers the real one in P1-09. With none registered, every protected route answers `401 authentication_required`.
+- **What they may do:** a *permission resolver* returns the caller's `Grant` (permission and data scope) in the active organization. `access` registers the real one in P1-12. With none registered, every permission check answers `403 permission_denied`.
+- **Access rules:** every route under `/api/v1` declares exactly one rule:
+  - `require_permission("<id>")`, which gives the route an `AccessContext`: principal, active organization, and grant
+  - `require_authenticated`
+  - `public_access`
+- **Startup checks:** the app refuses to start if a route has no rule, more than one, or a permission that no module registered, or if a module router nests another router (the nested routes could not be checked). The rule is published in OpenAPI as `x-permissions` or `x-access`.
+- **Active organization:** the `X-Organization-ID` header. A missing header is `400 organization_context_required`, and a value that isn't a UUID is `400 malformed_request`. The resolver decides whether the caller has a role there.
+- **Tests** register doubles instead (`backend/tests/support/access.py`): the caller is named by a test header and grants come from an in-memory table. Production code has no such path.
+
+**Why:** Phase 1 requires every endpoint to enforce permissions. Building the contract first lets `organizations` enforce them now, and a missing piece of the authorization stack denies access instead of granting it (SECURITY §4).
+
+### D-052 · 2026-12-14 · Accepted — Data scopes for the organization structure
+
+**Decision:**
+
+- Branches, departments, teams, positions, and organization records need an **organization-wide** grant (`organization` or `all`). A narrower grant (`own`, `team`, `project`, `department`, `branch`) is refused with `403` **until P1-12**, because applying it needs the caller's placement, which comes from `employees` and `access`. Refusing is the fail-closed choice; widening the grant would leak data.
+- Acting across organizations needs the group-wide `all` scope: creating an organization, changing `parent_organization_id`, and activating or deactivating an organization. A caller with `all` lists every organization; anyone else sees only the active one.
+- Branches, departments, teams, and positions are always those of the active organization, whatever the scope. To work in another company, the client switches `X-Organization-ID`.
+
+**Follow-up for P1-12:** the role matrix (PERMISSIONS §6.1) gives `department_manager` `organizations` V·dept and the warehouse roles V·br. P1-12 decides what those scopes show of the structure (for example, their department subtree or their branch) and removes the refusal.
+
+**Why:** PERMISSIONS §3 defines the scopes, but the data they depend on doesn't exist yet. Group-level changes affect every company in the group, which is what the `all` scope is for.
+
+### D-053 · 2026-12-14 · Accepted — Organization structure rules
+
+**Decision:**
+
+- **Base currency** is set when an organization is created and can't be changed. The ledger, reports, and exchange-rate history depend on it (ACCOUNTING_RULES).
+- **Codes** are trimmed and stored upper-case, so `alex-01` and `ALEX-01` can't both exist. Organization codes are unique in the deployment. Other structure codes are unique per organization.
+- **Branch country** defaults to the organization's country. An organization has at most one headquarters branch.
+- **Status:** records are activated and deactivated through actions, never through `PATCH`. Delete is allowed only while nothing refers to a record (`409 record_in_use` otherwise).
+  - A new link to an inactive record is refused (`422`, field code `inactive_reference`).
+  - A record can't be activated while the record it belongs to is inactive (`409 organizations.parent_inactive`).
+  - A record can't be deactivated while active records depend on it (`409 organizations.active_dependents`). Those are an organization's active child organizations, a branch's active departments, and a department's active sub-departments, teams, and positions. Active employees are added to these checks in P1-08b.
+- **Department tree:** a department can't be moved under itself or its own subtree (`422 organizations.hierarchy_cycle`; organization parents use the same code). A sub-department of a branch-limited department must be in the same branch (`422 organizations.department_branch_mismatch`). Removing a department's branch limit is allowed, because its children may stay narrower.
+- **Deferred columns:** brand colours arrive with branding settings (P1-14), the logo with `documents` (Phase 2), and `departments.cost_center_id` with cost centers (Phase 2). `created_by_id` and `updated_by_id` arrive with `users` (P1-09).
+
+**Why:** These rules keep the structure consistent for approval routing and data scopes (Phase 2), which read it. Deactivating instead of deleting preserves history (Rule §13).
+
+### D-054 · 2026-12-14 · Accepted — Database-level organization isolation and naming
+
+**Decision:**
+
+- Links between records of the same organization are **composite foreign keys** on `(organization_id, <id>)`, which reference a `UNIQUE (organization_id, id)` on the target table. PostgreSQL then rejects a link into another organization, even if a service check were missed.
+- The foreign-key naming convention covers every column, `fk_<table>_<col_1>_…_<col_n>_<referred_table>`. The previous form used only the first column, so composite keys would collide.
+- Columns are ordered in the DDL with `id` first, then `organization_id`, `code`, and the business columns, and the status, timestamps, and `version` last (`sort_order` on the mixins).
+- The department tree uses a materialized path, `/<root id>/…/<own id>/`, with a `text_pattern_ops` index, so the `department` scope can select a subtree with one `LIKE` prefix query.
+- Violations of named constraints are mapped to field errors by `guarded_write`: unique gives `409 duplicate_record` (`not_unique`), and foreign key gives `422 invalid_reference`. A test checks that every mapped name exists in the schema, so a renamed constraint can't turn into a `500`.
+
+**Why:** Organization isolation is the most important data rule (SECURITY §6). The application filter stays mandatory; the database is a second line of defence. PostgreSQL row-level security remains open as a Phase 2 evaluation.
+
+### D-055 · 2026-12-14 · Accepted — Source of the reference data
+
+**Decision:**
+
+- Country codes come from `pycountry` 26.2.16 (ISO 3166-1, LGPL-2.1). English and Arabic names, currency symbols, and minor units come from Unicode CLDR through `babel` 2.19.0 (BSD-3-Clause; CLDR data under the Unicode License v3).
+- Both packages are used **only** by `backend/scripts/generate_reference_data.py`, which runs at development time with `uv run --no-project --with …`. They are **not** project dependencies.
+- The script writes `backend/migrations/data/reference_data.json`, which the migration reads. The CLDR license notice is committed beside it as `LICENSE-CLDR.txt`.
+- The seed has 249 countries and the five active currencies that DATABASE_SCHEMA §2 lists: EGP, SAR, OMR, USD, and EUR. EGP is the go-live base currency (A-001).
+
+**Why:** Hand-typed names would be error-prone, especially in Arabic. Generating the file once and committing it keeps the migration reproducible and adds no runtime dependency.
+
+### D-056 · 2026-12-14 · Accepted — API contract additions from the organizations module
+
+**Decision:**
+
+- New generic code `record_in_use` (409), for a delete refused because other records refer to the record.
+- New field code `inactive_reference`, for a reference to a record that exists but is inactive.
+- `null` sent in `PATCH` for a field that can't be cleared is `422` with field code `required`. Update schemas list such fields in `non_nullable`.
+- A bilingual pair where at least one value is required reports `required` on both fields, with `params.any_of`.
+- A version conflict reports the current version as a detail: field `version`, code `out_of_range`, `params.current_version`.
+- Messages accept `{name}` parameters, which are filled only when every parameter has a value.
+- **Module catalogs:** a module keeps its messages in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>` only. Anything else in the file stops the app with a catalog error.
+
+**Why:** The organizations module needed each of these. They are general, so they live in the kernel and every later module reuses them.
+
+### D-057 · 2026-12-14 · Accepted — Where module tests live
+
+**Decision:**
+
+- A module's tests live in `app/modules/<module>/tests/` (Rule §10), and kernel tests stay in `backend/tests/`.
+- The shared fixtures moved from `tests/conftest.py` to `tests/support/fixtures.py`. A root `backend/conftest.py` loads them as a pytest plugin, so module test folders get them too.
+- Each module test suite has an endpoint table and runs these checks on every endpoint: no credentials, no active organization, a missing permission, an organization the caller has no role in, and a narrower-than-allowed scope. It also checks lists, record actions, and creates against another organization's data. A test fails if the table and the module's routes differ.
+- Ruff's `PLR0917` (too many positional parameters) is ignored in tests, because pytest injects fixtures by name.
+
+**Why:** The Phase 1 exit criterion asks for a permission-denied test and a cross-organization isolation test for every endpoint. A table-driven matrix keeps that true as endpoints are added.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)

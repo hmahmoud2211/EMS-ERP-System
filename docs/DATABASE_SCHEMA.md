@@ -36,17 +36,26 @@ erDiagram
     string name_en
     string name_ar
     string symbol
-    int minor_units
-    bool active
+    int minor_units "0-4"
+    bool is_active "default false"
+    timestamptz created_at
+    timestamptz updated_at
   }
   countries {
-    string code PK "ISO 3166-1 alpha-2"
+    string code PK "ISO 3166-1 alpha-2, char 2"
     string name_en
     string name_ar
+    timestamptz created_at
+    timestamptz updated_at
   }
 ```
 
-The seed loads EGP, SAR, OMR, USD, and EUR (active) and the full ISO country list. Administrators can activate more currencies.
+**Built in P1-08** (migration `3d226268a17e`).
+
+- The seed loads the 249 ISO 3166-1 countries and five active currencies: EGP, SAR, OMR, USD, and EUR. Administrators can activate more currencies once the `settings` module ships (P1-14).
+- Codes come from `pycountry`. English and Arabic names, symbols, and minor units come from Unicode CLDR through `babel`. Both are used **only** by `backend/scripts/generate_reference_data.py` at development time, not at runtime. The generated `migrations/data/reference_data.json` is committed with the CLDR license notice (D-055).
+- Checks: `ck_currencies_code_format` (`^[A-Z]{3}$`), `ck_currencies_minor_units_range`, `ck_countries_code_format` (`^[A-Z]{2}$`).
+- Reference tables are not tenant data, so they have no `organization_id`. They have no `version` column, because only migrations and (later) administrators change them.
 
 ## 3. Organization Structure and Employee Records (Phase 1)
 
@@ -91,8 +100,8 @@ erDiagram
     string default_locale "ar or en"
     int fiscal_year_start_month "1-12"
     uuid parent_organization_id FK
-    string brand_primary_color "validated token override"
-    string brand_secondary_color
+    string brand_primary_color "P1-14, validated token override"
+    string brand_secondary_color "P1-14"
     uuid logo_document_id "Phase 2"
     string status "active, inactive"
     int version
@@ -130,20 +139,22 @@ erDiagram
     uuid id PK
     uuid organization_id FK
     uuid department_id FK
-    string code
+    string code "uq per organization"
     string name_en
     string name_ar
     string status
+    int version
   }
   job_positions {
     uuid id PK
     uuid organization_id FK
-    uuid department_id FK "nullable"
-    string code
+    uuid department_id FK "nullable: organization-wide"
+    string code "uq per organization"
     string title_en
     string title_ar
     string grade
     string status
+    int version
   }
   employees {
     uuid id PK
@@ -168,7 +179,33 @@ erDiagram
   }
 ```
 
-**Constraints and indexes**
+**Structure tables as built in P1-08** (migration `cfa0dab11282`)
+
+Every structure table has `id`, `code`, `status`, `created_at`, `updated_at`, and `version`. The `organizations` module owns them.
+
+- **Codes** are 1–20 characters (`^[A-Za-z0-9][A-Za-z0-9._-]*$`), trimmed, and stored upper-case. Organization codes are unique in the deployment. Branch, department, team, and position codes are unique per organization (`uq_<table>_organization_id_code`).
+- **Bilingual names:** at least one of each pair is required (`ck_organizations_legal_name_present`, `ck_<table>_name_present`, `ck_job_positions_title_present`).
+- **Statuses** are `active` or `inactive` (`ck_<table>_status`). Records are deactivated rather than deleted once anything refers to them.
+- **Organization isolation in the database:** every branch, department, team, and position has `uq_<table>_organization_id_id`. Links between them are composite foreign keys on `(organization_id, <id>)`, so a link into another organization is rejected by PostgreSQL even if a service check were missed (D-054):
+  - `fk_departments_organization_id_branch_id_branches`
+  - `fk_departments_organization_id_parent_id_departments`
+  - `fk_teams_organization_id_department_id_departments`
+  - `fk_job_positions_organization_id_department_id_departments`
+- **Organizations:** `uq_organizations_code`, `ck_organizations_default_locale` (`en`, `ar`), `ck_organizations_fiscal_month_range` (1–12), `ck_organizations_not_own_parent`, and `ix_organizations_parent_organization_id`. The base currency is fixed at creation (D-053).
+- **Branches:** `uq_branches_headquarters` is a partial unique index on `(organization_id)` where `is_headquarters`, so an organization has at most one headquarters. `country_code` defaults to the organization's country.
+- **Departments:** `path` is `/<root id>/…/<own id>/`, indexed by `ix_departments_path` with `text_pattern_ops`. Moving a department rewrites its subtree's paths in the same transaction. `ck_departments_not_own_parent` blocks the trivial loop; the service rejects longer loops. Also `ix_departments_organization_id_parent_id` and `ix_departments_organization_id_branch_id`.
+- **Teams and positions:** `ix_teams_organization_id_department_id`, `ix_job_positions_organization_id_department_id`.
+
+**Not built yet**
+
+| Column | Arrives with |
+|---|---|
+| `created_by_id`, `updated_by_id` | P1-09, when `users` exists |
+| `organizations.brand_primary_color`, `brand_secondary_color` | P1-14, with branding settings (`settings.branding.manage`) |
+| `organizations.logo_document_id` | Phase 2, with the `documents` module |
+| `departments.cost_center_id` | Phase 2, with cost centers |
+
+**Employee constraints and indexes** (P1-08b)
 
 - `uq_employees_employee_code`: unique across the deployment, or per organization, depending on Q-011
 - `uq_employees_organization_id_user_id`, applied where `user_id` is not null

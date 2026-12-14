@@ -54,6 +54,8 @@ permission  (code in the form module[.resource].action, declared in each module'
 
 A role assignment's scope **narrows** the scope its permissions grant. For example, `department_manager` assigned to the Automation department sees `department` data for that department only.
 
+**Until P1-12** resolves the caller's placement, the built modules accept only `organization` and `all` grants for the organization structure. A narrower grant is refused with `403` rather than widened (D-052).
+
 ## 4. Permission Catalogue
 
 ### 4.1 Phase 1 (full list)
@@ -68,9 +70,9 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `access.roles.view`, `access.roles.create`, `access.roles.update`, `access.roles.delete` | `super_admin` is a system role and cannot be changed |
 | | `access.assignments.view` | |
 | | `access.assignments.manage` | **Sensitive**, requires step-up. Users can never grant roles to themselves (SoD-06). |
-| `organizations` | `organizations.view` | The organization structure: companies, branches, departments, teams, positions |
-| | `organizations.create`, `organizations.update` | Companies and legal entities |
-| | `organizations.branches.manage`, `organizations.departments.manage`, `organizations.teams.manage`, `organizations.positions.manage` | |
+| `organizations` | `organizations.view` | The organization structure: companies, branches, departments, teams, positions. **Built (P1-08).** |
+| | `organizations.create`, `organizations.update` | Companies and legal entities. `create` needs the `all` scope. With `update`, changing the parent organization or the status also needs `all` (D-052). |
+| | `organizations.branches.manage`, `organizations.departments.manage`, `organizations.teams.manage`, `organizations.positions.manage` | Create, update, activate, deactivate, and delete (when unreferenced) |
 | | `organizations.cost_centers.manage` (Phase 2), `organizations.locations.manage` (Phase 3) | |
 | `employees` (HR) | `employees.directory.view` | Basic directory: name, position, department, work contacts. Every internal user holds it through the `employee` template. |
 | | `employees.view` | The full employee record, excluding restricted fields |

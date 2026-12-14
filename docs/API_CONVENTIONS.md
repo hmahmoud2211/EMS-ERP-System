@@ -54,7 +54,7 @@ A status field is **never** changed through `PATCH`. Status changes only happen 
 | `GET` | Read a resource or a list. Never has side effects. | `200` |
 | `POST` (collection) | Create | `201`, with the created resource and a `Location` header |
 | `POST` (action) | State transition or command | `200` with the updated resource, or `202` for async jobs |
-| `PATCH` | Partial update. An omitted field is unchanged; `null` clears a nullable field. | `200` with the updated resource |
+| `PATCH` | Partial update. An omitted field is unchanged; `null` clears a nullable field. `null` for a field that can't be cleared is `422`, field code `required` (D-056). | `200` with the updated resource |
 | `PUT` | Replace a singleton settings document, such as user preferences | `200` |
 | `DELETE` | Delete or soft-delete, where business rules allow it | `204` |
 
@@ -170,9 +170,12 @@ Every error response, at every status code, uses this envelope:
   - `message` is localized from `Accept-Language`, but it is for display and logs only. Never branch on it.
 - `details` lists field-level problems.
   - `field` is a dotted path, such as `lines.2.quantity`.
-  - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`, `unknown_field` (D-049).
-  - `params` carries values for the message template, such as `{"max_length": 100}`.
+  - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`, `inactive_reference`, `unknown_field` (D-049, D-056).
+  - `invalid_reference` means the referenced record doesn't exist or is outside the caller's scope. `inactive_reference` means it exists but is inactive, so new links to it are refused.
+  - `params` carries values for the message template, such as `{"max_length": 100}`. When one of a bilingual pair is required, both fields get `required` with `params.any_of`, for example `{"any_of": ["name_en", "name_ar"]}`.
 - Module-specific codes are namespaced as `<module>.<code>`, for example `finance.unbalanced_entry` or `leave.insufficient_balance`. Generic codes have no prefix.
+  - A module's messages live in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>`. A module catalog can't define anything outside its own namespace, so it can never replace a core message (D-056).
+  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409).
 - **Never expose internal details:** no SQL, stack traces, constraint names, file paths, or library messages. Those go to the server logs under the same `request_id`.
 - FastAPI's default validation response is replaced with this envelope.
 
@@ -197,6 +200,7 @@ Every error response, at every status code, uses this envelope:
 | `method_not_allowed` | 405 | The path exists but not for this HTTP method. The `Allow` header lists the methods. |
 | `conflict` | 409 | Generic state conflict |
 | `duplicate_record` | 409 | A unique business key already exists |
+| `record_in_use` | 409 | A delete was refused because other records refer to this one. Deactivate it instead (D-056). |
 | `version_conflict` | 409 | Optimistic-lock mismatch (§9) |
 | `invalid_state_transition` | 409 | The action isn't allowed from the current status |
 | `idempotency_conflict` | 409 | The same `Idempotency-Key` was used with a different payload |
@@ -219,7 +223,7 @@ Every error response, at every status code, uses this envelope:
 |---|---|---|
 | `Authorization: Bearer <access_token>` | Request | Required on everything except `/auth/login`, `/auth/refresh`, the password-reset endpoints, and health. |
 | `Accept-Language: ar` or `en` | Request | Sets the language of messages, emails, and generated documents. Fallback order: user preference, then the organization default, then `en`. The response echoes it in `Content-Language`. |
-| `X-Organization-ID: <uuid>` | Request | The **active organization** for organization-scoped endpoints. It is validated against the user's memberships: a non-member gets `403 permission_denied`, and a missing header gets `400 organization_context_required`. It is not needed for `/auth`, `/me`, or `/me/bootstrap`. |
+| `X-Organization-ID: <uuid>` | Request | The **active organization** for organization-scoped endpoints. It is validated against the user's memberships: a caller with no grant in that organization gets `403 permission_denied`, a missing header gets `400 organization_context_required`, and a value that isn't a UUID gets `400 malformed_request`. It is not needed for `/auth`, `/me`, or `/me/bootstrap`. |
 | `X-Request-ID: <uuid>` | Both | Optional on requests. The server generates one if it is missing or invalid. It is always echoed in the response, in error bodies, in logs, and in audit events. |
 | `Idempotency-Key: <uuid>` | Request | See §9. Generated by the client. |
 | `X-Client-Version`, `X-Client-Platform` | Request | Sent by the mobile app (§1). |
@@ -267,7 +271,7 @@ Idempotency keys work alongside database unique constraints; they do not replace
 - Every mutable resource returns an integer `version`.
 - `PATCH` and every action endpoint **require** `version` in the body.
 - The server updates `… WHERE id = :id AND version = :version`, which SQLAlchemy does through `version_id_col`.
-- A mismatch returns `409 version_conflict`. The `details` include the current `version`, and the client refetches and shows the conflict to the user.
+- A mismatch returns `409 version_conflict`. The `details` include the current version, as `{"field": "version", "code": "out_of_range", "params": {"current_version": 4}}`, and the client refetches and shows the conflict to the user.
 - A version conflict is never resolved by silently retrying with the newer version.
 
 ## 10. Data Formats (D-004)
@@ -405,6 +409,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
   - its filter and sort allowlists
 - **Extensions:**
   - `x-permissions: ["procurement.purchase_orders.submit"]`, generated automatically from the route's `require_permission` dependency
+  - `x-access: public | authenticated`, for routes that need no permission (§17)
   - `x-idempotency: required | optional`
   - `x-data-scoped: true`
 - **TypeScript generation:** `openapi-typescript` writes `mobile/src/api/generated/`. That folder is generated, never hand-edited, and exempt from line limits.
@@ -413,8 +418,9 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 ## 17. Permissions per Endpoint
 
 - Every route declares its permission through `Depends(require_permission("<permission_id>"))`.
-- Routes that have no permission (`/auth/*`, `/me/*`, health) are explicitly marked **public** or **authenticated-only**.
-- A test lists every registered route and fails if a route declares neither a permission nor an explicit marker.
+- Routes that have no permission (`/auth/*`, `/me/*`) are explicitly marked with `Depends(public_access)` or `Depends(require_authenticated)`. Health endpoints sit outside `/api/v1`.
+- **The app refuses to start** if a route under `/api/v1` declares no access rule, more than one, or a permission that no module registered (D-051). Each module also has a test matrix that calls every one of its endpoints without the permission and from another organization.
+- Without an authenticator the API answers `401` on every protected route, and without a permission resolver it answers `403`. Nothing is open by default (D-051).
 - Permission IDs follow [PERMISSIONS.md](PERMISSIONS.md): `<module>.<action>` or `<module>.<resource>.<action>`.
 - Each permission check also applies the data scope that comes from the matched role assignment (own, team, department, branch, organization, all). See [SECURITY.md](SECURITY.md) §4.
 

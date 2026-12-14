@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** The first increment, P1-01 to P1-07, is complete on the branch `feature/core-foundation` (not yet merged into `main`). Next is P1-08 and P1-08b.
+**Phase 1 (Core Foundation) is in progress.** Increment 1 (P1-01 to P1-07) is merged into `main`. P1-08 (`organizations`) is complete on the branch `feature/organizations`. Next is P1-08b (`employees`).
 
 ## Completed
 
@@ -31,24 +31,35 @@
 | | **P1-06:** Alembic (first migration: privileges for the app role) and the PostgreSQL test harness (D-046) |
 | | **P1-07:** shared query helpers: allowlisted filters, sorting and search; keyset pagination with fingerprinted cursors; the `ListQueryDependency` with OpenAPI parameters (D-049) |
 | | **Docs:** TESTING.md created; DECISIONS D-044 to D-050; API_CONVENTIONS, SECURITY §12, DATABASE_SCHEMA §1, PROJECT_CONTEXT (R-019) and CLAUDE.md commands updated |
+| 2026-12-14 | Increment 1 fast-forward merged into `main` (owner request) |
+| 2026-12-14 | **P1-08 `organizations`**, on branch `feature/organizations`: |
+| | **Kernel:** the authorization contract (authenticator and permission-resolver slots, `require_permission`, `require_authenticated`, `public_access`, `X-Organization-ID`), fail-closed defaults, and startup checks that every route declares one access rule (D-051) |
+| | **Kernel:** tenant mixin, data scopes, `guarded_write` and `delete_unreferenced` (constraint violations become field errors), `ensure_version`, PATCH semantics with `non_nullable` fields, shared field types (codes, names, email, phone, country, currency, timezone), module message catalogs (D-056) |
+| | **Reference data:** `currencies` and `countries`, seeded from CLDR and ISO 3166 (249 countries; EGP, SAR, OMR, USD, EUR active) (D-055) |
+| | **Module:** organizations, branches, the department tree (materialized path, subtree moves), teams, and job positions. 34 endpoints with list, get, create, update, activate, deactivate, and delete (except organizations, which are only deactivated). 7 permissions. Composite foreign keys keep links inside one organization (D-052 to D-054). |
+| | **Tests:** 408 module tests: the access matrix (every endpoint × no credentials, no organization, missing permission, foreign organization, each narrow scope; isolation of lists, record actions, and creates), API tests per resource, database-constraint tests |
+| | **Docs:** DECISIONS D-051 to D-057; DATABASE_SCHEMA §2–§3 as built; API_CONVENTIONS §3, §7, §8, §9, §16, §17; PERMISSIONS §3–§4.1; TESTING |
 
 ## Modules
 
 | Status | Modules |
 |---|---|
-| Completed | — |
-| In progress | core (backend foundation; P1-01 to P1-07 done) |
-| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers auth, users, access, organizations, employees (basic HR-owned record and reporting lines, D-036), audit, settings, dashboard (system), and the mobile foundation. |
+| Completed | organizations (P1-08; backend only, the mobile screens follow the mobile foundation P1-16) |
+| In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08) |
+| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers auth, users, access, employees (basic HR-owned record and reporting lines, D-036), audit, settings, dashboard (system), and the mobile foundation. |
 
 ## Known Issues and Blockers
 
 | Item | Status / action |
 |---|---|
-| Branch not merged | Increment 1 is on `feature/core-foundation`. **Owner decision:** merge it into `main`, or keep building Phase 1 on the branch. |
+| Branch not merged | P1-08 is on `feature/organizations`. **Owner decision:** merge it into `main`. |
+| No real sign-in or roles yet | Every protected route answers `401` in the running API until `auth` registers an authenticator (P1-09), and `403` until `access` registers a permission resolver (P1-12). Only the tests can call the organizations endpoints today, through test doubles (D-051). |
+| Narrow scopes refused | `department`, `branch`, `team`, `project`, and `own` grants get `403` on the organization structure until P1-12 resolves the caller's placement. P1-12 must then define what `department_manager` (V·dept) and the warehouse roles (V·br) see (D-052). |
+| Not yet in `organizations` | Audit events (P1-13); `created_by_id` / `updated_by_id` (P1-09); active-employee checks before deactivating a branch, department, team, or position (P1-08b); brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
 | No GitHub repository and no `gh` CLI | CI passes locally with the same scripts. Running it on GitHub needs a repository that the owner creates or authorizes. |
 | The folder name still contains a space (R-013) | The backend is unaffected. **Rename the folder to `ems-erp` before the first native iOS build (P1-16).** Afterwards run `uv sync` in `backend/`. |
 | Object storage server for staging and production (R-019) | The MinIO community edition is archived. Development uses the Chainguard build. Choose the production server before P2-06. |
-| Deferred from P1-05 | Request-body size limit, rate limiting, the `426 client_upgrade_required` check, and the test that every route declares a permission or an explicit marker: added with auth and access (P1-09 to P1-12). The storage readiness check comes with P2-06. |
+| Deferred from P1-05 | Request-body size limit, rate limiting, and the `426 client_upgrade_required` check: added with auth and access (P1-09 to P1-12). The storage readiness check comes with P2-06. (The check that every route declares a permission or an explicit marker was built in P1-08, as a startup check.) |
 | Deferred from P1-02 | The backend `Dockerfile` and the `api` and `worker` Compose services: added when the first background job or a deployment needs them. Until then the API runs with `uv run uvicorn`. |
 | Arabic search normalization | `q` search is case-insensitive `ILIKE` only. Arabic normalization is decided with the search module (API_CONVENTIONS §6). |
 | Local ports | A local Homebrew PostgreSQL uses 5432 and another project's container uses 9000, so Compose uses 5433 and 9010/9011 (D-044). |
@@ -66,16 +77,15 @@ Last run 2026-12-14, all locally (CI has not run on GitHub yet):
 |---|---|
 | `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
-| pytest | 126 passed, against PostgreSQL 18.7 |
+| pytest | 573 passed (165 kernel, 408 `organizations`), against PostgreSQL 18.7 |
+| Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
 | actionlint, shellcheck | No findings on the workflow and the shell scripts |
 | API smoke run | `uvicorn` started; `/health/live` and `/health/ready` return 200 with the database and Redis checks ok; Swagger UI at `/api/v1/docs` |
 
 ## Next Recommended Task
 
-**Phase 1, increment 2: P1-08 and P1-08b** (DEVELOPMENT_ROADMAP §4).
+**P1-08b `employees`** (DEVELOPMENT_ROADMAP §4), after the owner merges `feature/organizations`:
 
-1. **P1-08 `organizations`:** organizations, branches, the department tree, teams, and positions. This adds the tenant mixin (`organization_id`) and the `created_by_id` / `updated_by_id` columns to the shared base.
-2. **P1-08b `employees`:** the HR-owned basic record and reporting lines, with loop-free manager chains and the placement provider for data scopes (D-036).
-3. Then P1-09 onward (auth, users, access).
-
-Increment 2 ends with the Rule §29 report.
+1. The HR-owned basic record and reporting lines, with loop-free manager chains and the placement provider for data scopes (D-036). It reuses the organizations patterns: composite foreign keys, `guarded_write`, the endpoint table and access matrix.
+2. Add active-employee checks to the deactivation rules of branches, departments, teams, and positions.
+3. Then P1-09 onward (auth, users, access), which replace the test doubles with the real authenticator and resolver.

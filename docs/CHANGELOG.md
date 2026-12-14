@@ -2,6 +2,27 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-14: P1-08, the `organizations` module
+
+On branch `feature/organizations`.
+
+### Added
+
+- **Authorization contract (kernel):** authenticator and permission-resolver slots, the `require_permission`, `require_authenticated`, and `public_access` rules, and the `X-Organization-ID` active organization. With no authenticator or resolver registered, protected routes answer `401` or `403`. The app refuses to start if a route declares no access rule, more than one, or an unregistered permission. OpenAPI shows `x-permissions` or `x-access` (D-051).
+- **Shared building blocks:** tenant mixin, data scopes, constraint-to-error mapping (`guarded_write`, `delete_unreferenced`), optimistic-lock check with the current version in the error, PATCH semantics (`non_nullable` fields), shared field types, and per-module message catalogs (D-056).
+- **Reference data:** `currencies` and `countries` tables, seeded with 249 countries and five active currencies from CLDR and ISO 3166, with the CLDR license notice (D-055). Generator script: `backend/scripts/generate_reference_data.py`.
+- **`organizations` module:** organizations, branches, the department tree, teams, and job positions. 34 endpoints, 7 permissions, and composite foreign keys that keep links inside one organization (D-052 to D-054).
+- **Tests:** 447 new tests, for 573 in total. Module tests in `app/modules/organizations/tests/`, including an access matrix over every endpoint; test doubles for authentication and authorization in `tests/support/access.py` (D-057).
+- DECISIONS D-051 to D-057.
+
+### Changed
+
+- Error contract: new code `record_in_use` (409) and field code `inactive_reference`. `null` for a field that can't be cleared is field code `required`. Bilingual pairs report `params.any_of`.
+- Foreign-key constraint names now include every column (D-054).
+- Shared fixtures moved from `tests/conftest.py` to `tests/support/fixtures.py`, loaded by a root `backend/conftest.py`. Test routers declare `public_access`.
+- Ruff ignores `PLR0917` in tests.
+- `API_CONVENTIONS.md` §3, §7, §8, §9, §16, §17; `DATABASE_SCHEMA.md` §2–§3 as built; `PERMISSIONS.md` §3–§4.1; `TESTING.md`; `IMPLEMENTATION_STATUS.md`; `CLAUDE.md` commands.
+
 ## 2026-12-14: Phase 1, Increment 1 (P1-01 to P1-07)
 
 On branch `feature/core-foundation`.
