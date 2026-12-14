@@ -34,5 +34,18 @@
         "body": "Hello {name},\n\nA recovery code was just used to confirm your identity in EMS ERP. You have {left} codes left. Create new ones from the security settings before they run out.\n\nIf you didn't do this, change your password and contact your IT administrator at once."
       }
     }
+  },
+  "permissions": {
+    "users": {
+      "view": "View user accounts",
+      "create": "Create user accounts with an initial password",
+      "update": "Update user accounts: email, name, phone, language, time zone",
+      "suspend": "Suspend and reactivate user accounts; suspending ends their sessions",
+      "unlock": "Clear a temporary sign-in lock",
+      "sessions": {
+        "revoke": "End another user's sessions"
+      },
+      "reset_mfa": "Turn off another user's two-step verification, for example after a lost phone"
+    }
   }
 }

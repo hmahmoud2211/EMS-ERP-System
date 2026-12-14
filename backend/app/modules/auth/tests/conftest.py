@@ -1,7 +1,7 @@
 """Fixtures for the `auth` module: real sign-in over the whole app.
 
-These tests use the real authenticator and tokens. Only permissions come from the grant table,
-until `access` (P1-12). Accounts come from the `users` test factories.
+These tests use the real authenticator and tokens. Permissions come from the grant table, so each
+test grants exactly what it needs. Accounts come from the `users` test factories.
 """
 
 import uuid

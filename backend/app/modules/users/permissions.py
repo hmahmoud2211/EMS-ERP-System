@@ -1,5 +1,7 @@
 """Permissions of the `users` module (PERMISSIONS §4.1).
 
+Their descriptions are `permissions.users.*` in the module's catalogs.
+
 `users.export` comes with the shared export service. `users.reset_mfa` needs step-up (§9).
 """
 
@@ -18,11 +20,11 @@ REVOKE_SESSIONS: Final = "users.sessions.revoke"
 RESET_MFA: Final = "users.reset_mfa"
 
 PERMISSIONS: Final = (
-    PermissionDefinition(VIEW, "View user accounts"),
-    PermissionDefinition(CREATE, "Create user accounts with an initial password"),
-    PermissionDefinition(UPDATE, "Update user accounts: email, name, phone, language, time zone"),
-    PermissionDefinition(SUSPEND, "Suspend and reactivate user accounts; suspending ends sessions"),
-    PermissionDefinition(UNLOCK, "Clear a temporary sign-in lock"),
-    PermissionDefinition(REVOKE_SESSIONS, "End another user's sessions"),
-    PermissionDefinition(RESET_MFA, "Turn off another user's MFA, for example after a lost phone"),
+    PermissionDefinition(VIEW),
+    PermissionDefinition(CREATE),
+    PermissionDefinition(UPDATE),
+    PermissionDefinition(SUSPEND),
+    PermissionDefinition(UNLOCK),
+    PermissionDefinition(REVOKE_SESSIONS),
+    PermissionDefinition(RESET_MFA, sensitive=True),
 )

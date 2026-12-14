@@ -1,7 +1,8 @@
 """Fixtures for the `users` module: accounts, administrators, and an HTTP client.
 
-Authorization comes from the test doubles in `tests/support/access.py` (D-057). User administration
-needs grants that span every organization (D-064), so the administrator holds them at `all` scope.
+Authorization comes from the test doubles in `tests/support/access.py` (D-057). Only `users` is
+installed, so accounts belong to no organization and only grants at `all` scope reach them (D-072);
+the administrator holds them that way.
 """
 
 import uuid

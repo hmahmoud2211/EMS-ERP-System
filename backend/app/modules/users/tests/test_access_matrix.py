@@ -1,7 +1,8 @@
 """Every permission-checked endpoint: authentication, permission denial, and the scope it needs.
 
-Accounts belong to no single organization, so only grants that span every organization (`all`)
-open these endpoints (D-064). A grant for the whole active organization is not enough.
+Accounts belong to the organizations where they are employed or hold a role (D-072). Only `users`
+is installed here, so no account belongs anywhere: a grant limited to one organization reaches no
+account, and only `all` does. Membership itself is tested in `access` (`test_memberships.py`).
 """
 
 import uuid
@@ -102,7 +103,7 @@ async def test_denies_a_caller_without_the_endpoint_permission(
 
 @each_endpoint
 @pytest.mark.parametrize("scope", NOT_GROUP_WIDE)
-async def test_refuses_grants_that_do_not_span_every_organization(
+async def test_a_grant_short_of_all_reaches_only_members(
     client: httpx.AsyncClient,
     grants: GrantTable,
     organization_id: uuid.UUID,
@@ -110,10 +111,20 @@ async def test_refuses_grants_that_do_not_span_every_organization(
     endpoint: UserEndpoint,
     scope: DataScope,
 ) -> None:
-    """An organization's administrator can't manage accounts used across the group (D-064)."""
+    """The account belongs to no organization, so it is out of reach (D-064, D-072). Creating
+    needs an organization-wide grant; a narrower one changes nothing."""
     caller = caller_with(grants, organization_id, *ALL_PERMISSIONS, scope=scope)
     response = await send(client, endpoint, caller.headers, UserRecords(member.id))
-    assert error_code(response) == (403, "permission_denied")
+    organization_wide = scope is DataScope.ORGANIZATION
+    if endpoint.kind == "create":
+        assert response.status_code == 201 if organization_wide else 403, response.text
+    elif endpoint.kind == "list":
+        assert response.status_code == 200
+        assert response.json()["items"] == []
+    elif endpoint.method == "GET" or organization_wide:
+        assert error_code(response) == (404, "not_found")
+    else:
+        assert error_code(response) == (403, "permission_denied")
 
 
 @each_endpoint
