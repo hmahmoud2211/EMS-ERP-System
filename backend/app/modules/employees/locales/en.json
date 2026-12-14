@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "employees": {
+      "reporting_cycle": "An employee can't report to themselves or to someone who reports to them.",
+      "placement_mismatch": "The branch, team, or position doesn't belong to the employee's department.",
+      "placement_inactive": "The employee's branch, department, team, position, or manager is inactive. Update the placement first.",
+      "has_direct_reports": "Assign the employee's direct reports to another manager first."
+    }
+  }
+}

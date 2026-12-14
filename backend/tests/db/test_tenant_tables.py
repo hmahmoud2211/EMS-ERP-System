@@ -16,7 +16,7 @@ TENANT_TABLES = sorted(
 
 
 def test_the_installed_modules_tenant_tables_are_covered() -> None:
-    expected = {"branches", "departments", "teams", "job_positions"}
+    expected = {"branches", "departments", "teams", "job_positions", "employees"}
     assert expected <= set(TENANT_TABLES)
 
 
