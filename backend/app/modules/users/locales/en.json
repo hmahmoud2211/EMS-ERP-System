@@ -1,0 +1,7 @@
+{
+  "errors": {
+    "users": {
+      "self_suspension": "You can't suspend your own account."
+    }
+  }
+}

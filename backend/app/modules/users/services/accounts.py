@@ -1,0 +1,105 @@
+"""Account administration: create, update, suspend, reactivate, unlock, and end sessions.
+
+User accounts belong to no single organization, so every action needs a grant that spans all of
+them (`all` scope, D-064) until `access` defines organization membership (P1-12). Suspending an
+account ends its sessions at once (SECURITY §3.5).
+"""
+
+import uuid
+from datetime import UTC, datetime
+from typing import Final
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.exceptions import AppError, ErrorCode
+from app.core.permissions import AccessContext
+from app.core.security import SessionEndReason, SessionRevocation
+from app.modules.users.enums import UserStatus, UserType
+from app.modules.users.exceptions import UsersError, users_error
+from app.modules.users.models import User
+from app.modules.users.repositories.users import UserRepository
+from app.modules.users.schemas.users import SuspendUserRequest, UserCreate, UserUpdate
+from app.modules.users.services.credentials import BACKOFF_AFTER
+from app.modules.users.services.passwords import Passwords
+from app.modules.users.services.policy import remember_password
+from app.shared.services.integrity import guarded_write
+from app.shared.services.query import ListQuery, Page
+from app.shared.services.records import apply, change_status, found, group_wide_scope
+from app.shared.services.versioning import ensure_version
+
+CONSTRAINTS: Final = {"uq_users_email": "email"}
+
+
+class UserAdminService:
+    def __init__(self, session: AsyncSession, access: AccessContext) -> None:
+        group_wide_scope(access)
+        self.session = session
+        self.access = access
+        self.repository = UserRepository(session)
+
+    async def page(self, query: ListQuery) -> Page[User]:
+        return await self.repository.page(query)
+
+    async def get(self, user_id: uuid.UUID) -> User:
+        return found(await self.repository.get(user_id))
+
+    async def create(self, payload: UserCreate, passwords: Passwords) -> User:
+        """An internal account. External and service accounts come with their modules."""
+        now = datetime.now(UTC)
+        password_hash = await passwords.hash(payload.password)
+        values = payload.model_dump(exclude={"password"})
+        user = User(
+            id=uuid.uuid7(),
+            user_type=UserType.INTERNAL,
+            password_hash=password_hash,
+            password_changed_at=now,
+            **values,
+        )
+        async with guarded_write(self.session, CONSTRAINTS):
+            self.session.add(user)
+        await remember_password(self.session, user.id, password_hash, now)
+        return await self._committed(user.id)
+
+    async def update(self, user_id: uuid.UUID, payload: UserUpdate) -> User:
+        user = await self.get(user_id)
+        ensure_version(user.version, payload.version)
+        async with guarded_write(self.session, CONSTRAINTS):
+            apply(user, payload.changes())
+        return await self._committed(user.id)
+
+    async def suspend(
+        self, user_id: uuid.UUID, payload: SuspendUserRequest, sessions: SessionRevocation
+    ) -> User:
+        if user_id == self.access.principal.user_id:
+            raise users_error(UsersError.SELF_SUSPENSION)
+        user = await self.get(user_id)
+        change_status(user, UserStatus.SUSPENDED, payload.version)
+        user.suspended_reason = payload.reason
+        await self.session.flush()
+        await sessions.revoke(self.session, user.id, SessionEndReason.SUSPENSION)
+        return await self._committed(user.id)
+
+    async def reactivate(self, user_id: uuid.UUID, version: int) -> User:
+        user = await self.get(user_id)
+        change_status(user, UserStatus.ACTIVE, version)
+        user.suspended_reason = None
+        return await self._committed(user.id)
+
+    async def unlock(self, user_id: uuid.UUID, version: int) -> User:
+        """Clears a temporary lock and the failure count, so the user can try again at once."""
+        user = await self.get(user_id)
+        ensure_version(user.version, version)
+        locked = user.locked_until is not None and user.locked_until > datetime.now(UTC)
+        if not locked and user.failed_login_count < BACKOFF_AFTER:
+            raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
+        apply(user, {"locked_until": None, "failed_login_count": 0, "last_failed_login_at": None})
+        return await self._committed(user.id)
+
+    async def revoke_sessions(self, user_id: uuid.UUID, sessions: SessionRevocation) -> None:
+        user = await self.get(user_id)
+        await sessions.revoke(self.session, user.id, SessionEndReason.ADMIN)
+        await self.session.commit()
+
+    async def _committed(self, user_id: uuid.UUID) -> User:
+        await self.session.commit()
+        return await self.get(user_id)

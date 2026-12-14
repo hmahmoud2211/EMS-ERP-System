@@ -1,0 +1,66 @@
+"""Public interface of `users`, the only part other modules may import (ARCHITECTURE §6.2).
+
+- `User`, `UserStatus`, and `UserSummary`: for joins and read-only summaries, such as the
+  per-request session check in `auth`.
+- `find_user_id_by_email` and `check_password`: sign-in, with the lockout rules of SECURITY §3.9.
+  `auth` owns the session that a successful check opens.
+- `get_user_summary` and `get_user_type`: for responses, and for `employees` to check that the
+  account it links to an employee is an internal one.
+"""
+
+import uuid
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import Settings
+from app.modules.users.enums import UserStatus, UserType
+from app.modules.users.models import User
+from app.modules.users.repositories.users import UserRepository
+from app.modules.users.schemas.users import UserSummary
+from app.modules.users.services.credentials import (
+    FailureReason,
+    SignInOutcome,
+    SignInResult,
+)
+from app.modules.users.services.credentials import check_password as _check_password
+from app.modules.users.services.passwords import passwords_for
+
+__all__ = [
+    "FailureReason",
+    "SignInOutcome",
+    "SignInResult",
+    "User",
+    "UserStatus",
+    "UserSummary",
+    "UserType",
+    "check_password",
+    "find_user_id_by_email",
+    "get_user_summary",
+    "get_user_type",
+]
+
+
+async def find_user_id_by_email(session: AsyncSession, email: str) -> uuid.UUID | None:
+    return await UserRepository(session).id_by_email(email)
+
+
+async def check_password(
+    session: AsyncSession, settings: Settings, user_id: uuid.UUID | None, password: str
+) -> SignInResult:
+    """Checks a sign-in password and keeps the failure count. The caller commits.
+
+    Pass `user_id=None` for an unknown identifier: a dummy hash is still verified, so the answer
+    takes as long as for a real account.
+    """
+    return await _check_password(session, passwords_for(settings), user_id, password)
+
+
+async def get_user_summary(session: AsyncSession, user_id: uuid.UUID) -> UserSummary | None:
+    user = await UserRepository(session).get(user_id)
+    return UserSummary.model_validate(user) if user is not None else None
+
+
+async def get_user_type(session: AsyncSession, user_id: uuid.UUID) -> UserType | None:
+    """The account's type, or None when there is no such account."""
+    user = await UserRepository(session).get(user_id)
+    return UserType(user.user_type) if user is not None else None
