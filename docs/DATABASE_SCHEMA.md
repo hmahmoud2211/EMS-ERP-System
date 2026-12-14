@@ -244,6 +244,7 @@ erDiagram
   users ||--o{ mfa_factors : enrolls
   users ||--o{ mfa_recovery_codes : holds
   users ||--o{ password_reset_tokens : requests
+  users ||--o{ auth_mfa_challenges : "signs in with"
   users ||--o{ email_verification_tokens : requests
   users ||--o{ password_history : keeps
   organizations ||--o| password_policies : defines
@@ -327,6 +328,14 @@ erDiagram
     timestamptz expires_at
     timestamptz used_at
   }
+  auth_mfa_challenges {
+    uuid id PK
+    uuid user_id FK
+    bytea token_hash UK
+    int attempts
+    timestamptz expires_at
+    timestamptz used_at
+  }
   email_verification_tokens {
     uuid id PK
     uuid user_id FK
@@ -356,23 +365,27 @@ erDiagram
   }
 ```
 
-**Tables as built in P1-09 and P1-10** (migrations `afb165f57431` and `723ff266cb65`)
+**Tables as built in P1-09 to P1-11** (migrations `afb165f57431`, `723ff266cb65`, and `fe8757a6db86`)
 
 | Table | Module | Built now | Not yet |
 |---|---|---|---|
-| `users` | `users` | Every column above except those in the last column, plus `last_failed_login_at` (for the backoff), `created_by_id`, `updated_by_id`, `created_at`, `updated_at` | `mfa_enabled` (P1-11), `theme_preference` (P1-23); statuses `locked` and `deactivated` (D-063). `email_verified_at` came with P1-10. |
+| `users` | `users` | Every column above except those in the last column, plus `last_failed_login_at` (for the backoff), `created_by_id`, `updated_by_id`, `created_at`, `updated_at` | `theme_preference` (P1-23); statuses `locked` and `deactivated` (D-063). `email_verified_at` came with P1-10 and `mfa_enabled` with P1-11. |
 | `password_history` | `users` | As above | |
-| `auth_sessions` | `auth` | As above, plus `created_at` | `mfa_verified_at` (P1-11) |
+| `auth_sessions` | `auth` | As above, plus `created_at` and `authenticated_at` (the last sign-in or step-up; P1-11). `mfa_verified_at` came with P1-11. | |
 | `refresh_tokens` | `auth` | As above | |
-| `login_events` | `auth` | As above, plus `session_id` (→ `auth_sessions`). Event types so far: `login_success`, `login_failure`, `logout`, `token_reuse`, `locked`, `password_reset_requested`, `password_reset` (the last two from P1-10). | The MFA events (P1-11); `unlocked` and `password_changed` with the audit module (P1-13) |
+| `login_events` | `auth` | As above, plus `session_id` (→ `auth_sessions`). Event types so far: `login_success`, `login_failure`, `logout`, `token_reuse`, `locked`, `password_reset_requested`, `password_reset` (the last two from P1-10). | `unlocked` and `password_changed` with the audit module (P1-13). `mfa_required` and `mfa_failure` came with P1-11 (a finished MFA sign-in is `login_success`). |
 | `password_reset_tokens` | `auth` | As above, plus `created_at` (P1-10) | |
 | `email_verification_tokens` | `auth` | As above, plus `email` (the address the link was sent to) and `created_at` (P1-10) | |
-| `mfa_*`, `password_policies` | | | P1-11, P1-14 |
+| `mfa_factors` | `users` | As above, plus `created_at`; `status` is `confirmed_at` (null while pending). Unique per user and type. | Factor types other than `totp` |
+| `mfa_recovery_codes` | `users` | As above, plus `created_at`; unique per user and hash | |
+| `auth_mfa_challenges` | `auth` | `user_id`, `token_hash` (unique, 32 bytes), `device_id`, `device_name`, `password_change_required`, `attempts` (0–5), `created_at`, `expires_at`, `used_at` (P1-11) | |
+| `password_policies` | | | P1-14 |
 
 - **Users:** `uq_users_email` is a unique index on `lower(email)`, and `ck_users_email_lower_case` keeps emails stored in lower case. `ck_users_status` allows `active` and `suspended`; a temporary lock is `locked_until`, never a status. `ck_users_user_type`, `ck_users_preferred_locale`, and `ck_users_failed_login_count_not_negative` complete it.
 - **Password history:** the last five hashes per user, the current one included (`ix_password_history_user_id_created_at`). Older rows are deleted when a new password is set.
 - **Sessions:** `ck_auth_sessions_revocation_has_reason` requires `revoked_reason` exactly when `revoked_at` is set. `ck_auth_sessions_revoked_reason` allows `logout`, `user`, `admin`, `suspension`, `password_change`, and `reuse_detected`. `ck_auth_sessions_platform` allows `ios` and `android`. `ip_address` is `inet`.
-- **Email tokens:** `uq_password_reset_tokens_token_hash` and `uq_email_verification_tokens_token_hash`; `ck_*_token_hash_sha256` requires 32 bytes. A new link deletes the user's earlier tokens of its kind, and using one deletes them all, so the tables stay small (D-068).
+- **Email tokens:** `uq_password_reset_tokens_token_hash` and `uq_email_verification_tokens_token_hash`; `ck_*_token_hash_sha256` requires 32 bytes. A new link deletes the user's earlier tokens of its kind, and using one deletes them all, so the tables stay small (D-068). MFA challenges work the same way: a new sign-in replaces the user's earlier challenge (D-070).
+- **Second factors:** `uq_mfa_factors_user_id_factor_type`, `ck_mfa_factors_factor_type` (`totp`); `secret_encrypted` is sealed with AES-256-GCM (D-069). `uq_mfa_recovery_codes_user_id_code_hash` and `ck_mfa_recovery_codes_code_hash_sha256`. `ck_auth_mfa_challenges_attempts_range` keeps `attempts` between 0 and 5.
 - **Refresh tokens:** `uq_refresh_tokens_token_hash`; `ck_refresh_tokens_token_hash_sha256` requires 32 bytes. `rotated_from_id` links each token to the one it replaced; one token can have two successors when a lost response is retried (SECURITY §3.4).
 
 **Rules**

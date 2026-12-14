@@ -844,6 +844,55 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** These follow SECURITY §3.1 and §3.6 and NIST SP 800-63B, which asks for a blocklist and the user's own context words rather than composition rules. One answer for every bad token, and one answer for every reset request, gives nothing away.
 
+### D-069 · 2026-12-14 · Accepted — `cryptography` for application-level encryption
+
+**Decision:**
+
+- `cryptography==51.0.1` provides AES-256-GCM for secrets the application must read back, starting with TOTP seeds (SECURITY §8). It is pinned exactly and checked by `pip-audit`.
+- **Keys:** `DATA_ENCRYPTION_KEYS` is a key ring of `kid:key` pairs, each key 32 random bytes in base64url. The first key seals; all of them open. It is required in staging and production. Development and tests fall back to one random key per process, with a warning; secrets sealed then can't be opened after a restart, and recovery codes still work.
+- **Format:** a sealed value is `kid ‖ 0x00 ‖ nonce ‖ ciphertext and tag`, with a random 96-bit nonce per value. Each value is bound to a context, such as `mfa_factors.totp:<user id>`, as associated data, so a value copied to another row does not open.
+- **Code:** `app/core/keys.py` parses the signing and encryption key rings; `app/shared/services/encryption.py` holds `SecretBox`.
+- **Rotation:** add a new pair in front; re-sealing old values is a maintenance job when one is needed.
+
+**Why:** The standard library has no AES. `cryptography` is the maintained reference library for it, already used across the Python ecosystem. With `cryptography` installed, PyJWT could also verify asymmetric algorithms, but the decoder accepts HS256 only (D-063), so that changes nothing.
+
+### D-070 · 2026-12-14 · Accepted — How MFA and step-up are built (P1-11)
+
+**Decision:**
+
+- **Who owns what:**
+  - `users` owns the credentials: `mfa_factors` (TOTP, pending until its first code), `mfa_recovery_codes`, and `users.mfa_enabled`. It also owns the self-service routes `/me/mfa` and the administrator's `users.reset_mfa`.
+  - `auth` owns the sign-in challenge (`auth_mfa_challenges`), `POST /auth/mfa/verify`, and `POST /auth/reauthenticate`. It checks codes through `users.interface.verify_second_factor`.
+- **Sign-in:** a right password for an account with MFA returns `{"mfa_required": true, "challenge_token", "expires_in": 300}`.
+  - The challenge allows 5 codes. It remembers the device and the forced-change flag, so the session opens as if in one step, with `mfa_verified_at` set.
+  - Codes are also limited per user (5 per 5 minutes), across challenges.
+  - The password step already records the sign-in on the account (`last_login_at`, failure count reset), as in P1-09.
+- **Step-up:** `Principal.authenticated_at` comes from `auth_sessions.authenticated_at`. That is set at sign-in and renewed by `POST /auth/reauthenticate` with the password, or a TOTP code (never a recovery code). The kernel's `require_recent_authentication` dependency sits beside a route's access rule. It answers `403 reauthentication_required` after `AUTH_STEP_UP_MINUTES` (default 5). A wrong password there counts toward the lockout. Sessions that existed before the migration count as authenticated when they were created.
+- **Enrollment:** needs the current password. The first code confirms it and returns 10 recovery codes, once, with `Cache-Control: no-store`. Turning MFA off and new recovery codes need step-up. Every change, and every use of a recovery code, emails the user.
+- **Administrator reset:** `POST /users/{id}/actions/reset-mfa` (`users.reset_mfa`, group-wide, step-up) removes the factor and codes and ends every session.
+- **Deferred:**
+
+  | Item | Arrives with |
+  |---|---|
+  | Required MFA by role and the organization's stricter policy | `access` (P1-12) and settings (P1-14). Until then MFA is optional for everyone. |
+  | Security events for MFA changes | `audit` (P1-13). The emails and the login history cover them until then. |
+  | Step-up on the other sensitive permissions (PERMISSIONS §9) | Their routes |
+
+**Why:** Credentials stay where passwords already are, and sessions stay in `auth`, so neither module reaches into the other's tables. A kernel dependency lets any module ask for step-up without importing `auth`. Per-user code limits matter because a challenge proves the password is known.
+
+---
+
+### D-071 · 2026-12-14 · Accepted — Synthetic test passphrases in the secret scan
+
+**Decision:**
+
+- `.gitleaks.toml` allowlists the synthetic test passphrases `maple-river-stone-<digit>` and `cedar-valley-brook-<digit>`. Both conditions must hold (`condition = "AND"`): the matched secret is exactly one of them, and the file is a module's `tests/*.py`. The same value anywhere else is still reported.
+- These values reached the committed history in P1-10, so the history keeps them. It is not rewritten, because the values were never credentials.
+- Published test vectors are derived in the test rather than written out, so nothing needs an allowlist. For example, the RFC 6238 secret's base32 form comes from `b32encode(RFC_SECRET)`.
+- New synthetic secrets in tests reuse the existing constants (`PASSWORD`, `NEW_PASSWORD`) where they can. A new value that a scanner flags gets its own narrow allowlist entry and a reason, never a file or folder allowlist.
+
+**Why:** The default `generic-api-key` rule reads a password-shaped string next to the word "password" or "token" as a secret. Combining the exact value with the path keeps the scan strict for real code, configuration, and documentation.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)

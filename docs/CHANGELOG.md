@@ -2,6 +2,35 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-14: P1-11, MFA and step-up
+
+On branch `feature/mfa`.
+
+### Added
+
+- **TOTP MFA** (D-070):
+  - `/me/mfa`: status; enrollment with the current password and a first code; ten recovery codes, shown once; new codes; turning MFA off. The last two need step-up.
+  - Every change, and every use of a recovery code, emails the user.
+- **Sign-in with MFA:** the password step returns a challenge (5 minutes, 5 codes). `POST /auth/mfa/verify` finishes it with a TOTP code (never accepted twice) or a recovery code (used up). Codes are limited to 5 per 5 minutes per user.
+- **Step-up** (PERMISSIONS §9):
+  - The kernel's `require_recent_authentication`, published as `x-step-up` in OpenAPI.
+  - `POST /auth/reauthenticate` with the password or a TOTP code.
+  - `POST /me/sessions/actions/end-others`.
+- **Administrator reset:** `POST /users/{id}/actions/reset-mfa` (`users.reset_mfa`, step-up) also ends every session.
+- **Encryption** (D-069): AES-256-GCM sealing of stored secrets with the `DATA_ENCRYPTION_KEYS` key ring, values bound to their owner. New dependency `cryptography==51.0.1`.
+- **Migration:** `fe8757a6db86`: `mfa_factors`, `mfa_recovery_codes`, `auth_mfa_challenges`, `users.mfa_enabled`, `auth_sessions.authenticated_at` and `mfa_verified_at`, and two login-event types.
+- **Tests:** 61 new, for 1140 in total, including the RFC 6238 test vectors. A mutation check of 17 deliberate MFA and step-up bugs caught all of them.
+
+### Changed
+
+- Key-ring parsing moved from `config.py` to `app/core/keys.py`.
+- `LoginResponse` now carries `mfa_required: false`.
+
+### Fixed
+
+- The secret scan of the history flagged the synthetic test passphrases that P1-10 committed. `.gitleaks.toml` now allowlists exactly those values, and only in module test files (D-071).
+- The TOTP drift tests now use a fixed instant instead of the wall clock, and they check that the nearby codes are distinct.
+
 ## 2026-12-14: P1-10, password reset and email verification
 
 On branch `feature/password-reset`.

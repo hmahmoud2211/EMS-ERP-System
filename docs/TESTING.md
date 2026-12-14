@@ -85,6 +85,11 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
   - The test client returns after the request's background tasks, so the email has been sent by then. `expected=0` checks that nothing was sent.
   - Every test account has a unique address, so tests never see each other's emails. Mailpit's own limit prunes old messages.
   - The password-reset and email-verification tests (`app/modules/auth/tests/`) run each flow end to end: the request, the email, the link's token, and its use.
+- **MFA and step-up** (from P1-11): `app/modules/users/tests/mfa.py` turns TOTP on directly (`enable_totp`) and makes codes like an authenticator app (`code(secret, steps_from_now)`).
+  - A code is accepted once per 30-second step. A test that needs several uses the next step (`steps_from_now=1`), never a sleep.
+  - The header authenticator treats callers as just signed in. Send `STALE_AUTHENTICATION` (`tests/support/access.py`) to test a `403 reauthentication_required`.
+  - With real tokens, move `auth_sessions.authenticated_at` into the past instead.
+  - Without `DATA_ENCRYPTION_KEYS`, tests seal TOTP secrets with one random key per process.
 - **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.
 
 ## 6. Continuous Integration

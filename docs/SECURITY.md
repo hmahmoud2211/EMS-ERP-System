@@ -61,6 +61,7 @@
 3. **Success without MFA:** the response contains the access token, the refresh token, and the session info.
 4. **Success with MFA required:** `200 {"mfa_required": true, "challenge_token": "…"}`. The challenge token is valid for 5 minutes, can be used once, and allows at most 5 attempts.
 5. `POST /api/v1/auth/mfa/verify` with a TOTP code or a recovery code issues the tokens.
+   - *As built (P1-11, D-070):* a wrong code answers `401 invalid_credentials`; a dead challenge answers `401 auth.mfa_challenge_invalid`. A new sign-in replaces the user's earlier challenge. Codes are also limited to 5 per 5 minutes per user, so even with the password a 6-digit code can't be guessed in practice.
 6. Every attempt, successful or failed, is written to **login history**: user (if known), IP, user agent, device name, result, reason code, and timestamp.
 
 ### 3.3 Token Lifetimes
@@ -142,6 +143,13 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - optional for everyone else
   - configurable per organization, which may make it stricter, never looser
 - **Changes to MFA:** disabling MFA or regenerating recovery codes requires step-up, raises a security event, and sends an email notification.
+- *As built (P1-11, D-069, D-070):*
+  - **TOTP:** SHA-1, 6 digits, 30-second steps, ±1 step of drift. The last accepted step is stored, so a code never works twice.
+  - **Secret:** sealed with AES-256-GCM using `DATA_ENCRYPTION_KEYS` and bound to the user.
+  - **Recovery codes:** 16 characters (about 78 bits) from an alphabet without look-alikes, stored as SHA-256 hashes. A recovery code can't be used for step-up.
+  - **Email notices:** turning MFA on or off, new recovery codes, using a recovery code, and an administrator's reset each email the user.
+  - **Administrator reset:** `users.reset_mfa` also ends every session.
+  - **Not built yet:** the required-MFA policy by role. It needs roles (P1-12) and the organization's settings (P1-14). Until then MFA is optional for everyone.
 - **Step-up for sensitive actions:** these require a password or TOTP confirmation within the last 5 minutes, and return `403 reauthentication_required` otherwise:
   - payroll approval
   - payment authorization
@@ -248,7 +256,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | PostgreSQL and object storage hosts | Disk or volume encryption: the cloud provider's, or LUKS on-prem |
 | Object storage | Server-side encryption (S3 SSE, or MinIO SSE with KMS) |
 | Backups | Encrypted, with keys held separately from the backups (§19) |
-| Specific application secrets: TOTP secrets, integration credentials, AI provider keys | Application-level encryption with a key from the secret manager |
+| Specific application secrets: TOTP secrets, integration credentials, AI provider keys | Application-level encryption with a key from the secret manager. *As built (D-069):* AES-256-GCM with the `DATA_ENCRYPTION_KEYS` key ring (rotation by `kid`), each value bound to its owner. |
 | Bank account numbers and national IDs | Field-level encryption is an **open decision** (cost: harder search and reporting) |
 | Mobile device | Offline SQLite encrypted with SQLCipher; key and refresh token in SecureStore (Keychain / Keystore) |
 

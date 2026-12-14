@@ -65,9 +65,9 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `users` | `users.view`, `users.create`, `users.update` | Staff and external user accounts. Until `access` defines organization membership (P1-12), every `users` permission needs the `all` scope (D-064). **Built (P1-09).** |
 | | `users.export` | Registered with the shared export service |
 | | `users.suspend`, `users.unlock` | `suspend` also covers reactivating. Suspending revokes all of the user's sessions; nobody can suspend themselves. **Built (P1-09).** |
-| | `users.reset_mfa` | **Sensitive**, requires step-up. Arrives with MFA (P1-11). |
+| | `users.reset_mfa` | **Sensitive**, requires step-up. Turns MFA off and ends every session of the user. **Built (P1-11).** |
 | | `users.sessions.revoke` | Revoke another user's sessions. **Built (P1-09).** |
-| (any signed-in user) | none | `/me`, `/me/password`, `/me/sessions`, and `/auth/logout` need only a signed-in user. While a password change is required, every permission check answers `403 password_change_required` (D-063). |
+| (any signed-in user) | none | `/me`, `/me/password`, `/me/mfa`, `/me/sessions`, `/me/email-verification`, `/auth/reauthenticate`, and `/auth/logout` need only a signed-in user. Turning off one's own MFA, new recovery codes, and ending all other sessions also need step-up (§9). While a password change is required, every permission check answers `403 password_change_required` (D-063). |
 | `access` | `access.permissions.view` | Read the permission catalogue |
 | | `access.roles.view`, `access.roles.create`, `access.roles.update`, `access.roles.delete` | `super_admin` is a system role and cannot be changed |
 | | `access.assignments.view` | |
@@ -333,7 +333,9 @@ These actions require a password or TOTP confirmation from the last 5 minutes. W
 - `access.assignments.manage`, `users.reset_mfa`, and `integrations.manage`
 - `ai_assistant.manage` (and enabling external providers in particular)
 - Exports of restricted data (for example `payroll.export` and `audit.export`)
-- Disabling your own MFA, or revoking all your sessions
+- Disabling your own MFA, new recovery codes, or revoking all your other sessions
+
+*As built (P1-11, D-070):* routes add `require_recent_authentication` beside their access rule, and OpenAPI marks them `x-step-up: true`. Signing in counts as authentication; `POST /auth/reauthenticate` renews it with the password, or a TOTP code when MFA is on. The window is `AUTH_STEP_UP_MINUTES` (default 5). Built so far: `users.reset_mfa`, `DELETE /me/mfa`, `POST /me/mfa/recovery-codes`, and `POST /me/sessions/actions/end-others`. The other permissions in this list get the dependency with their routes.
 
 ## 10. Maintenance of this Document
 

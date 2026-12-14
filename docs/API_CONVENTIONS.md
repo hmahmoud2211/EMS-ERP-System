@@ -175,7 +175,7 @@ Every error response, at every status code, uses this envelope:
   - `params` carries values for the message template, such as `{"max_length": 100}`. When one of a bilingual pair is required, both fields get `required` with `params.any_of`, for example `{"any_of": ["name_en", "name_ar"]}`.
 - Module-specific codes are namespaced as `<module>.<code>`, for example `finance.unbalanced_entry` or `leave.insufficient_balance`. Generic codes have no prefix.
   - A module's messages live in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>` (and its email templates under `emails.<module>`, D-067). A module catalog can't define anything outside its own namespace, so it can never replace a core message (D-056).
-  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059). `users` has `users.self_suspension` (409). `auth` has `auth.reset_token_invalid` and `auth.verification_token_invalid` (400; unknown, used, and expired tokens look the same) and `auth.email_already_verified` (409) (D-068).
+  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059). `users` has `users.self_suspension`, `users.mfa_already_enabled`, `users.mfa_not_enabled`, and `users.mfa_enrollment_not_started` (409). `auth` has `auth.reset_token_invalid` and `auth.verification_token_invalid` (400; unknown, used, and expired tokens look the same) and `auth.email_already_verified` (409) (D-068), and `auth.mfa_challenge_invalid` (401: the sign-in challenge is unknown, expired, used, or out of attempts; sign in again) (D-070).
 - **Never expose internal details:** no SQL, stack traces, constraint names, file paths, or library messages. Those go to the server logs under the same `request_id`.
 - FastAPI's default validation response is replaced with this envelope.
 
@@ -411,6 +411,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 - **Extensions:**
   - `x-permissions: ["procurement.purchase_orders.submit"]`, generated automatically from the route's `require_permission` dependency
   - `x-access: public | authenticated`, for routes that need no permission (§17)
+  - `x-step-up: true`, for routes that also need a recent authentication (PERMISSIONS §9, D-070)
   - `x-idempotency: required | optional`
   - `x-data-scoped: true`
 - **TypeScript generation:** `openapi-typescript` writes `mobile/src/api/generated/`. That folder is generated, never hand-edited, and exempt from line limits.
@@ -432,12 +433,14 @@ These are the defaults. They are configurable, and Redis counts them using a sli
 - Responses to limited routes carry `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset`; a `429` adds `Retry-After`.
 - Subjects (identifiers, addresses) are hashed before they become Redis keys.
 - If Redis is unreachable, limited routes answer `503 service_unavailable` rather than run without a limit.
-- Built so far: `auth_login`, `auth_refresh`, and `me_password` (P1-09); `auth_sensitive` and `auth_email_token` (P1-10). `read`, `write`, and `export` arrive with the middleware that applies them to every route.
+- Built so far: `auth_login`, `auth_refresh`, and `me_password` (P1-09); `auth_sensitive` and `auth_email_token` (P1-10); the MFA code limit, `auth_reauthenticate`, and `me_mfa` (P1-11). `read`, `write`, and `export` arrive with the middleware that applies them to every route.
 - `RATE_LIMIT_NAMESPACE` prefixes the keys when deployments share one Redis (D-067).
 
 | Class | Applies to | Default limit |
 |---|---|---|
-| `auth_login` | `POST /auth/login`, `/auth/mfa/verify` | 5/min per identifier, plus 20/min per IP |
+| `auth_login` | `POST /auth/login`, `/auth/mfa/verify` | 5/min per identifier, plus 20/min per IP; MFA codes also 5 per 5 minutes per user |
+| `auth_reauthenticate` | `POST /auth/reauthenticate` | 10 per 15 minutes per user |
+| `me_mfa` | `POST /me/mfa/totp`, `/me/mfa/totp/confirm` | 10 per 15 minutes per user |
 | `auth_sensitive` | `POST /auth/password-reset/request`; `POST /me/email-verification` | 3/hour per identifier, plus 20/hour per IP; 3/hour per user |
 | `auth_email_token` | `POST /auth/password-reset/confirm`, `POST /auth/email-verification/confirm` | 10 per 15 minutes per IP |
 | `auth_refresh` | `POST /auth/refresh` | 30/min per session |
