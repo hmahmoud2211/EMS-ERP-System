@@ -4,6 +4,7 @@ Sets the request id and locale, adds the standard response headers, writes the a
 unexpected exceptions into a logged internal_error envelope.
 """
 
+import ipaddress
 import logging
 import time
 import uuid
@@ -15,9 +16,11 @@ from app.core.error_handlers import error_response
 from app.core.exceptions import ErrorCode
 from app.core.i18n import negotiate_locale
 from app.core.request_context import (
+    client_ip_var,
     locale_var,
     organization_id_var,
     request_id_var,
+    user_agent_var,
     user_id_var,
 )
 
@@ -25,6 +28,18 @@ access_logger = logging.getLogger("ems.access")
 error_logger = logging.getLogger("ems.errors")
 
 _QUIET_PATH_PREFIX = "/health/"
+USER_AGENT_MAX = 300
+
+
+def client_ip(scope: Scope) -> str | None:
+    """The peer address, normalized, or None when the server doesn't know it."""
+    client = scope.get("client")
+    if not client:
+        return None
+    try:
+        return str(ipaddress.ip_address(client[0]))
+    except ValueError:
+        return None
 
 
 def resolve_request_id(raw: str | None) -> str:
@@ -54,6 +69,11 @@ class RequestContextMiddleware:
         # Authentication and the organization context fill these in; they never outlive a request.
         user_token = user_id_var.set(None)
         organization_token = organization_id_var.set(None)
+        user_agent = headers.get("user-agent")
+        client_tokens = (
+            client_ip_var.set(client_ip(scope)),
+            user_agent_var.set(user_agent[:USER_AGENT_MAX] if user_agent else None),
+        )
         is_api = scope["path"].startswith("/api/")
         status_code = 500
         response_started = False
@@ -85,6 +105,8 @@ class RequestContextMiddleware:
             locale_var.reset(locale_token)
             user_id_var.reset(user_token)
             organization_id_var.reset(organization_token)
+            client_ip_var.reset(client_tokens[0])
+            user_agent_var.reset(client_tokens[1])
 
     @staticmethod
     def _log_access(scope: Scope, headers: Headers, status_code: int, started_at: float) -> None:

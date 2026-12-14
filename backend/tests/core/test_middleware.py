@@ -9,9 +9,16 @@ import pytest
 from fastapi import APIRouter
 
 from app.core.config import Settings
+from app.core.middleware import USER_AGENT_MAX, client_ip
+from app.core.request_context import client_ip_var, user_agent_var
 from tests.support.http import PUBLIC, app_with_routers, running_client
 
 router = APIRouter(prefix="/echo", tags=["echo"], dependencies=PUBLIC)
+
+
+@router.get("/client", name="echo_client")
+async def get_client() -> dict[str, str | None]:
+    return {"ip": client_ip_var.get(), "user_agent": user_agent_var.get()}
 
 
 @router.get("/{item_id}", name="echo_get_item")
@@ -82,3 +89,27 @@ async def test_plain_starlette_routes_are_named_by_their_endpoint(
         await client.get("/api/v1/docs")
     (record,) = [r for r in caplog.records if r.name == "ems.access"]
     assert vars(record)["operation"] == "swagger_ui_html"
+
+
+@pytest.mark.parametrize(
+    ("client", "expected"),
+    [
+        (("198.18.0.7", 50000), "198.18.0.7"),
+        (("2001:DB8:0:0::0001", 50000), "2001:db8::1"),
+        (("testclient", 50000), None),
+        (None, None),
+    ],
+)
+def test_client_ip_is_normalized_or_none(
+    client: tuple[str, int] | None, expected: str | None
+) -> None:
+    assert client_ip({"type": "http", "client": client}) == expected
+
+
+async def test_the_client_context_lives_for_one_request(client: httpx.AsyncClient) -> None:
+    agent = "SyntheticAgent/" + "x" * USER_AGENT_MAX
+    response = await client.get("/api/v1/echo/client", headers={"user-agent": agent})
+    body = response.json()
+    assert body["ip"].startswith("198.18.")
+    assert body["user_agent"] == agent[:USER_AGENT_MAX]
+    assert (client_ip_var.get(), user_agent_var.get()) == (None, None)
