@@ -11,6 +11,7 @@ from app.shared.schemas.base import RequestSchema, ResponseSchema
 class MeRead(ResponseSchema):
     id: uuid.UUID
     email: str
+    email_verified_at: datetime | None
     display_name: str
     phone: str | None
     user_type: UserType

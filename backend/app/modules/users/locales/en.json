@@ -3,5 +3,13 @@
     "users": {
       "self_suspension": "You can't suspend your own account."
     }
+  },
+  "emails": {
+    "users": {
+      "password_changed": {
+        "subject": "Your EMS ERP password was changed",
+        "body": "Hello {name},\n\nThe password of your EMS ERP account was just changed, and every other device was signed out.\n\nIf you didn't do this, contact your IT administrator at once."
+      }
+    }
   }
 }

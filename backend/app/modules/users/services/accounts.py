@@ -21,7 +21,7 @@ from app.modules.users.repositories.users import UserRepository
 from app.modules.users.schemas.users import SuspendUserRequest, UserCreate, UserUpdate
 from app.modules.users.services.credentials import BACKOFF_AFTER
 from app.modules.users.services.passwords import Passwords
-from app.modules.users.services.policy import remember_password
+from app.modules.users.services.policy import ensure_not_guessable, remember_password
 from app.shared.services.integrity import guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import apply, change_status, found, group_wide_scope
@@ -45,6 +45,7 @@ class UserAdminService:
 
     async def create(self, payload: UserCreate, passwords: Passwords) -> User:
         """An internal account. External and service accounts come with their modules."""
+        ensure_not_guessable(payload.password, "password", payload.email, payload.display_name)
         now = datetime.now(UTC)
         password_hash = await passwords.hash(payload.password)
         values = payload.model_dump(exclude={"password"})
@@ -63,8 +64,12 @@ class UserAdminService:
     async def update(self, user_id: uuid.UUID, payload: UserUpdate) -> User:
         user = await self.get(user_id)
         ensure_version(user.version, payload.version)
+        changes = payload.changes()
+        if changes.get("email", user.email) != user.email:
+            # The new address is unproven until its owner verifies it (SECURITY §3.6).
+            changes["email_verified_at"] = None
         async with guarded_write(self.session, CONSTRAINTS):
-            apply(user, payload.changes())
+            apply(user, changes)
         return await self._committed(user.id)
 
     async def suspend(

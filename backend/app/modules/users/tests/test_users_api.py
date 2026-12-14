@@ -1,10 +1,11 @@
 """Account administration: create, read, list, and update (`/api/v1/users`, D-064)."""
 
 import uuid
+from datetime import UTC, datetime
 
 import httpx
 import pytest
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.users.models import PasswordHistory, User
@@ -26,7 +27,7 @@ async def test_creates_an_internal_account_that_must_change_its_password(
     body = response.json()
     assert response.headers["Location"] == f"{USERS}/{body['id']}"
     assert SECRET_FIELDS.isdisjoint(body)
-    assert "synthetic-initial-pass" not in response.text
+    assert "amber-harbor-lantern" not in response.text
     assert body["email"] == "new.account@example.test"
     assert (body["user_type"], body["status"], body["must_change_password"]) == (
         "internal",
@@ -37,7 +38,7 @@ async def test_creates_an_internal_account_that_must_change_its_password(
     assert user is not None
     assert user.password_hash is not None
     assert user.password_hash.startswith("$argon2id$")
-    assert await passwords.verify(user.password_hash, "synthetic-initial-pass")
+    assert await passwords.verify(user.password_hash, "amber-harbor-lantern")
     assert user.created_by_id == admin.user_id
     history = select(func.count()).where(PasswordHistory.user_id == user.id)
     assert (await db_session.execute(history)).scalar_one() == 1
@@ -63,8 +64,10 @@ async def test_email_addresses_are_unique_in_any_case(
         ({"preferred_locale": "fr"}, {("preferred_locale", "invalid_choice")}),
         ({"user_type": "service"}, {("user_type", "unknown_field")}),
         ({"status": "suspended"}, {("status", "unknown_field")}),
+        ({"password": "Password123!"}, {("password", "too_common")}),
+        ({"password": "my-account-river"}, {("password", "too_common")}),
     ],
-    ids=["short", "long", "email", "timezone", "locale", "type", "status"],
+    ids=["short", "long", "email", "timezone", "locale", "type", "status", "common", "personal"],
 )
 async def test_validates_new_accounts_without_echoing_the_password(
     client: httpx.AsyncClient, admin: Caller, changes: dict[str, object], expected: set[object]
@@ -73,7 +76,7 @@ async def test_validates_new_accounts_without_echoing_the_password(
     assert error_code(response) == (422, "validation_error")
     assert field_errors(response) == expected
     assert "short-pass1" not in response.text
-    assert "synthetic-initial-pass" not in response.text
+    assert "amber-harbor-lantern" not in response.text
 
 
 async def test_reads_an_account_without_secrets(
@@ -118,6 +121,30 @@ async def test_updates_an_account(
     user = await db_session.get(User, member.id)
     assert user is not None
     assert user.updated_by_id == admin.user_id
+
+
+async def test_a_new_email_address_must_be_verified_again(
+    client: httpx.AsyncClient, db_session: AsyncSession, admin: Caller, member: Account
+) -> None:
+    verified_at = datetime.now(UTC)
+    await db_session.execute(
+        update(User).where(User.id == member.id).values(email_verified_at=verified_at)
+    )
+    await db_session.commit()
+    url = f"{USERS}/{member.id}"
+
+    # The same address in another case is not a new one.
+    same = await client.patch(
+        url, headers=admin.headers, json={"version": 1, "email": member.email.upper()}
+    )
+    assert same.status_code == 200, same.text
+    assert same.json()["email_verified_at"] is not None
+    moved_to = f"moved.{member.id.hex}@example.test"
+    moved = await client.patch(
+        url, headers=admin.headers, json={"version": same.json()["version"], "email": moved_to}
+    )
+    assert moved.status_code == 200, moved.text
+    assert moved.json()["email_verified_at"] is None
 
 
 async def test_refuses_stale_duplicate_and_cleared_updates(

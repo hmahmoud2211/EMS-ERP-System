@@ -6,6 +6,8 @@
   `auth` owns the session that a successful check opens.
 - `get_user_summary` and `get_user_type`: for responses, and for `employees` to check that the
   account it links to an employee is an internal one.
+- `get_recovery_account`, `reset_password`, and `mark_email_verified`: for the password-reset and
+  email-verification flows of `auth` (SECURITY §3.6). `NewPassword` is the field for a new one.
 """
 
 import uuid
@@ -16,6 +18,7 @@ from app.core.config import Settings
 from app.modules.users.enums import UserStatus, UserType
 from app.modules.users.models import User
 from app.modules.users.repositories.users import UserRepository
+from app.modules.users.schemas.fields import NewPassword
 from app.modules.users.schemas.users import UserSummary
 from app.modules.users.services.credentials import (
     FailureReason,
@@ -24,9 +27,18 @@ from app.modules.users.services.credentials import (
 )
 from app.modules.users.services.credentials import check_password as _check_password
 from app.modules.users.services.passwords import passwords_for
+from app.modules.users.services.recovery import (
+    RecoveryAccount,
+    get_recovery_account,
+    mark_email_verified,
+)
+from app.modules.users.services.recovery import reset_password as _reset_password
+from app.shared.services.email import EmailQueue
 
 __all__ = [
     "FailureReason",
+    "NewPassword",
+    "RecoveryAccount",
     "SignInOutcome",
     "SignInResult",
     "User",
@@ -35,8 +47,11 @@ __all__ = [
     "UserType",
     "check_password",
     "find_user_id_by_email",
+    "get_recovery_account",
     "get_user_summary",
     "get_user_type",
+    "mark_email_verified",
+    "reset_password",
 ]
 
 
@@ -64,3 +79,14 @@ async def get_user_type(session: AsyncSession, user_id: uuid.UUID) -> UserType |
     """The account's type, or None when there is no such account."""
     user = await UserRepository(session).get(user_id)
     return UserType(user.user_type) if user is not None else None
+
+
+async def reset_password(
+    session: AsyncSession,
+    settings: Settings,
+    user_id: uuid.UUID,
+    password: str,
+    emails: EmailQueue,
+) -> None:
+    """Applies the password policy and sets the password; the caller commits and ends sessions."""
+    await _reset_password(session, passwords_for(settings), user_id, password, emails)

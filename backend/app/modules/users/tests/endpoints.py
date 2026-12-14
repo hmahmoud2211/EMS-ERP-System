@@ -25,7 +25,7 @@ def new_account(_: UserRecords | None = None) -> dict[str, Any]:
     return {
         "email": "New.Account@Example.test",
         "display_name": "Synthetic New Account",
-        "password": "synthetic-initial-pass",
+        "password": "amber-harbor-lantern",
         "preferred_locale": "ar",
         "timezone": "Africa/Cairo",
     }

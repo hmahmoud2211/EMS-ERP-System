@@ -12,6 +12,7 @@ from app.modules.users.services.policy import REMEMBERED_PASSWORDS
 from app.modules.users.tests.factories import PASSWORD, Account
 from tests.support.access import TEST_USER_HEADER
 from tests.support.api import error_code, field_errors
+from tests.support.mailpit import emails_to, only_email_to
 
 ME = "/api/v1/me"
 PASSWORD_URL = f"{ME}/password"
@@ -40,7 +41,7 @@ async def test_reads_the_signed_in_account(client: httpx.AsyncClient, member: Ac
 
 async def test_me_needs_a_signed_in_user(client: httpx.AsyncClient) -> None:
     assert error_code(await client.get(ME)) == (401, "authentication_required")
-    response = await client.post(PASSWORD_URL, json=_change(PASSWORD, "synthetic-new-pass-2"))
+    response = await client.post(PASSWORD_URL, json=_change(PASSWORD, "maple-river-stone-2"))
     assert error_code(response) == (401, "authentication_required")
 
 
@@ -54,23 +55,42 @@ async def test_changes_the_password_and_clears_a_forced_change(
     await db_session.commit()
 
     response = await client.post(
-        PASSWORD_URL, headers=_as(member), json=_change(PASSWORD, "synthetic-new-pass-2")
+        PASSWORD_URL, headers=_as(member), json=_change(PASSWORD, "maple-river-stone-2")
     )
 
     assert response.status_code == 204, response.text
     user = await db_session.get(User, member.id, populate_existing=True)
     assert user is not None
     assert user.password_hash is not None
-    assert await passwords.verify(user.password_hash, "synthetic-new-pass-2")
+    assert await passwords.verify(user.password_hash, "maple-river-stone-2")
     assert not user.must_change_password
     assert old_changed_at is not None
     assert user.password_changed_at is not None
     assert user.password_changed_at > old_changed_at
 
 
+async def test_tells_the_owner_by_email(client: httpx.AsyncClient, member: Account) -> None:
+    response = await client.post(
+        PASSWORD_URL, headers=_as(member), json=_change(PASSWORD, "maple-river-stone-2")
+    )
+    assert response.status_code == 204, response.text
+    email = await only_email_to(member.email)
+    assert email.subject == "Your EMS ERP password was changed"
+    assert "maple-river-stone-2" not in email.text + email.html
+
+
+async def test_refuses_a_guessable_password(client: httpx.AsyncClient, member: Account) -> None:
+    for guessable in ("Password123!", "qwertyuiop12", member.email.split(".")[0] + "-river-9"):
+        response = await client.post(
+            PASSWORD_URL, headers=_as(member), json=_change(PASSWORD, guessable)
+        )
+        assert field_errors(response) == {("new_password", "too_common")}, guessable
+    assert await emails_to(member.email, expected=0) == []
+
+
 async def test_needs_the_right_current_password(client: httpx.AsyncClient, member: Account) -> None:
     response = await client.post(
-        PASSWORD_URL, headers=_as(member), json=_change("wrong-pass-phrase", "synthetic-new-pass-2")
+        PASSWORD_URL, headers=_as(member), json=_change("wrong-pass-phrase", "maple-river-stone-2")
     )
     assert error_code(response) == (422, "validation_error")
     assert field_errors(response) == {("current_password", "incorrect")}
@@ -87,15 +107,15 @@ async def test_refuses_the_last_five_passwords(
 
     current = PASSWORD
     for n in range(2, 7):
-        new = f"synthetic-new-pass-{n}"
+        new = f"maple-river-stone-{n}"
         response = await unlimited_client.post(
             PASSWORD_URL, headers=_as(member), json=_change(current, new)
         )
         assert response.status_code == 204, response.text
         current = new
-    # The last five are pass-2 .. pass-6; the original password has been forgotten.
+    # The last five are stone-2 .. stone-6; the original password has been forgotten.
     recent = await unlimited_client.post(
-        PASSWORD_URL, headers=_as(member), json=_change(current, "synthetic-new-pass-3")
+        PASSWORD_URL, headers=_as(member), json=_change(current, "maple-river-stone-3")
     )
     assert field_errors(recent) == {("new_password", "password_reused")}
     count = select(func.count()).where(PasswordHistory.user_id == member.id)
@@ -115,7 +135,7 @@ async def test_password_changes_are_rate_limited(
     client: httpx.AsyncClient, member: Account
 ) -> None:
     """A stolen access token can't be used to guess the password (5 attempts per 15 minutes)."""
-    body = _change("wrong-pass-phrase", "synthetic-new-pass-2")
+    body = _change("wrong-pass-phrase", "maple-river-stone-2")
     for _ in range(5):
         response = await client.post(PASSWORD_URL, headers=_as(member), json=body)
         assert response.status_code == 422
@@ -128,6 +148,6 @@ async def test_an_account_without_a_password_cannot_change_it(client: httpx.Asyn
     """Test users created by the header authenticator have no password."""
     caller = {TEST_USER_HEADER: str(uuid.uuid7())}
     response = await client.post(
-        PASSWORD_URL, headers=caller, json=_change(PASSWORD, "synthetic-new-pass-2")
+        PASSWORD_URL, headers=caller, json=_change(PASSWORD, "maple-river-stone-2")
     )
     assert field_errors(response) == {("current_password", "incorrect")}

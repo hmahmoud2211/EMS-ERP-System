@@ -57,6 +57,7 @@ class UserListItem(UserSummary):
 
 
 class UserRead(UserListItem):
+    email_verified_at: datetime | None
     phone: str | None
     preferred_locale: Locale | None
     timezone: str | None

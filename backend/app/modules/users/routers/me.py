@@ -10,6 +10,7 @@ from app.core.security import CurrentPrincipal, Sessions
 from app.modules.users.routers.common import TAGS, PasswordHasher
 from app.modules.users.schemas.me import MeRead, PasswordChangeRequest
 from app.modules.users.services.me import MeService
+from app.shared.services.email import Emails
 from app.shared.services.rate_limit import Limiter, RateLimit, subject
 
 # A stolen access token must not become a way to guess the password (API_CONVENTIONS §18).
@@ -33,7 +34,8 @@ async def change_password(
     passwords: PasswordHasher,
     sessions: Sessions,
     limiter: Limiter,
+    emails: Emails,
 ) -> None:
-    """Needs the current password. Ends every other session of the user (SECURITY §3.5)."""
+    """Needs the current password. Ends every other session and emails the user (SECURITY §3.5)."""
     await limiter.enforce(PASSWORD_CHANGE_LIMIT, subject(principal.user_id))
-    await MeService(session, principal).change_password(payload, passwords, sessions)
+    await MeService(session, principal).change_password(payload, passwords, sessions, emails)

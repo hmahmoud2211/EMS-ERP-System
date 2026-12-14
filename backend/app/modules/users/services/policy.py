@@ -1,7 +1,7 @@
-"""The password policy (SECURITY §3.1): length and no reuse of the last five passwords.
+"""The password policy (SECURITY §3.1): length, not guessable, and none of the last five.
 
-Length is checked by the `NewPassword` request field. The local list of common passwords comes with
-password reset (P1-10), and per-organization policies with module settings (P1-14).
+Length is checked by the `NewPassword` request field. Per-organization policies come with module
+settings (P1-14).
 """
 
 import uuid
@@ -15,9 +15,17 @@ from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.modules.users.models import PasswordHistory
 from app.modules.users.services.passwords import Passwords
+from app.modules.users.services.strength import is_guessable
 
 # The current password counts as one of them.
 REMEMBERED_PASSWORDS: Final = 5
+
+
+def ensure_not_guessable(password: str, field: str, *context: str) -> None:
+    """`too_common` for a common password, a simple pattern, or the account's own details."""
+    if is_guessable(password, context):
+        detail = field_detail(field, FieldErrorCode.TOO_COMMON)
+        raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
 
 
 async def ensure_not_reused(

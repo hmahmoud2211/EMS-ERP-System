@@ -20,6 +20,8 @@ class User(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Bas
     __tablename__ = "users"
 
     email: Mapped[str] = mapped_column(String(254), sort_order=-80)
+    # Set when the user proves they read this address; cleared when the address changes.
+    email_verified_at: Mapped[datetime | None]
     display_name: Mapped[str] = mapped_column(String(200))
     phone: Mapped[str | None] = mapped_column(String(30))
     user_type: Mapped[str] = mapped_column(String(30), server_default=UserType.INTERNAL.value)

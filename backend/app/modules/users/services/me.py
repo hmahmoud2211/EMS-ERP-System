@@ -1,7 +1,7 @@
 """The signed-in user's own account: reading it and changing the password (SECURITY §3.5).
 
-Changing the password needs the current one, clears a forced change (D-063), and ends every other
-session. The notification email comes with the email service (P1-10).
+Changing the password needs the current one, clears a forced change (D-063), ends every other
+session, and emails the user about it.
 """
 
 from datetime import UTC, datetime
@@ -14,8 +14,14 @@ from app.core.security import Principal, SessionEndReason, SessionRevocation
 from app.modules.users.models import User
 from app.modules.users.repositories.users import UserRepository
 from app.modules.users.schemas.me import PasswordChangeRequest
+from app.modules.users.services.notices import password_changed_email
 from app.modules.users.services.passwords import Passwords
-from app.modules.users.services.policy import ensure_not_reused, remember_password
+from app.modules.users.services.policy import (
+    ensure_not_guessable,
+    ensure_not_reused,
+    remember_password,
+)
+from app.shared.services.email import EmailQueue
 from app.shared.services.records import apply, found
 
 
@@ -33,13 +39,18 @@ class MeService:
         return found(await self.repository.get(self.principal.user_id))
 
     async def change_password(
-        self, payload: PasswordChangeRequest, passwords: Passwords, sessions: SessionRevocation
+        self,
+        payload: PasswordChangeRequest,
+        passwords: Passwords,
+        sessions: SessionRevocation,
+        emails: EmailQueue,
     ) -> None:
         user = found(await self.repository.get(self.principal.user_id, for_update=True))
         if not await passwords.verify(user.password_hash, payload.current_password):
             raise _field_error("current_password", FieldErrorCode.INCORRECT)
         if payload.new_password == payload.current_password:
             raise _field_error("new_password", FieldErrorCode.PASSWORD_REUSED)
+        ensure_not_guessable(payload.new_password, "new_password", user.email, user.display_name)
         await ensure_not_reused(
             self.session, passwords, user.id, payload.new_password, "new_password"
         )
@@ -60,3 +71,4 @@ class MeService:
             keep=self.principal.session_id,
         )
         await self.session.commit()
+        emails.queue(password_changed_email(user))
