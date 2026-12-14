@@ -17,6 +17,8 @@ from app.modules.users.repositories.mfa import MfaRepository
 from app.modules.users.repositories.users import UserRepository
 from app.modules.users.services import recovery_codes, totp
 from app.modules.users.services.notices import recovery_code_used_email
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue
 from app.shared.services.encryption import SealedValueError, SecretBox
 
@@ -80,6 +82,8 @@ async def verify_second_factor(
         return SecondFactorCheck(ok=False)
     if not await repository.use_recovery_code(user_id, recovery_codes.hash_code(code), now):
         return SecondFactorCheck(ok=False)
+    # Written with the caller's commit, like the code being used up.
+    record_security_event(session, SecurityEventType.MFA_RECOVERY_CODE_USED, user_id=user_id)
     user = await UserRepository(session).get(user_id)
     if user is not None and emails is not None:
         left = await repository.recovery_codes_left(user_id)

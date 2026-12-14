@@ -27,6 +27,8 @@ from app.modules.users.interface import (
     find_user_id_by_email,
     get_user_summary,
 )
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
 PER_IDENTIFIER: Final = RateLimit("auth_login.identifier", limit=5, window_seconds=60)
@@ -130,6 +132,9 @@ class LoginService:
         )
         if result.locked_now:
             record_event(self.session, LoginEventType.LOCKED, client, user_id=result.user_id)
+            record_security_event(
+                self.session, SecurityEventType.ACCOUNT_LOCKED, user_id=result.user_id
+            )
         await self.session.commit()
         if result.outcome is SignInOutcome.SUSPENDED:
             raise AppError(ErrorCode.ACCOUNT_SUSPENDED)

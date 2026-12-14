@@ -27,6 +27,8 @@ from app.modules.users.interface import (
     get_recovery_account,
     reset_password,
 )
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue, compose
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
@@ -102,4 +104,5 @@ class PasswordResetService:
         await self.tokens.discard(account.id)
         await revoke_user_sessions(self.session, account.id, SessionEndReason.PASSWORD_CHANGE, None)
         record_event(self.session, LoginEventType.PASSWORD_RESET, client, user_id=account.id)
+        record_security_event(self.session, SecurityEventType.PASSWORD_RESET, user_id=account.id)
         await self.session.commit()

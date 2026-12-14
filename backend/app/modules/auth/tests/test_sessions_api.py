@@ -18,6 +18,7 @@ from app.modules.auth.tests.api import (
 from app.modules.users.interface import User
 from app.modules.users.tests.factories import PASSWORD, Account
 from tests.support.api import error_code
+from tests.support.audit import security_events_of
 
 
 async def _act_on_user(
@@ -179,6 +180,7 @@ async def test_suspension_ends_every_session_and_blocks_sign_in(
 
 async def test_an_admin_can_end_every_session_of_a_user(
     unlimited_client: httpx.AsyncClient,
+    db_session: AsyncSession,
     member: Account,
     admin: Account,
     organization_id: uuid.UUID,
@@ -191,3 +193,4 @@ async def test_an_admin_can_end_every_session_of_a_user(
     assert (await client.post(url, headers=headers)).status_code == 204
     assert error_code(await client.get(ME, headers=tokens.headers)) == (401, "token_invalid")
     assert (await login(client, member.email)).status_code == 200
+    assert await security_events_of(db_session, member.id) == ["sessions_revoked"]

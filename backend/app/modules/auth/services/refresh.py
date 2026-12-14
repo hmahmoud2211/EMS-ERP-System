@@ -26,6 +26,8 @@ from app.modules.auth.services.events import ClientInfo, record_event
 from app.modules.auth.services.issuing import IssuedTokens, is_usable, issue_tokens
 from app.modules.auth.services.tokens import hash_token
 from app.modules.users.interface import UserStatus
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
 PER_SESSION: Final = RateLimit("auth_refresh.session", limit=30, window_seconds=60)
@@ -103,6 +105,12 @@ class RefreshService:
             user_id=user_id,
             session_id=auth_session.id,
             device_id=auth_session.device_id,
+        )
+        record_security_event(
+            self.session,
+            SecurityEventType.TOKEN_REUSE,
+            user_id=user_id,
+            details={"session_id": auth_session.id},
         )
         await self.session.commit()
         raise _invalid()

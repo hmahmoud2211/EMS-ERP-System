@@ -32,6 +32,8 @@ from app.modules.users.services.credentials import BACKOFF_AFTER
 from app.modules.users.services.notices import account_email
 from app.modules.users.services.passwords import Passwords
 from app.modules.users.services.policy import ensure_not_guessable, remember_password
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue
 from app.shared.services.integrity import guarded_write
 from app.shared.services.membership import Memberships
@@ -107,12 +109,14 @@ class UserAdminService:
         user.suspended_reason = payload.reason
         await self.session.flush()
         await sessions.revoke(self.session, user.id, SessionEndReason.SUSPENSION)
+        record_security_event(self.session, SecurityEventType.ACCOUNT_SUSPENDED, user_id=user.id)
         return await self._committed(user.id)
 
     async def reactivate(self, user_id: uuid.UUID, version: int) -> User:
         user = await self.manageable(user_id)
         change_status(user, UserStatus.ACTIVE, version)
         user.suspended_reason = None
+        record_security_event(self.session, SecurityEventType.ACCOUNT_REACTIVATED, user_id=user.id)
         return await self._committed(user.id)
 
     async def unlock(self, user_id: uuid.UUID, version: int) -> User:
@@ -123,11 +127,13 @@ class UserAdminService:
         if not locked and user.failed_login_count < BACKOFF_AFTER:
             raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
         apply(user, {"locked_until": None, "failed_login_count": 0, "last_failed_login_at": None})
+        record_security_event(self.session, SecurityEventType.ACCOUNT_UNLOCKED, user_id=user.id)
         return await self._committed(user.id)
 
     async def revoke_sessions(self, user_id: uuid.UUID, sessions: SessionRevocation) -> None:
         user = await self.manageable(user_id)
         await sessions.revoke(self.session, user.id, SessionEndReason.ADMIN)
+        record_security_event(self.session, SecurityEventType.SESSIONS_REVOKED, user_id=user.id)
         await self.session.commit()
 
     async def reset_mfa(
@@ -142,6 +148,7 @@ class UserAdminService:
         apply(user, {"mfa_enabled": False})
         await self.session.flush()
         await sessions.revoke(self.session, user.id, SessionEndReason.ADMIN)
+        record_security_event(self.session, SecurityEventType.MFA_RESET, user_id=user.id)
         reset = await self._committed(user.id)
         emails.queue(account_email("mfa_reset", reset))
         return reset

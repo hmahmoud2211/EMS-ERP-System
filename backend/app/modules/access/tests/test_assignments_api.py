@@ -16,6 +16,7 @@ from app.modules.users.interface import UserType
 from app.shared.services.scope import DataScope
 from tests.support.access import STALE_AUTHENTICATION, Caller
 from tests.support.api import error_code, field_errors
+from tests.support.audit import security_events_of
 
 
 async def create(
@@ -27,7 +28,7 @@ async def create(
 
 
 async def test_grants_a_role_and_records_who_granted_it(
-    client: httpx.AsyncClient, admin: Caller, org_a: AccessRecords
+    client: httpx.AsyncClient, db_session: AsyncSession, admin: Caller, org_a: AccessRecords
 ) -> None:
     response = await create(
         client,
@@ -54,6 +55,7 @@ async def test_grants_a_role_and_records_who_granted_it(
         "created_by_id": str(admin.user_id),
     }
     assert {name: body[name] for name in expected} == expected
+    assert await security_events_of(db_session, org_a.user_id) == ["role_assigned"]
 
 
 async def test_nobody_grants_a_role_to_themselves(
@@ -200,7 +202,7 @@ async def test_a_live_assignment_is_unique_until_revoked(
 
 
 async def test_revoking_ends_the_assignment_and_keeps_the_record(
-    client: httpx.AsyncClient, admin: Caller, org_a: AccessRecords
+    client: httpx.AsyncClient, db_session: AsyncSession, admin: Caller, org_a: AccessRecords
 ) -> None:
     revoke = f"{ASSIGNMENTS}/{org_a.assignment_id}/actions/revoke"
     response = await client.post(revoke, headers=admin.headers)
@@ -212,6 +214,7 @@ async def test_revoking_ends_the_assignment_and_keeps_the_record(
     assert error_code(again) == (409, "invalid_state_transition")
     listed = await client.get(ASSIGNMENTS, headers=admin.headers)
     assert [item["id"] for item in listed.json()["items"]] == [str(org_a.assignment_id)]
+    assert await security_events_of(db_session, org_a.user_id) == ["role_revoked"]
 
 
 async def test_revoking_an_administration_role_needs_a_super_admin(

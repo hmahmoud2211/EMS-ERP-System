@@ -13,6 +13,7 @@ from app.modules.employees.tests.factories import StaffFactories
 from app.modules.users.interface import User
 from app.modules.users.tests.factories import PASSWORD, Account
 from tests.support.api import error_code, field_errors
+from tests.support.audit import security_events_of
 from tests.support.mailpit import emails_to, only_email_to
 
 REQUEST = "/api/v1/auth/password-reset/request"
@@ -31,7 +32,7 @@ async def _confirm(
 
 
 async def test_the_emailed_link_sets_a_new_password_and_signs_out_every_device(
-    client: httpx.AsyncClient, member: Account
+    client: httpx.AsyncClient, db_session: AsyncSession, member: Account
 ) -> None:
     before = await sign_in(client, member)
 
@@ -53,6 +54,7 @@ async def test_the_emailed_link_sets_a_new_password_and_signs_out_every_device(
     # Then the owner is told the password changed.
     notices = await emails_to(member.email, expected=2)
     assert notices[0].subject == "Your EMS ERP password was changed"
+    assert await security_events_of(db_session, member.id) == ["password_reset"]
 
 
 async def test_a_link_works_once(client: httpx.AsyncClient, member: Account) -> None:

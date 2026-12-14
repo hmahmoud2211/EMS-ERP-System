@@ -11,6 +11,7 @@ from app.modules.users.tests.factories import PASSWORD, Account
 from app.modules.users.tests.mfa import code, decode_secret, enable_totp
 from tests.support.access import STALE_AUTHENTICATION, TEST_USER_HEADER, Caller
 from tests.support.api import error_code, field_errors
+from tests.support.audit import security_events_of
 from tests.support.mailpit import emails_to, only_email_to
 
 MFA = "/api/v1/me/mfa"
@@ -75,6 +76,7 @@ async def test_enrolls_with_the_password_and_a_first_code(
     assert all(c.encode() not in hashes for c in codes)
     email = await only_email_to(member.email)
     assert email.subject == "Two-step verification is on for your EMS ERP account"
+    assert await security_events_of(db_session, member.id) == ["mfa_enabled"]
 
 
 async def test_enrolling_needs_the_password_and_happens_once(
@@ -128,6 +130,8 @@ async def test_new_recovery_codes_need_step_up_and_replace_the_old_ones(
     assert recovery_codes.hash_code(new_codes[0]) in hashes
     email = await only_email_to(member.email)
     assert email.subject == "New recovery codes for your EMS ERP account"
+    events = await security_events_of(db_session, member.id)
+    assert events == ["mfa_recovery_codes_regenerated"]
 
 
 async def test_turning_mfa_off_needs_step_up_and_removes_everything(
@@ -148,6 +152,7 @@ async def test_turning_mfa_off_needs_step_up_and_removes_everything(
         assert (await db_session.execute(count)).scalar_one() == 0
     email = await only_email_to(member.email)
     assert email.subject == "Two-step verification is off for your EMS ERP account"
+    assert await security_events_of(db_session, member.id) == ["mfa_disabled"]
     again = await client.delete(MFA, headers=_as(member))
     assert error_code(again) == (409, "users.mfa_not_enabled")
     codes = await client.post(f"{MFA}/recovery-codes", headers=_as(member))
@@ -179,6 +184,7 @@ async def test_an_administrator_resets_mfa_with_step_up(
     assert user.updated_by_id == admin.user_id
     email = await only_email_to(member.email)
     assert email.subject == "An administrator turned off two-step verification"
+    assert await security_events_of(db_session, member.id) == ["mfa_reset"]
     again = await client.post(
         url, headers=admin.headers, json={"version": response.json()["version"]}
     )

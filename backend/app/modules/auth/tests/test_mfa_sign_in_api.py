@@ -15,6 +15,7 @@ from app.modules.users.interface import User
 from app.modules.users.tests.factories import Account
 from app.modules.users.tests.mfa import MfaSetup, code, enable_totp
 from tests.support.api import error_code, field_errors
+from tests.support.audit import security_events_of
 from tests.support.mailpit import only_email_to
 
 VERIFY = "/api/v1/auth/mfa/verify"
@@ -76,7 +77,7 @@ async def test_a_totp_code_is_never_accepted_twice(
 
 
 async def test_a_recovery_code_works_once_and_the_owner_is_told(
-    unlimited_client: httpx.AsyncClient, member: Account, mfa: MfaSetup
+    unlimited_client: httpx.AsyncClient, db_session: AsyncSession, member: Account, mfa: MfaSetup
 ) -> None:
     client = unlimited_client
     recovery = mfa.recovery_codes[3].lower().replace("-", " ")
@@ -86,6 +87,8 @@ async def test_a_recovery_code_works_once_and_the_owner_is_told(
     assert "9 codes left" in email.text
     again = await _verify(client, await _challenge(client, member), recovery)
     assert error_code(again) == (401, "invalid_credentials")
+    events = await security_events_of(db_session, member.id)
+    assert events.count("mfa_recovery_code_used") == 1
 
 
 async def test_five_wrong_codes_end_the_challenge(

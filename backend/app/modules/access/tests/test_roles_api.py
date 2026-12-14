@@ -5,6 +5,7 @@ from typing import Any
 
 import httpx
 import pytest
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.main import build_registry
@@ -14,9 +15,11 @@ from app.modules.access.tests.conftest import ALL_PERMISSIONS, make_super_admin
 from app.modules.access.tests.endpoints import ASSIGNMENTS, ROLES
 from app.modules.access.tests.factories import AccessFactories, AccessRecords, assign, template_id
 from app.modules.access.tests.test_templates import EXPECTED
+from app.shared.models.audit import AuditEvent
 from app.shared.services.scope import DataScope
 from tests.support.access import Caller, GrantTable, caller_with, ensure_test_user
 from tests.support.api import error_code, field_errors
+from tests.support.audit import security_details
 
 
 def grant(permission: str, scope: str = "organization") -> dict[str, str]:
@@ -31,6 +34,10 @@ async def patch(
     assert current.status_code == 200, current.text
     body = changes | {"version": current.json()["version"]}
     return await client.patch(f"{ROLES}/{role_id}", headers=caller.headers, json=body)
+
+
+async def _role_changes(session: AsyncSession) -> list[tuple[str, str]]:
+    return [(d["role_id"], d["change"]) for d in await security_details(session, "role_changed")]
 
 
 async def test_lists_the_group_wide_roles_and_the_organizations_own(
@@ -59,7 +66,7 @@ async def test_reads_a_role_with_its_grants_in_code_order(
 
 
 async def test_creates_a_custom_role_of_the_active_organization(
-    client: httpx.AsyncClient, admin: Caller, org_a: AccessRecords
+    client: httpx.AsyncClient, db_session: AsyncSession, admin: Caller, org_a: AccessRecords
 ) -> None:
     body = {
         "code": " synthetic_lead ",
@@ -82,6 +89,7 @@ async def test_creates_a_custom_role_of_the_active_organization(
         "permissions": [grant("employees.view", "team"), grant("users.view", "department")],
     }
     assert {name: role[name] for name in expected} == expected
+    assert await _role_changes(db_session) == [(role["id"], "created")]
 
 
 async def test_codes_are_lower_case_identifiers(client: httpx.AsyncClient, admin: Caller) -> None:
@@ -143,7 +151,7 @@ async def test_a_role_needs_a_name(client: httpx.AsyncClient, admin: Caller) -> 
 
 
 async def test_updates_names_mfa_and_grants_with_optimistic_locking(
-    client: httpx.AsyncClient, admin: Caller, org_a: AccessRecords
+    client: httpx.AsyncClient, db_session: AsyncSession, admin: Caller, org_a: AccessRecords
 ) -> None:
     renamed = await patch(client, admin, org_a.role_id, name_ar="دور معدل", requires_mfa=True)
     assert (renamed.json()["version"], renamed.json()["requires_mfa"]) == (2, True)
@@ -158,6 +166,18 @@ async def test_updates_names_mfa_and_grants_with_optimistic_locking(
     stale = {"version": 2, "name_en": "Synthetic Stale"}
     response = await client.patch(f"{ROLES}/{org_a.role_id}", headers=admin.headers, json=stale)
     assert error_code(response) == (409, "version_conflict")
+    role_id = str(org_a.role_id)
+    assert await _role_changes(db_session) == [(role_id, "updated"), (role_id, "updated")]
+    # The grants are in the trail too, in the role's organization's chain.
+    statement = select(AuditEvent.action, AuditEvent.chain_id).where(
+        AuditEvent.entity_id == org_a.role_id, AuditEvent.entity_type == "access.role_permission"
+    )
+    grants = {(action, chain) for action, chain in await db_session.execute(statement)}
+    assert {action for action, _ in grants} == {
+        "access.role_permission.created",
+        "access.role_permission.deleted",
+    }
+    assert {chain for _, chain in grants} == {org_a.organization_id}
 
 
 async def test_templates_change_only_with_a_group_wide_grant(
@@ -191,7 +211,7 @@ async def test_templates_are_never_deleted(
 
 
 async def test_only_a_role_never_assigned_can_be_deleted(
-    client: httpx.AsyncClient, admin: Caller, org_a: AccessRecords
+    client: httpx.AsyncClient, db_session: AsyncSession, admin: Caller, org_a: AccessRecords
 ) -> None:
     """Assignments, revoked ones too, are the history of who held the role."""
     assignment_url = f"{ASSIGNMENTS}/{org_a.assignment_id}"
@@ -205,6 +225,7 @@ async def test_only_a_role_never_assigned_can_be_deleted(
     assert unused.status_code == 204
     gone = await client.get(f"{ROLES}/{org_a.role_id}", headers=admin.headers)
     assert error_code(gone) == (404, "not_found")
+    assert await _role_changes(db_session) == [(str(org_a.role_id), "deleted")]
 
 
 @pytest.fixture

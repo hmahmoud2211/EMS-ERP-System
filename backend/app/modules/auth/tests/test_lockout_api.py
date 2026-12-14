@@ -12,6 +12,7 @@ from app.modules.auth.tests.api import login, sign_in
 from app.modules.users.interface import User
 from app.modules.users.tests.factories import Account
 from tests.support.api import error_code
+from tests.support.audit import security_events_of
 
 WRONG = "wrong-pass-phrase"
 LOCK_AFTER = 10  # SECURITY §3.9
@@ -53,6 +54,8 @@ async def test_locks_after_ten_failures_and_an_admin_can_unlock(
     )
     assert unlocked.status_code == 200, unlocked.text
     assert (await login(client, member.email)).status_code == 200
+    security = await security_events_of(db_session, member.id)
+    assert security == ["account_locked", "account_unlocked"]
 
 
 async def test_backoff_refuses_the_right_password_until_it_passes(

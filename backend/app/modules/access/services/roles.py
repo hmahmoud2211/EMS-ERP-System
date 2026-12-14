@@ -11,10 +11,10 @@
 
 import uuid
 from collections.abc import Sequence
+from datetime import UTC, datetime
 from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm.attributes import flag_modified
 
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, ErrorDetail, FieldErrorCode
@@ -27,6 +27,8 @@ from app.modules.access.repositories.catalogue import PermissionRepository
 from app.modules.access.repositories.roles import RoleRepository
 from app.modules.access.schemas.roles import RoleCreate, RoleGrant, RoleUpdate
 from app.modules.users.interface import UserType, get_user_type
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import apply, ensure_named, found, merged, record_scope
@@ -64,6 +66,7 @@ class RoleService:
         ]
         async with guarded_write(self.session, CONSTRAINTS):
             self.session.add(role)
+        _role_changed(self.session, role, "created")
         return await self._committed(role.id)
 
     async def update(self, role_id: uuid.UUID, payload: RoleUpdate) -> Role:
@@ -78,10 +81,11 @@ class RoleService:
             grants = await self._grants(payload.permissions, group_wide=group_wide)
             await self._ensure_not_self_grant(role, grants)
             _replace_grants(role, grants)
-            # The grants are child rows: bump the role's version as well.
-            flag_modified(role, "requires_mfa")
+            # The grants are child rows: touching the role bumps its version as well.
+            role.updated_at = datetime.now(UTC)
         async with guarded_write(self.session, CONSTRAINTS):
             apply(role, changes)
+        _role_changed(self.session, role, "updated")
         return await self._committed(role.id)
 
     async def delete(self, role_id: uuid.UUID) -> None:
@@ -91,6 +95,7 @@ class RoleService:
         if role.organization_id is None:
             raise access_error(AccessError.TEMPLATE_ROLE)
         await delete_unreferenced(self.session, role)
+        _role_changed(self.session, role, "deleted")
         await self.session.commit()
 
     def _ensure_editable(self, role: Role) -> None:
@@ -143,6 +148,17 @@ class RoleService:
     async def _committed(self, role_id: uuid.UUID) -> Role:
         await self.session.commit()
         return await self.get(role_id)
+
+
+def _role_changed(session: AsyncSession, role: Role, change: str) -> None:
+    """What a role grants changes everyone who holds it: a security event, besides the trail."""
+    record_security_event(
+        session,
+        SecurityEventType.ROLE_CHANGED,
+        user_id=None,
+        organization_id=role.organization_id,
+        details={"role_id": role.id, "code": role.code, "change": change},
+    )
 
 
 def _replace_grants(role: Role, grants: Sequence[tuple[Permission, DataScope]]) -> None:

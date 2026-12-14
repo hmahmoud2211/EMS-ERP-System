@@ -12,6 +12,7 @@ from app.modules.users.services.policy import REMEMBERED_PASSWORDS
 from app.modules.users.tests.factories import PASSWORD, Account
 from tests.support.access import TEST_USER_HEADER
 from tests.support.api import error_code, field_errors
+from tests.support.audit import security_events_of
 from tests.support.mailpit import emails_to, only_email_to
 
 ME = "/api/v1/me"
@@ -67,6 +68,7 @@ async def test_changes_the_password_and_clears_a_forced_change(
     assert old_changed_at is not None
     assert user.password_changed_at is not None
     assert user.password_changed_at > old_changed_at
+    assert await security_events_of(db_session, member.id) == ["password_changed"]
 
 
 async def test_tells_the_owner_by_email(client: httpx.AsyncClient, member: Account) -> None:

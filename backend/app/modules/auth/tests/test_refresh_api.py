@@ -13,6 +13,7 @@ from app.modules.auth.tests.api import ME, refresh, sign_in, tokens_of
 from app.modules.users.interface import User
 from app.modules.users.tests.factories import Account
 from tests.support.api import error_code
+from tests.support.audit import security_events_of
 
 
 async def _token_row(session: AsyncSession, token: str) -> RefreshToken:
@@ -90,6 +91,7 @@ async def test_replaying_a_used_token_revokes_the_whole_session(
     assert error_code(await refresh(client, third.refresh_token)) == (401, "token_invalid")
     events = select(LoginEvent.event_type).where(LoginEvent.session_id == first.session_id)
     assert "token_reuse" in list((await db_session.execute(events)).scalars())
+    assert await security_events_of(db_session, member.id) == ["token_reuse"]
 
 
 async def test_a_replay_after_thirty_seconds_revokes_the_session(

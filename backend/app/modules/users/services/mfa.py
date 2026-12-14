@@ -24,6 +24,8 @@ from app.modules.users.services import recovery_codes, totp
 from app.modules.users.services.notices import account_email
 from app.modules.users.services.passwords import Passwords
 from app.modules.users.services.second_factor import accept_totp, secret_context
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue
 from app.shared.services.encryption import secret_box_for
 from app.shared.services.records import apply, found
@@ -106,6 +108,7 @@ class MfaService:
         apply(user, {"mfa_enabled": True})
         await self.session.flush()
         codes = await issue_recovery_codes(self.session, user)
+        record_security_event(self.session, SecurityEventType.MFA_ENABLED, user_id=user.id)
         await self.session.commit()
         emails.queue(account_email("mfa_enabled", user))
         return codes
@@ -115,6 +118,9 @@ class MfaService:
         if not user.mfa_enabled:
             raise users_error(UsersError.MFA_NOT_ENABLED)
         codes = await issue_recovery_codes(self.session, user)
+        record_security_event(
+            self.session, SecurityEventType.MFA_RECOVERY_CODES_REGENERATED, user_id=user.id
+        )
         await self.session.commit()
         emails.queue(account_email("recovery_codes_replaced", user))
         return codes
@@ -125,5 +131,6 @@ class MfaService:
             raise users_error(UsersError.MFA_NOT_ENABLED)
         await self.repository.remove_all(user.id)
         apply(user, {"mfa_enabled": False})
+        record_security_event(self.session, SecurityEventType.MFA_DISABLED, user_id=user.id)
         await self.session.commit()
         emails.queue(account_email("mfa_disabled", user))

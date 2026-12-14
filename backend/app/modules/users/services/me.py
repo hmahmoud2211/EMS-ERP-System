@@ -21,6 +21,8 @@ from app.modules.users.services.policy import (
     ensure_not_reused,
     remember_password,
 )
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue
 from app.shared.services.records import apply, found
 
@@ -70,5 +72,6 @@ class MeService:
             SessionEndReason.PASSWORD_CHANGE,
             keep=self.principal.session_id,
         )
+        record_security_event(self.session, SecurityEventType.PASSWORD_CHANGED, user_id=user.id)
         await self.session.commit()
         emails.queue(password_changed_email(user))

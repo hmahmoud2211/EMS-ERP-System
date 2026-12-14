@@ -17,6 +17,7 @@ from app.modules.users.tests.endpoints import USERS
 from app.modules.users.tests.factories import Account
 from tests.support.access import Caller
 from tests.support.api import error_code, field_errors
+from tests.support.audit import security_events_of
 
 
 async def _set(session: AsyncSession, user_id: uuid.UUID, **values: object) -> None:
@@ -25,7 +26,7 @@ async def _set(session: AsyncSession, user_id: uuid.UUID, **values: object) -> N
 
 
 async def test_suspends_with_a_reason_and_reactivates(
-    client: httpx.AsyncClient, admin: Caller, member: Account
+    client: httpx.AsyncClient, db_session: AsyncSession, admin: Caller, member: Account
 ) -> None:
     suspended = await act(client, admin, member.id, "suspend", reason="Synthetic: left the group")
     assert suspended.status_code == 200, suspended.text
@@ -43,6 +44,8 @@ async def test_suspends_with_a_reason_and_reactivates(
     )
     again = await act(client, admin, member.id, "reactivate")
     assert error_code(again) == (409, "invalid_state_transition")
+    events = await security_events_of(db_session, member.id)
+    assert events == ["account_suspended", "account_reactivated"]
 
 
 async def test_a_suspension_needs_a_reason(
@@ -77,6 +80,7 @@ async def test_unlocks_a_locked_account(
     user = await db_session.get(User, member.id)
     assert user is not None
     assert (user.failed_login_count, user.last_failed_login_at) == (0, None)
+    assert await security_events_of(db_session, member.id) == ["account_unlocked"]
 
 
 async def test_unlock_also_clears_a_backoff(

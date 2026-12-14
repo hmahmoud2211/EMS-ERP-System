@@ -30,6 +30,8 @@ from app.modules.access.repositories.roles import RoleRepository
 from app.modules.access.schemas.assignments import AssignmentCreate
 from app.modules.organizations.interface import Branch, Department, RecordStatus, find
 from app.modules.users.interface import get_user_type
+from app.shared.models.audit import SecurityEventType
+from app.shared.services.audit import record_security_event
 from app.shared.services.integrity import guarded_write
 from app.shared.services.membership import Memberships
 from app.shared.services.query import ListQuery, Page
@@ -88,6 +90,7 @@ class AssignmentService:
         )
         async with guarded_write(self.session, CONSTRAINTS):
             self.session.add(assignment)
+        _security_event(self.session, SecurityEventType.ROLE_ASSIGNED, assignment, role)
         return await self._committed(assignment.id)
 
     async def revoke(self, assignment_id: uuid.UUID) -> RoleAssignment:
@@ -95,9 +98,11 @@ class AssignmentService:
         assignment = await self.get(assignment_id)
         if assignment.revoked_at is not None:
             raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
-        await self._ensure_may_grant(found(await self.roles.get(assignment.role_id)))
+        role = found(await self.roles.get(assignment.role_id))
+        await self._ensure_may_grant(role)
         assignment.revoked_at = datetime.now(UTC)
         assignment.revoked_by_id = self.access.principal.user_id
+        _security_event(self.session, SecurityEventType.ROLE_REVOKED, assignment, role)
         return await self._committed(assignment.id)
 
     async def _ensure_may_grant(self, role: Role) -> None:
@@ -139,3 +144,15 @@ def _shape_problems(payload: AssignmentCreate) -> list[ErrorDetail]:
     if payload.valid_from and payload.valid_until and payload.valid_until < payload.valid_from:
         details.append(field_detail("valid_until", FieldErrorCode.OUT_OF_RANGE))
     return details
+
+
+def _security_event(
+    session: AsyncSession, event_type: SecurityEventType, assignment: RoleAssignment, role: Role
+) -> None:
+    record_security_event(
+        session,
+        event_type,
+        user_id=assignment.user_id,
+        organization_id=assignment.organization_id,
+        details={"assignment_id": assignment.id, "role_id": role.id, "role_code": role.code},
+    )
