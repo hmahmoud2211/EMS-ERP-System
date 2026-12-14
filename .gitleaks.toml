@@ -1,0 +1,13 @@
+# Gitleaks configuration: the default rules, plus narrow allowlists for known false positives.
+# Every allowlist entry must say why it is safe. Never allowlist whole files or folders.
+title = "EMS ERP gitleaks configuration"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Example Idempotency-Key headers in the API docs carry client-generated UUIDs, not secrets"
+regexTarget = "line"
+regexes = [
+  '''^Idempotency-Key: [0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$''',
+]
