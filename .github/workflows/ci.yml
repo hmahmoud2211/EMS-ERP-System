@@ -1,0 +1,82 @@
+# CI (Rule §25, ARCHITECTURE §19). Each job runs a script from scripts/ci/, so a local run executes
+# exactly the same commands (D-047). The mobile job is added with the Expo app in P1-16.
+# Actions are pinned to full commit SHAs; the comment names the release.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  repository:
+    name: Repository checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # gitleaks scans the whole history
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+      - name: File lengths and secret scan
+        run: scripts/ci/repository-checks.sh
+
+  backend:
+    name: Backend checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:18.7-alpine
+        env:
+          POSTGRES_DB: ems_erp
+          POSTGRES_USER: ems_owner
+          POSTGRES_PASSWORD: ci-only-owner-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U ems_owner -d ems_erp"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+      redis:
+        image: redis:8.12.2-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      # Throwaway credentials for the ephemeral service containers. They protect nothing.
+      APP_ENVIRONMENT: test
+      DATABASE_URL: postgresql+psycopg://ems_app:ci-only-app-password@localhost:5432/ems_erp
+      DATABASE_MIGRATION_URL: postgresql+psycopg://ems_owner:ci-only-owner-password@localhost:5432/ems_erp
+      REDIS_URL: redis://localhost:6379/0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: true
+          cache-dependency-glob: backend/uv.lock
+      - name: Create the application database role
+        run: infrastructure/docker/postgres/initdb/10-create-app-role.sh
+        env:
+          PGHOST: localhost
+          PGPASSWORD: ci-only-owner-password
+          POSTGRES_USER: ems_owner
+          POSTGRES_DB: ems_erp
+          POSTGRES_APP_USER: ems_app
+          POSTGRES_APP_PASSWORD: ci-only-app-password
+      - name: Lint, types, migrations, tests, dependency audit
+        run: scripts/ci/backend-checks.sh
