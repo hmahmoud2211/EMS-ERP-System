@@ -170,12 +170,12 @@ Every error response, at every status code, uses this envelope:
   - `message` is localized from `Accept-Language`, but it is for display and logs only. Never branch on it.
 - `details` lists field-level problems.
   - `field` is a dotted path, such as `lines.2.quantity`.
-  - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`, `inactive_reference`, `unknown_field` (D-049, D-056).
+  - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`, `inactive_reference`, `unknown_field` (D-049, D-056), plus `incorrect` (for example a wrong current password) and `password_reused` (D-063).
   - `invalid_reference` means the referenced record doesn't exist or is outside the caller's scope. `inactive_reference` means it exists but is inactive, so new links to it are refused.
   - `params` carries values for the message template, such as `{"max_length": 100}`. When one of a bilingual pair is required, both fields get `required` with `params.any_of`, for example `{"any_of": ["name_en", "name_ar"]}`.
 - Module-specific codes are namespaced as `<module>.<code>`, for example `finance.unbalanced_entry` or `leave.insufficient_balance`. Generic codes have no prefix.
   - A module's messages live in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>`. A module catalog can't define anything outside its own namespace, so it can never replace a core message (D-056).
-  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059).
+  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059). `users` has `users.self_suspension` (409).
 - **Never expose internal details:** no SQL, stack traces, constraint names, file paths, or library messages. Those go to the server logs under the same `request_id`.
 - FastAPI's default validation response is replaced with this envelope.
 
@@ -190,11 +190,12 @@ Every error response, at every status code, uses this envelope:
 | `authentication_required` | 401 | No credentials |
 | `invalid_credentials` | 401 | Login failed. Deliberately non-specific. |
 | `token_expired` | 401 | The access token expired. The client refreshes once and retries. |
-| `token_invalid` | 401 | Bad signature, revoked session, or malformed token |
-| `account_suspended` | 403 | The user is suspended |
+| `token_invalid` | 401 | Bad signature, revoked session, or malformed token. `401` token errors carry `WWW-Authenticate: Bearer error="invalid_token"`. |
+| `account_suspended` | 403 | The user is suspended. Reported on sign-in only after the right password. |
 | `permission_denied` | 403 | Missing permission for an action on a visible record |
 | `module_disabled` | 403 | The module, or its feature flag, is disabled for the active organization ([MODULE_REGISTRY.md](MODULE_REGISTRY.md) §1) |
 | `reauthentication_required` | 403 | A sensitive action needs a recent password or MFA confirmation (step-up) |
+| `password_change_required` | 403 | The user must change their password first. Only `/me` routes and sign-in work until then (D-063). |
 | `self_approval_forbidden` | 403 | Separation of duties: approving your own request |
 | `not_found` | 404 | Missing, or outside the caller's scope |
 | `method_not_allowed` | 405 | The path exists but not for this HTTP method. The `Allow` header lists the methods. |
@@ -428,11 +429,17 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 
 These are the defaults. They are configurable, and Redis counts them using a sliding window.
 
+- Responses to limited routes carry `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset`; a `429` adds `Retry-After`.
+- Subjects (identifiers, addresses) are hashed before they become Redis keys.
+- If Redis is unreachable, limited routes answer `503 service_unavailable` rather than run without a limit.
+- Built so far (P1-09): `auth_login`, `auth_refresh`, and `me_password`. `read`, `write`, and `export` arrive with the middleware that applies them to every route.
+
 | Class | Applies to | Default limit |
 |---|---|---|
 | `auth_login` | `POST /auth/login`, `/auth/mfa/verify` | 5/min per identifier, plus 20/min per IP |
 | `auth_sensitive` | Password-reset requests, email verification resend | 3/hour per identifier |
 | `auth_refresh` | `POST /auth/refresh` | 30/min per session |
+| `me_password` | `POST /me/password` | 5 per 15 minutes per user |
 | `read` | `GET` | 600/min per user |
 | `write` | `POST`, `PATCH`, `PUT`, `DELETE` | 120/min per user |
 | `export` | Exports, report generation | 10/min per user |

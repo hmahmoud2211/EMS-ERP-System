@@ -62,10 +62,12 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 
 | Module | Permission | Notes |
 |---|---|---|
-| `users` | `users.view`, `users.create`, `users.update`, `users.export` | Staff and external user accounts |
-| | `users.suspend`, `users.unlock` | Suspending revokes all of the user's sessions |
-| | `users.reset_mfa` | **Sensitive**, requires step-up |
-| | `users.sessions.revoke` | Revoke another user's sessions |
+| `users` | `users.view`, `users.create`, `users.update` | Staff and external user accounts. Until `access` defines organization membership (P1-12), every `users` permission needs the `all` scope (D-064). **Built (P1-09).** |
+| | `users.export` | Registered with the shared export service |
+| | `users.suspend`, `users.unlock` | `suspend` also covers reactivating. Suspending revokes all of the user's sessions; nobody can suspend themselves. **Built (P1-09).** |
+| | `users.reset_mfa` | **Sensitive**, requires step-up. Arrives with MFA (P1-11). |
+| | `users.sessions.revoke` | Revoke another user's sessions. **Built (P1-09).** |
+| (any signed-in user) | none | `/me`, `/me/password`, `/me/sessions`, and `/auth/logout` need only a signed-in user. While a password change is required, every permission check answers `403 password_change_required` (D-063). |
 | `access` | `access.permissions.view` | Read the permission catalogue |
 | | `access.roles.view`, `access.roles.create`, `access.roles.update`, `access.roles.delete` | `super_admin` is a system role and cannot be changed |
 | | `access.assignments.view` | |

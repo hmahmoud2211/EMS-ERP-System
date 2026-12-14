@@ -726,6 +726,83 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Each item depends on a module that doesn't exist yet. Building it now would mean placeholders.
 
+### D-063 · 2026-12-14 · Accepted — How sign-in is built (P1-09)
+
+**Decision:** D-025 and SECURITY §3 are built as follows.
+
+- **Modules:**
+  - `users` owns accounts, passwords, the password history, and the lockout state.
+  - `auth` owns sessions, refresh tokens, the login history, and the authenticator.
+  - `auth` uses `users` and `employees` only through their interfaces. `users` never imports `auth`: it ends sessions through a kernel slot, `ModuleRegistry.session_revoker`, which `auth` fills. Without `auth` there are no sessions to end.
+  - Order: `users`, `organizations`, `employees`, `auth`.
+- **Account status:**
+  - `active` or `suspended`. A temporary lock is not a status: it is `locked_until`, which ends by itself.
+  - `deactivated` waits for a real use.
+  - Sign-in bookkeeping (failure count, lock, last sign-in) is written with Core `UPDATE`s, so it does not bump `version` or change the author.
+- **Lockout:**
+  - From the 5th consecutive failure, the account waits `2^(n−5)` seconds between attempts, at most 60.
+  - The 10th failure locks the account for 15 minutes and resets the count.
+  - Attempts during a wait or a lock are not counted. They still verify a dummy hash, so every failure takes the same time.
+  - A suspended account is reported (`403 account_suspended`) only after the right password.
+- **Login by employee code:** the identifier is an email when it contains `@`, otherwise an employee code. A code works only while its employee is current (active or suspended) and linked to an account (`employees.user_id`).
+- **Each request reads the session and account from PostgreSQL** (one indexed join) instead of the Redis cache that SECURITY §3.3 describes. Revocation and suspension therefore take effect at once with nothing to invalidate. The cache can come later behind the same authenticator if the read shows up in profiles.
+- **Forced password change:** while `must_change_password` is set, every permission-checked route answers `403 password_change_required`. `/me` routes and sign-in keep working. Changing the password clears the flag and ends the user's other sessions.
+- **Refresh:**
+  - The session row is locked, then the token row, so concurrent refreshes of one session are serialized.
+  - A revoked token, or a used one outside the 30-second retry window, revokes the whole session.
+- **Signing keys:** `AUTH_JWT_KEYS` is required in staging and production. Development and tests fall back to a random per-process key. A rotation keeps the old key configured, as a second entry, for at least one access-token lifetime.
+- **Rate limits:**
+  - `auth_login` (per identifier and per IP), `auth_refresh` (per session), and a new `me_password` class (5 per 15 minutes per user) are enforced from Redis.
+  - If Redis is unreachable, limited routes answer `503` rather than run unlimited.
+  - The general `read`, `write`, and `export` classes come with the middleware that applies them to every route.
+- **Deferred items and when they come:**
+
+  | Item | Arrives with |
+  |---|---|
+  | Common-password list | P1-10 |
+  | Password-change notification email | P1-10 |
+  | MFA, step-up, and the `mfa_required` sign-in branch | P1-11 |
+  | Security events and notification on token reuse or lock | P1-13 (the login history already records them) |
+  | Per-organization password policy | P1-14 |
+  | `theme_preference`, `email_verified_at`, `mfa_enabled` columns | Their features |
+
+**Why:** The design follows SECURITY §3 with the smallest set of moving parts. Each deferral is to the roadmap item that owns the feature.
+
+### D-064 · 2026-12-14 · Accepted — Account administration needs a group-wide grant
+
+**Decision:**
+
+- Accounts are global: one account can work in several organizations. Every `/users` endpoint therefore needs its permission at `all` scope (`group_wide_scope`).
+- A grant limited to one organization, even organization-wide, is refused with `403 permission_denied`.
+- This holds until `access` (P1-12) defines organization membership. Then an organization's administrator may manage the members of their organization.
+- Nobody can suspend their own account (`409 users.self_suspension`).
+
+**Why:** Without membership there is no safe way to say which accounts belong to an organization. Refusing narrower grants keeps one company's administrator away from accounts the whole group uses (D-052).
+
+### D-065 · 2026-12-14 · Accepted — `argon2-cffi` and `PyJWT`
+
+**Decision:**
+
+- `argon2-cffi==25.1.0` hashes passwords with Argon2id (SECURITY §3.1). It brings `argon2-cffi-bindings`, `cffi`, and `pycparser`.
+- `pyjwt==2.15.1` signs and verifies access tokens. Only HS256 is accepted.
+- Both are pinned exactly and checked by `pip-audit` in CI.
+
+**Why:** Both are the maintained reference libraries for their job. `argon2-cffi` wraps the reference C implementation of Argon2, and PyJWT covers HS256 with `kid` headers and claim validation without extra dependencies. Writing either would be riskier than adding them.
+
+### D-066 · 2026-12-14 · Accepted — Authorship columns are stamped at flush
+
+**Decision:**
+
+- `AuthoredMixin` (`app/shared/models/authorship.py`) adds `created_by_id` and `updated_by_id` (foreign keys to `users`).
+- It is on `users`, the structure tables, and `employees`.
+- A `before_flush` listener fills both columns from the signed-in user of the request (`user_id_var`):
+  - `created_by_id` on insert
+  - `updated_by_id` on insert and on every real change
+- Changes outside a request (migrations, command-line tools) and Core statements (sign-in bookkeeping) leave them unchanged. Rows that existed before P1-09 keep null authors.
+- The test header authenticator creates the caller's synthetic account on first use, because the columns are foreign keys.
+
+**Why:** Passing the user to every service would repeat the same code in every module. The request context already carries the user, and the listener can't be forgotten.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)

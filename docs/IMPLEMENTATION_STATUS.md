@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-08 are merged into `main`. P1-08b (`employees`) is complete on the branch `feature/employees`. Next is P1-09 (`users` and `auth`).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-09 are done and merged into `main`, the last on the branch `feature/auth`. Next is P1-10 (password reset and email verification).
 
 ## Completed
 
@@ -47,28 +47,39 @@
 | | **Kernel:** usage checks across modules. A branch, department, team, position, or organization can't be deactivated while a current employee uses it, and `organizations` doesn't import `employees` (D-058). Advisory locks keep the reporting-line and usage rules true under concurrent requests (D-060). The shared record helpers moved out of `organizations`; a test enforces interface-only imports between modules (D-061). |
 | | **Tests:** 207 module tests (the access matrix over all 11 endpoints, API tests, placement, reporting line, employment actions, directory, structure usage, interface, locks, database constraints), plus 10 new kernel tests (usage checks, locks, module boundaries). The tenant-table checks moved from `organizations` to the kernel and now load every installed module's models. 792 in total. |
 | | **Docs:** DECISIONS D-058 to D-062; DATABASE_SCHEMA §3 as built; ARCHITECTURE §6.3–§6.6; API_CONVENTIONS §7; PERMISSIONS §4.1; TESTING; DEVELOPMENT_ROADMAP (P1-08b, P1-09, P1-12) |
+| 2026-12-14 | P1-08b fast-forward merged into `main` (owner request) |
+| 2026-12-14 | **P1-09 `users` and `auth`**, on branch `feature/auth`: |
+| | **`users`:** accounts (Argon2id, five-password history, lockout state); `/users` administration with 8 endpoints and 6 permissions, all needing a group-wide grant (D-064); `GET /me` and `POST /me/password`; nobody can suspend themselves |
+| | **`auth`:** sign-in by email or employee code; HS256 access tokens (15 minutes) with a key ring; rotating refresh tokens with a 30-second retry window and reuse detection that revokes the session; logout; `/me/sessions` list and end; login history; the real authenticator, which checks the session and account on every request (D-063) |
+| | **Lockout and limits:** backoff from the 5th failure, 15-minute lock at the 10th, identical `401` for every failure with a dummy hash for unknown accounts; Redis limits for sign-in (5/min per identifier, 20/min per IP), refresh (30/min per session), and password change (5 per 15 minutes) |
+| | **Forced password change:** `403 password_change_required` on every permission-checked route until the password changes (D-063) |
+| | **Employees:** the login link `user_id` (internal accounts only, once per organization). **Authorship:** `created_by_id` / `updated_by_id` stamped at flush (D-066). Migration `afb165f57431`. |
+| | **Tests:** 144 `users` and 65 `auth` tests (the SECURITY §22 auth suite: login, identical failures, lockout, rate limits, rotation, reuse revocation, revocation, suspension, forced change, forged and expired tokens), 4 employee account-link tests, 17 kernel tests; 1022 in total |
+| | **Docs:** DECISIONS D-063 to D-066; DATABASE_SCHEMA §1, §3, §4; SECURITY §3; API_CONVENTIONS §7, §18; PERMISSIONS §4.1; ARCHITECTURE §6.3, §9; TESTING; `.env.example` |
+| 2026-12-14 | P1-09 fast-forward merged into `main` (owner request: "continue till the end of phase 1") |
 
 ## Modules
 
 | Status | Modules |
 |---|---|
-| Completed | organizations (P1-08) and employees (P1-08b, the basic HR record); backend only, the mobile screens follow the mobile foundation (P1-16) |
-| In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b) |
+| Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09); backend only, the mobile screens follow the mobile foundation (P1-16) |
+| In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09) |
 | Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers auth, users, access, audit, settings, dashboard (system), and the mobile foundation. |
 
 ## Known Issues and Blockers
 
 | Item | Status / action |
 |---|---|
-| Branch not merged | P1-08b is on `feature/employees`. **Owner decision:** merge it into `main`. |
-| No real sign-in or roles yet | Every protected route answers `401` in the running API until `auth` registers an authenticator (P1-09), and `403` until `access` registers a permission resolver (P1-12). Only the tests can call the organizations and employees endpoints today, through test doubles (D-051). |
+| No roles yet | Sign-in works in the running API (P1-09), but every permission-checked route answers `403` until `access` registers a permission resolver (P1-12). Only the tests can call the organizations, employees, and users endpoints today, through the grant-table double (D-051). There is no account yet either: the super-admin bootstrap comes with P1-15. |
+| Deferred from P1-09 (D-063) | Common-password list and the password-change email (P1-10); MFA, step-up, and `mfa_required` at sign-in (P1-11); security events and notifications for locks and token reuse (P1-13; the login history already records them); per-organization password policies (P1-14); the `read`/`write`/`export` rate-limit classes; a Redis cache for the per-request session check, if profiling asks for it |
+| Proxy headers | Per-IP sign-in limits see the peer address. A deployment behind a reverse proxy must run uvicorn with trusted proxy headers (SECURITY §3.9). |
 | Narrow scopes refused | `department`, `branch`, `team`, `project`, and `own` grants get `403` on the organization structure and on employees until P1-12 resolves the caller's placement. The placement functions exist (`employees.interface`); P1-12 registers them as the placement provider and defines what `department_manager` (V·dept) and the warehouse roles (V·br) see (D-052, D-062). |
-| Not yet in `organizations` | Audit events (P1-13); `created_by_id` / `updated_by_id` (P1-09); brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
-| Not yet in `employees` | The login link `user_id` (P1-09); registering the placement provider (P1-12); audit events (P1-13); `employees.export` (with the shared export service); `created_by_id` / `updated_by_id` (P1-09) (D-062). Structure changes (moving a team, limiting a department to a branch) don't move employees; HR updates the placement, and the next placement change is checked again (D-059). |
+| Not yet in `organizations` | Audit events (P1-13); brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
+| Not yet in `employees` | Registering the placement provider (P1-12); audit events (P1-13); `employees.export` (with the shared export service) (D-062). Structure changes (moving a team, limiting a department to a branch) don't move employees; HR updates the placement, and the next placement change is checked again (D-059). |
 | No GitHub repository and no `gh` CLI | CI passes locally with the same scripts. Running it on GitHub needs a repository that the owner creates or authorizes. |
 | The folder name still contains a space (R-013) | The backend is unaffected. **Rename the folder to `ems-erp` before the first native iOS build (P1-16).** Afterwards run `uv sync` in `backend/`. |
 | Object storage server for staging and production (R-019) | The MinIO community edition is archived. Development uses the Chainguard build. Choose the production server before P2-06. |
-| Deferred from P1-05 | Request-body size limit, rate limiting, and the `426 client_upgrade_required` check: added with auth and access (P1-09 to P1-12). The storage readiness check comes with P2-06. (The check that every route declares a permission or an explicit marker was built in P1-08, as a startup check.) |
+| Deferred from P1-05 | Request-body size limit and the `426 client_upgrade_required` check: added with access and settings (P1-12, P1-14). Rate limiting exists since P1-09 for the auth routes. The storage readiness check comes with P2-06. (The check that every route declares a permission or an explicit marker was built in P1-08, as a startup check.) |
 | Deferred from P1-02 | The backend `Dockerfile` and the `api` and `worker` Compose services: added when the first background job or a deployment needs them. Until then the API runs with `uv run uvicorn`. |
 | Arabic search normalization | `q` search is case-insensitive `ILIKE` only. Arabic normalization is decided with the search module (API_CONVENTIONS §6). |
 | Local ports | A local Homebrew PostgreSQL uses 5432 and another project's container uses 9000, so Compose uses 5433 and 9010/9011 (D-044). |
@@ -86,16 +97,18 @@ Last run 2026-12-14, all locally (CI has not run on GitHub yet):
 |---|---|
 | `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
-| pytest | 792 passed (182 kernel, 403 `organizations`, 207 `employees`), against PostgreSQL 18.7 |
+| pytest | 1022 passed (199 kernel, 403 `organizations`, 211 `employees`, 144 `users`, 65 `auth`), against PostgreSQL 18.7 and Redis 8.12 |
 | Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
 | Mutation check (P1-08b) | 21 deliberate bugs, one at a time, were each caught. The organization filter, the branch and team fit rules, the changed-only reference check, the manager cycle and active checks, the direct-reports rule, the reinstatement placement check, the transition table, the `left_on` check, the team-lead rule, the directory's active-only filter, the reporting-line stop, the interface's current-only placement, suspended employees counting as users, organizations asking the usage checks, delete of a referenced record, and each of the four locks were removed or broken. |
+| Mutation check (P1-09) | 25 deliberate security bugs, one at a time, were each caught. Mutations covered: accepting revoked sessions, suspended accounts, or another user's session id; no reuse detection, revoked tokens rotating, no reuse window; idle sessions and expired refresh tokens accepted; the audience check removed; backoff, lock, or lock-at-ten removed; suspended accounts signing in; organization-wide grants managing accounts; self-suspension; suspension keeping sessions; password reuse, the current-password check, the forced-change gate, and the session handling of a password change removed or broken; external accounts linked to employees; former employees signing in by code; the sign-in limit removed; the history never pruned. |
 | actionlint, shellcheck | No findings on the workflow and the shell scripts |
 | API smoke run | `uvicorn` started; `/health/live` and `/health/ready` return 200 with the database and Redis checks ok; Swagger UI at `/api/v1/docs` |
 
 ## Next Recommended Task
 
-**P1-09 `users` and `auth`** (DEVELOPMENT_ROADMAP §4), after the owner merges `feature/employees`:
+**P1-10 password reset and email verification** (DEVELOPMENT_ROADMAP §4):
 
-1. Users, login by email or employee code (A-010), Argon2id, short-lived access tokens with rotated, revocable refresh tokens, sessions, logout, suspension, lockout, and rate limits (SECURITY §22).
-2. Register the real authenticator, which replaces the test double in the running API.
-3. Add the employee login link (`employees.user_id`, unique per organization) and `created_by_id` / `updated_by_id` on the structure and employee tables (D-062).
+1. `POST /auth/password-reset/request` always answers `202`. The reset token is single use, valid for 30 minutes, and stored hashed. Confirming the reset sets the password, ends every session, and sends a notification.
+2. Email verification (24-hour single-use token) and the `email_verified_at` column.
+3. AR/EN email templates sent over SMTP to Mailpit in development, with an end-to-end test through Mailpit's API.
+4. The local common-password list in the password policy, and the password-change notification deferred from P1-09.

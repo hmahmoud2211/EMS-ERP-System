@@ -2,9 +2,54 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-14: P1-09, the `users` and `auth` modules
+
+On branch `feature/auth`.
+
+### Added
+
+- **`users` module:**
+  - Accounts with Argon2id password hashes, a five-password history, and the lockout state.
+  - Administration at `/users`: list, get, create, update; suspend, reactivate, unlock, end sessions. Every endpoint needs a group-wide grant (D-064).
+  - Self-service: `GET /me` and `POST /me/password`.
+  - 6 permissions.
+- **`auth` module:**
+  - Sign-in with an email or an employee code (`POST /auth/login`).
+  - HS256 access tokens with a key ring.
+  - Rotating refresh tokens with reuse detection (`POST /auth/refresh`).
+  - Logout, and the user's session list and session ending (`/me/sessions`).
+  - Login history.
+  - The real authenticator, which every protected route now uses.
+- **Lockout and rate limits:**
+  - Backoff from the 5th failure and a 15-minute lock at the 10th.
+  - Redis sliding-window limits for sign-in, refresh, and password change (D-063).
+- **Employees:** `user_id` links an employee to an internal account, at most once per organization (D-062).
+- **Authorship:** `created_by_id` and `updated_by_id` on accounts, the structure tables, and employees, stamped from the signed-in user (D-066).
+- **Migration:** `afb165f57431`.
+- **Kernel:** the session-revoker slot, `group_wide_scope`, the rate limiter, the `password_change_required` error code, and the `incorrect` and `password_reused` field codes.
+- **Tests:** 230 new tests, for 1022 in total:
+  - 144 `users` tests
+  - 65 `auth` tests
+  - 4 employee account-link tests
+  - 17 kernel tests: rate limiter, authorship, signing-key settings
+  - A mutation check of 25 deliberate security bugs, all caught.
+- **Dependencies:** `argon2-cffi` 25.1.0 and `pyjwt` 2.15.1 (D-065).
+- DECISIONS D-063 to D-066. `.env.example` documents `AUTH_JWT_KEYS`.
+
+### Changed
+
+- `INSTALLED_MODULES` is `users`, `organizations`, `employees`, `auth`.
+- Settings validation errors never echo the input (`hide_input_in_errors`).
+- The request middleware clears the user and organization context at the start of each request.
+- Test support:
+  - The header authenticator creates the caller's synthetic account.
+  - Each test client has its own peer address.
+  - New: `signed_in_client` and fixed synthetic signing keys.
+- `DATABASE_SCHEMA.md` §1, §3, §4 (as built), `SECURITY.md` §3, `API_CONVENTIONS.md` §7 and §18, `PERMISSIONS.md` §4.1, `ARCHITECTURE.md` §6.3 and §9, `TESTING.md`, `DEVELOPMENT_ROADMAP.md`, `IMPLEMENTATION_STATUS.md`.
+
 ## 2026-12-14: P1-08b, the `employees` module
 
-On branch `feature/employees`.
+On branch `feature/employees`, fast-forward merged into `main`.
 
 ### Added
 

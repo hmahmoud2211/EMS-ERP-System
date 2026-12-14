@@ -185,6 +185,9 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `approver_resolvers`  | resolvers such as `project_manager` (registered by `projects`)                                                | `approvals`        |
 | `placement_providers` | the user's employee placement: branch, department path, team, manager chain (registered by `employees`) | `access` (data scopes) |
 | `usage_checks`        | checks that a lower module's record is still in use, under targets such as `organizations.department` (registered by `employees`, D-058) | the owning module, before it deactivates a record |
+| `authenticator`       | the function that turns a bearer token into a principal (registered by `auth`, D-063) | every protected route |
+| `session_revoker`     | the function that ends a user's sessions (registered by `auth`, D-063) | `users`: suspension and password change |
+| `permission_resolver` | the function that turns role assignments into a grant (registered by `access`, P1-12) | `require_permission` |
 | `dashboard_widgets`   | widget types and their data providers                                                                             | `dashboard`        |
 | `search_indexers`     | the indexable entities, with the permission filter for each                                                       | `search`           |
 | `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |
@@ -343,6 +346,12 @@ users ─┬─ employees            (internal staff with a login)
 
   Details: [PERMISSIONS.md](PERMISSIONS.md).
 - **Bootstrap:** `GET /api/v1/me/bootstrap` returns everything the app needs to build its navigation.
+- **As built in P1-09 (D-063):**
+  - `users` owns accounts, passwords, and the lockout state.
+  - `auth` owns sessions, refresh tokens, the login history, and the authenticator, which reads the session and account on every request.
+  - `auth` reaches `users` and `employees` (sign-in by employee code) only through their interfaces.
+  - `users` ends sessions through the kernel's `session_revoker`, so it never imports `auth`.
+  - Records name their authors through `AuthoredMixin`, stamped at flush from the signed-in user (D-066).
 
 ## 10. Approval Workflow Engine (D-021)
 

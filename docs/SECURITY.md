@@ -84,7 +84,7 @@ All lifetimes are configurable within safe bounds per organization policy.
 
 **Immediate revocation**
 
-- Every request checks that the token's `sid` is still active, using a Redis cache that is invalidated on revoke.
+- Every request checks that the token's `sid` is still active, using a Redis cache that is invalidated on revoke. *As built (P1-09, D-063):* the check reads the session and the account from PostgreSQL on every request (one indexed join), so there is no cache to invalidate yet.
 - Logging out, suspending a user, or revoking a session therefore takes effect immediately, without waiting for the access token to expire.
 
 **Signing key**
@@ -104,6 +104,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 - The mobile client sends only one refresh request at a time (single-flight, Rule §9). The 30-second reuse interval exists only to recover when the network loses a refresh response.
 - A refresh fails if the session has been revoked, the user is suspended, or the session's absolute lifetime has passed. The client then clears its local session (§15).
+- *As built (P1-09):* a revoked token presented again is treated as reuse too. Reuse is recorded in the login history (`token_reuse`). The security event and the notification arrive with `audit` (P1-13) and notifications (Phase 2).
 
 ### 3.5 Sessions, Logout, Suspension
 
@@ -113,7 +114,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | `DELETE /api/v1/me/sessions/{session_id}`, or "log out other devices" | Revokes the chosen session(s). Requires step-up when revoking all sessions. |
 | `POST /api/v1/auth/logout` | Revokes the current session. The client wipes its local data (§15). |
 | Password change or reset | Revokes **all other** sessions and emails a notification |
-| Account suspension (`users.suspend`) | Revokes all sessions, blocks login and refresh, returns `403 account_suspended`, and is audit-logged with the reason |
+| Account suspension (`users.suspend`) | Revokes all sessions, blocks login and refresh, returns `403 account_suspended`, and is audit-logged with the reason. Nobody can suspend their own account. |
+| Forced password change (`must_change_password`, D-063) | Every permission-checked route answers `403 password_change_required` until the user changes the password. `/me` routes keep working. |
 | Role or assignment change | The authorization version changes and the permission cache is invalidated. Sessions stay valid. |
 
 ### 3.6 Password Reset and Email Verification
@@ -157,6 +159,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | 10 | **Temporary lock for 15 minutes** |
 
 - A temporary lock raises a security event, notifies the user, and can be cleared early by an admin (`users.unlock`).
+- *As built (P1-09, D-063):* from the 5th consecutive failure the wait is `2^(n−5)` seconds, at most 60. The 10th failure locks for 15 minutes and resets the count. Attempts during a wait or a lock are not counted and still verify a dummy hash. The lock is recorded in the login history; the security event and the notification arrive with P1-13 and Phase 2.
+- Per-IP limits see the address of the peer. Behind a reverse proxy, the API must be started with trusted proxy headers (`uvicorn --proxy-headers --forwarded-allow-ips=<proxy>`), or every client shares the proxy's limit (DEPLOYMENT, Phase 11).
 - Locks are never permanent. This limits the damage an attacker can do by deliberately locking accounts.
 - Credential-stuffing detection: a spike in failures across many accounts from one IP or ASN triggers an alert (§14).
 
