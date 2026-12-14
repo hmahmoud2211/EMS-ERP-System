@@ -774,7 +774,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 - Accounts are global: one account can work in several organizations. Every `/users` endpoint therefore needs its permission at `all` scope (`group_wide_scope`).
 - A grant limited to one organization, even organization-wide, is refused with `403 permission_denied`.
-- This holds until `access` (P1-12) defines organization membership. Then an organization's administrator may manage the members of their organization.
+- Amended by D-072 (P1-12): organization membership now exists, and an organization-wide grant administers the organization's members.
 - Nobody can suspend their own account (`409 users.self_suspension`).
 
 **Why:** Without membership there is no safe way to say which accounts belong to an organization. Refusing narrower grants keeps one company's administrator away from accounts the whole group uses (D-052).
@@ -892,6 +892,73 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - New synthetic secrets in tests reuse the existing constants (`PASSWORD`, `NEW_PASSWORD`) where they can. A new value that a scanner flags gets its own narrow allowlist entry and a reason, never a file or folder allowlist.
 
 **Why:** The default `generic-api-key` rule reads a password-shaped string next to the word "password" or "token" as a secret. Combining the exact value with the path keeps the scan strict for real code, configuration, and documentation.
+
+---
+
+### D-072 · 2026-12-15 · Accepted — How roles, assignments, and data scopes are built (P1-12)
+
+**Decision:**
+
+- **Roles:**
+  - The system role `super_admin` and the 22 templates of PERMISSIONS §5 are group-wide (no organization). The migration seeds them once, with the Phase 1 grants of PERMISSIONS §5.
+  - Each organization adds custom roles. A custom role can't grant `all` scope (`422 invalid_choice`): only a group-wide role reaches every organization.
+  - Changing a group-wide role needs the `all` scope (`403 access.group_scope_required`). `super_admin` never changes (`409 access.system_role`), and templates are never deleted (`409 access.template_role`).
+  - A role that was ever assigned can't be deleted (`409 record_in_use`). Its assignments, revoked ones included, are the history of who held it.
+  - Role codes are lower-case identifiers. Upper case is refused, never folded.
+- **Permission catalogue:**
+  - Descriptions live in each module's locale catalogs (`permissions.<code>`), in English and Arabic.
+  - `sync_permissions` adds, refreshes, and deprecates rows to match the code registry, and gives `super_admin` every current permission at `all`. It never deletes a row. A deprecated permission grants nothing and can't be granted.
+  - `access.permissions.view` and `access.roles.view` describe access, not anyone's records, so they have no data scope.
+- **Resolving a grant** (one permission, in the active organization). The grant is the union of:
+  - the user's live assignments there (not revoked; today, in UTC, inside the inclusive validity dates);
+  - live organization-wide assignments elsewhere whose role grants the permission at `all`;
+  - the group-wide `employee` role, which every current (active or suspended) employee of the organization holds without an assignment.
+
+  The widest scope wins. A user who is not a member of the organization gets nothing there unless an `all` grant reaches it and the organization exists.
+- **Reach:**
+  - An assignment to a branch or department caps its role's scopes at that place. For example, `department_manager` assigned to a department reaches that department's subtree.
+  - A scope below the cap, or with no cap, is anchored to the user's own placement:
+
+    | Scope | Reach |
+    |---|---|
+    | `own` | Their own employee record and account |
+    | `team` | Themselves, everyone who reports to them, and the team they lead |
+    | `department` | Their department's subtree |
+    | `branch` | Their branch |
+
+  - Narrow grants add their reaches together. A scope with nothing to anchor to is no grant at all (`403`). Examples: `team` for someone with no employee record, or `project` before the projects module exists.
+- **Reading and changing:**
+  - Reads (`*.view`) accept any grant, and repositories filter a narrow one by its reach (`record_scope`).
+  - Every other action changes records of the whole organization, so it needs an organization-wide grant.
+- **Membership (amends D-064):**
+  - An account belongs to an organization while it has a current employee record there or a live role assignment. `employees` and `access` each register a membership query, so `users` imports neither.
+  - An organization-wide `users.*` grant reaches the organization's members. A narrow grant reaches the accounts of the employees in its reach, and the caller's own account. `all` reaches every account.
+  - Changing an account that also belongs to another organization needs `all`. One company's administrator can't lock out another company's member.
+  - A new account belongs nowhere until it is linked to an employee or given a role.
+- **SoD-06:**
+  - Nobody assigns a role to themselves, not even a super admin (`403 access.self_grant`).
+  - Nobody widens a role they hold. Internal users hold `employee`. The exception is a `super_admin` holder, whose access nothing can widen.
+  - Only a `super_admin` holder grants or revokes administration roles (`403 access.super_admin_required`). These are the `super_admin`, `it_admin`, and `auditor` templates, and any role that can create, change, or delete roles or manage assignments.
+  - Granting or revoking a role that grants `all` needs `all` (`403 access.group_scope_required`).
+  - Granting and revoking need step-up, and revoking keeps the row (`revoked_at`, `revoked_by_id`).
+- **Required MFA:** a user who holds any role with `requires_mfa` and has no MFA turned on is refused every permission check with `403 mfa_enrollment_required`. Self-service routes keep working so they can enroll.
+- **Deferred:**
+
+  | Item | Arrives with |
+  |---|---|
+  | `project` assignment scopes and the `project` data scope | The projects module (Phase 5). Until then they are refused (`422 access.scope_not_supported`). |
+  | Caching resolved grants | When measurements show the need. The resolver runs a few indexed queries per check. |
+  | The organization's stricter MFA policy | Settings (P1-14) |
+  | Security events for role changes | `audit` (P1-13) |
+  | The bootstrap super admin and the sync command | P1-15 |
+  | Field-level permissions on real fields | The first restricted fields. `FieldMask` is ready and tested. |
+
+**Why:**
+
+- Group-wide templates mean one set of role definitions for every company, which is what the owner described (PRODUCT_REQUIREMENTS).
+- Capping by assignment place gives managers their department without a role per department.
+- Membership from employment and assignments lets each company administer its own people (D-064's open point) without a separate membership table that could drift from them.
+- Refusing narrow writes keeps the Phase 1 rule simple: a narrow grant never changes shared organization data.
 
 ---
 

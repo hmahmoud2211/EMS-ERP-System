@@ -183,11 +183,12 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `event_handlers`      | handlers for domain events                                                                                        | outbox dispatcher    |
 | `approvable_handlers` | `on_submitted`, `on_approved`, `on_rejected`, `on_returned`, `on_cancelled` for its approvable entities | `approvals`        |
 | `approver_resolvers`  | resolvers such as `project_manager` (registered by `projects`)                                                | `approvals`        |
-| `placement_providers` | the user's employee placement: branch, department path, team, manager chain (registered by `employees`) | `access` (data scopes) |
 | `usage_checks`        | checks that a lower module's record is still in use, under targets such as `organizations.department` (registered by `employees`, D-058) | the owning module, before it deactivates a record |
 | `authenticator`       | the function that turns a bearer token into a principal (registered by `auth`, D-063) | every protected route |
 | `session_revoker`     | the function that ends a user's sessions (registered by `auth`, D-063) | `users`: suspension and password change |
-| `permission_resolver` | the function that turns role assignments into a grant (registered by `access`, P1-12) | `require_permission` |
+| `permission_resolver` | the function that turns role assignments into a grant (registered by `access`) | `require_permission` |
+| `placement_provider` | the user's employee placement: branch, department path, team, reports (registered by `employees`, D-072) | the `access` resolver (data scopes), `users` narrow reads |
+| `membership_queries` | who belongs to which organization: current employees and live role assignments (added by `employees` and `access`, D-072) | `users` (`MembershipsDependency`) |
 | `dashboard_widgets`   | widget types and their data providers                                                                             | `dashboard`        |
 | `search_indexers`     | the indexable entities, with the permission filter for each                                                       | `search`           |
 | `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |

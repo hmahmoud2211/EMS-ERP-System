@@ -2,6 +2,50 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-12, roles, assignments, and data scopes (`access`)
+
+On branch `feature/access`.
+
+### Added
+
+- **The `access` module** (D-072):
+  - The permission catalogue (`GET /permissions`), with EN/AR descriptions from each module's locale catalog. `sync_permissions` adds, refreshes, and deprecates rows, and gives `super_admin` every permission.
+  - Roles (`/roles`): the group-wide system role and 22 templates, seeded with their Phase 1 grants (PERMISSIONS §5.1), plus each organization's custom roles.
+  - Role assignments (`/role-assignments`), to the whole organization, a branch, or a department, with inclusive validity dates. Granting and revoking need step-up, and revoking keeps the record.
+  - 7 permissions and 10 endpoints. Migration `43ac4b1313a4`.
+- **The permission resolver**, registered with the kernel, so `require_permission` works in the running API. A grant comes from:
+  - live assignments;
+  - `all` grants from other organizations;
+  - the implicit `employee` template for current employees.
+
+  The widest scope wins, and narrow scopes carry a reach anchored to the assignment's place or the caller's own placement.
+- **Data scopes in every module:** narrow grants now read their reach in `organizations`, `employees`, `users`, and `access`. Changes need an organization-wide grant (`record_scope`).
+- **Organization membership:** current employment or a live assignment. An organization's administrator manages its members; accounts shared with another organization need `all` (amends D-064).
+- **SoD-06:** no self-assignment, no widening a role you hold, administration roles only from a super admin, and `all`-scope roles only from an `all` grant.
+- **Required MFA by role:** `403 mfa_enrollment_required` until the holder enrolls.
+- **Kernel:**
+  - `placement_provider` and `membership_queries` registries;
+  - `FieldMask` for restricted fields;
+  - the request body size limit (`REQUEST_BODY_MAX_BYTES`, default 1 MiB; `413 payload_too_large`).
+
+### Changed
+
+- Permission definitions are bare codes. Their descriptions moved to the module catalogs (`permissions.<code>`).
+- Narrow grants used to be refused with `403` on the organization structure and on employees. They now see their reach.
+- The test grant table replaces the real resolver when `access` is installed. `access_client` keeps the real one.
+
+### Tests
+
+- 192 `access` tests:
+  - the endpoint matrix;
+  - the seeded templates against an independent table;
+  - the catalogue and sync;
+  - the resolver and every data scope through the real resolver;
+  - roles and assignments with SoD-06;
+  - memberships.
+- 26 kernel tests for scopes, masking, and the body size limit. 1358 tests in total.
+- Mutation check: all 25 deliberate bugs caught.
+
 ## 2026-12-14: P1-11, MFA and step-up
 
 On branch `feature/mfa`.

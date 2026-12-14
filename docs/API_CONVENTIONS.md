@@ -175,7 +175,7 @@ Every error response, at every status code, uses this envelope:
   - `params` carries values for the message template, such as `{"max_length": 100}`. When one of a bilingual pair is required, both fields get `required` with `params.any_of`, for example `{"any_of": ["name_en", "name_ar"]}`.
 - Module-specific codes are namespaced as `<module>.<code>`, for example `finance.unbalanced_entry` or `leave.insufficient_balance`. Generic codes have no prefix.
   - A module's messages live in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>` (and its email templates under `emails.<module>`, D-067). A module catalog can't define anything outside its own namespace, so it can never replace a core message (D-056).
-  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059). `users` has `users.self_suspension`, `users.mfa_already_enabled`, `users.mfa_not_enabled`, and `users.mfa_enrollment_not_started` (409). `auth` has `auth.reset_token_invalid` and `auth.verification_token_invalid` (400; unknown, used, and expired tokens look the same) and `auth.email_already_verified` (409) (D-068), and `auth.mfa_challenge_invalid` (401: the sign-in challenge is unknown, expired, used, or out of attempts; sign in again) (D-070).
+  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059). `users` has `users.self_suspension`, `users.mfa_already_enabled`, `users.mfa_not_enabled`, and `users.mfa_enrollment_not_started` (409). `auth` has `auth.reset_token_invalid` and `auth.verification_token_invalid` (400; unknown, used, and expired tokens look the same) and `auth.email_already_verified` (409) (D-068), and `auth.mfa_challenge_invalid` (401: the sign-in challenge is unknown, expired, used, or out of attempts; sign in again) (D-070). `access` has `access.self_grant`, `access.super_admin_required`, and `access.group_scope_required` (403), `access.system_role` and `access.template_role` (409), and `access.user_type_mismatch` and `access.scope_not_supported` (422) (D-072).
 - **Never expose internal details:** no SQL, stack traces, constraint names, file paths, or library messages. Those go to the server logs under the same `request_id`.
 - FastAPI's default validation response is replaced with this envelope.
 
@@ -196,6 +196,7 @@ Every error response, at every status code, uses this envelope:
 | `module_disabled` | 403 | The module, or its feature flag, is disabled for the active organization ([MODULE_REGISTRY.md](MODULE_REGISTRY.md) §1) |
 | `reauthentication_required` | 403 | A sensitive action needs a recent password or MFA confirmation (step-up) |
 | `password_change_required` | 403 | The user must change their password first. Only `/me` routes and sign-in work until then (D-063). |
+| `mfa_enrollment_required` | 403 | The user holds a role that requires MFA and hasn't turned it on. Every permission check answers this until they enroll; `/me` routes keep working (D-072). |
 | `self_approval_forbidden` | 403 | Separation of duties: approving your own request |
 | `not_found` | 404 | Missing, or outside the caller's scope |
 | `method_not_allowed` | 405 | The path exists but not for this HTTP method. The `Allow` header lists the methods. |
@@ -208,7 +209,7 @@ Every error response, at every status code, uses this envelope:
 | `request_in_progress` | 409 | The same `Idempotency-Key` is still being processed. Includes `Retry-After`. |
 | `period_locked` | 409 | The accounting period is closed or locked |
 | `insufficient_stock` | 409 | A stock move would go negative |
-| `payload_too_large` | 413 | Body or file over the size limit |
+| `payload_too_large` | 413 | Body or file over the size limit. Request bodies stop at `REQUEST_BODY_MAX_BYTES` (default 1 MiB). |
 | `unsupported_media_type` | 415 | Content type not allowed |
 | `validation_error` | 422 | Field validation failed (see `details`) |
 | `business_rule_violation` | 422 | Valid input that a domain rule rejects. A namespaced code is used when one exists. |

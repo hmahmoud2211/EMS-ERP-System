@@ -149,7 +149,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - **Recovery codes:** 16 characters (about 78 bits) from an alphabet without look-alikes, stored as SHA-256 hashes. A recovery code can't be used for step-up.
   - **Email notices:** turning MFA on or off, new recovery codes, using a recovery code, and an administrator's reset each email the user.
   - **Administrator reset:** `users.reset_mfa` also ends every session.
-  - **Not built yet:** the required-MFA policy by role. It needs roles (P1-12) and the organization's settings (P1-14). Until then MFA is optional for everyone.
+  - **Required by role (P1-12, D-072):** each role has `requires_mfa`, seeded as above. A user who holds any such role without MFA turned on is refused every permission check with `403 mfa_enrollment_required`. Self-service routes, enrollment included, keep working.
+  - **Not built yet:** the organization's stricter policy, which comes with settings (P1-14), and the rule for custom roles holding payroll or payment permissions, which comes with those permissions (Phase 6).
 - **Step-up for sensitive actions:** these require a password or TOTP confirmation within the last 5 minutes, and return `403 reauthentication_required` otherwise:
   - payroll approval
   - payment authorization
@@ -187,9 +188,11 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Router | `Depends(require_permission("<permission_id>"))` | The action permission exists in the active organization. The app refuses to start if a route declares no access rule, more than one, or an unregistered permission. With no authenticator or resolver registered, it denies (D-051). |
 | Service | Policy functions in each module's `permissions.py` | Record data scope (own, team, department, branch, organization, all); state rules; separation of duties; amount-based limits |
 | Repository | A scoped query base that every tenant repository **must** use | `organization_id`, plus branch, department, or project predicates **from the principal**, never from client input. Repositories without scope must be marked global explicitly. |
-| Schema | Field masking | Restricted fields are left out of responses unless the field permission is held (e.g. `employees.salary.view`, `employees.bank_accounts.view`). Input schemas reject writes to fields the user can't write. |
+| Schema | Field masking | Restricted fields are left out of responses unless the field permission is held (e.g. `employees.salary.view`, `employees.bank_accounts.view`). Input schemas reject writes to fields the user can't write. *As built (P1-12):* `app/shared/services/masking.py` (`FieldMask`) unsets the hidden fields and the route declares `response_model_exclude_unset=True`. No Phase 1 field is restricted yet. |
 | Approval engine | Separation-of-duties checks | No self-approval (`403 self_approval_forbidden`). The preparer cannot authorize payments, payroll, or journal postings where the rules require separation. Delegation never passes approval to the requester. |
 | Database | Constraints, an append-only audit trigger, and least-privilege grants | Last line of defense for integrity |
+
+*As built (P1-12, D-072):* the `access` resolver turns role assignments, the `employee` template, and the caller's placement into a grant with a reach (PERMISSIONS §1, §3). Services take their scope from `record_scope`: reads are filtered to the reach, and every change needs an organization-wide grant.
 
 **404 or 403?**
 
@@ -276,7 +279,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 | Topic | Control |
 |---|---|
-| Input validation | Pydantic schemas with `extra="forbid"`, length and range limits, enum validation, decimal-string parsing. A JSON body size limit (default 1 MB). |
+| Input validation | Pydantic schemas with `extra="forbid"`, length and range limits, enum validation, decimal-string parsing. A JSON body size limit (default 1 MB). *As built (P1-12):* `BodySizeLimitMiddleware` refuses a declared `Content-Length` over `REQUEST_BODY_MAX_BYTES` before reading, and stops a chunked body at the limit (`413 payload_too_large`). |
 | Mass assignment | Separate Create and Update schemas. Fields the server controls (`organization_id`, `status`, `version`, `created_by`, `approved_by`, numbers) are never accepted. |
 | SQL injection | Only the SQLAlchemy ORM or Core with bound parameters. No SQL built from strings. Any `text()` must use bound parameters and be reviewed. Configuration never supplies SQL (Rule §4). |
 | XSS and template injection | No user-supplied HTML is rendered. PDF and email templates use autoescaping (Jinja2). Rich text is not supported at first; if it is added later, it goes through a sanitizing allowlist. Uploaded HTML and SVG are rejected. |

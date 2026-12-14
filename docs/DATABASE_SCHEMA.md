@@ -417,24 +417,29 @@ erDiagram
     string module_id
     string resource
     string action
-    string description_en
-    string description_ar
+    text description_en "from the module's locale catalog"
+    text description_ar
     bool is_sensitive "field-level and confidential permissions"
     bool scope_applicable "data scope applies"
-    timestamptz deprecated_at
+    timestamptz deprecated_at "no longer registered: grants nothing"
+    timestamptz created_at
+    timestamptz updated_at
   }
   roles {
     uuid id PK
     uuid organization_id FK "nullable"
-    string code "uq per organization"
+    string code "lower-case identifier, uq per organization"
     string name_en
     string name_ar
     string template_code "the template it was seeded from"
     bool is_system "super_admin: not editable"
     bool requires_mfa
-    string user_type "internal, external_customer, external_supplier"
-    string status
+    string user_type "internal, external_customer, external_supplier, service"
     int version
+    uuid created_by_id FK
+    uuid updated_by_id FK
+    timestamptz created_at
+    timestamptz updated_at
   }
   role_permissions {
     uuid role_id PK
@@ -448,18 +453,24 @@ erDiagram
     uuid organization_id FK
     string scope_type "organization, branch, department, project"
     uuid scope_id "null when scope_type = organization"
-    date valid_from
-    date valid_until
-    uuid granted_by_id FK
+    date valid_from "inclusive, UTC"
+    date valid_until "inclusive, UTC"
     timestamptz revoked_at
+    uuid revoked_by_id FK
+    uuid created_by_id FK "who granted it"
+    uuid updated_by_id FK
+    timestamptz created_at
+    timestamptz updated_at
   }
 ```
 
 **Rules**
 
-- **Permission sync:** the `permissions` table is synced from the code registry (ARCHITECTURE §6.3) by a migration or CLI step. Codes are never invented in the database.
-- **Scope ids:** `scope_id` is polymorphic and is validated by the service. A `project` scope is validated through the scope provider that the `projects` module registers.
-- **Uniqueness:** `uq_role_assignments_active` on `(user_id, role_id, scope_type, scope_id)` where `revoked_at` is null.
+- **Permission sync:** the `permissions` table is synced from the code registry (ARCHITECTURE §6.3) by `sync_permissions` (a CLI step from P1-15). Codes are never invented in the database. A code that is no longer registered gets `deprecated_at` and is never deleted, so roles keep their history. The migration that creates the tables seeds a snapshot of the Phase 1 catalogue and the role templates (PERMISSIONS §5.1).
+- **Roles:** a null `organization_id` marks a group-wide role: the templates and `super_admin`. `uq_roles_organization_id_code` is `NULLS NOT DISTINCT`, so group-wide codes are unique too. There is no `status`: a custom role that was never assigned is deleted, and `role_permissions` rows go with it (`ON DELETE CASCADE`). An assigned role can't be deleted: `fk_role_assignments_role_id_roles` doesn't cascade, and the service answers `409 record_in_use`.
+- **Scope ids:** `scope_id` is polymorphic and is validated by the service: an active branch or department of the assignment's organization. `ck_role_assignments_scope_id_matches_type` requires it exactly when `scope_type` isn't `organization`. A `project` scope is refused until the `projects` module registers its scope provider (Phase 5).
+- **Uniqueness:** `uq_role_assignments_active` on `(user_id, role_id, organization_id, scope_type, scope_id)` where `revoked_at` is null, `NULLS NOT DISTINCT`. `uq_role_assignments_organization_id_id` lets future tables reference an assignment within its organization (D-054).
+- **History:** revoking sets `revoked_at` and `revoked_by_id`; the row stays. `ck_role_assignments_validity_order` keeps `valid_until` on or after `valid_from`.
 
 ## 6. Audit (module `audit`, Phase 1)
 

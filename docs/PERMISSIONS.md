@@ -30,6 +30,15 @@ permission  (code in the form module[.resource].action, declared in each module'
 - They may also act on workflow tasks assigned or delegated to them.
 - Every internal user is automatically given the `employee` template (§5).
 
+*As built (P1-12, D-072):*
+
+- A grant in the active organization is the union of three sources:
+  - the user's live assignments there;
+  - live organization-wide assignments in other organizations whose role grants the permission at `all`;
+  - the `employee` template, which every current (active or suspended) employee of the organization holds without an assignment.
+- A user who holds any role that requires MFA, without MFA turned on, is refused every permission check with `403 mfa_enrollment_required` until they enroll ([SECURITY.md](SECURITY.md) §3.7).
+- Permissions are declared in code with their EN and AR descriptions in the module's locale catalogs (`permissions.<code>`). `sync_permissions` keeps the table in line: it deprecates a removed code rather than deleting it, and a deprecated permission grants nothing.
+
 ## 2. Permission Identifier Rules
 
 | Rule | Example |
@@ -54,7 +63,24 @@ permission  (code in the form module[.resource].action, declared in each module'
 
 A role assignment's scope **narrows** the scope its permissions grant. For example, `department_manager` assigned to the Automation department sees `department` data for that department only.
 
-**Until P1-12** resolves the caller's placement, the built modules accept only `organization` and `all` grants for the organization structure. A narrower grant is refused with `403` rather than widened (D-052).
+*As built (P1-12, D-072):*
+
+- **Anchors:**
+  - An assignment to a branch or department caps its role's scopes at that place.
+  - A narrower scope, or one with no cap, is anchored to the user's own employee record: their branch, their department's subtree, their team, or themselves.
+  - Narrow grants add their reaches together. A scope with nothing to anchor to, such as `team` for someone with no employee record, is no grant at all.
+  - `project` waits for the projects module (Phase 5).
+- **Reads and changes:**
+  - Reads (`*.view`) accept a narrow grant, and lists and records are filtered to its reach. Anything outside it is `404`.
+  - Every other action changes the organization's records, so it needs an `organization` or `all` grant (`403 permission_denied` otherwise).
+- **Per module:**
+
+  | Module | What a narrow grant reaches |
+  |---|---|
+  | `organizations` | The branches and departments in reach (and their teams and positions); the active organization itself |
+  | `employees` | The employees in reach |
+  | `users` | The accounts of the employees in reach, and the caller's own account |
+  | `access` | The role assignments of those accounts. The catalogue and the roles have no data scope. |
 
 ## 4. Permission Catalogue
 
@@ -62,16 +88,16 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 
 | Module | Permission | Notes |
 |---|---|---|
-| `users` | `users.view`, `users.create`, `users.update` | Staff and external user accounts. Until `access` defines organization membership (P1-12), every `users` permission needs the `all` scope (D-064). **Built (P1-09).** |
+| `users` | `users.view`, `users.create`, `users.update` | Staff and external user accounts. An account belongs to the organizations where it has a current employee record or a live role assignment. An organization-wide grant reaches the organization's members, and `all` reaches every account. Changing an account that also belongs to another organization needs `all` (D-064, D-072). **Built (P1-09, P1-12).** |
 | | `users.export` | Registered with the shared export service |
 | | `users.suspend`, `users.unlock` | `suspend` also covers reactivating. Suspending revokes all of the user's sessions; nobody can suspend themselves. **Built (P1-09).** |
 | | `users.reset_mfa` | **Sensitive**, requires step-up. Turns MFA off and ends every session of the user. **Built (P1-11).** |
 | | `users.sessions.revoke` | Revoke another user's sessions. **Built (P1-09).** |
 | (any signed-in user) | none | `/me`, `/me/password`, `/me/mfa`, `/me/sessions`, `/me/email-verification`, `/auth/reauthenticate`, and `/auth/logout` need only a signed-in user. Turning off one's own MFA, new recovery codes, and ending all other sessions also need step-up (§9). While a password change is required, every permission check answers `403 password_change_required` (D-063). |
-| `access` | `access.permissions.view` | Read the permission catalogue |
-| | `access.roles.view`, `access.roles.create`, `access.roles.update`, `access.roles.delete` | `super_admin` is a system role and cannot be changed |
-| | `access.assignments.view` | |
-| | `access.assignments.manage` | **Sensitive**, requires step-up. Users can never grant roles to themselves (SoD-06). |
+| `access` | `access.permissions.view` | Read the permission catalogue. No data scope applies. **Built (P1-12).** |
+| | `access.roles.view`, `access.roles.create`, `access.roles.update`, `access.roles.delete` | `view` has no data scope. `super_admin` is a system role and cannot be changed. Changing a template needs `all`, templates are never deleted, and a custom role that was ever assigned can't be deleted. Custom roles can't grant `all`. **Built (P1-12).** |
+| | `access.assignments.view` | A narrow grant shows the assignments of the accounts in its reach. **Built (P1-12).** |
+| | `access.assignments.manage` | **Sensitive**, requires step-up. Users can never grant roles to themselves (SoD-06). **Built (P1-12).** |
 | `organizations` | `organizations.view` | The organization structure: companies, branches, departments, teams, positions. **Built (P1-08).** |
 | | `organizations.create`, `organizations.update` | Companies and legal entities. `create` needs the `all` scope. With `update`, changing the parent organization or the status also needs `all` (D-052). |
 | | `organizations.branches.manage`, `organizations.departments.manage`, `organizations.teams.manage`, `organizations.positions.manage` | Create, update, activate, deactivate, and delete (when unreferenced) |
@@ -132,7 +158,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 
 ## 5. Role Templates
 
-Every template is seeded per organization. Administrators can clone templates, edit them, and create custom roles (requirements §7). `super_admin` is the only non-editable system role.
+The templates are seeded once and are group-wide: the same definitions apply in every organization (D-072). Administrators with an `all` grant can edit them. Each organization creates its own custom roles, for example by starting from a template's permissions (requirements §7). `super_admin` is the only non-editable system role.
 
 | Role id | Purpose | MFA |
 |---|---|---|
@@ -160,7 +186,30 @@ Every template is seeded per organization. Administrators can clone templates, e
 | `external_customer` | Customer portal for their own company's records | Optional |
 | `external_supplier` | Supplier portal for their own company's records | Optional |
 
-MFA defaults follow [SECURITY.md](SECURITY.md) §3. Any custom role that holds a payroll or payment permission also requires MFA.
+MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `requires_mfa = true`. "Recommended" and "Optional" are seeded as `false`, and an administrator can turn it on. Any custom role that holds a payroll or payment permission also requires MFA; that rule arrives with those permissions (Phase 6).
+
+### 5.1 Seeded Phase 1 Grants
+
+The migration that creates the roles seeds these grants (P1-12). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+
+| Template | Grants (scope) |
+|---|---|
+| `super_admin` | Every permission at `all`. The permission sync keeps this complete. |
+| `ceo` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view` (`all`) |
+| `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view` (`organization`) |
+| `department_manager` | `users.view`, `organizations.view`, `employees.view` (`department`) |
+| `hr_manager` | `users.view`, `users.create`, `users.update`; the three `access` views; `organizations.view`, `organizations.update`, and the four structure `manage` permissions; `employees.directory.view`, `employees.view`, `employees.create`, `employees.update`, `employees.delete` (`organization`) |
+| `hr_officer` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `employees.create`, `employees.update` (`organization`) |
+| `finance_manager` | `users.view`, `organizations.view`, `employees.directory.view` (`organization`) |
+| `sales_manager` | `users.view`, `organizations.view` (`organization`) |
+| `accountant`, `sales_engineer`, `project_manager`, `project_engineer`, `site_engineer`, `procurement_manager`, `purchasing_officer`, `maintenance_engineer` | `organizations.view` (`organization`) |
+| `warehouse_manager`, `warehouse_keeper` | `organizations.view` (`branch`) |
+| `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view` (`organization`) |
+| `employee` | `organizations.view`, `employees.directory.view` (`organization`) |
+| `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view` (`all`) |
+| `external_customer`, `external_supplier` | None until the portals (Phase 9). Only accounts of the matching type can hold them. |
+
+The three `access` views are `access.permissions.view`, `access.roles.view`, and `access.assignments.view`.
 
 ## 6. Role × Module Matrix (defaults)
 
@@ -317,7 +366,7 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. Any custom role that holds a
 | SoD-03 | Whoever prepared a payment cannot authorize it | finance service |
 | SoD-04 | Payroll moves through four different people: prepared (`hr_officer`) → reviewed (`hr_manager`) → approved (`general_manager` or `finance_manager`) → payment authorized (`finance_manager`). No one person may do two consecutive steps. | payroll service |
 | SoD-05 | Whoever created a purchase order cannot approve it. Three-way-match exceptions need an approver who was not involved in the purchase order. | procurement service |
-| SoD-06 | No user can grant roles or permissions to themselves. Assigning admin-level roles (`super_admin`, `it_admin`, `auditor`) requires `super_admin`. | access service |
+| SoD-06 | No user can grant roles or permissions to themselves. Assigning admin-level roles (`super_admin`, `it_admin`, `auditor`) requires `super_admin`. *As built (P1-12, D-072):* nobody assigns a role to themselves (`403 access.self_grant`), and nobody widens a role they hold except a `super_admin` holder; internal users hold `employee`. Granting or revoking an admin-level role, or any role that can change roles or assignments, needs a `super_admin` holder (`403 access.super_admin_required`). | access service (built) |
 | SoD-07 | Whoever prepared a quotation cannot approve it internally | sales service |
 | SoD-08 | Whoever requested a stock adjustment cannot approve it | inventory service |
 | SoD-09 | A change to a supplier's bank details needs a second person to approve it before any payment uses the new details (fraud control) | procurement service |
@@ -335,7 +384,7 @@ These actions require a password or TOTP confirmation from the last 5 minutes. W
 - Exports of restricted data (for example `payroll.export` and `audit.export`)
 - Disabling your own MFA, new recovery codes, or revoking all your other sessions
 
-*As built (P1-11, D-070):* routes add `require_recent_authentication` beside their access rule, and OpenAPI marks them `x-step-up: true`. Signing in counts as authentication; `POST /auth/reauthenticate` renews it with the password, or a TOTP code when MFA is on. The window is `AUTH_STEP_UP_MINUTES` (default 5). Built so far: `users.reset_mfa`, `DELETE /me/mfa`, `POST /me/mfa/recovery-codes`, and `POST /me/sessions/actions/end-others`. The other permissions in this list get the dependency with their routes.
+*As built (P1-11, D-070):* routes add `require_recent_authentication` beside their access rule, and OpenAPI marks them `x-step-up: true`. Signing in counts as authentication; `POST /auth/reauthenticate` renews it with the password, or a TOTP code when MFA is on. The window is `AUTH_STEP_UP_MINUTES` (default 5). Built so far: `users.reset_mfa`, `access.assignments.manage` (granting and revoking roles, P1-12), `DELETE /me/mfa`, `POST /me/mfa/recovery-codes`, and `POST /me/sessions/actions/end-others`. The other permissions in this list get the dependency with their routes.
 
 ## 10. Maintenance of this Document
 
