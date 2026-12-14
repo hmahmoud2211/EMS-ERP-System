@@ -24,6 +24,7 @@ class ErrorCode(StrEnum):
     MODULE_DISABLED = "module_disabled"
     REAUTHENTICATION_REQUIRED = "reauthentication_required"
     PASSWORD_CHANGE_REQUIRED = "password_change_required"  # noqa: S105  # An error code.
+    MFA_ENROLLMENT_REQUIRED = "mfa_enrollment_required"
     SELF_APPROVAL_FORBIDDEN = "self_approval_forbidden"
     NOT_FOUND = "not_found"
     METHOD_NOT_ALLOWED = "method_not_allowed"
@@ -53,6 +54,7 @@ _FORBIDDEN_CODES = (
     ErrorCode.MODULE_DISABLED,
     ErrorCode.REAUTHENTICATION_REQUIRED,
     ErrorCode.PASSWORD_CHANGE_REQUIRED,
+    ErrorCode.MFA_ENROLLMENT_REQUIRED,
     ErrorCode.SELF_APPROVAL_FORBIDDEN,
 )
 _CONFLICT_CODES = (

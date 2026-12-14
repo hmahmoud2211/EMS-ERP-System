@@ -2,7 +2,7 @@
 
 Each module adds its extensions in `register(registry)`, so lower layers never import higher ones.
 Registries hold code only. Database configuration may select registered entries but never adds
-behaviour. Further registries (event handlers, placement providers, ...) come with their consumers.
+behaviour. Further registries (event handlers, approver resolvers, ...) come with their consumers.
 """
 
 from collections.abc import Awaitable, Callable
@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
     from app.core.resources import AppResources
     from app.core.security import Authenticator, SessionRevoker
+    from app.shared.services.membership import MembershipQuery
+    from app.shared.services.placement import PlacementProvider
     from app.shared.services.usage import UsageCheck
 
 type ReadinessCheck = Callable[[AppResources], Awaitable[None]]
@@ -29,13 +31,17 @@ class ModuleRegistry:
     routers: list[APIRouter] = field(default_factory=list)
     readiness_checks: dict[str, ReadinessCheck] = field(default_factory=dict)
     permissions: dict[str, PermissionDefinition] = field(default_factory=dict)
-    # Set by `auth` (P1-09) and `access` (P1-12). While unset, protected routes fail closed.
+    # Set by `auth` and `access`. While unset, protected routes fail closed.
     authenticator: Authenticator | None = None
     permission_resolver: PermissionResolver | None = None
     # Set by `auth`: ends a user's sessions on suspension or a password change.
     session_revoker: SessionRevoker | None = None
     # `<module>.<resource>` -> checks that records of higher modules still depend on a record.
     usage_checks: dict[str, list[UsageCheck]] = field(default_factory=dict)
+    # Set by `employees`: the caller's placement, for the data scopes (D-072).
+    placement_provider: PlacementProvider | None = None
+    # Added by `employees` and `access`: who belongs to which organization (D-072).
+    membership_queries: list[MembershipQuery] = field(default_factory=list)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
@@ -68,6 +74,18 @@ class ModuleRegistry:
             msg = f"Usage check for {target!r} is already registered"
             raise RegistryError(msg)
         checks.append(check)
+
+    def set_placement_provider(self, provider: PlacementProvider) -> None:
+        if self.placement_provider is not None:
+            msg = "A placement provider is already registered"
+            raise RegistryError(msg)
+        self.placement_provider = provider
+
+    def add_membership_query(self, query: MembershipQuery) -> None:
+        if query in self.membership_queries:
+            msg = "Membership query is already registered"
+            raise RegistryError(msg)
+        self.membership_queries.append(query)
 
     def set_session_revoker(self, revoker: SessionRevoker) -> None:
         if self.session_revoker is not None:

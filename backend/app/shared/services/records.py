@@ -25,14 +25,23 @@ class StatusRecord(Protocol):
 def organization_wide_scope(access: AccessContext) -> OrgScope:
     """The caller's scope, which must cover the whole active organization.
 
-    A grant narrower than the organization (branch, department, team, project, own) needs the
-    caller's placement, which the data-scope resolver provides from P1-12. Until then such grants
-    are refused rather than widened (D-052).
+    A narrower grant (branch, department, team, project, own) is refused rather than widened.
     """
     scope = access.scope
     if not scope.is_organization_wide:
         raise AppError(ErrorCode.PERMISSION_DENIED)
     return scope
+
+
+def record_scope(access: AccessContext) -> OrgScope:
+    """The scope a service works in for the route's permission (D-072).
+
+    Reading (`*.view`) accepts any grant; repositories filter a narrow one by its reach. Any other
+    action changes records of the whole organization, so it needs an organization-wide grant.
+    """
+    if access.grant.permission.endswith(".view"):
+        return access.scope
+    return organization_wide_scope(access)
 
 
 def group_wide_scope(access: AccessContext) -> OrgScope:

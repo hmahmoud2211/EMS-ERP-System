@@ -17,7 +17,8 @@ from app.core.config import Settings
 from app.core.database import get_db_session
 from app.core.permissions import public_access
 from app.main import build_registry, create_app
-from tests.support.access import GrantTable, install
+from app.modules import INSTALLED_MODULES
+from tests.support.access import GrantTable, header_authenticator, install
 
 # Test routers declare their access rule like any module router (API_CONVENTIONS §17).
 PUBLIC = [Depends(public_access)]
@@ -67,10 +68,25 @@ async def signed_in_client(
 ) -> AsyncIterator[httpx.AsyncClient]:
     """The real app with every installed module and real sign-in (`auth`), on the test's session.
 
-    Only permissions still come from the grant table, until `access` (P1-12).
+    Permissions come from the grant table, which replaces the `access` resolver, so a test grants
+    exactly what it needs. `access_client` keeps the real resolver.
     """
     registry = build_registry()
-    registry.set_permission_resolver(grants.resolve)
+    registry.permission_resolver = grants.resolve  # In place of the `access` resolver.
+    app = create_app(settings, registry, configure_logging=False)
+    _use_session(app, session)
+    async with running_client(app) as client:
+        yield client
+
+
+@asynccontextmanager
+async def access_client(
+    settings: Settings, session: AsyncSession
+) -> AsyncIterator[httpx.AsyncClient]:
+    """The app with the real `access` resolver: grants come from role assignments and templates in
+    the database. Every module but `auth` is installed; callers use the test header (`Caller`)."""
+    registry = build_registry(tuple(m for m in INSTALLED_MODULES if m != "auth"))
+    registry.set_authenticator(header_authenticator)
     app = create_app(settings, registry, configure_logging=False)
     _use_session(app, session)
     async with running_client(app) as client:

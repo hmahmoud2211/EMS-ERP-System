@@ -13,6 +13,7 @@
     "module_disabled": "هذه الوحدة غير مفعّلة.",
     "reauthentication_required": "أكّد هويتك للمتابعة.",
     "password_change_required": "غيّر كلمة المرور للمتابعة.",
+    "mfa_enrollment_required": "يتطلب دورك التحقق بخطوتين. فعّله للمتابعة.",
     "self_approval_forbidden": "لا يمكنك اعتماد طلبك بنفسك.",
     "not_found": "العنصر المطلوب غير موجود.",
     "method_not_allowed": "هذه العملية غير مدعومة هنا.",

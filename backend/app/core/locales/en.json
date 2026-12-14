@@ -13,6 +13,7 @@
     "module_disabled": "This module is not enabled.",
     "reauthentication_required": "Confirm your identity to continue.",
     "password_change_required": "Change your password to continue.",
+    "mfa_enrollment_required": "Your role requires two-step verification. Turn it on to continue.",
     "self_approval_forbidden": "You can't approve your own request.",
     "not_found": "The requested item was not found.",
     "method_not_allowed": "This operation isn't supported here.",

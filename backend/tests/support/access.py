@@ -2,7 +2,7 @@
 
 The caller is named by a test header and grants come from an in-memory table, so permission and
 isolation rules can be tested route by route without signing in. The `auth` module's own tests use
-real tokens. Until `access` (P1-12) registers a resolver, production denies every permission.
+real tokens, and the `access` module's tests also use the real resolver (`access_client`).
 
 The header authenticator creates the caller's synthetic account on first use, because records name
 their authors (`created_by_id`, D-066). Callers count as just signed in, which satisfies step-up;
@@ -83,8 +83,9 @@ class GrantTable:
 
 
 def install(registry: ModuleRegistry, grants: GrantTable) -> ModuleRegistry:
+    """The header authenticator, and the grant table in place of the `access` resolver."""
     registry.set_authenticator(header_authenticator)
-    registry.set_permission_resolver(grants.resolve)
+    registry.permission_resolver = grants.resolve
     return registry
 
 

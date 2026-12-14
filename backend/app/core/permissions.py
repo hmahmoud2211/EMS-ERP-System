@@ -9,8 +9,9 @@ Every route under /api/v1 declares exactly one access rule as a dependency:
 
 Sensitive actions add `require_recent_authentication` beside their rule (step-up, SECURITY §3.7).
 
-The access module (P1-12) registers the resolver that turns role assignments into grants. Until a
-resolver is registered, every permission check is denied: the API fails closed.
+The access module registers the resolver that turns role assignments into grants (P1-12). Without
+one, every permission check is denied: the API fails closed. A resolver may also refuse the caller
+outright, for example `403 mfa_enrollment_required` while a role's MFA requirement is unmet.
 """
 
 import re
@@ -29,17 +30,23 @@ from app.core.request_context import organization_id_var
 from app.core.resources import Resources
 from app.core.security import CurrentPrincipal, Principal
 from app.shared.registries import get_registry
-from app.shared.services.scope import DataScope, OrgScope
+from app.shared.services.scope import DataScope, OrgScope, Reach
 
 _PERMISSION_CODE = re.compile(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}")
 
 
 @dataclass(frozen=True)
 class PermissionDefinition:
-    """A permission a module declares (PERMISSIONS §2). Synced to the database by `access`."""
+    """A permission a module declares (PERMISSIONS §2). Synced to the database by `access`.
+
+    Its description, in each language, is `permissions.<code>` in the module's catalogs.
+    `sensitive` marks confidential data or dangerous actions (PERMISSIONS §4); `scoped` is False
+    when a data scope means nothing for it, such as reading the permission catalogue.
+    """
 
     code: str
-    description: str
+    sensitive: bool = False
+    scoped: bool = True
 
     def __post_init__(self) -> None:
         if not _PERMISSION_CODE.fullmatch(self.code):
@@ -49,10 +56,14 @@ class PermissionDefinition:
 
 @dataclass(frozen=True)
 class Grant:
-    """A permission the caller holds in the active organization, with its data scope."""
+    """A permission the caller holds in the active organization, with its data scope.
+
+    `reach` names what a scope narrower than the organization covers (D-072).
+    """
 
     permission: str
     scope: DataScope
+    reach: Reach | None = None
 
 
 # Returns the caller's grant for one permission in one organization, or None if not granted.
@@ -61,15 +72,30 @@ type PermissionResolver = Callable[
 ]
 
 
+# Resolves another permission for the same caller and organization, e.g. a field permission.
+type GrantLookup = Callable[[str], Awaitable[Grant | None]]
+
+
+async def _no_other_grants(_: str) -> Grant | None:
+    return None
+
+
 @dataclass(frozen=True)
 class AccessContext:
     principal: Principal
     organization_id: uuid.UUID
     grant: Grant
+    lookup: GrantLookup = _no_other_grants
 
     @property
     def scope(self) -> OrgScope:
-        return OrgScope(self.organization_id, self.grant.scope)
+        return OrgScope(self.organization_id, self.grant.scope, self.grant.reach)
+
+    async def grant_for(self, permission: str) -> Grant | None:
+        """The caller's grant of another permission in the same organization, if any."""
+        if permission == self.grant.permission:
+            return self.grant
+        return await self.lookup(permission)
 
 
 async def get_active_organization_id(
@@ -110,12 +136,17 @@ class RequirePermission(AccessRule):
         if principal.password_change_required:
             raise AppError(ErrorCode.PASSWORD_CHANGE_REQUIRED)
         resolver = get_registry(request.app).permission_resolver
-        grant = None
-        if resolver is not None:
-            grant = await resolver(session, principal, organization_id, self.permission)
-        if grant is None or grant.permission != self.permission:
+        if resolver is None:
             raise AppError(ErrorCode.PERMISSION_DENIED)
-        return AccessContext(principal, organization_id, grant)
+
+        async def lookup(permission: str) -> Grant | None:
+            grant = await resolver(session, principal, organization_id, permission)
+            return grant if grant is not None and grant.permission == permission else None
+
+        grant = await lookup(self.permission)
+        if grant is None:
+            raise AppError(ErrorCode.PERMISSION_DENIED)
+        return AccessContext(principal, organization_id, grant, lookup)
 
     def openapi_extension(self) -> dict[str, Any]:
         return {"x-permissions": [self.permission]}

@@ -53,7 +53,7 @@ async def get_open() -> dict[str, bool]:
 
 def _registry(*, authenticated: bool, grants: GrantTable | None = None) -> ModuleRegistry:
     registry = build_registry(module_ids=())
-    registry.add_permissions("probes", PermissionDefinition(PERMISSION, "Synthetic probe"))
+    registry.add_permissions("probes", PermissionDefinition(PERMISSION))
     registry.add_router(router)
     if authenticated:
         install(registry, grants or GrantTable())
@@ -179,13 +179,13 @@ def test_a_nested_router_is_rejected(settings: Settings) -> None:
 
 def test_permission_codes_are_validated_and_namespaced() -> None:
     with pytest.raises(ValueError, match="module"):
-        PermissionDefinition("Probes.View", "Bad code")
+        PermissionDefinition("Probes.View")
     registry = ModuleRegistry()
     with pytest.raises(RegistryError, match="outside module"):
-        registry.add_permissions("other", PermissionDefinition(PERMISSION, "Probe"))
-    registry.add_permissions("probes", PermissionDefinition(PERMISSION, "Probe"))
+        registry.add_permissions("other", PermissionDefinition(PERMISSION))
+    registry.add_permissions("probes", PermissionDefinition(PERMISSION))
     with pytest.raises(RegistryError, match="already registered"):
-        registry.add_permissions("probes", PermissionDefinition(PERMISSION, "Probe"))
+        registry.add_permissions("probes", PermissionDefinition(PERMISSION))
 
 
 def test_the_authenticator_and_resolver_can_be_set_once() -> None:

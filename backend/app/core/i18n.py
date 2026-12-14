@@ -2,7 +2,8 @@
 
 Messages are for display and logs only. Clients branch on stable codes, never on message text.
 The core catalog lives in `core/locales/`. A module adds its own messages, namespaced as
-`errors.<module_id>.*` and `emails.<module_id>.*`, in its `locales/<locale>.json`.
+`errors.<module_id>.*`, `emails.<module_id>.*`, and `permissions.<module_id>.*` (the description of
+each permission it declares, keyed by its code), in its `locales/<locale>.json`.
 """
 
 import json
@@ -28,11 +29,11 @@ def _read(path: Path) -> dict[str, Any]:
 
 
 # The sections a module catalog may add to, each only under the module's own id.
-MODULE_SECTIONS: Final = frozenset({"errors", "emails"})
+MODULE_SECTIONS: Final = frozenset({"errors", "emails", "permissions"})
 
 
 def _module_messages(module_id: str, data: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """A module may only define `errors.<module_id>` and `emails.<module_id>`.
+    """A module may only define `<section>.<module_id>` for the sections in MODULE_SECTIONS.
 
     So it can never replace a core message or another module's.
     """

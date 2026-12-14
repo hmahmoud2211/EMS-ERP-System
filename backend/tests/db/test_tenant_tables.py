@@ -10,8 +10,11 @@ from app.shared.models.base import Base
 # Like Alembic, load every module's models, so the tests see every table whichever tests run.
 import_models(INSTALLED_MODULES)
 
+# Tenant data carries `organization_id NOT NULL`. Roles, whose group-wide rows have none, are not.
 TENANT_TABLES = sorted(
-    name for name, table in Base.metadata.tables.items() if "organization_id" in table.columns
+    name
+    for name, table in Base.metadata.tables.items()
+    if "organization_id" in table.columns and not table.columns["organization_id"].nullable
 )
 
 
