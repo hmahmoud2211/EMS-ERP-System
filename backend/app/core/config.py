@@ -1,6 +1,5 @@
 """Application settings, read from environment variables (Rule §16: no secrets in code)."""
 
-import re
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
@@ -8,6 +7,8 @@ from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+from app.core.keys import parse_encryption_keys, parse_signing_keys
 
 # The repository-root .env is shared with Docker Compose. Real environment variables win over it.
 _ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
@@ -18,26 +19,6 @@ class Environment(StrEnum):
     TEST = "test"
     STAGING = "staging"
     PRODUCTION = "production"
-
-
-_KEY_ID = re.compile(r"[A-Za-z0-9_-]{1,32}")
-# HS256 keys need at least 256 bits; 32 random URL-safe characters carry about 190.
-_MIN_SECRET_LENGTH = 43
-
-
-def parse_signing_keys(raw: str) -> tuple[tuple[str, str], ...]:
-    """Parses `kid:secret,kid:secret`. Errors never include a secret."""
-    keys: list[tuple[str, str]] = []
-    for pair in raw.split(","):
-        kid, _, secret = pair.strip().partition(":")
-        if not _KEY_ID.fullmatch(kid) or len(secret) < _MIN_SECRET_LENGTH:
-            msg = "AUTH_JWT_KEYS must be kid:secret pairs, each secret at least 43 characters"
-            raise ValueError(msg)
-        keys.append((kid, secret))
-    if len({kid for kid, _ in keys}) != len(keys):
-        msg = "AUTH_JWT_KEYS has a repeated key id"
-        raise ValueError(msg)
-    return tuple(keys)
 
 
 class SmtpSecurity(StrEnum):
@@ -76,6 +57,14 @@ class Settings(BaseSettings):
     auth_jwt_issuer: str = "ems-erp"
     auth_jwt_audience: str = "ems-erp-api"
     auth_access_token_minutes: int = Field(default=15, ge=5, le=60)
+    # Re-authentication window for sensitive actions (SECURITY §3.7, step-up).
+    auth_step_up_minutes: int = Field(default=5, ge=1, le=15)
+    # The issuer shown in authenticator apps.
+    mfa_issuer: str = Field(default="EMS ERP", min_length=1, max_length=40)
+    # Application-level encryption keys for secrets such as TOTP seeds (SECURITY §8): `kid:key`
+    # pairs, each key 32 random bytes in base64url; the first encrypts. Required in staging and
+    # production. Without it, development and tests use a random key per process.
+    data_encryption_keys: SecretStr | None = None
     # Argon2id cost (SECURITY §3.1). The lower bounds are the OWASP baseline (19 MiB, t=2, p=1).
     password_hash_time_cost: int = Field(default=3, ge=2, le=10)
     password_hash_memory_kib: int = Field(default=65536, ge=19456, le=1_048_576)
@@ -129,6 +118,20 @@ class Settings(BaseSettings):
             parse_signing_keys(value.get_secret_value())
         return value
 
+    @field_validator("data_encryption_keys")
+    @classmethod
+    def _check_encryption_keys(cls, value: SecretStr | None) -> SecretStr | None:
+        if value is not None:
+            parse_encryption_keys(value.get_secret_value())
+        return value
+
+    @property
+    def encryption_keys(self) -> tuple[tuple[str, bytes], ...]:
+        """`(kid, key)` pairs, the encrypting key first; empty when none is configured."""
+        if self.data_encryption_keys is None:
+            return ()
+        return parse_encryption_keys(self.data_encryption_keys.get_secret_value())
+
     @property
     def jwt_signing_keys(self) -> tuple[tuple[str, str], ...]:
         """`(kid, secret)` pairs, the signing key first; empty when none is configured."""
@@ -137,15 +140,16 @@ class Settings(BaseSettings):
         return parse_signing_keys(self.auth_jwt_keys.get_secret_value())
 
     @model_validator(mode="after")
-    def _require_signing_keys_outside_development(self) -> Settings:
-        if self.app_environment in {Environment.STAGING, Environment.PRODUCTION} and (
-            self.auth_jwt_keys is None
+    def _require_production_settings(self) -> Settings:
+        deployed = self.app_environment in {Environment.STAGING, Environment.PRODUCTION}
+        for setting, value in (
+            ("AUTH_JWT_KEYS", self.auth_jwt_keys),
+            ("DATA_ENCRYPTION_KEYS", self.data_encryption_keys),
         ):
-            msg = "AUTH_JWT_KEYS is required in staging and production"
-            raise ValueError(msg)
-        if self.app_environment in {Environment.STAGING, Environment.PRODUCTION} and (
-            self.smtp_security is SmtpSecurity.NONE
-        ):
+            if deployed and value is None:
+                msg = f"{setting} is required in staging and production"
+                raise ValueError(msg)
+        if deployed and self.smtp_security is SmtpSecurity.NONE:
             msg = "SMTP_SECURITY must be starttls or tls in staging and production"
             raise ValueError(msg)
         return self

@@ -3,7 +3,7 @@
 Each route must declare exactly one access rule (app.core.permissions), and every permission it
 names must be registered. A route that breaks either rule stops the app at startup, so no endpoint
 can ship without an authorization decision. The rule is also published in OpenAPI as
-`x-permissions` or `x-access`.
+`x-permissions` or `x-access`, and a step-up requirement as `x-step-up`.
 """
 
 from collections.abc import Iterator
@@ -13,7 +13,7 @@ from fastapi.dependencies.models import Dependant
 from fastapi.routing import APIRoute
 
 from app.core.exceptions import error_responses
-from app.core.permissions import AccessRule, RequirePermission
+from app.core.permissions import AccessRule, RequirePermission, RequireRecentAuthentication
 from app.shared.registries import ModuleRegistry, RegistryError
 
 
@@ -37,7 +37,10 @@ def _declare_access(route: APIRoute, registry: ModuleRegistry) -> None:
     if isinstance(rule, RequirePermission) and rule.permission not in registry.permissions:
         msg = f"Route {route.name!r} requires unregistered permission {rule.permission!r}"
         raise RegistryError(msg)
-    route.openapi_extra = (route.openapi_extra or {}) | rule.openapi_extension()
+    extension = rule.openapi_extension()
+    if any(isinstance(call, RequireRecentAuthentication) for call in _calls(route.dependant)):
+        extension["x-step-up"] = True
+    route.openapi_extra = (route.openapi_extra or {}) | extension
 
 
 def build_api_router(registry: ModuleRegistry) -> APIRouter:

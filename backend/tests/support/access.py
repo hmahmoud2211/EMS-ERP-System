@@ -5,12 +5,14 @@ isolation rules can be tested route by route without signing in. The `auth` modu
 real tokens. Until `access` (P1-12) registers a resolver, production denies every permission.
 
 The header authenticator creates the caller's synthetic account on first use, because records name
-their authors (`created_by_id`, D-066).
+their authors (`created_by_id`, D-066). Callers count as just signed in, which satisfies step-up;
+`STALE_AUTHENTICATION` makes a request look as if the caller signed in an hour ago.
 """
 
 import uuid
 from collections import defaultdict
 from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 
 from fastapi import Request
 from sqlalchemy.dialects.postgresql import insert
@@ -23,6 +25,8 @@ from app.shared.registries import ModuleRegistry
 from app.shared.services.scope import DataScope
 
 TEST_USER_HEADER = "X-Test-User"
+_STALE_HEADER = "X-Test-Stale-Authentication"
+STALE_AUTHENTICATION = {_STALE_HEADER: "1"}
 
 
 async def ensure_test_user(session: AsyncSession, user_id: uuid.UUID) -> None:
@@ -45,7 +49,8 @@ async def header_authenticator(request: Request, session: AsyncSession) -> Princ
         return None
     user_id = uuid.UUID(value)
     await ensure_test_user(session, user_id)
-    return Principal(user_id=user_id)
+    ago = timedelta(hours=1) if request.headers.get(_STALE_HEADER) else timedelta()
+    return Principal(user_id=user_id, authenticated_at=datetime.now(UTC) - ago)
 
 
 @dataclass

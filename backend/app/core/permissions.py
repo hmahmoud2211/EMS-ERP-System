@@ -7,6 +7,8 @@ Every route under /api/v1 declares exactly one access rule as a dependency:
 - `require_authenticated`: any signed-in user, for self-service routes such as /me.
 - `public_access`: no authentication, for routes such as /auth/login.
 
+Sensitive actions add `require_recent_authentication` beside their rule (step-up, SECURITY §3.7).
+
 The access module (P1-12) registers the resolver that turns role assignments into grants. Until a
 resolver is registered, every permission check is denied: the API fails closed.
 """
@@ -15,6 +17,7 @@ import re
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any
 
 from fastapi import Depends, Header, Request
@@ -23,6 +26,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.database import DbSession
 from app.core.exceptions import AppError, ErrorCode
 from app.core.request_context import organization_id_var
+from app.core.resources import Resources
 from app.core.security import CurrentPrincipal, Principal
 from app.shared.registries import get_registry
 from app.shared.services.scope import DataScope, OrgScope
@@ -133,9 +137,24 @@ class PublicAccess(AccessRule):
         return {"x-access": "public"}
 
 
+class RequireRecentAuthentication:
+    """Step-up: the caller signed in or re-authenticated within `AUTH_STEP_UP_MINUTES`.
+
+    Not an access rule: a route still declares one, and adds this beside it. The client answers
+    `403 reauthentication_required` by asking for the password or a code (`/auth/reauthenticate`).
+    """
+
+    async def __call__(self, principal: CurrentPrincipal, resources: Resources) -> None:
+        window = timedelta(minutes=resources.settings.auth_step_up_minutes)
+        authenticated_at = principal.authenticated_at
+        if authenticated_at is None or datetime.now(UTC) - authenticated_at > window:
+            raise AppError(ErrorCode.REAUTHENTICATION_REQUIRED)
+
+
 def require_permission(permission: str) -> RequirePermission:
     return RequirePermission(permission)
 
 
 require_authenticated = RequireAuthenticated()
 public_access = PublicAccess()
+require_recent_authentication = RequireRecentAuthentication()

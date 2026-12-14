@@ -9,6 +9,7 @@ VALID = {
     "redis_url": "redis://:synthetic@localhost:6379/0",
     "auth_jwt_keys": "k1:" + "s" * 48,
     "smtp_security": "starttls",
+    "data_encryption_keys": "d1:" + "A" * 43,
 }
 
 

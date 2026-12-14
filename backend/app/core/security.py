@@ -11,6 +11,7 @@ An authenticator returns None when the request carries no credentials. It raises
 import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
+from datetime import datetime
 from enum import StrEnum
 from typing import Annotated
 
@@ -29,11 +30,14 @@ class Principal:
 
     `session_id` is the sign-in session the access token belongs to. While
     `password_change_required` is set, only self-service routes are allowed (D-063).
+    `authenticated_at` is when the user last proved who they are in this session, by signing in
+    or re-authenticating; sensitive actions need it to be recent (step-up, SECURITY §3.7).
     """
 
     user_id: uuid.UUID
     session_id: uuid.UUID | None = None
     password_change_required: bool = False
+    authenticated_at: datetime | None = None
 
 
 # Returns the principal for valid credentials, or None when the request carries none.
