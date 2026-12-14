@@ -4,4 +4,11 @@ INSTALLED_MODULES lists the packages the app loads, in dependency order (ARCHITE
 Later Phase 1 items add the rest of layer L1.
 """
 
-INSTALLED_MODULES: tuple[str, ...] = ("users", "organizations", "access", "employees", "auth")
+INSTALLED_MODULES: tuple[str, ...] = (
+    "users",
+    "organizations",
+    "access",
+    "employees",
+    "auth",
+    "audit",
+)

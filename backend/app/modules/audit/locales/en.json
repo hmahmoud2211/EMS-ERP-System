@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "audit": {
+      "view": "View the audit trail: who changed what, when, and from where",
+      "security_events": {
+        "view": "View security events: lockouts, token reuse, password, two-step verification, and role changes"
+      },
+      "login_history": {
+        "view": "View the sign-in history of the organization's members"
+      }
+    }
+  }
+}
