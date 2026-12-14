@@ -3,11 +3,12 @@
 They use their own metadata, so Alembic never sees them and `alembic check` stays clean.
 """
 
+import uuid
 from datetime import date
 from decimal import Decimal
 from typing import Any, ClassVar
 
-from sqlalchemy import MetaData, Numeric, String
+from sqlalchemy import ForeignKey, MetaData, Numeric, String
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.shared.models.base import (
@@ -35,3 +36,19 @@ class QueryItem(UuidPrimaryKeyMixin, TimestampMixin, VersionMixin, FixtureBase):
     amount: Mapped[Decimal] = mapped_column(Numeric(19, 4))
     due_on: Mapped[date | None]
     is_active: Mapped[bool] = mapped_column(default=True)
+
+
+class FixtureParent(UuidPrimaryKeyMixin, FixtureBase):
+    """A record with a unique code, for constraint-mapping tests."""
+
+    __tablename__ = "fixture_parents"
+
+    code: Mapped[str] = mapped_column(String(20), unique=True)
+
+
+class FixtureChild(UuidPrimaryKeyMixin, FixtureBase):
+    """A record that refers to a FixtureParent, for foreign-key tests."""
+
+    __tablename__ = "fixture_children"
+
+    parent_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("fixture_parents.id"))

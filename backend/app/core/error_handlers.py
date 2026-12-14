@@ -41,6 +41,8 @@ _PYDANTIC_TO_FIELD_CODE: dict[str, FieldErrorCode] = {
     "enum": FieldErrorCode.INVALID_CHOICE,
     "literal_error": FieldErrorCode.INVALID_CHOICE,
     "extra_forbidden": FieldErrorCode.UNKNOWN_FIELD,
+    # Raised by UpdateSchema when PATCH sends null for a field that cannot be cleared.
+    "null_not_allowed": FieldErrorCode.REQUIRED,
 }
 # Context values that are safe to return as message parameters. The rejected input is never echoed.
 _SAFE_PARAMS = {"min_length", "max_length", "gt", "ge", "lt", "le", "max_digits", "decimal_places"}
@@ -60,10 +62,16 @@ _HTTP_STATUS_TO_CODE: dict[int, ErrorCode] = {
 
 
 def field_detail(
-    field: str, code: FieldErrorCode, params: dict[str, Any] | None = None
+    field: str,
+    code: FieldErrorCode,
+    params: dict[str, Any] | None = None,
+    *,
+    message_key: str | None = None,
 ) -> ErrorDetail:
-    message = translate(f"fields.{code}", locale_var.get())
-    return ErrorDetail(field=field, code=code, message=message, params=params or {})
+    """A localized field problem. `message_key` picks a more specific message than the code's."""
+    params = params or {}
+    message = translate(message_key or f"fields.{code}", locale_var.get(), params)
+    return ErrorDetail(field=field, code=code, message=message, params=params)
 
 
 def error_response(

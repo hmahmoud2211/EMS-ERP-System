@@ -27,6 +27,7 @@ class ErrorCode(StrEnum):
     NOT_FOUND = "not_found"
     METHOD_NOT_ALLOWED = "method_not_allowed"
     CONFLICT = "conflict"
+    RECORD_IN_USE = "record_in_use"
     DUPLICATE_RECORD = "duplicate_record"
     VERSION_CONFLICT = "version_conflict"
     INVALID_STATE_TRANSITION = "invalid_state_transition"
@@ -54,6 +55,7 @@ _FORBIDDEN_CODES = (
 )
 _CONFLICT_CODES = (
     ErrorCode.CONFLICT,
+    ErrorCode.RECORD_IN_USE,
     ErrorCode.DUPLICATE_RECORD,
     ErrorCode.VERSION_CONFLICT,
     ErrorCode.INVALID_STATE_TRANSITION,
@@ -98,6 +100,7 @@ class FieldErrorCode(StrEnum):
     INVALID_CHOICE = "invalid_choice"
     NOT_UNIQUE = "not_unique"
     INVALID_REFERENCE = "invalid_reference"
+    INACTIVE_REFERENCE = "inactive_reference"
     UNKNOWN_FIELD = "unknown_field"
 
 

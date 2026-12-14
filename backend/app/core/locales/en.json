@@ -16,6 +16,7 @@
     "not_found": "The requested item was not found.",
     "method_not_allowed": "This operation isn't supported here.",
     "conflict": "The request conflicts with the current state.",
+    "record_in_use": "Other records use this record, so it can't be deleted. Deactivate it instead.",
     "duplicate_record": "A record with these details already exists.",
     "version_conflict": "Someone else changed this record. Reload it and try again.",
     "invalid_state_transition": "This action isn't allowed in the record's current status.",
@@ -42,6 +43,8 @@
     "invalid_choice": "This value isn't one of the allowed choices.",
     "not_unique": "This value is already in use.",
     "invalid_reference": "The referenced record doesn't exist.",
-    "unknown_field": "This field isn't recognized."
+    "unknown_field": "This field isn't recognized.",
+    "inactive_reference": "The referenced record is inactive.",
+    "current_version": "The current version is {current_version}."
   }
 }

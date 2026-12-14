@@ -1,22 +1,49 @@
 """Server-side message catalogs (AR/EN) and Accept-Language negotiation (API_CONVENTIONS §7, §15).
 
 Messages are for display and logs only. Clients branch on stable codes, never on message text.
+The core catalog lives in `core/locales/`. A module adds its own messages, namespaced as
+`errors.<module_id>.*`, in `app/modules/<module_id>/locales/<locale>.json`.
 """
 
 import json
+import string
+from collections.abc import Mapping
 from functools import cache
 from pathlib import Path
 from typing import Any, Final
 
 SUPPORTED_LOCALES: Final = ("en", "ar")
 DEFAULT_LOCALE: Final = "en"
-_LOCALES_DIR = Path(__file__).parent / "locales"
+_CORE_LOCALES_DIR = Path(__file__).parent / "locales"
+_MODULES_DIR = Path(__file__).parents[1] / "modules"
+
+
+class CatalogError(Exception):
+    """A module catalog is malformed or steps outside its own namespace."""
+
+
+def _read(path: Path) -> dict[str, Any]:
+    data: dict[str, Any] = json.loads(path.read_text("utf-8"))
+    return data
+
+
+def _module_messages(module_id: str, data: dict[str, Any]) -> dict[str, Any]:
+    """A module may only define `errors.<module_id>`, so it can never replace a core message."""
+    errors = data.get("errors")
+    if set(data) != {"errors"} or not isinstance(errors, dict) or set(errors) != {module_id}:
+        msg = f"Module catalog for {module_id!r} must contain only errors.{module_id}"
+        raise CatalogError(msg)
+    messages: dict[str, Any] = errors[module_id]
+    return messages
 
 
 @cache
 def _catalog(locale: str) -> dict[str, Any]:
-    data: dict[str, Any] = json.loads((_LOCALES_DIR / f"{locale}.json").read_text("utf-8"))
-    return data
+    catalog = _read(_CORE_LOCALES_DIR / f"{locale}.json")
+    for path in sorted(_MODULES_DIR.glob(f"*/locales/{locale}.json")):
+        module_id = path.parents[1].name
+        catalog["errors"][module_id] = _module_messages(module_id, _read(path))
+    return catalog
 
 
 def _lookup(catalog: dict[str, Any], key: str) -> str | None:
@@ -28,16 +55,24 @@ def _lookup(catalog: dict[str, Any], key: str) -> str | None:
     return node if isinstance(node, str) else None
 
 
-def translate(key: str, locale: str) -> str:
+def _format(message: str, params: Mapping[str, Any]) -> str:
+    """Fills `{name}` placeholders. A message whose placeholders lack values is returned as is."""
+    names = {name for _, name, _, _ in string.Formatter().parse(message) if name}
+    if not names or not names <= params.keys():
+        return message
+    return message.format_map({name: params[name] for name in names})
+
+
+def translate(key: str, locale: str, params: Mapping[str, Any] | None = None) -> str:
     """Returns the message for a dotted key, falling back to the default locale, then the key."""
     for candidate in (locale, DEFAULT_LOCALE):
         if candidate in SUPPORTED_LOCALES and (message := _lookup(_catalog(candidate), key)):
-            return message
+            return _format(message, params or {})
     return key
 
 
-def has_message(key: str) -> bool:
-    return _lookup(_catalog(DEFAULT_LOCALE), key) is not None
+def has_message(key: str, locale: str = DEFAULT_LOCALE) -> bool:
+    return _lookup(_catalog(locale), key) is not None
 
 
 def negotiate_locale(accept_language: str | None) -> str:
