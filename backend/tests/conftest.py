@@ -1,0 +1,83 @@
+"""Shared fixtures: settings, the PostgreSQL test database, and transactional sessions.
+
+Tests that request `settings`, `db_engine`, or `db_session` need the Docker Compose PostgreSQL
+(`docker compose up -d`). Pure unit tests need nothing.
+"""
+
+from collections.abc import AsyncIterator, Iterator
+
+import pytest
+from pydantic import SecretStr
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
+
+from app.core.config import Environment, Settings, get_settings
+from app.core.database import create_engine
+from tests.support.database import (
+    DatabaseUrls,
+    create_tables,
+    derive_database,
+    drop_database,
+    migrate,
+    recreate_database,
+)
+from tests.support.factories import QueryItemFactory
+from tests.support.models import FixtureBase
+
+
+@pytest.fixture(scope="session")
+def test_database() -> Iterator[DatabaseUrls]:
+    """A fresh, migrated database for the whole session, dropped at the end."""
+    database = derive_database(get_settings())
+    recreate_database(database)
+    migrate(database)
+    create_tables(database, FixtureBase.metadata)
+    yield database
+    drop_database(database)
+
+
+@pytest.fixture(scope="session")
+def settings(test_database: DatabaseUrls) -> Settings:
+    """Settings pointing at the test database, in the test environment."""
+    return get_settings().model_copy(
+        update={
+            "app_environment": Environment.TEST,
+            "database_url": SecretStr(test_database.app_url),
+            "database_migration_url": SecretStr(test_database.owner_url),
+        }
+    )
+
+
+@pytest.fixture(scope="session")
+async def db_engine(settings: Settings) -> AsyncIterator[AsyncEngine]:
+    """Connects as the application role, like the running API."""
+    engine = create_engine(settings)
+    yield engine
+    await engine.dispose()
+
+
+@pytest.fixture
+async def db_session(db_engine: AsyncEngine) -> AsyncIterator[AsyncSession]:
+    """A session inside a transaction that is always rolled back.
+
+    Service code may call `commit()`: with `create_savepoint`, that releases a savepoint instead of
+    committing, so no test can leak data into another.
+    """
+    async with db_engine.connect() as connection:
+        transaction = await connection.begin()
+        session = AsyncSession(
+            bind=connection,
+            join_transaction_mode="create_savepoint",
+            expire_on_commit=False,
+            autoflush=False,
+        )
+        try:
+            yield session
+        finally:
+            await session.close()
+            if transaction.is_active:
+                await transaction.rollback()
+
+
+@pytest.fixture
+def query_items() -> QueryItemFactory:
+    return QueryItemFactory()
