@@ -22,8 +22,13 @@ def register_modules(registry: ModuleRegistry, module_ids: Iterable[str]) -> Non
         cast(ModuleDefinition, definition).register(registry)
 
 
+KERNEL_MODELS = ("app.shared.models.reference",)
+
+
 def import_models(module_ids: Iterable[str]) -> None:
-    """Imports each module's models so they are attached to Base.metadata."""
+    """Imports the kernel's and each module's models so they are attached to Base.metadata."""
+    for name in KERNEL_MODELS:
+        importlib.import_module(name)
     for module_id in module_ids:
         name = f"app.modules.{module_id}.models"
         if importlib.util.find_spec(name) is not None:
