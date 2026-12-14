@@ -1,0 +1,50 @@
+"""Async database engine and the per-request session (Rule §23: one session per request).
+
+Repositories never commit. Services own the transaction: they call `await session.commit()` once
+their unit of work succeeds. A session that ends without a commit is rolled back when it closes.
+"""
+
+from collections.abc import AsyncIterator
+from typing import Annotated
+
+from fastapi import Depends, Request
+from sqlalchemy import text
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
+
+from app.core.config import Settings
+
+
+def create_engine(settings: Settings, url: str | None = None) -> AsyncEngine:
+    return create_async_engine(
+        url or settings.database_url.get_secret_value(),
+        pool_size=settings.database_pool_size,
+        max_overflow=settings.database_max_overflow,
+        pool_pre_ping=True,
+        # Every session works in UTC; timestamps are converted for display on the client (Rule §18).
+        connect_args={"options": "-c timezone=UTC", "application_name": "ems-erp-api"},
+    )
+
+
+def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+    return async_sessionmaker(engine, expire_on_commit=False, autoflush=False)
+
+
+async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
+    """FastAPI dependency: one session per request, closed (and rolled back if uncommitted)."""
+    session_factory: async_sessionmaker[AsyncSession] = request.app.state.resources.session_factory
+    async with session_factory() as session:
+        yield session
+
+
+DbSession = Annotated[AsyncSession, Depends(get_db_session)]
+
+
+async def check_database(engine: AsyncEngine) -> None:
+    """Readiness probe: raises if PostgreSQL is unreachable."""
+    async with engine.connect() as connection:
+        await connection.execute(text("SELECT 1"))

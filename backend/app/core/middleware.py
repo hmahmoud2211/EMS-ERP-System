@@ -1,0 +1,97 @@
+"""Request context middleware (pure ASGI).
+
+Sets the request id and locale, adds the standard response headers, writes the access log, and turns
+unexpected exceptions into a logged internal_error envelope.
+"""
+
+import logging
+import time
+import uuid
+
+from starlette.datastructures import Headers, MutableHeaders
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
+
+from app.core.error_handlers import error_response
+from app.core.exceptions import ErrorCode
+from app.core.i18n import negotiate_locale
+from app.core.request_context import locale_var, request_id_var
+
+access_logger = logging.getLogger("ems.access")
+error_logger = logging.getLogger("ems.errors")
+
+_QUIET_PATH_PREFIX = "/health/"
+
+
+def resolve_request_id(raw: str | None) -> str:
+    """Accepts a client-supplied UUID, otherwise generates a UUIDv7 (API_CONVENTIONS §8)."""
+    if raw:
+        try:
+            return str(uuid.UUID(raw))
+        except ValueError:
+            pass
+    return str(uuid.uuid7())
+
+
+class RequestContextMiddleware:
+    def __init__(self, app: ASGIApp) -> None:
+        self.app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+
+        headers = Headers(scope=scope)
+        request_id = resolve_request_id(headers.get("x-request-id"))
+        locale = negotiate_locale(headers.get("accept-language"))
+        request_id_token = request_id_var.set(request_id)
+        locale_token = locale_var.set(locale)
+        is_api = scope["path"].startswith("/api/")
+        status_code = 500
+        response_started = False
+        started_at = time.perf_counter()
+
+        async def send_with_headers(message: Message) -> None:
+            nonlocal status_code, response_started
+            if message["type"] == "http.response.start":
+                response_started = True
+                status_code = message["status"]
+                response_headers = MutableHeaders(scope=message)
+                response_headers["X-Request-ID"] = request_id
+                response_headers["Content-Language"] = locale
+                if is_api:
+                    response_headers["Cache-Control"] = "no-store"
+            await send(message)
+
+        try:
+            await self.app(scope, receive, send_with_headers)
+        except Exception:
+            error_logger.exception("Unhandled exception", extra={"path": scope["path"]})
+            if response_started:
+                raise
+            response = error_response(ErrorCode.INTERNAL_ERROR, 500)
+            await response(scope, receive, send_with_headers)
+        finally:
+            self._log_access(scope, headers, status_code, started_at)
+            request_id_var.reset(request_id_token)
+            locale_var.reset(locale_token)
+
+    @staticmethod
+    def _log_access(scope: Scope, headers: Headers, status_code: int, started_at: float) -> None:
+        route_name = getattr(scope.get("route"), "name", None)
+        # Plain Starlette routes (the Swagger UI pages) set only the endpoint.
+        endpoint_name = getattr(scope.get("endpoint"), "__name__", None)
+        level = logging.DEBUG if scope["path"].startswith(_QUIET_PATH_PREFIX) else logging.INFO
+        access_logger.log(
+            level,
+            "request",
+            extra={
+                "method": scope["method"],
+                # The operationId names the endpoint without ids or query strings (SECURITY §12).
+                "operation": route_name or endpoint_name or "unmatched",
+                "status": status_code,
+                "duration_ms": round((time.perf_counter() - started_at) * 1000, 2),
+                "client_version": headers.get("x-client-version"),
+                "client_platform": headers.get("x-client-platform"),
+            },
+        )
