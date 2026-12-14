@@ -5,10 +5,12 @@ description = "EMS ERP backend: FastAPI modular monolith"
 requires-python = ">=3.14,<3.15"
 dependencies = [
     "alembic==1.20.1",
+    "argon2-cffi==25.1.0",
     "fastapi==0.168.0",
     "psycopg[binary]==3.3.10",
     "pydantic==2.14.4",
     "pydantic-settings==2.16.4",
+    "pyjwt==2.15.1",
     "redis==8.2.0",
     "sqlalchemy[asyncio]==2.1.10",
     "uvicorn[standard]==0.57.0",
