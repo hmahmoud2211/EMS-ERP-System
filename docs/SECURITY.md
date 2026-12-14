@@ -49,7 +49,7 @@
 | Rule | Default |
 |---|---|
 | Minimum length | 12. Can never be set below 10. |
-| Common or breached passwords | Rejected against a local list. No external calls without admin authorization. |
+| Common or breached passwords | Rejected against a local list. No external calls without admin authorization. *As built (P1-10, D-068):* a bundled list of common stems (also with `@`→`a`-style swaps undone), sequences, fewer than 4 distinct characters, and words from the account's own email or name. |
 | Reuse | The last 5 passwords cannot be reused. |
 | Forced composition rules | None |
 | Periodic expiry | Off, unless the organization enables it |
@@ -124,6 +124,13 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 - The reset link carries a single-use token that expires in 30 minutes. Confirming the reset sets the new password, revokes all sessions, and sends a notification email.
 - Email verification is required where the organization's configuration demands it. Changing an email address requires verifying the new one before it takes effect.
 - Emails contain no sensitive data apart from the link. They are sent in the recipient's language.
+- *As built (P1-10, D-067, D-068):*
+  - Tokens are 256-bit random values, stored as SHA-256 hashes; only the newest link of each kind works.
+  - A reset request for an unknown or suspended account answers the same `202` and sends nothing.
+  - A refused new password leaves the reset link usable. A successful reset clears a lock and a forced change, marks the email verified, and ends every session.
+  - Verification: `POST /me/email-verification` sends a 24-hour link to the current address, and `POST /auth/email-verification/confirm` needs no sign-in. A link for an address that has since changed is refused.
+  - An administrator's email change takes effect at once and clears the verification. Verify-before-change waits for self-service email change (D-068).
+  - Emails go through SMTP after the response (FastAPI background tasks) until the notifications outbox (Phase 2). Failures are logged without the address.
 
 ### 3.7 Multi-Factor Authentication
 

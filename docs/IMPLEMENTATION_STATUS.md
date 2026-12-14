@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-09 are done and merged into `main`, the last on the branch `feature/auth`. Next is P1-10 (password reset and email verification).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-10 are done and merged into `main`, the last on the branch `feature/password-reset`. Next is P1-11 (TOTP MFA, recovery codes, step-up).
 
 ## Completed
 
@@ -57,12 +57,21 @@
 | | **Tests:** 144 `users` and 65 `auth` tests (the SECURITY §22 auth suite: login, identical failures, lockout, rate limits, rotation, reuse revocation, revocation, suspension, forced change, forged and expired tokens), 4 employee account-link tests, 17 kernel tests; 1022 in total |
 | | **Docs:** DECISIONS D-063 to D-066; DATABASE_SCHEMA §1, §3, §4; SECURITY §3; API_CONVENTIONS §7, §18; PERMISSIONS §4.1; ARCHITECTURE §6.3, §9; TESTING; `.env.example` |
 | 2026-12-14 | P1-09 fast-forward merged into `main` (owner request: "continue till the end of phase 1") |
+| 2026-12-14 | **P1-10 password reset and email verification**, on branch `feature/password-reset`: |
+| | **Email:** AR/EN templates in the module catalogs (`emails.<module>`), plain text and right-to-left HTML, sent over SMTP after the response; Mailpit in development and CI (D-067) |
+| | **Reset:** `POST /auth/password-reset/request` (always `202`, email or employee code) and `/confirm` (single-use 30-minute token stored hashed; the full password policy; clears a lock; ends every session; password-changed email) (D-068) |
+| | **Verification:** `POST /me/email-verification` and `POST /auth/email-verification/confirm` (24-hour token tied to the address); `users.email_verified_at`, cleared when an administrator changes the address |
+| | **Password policy:** guessable passwords refused (`too_common`), using a bundled common-stem list with character swaps undone, sequences, and the account's own words. Password-changed email after every change. |
+| | **Limits:** `auth_sensitive` (3/hour per identifier or user, 20/hour per IP) and `auth_email_token` (10 per 15 minutes per IP); a rate-limit key namespace. Migration `723ff266cb65`. |
+| | **Tests:** 57 new, for 1079 in total, including end-to-end flows through Mailpit's API |
+| | **Docs:** DECISIONS D-067, D-068; SECURITY §3.1, §3.6; API_CONVENTIONS §7, §8, §18; DATABASE_SCHEMA §4; TESTING; `.env.example`; CI |
+| 2026-12-14 | P1-10 fast-forward merged into `main` |
 
 ## Modules
 
 | Status | Modules |
 |---|---|
-| Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09); backend only, the mobile screens follow the mobile foundation (P1-16) |
+| Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09, P1-10); backend only, the mobile screens follow the mobile foundation (P1-16) |
 | In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09) |
 | Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers auth, users, access, audit, settings, dashboard (system), and the mobile foundation. |
 
@@ -71,7 +80,8 @@
 | Item | Status / action |
 |---|---|
 | No roles yet | Sign-in works in the running API (P1-09), but every permission-checked route answers `403` until `access` registers a permission resolver (P1-12). Only the tests can call the organizations, employees, and users endpoints today, through the grant-table double (D-051). There is no account yet either: the super-admin bootstrap comes with P1-15. |
-| Deferred from P1-09 (D-063) | Common-password list and the password-change email (P1-10); MFA, step-up, and `mfa_required` at sign-in (P1-11); security events and notifications for locks and token reuse (P1-13; the login history already records them); per-organization password policies (P1-14); the `read`/`write`/`export` rate-limit classes; a Redis cache for the per-request session check, if profiling asks for it |
+| Deferred from P1-09 (D-063) | MFA, step-up, and `mfa_required` at sign-in (P1-11); security events and notifications for locks and token reuse (P1-13; the login history already records them); per-organization password policies (P1-14); the `read`/`write`/`export` rate-limit classes; a Redis cache for the per-request session check, if profiling asks for it |
+| Deferred from P1-10 (D-067, D-068) | Emails go through request background tasks, with no retry, until the notifications outbox and worker (Phase 2). Verify-before-change for a new email address waits for self-service email change. Whether an organization requires verification is a setting (P1-14). The links open the app (`emserp://`); a web fallback page is a deployment choice (Phase 11). |
 | Proxy headers | Per-IP sign-in limits see the peer address. A deployment behind a reverse proxy must run uvicorn with trusted proxy headers (SECURITY §3.9). |
 | Narrow scopes refused | `department`, `branch`, `team`, `project`, and `own` grants get `403` on the organization structure and on employees until P1-12 resolves the caller's placement. The placement functions exist (`employees.interface`); P1-12 registers them as the placement provider and defines what `department_manager` (V·dept) and the warehouse roles (V·br) see (D-052, D-062). |
 | Not yet in `organizations` | Audit events (P1-13); brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
@@ -97,7 +107,7 @@ Last run 2026-12-14, all locally (CI has not run on GitHub yet):
 |---|---|
 | `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
-| pytest | 1022 passed (199 kernel, 403 `organizations`, 211 `employees`, 144 `users`, 65 `auth`), against PostgreSQL 18.7 and Redis 8.12 |
+| pytest | 1079 passed (210 kernel, 403 `organizations`, 211 `employees`, 170 `users`, 85 `auth`), against PostgreSQL 18.7, Redis 8.12, and Mailpit 1.35 |
 | Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
 | Mutation check (P1-08b) | 21 deliberate bugs, one at a time, were each caught. The organization filter, the branch and team fit rules, the changed-only reference check, the manager cycle and active checks, the direct-reports rule, the reinstatement placement check, the transition table, the `left_on` check, the team-lead rule, the directory's active-only filter, the reporting-line stop, the interface's current-only placement, suspended employees counting as users, organizations asking the usage checks, delete of a referenced record, and each of the four locks were removed or broken. |
 | Mutation check (P1-09) | 25 deliberate security bugs, one at a time, were each caught. Mutations covered: accepting revoked sessions, suspended accounts, or another user's session id; no reuse detection, revoked tokens rotating, no reuse window; idle sessions and expired refresh tokens accepted; the audience check removed; backoff, lock, or lock-at-ten removed; suspended accounts signing in; organization-wide grants managing accounts; self-suspension; suspension keeping sessions; password reuse, the current-password check, the forced-change gate, and the session handling of a password change removed or broken; external accounts linked to employees; former employees signing in by code; the sign-in limit removed; the history never pruned. |
@@ -106,9 +116,9 @@ Last run 2026-12-14, all locally (CI has not run on GitHub yet):
 
 ## Next Recommended Task
 
-**P1-10 password reset and email verification** (DEVELOPMENT_ROADMAP §4):
+**P1-11 TOTP MFA, recovery codes, and step-up** (DEVELOPMENT_ROADMAP §4, SECURITY §3.7):
 
-1. `POST /auth/password-reset/request` always answers `202`. The reset token is single use, valid for 30 minutes, and stored hashed. Confirming the reset sets the password, ends every session, and sends a notification.
-2. Email verification (24-hour single-use token) and the `email_verified_at` column.
-3. AR/EN email templates sent over SMTP to Mailpit in development, with an end-to-end test through Mailpit's API.
-4. The local common-password list in the password policy, and the password-change notification deferred from P1-09.
+1. TOTP enrollment (secret encrypted at rest, confirmed by a first code), 10 single-use recovery codes stored hashed and shown once.
+2. The `mfa_required` sign-in branch: an MFA challenge token, then `POST /auth/mfa/verify`, under the `auth_login` limits. A code is never accepted twice (replay).
+3. Step-up re-authentication for sensitive actions (`reauthentication_required`), with an expiry.
+4. Tests: enrollment, challenge, replay rejection, recovery, step-up expiry.

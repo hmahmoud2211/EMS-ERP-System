@@ -170,12 +170,12 @@ Every error response, at every status code, uses this envelope:
   - `message` is localized from `Accept-Language`, but it is for display and logs only. Never branch on it.
 - `details` lists field-level problems.
   - `field` is a dotted path, such as `lines.2.quantity`.
-  - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`, `inactive_reference`, `unknown_field` (D-049, D-056), plus `incorrect` (for example a wrong current password) and `password_reused` (D-063).
+  - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`, `inactive_reference`, `unknown_field` (D-049, D-056), plus `incorrect` (for example a wrong current password), `password_reused` (D-063), and `too_common` (a guessable password, D-068).
   - `invalid_reference` means the referenced record doesn't exist or is outside the caller's scope. `inactive_reference` means it exists but is inactive, so new links to it are refused.
   - `params` carries values for the message template, such as `{"max_length": 100}`. When one of a bilingual pair is required, both fields get `required` with `params.any_of`, for example `{"any_of": ["name_en", "name_ar"]}`.
 - Module-specific codes are namespaced as `<module>.<code>`, for example `finance.unbalanced_entry` or `leave.insufficient_balance`. Generic codes have no prefix.
-  - A module's messages live in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>`. A module catalog can't define anything outside its own namespace, so it can never replace a core message (D-056).
-  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059). `users` has `users.self_suspension` (409).
+  - A module's messages live in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>` (and its email templates under `emails.<module>`, D-067). A module catalog can't define anything outside its own namespace, so it can never replace a core message (D-056).
+  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059). `users` has `users.self_suspension` (409). `auth` has `auth.reset_token_invalid` and `auth.verification_token_invalid` (400; unknown, used, and expired tokens look the same) and `auth.email_already_verified` (409) (D-068).
 - **Never expose internal details:** no SQL, stack traces, constraint names, file paths, or library messages. Those go to the server logs under the same `request_id`.
 - FastAPI's default validation response is replaced with this envelope.
 
@@ -222,7 +222,7 @@ Every error response, at every status code, uses this envelope:
 
 | Header | Direction | Rule |
 |---|---|---|
-| `Authorization: Bearer <access_token>` | Request | Required on everything except `/auth/login`, `/auth/refresh`, the password-reset endpoints, and health. |
+| `Authorization: Bearer <access_token>` | Request | Required on everything except `/auth/login`, `/auth/refresh`, the password-reset endpoints, the email-verification confirmation, and health. |
 | `Accept-Language: ar` or `en` | Request | Sets the language of messages, emails, and generated documents. Fallback order: user preference, then the organization default, then `en`. The response echoes it in `Content-Language`. |
 | `X-Organization-ID: <uuid>` | Request | The **active organization** for organization-scoped endpoints. It is validated against the user's memberships: a caller with no grant in that organization gets `403 permission_denied`, a missing header gets `400 organization_context_required`, and a value that isn't a UUID gets `400 malformed_request`. It is not needed for `/auth`, `/me`, or `/me/bootstrap`. |
 | `X-Request-ID: <uuid>` | Both | Optional on requests. The server generates one if it is missing or invalid. It is always echoed in the response, in error bodies, in logs, and in audit events. |
@@ -432,12 +432,14 @@ These are the defaults. They are configurable, and Redis counts them using a sli
 - Responses to limited routes carry `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset`; a `429` adds `Retry-After`.
 - Subjects (identifiers, addresses) are hashed before they become Redis keys.
 - If Redis is unreachable, limited routes answer `503 service_unavailable` rather than run without a limit.
-- Built so far (P1-09): `auth_login`, `auth_refresh`, and `me_password`. `read`, `write`, and `export` arrive with the middleware that applies them to every route.
+- Built so far: `auth_login`, `auth_refresh`, and `me_password` (P1-09); `auth_sensitive` and `auth_email_token` (P1-10). `read`, `write`, and `export` arrive with the middleware that applies them to every route.
+- `RATE_LIMIT_NAMESPACE` prefixes the keys when deployments share one Redis (D-067).
 
 | Class | Applies to | Default limit |
 |---|---|---|
 | `auth_login` | `POST /auth/login`, `/auth/mfa/verify` | 5/min per identifier, plus 20/min per IP |
-| `auth_sensitive` | Password-reset requests, email verification resend | 3/hour per identifier |
+| `auth_sensitive` | `POST /auth/password-reset/request`; `POST /me/email-verification` | 3/hour per identifier, plus 20/hour per IP; 3/hour per user |
+| `auth_email_token` | `POST /auth/password-reset/confirm`, `POST /auth/email-verification/confirm` | 10 per 15 minutes per IP |
 | `auth_refresh` | `POST /auth/refresh` | 30/min per session |
 | `me_password` | `POST /me/password` | 5 per 15 minutes per user |
 | `read` | `GET` | 600/min per user |

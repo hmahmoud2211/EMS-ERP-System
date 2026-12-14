@@ -803,6 +803,47 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Passing the user to every service would repeat the same code in every module. The request context already carries the user, and the listener can't be forgotten.
 
+### D-067 · 2026-12-14 · Accepted — Transactional email before the notifications module (P1-10)
+
+**Decision:**
+
+- **Sending:** `app/shared/services/email.py` sends over SMTP with the standard library (`smtplib`, in a worker thread). Plain, STARTTLS, and implicit TLS are supported. Staging and production must use STARTTLS or TLS.
+- **When:** emails are queued on the request's FastAPI background tasks. They go after the response, so sending time never shows in it, and only when the request succeeded. A failed send is logged with the template and the error type, never the address.
+- **Templates:** each module keeps its emails in its message catalog, under `emails.<module>.<name>`: `subject`, `body` (paragraphs separated by blank lines), and an optional `action` label for the link. Module catalogs may now add `emails.<module>` beside `errors.<module>`. Each message has a plain-text part and an HTML part. The HTML part sets `lang` and `dir="rtl"` for Arabic and escapes every value.
+- **Language:** the recipient's `preferred_locale`, else the request's language.
+- **Links:** `EMAIL_LINK_BASE_URL` (default `emserp://`) plus `reset-password?token=…` or `verify-email?token=…`. The app opens them (SCREEN_INVENTORY). A web fallback page is a deployment choice (Phase 11).
+- **Tests:** development and CI send to Mailpit. End-to-end tests read the caught emails through Mailpit's API (`tests/support/mailpit.py`).
+- **Later:** the notifications module (Phase 2) moves sending to its outbox and a Celery worker, with retries. The templates and `compose` stay.
+- **Rate-limit keys** can carry a namespace (`RATE_LIMIT_NAMESPACE`). Deployments that share one Redis use it. The test suite sets a random one per run, because synthetic employee codes repeat between runs and the reset limit lasts an hour.
+
+**Why:** Password reset needs email now, and Phase 2 brings the real delivery pipeline. The standard library avoids a new dependency. Background tasks keep the request fast without a worker that does not exist yet.
+
+### D-068 · 2026-12-14 · Accepted — Password reset, email verification, and guessable passwords (P1-10)
+
+**Decision:**
+
+- **Tokens:** password-reset and email-verification tokens are 256-bit random values. Only their SHA-256 hashes are stored, in `password_reset_tokens` and `email_verification_tokens`. A new link replaces the user's earlier ones. Using a token deletes the user's tokens of that kind.
+- **Reset request:** `POST /auth/password-reset/request` (email or employee code) always answers `202` with an empty body. Only an active account gets an email. Limits: 3 per hour per identifier and 20 per hour per IP.
+- **Reset confirm:** `POST /auth/password-reset/confirm` checks the new password with the same policy as a change: length, guessable, and the last five. A refused password leaves the token usable. Success:
+  - sets the password
+  - clears a forced change and any sign-in lock
+  - marks the email verified, since the link reached the inbox
+  - ends **every** session
+  - emails the password-changed notice
+
+  An unknown, used, or expired token, or a suspended account, answers `400 auth.reset_token_invalid`. Limit: 10 per 15 minutes per IP.
+- **Verification:** `POST /me/email-verification` (signed in, 3 per hour per user; `409 auth.email_already_verified`) sends a 24-hour link. `POST /auth/email-verification/confirm` needs no sign-in. The token records the address it was sent to, so it fails (`400 auth.verification_token_invalid`) once the address changes.
+- **An administrator's email change takes effect at once and clears `email_verified_at`.** SECURITY §3.6 says the new address must be verified before it takes effect. That needs a pending-address flow, and only administrators can change an address today. The flow comes with self-service email change, if that is ever added. Whether an organization *requires* verification is a setting (P1-14).
+- **Guessable passwords** are refused locally, with no external call (SECURITY §3.1). A password is guessable when:
+  - its stem is on a bundled list of common passwords (`users/data/common_passwords.txt`). The stem is the password lower-cased, reduced to letters and digits, without digits at either end, and also with swaps such as `@`→`a` and `0`→`o` undone.
+  - it has fewer than 4 distinct characters
+  - it is an alphabet, digit, or keyboard run, forwards or backwards
+  - it contains a word of 4 or more letters from the account's email or name
+
+  The check answers `422` with the field code `too_common`. It applies to account creation, password change, and reset. Owners may replace the list with a larger local one. Breached-password services stay off unless the owner authorizes them (external data transfer).
+
+**Why:** These follow SECURITY §3.1 and §3.6 and NIST SP 800-63B, which asks for a blocklist and the user's own context words rather than composition rules. One answer for every bad token, and one answer for every reset request, gives nothing away.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)

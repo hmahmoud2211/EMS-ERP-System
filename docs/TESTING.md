@@ -15,7 +15,7 @@ This file describes how the project is tested and how to run the checks. Update 
 
 ## 2. Commands
 
-Run these from the repository root. Docker Desktop must be running, with `docker compose up -d` started and a filled-in `.env` (see the README).
+Run these from the repository root. Docker Desktop must be running, with `docker compose up -d` started (PostgreSQL, Redis, and Mailpit are needed) and a filled-in `.env` (see the README).
 
 | Purpose | Command |
 |---|---|
@@ -76,11 +76,17 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
 - **The test client** for a module is `module_client(settings, db_session, grants, *module_ids)` (`tests/support/http.py`). It uses the real app factory with only those modules installed, and overrides the session dependency with `db_session`. Like the real dependency, the override rolls back whatever a request didn't commit, so tests store ids rather than ORM objects across requests.
 - **Sign-in tests:**
   - The test settings use fixed synthetic signing keys (`TEST_JWT_KEYS` in `tests/support/fixtures.py`) and the minimum Argon2 cost, so signing in takes milliseconds.
-  - Rate limits live in the shared Redis. Each test client gets its own peer address from 198.18.0.0/15 (RFC 2544), starting at a random offset. Synthetic emails carry a random suffix, so limits never carry over between tests or quick reruns.
+  - Rate limits live in the shared Redis. Each test client gets its own peer address from 198.18.0.0/15 (RFC 2544), starting at a random offset. Synthetic emails carry a random suffix. Each run also gets its own key namespace (`rate_limit_namespace` in the test settings, D-067), so limits never carry over between tests or reruns, even for synthetic employee codes, which repeat.
   - Tests that need more attempts than a limit allows use an `unlimited_client` (settings with `rate_limits_enabled=False`). The limits themselves have their own tests.
   - Time-based rules (backoff, lock, reuse window, idle sessions) are tested by moving the stored timestamps into the past, never by sleeping.
+- **Email** (from P1-10, D-067): emails are sent over SMTP to Mailpit, which is part of the Compose stack and of CI. `tests/support/mailpit.py` reads them back through Mailpit's API (`MAILPIT_API_URL`, by default `http://localhost:8025`):
+  - `only_email_to(address)` waits for the email and returns its subject, text, HTML, language, and the app link and token in it.
+  - `emails_to(address, expected=n)` returns every email to the address, newest first.
+  - The test client returns after the request's background tasks, so the email has been sent by then. `expected=0` checks that nothing was sent.
+  - Every test account has a unique address, so tests never see each other's emails. Mailpit's own limit prunes old messages.
+  - The password-reset and email-verification tests (`app/modules/auth/tests/`) run each flow end to end: the request, the email, the link's token, and its use.
 - **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.
 
 ## 6. Continuous Integration
 
-`.github/workflows/ci.yml` runs the same two scripts on every push to `main` and every pull request (D-047). The backend job uses PostgreSQL 18.7 and Redis 8.12.2 service containers. A one-off step creates `ems_app` with the same script Docker Compose uses. There is no GitHub repository yet, so CI has only run locally so far.
+`.github/workflows/ci.yml` runs the same two scripts on every push to `main` and every pull request (D-047). The backend job uses PostgreSQL 18.7, Redis 8.12.2, and Mailpit 1.35.1 service containers. A one-off step creates `ems_app` with the same script Docker Compose uses. There is no GitHub repository yet, so CI has only run locally so far.

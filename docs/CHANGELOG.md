@@ -2,6 +2,29 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-14: P1-10, password reset and email verification
+
+On branch `feature/password-reset`.
+
+### Added
+
+- **Transactional email** (D-067): `app/shared/services/email.py` composes AR/EN emails from the module catalogs (`emails.<module>.*`), with a plain-text part and an HTML part (right to left in Arabic). It sends them over SMTP after the response. New settings: `SMTP_*`, `EMAIL_FROM_*`, and `EMAIL_LINK_BASE_URL`. Staging and production must use STARTTLS or TLS.
+- **Password reset** (D-068):
+  - `POST /auth/password-reset/request` (email or employee code) always answers `202`.
+  - `POST /auth/password-reset/confirm` sets the password under the full policy, clears a lock and a forced change, ends every session, and sends the password-changed email.
+  - The token is single use, lasts 30 minutes, and is stored hashed.
+- **Email verification:** `POST /me/email-verification` and `POST /auth/email-verification/confirm`. The token lasts 24 hours, is tied to the address, and is stored hashed. `users.email_verified_at` is cleared when an administrator changes the address.
+- **Guessable passwords are refused** (`too_common`) on account creation, change, and reset, using a bundled list, sequence checks, and words from the account's email and name (D-068).
+- **Password-changed email** after every change or reset.
+- **Login history:** `password_reset_requested` and `password_reset` events.
+- **Rate limits:** `auth_sensitive` and `auth_email_token` classes. `RATE_LIMIT_NAMESPACE` separates deployments (or test runs) that share one Redis.
+- **Migration:** `723ff266cb65`.
+- **CI:** a Mailpit service container. **Tests:** end-to-end email tests through Mailpit's API (`tests/support/mailpit.py`), and 57 new tests for 1079 in total.
+
+### Changed
+
+- Test passwords no longer contain words from the synthetic names ("synthetic"), which the new check refuses.
+
 ## 2026-12-14: P1-09, the `users` and `auth` modules
 
 On branch `feature/auth`.
