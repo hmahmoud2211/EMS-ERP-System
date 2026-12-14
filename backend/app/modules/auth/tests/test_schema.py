@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.auth.models import (
     AuthSession,
     EmailVerificationToken,
+    MfaChallenge,
     PasswordResetToken,
     RefreshToken,
 )
@@ -73,4 +74,19 @@ async def test_email_tokens_store_a_unique_sha256_hash(
     assert (
         await violated_constraint(db_session, verification)
         == "ck_email_verification_tokens_token_hash_sha256"
+    )
+
+
+async def test_a_challenge_allows_at_most_five_attempts(
+    db_session: AsyncSession, member: Account
+) -> None:
+    challenge = MfaChallenge(
+        user_id=member.id,
+        token_hash=b"c" * 32,
+        expires_at=NOW,
+        password_change_required=False,
+        attempts=6,
+    )
+    assert (
+        await violated_constraint(db_session, challenge) == "ck_auth_mfa_challenges_attempts_range"
     )

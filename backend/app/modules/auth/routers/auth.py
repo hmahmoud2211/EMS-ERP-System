@@ -9,6 +9,9 @@ from app.core.resources import Resources
 from app.core.security import CurrentPrincipal
 from app.modules.auth.routers.common import TAGS, Client
 from app.modules.auth.schemas.auth import LoginRequest, LoginResponse, RefreshRequest, TokenResponse
+from app.modules.auth.schemas.mfa import MfaChallengeResponse
+from app.modules.auth.services.challenges import ChallengeIssued
+from app.modules.auth.services.issuing import SignedIn
 from app.modules.auth.services.login import LoginService
 from app.modules.auth.services.refresh import RefreshService
 from app.modules.auth.services.sessions import SessionService
@@ -25,21 +28,30 @@ async def login(
     resources: Resources,
     limiter: Limiter,
     client: Client,
-) -> LoginResponse:
+) -> LoginResponse | MfaChallengeResponse:
     """`identifier` is an email address or an employee code.
 
     Every failure is `401 invalid_credentials`. A suspended account is `403 account_suspended`,
-    and only after the right password.
+    and only after the right password. With MFA on, the answer is a challenge
+    (`mfa_required: true`) for `POST /auth/mfa/verify` instead of tokens.
     """
-    signed_in = await LoginService(session, resources.settings, limiter).login(payload, client)
-    tokens, result = signed_in.tokens, signed_in.result
+    outcome = await LoginService(session, resources.settings, limiter).login(payload, client)
+    if isinstance(outcome, ChallengeIssued):
+        return MfaChallengeResponse(
+            challenge_token=outcome.challenge_token, expires_in=outcome.expires_in
+        )
+    return login_response(outcome)
+
+
+def login_response(signed_in: SignedIn) -> LoginResponse:
+    tokens = signed_in.tokens
     return LoginResponse(
         access_token=tokens.access_token,
         expires_in=tokens.expires_in,
         refresh_token=tokens.refresh_token,
         session_id=tokens.session_id,
         user=signed_in.user,
-        password_change_required=result.password_change_required,
+        password_change_required=signed_in.password_change_required,
     )
 
 

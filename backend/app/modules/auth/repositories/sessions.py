@@ -58,12 +58,13 @@ class SessionRepository:
 
     async def access_state(
         self, user_id: uuid.UUID, session_id: uuid.UUID
-    ) -> Row[datetime | None, datetime, str, bool] | None:
+    ) -> Row[datetime | None, datetime, datetime, str, bool] | None:
         """What each request checks: the session's revocation and expiry, and the account."""
         statement = (
             select(
                 AuthSession.revoked_at,
                 AuthSession.expires_at,
+                AuthSession.authenticated_at,
                 User.status,
                 User.must_change_password,
             )
@@ -116,3 +117,9 @@ class SessionRepository:
             )
             await self.session.execute(tokens)
         return revoked
+
+    async def mark_authenticated(self, session_id: uuid.UUID, at: datetime) -> None:
+        """Step-up: the user proved who they are again in this session."""
+        await self.session.execute(
+            update(AuthSession).where(AuthSession.id == session_id).values(authenticated_at=at)
+        )

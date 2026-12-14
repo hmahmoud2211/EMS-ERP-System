@@ -12,6 +12,7 @@ PUBLIC = {
     "auth_request_password_reset",
     "auth_confirm_password_reset",
     "auth_confirm_email_verification",
+    "auth_verify_mfa",
 }
 
 
@@ -24,6 +25,8 @@ def test_sign_in_refresh_and_email_links_are_public_and_the_rest_need_a_signed_i
         "auth_list_sessions",
         "auth_end_session",
         "auth_request_email_verification",
+        "auth_confirm_identity",
+        "auth_end_other_sessions",
     }
     for name, rule in rules.items():
         assert rule == [public_access if name in PUBLIC else require_authenticated]

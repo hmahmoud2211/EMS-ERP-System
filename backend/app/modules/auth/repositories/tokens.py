@@ -1,4 +1,4 @@
-"""One-time email tokens: password reset and email verification (SECURITY §3.6)."""
+"""One-time tokens: password reset, email verification (SECURITY §3.6), and MFA challenges."""
 
 import uuid
 from datetime import datetime
@@ -6,9 +6,9 @@ from datetime import datetime
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.auth.models import EmailVerificationToken, PasswordResetToken
+from app.modules.auth.models import EmailVerificationToken, MfaChallenge, PasswordResetToken
 
-type OneTimeToken = PasswordResetToken | EmailVerificationToken
+type OneTimeToken = PasswordResetToken | EmailVerificationToken | MfaChallenge
 
 
 class OneTimeTokenRepository[T: OneTimeToken]:

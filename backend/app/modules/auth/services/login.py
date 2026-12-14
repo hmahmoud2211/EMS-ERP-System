@@ -3,9 +3,10 @@
 Every failure answers `401 invalid_credentials`, whether the account is unknown, the password is
 wrong, or the account is locked; `users` makes them take the same time. A suspended account is
 reported only after the right password. Every attempt is written to the login history.
+
+With MFA on, the right password returns a challenge instead of tokens; `challenges` finishes it.
 """
 
-from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Final, NoReturn
 
@@ -15,13 +16,13 @@ from app.core.config import Settings
 from app.core.exceptions import AppError, ErrorCode
 from app.modules.auth.enums import LoginEventType
 from app.modules.auth.schemas.auth import LoginRequest
+from app.modules.auth.services.challenges import LOGIN_PER_IP, ChallengeIssued, issue_challenge
 from app.modules.auth.services.events import ClientInfo, record_event
-from app.modules.auth.services.issuing import IssuedTokens, issue_tokens, open_session
+from app.modules.auth.services.issuing import SignedIn, issue_tokens, open_session
 from app.modules.employees.interface import login_user_id
 from app.modules.users.interface import (
     SignInOutcome,
     SignInResult,
-    UserSummary,
     check_password,
     find_user_id_by_email,
     get_user_summary,
@@ -29,14 +30,7 @@ from app.modules.users.interface import (
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
 PER_IDENTIFIER: Final = RateLimit("auth_login.identifier", limit=5, window_seconds=60)
-PER_IP: Final = RateLimit("auth_login.ip", limit=20, window_seconds=60)
-
-
-@dataclass(frozen=True)
-class SignedIn:
-    tokens: IssuedTokens
-    result: SignInResult
-    user: UserSummary
+PER_IP: Final = LOGIN_PER_IP
 
 
 def normalize_identifier(identifier: str) -> str:
@@ -51,7 +45,7 @@ class LoginService:
         self.settings = settings
         self.limiter = limiter
 
-    async def login(self, payload: LoginRequest, client: ClientInfo) -> SignedIn:
+    async def login(self, payload: LoginRequest, client: ClientInfo) -> SignedIn | ChallengeIssued:
         identifier = normalize_identifier(payload.identifier)
         await self.limiter.enforce(PER_IP, subject(client.ip_address))
         await self.limiter.enforce(PER_IDENTIFIER, subject(identifier))
@@ -64,6 +58,8 @@ class LoginService:
         if result.outcome is not SignInOutcome.OK or signed_in_id is None:
             await self._refuse(result, identifier, client, payload)
         now = datetime.now(UTC)
+        if result.mfa_required:
+            return await self._challenge(result, identifier, client, payload, now=now)
         auth_session = open_session(
             self.session,
             signed_in_id,
@@ -87,7 +83,38 @@ class LoginService:
         user = await get_user_summary(self.session, signed_in_id)
         if user is None:
             raise AppError(ErrorCode.INVALID_CREDENTIALS)
-        return SignedIn(tokens, result, user)
+        return SignedIn(tokens, user, result.password_change_required)
+
+    async def _challenge(
+        self,
+        result: SignInResult,
+        identifier: str,
+        client: ClientInfo,
+        payload: LoginRequest,
+        *,
+        now: datetime,
+    ) -> ChallengeIssued:
+        user_id = result.user_id
+        if user_id is None:
+            raise AppError(ErrorCode.INVALID_CREDENTIALS)
+        issued = await issue_challenge(
+            self.session,
+            user_id,
+            now,
+            device_id=payload.device_id,
+            device_name=payload.device_name,
+            password_change_required=result.password_change_required,
+        )
+        record_event(
+            self.session,
+            LoginEventType.MFA_REQUIRED,
+            client,
+            user_id=user_id,
+            identifier=identifier,
+            device_id=payload.device_id,
+        )
+        await self.session.commit()
+        return issued
 
     async def _refuse(
         self, result: SignInResult, identifier: str, client: ClientInfo, payload: LoginRequest

@@ -61,6 +61,13 @@ class SessionService:
         """Ends one of the user's own live sessions; any other id is `404 not_found`."""
         await self._end(session_id, SessionEndReason.USER, client)
 
+    async def end_others(self) -> None:
+        """Every live session of the user except the current one."""
+        await revoke_user_sessions(
+            self.session, self.principal.user_id, SessionEndReason.USER, self.principal.session_id
+        )
+        await self.session.commit()
+
     async def logout(self, client: ClientInfo) -> None:
         if self.principal.session_id is None:
             raise AppError(ErrorCode.NOT_FOUND)
@@ -121,4 +128,9 @@ async def authenticate(request: Request, session: AsyncSession) -> Principal | N
         raise AppError(
             ErrorCode.TOKEN_INVALID, headers={"WWW-Authenticate": INVALID_TOKEN_CHALLENGE}
         )
-    return Principal(claims.user_id, claims.session_id, state.must_change_password)
+    return Principal(
+        claims.user_id,
+        claims.session_id,
+        state.must_change_password,
+        authenticated_at=state.authenticated_at,
+    )

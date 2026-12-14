@@ -30,6 +30,10 @@ class AuthSession(UuidPrimaryKeyMixin, Base):
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     last_seen_at: Mapped[datetime]
     expires_at: Mapped[datetime]
+    # When the user last proved who they are here: sign-in or re-authentication (step-up).
+    authenticated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+    # Set when sign-in passed a second factor (SECURITY §3.7).
+    mfa_verified_at: Mapped[datetime | None]
     revoked_at: Mapped[datetime | None]
     revoked_reason: Mapped[str | None] = mapped_column(String(30))
 
@@ -92,6 +96,26 @@ class EmailVerificationToken(_OneTimeToken, Base):
     __table_args__ = (
         Index(None, "user_id"),
         CheckConstraint("octet_length(token_hash) = 32", name="token_hash_sha256"),
+    )
+
+
+class MfaChallenge(_OneTimeToken, Base):
+    """The step between a right password and a second-factor code at sign-in (SECURITY §3.2).
+
+    It remembers the device of the sign-in, so the session opens as if in one step.
+    """
+
+    __tablename__ = "auth_mfa_challenges"
+
+    device_id: Mapped[uuid.UUID | None]
+    device_name: Mapped[str | None] = mapped_column(String(100))
+    password_change_required: Mapped[bool]
+    attempts: Mapped[int] = mapped_column(server_default=text("0"))
+
+    __table_args__ = (
+        Index(None, "user_id"),
+        CheckConstraint("octet_length(token_hash) = 32", name="token_hash_sha256"),
+        CheckConstraint("attempts BETWEEN 0 AND 5", name="attempts_range"),
     )
 
 

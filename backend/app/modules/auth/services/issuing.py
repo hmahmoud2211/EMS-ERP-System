@@ -11,6 +11,7 @@ from app.core.config import Settings
 from app.modules.auth.models import AuthSession, RefreshToken
 from app.modules.auth.services.events import ClientInfo
 from app.modules.auth.services.tokens import codec_for, new_opaque_token
+from app.modules.users.interface import UserSummary
 
 SESSION_LIFETIME: Final = timedelta(days=90)
 IDLE_TIMEOUT: Final = timedelta(days=30)
@@ -25,6 +26,15 @@ class IssuedTokens:
     session_id: uuid.UUID
 
 
+@dataclass(frozen=True)
+class SignedIn:
+    """A finished sign-in: with the password alone, or after a second factor."""
+
+    tokens: IssuedTokens
+    user: UserSummary
+    password_change_required: bool
+
+
 def open_session(
     session: AsyncSession,
     user_id: uuid.UUID,
@@ -33,6 +43,7 @@ def open_session(
     *,
     device_id: uuid.UUID | None,
     device_name: str | None,
+    mfa_verified: bool = False,
 ) -> AuthSession:
     auth_session = AuthSession(
         id=uuid.uuid7(),
@@ -44,6 +55,8 @@ def open_session(
         ip_address=client.ip_address,
         last_seen_at=now,
         expires_at=now + SESSION_LIFETIME,
+        authenticated_at=now,
+        mfa_verified_at=now if mfa_verified else None,
     )
     session.add(auth_session)
     return auth_session

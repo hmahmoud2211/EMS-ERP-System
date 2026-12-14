@@ -18,3 +18,5 @@ class LoginEventType(StrEnum):
     LOCKED = "locked"
     PASSWORD_RESET_REQUESTED = "password_reset_requested"  # noqa: S105
     PASSWORD_RESET = "password_reset"  # noqa: S105
+    MFA_REQUIRED = "mfa_required"
+    MFA_FAILURE = "mfa_failure"

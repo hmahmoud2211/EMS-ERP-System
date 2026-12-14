@@ -62,6 +62,7 @@ class TokenResponse(ResponseSchema):
 
 
 class LoginResponse(TokenResponse):
+    mfa_required: Literal[False] = False
     user: UserSummary
     password_change_required: bool = Field(
         description="Only /me routes work until the user changes their password"
