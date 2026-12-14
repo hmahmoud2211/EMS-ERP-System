@@ -22,11 +22,12 @@ from sqlalchemy import (
     text,
     true,
 )
-from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.orm import Mapped, Session, mapped_column, relationship
 
 from app.modules.access.enums import AssignmentScope
 from app.modules.organizations.interface import Organization
 from app.modules.users.interface import User, UserType
+from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import any_present, enum_check
@@ -56,6 +57,8 @@ class Permission(UuidPrimaryKeyMixin, TimestampMixin, Base):
 
 class Role(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Base):
     __tablename__ = "roles"
+    # A group-wide role's changes are in the deployment chain.
+    __audit__ = AuditPolicy("access.role")
 
     # Null for group-wide roles: the templates and the system role.
     organization_id: Mapped[uuid.UUID | None] = mapped_column(
@@ -82,8 +85,18 @@ class Role(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Bas
     )
 
 
+def _role_organization(session: Session, grant: RolePermission) -> uuid.UUID | None:
+    """A grant is in its role's chain. The role is already in the session: it was loaded to change
+    its grants."""
+    role = session.get(Role, grant.role_id)
+    return role.organization_id if role is not None else None
+
+
 class RolePermission(Base):
     __tablename__ = "role_permissions"
+    __audit__ = AuditPolicy(
+        "access.role_permission", organization=_role_organization, entity_id="role_id"
+    )
 
     role_id: Mapped[uuid.UUID] = mapped_column(
         ForeignKey(Role.id, ondelete="CASCADE"), primary_key=True
@@ -101,6 +114,7 @@ class RolePermission(Base):
 
 class RoleAssignment(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, Base):
     __tablename__ = "role_assignments"
+    __audit__ = AuditPolicy("access.role_assignment")
 
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(User.id), sort_order=-85)
     role_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(Role.id), sort_order=-85)

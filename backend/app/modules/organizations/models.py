@@ -23,6 +23,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.modules.organizations.enums import OrganizationLocale, RecordStatus
+from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import any_present, enum_check
@@ -52,6 +53,7 @@ class Organization(StructureRecord, Base):
     """A company or legal entity of the EMS group (D-013)."""
 
     __tablename__ = "organizations"
+    __audit__ = AuditPolicy("organizations.organization", organization="id")
 
     legal_name_en: Mapped[str | None] = mapped_column(String(200))
     legal_name_ar: Mapped[str | None] = mapped_column(String(200))
@@ -86,6 +88,7 @@ class Organization(StructureRecord, Base):
 
 class Branch(TenantStructureRecord, Base):
     __tablename__ = "branches"
+    __audit__ = AuditPolicy("organizations.branch")
 
     name_en: Mapped[str | None] = mapped_column(String(200))
     name_ar: Mapped[str | None] = mapped_column(String(200))
@@ -114,6 +117,7 @@ class Department(TenantStructureRecord, Base):
     """A node of the department tree. `path` lists the ids from the root: `/<id>/<id>/`."""
 
     __tablename__ = "departments"
+    __audit__ = AuditPolicy("organizations.department")
 
     branch_id: Mapped[uuid.UUID | None]
     parent_id: Mapped[uuid.UUID | None]
@@ -149,6 +153,7 @@ class Department(TenantStructureRecord, Base):
 
 class Team(TenantStructureRecord, Base):
     __tablename__ = "teams"
+    __audit__ = AuditPolicy("organizations.team")
 
     department_id: Mapped[uuid.UUID]
     name_en: Mapped[str | None] = mapped_column(String(200))
@@ -171,6 +176,7 @@ class Team(TenantStructureRecord, Base):
 
 class JobPosition(TenantStructureRecord, Base):
     __tablename__ = "job_positions"
+    __audit__ = AuditPolicy("organizations.job_position")
 
     department_id: Mapped[uuid.UUID | None]
     title_en: Mapped[str | None] = mapped_column(String(200))

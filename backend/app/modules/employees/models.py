@@ -22,6 +22,7 @@ from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship, remote
 
 from app.modules.employees.enums import EmployeeStatus
 from app.modules.organizations.interface import Branch, Department, JobPosition, Team
+from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import any_present, enum_check
@@ -36,6 +37,7 @@ def _same_organization(column: str, table: str) -> ForeignKeyConstraint:
 
 class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Base):
     __tablename__ = "employees"
+    __audit__ = AuditPolicy("employees.employee")
 
     employee_code: Mapped[str] = mapped_column(String(20), sort_order=-80)
     full_name_en: Mapped[str | None] = mapped_column(String(200))

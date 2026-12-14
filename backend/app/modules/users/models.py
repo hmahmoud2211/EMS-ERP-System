@@ -22,6 +22,8 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.modules.users.enums import Locale, MfaFactorType, UserStatus, UserType
+from app.shared.models.audit import ACCOUNT_ENTITY
+from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import enum_check
@@ -29,6 +31,15 @@ from app.shared.models.columns import enum_check
 
 class User(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Base):
     __tablename__ = "users"
+    # Accounts are group-wide, so their changes are in the deployment chain. Sign-in bookkeeping
+    # is left out: the login history and the security events record it.
+    __audit__ = AuditPolicy(
+        ACCOUNT_ENTITY,
+        organization=None,
+        ignored=frozenset(
+            {"failed_login_count", "last_failed_login_at", "locked_until", "last_login_at"}
+        ),
+    )
 
     email: Mapped[str] = mapped_column(String(254), sort_order=-80)
     # Set when the user proves they read this address; cleared when the address changes.
