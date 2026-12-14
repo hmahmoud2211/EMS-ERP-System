@@ -184,6 +184,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `approvable_handlers` | `on_submitted`, `on_approved`, `on_rejected`, `on_returned`, `on_cancelled` for its approvable entities | `approvals`        |
 | `approver_resolvers`  | resolvers such as `project_manager` (registered by `projects`)                                                | `approvals`        |
 | `placement_providers` | the user's employee placement: branch, department path, team, manager chain (registered by `employees`) | `access` (data scopes) |
+| `usage_checks`        | checks that a lower module's record is still in use, under targets such as `organizations.department` (registered by `employees`, D-058) | the owning module, before it deactivates a record |
 | `dashboard_widgets`   | widget types and their data providers                                                                             | `dashboard`        |
 | `search_indexers`     | the indexable entities, with the permission filter for each                                                       | `search`           |
 | `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |
@@ -195,7 +196,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 
 ### 6.4 Cross-Module Communication
 
-1. **Synchronous calls** go through the target module's `interface.py`, and only in the allowed dependency direction (§7).
+1. **Synchronous calls** go through the target module's `interface.py`, and only in the allowed dependency direction (§7). `tests/core/test_module_boundaries.py` fails on any other import between modules (D-061).
 2. **Asynchronous reactions** use the **transactional outbox**. A service writes an `outbox_events` row in the same transaction as its change. The worker then dispatches the event to the registered handlers, delivering it at least once, and every handler is idempotent. Examples: notifications, search indexing, and asset creation from goods receipts.
 3. **Dependency inversion** through registries (§6.3), for example approvals resolving a project manager without importing `projects`.
 4. **No shared mutable tables across modules.** Each table belongs to exactly one module. Foreign keys may only point toward a module's dependencies.
@@ -209,6 +210,7 @@ Registries hold **code** that the module registered. Configuration stored in the
   - Postings are protected by a unique `(source_type, source_id, posting_kind)` key.
 - **Optimistic locking:** every mutable business record has a `version` column. A stale update fails with `409 version_conflict`.
 - **Pessimistic locks** (`SELECT … FOR UPDATE`) are used only where serialization is required: stock quants, document sequences, and period locks.
+- **Advisory locks** (`shared/services/locks.py`, D-060) serialize rules that span rows no single row lock covers, per organization: the reporting line (`employees.reporting_lines`) and the use of records that may be deactivated (`shared.usage`, D-058).
 
 ### 6.6 Shared Infrastructure Catalogue (Rule §12)
 
@@ -219,6 +221,9 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Authentication and the principal                               | `modules/auth`, `core/security.py`                            | 1     |
 | Authorization engine (permissions, data scopes, field masking) | `core/permissions.py`, `modules/access`                       | 1     |
 | Organization isolation (`OrgScope`)                          | `shared/services/scope.py`                                      | 1     |
+| Shared record rules (scope, lookups, names, references, status) | `shared/services/records.py` (D-061)                           | 1     |
+| Usage checks across modules                                    | `shared/services/usage.py`, `registries.usage_checks` (D-058)   | 1     |
+| Advisory locks for rules that span records                     | `shared/services/locks.py` (D-060)                              | 1     |
 | Audit logging                                                  | `shared/services/audit.py` (writer), `modules/audit` (reader) | 1     |
 | Feature flags and module enablement                            | `modules/settings`                                              | 1     |
 | Idempotency keys                                               | `shared/services/idempotency.py`                                | 2     |

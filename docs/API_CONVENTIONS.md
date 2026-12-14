@@ -175,7 +175,7 @@ Every error response, at every status code, uses this envelope:
   - `params` carries values for the message template, such as `{"max_length": 100}`. When one of a bilingual pair is required, both fields get `required` with `params.any_of`, for example `{"any_of": ["name_en", "name_ar"]}`.
 - Module-specific codes are namespaced as `<module>.<code>`, for example `finance.unbalanced_entry` or `leave.insufficient_balance`. Generic codes have no prefix.
   - A module's messages live in `app/modules/<module>/locales/<locale>.json`, under `errors.<module>`. A module catalog can't define anything outside its own namespace, so it can never replace a core message (D-056).
-  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409).
+  - The codes in use are listed in the module's `exceptions.py`. For example, `organizations` has `organizations.hierarchy_cycle` and `organizations.department_branch_mismatch` (422), and `organizations.parent_inactive` and `organizations.active_dependents` (409). `employees` has `employees.reporting_cycle` and `employees.placement_mismatch` (422), and `employees.placement_inactive` and `employees.has_direct_reports` (409) (D-059).
 - **Never expose internal details:** no SQL, stack traces, constraint names, file paths, or library messages. Those go to the server logs under the same `request_id`.
 - FastAPI's default validation response is replaced with this envelope.
 

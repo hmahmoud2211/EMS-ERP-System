@@ -159,8 +159,8 @@ erDiagram
   employees {
     uuid id PK
     uuid organization_id FK
-    uuid user_id FK "nullable: not every employee logs in"
-    string employee_code "unique, see Q-011"
+    uuid user_id FK "nullable: not every employee logs in; P1-09"
+    string employee_code "unique in the deployment (A-010)"
     string full_name_en
     string full_name_ar
     string work_email
@@ -205,23 +205,36 @@ Every structure table has `id`, `code`, `status`, `created_at`, `updated_at`, an
 | `organizations.logo_document_id` | Phase 2, with the `documents` module |
 | `departments.cost_center_id` | Phase 2, with cost centers |
 
-**Employee constraints and indexes** (P1-08b)
+**Employee table as built in P1-08b** (migration `2499a9f43182`)
 
-- `uq_employees_employee_code`: unique across the deployment, or per organization, depending on Q-011
-- `uq_employees_organization_id_user_id`, applied where `user_id` is not null
-- `ck_employees_not_self_manager`: `manager_employee_id <> id`
-- `uq_employees_department_head`: one active head per department, on `(department_id)` where `is_department_head` and `status = 'active'`
-- `uq_employees_team_lead`: one active lead per team, on `(team_id)` where `is_team_lead` and `status = 'active'`
-- `uq_departments_organization_id_code`
-- `ix_departments_path` with `text_pattern_ops`, for subtree `LIKE` queries
-- `ix_employees_organization_id_department_id`
-- `ix_employees_manager_employee_id`
+The `employees` module owns the table. It has `id`, `organization_id`, the columns above except `user_id`, `created_at`, `updated_at`, and `version`.
+
+- **Codes:** `uq_employees_employee_code` makes employee codes unique across the deployment (A-010, Q-011). They use the structure code format: trimmed and stored upper-case.
+- **Names:** `ck_employees_name_present` needs at least one of `full_name_en` and `full_name_ar`.
+- **Organization isolation in the database:** `uq_employees_organization_id_id` is the target of composite foreign keys (D-054). The placement and the manager are composite foreign keys, so neither can point into another organization:
+  - `fk_employees_organization_id_branch_id_branches`
+  - `fk_employees_organization_id_department_id_departments`
+  - `fk_employees_organization_id_team_id_teams`
+  - `fk_employees_organization_id_job_position_id_job_positions`
+  - `fk_employees_organization_id_manager_employee_id_employees`
+- **Heads and leads:** `uq_employees_department_head` is a partial unique index on `(department_id)` where `is_department_head AND status = 'active'`; `uq_employees_team_lead` does the same on `(team_id)` for `is_team_lead`. A suspended head keeps the flag, and reinstating them is refused while another active head holds the post. `ck_employees_team_lead_has_team` needs a team for a team lead.
+- **Reporting line:** `ck_employees_not_self_manager` blocks the trivial loop. The service rejects longer loops (D-059).
+- **Status:** `ck_employees_status` allows `active`, `suspended`, and `left`. `ck_employees_left_on_matches_status` requires `left_on` exactly when the status is `left`, and `ck_employees_left_after_joined` keeps `left_on >= joined_on`.
+- **Indexes:** `ix_employees_organization_id_branch_id`, `…_department_id`, `…_team_id`, `…_job_position_id`, and `…_manager_employee_id`. The manager index serves the direct-reports and reporting-line queries.
+
+**Not built yet (employees)**
+
+| Column or constraint | Arrives with |
+|---|---|
+| `user_id`, with `uq_employees_organization_id_user_id` where `user_id` is not null | P1-09, when `users` exists |
+| `created_by_id`, `updated_by_id` | P1-09 |
 
 **Ownership rules**
 
 - `employees` is the single source of truth for **where a person sits and who they report to**. HR maintains it (`employees.create`, `employees.update`).
 - Department heads and team leads are flags on the employee record, not columns on `departments` or `teams`. This keeps foreign keys pointing in one direction only: from `employees` to `organizations`.
 - The service rejects manager chains that loop. Moving someone to another department does not silently change their manager; HR sets both.
+- A branch, department, team, position, or organization can't be deactivated while a current (active or suspended) employee uses it (D-058). Later structure changes never move employees; the next placement change is checked again (D-059).
 - Phase 3 HR tables (§15) all reference `employees.id` and never repeat these placement fields.
 
 ## 4. Identity and Authentication (modules `users` and `auth`, Phase 1)

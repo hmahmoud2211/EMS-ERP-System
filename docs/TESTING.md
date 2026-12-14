@@ -44,11 +44,11 @@ The mobile commands (`npm test`, lint, typecheck) are added with the mobile foun
 
 | Folder | What it covers |
 |---|---|
-| `backend/tests/core/` | Configuration, localization and module catalogs, logging and redaction, the error envelope, the request-context middleware, the authorization contract and startup route checks, health endpoints, the app factory |
+| `backend/tests/core/` | Configuration, localization and module catalogs, logging and redaction, the error envelope, the request-context middleware, the authorization contract and startup route checks, health endpoints, the app factory, and module boundaries (imports between modules go through `interface.py`, D-061) |
 | `backend/tests/db/` | Migrations (upgrade, drift check, downgrade, upgrade again on a scratch database), database roles and privileges, savepoint isolation, the base model mixins |
-| `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, and the shared field types |
-| `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP client helpers, and the authentication and authorization doubles (`access.py`) |
-| `backend/app/modules/<module>/tests/` | Each module's own tests (D-057). `organizations` has an access matrix over all of its endpoints, API tests per resource, and database-constraint tests. |
+| `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, the shared field types, the usage-check registry, and advisory locks |
+| `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP clients (`http.py`, including `module_client`), the authentication and authorization doubles (`access.py`), the endpoint table and request helpers (`api.py`), schema-test helpers (`constraints.py`), and advisory-lock inspection (`locks.py`) |
+| `backend/app/modules/<module>/tests/` | Each module's own tests (D-057). `organizations` and `employees` each have an access matrix over all of their endpoints, API tests per resource, and database-constraint tests. `employees` also tests its public interface, the structure usage checks, and the locks its rules take. |
 
 ## 4. Test Database Lifecycle
 
@@ -64,15 +64,16 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
 ## 5. Writing Tests
 
 - **Async:** tests are `async def` and run on one session-wide event loop (pytest-asyncio, `asyncio_mode = auto`).
-- **Database fixtures:** use `db_session` for repository and service tests. Use the factories in `tests/support/factories.py`, and add a factory per model as modules arrive.
+- **Database fixtures:** use `db_session` for repository and service tests. Use the factories in `tests/support/factories.py` and in each module's `tests/factories.py`, and add a factory per model as modules arrive.
 - **HTTP tests:** build an app with `app_with_routers(settings, router)`, and call it through `running_client(app)`. That runs the app's lifespan and uses httpx's ASGI transport, so there is no network and no real server.
 - **Errors:** assert on the stable `error.code` and the HTTP status, never on the localized message text.
 - **Pagination and filters:** compare paged results against an ordering computed in Python, and walk every page. Ties and `NULL` values must be present in the fixture data.
 - **Permissions and isolation** (from P1-08): every module tests the denied case and access from another organization, not only the allowed case.
   - Until `auth` (P1-09) and `access` (P1-12) exist, tests install the doubles from `tests/support/access.py` with `install(registry, grants)`. A `Caller` sends `X-Test-User` and `X-Organization-ID`, and a `GrantTable` holds `(user, organization) → {permission: scope}`. The production app registers neither, so it fails closed (D-051).
   - A module lists its endpoints in `tests/endpoints.py`, each with its permission and a valid request body. `test_access_matrix.py` runs every endpoint without credentials, without an active organization, without its permission, from an organization the caller has no role in, and with each scope narrower than allowed. It also checks lists, record actions, and creates against another organization's data. One test fails if the table and the module's routes differ, so a new endpoint can't skip the matrix.
-  - Copy `app/modules/organizations/tests/` as the pattern for the next module.
-- **The test client** for a module uses the real app factory with only that module installed, and overrides the session dependency with `db_session`. Like the real dependency, the override rolls back whatever a request didn't commit, so tests store ids rather than ORM objects across requests.
+  - Copy `app/modules/employees/tests/` as the pattern for the next module. A module's tests may reuse the factories and fixtures of the modules it depends on, through their `tests` packages: `employees` builds its structure with the `organizations` factories (D-061).
+- **The test client** for a module is `module_client(settings, db_session, grants, *module_ids)` (`tests/support/http.py`). It uses the real app factory with only those modules installed, and overrides the session dependency with `db_session`. Like the real dependency, the override rolls back whatever a request didn't commit, so tests store ids rather than ORM objects across requests.
+- **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.
 
 ## 6. Continuous Integration
 

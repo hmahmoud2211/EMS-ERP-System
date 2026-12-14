@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** Increment 1 (P1-01 to P1-07) is merged into `main`. P1-08 (`organizations`) is complete on the branch `feature/organizations`. Next is P1-08b (`employees`).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-08 are merged into `main`. P1-08b (`employees`) is complete on the branch `feature/employees`. Next is P1-09 (`users` and `auth`).
 
 ## Completed
 
@@ -39,23 +39,32 @@
 | | **Module:** organizations, branches, the department tree (materialized path, subtree moves), teams, and job positions. 34 endpoints with list, get, create, update, activate, deactivate, and delete (except organizations, which are only deactivated). 7 permissions. Composite foreign keys keep links inside one organization (D-052 to D-054). |
 | | **Tests:** 408 module tests: the access matrix (every endpoint × no credentials, no organization, missing permission, foreign organization, each narrow scope; isolation of lists, record actions, and creates), API tests per resource, database-constraint tests |
 | | **Docs:** DECISIONS D-051 to D-057; DATABASE_SCHEMA §2–§3 as built; API_CONVENTIONS §3, §7, §8, §9, §16, §17; PERMISSIONS §3–§4.1; TESTING |
+| 2026-12-14 | P1-08 fast-forward merged into `main` (owner request) |
+| 2026-12-14 | **P1-08b `employees`**, on branch `feature/employees`: |
+| | **Module:** the HR-owned employee record: code (unique in the deployment), AR/EN names, work contacts, placement (branch, department, team, position), direct manager, head and lead flags, joining and leaving dates, status. 11 endpoints: list, get, create, update, delete; suspend, reinstate, end employment; the directory list, entry, and reporting line. 5 permissions (D-059). |
+| | **Rules:** the placement must fit together; managers are active, in the same organization, and never form a loop; one active head per department and one active lead per team; managers can't leave while people report to them; reinstating needs an active placement and manager (D-059) |
+| | **Interface:** `get_placement`, `manager_chain`, `report_ids`, for data scopes (P1-12) and approval routing (Phase 2) |
+| | **Kernel:** usage checks across modules. A branch, department, team, position, or organization can't be deactivated while a current employee uses it, and `organizations` doesn't import `employees` (D-058). Advisory locks keep the reporting-line and usage rules true under concurrent requests (D-060). The shared record helpers moved out of `organizations`; a test enforces interface-only imports between modules (D-061). |
+| | **Tests:** 207 module tests (the access matrix over all 11 endpoints, API tests, placement, reporting line, employment actions, directory, structure usage, interface, locks, database constraints), plus 10 new kernel tests (usage checks, locks, module boundaries). The tenant-table checks moved from `organizations` to the kernel and now load every installed module's models. 792 in total. |
+| | **Docs:** DECISIONS D-058 to D-062; DATABASE_SCHEMA §3 as built; ARCHITECTURE §6.3–§6.6; API_CONVENTIONS §7; PERMISSIONS §4.1; TESTING; DEVELOPMENT_ROADMAP (P1-08b, P1-09, P1-12) |
 
 ## Modules
 
 | Status | Modules |
 |---|---|
-| Completed | organizations (P1-08; backend only, the mobile screens follow the mobile foundation P1-16) |
-| In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08) |
-| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers auth, users, access, employees (basic HR-owned record and reporting lines, D-036), audit, settings, dashboard (system), and the mobile foundation. |
+| Completed | organizations (P1-08) and employees (P1-08b, the basic HR record); backend only, the mobile screens follow the mobile foundation (P1-16) |
+| In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b) |
+| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers auth, users, access, audit, settings, dashboard (system), and the mobile foundation. |
 
 ## Known Issues and Blockers
 
 | Item | Status / action |
 |---|---|
-| Branch not merged | P1-08 is on `feature/organizations`. **Owner decision:** merge it into `main`. |
-| No real sign-in or roles yet | Every protected route answers `401` in the running API until `auth` registers an authenticator (P1-09), and `403` until `access` registers a permission resolver (P1-12). Only the tests can call the organizations endpoints today, through test doubles (D-051). |
-| Narrow scopes refused | `department`, `branch`, `team`, `project`, and `own` grants get `403` on the organization structure until P1-12 resolves the caller's placement. P1-12 must then define what `department_manager` (V·dept) and the warehouse roles (V·br) see (D-052). |
-| Not yet in `organizations` | Audit events (P1-13); `created_by_id` / `updated_by_id` (P1-09); active-employee checks before deactivating a branch, department, team, or position (P1-08b); brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
+| Branch not merged | P1-08b is on `feature/employees`. **Owner decision:** merge it into `main`. |
+| No real sign-in or roles yet | Every protected route answers `401` in the running API until `auth` registers an authenticator (P1-09), and `403` until `access` registers a permission resolver (P1-12). Only the tests can call the organizations and employees endpoints today, through test doubles (D-051). |
+| Narrow scopes refused | `department`, `branch`, `team`, `project`, and `own` grants get `403` on the organization structure and on employees until P1-12 resolves the caller's placement. The placement functions exist (`employees.interface`); P1-12 registers them as the placement provider and defines what `department_manager` (V·dept) and the warehouse roles (V·br) see (D-052, D-062). |
+| Not yet in `organizations` | Audit events (P1-13); `created_by_id` / `updated_by_id` (P1-09); brand colours (P1-14); logo (Phase 2); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
+| Not yet in `employees` | The login link `user_id` (P1-09); registering the placement provider (P1-12); audit events (P1-13); `employees.export` (with the shared export service); `created_by_id` / `updated_by_id` (P1-09) (D-062). Structure changes (moving a team, limiting a department to a branch) don't move employees; HR updates the placement, and the next placement change is checked again (D-059). |
 | No GitHub repository and no `gh` CLI | CI passes locally with the same scripts. Running it on GitHub needs a repository that the owner creates or authorizes. |
 | The folder name still contains a space (R-013) | The backend is unaffected. **Rename the folder to `ems-erp` before the first native iOS build (P1-16).** Afterwards run `uv sync` in `backend/`. |
 | Object storage server for staging and production (R-019) | The MinIO community edition is archived. Development uses the Chainguard build. Choose the production server before P2-06. |
@@ -77,15 +86,16 @@ Last run 2026-12-14, all locally (CI has not run on GitHub yet):
 |---|---|
 | `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
-| pytest | 573 passed (165 kernel, 408 `organizations`), against PostgreSQL 18.7 |
+| pytest | 792 passed (182 kernel, 403 `organizations`, 207 `employees`), against PostgreSQL 18.7 |
 | Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
+| Mutation check (P1-08b) | 21 deliberate bugs, one at a time, were each caught. The organization filter, the branch and team fit rules, the changed-only reference check, the manager cycle and active checks, the direct-reports rule, the reinstatement placement check, the transition table, the `left_on` check, the team-lead rule, the directory's active-only filter, the reporting-line stop, the interface's current-only placement, suspended employees counting as users, organizations asking the usage checks, delete of a referenced record, and each of the four locks were removed or broken. |
 | actionlint, shellcheck | No findings on the workflow and the shell scripts |
 | API smoke run | `uvicorn` started; `/health/live` and `/health/ready` return 200 with the database and Redis checks ok; Swagger UI at `/api/v1/docs` |
 
 ## Next Recommended Task
 
-**P1-08b `employees`** (DEVELOPMENT_ROADMAP §4), after the owner merges `feature/organizations`:
+**P1-09 `users` and `auth`** (DEVELOPMENT_ROADMAP §4), after the owner merges `feature/employees`:
 
-1. The HR-owned basic record and reporting lines, with loop-free manager chains and the placement provider for data scopes (D-036). It reuses the organizations patterns: composite foreign keys, `guarded_write`, the endpoint table and access matrix.
-2. Add active-employee checks to the deactivation rules of branches, departments, teams, and positions.
-3. Then P1-09 onward (auth, users, access), which replace the test doubles with the real authenticator and resolver.
+1. Users, login by email or employee code (A-010), Argon2id, short-lived access tokens with rotated, revocable refresh tokens, sessions, logout, suspension, lockout, and rate limits (SECURITY §22).
+2. Register the real authenticator, which replaces the test double in the running API.
+3. Add the employee login link (`employees.user_id`, unique per organization) and `created_by_id` / `updated_by_id` on the structure and employee tables (D-062).

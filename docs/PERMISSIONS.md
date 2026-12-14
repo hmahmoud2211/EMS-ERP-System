@@ -74,10 +74,11 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `organizations.create`, `organizations.update` | Companies and legal entities. `create` needs the `all` scope. With `update`, changing the parent organization or the status also needs `all` (D-052). |
 | | `organizations.branches.manage`, `organizations.departments.manage`, `organizations.teams.manage`, `organizations.positions.manage` | Create, update, activate, deactivate, and delete (when unreferenced) |
 | | `organizations.cost_centers.manage` (Phase 2), `organizations.locations.manage` (Phase 3) | |
-| `employees` (HR) | `employees.directory.view` | Basic directory: name, position, department, work contacts. Every internal user holds it through the `employee` template. |
-| | `employees.view` | The full employee record, excluding restricted fields |
-| | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, login-account link |
-| | `employees.delete`, `employees.export` | Delete only records that nothing references yet; otherwise set the status to `left` |
+| `employees` (HR) | `employees.directory.view` | Basic directory: name, position, department, work contacts, and reporting lines, for active employees only. Every internal user holds it through the `employee` template. **Built (P1-08b).** |
+| | `employees.view` | The full employee record, excluding restricted fields, including suspended employees and leavers. **Built (P1-08b).** |
+| | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, and the login-account link (P1-09). `update` also covers the status actions: suspend, reinstate, end employment. **Built (P1-08b).** |
+| | `employees.delete` | Delete only records that nothing references yet; otherwise end the employment. **Built (P1-08b).** |
+| | `employees.export` | Registered with the shared export service, which doesn't exist yet (D-062) |
 | `audit` | `audit.view` | **Sensitive**. The audit trail. |
 | | `audit.export` | Requires step-up |
 | | `audit.login_history.view`, `audit.security_events.view` | |

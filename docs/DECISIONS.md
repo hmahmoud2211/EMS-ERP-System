@@ -655,6 +655,77 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** The Phase 1 exit criterion asks for a permission-denied test and a cross-organization isolation test for every endpoint. A table-driven matrix keeps that true as endpoints are added.
 
+### D-058 · 2026-12-14 · Accepted — Usage checks across modules
+
+**Decision:**
+
+- A lower module can't import a higher one (ARCHITECTURE §7), yet `organizations` must not deactivate a department that current employees sit in. The kernel therefore has a **usage-check registry**: `ModuleRegistry.add_usage_check(target, check)`, where `target` is `<module>.<resource>`, such as `organizations.department`, and a check answers "does anything still use this record?".
+- `organizations` lists its targets in `organizations/usage.py` (re-exported by its interface). `employees` registers one check per target, which looks for active or suspended employees. Former employees don't count.
+- Structure services gain `activate` and `deactivate(…, usage)`, which replace `set_status`. The routers pass the checks in through the `ActiveUsage` dependency, so a deactivate route can't forget them. A record in use gets `409 organizations.active_dependents`, the same code as active structure dependents (D-053).
+- **Concurrency:** asking the checks takes the organization's usage lock (D-060), and a module takes the same lock (`lock_usage`) before it checks that records it starts to use are active. So a deactivation and a new placement can't both pass; whichever runs second sees the other.
+
+**Why:** Dependency inversion keeps the layering. Organizations learns nothing about employees, and later modules (assets, projects) register their own checks the same way.
+
+### D-059 · 2026-12-14 · Accepted — Employee record rules
+
+**Decision:**
+
+- **Placement:** the branch, department, team, and position must be in the employee's organization, and must fit together. If the department is limited to a branch, the employee works in that branch. The team belongs to the department. The position is organization-wide or belongs to the department. A mismatch is `422 employees.placement_mismatch`, with field code `invalid_choice` on each field that doesn't fit.
+  - A reference that is new or changed must be active (`inactive_reference`). An unchanged one isn't checked again, so a rename never fails because of an old placement.
+  - When any placement field changes, the whole placement is checked again. Changing the department doesn't change the team or position; HR sends them together.
+  - A later structure change (moving a team, limiting a department to a branch) never moves employees.
+- **Manager:** an active employee of the same organization (a composite foreign key), never the employee or anyone below them (`422 employees.reporting_cycle`). An unchanged manager isn't checked again.
+- **Heads and leads:** one active department head per department and one active team lead per team, enforced by partial unique indexes (`409 duplicate_record` on `is_department_head` or `is_team_lead`). A team lead needs a team.
+- **Status lifecycle** (actions, API_CONVENTIONS §2):
+  - `suspend`: active → suspended.
+  - `reinstate`: suspended or left → active. The branch, department, team, position, and manager must all be active (`409 employees.placement_inactive`). It clears `left_on`.
+  - `end-employment`: active or suspended → left, on `left_on` (not before `joined_on`). It is refused while anyone current reports to the employee (`409 employees.has_direct_reports`).
+  - Any other move is `409 invalid_state_transition`.
+- **Delete** is only for a record nothing refers to, such as one created by mistake (`409 record_in_use` otherwise). Anyone with history leaves through `end-employment`.
+- **Directory:** `employees.directory.view` lists active employees only, with names, department, position, and work contacts. The reporting line runs up the manager chain, nearest first, stopping at the first manager who isn't active, and lists active direct reports.
+- **Codes** are unique across the deployment (A-010, Q-011).
+
+**Why:** Approval routing (Phase 2) and data scopes (P1-12) read the placement and the reporting line, so they must be consistent. Refusing to end a manager's employment while people report to them keeps every reporting line leading to a current employee.
+
+### D-060 · 2026-12-14 · Accepted — Advisory locks for rules that span records
+
+**Decision:**
+
+- Some rules depend on many rows at once, such as "no loop in the reporting line" or "nothing current uses this team". Every transaction that could break such a rule first takes a **transaction-scoped PostgreSQL advisory lock** for the rule in the organization (`app/shared/services/locks.py`). The key is a 64-bit BLAKE2b hash of `<rule name>:<organization id>`.
+- Two locks so far:
+
+  | Lock | Taken by |
+  |---|---|
+  | `shared.usage` | Usage checks (D-058); employee placement checks; reinstatement |
+  | `employees.reporting_lines` | A new or changed manager; end of employment; reinstatement |
+
+- Locks are always taken in that order (usage, then reporting lines), so they can't deadlock. PostgreSQL releases them when the transaction ends.
+- Tests check that each change holds the right lock when it commits, because the transactional test session can't run two transactions at once.
+
+**Why:** Row locks can't cover rows that don't exist yet (a new report, a new placement). `SERIALIZABLE` isolation would cover them, but it needs retry handling on every request. Per-organization locks are simple, and HR changes are infrequent, so the serialization costs nothing noticeable.
+
+### D-061 · 2026-12-14 · Accepted — Shared record helpers and module boundaries
+
+**Decision:**
+
+- The record rules that `organizations` introduced (organization-wide scope, lookups, bilingual names, reference checks, status changes) move to `app/shared/services/records.py`, and `set_location` moves to `app/shared/http.py`, so `employees` reuses them instead of keeping its own copy (Rule §12).
+- `organizations/interface.py` is the module's public interface: the structure models (for foreign keys and read-only summaries), the summary schemas, `find`, and the usage targets. `employees/interface.py` exposes `get_placement`, `manager_chain`, and `report_ids`.
+- A kernel test (`tests/core/test_module_boundaries.py`) parses every module and fails when one imports another module other than through `interface.py`. A module's **tests** may also import another module's `tests` package, to reuse its factories and fixtures.
+- The generic test helpers move to `tests/support/`: the endpoint table and request helpers (`api.py`), the per-module test client (`http.module_client`), `access.caller_with`, schema-test helpers (`constraints.py`), and lock inspection (`locks.py`).
+
+**Why:** With a second module, duplicated helpers and direct imports between modules would start to spread. A test is enough to enforce the boundary for now; `import-linter` stays an option for layer contracts.
+
+### D-062 · 2026-12-14 · Accepted — What the basic employee record defers
+
+**Decision:**
+
+- **`user_id` (the login link)** arrives with `users` in P1-09, together with `uq_employees_organization_id_user_id`.
+- **The placement provider** that data scopes use is written now (`employees.interface.get_placement`, `manager_chain`, `report_ids`). It is registered with the kernel in P1-12, when the data-scope resolver needs it, because it is keyed by the user account.
+- **`employees.export`** is registered when the shared export service exists. Registering it earlier would grant a permission that does nothing.
+- **`created_by_id` and `updated_by_id`** arrive with `users` (P1-09), as for the structure tables (D-053).
+
+**Why:** Each item depends on a module that doesn't exist yet. Building it now would mean placeholders.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)
@@ -666,7 +737,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 | Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 2 / 10 |
 | Bottom sheet, date/time picker, document/image picker, list virtualization | Prefer Expo or built-in options (`FlatList`) before adding third-party libraries | When first needed |
 | Database-level tenant isolation (PostgreSQL RLS) | Evaluate as defence in depth. The application-level filter is mandatory either way. | Phase 2 |
-| Import boundary enforcement | `import-linter` contract | When the module count makes it worthwhile |
+| Layer contracts between modules | An AST test already enforces interface-only imports (D-061). `import-linter` could add layer-direction contracts (ARCHITECTURE §7). | When the module count makes it worthwhile |
 | Semantic search for the AI assistant | The `pgvector` extension | Phase 10 |
 | Metrics and error tracking | A self-hosted option (Q-028) | Phase 11 |
 

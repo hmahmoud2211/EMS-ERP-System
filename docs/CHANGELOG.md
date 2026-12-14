@@ -2,6 +2,28 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-14: P1-08b, the `employees` module
+
+On branch `feature/employees`.
+
+### Added
+
+- **`employees` module:** the HR-owned basic employee record, with code, AR/EN names, work contacts, placement, direct manager, head and lead flags, dates, and status. 11 endpoints and 5 permissions: the record (list, get, create, update, delete), employment actions (suspend, reinstate, end employment), and the directory (list, entry, reporting line). Migration `2499a9f43182` (D-059).
+- **Public interface:** `get_placement`, `manager_chain`, and `report_ids`, for data scopes and approval routing.
+- **Usage checks (kernel):** a registry through which higher modules tell lower ones that a record is still in use. Organizations, branches, departments, teams, and positions can't be deactivated while current employees use them (D-058).
+- **Advisory locks (kernel):** per-organization transaction locks keep the reporting-line and usage rules true under concurrent requests (D-060).
+- **Module boundaries:** a test fails when a module imports another other than through `interface.py` (D-061).
+- **Tests:** 207 employees tests and 10 kernel tests, for 792 in total. New helpers in `tests/support/`: `api.py`, `constraints.py`, `locks.py`, `http.module_client`, `access.caller_with`.
+- DECISIONS D-058 to D-062.
+
+### Changed
+
+- The shared record helpers moved from `organizations` to `app/shared/services/records.py`, and `set_location` to `app/shared/http.py` (D-061).
+- Structure status actions are `activate` and `deactivate` in the services; deactivation also asks the usage checks.
+- `organizations` has a public interface (`interface.py`) and lists its usage targets in `usage.py`.
+- The tenant-table index checks moved from the organizations tests to `tests/db/test_tenant_tables.py`.
+- `DATABASE_SCHEMA.md` §3 (employees as built), `ARCHITECTURE.md` §6.3–§6.6, `API_CONVENTIONS.md` §7, `PERMISSIONS.md` §4.1, `TESTING.md`, `DEVELOPMENT_ROADMAP.md` (P1-08b, P1-09, P1-12), `IMPLEMENTATION_STATUS.md`.
+
 ## 2026-12-14: P1-08, the `organizations` module
 
 On branch `feature/organizations`.

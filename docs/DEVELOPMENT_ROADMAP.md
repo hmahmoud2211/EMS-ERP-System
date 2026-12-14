@@ -84,11 +84,11 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P1-06 | Must | Alembic plus the test harness: PostgreSQL test database, transactional fixtures, factories | `pytest` runs against PostgreSQL. Migrations upgrade from an empty database. |
 | P1-07 | Must | Shared query helpers: keyset pagination, allowlisted filters and sorting (API_CONVENTIONS §5–§6) | Unit-tested |
 | P1-08 | Must | `organizations` module: organizations, branches, departments (tree), teams, positions | CRUD, permission, and isolation tests pass |
-| P1-08b | Must | `employees` module (HR-owned basic record): employee code, names (AR/EN), login link, branch, department, team, position, direct manager, head/lead flags, status; loop-free manager chains; placement provider for data scopes | CRUD, permission, isolation, and manager-chain tests pass |
-| P1-09 | Must | `users` and `auth`: login (email or employee ID), Argon2id, access and refresh tokens with rotation and reuse detection, sessions, logout, suspension, lockout, rate limits | The SECURITY §22 auth tests pass |
+| P1-08b | Must | `employees` module (HR-owned basic record): employee code, names (AR/EN), branch, department, team, position, direct manager, head/lead flags, status; loop-free manager chains; placement provider for data scopes. The login link moves to P1-09 (D-062). | CRUD, permission, isolation, and manager-chain tests pass |
+| P1-09 | Must | `users` and `auth`: login (email or employee ID), Argon2id, access and refresh tokens with rotation and reuse detection, sessions, logout, suspension, lockout, rate limits; the employee login link (`employees.user_id`, D-062) | The SECURITY §22 auth tests pass |
 | P1-10 | Must | Password reset and email verification (AR/EN emails through Mailpit) | End-to-end test through Mailpit |
 | P1-11 | Must | TOTP MFA and recovery codes, step-up re-authentication | Tests cover enrollment, challenge, replay, recovery, and step-up expiry |
-| P1-12 | Must | `access`: permission registry and sync, roles, 23 templates (data migration), scoped assignments, `require_permission`, data-scope resolver, field masking, SoD-06 | Permission-matrix tests for the Phase 1 permissions |
+| P1-12 | Must | `access`: permission registry and sync, roles, 23 templates (data migration), scoped assignments, `require_permission`, data-scope resolver (with the `employees` placement provider, D-062), field masking, SoD-06 | Permission-matrix tests for the Phase 1 permissions |
 | P1-13 | Must | `audit`: writer, append-only trigger, per-organization hash chain, redaction, viewer API, security events, login history | Immutability and chain-verification tests |
 | P1-14 | Must | `settings`: module settings and feature flags (cached); `GET /me/bootstrap` | Bootstrap contract test |
 | P1-15 | Must | CLIs: super-admin bootstrap (credentials from env or a prompt), permission sync, **synthetic** seed (labelled) | Idempotent re-runs |
