@@ -5,9 +5,18 @@ from typing import Any
 import pytest
 
 from app.core.exceptions import ErrorCode, FieldErrorCode
-from app.core.i18n import SUPPORTED_LOCALES, has_message, negotiate_locale, translate
+from app.core.i18n import (
+    SUPPORTED_LOCALES,
+    CatalogError,
+    _module_messages,
+    has_message,
+    negotiate_locale,
+    translate,
+)
 
-LOCALES_DIR = Path(__file__).resolve().parents[2] / "app" / "core" / "locales"
+APP_DIR = Path(__file__).resolve().parents[2] / "app"
+LOCALES_DIR = APP_DIR / "core" / "locales"
+MODULE_CATALOG_DIRS = sorted(path.parent for path in APP_DIR.glob("modules/*/locales/en.json"))
 
 
 def flatten(node: dict[str, Any], prefix: str = "") -> set[str]:
@@ -24,6 +33,48 @@ def test_arabic_and_english_catalogs_have_the_same_keys() -> None:
         for locale in SUPPORTED_LOCALES
     }
     assert catalogs["ar"] == catalogs["en"]
+
+
+@pytest.mark.parametrize("directory", MODULE_CATALOG_DIRS, ids=lambda path: path.parent.name)
+def test_each_module_catalog_has_the_same_keys_in_both_languages(directory: Path) -> None:
+    catalogs = {
+        locale: flatten(json.loads((directory / f"{locale}.json").read_text("utf-8")))
+        for locale in SUPPORTED_LOCALES
+    }
+    assert catalogs["ar"] == catalogs["en"]
+
+
+def test_module_messages_are_merged_under_their_own_namespace() -> None:
+    assert MODULE_CATALOG_DIRS, "the organizations module ships a catalog"
+    for directory in MODULE_CATALOG_DIRS:
+        module_id = directory.parent.name
+        for locale in SUPPORTED_LOCALES:
+            data = json.loads((directory / f"{locale}.json").read_text("utf-8"))
+            for key in data["errors"][module_id]:
+                assert has_message(f"errors.{module_id}.{key}", locale)
+
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"errors": {"other_module": {"code": "Message"}}},
+        {"errors": {"organizations": {}, "not_found": "Replaces a core message"}},
+        {"errors": {"organizations": {}}, "fields": {"required": "Replaces a core message"}},
+        {"errors": "not an object"},
+    ],
+)
+def test_a_module_catalog_cannot_leave_its_namespace(data: dict[str, Any]) -> None:
+    with pytest.raises(CatalogError):
+        _module_messages("organizations", data)
+
+
+def test_fills_message_parameters_only_when_every_placeholder_has_a_value() -> None:
+    key = "fields.current_version"
+    assert translate(key, "en", {"current_version": 4}) == "The current version is 4."
+    assert translate(key, "ar", {"current_version": 4}) == "الإصدار الحالي هو 4."
+    assert translate(key, "en") == "The current version is {current_version}."
+    assert translate(key, "en", {"other": 1}) == "The current version is {current_version}."
+    assert translate("errors.not_found", "en", {"unused": 1}) == translate("errors.not_found", "en")
 
 
 def test_every_error_code_and_field_code_has_a_message() -> None:

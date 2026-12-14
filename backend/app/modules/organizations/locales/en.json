@@ -1,0 +1,10 @@
+{
+  "errors": {
+    "organizations": {
+      "hierarchy_cycle": "A record can't be placed under itself or under one of its own sub-records.",
+      "department_branch_mismatch": "A sub-department must belong to the same branch as its parent department.",
+      "parent_inactive": "Activate the parent record first.",
+      "active_dependents": "Deactivate or move the active records that depend on this one first."
+    }
+  }
+}
