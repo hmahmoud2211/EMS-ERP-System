@@ -49,6 +49,8 @@ class Settings(BaseSettings):
     redis_url: SecretStr
 
     readiness_timeout_seconds: float = Field(default=2.0, gt=0, le=30)
+    # The largest request body the API reads (SECURITY §10). Files go to storage directly.
+    request_body_max_bytes: int = Field(default=1_048_576, ge=16_384, le=33_554_432)
 
     # Access-token signing keys (SECURITY §3.3): `kid:secret` pairs separated by commas. The first
     # signs; the others only verify, during a rotation. Required in staging and production. In

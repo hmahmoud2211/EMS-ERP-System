@@ -9,6 +9,7 @@ from fastapi.routing import APIRoute
 from app import __version__
 from app.api.health import router as health_router
 from app.api.v1.router import build_api_router
+from app.core.body_limit import BodySizeLimitMiddleware
 from app.core.config import Settings, get_settings
 from app.core.database import check_database
 from app.core.error_handlers import register_exception_handlers
@@ -76,6 +77,8 @@ def create_app(
     app.state.settings = settings
     app.state.registry = registry
     register_exception_handlers(app)
+    # The last one added runs first: the request context wraps the size limit's responses too.
+    app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.request_body_max_bytes)
     app.add_middleware(RequestContextMiddleware)
     app.include_router(health_router)
     app.include_router(build_api_router(registry))
