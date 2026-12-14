@@ -1,0 +1,74 @@
+# Testing
+
+> **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §24 · [DECISIONS.md](DECISIONS.md) D-009, D-046, D-047 · [ARCHITECTURE.md](ARCHITECTURE.md)
+
+This file describes how the project is tested and how to run the checks. Update it when a new kind of test or a new check is added.
+
+## 1. Rules
+
+- **Never claim a test passed unless it ran and passed.** Never disable or skip a failing test to get a green run.
+- **Synthetic data only.** Fixtures and factories produce made-up values that are labelled as synthetic, such as `Synthetic item 001`. Never use real names, phone numbers, national IDs, salaries, or bank details.
+- **Backend integration tests run on PostgreSQL** (D-009), never SQLite.
+- **Tests are exempt from line limits** (Rule §2), but they are split by responsibility like any other code.
+- **Never cut coverage to meet a limit.**
+- **Warnings are errors.** A deprecation warning fails the run, so it is fixed before an upgrade breaks something.
+
+## 2. Commands
+
+Run these from the repository root. Docker Desktop must be running, with `docker compose up -d` started and a filled-in `.env` (see the README).
+
+| Purpose | Command |
+|---|---|
+| Every repository check (file lengths, their self-tests, secret scan) | `scripts/ci/repository-checks.sh` |
+| Every backend check (the same steps as CI) | `scripts/ci/backend-checks.sh` |
+| Backend tests only | `cd backend && uv run pytest` |
+| One test file or test | `cd backend && uv run pytest tests/shared/query/test_pagination.py -k walking` |
+| Lint, format, and types | `cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations` |
+| File-length check | `node scripts/check-file-lengths.mjs` |
+| File-length self-tests | `node --test 'scripts/**/*.test.mjs'` |
+
+`backend-checks.sh` runs, in order:
+
+1. `uv sync --locked`
+2. Ruff lint and format check
+3. mypy (strict)
+4. the single-migration-head check
+5. `alembic upgrade head` and `alembic check` (no drift between the models and the migrations)
+6. pytest
+7. `pip-audit` on the locked dependencies
+
+The mobile commands (`npm test`, lint, typecheck) are added with the mobile foundation (P1-16).
+
+## 3. Backend Test Layout
+
+| Folder | What it covers |
+|---|---|
+| `backend/tests/core/` | Configuration, localization, logging and redaction, the error envelope, the request-context middleware, health endpoints, the app factory |
+| `backend/tests/db/` | Migrations (upgrade, drift check, downgrade, upgrade again on a scratch database), database roles and privileges, savepoint isolation, the base model mixins |
+| `backend/tests/shared/` | Shared services, such as the query helpers: parsing, cursors, keyset pagination against PostgreSQL, and an end-to-end list endpoint |
+| `backend/tests/support/` | Helpers only, not tests: test-database lifecycle, fixture models, factories, HTTP client helpers |
+| `backend/app/modules/<module>/tests/` | Each module's own tests, from P1-08 onward |
+
+## 4. Test Database Lifecycle
+
+1. The test settings derive a database named `<database>_test` from the configured database, for example `ems_erp_test`. The harness refuses to run with production settings, or when the derived name is not a plain identifier.
+2. At the start of the session, the test database is dropped (if it exists) and created again, as `ems_owner`.
+3. Alembic migrates it to `head`. Tables used only by tests (`tests/support/models.py`) are then created from their own metadata, so Alembic never sees them.
+4. Tests connect as **`ems_app`**, the same least-privilege role the API uses (D-045). A missing grant therefore fails a test.
+5. Each test that uses `db_session` runs in a transaction that is always rolled back. Commits in the code under test become savepoints, so tests never see each other's data.
+6. At the end of the session, the test database is dropped.
+
+The migration tests use a second scratch database, `<name>_migrations_test`, so a downgrade never disturbs the main test database.
+
+## 5. Writing Tests
+
+- **Async:** tests are `async def` and run on one session-wide event loop (pytest-asyncio, `asyncio_mode = auto`).
+- **Database fixtures:** use `db_session` for repository and service tests. Use the factories in `tests/support/factories.py`, and add a factory per model as modules arrive.
+- **HTTP tests:** build an app with `app_with_routers(settings, router)`, and call it through `running_client(app)`. That runs the app's lifespan and uses httpx's ASGI transport, so there is no network and no real server.
+- **Errors:** assert on the stable `error.code` and the HTTP status, never on the localized message text.
+- **Pagination and filters:** compare paged results against an ordering computed in Python, and walk every page. Ties and `NULL` values must be present in the fixture data.
+- **Permissions and isolation** (from P1-08): every module tests the denied case and access from another organization, not only the allowed case.
+
+## 6. Continuous Integration
+
+`.github/workflows/ci.yml` runs the same two scripts on every push to `main` and every pull request (D-047). The backend job uses PostgreSQL 18.7 and Redis 8.12.2 service containers. A one-off step creates `ems_app` with the same script Docker Compose uses. There is no GitHub repository yet, so CI has only run locally so far.

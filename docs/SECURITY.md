@@ -280,14 +280,15 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 ## 12. Logging and Redaction
 
-- Logs are structured JSON on stdout. Each entry carries: timestamp, level, `request_id`, `user_id`, `organization_id`, route template, status, latency, and client version.
+- Logs are structured JSON on stdout. Each entry carries: timestamp, level, `request_id`, `user_id`, `organization_id`, the endpoint's operationId (instead of the route template, D-049), status, latency, and client version.
 - **Never logged:**
   - passwords, tokens, the `Authorization` header, OTP codes, recovery codes, presigned URLs
   - salaries, bank details, national IDs, medical data, payslip contents
 - A redaction filter masks these keys automatically:
   - credentials: `password`, `token`, `authorization`, `secret`, `otp`
   - personal and financial data: `salary`, `iban`, `account_number`, `national_id`, and others
-- Request and response bodies are **not** logged by default. Query strings are scrubbed.
+- Request and response bodies are **not** logged by default. The access log records no path or query values, only the operationId.
+- Implemented in P1-05 (`backend/app/core/logging.py`). Key matching is case-insensitive and applies to nested values.
 - Crash reports from the mobile app follow the same rules. Any crash-reporting service is an external data transfer and needs owner authorization.
 - Log retention is an **open owner question**. The proposed default is 90 days for application logs.
 

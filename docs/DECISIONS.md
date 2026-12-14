@@ -458,6 +458,111 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** The owner chose the defaults on 2026-12-14. Assumptions A-001, A-002 and A-010 are now confirmed.
 
+## Phase 1 Decisions (2026-12-14)
+
+### D-044 · 2026-12-14 · Accepted — Development infrastructure versions
+
+**Decision:** `docker-compose.yml` (Compose project name `ems-erp`) runs these pinned images:
+
+| Service | Image | Host ports |
+|---|---|---|
+| PostgreSQL | `postgres:18.7-alpine` | 5433 |
+| Redis | `redis:8.12.2-alpine`, password-protected, append-only file | 6379 |
+| Object storage | `cgr.dev/chainguard/minio:latest-dev`, pinned by digest | 9010 (API), 9011 (console) |
+| Mail | `axllent/mailpit:v1.35.1` | 1025 (SMTP), 8025 (UI) |
+
+- Every port is bound to `127.0.0.1`. Every service has a healthcheck. Required variables fail fast when they are missing.
+- Host ports avoid 5432 and 9000, which a local PostgreSQL or other tools often hold. All ports can be changed in `.env`.
+- The GitHub Actions backend job uses the same PostgreSQL and Redis images.
+
+**Why:**
+
+- PostgreSQL 18 is the newest major line with a full history of minor releases. 19.0 is the first release of its line. An upgrade is considered at a phase gate (R-010).
+- The MinIO community edition is archived upstream and its Docker Hub image has been removed. The Chainguard build is used **for development only**. The S3-compatible server for staging and production is chosen before the documents module (P2-06). See R-019.
+
+### D-045 · 2026-12-14 · Accepted — Two database roles
+
+**Decision:**
+
+- **`ems_owner`** owns the schema and runs migrations (`DATABASE_MIGRATION_URL`).
+- **`ems_app`** is the API's login (`DATABASE_URL`). It is not a superuser, cannot create databases or roles, and cannot run DDL. The first migration grants it `SELECT`, `INSERT`, `UPDATE` and `DELETE` on tables, and `USAGE` and `SELECT` on sequences, through `ALTER DEFAULT PRIVILEGES`.
+- A table that needs tighter rights revokes them in its own migration. For example, `audit_events` keeps only `INSERT` and `SELECT` (SECURITY §13).
+- The tests connect as `ems_app`, so a missing grant fails a test instead of production.
+
+**Why:** Least privilege at the database (SECURITY §4). A bug or injection in the API cannot change the schema or bypass append-only tables.
+
+### D-046 · 2026-12-14 · Accepted — Backend test harness
+
+**Decision:**
+
+- **pytest-asyncio** runs the async tests on one event loop per session. It is an extra development dependency (Apache-2.0, maintained by the pytest-dev organization).
+- **Test database:** each test session recreates `<database>_test`, migrates it with Alembic, and drops it at the end. The harness refuses production settings and any database name without the `_test` suffix.
+- **Isolation:** each test runs inside a transaction that is always rolled back. A commit in the code under test becomes a savepoint (`join_transaction_mode="create_savepoint"`).
+- **Fixture tables** use their own SQLAlchemy metadata (`tests/support/models.py`), so Alembic never sees them.
+- **Factories** are plain generic classes. No factory library is added.
+- **Warnings fail the run** (`filterwarnings = error`).
+- **pip-audit** (Apache-2.0, maintained by PyPA) audits the locked dependencies (SECURITY §18). It is an extra development dependency.
+
+**Why:** D-009 requires PostgreSQL for tests. Rolled-back transactions keep tests independent and fast. Treating warnings as errors surfaces deprecations before an upgrade breaks something.
+
+### D-047 · 2026-12-14 · Accepted — CI runs the same scripts as local development
+
+**Decision:**
+
+- `scripts/ci/repository-checks.sh` and `scripts/ci/backend-checks.sh` hold every check. The GitHub Actions workflow only prepares the environment and calls them, so a green local run means a green CI run.
+- Supply-chain controls:
+  - Actions are pinned by commit SHA.
+  - gitleaks and actionlint run from container images pinned by version and digest.
+  - The workflow token is read-only (`permissions: contents: read`).
+- **gitleaks** (MIT) scans the whole git history. `.gitleaks.toml` extends the default rules. Each allowlist entry must be narrow and give its reason. The first entry covers the example `Idempotency-Key` UUIDs in API_CONVENTIONS.
+- **mypy** (strict) also checks the tests and the migrations.
+- The mobile job is added with P1-16.
+
+**Why:** Rule §25 and SECURITY §18. There is no GitHub repository yet, so CI must be fully runnable locally.
+
+### D-048 · 2026-12-14 · Accepted — Backend runtime and library versions
+
+**Decision:** Python 3.14, FastAPI 0.168, SQLAlchemy 2.1 (async, with the 2.0-style API), Alembic 1.20, Pydantic 2.14, pydantic-settings 2.16, psycopg 3.3, redis-py 8.2, and uvicorn 0.57. Exact pins are in `backend/pyproject.toml` and `uv.lock`.
+
+**Why:** These are the current stable, mutually compatible releases. SQLAlchemy 2.1 is the current release of the 2.x API that Rule §1 refers to as "SQLAlchemy 2.0".
+
+### D-049 · 2026-12-14 · Accepted — API contract details settled while building the core
+
+**Decision:**
+
+- **Error codes:**
+  - New generic code `method_not_allowed` (405). The `Allow` header is kept.
+  - New field code `unknown_field`, for a body field that the request schema does not define. Request schemas reject unknown fields.
+  - Validation errors are classified by where they occur:
+
+    | Problem | Response |
+    |---|---|
+    | Body JSON that cannot be parsed | `400 malformed_request` |
+    | Body fields | `422 validation_error` |
+    | Query parameters | `400 invalid_query_parameter` |
+    | Path or header parameters | `400 malformed_request` |
+
+  - Error messages never echo the submitted value. Only safe constraint parameters are returned, such as lengths, bounds, and digit counts.
+- **OpenAPI:**
+  - Swagger UI is served at `/api/v1/docs` and the schema at `/api/v1/openapi.json`, outside production only.
+  - Each route's `operationId` is its route name.
+- **Access log:** each entry records the `operation` (the operationId) instead of the route template. FastAPI 0.168 includes routers lazily, and the full path template is not available through a public API. The operationId identifies the endpoint just as well, and no path or query values are logged.
+- **Cache-Control:** `no-store` is set on every `/api/` response, not only authenticated ones.
+- **Keyset pagination:**
+  - `NULL` values sort last in both directions.
+  - The `id` tiebreaker follows the direction of the last sort term.
+  - The cursor's fingerprint is the first 16 hex characters of a SHA-256 over the filters, sort, and search.
+  - Cursors are not signed. A cursor only carries values that the caller has already received, and every page re-applies the caller's scope.
+  - `eq` and `ne` filters accept at most 50 values each.
+
+**Why:** These details were left open in API_CONVENTIONS and had to be fixed to implement the error envelope, logging, and pagination (P1-05, P1-07).
+
+### D-050 · 2026-12-14 · Accepted — Migration file names
+
+**Decision:** Alembic files are named `YYYY_MM_DD_HHMM-<revision>_<slug>.py` (UTC). The template is typed, and Ruff formats every generated file. CI fails if there is more than one head, or if `alembic check` finds models that the migrations do not cover.
+
+**Why:** Date-prefixed names keep files in creation order. The head and drift checks catch a missing or conflicting migration before review.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)

@@ -135,9 +135,10 @@ The ERP must serve:
 | R-010 | Dependency churn (yearly Expo SDK and React Native upgrades) | Medium | Pinned versions, `npx expo install`, one SDK upgrade per phase gate with full tests |
 | R-011 | The push relay leaks metadata | Low | Generic payloads (Q-018) |
 | R-012 | Maintainability by a small team | Medium | The 150-line rules, the module boundaries, docs-as-code, tests per module |
-| R-013 | The repository path contains a space (`ERB system`), which can break native builds | Medium | The owner renames it to `ems-erp` before Phase 1 |
+| R-013 | The repository path contains a space (`ERP system`), which can break native builds | Medium | Rename the folder to `ems-erp` before the first native iOS build (P1-16). The backend is unaffected. Renaming only needs `uv sync` to recreate the virtual environment. |
 | R-014 | Legacy data migration quality | Medium | Validated import tools for each module, dry-run reports (Q-013) |
 | R-015 | Data leaking to an external AI provider | High | External providers disabled by default; admin authorization; restricted data never sent (D-031) |
 | R-016 | Industrial integration becomes an attack path into OT networks | High | Read-only gateway that pushes into the ERP, no inbound path, no control commands (D-032) |
-| R-017 | Environment not ready (Docker daemon stopped, missing tools) | Low | Prerequisites checklist before Phase 1 (IMPLEMENTATION_STATUS) |
+| R-017 | Environment not ready (Docker daemon stopped, missing tools) | Low | Resolved for the backend in P1-01 to P1-07: Docker runs, and `uv` and Python 3.14 are installed. The Android SDK is still missing (D-020). |
 | R-018 | A misconfigured approval workflow blocks operations | Medium | Workflow validation on publish, versioning, escalation, an audited admin override (`approvals.workflows.manage`) |
+| R-019 | The MinIO community edition is archived upstream, and its Docker Hub image was removed. The on-premises S3-compatible server is not yet chosen. | Medium | Development uses the Chainguard MinIO build, pinned by digest (D-044). The application talks to storage only through the S3 API. Before the documents module (P2-06), choose and record the staging and production server. Candidates: a maintained MinIO build, SeaweedFS, Garage, or a cloud object store. |

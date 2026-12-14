@@ -300,17 +300,20 @@ Never build a per-module approval, notification, or permission engine.
 
 ## Commands
 
-Nothing has been scaffolded yet. When scaffolding, create these entry points and keep this table up to date:
+Run from the repository root unless a `cd` is shown. Details are in [docs/TESTING.md](docs/TESTING.md). Keep this table up to date.
 
-| Purpose | Planned command |
+| Purpose | Command |
 |---|---|
-| Mobile lint, format, and types | `cd mobile && npm run lint && npm run format:check && npm run typecheck` |
-| Mobile tests | `cd mobile && npm test` |
-| File-length check | `cd mobile && npm run check:file-lengths` |
-| Backend lint, format, and types | `cd backend && ruff check . && ruff format --check . && mypy app` |
-| Backend tests (real PostgreSQL) | `cd backend && pytest` |
-| Migrations | `cd backend && alembic revision --autogenerate -m "<msg>"` then `alembic upgrade head` |
-| Local stack | `docker compose up` |
+| Local stack (PostgreSQL, Redis, MinIO, Mailpit) | `docker compose up -d` (needs a filled-in `.env`; see README) |
+| All repository checks, as in CI | `scripts/ci/repository-checks.sh` |
+| All backend checks, as in CI | `scripts/ci/backend-checks.sh` |
+| File-length check | `node scripts/check-file-lengths.mjs` (self-tests: `node --test 'scripts/**/*.test.mjs'`) |
+| Backend lint, format, and types | `cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations` |
+| Backend tests (real PostgreSQL) | `cd backend && uv run pytest` |
+| Migrations | `cd backend && uv run alembic revision --autogenerate -m "<msg>"` then `uv run alembic upgrade head` |
+| Run the API | `cd backend && uv run uvicorn app.main:create_app --factory --reload --no-access-log` |
+| Mobile lint, format, and types (planned, P1-16) | `cd mobile && npm run lint && npm run format:check && npm run typecheck` |
+| Mobile tests (planned, P1-16) | `cd mobile && npm test` |
 
 ## Workflow for Every Task (Rule §28)
 
@@ -406,5 +409,5 @@ Docs are created when they first have real content. There are no empty placehold
 | [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) | Phase, progress, known issues, next task. Update every session. | exists |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Change history | exists |
 | docs/COMPONENT_LIBRARY.md | Shared components, props, usage | with the first shared component (Phase 1) |
-| docs/TESTING.md | Test strategy and commands | with the first tests (Phase 1) |
+| [docs/TESTING.md](docs/TESTING.md) | Test strategy, commands, test-database lifecycle | exists |
 | docs/DEPLOYMENT.md | Deployment, backup and restore runbooks | Phase 11 |

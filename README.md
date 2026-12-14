@@ -1,0 +1,64 @@
+# EMS ERP
+
+Enterprise resource planning for **Engineering Management Systems (EMS)**: a React Native (Expo) mobile app for Android and iOS, backed by a FastAPI modular-monolith API on PostgreSQL. Arabic (RTL) and English (LTR).
+
+- **Engineering rules:** [CLAUDE.md](CLAUDE.md) and [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md)
+- **Architecture:** [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
+- **Where the project stands:** [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md)
+- **Testing:** [docs/TESTING.md](docs/TESTING.md)
+
+## Repository Layout
+
+| Folder | Contents |
+|---|---|
+| `backend/` | FastAPI API, Alembic migrations, backend tests |
+| `mobile/` | Expo app (from P1-16) |
+| `infrastructure/` | Docker support files, later Nginx and monitoring |
+| `scripts/` | Repository tooling: the file-length check and the CI scripts |
+| `docs/` | Requirements, architecture, and decisions |
+
+## Prerequisites
+
+- Docker Desktop (running)
+- [uv](https://docs.astral.sh/uv/) for Python. It installs the pinned Python version itself.
+- Node.js 24
+
+## Local Setup
+
+1. Create your environment file and replace every `change-me` value:
+
+   ```sh
+   cp .env.example .env
+   ```
+
+2. Start PostgreSQL, Redis, MinIO, and Mailpit:
+
+   ```sh
+   docker compose up -d
+   docker compose ps        # every service should be "healthy"
+   ```
+
+3. Install the backend and apply the migrations:
+
+   ```sh
+   cd backend
+   uv sync
+   uv run alembic upgrade head
+   ```
+
+4. Run the API on <http://localhost:8000> (Swagger UI at `/api/v1/docs` outside production):
+
+   ```sh
+   uv run uvicorn app.main:create_app --factory --reload --no-access-log
+   ```
+
+## Checks
+
+The same scripts run locally and in GitHub Actions:
+
+```sh
+scripts/ci/repository-checks.sh   # file-length check, its self-tests, secret scan
+scripts/ci/backend-checks.sh      # ruff, mypy, migrations, pytest, dependency audit
+```
+
+Mailpit's inbox is at <http://localhost:8025>. Development data is always synthetic.

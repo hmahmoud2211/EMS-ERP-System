@@ -2,6 +2,43 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-14: Phase 1, Increment 1 (P1-01 to P1-07)
+
+On branch `feature/core-foundation`.
+
+### Added
+
+- **Repository (P1-01):** git, `.gitignore`, `.editorconfig`, `.gitattributes`, `.env.example` with placeholders only, and `README.md` with the local setup.
+- **Local stack (P1-02):** `docker-compose.yml` with PostgreSQL 18.7, Redis 8.12.2, MinIO and Mailpit. Every service has a healthcheck and every port is bound to localhost. A first-start script creates the least-privilege `ems_app` role (D-044, D-045).
+- **File-length check (P1-03):** `scripts/check-file-lengths.mjs` enforces the Rule §2 limits (errors for screens and UI components, warnings for the soft limits). It has 29 self-tests.
+- **CI (P1-04):** `.github/workflows/ci.yml` calls `scripts/ci/repository-checks.sh` and `scripts/ci/backend-checks.sh`, which also run locally. Actions are pinned by SHA. The checks include gitleaks with a narrow allowlist in `.gitleaks.toml`, and pip-audit (D-047).
+- **Backend skeleton (P1-05):**
+  - FastAPI app factory, typed settings, async SQLAlchemy session, Redis client
+  - base model with UUIDv7 keys, timestamps, optimistic-lock version, and the constraint naming convention
+  - the AR/EN error envelope with stable codes
+  - request-ID and locale middleware
+  - JSON logging with redaction of sensitive keys
+  - `/health/live` and `/health/ready`
+  - the module registry
+- **Migrations and tests (P1-06):** Alembic, with a first migration that grants table rights to the app role. A PostgreSQL test harness: a per-session test database, rolled-back transactions, factories, and HTTP test helpers (D-046).
+- **Query helpers (P1-07):** allowlisted filters, sorting and search, keyset pagination with fingerprinted cursors, and a reusable list-query dependency that documents its parameters in OpenAPI.
+- `docs/TESTING.md`.
+- DECISIONS D-044 to D-050, and risk R-019 (choosing an S3-compatible server).
+
+### Changed
+
+- `API_CONVENTIONS.md`:
+  - new generic code `method_not_allowed` and field code `unknown_field`
+  - path and header validation errors return `400 malformed_request`
+  - `Cache-Control: no-store` on every `/api/` response
+  - the Swagger UI and OpenAPI paths are set
+  - the readiness check list is documented
+- `SECURITY.md` §12: access logs record the operationId, not the route template. Redaction is implemented.
+- `DATABASE_SCHEMA.md` §1: PostgreSQL 18 pinned; the two database roles.
+- `PROJECT_CONTEXT.md`: R-013 and R-017 updated.
+- `CLAUDE.md`: real commands in the commands table; TESTING.md marked as existing.
+- `IMPLEMENTATION_STATUS.md`: Phase 1 in progress.
+
 ## 2026-12-14: Phase 0 Signed Off
 
 ### Changed
