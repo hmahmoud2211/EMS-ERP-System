@@ -111,6 +111,7 @@ export function DateField({
               accentColor={colors.primary}
               {...limits}
               onValueChange={(_event, date) => pick(date)}
+              style={styles.picker}
             />
             <AppButton label={t('actions.done')} onPress={() => setOpen(false)} />
             {clearing && (
@@ -125,4 +126,6 @@ export function DateField({
 
 const useStyles = createStyles(({ spacing }) => ({
   body: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+  // The system's month is narrower than the sheet.
+  picker: { alignSelf: 'center' },
 }));

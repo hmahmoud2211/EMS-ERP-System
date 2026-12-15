@@ -5,7 +5,7 @@ import { Alert } from 'react-native';
 import { useConfirm } from '@/hooks/useConfirm';
 import { savePreferencesNow, usePreferencesStore } from '@/stores/preferencesStore';
 
-import { applyDirection, directionMatches, reloadApp } from './direction';
+import { applyDirection, applySystemLanguage, directionMatches, reloadApp } from './direction';
 import type { Language } from './languages';
 
 export type LanguageSwitch = 'switched' | 'cancelled' | 'restarting' | 'reopen';
@@ -47,6 +47,7 @@ export function useLanguageSwitch({ beforeApply }: LanguageSwitchOptions = {}): 
       setLanguage(next);
       await savePreferencesNow();
       applyDirection(next);
+      applySystemLanguage(next);
       if (reloadApp()) return 'restarting';
       Alert.alert(t('language.reopenTitle'), t('language.reopenMessage', { language }));
       return 'reopen';

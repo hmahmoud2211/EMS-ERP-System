@@ -1,7 +1,14 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { act, renderHook } from '@testing-library/react-native';
 import type { ReactNode } from 'react';
-import { Alert, type AlertButton, DevSettings, I18nManager } from 'react-native';
+import {
+  Alert,
+  type AlertButton,
+  DevSettings,
+  I18nManager,
+  Platform,
+  Settings,
+} from 'react-native';
 
 import {
   applyDirection,
@@ -10,8 +17,11 @@ import {
   type LanguageSwitch,
   type LanguageSwitchOptions,
   useLanguageSwitch,
+  useNativeLanguage,
 } from '@/localization';
 import { usePreferencesStore } from '@/stores/preferencesStore';
+
+import { applySystemLanguage } from '../direction';
 
 function wrapper({ children }: { children: ReactNode }) {
   return <I18nProvider language="en">{children}</I18nProvider>;
@@ -41,6 +51,7 @@ beforeEach(async () => {
   jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => undefined);
   jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => undefined);
   jest.spyOn(DevSettings, 'reload').mockImplementation(() => undefined);
+  jest.spyOn(Settings, 'set').mockImplementation(() => undefined);
   usePreferencesStore.setState({ language: 'en' });
   await AsyncStorage.clear();
 });
@@ -62,6 +73,35 @@ describe('direction', () => {
     applyDirection('en');
     expect(I18nManager.allowRTL).toHaveBeenLastCalledWith(false);
     expect(I18nManager.forceRTL).toHaveBeenLastCalledWith(false);
+  });
+
+  it('tells iOS the language, and leaves Android alone', () => {
+    applySystemLanguage('ar');
+    expect(Settings.set).toHaveBeenCalledWith({ AppleLanguages: ['ar'] });
+    jest.mocked(Settings.set).mockClear();
+    jest.replaceProperty(Platform, 'OS', 'android');
+    applySystemLanguage('ar');
+    expect(Settings.set).not.toHaveBeenCalled();
+  });
+});
+
+describe('useNativeLanguage', () => {
+  it('passes on a choice, at the start and when it changes', async () => {
+    usePreferencesStore.setState({ language: 'ar' });
+    await renderHook(() => useNativeLanguage());
+    expect(I18nManager.forceRTL).toHaveBeenLastCalledWith(true);
+    expect(Settings.set).toHaveBeenLastCalledWith({ AppleLanguages: ['ar'] });
+
+    await act(async () => usePreferencesStore.getState().setLanguage('en'));
+    expect(I18nManager.forceRTL).toHaveBeenLastCalledWith(false);
+    expect(Settings.set).toHaveBeenLastCalledWith({ AppleLanguages: ['en'] });
+  });
+
+  it('goes on following the device while nobody chose', async () => {
+    usePreferencesStore.setState({ language: null });
+    await renderHook(() => useNativeLanguage());
+    expect(I18nManager.forceRTL).toHaveBeenCalled();
+    expect(Settings.set).not.toHaveBeenCalled();
   });
 });
 
@@ -97,6 +137,7 @@ describe('useLanguageSwitch', () => {
     const saved = JSON.parse((await AsyncStorage.getItem('ems.preferences')) ?? '{}');
     expect(saved.state.language).toBe('ar');
     expect(I18nManager.forceRTL).toHaveBeenCalledWith(true);
+    expect(Settings.set).toHaveBeenCalledWith({ AppleLanguages: ['ar'] });
     expect(DevSettings.reload).toHaveBeenCalledTimes(1);
   });
 

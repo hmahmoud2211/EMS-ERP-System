@@ -9,6 +9,7 @@ export { timeZoneLabel, useTimeZone } from './timeZone';
 export { NAMESPACES, type Namespace } from './resources';
 export { useFormatters } from './useFormatters';
 export { currentLanguage, useLanguage } from './useLanguage';
+export { useNativeLanguage } from './useNativeLanguage';
 export {
   type LanguageSwitch,
   type LanguageSwitchOptions,

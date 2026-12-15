@@ -1,9 +1,9 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { type ReactNode, useEffect, useMemo } from 'react';
+import { type ReactNode, useMemo } from 'react';
 
 import { queryClient, useAppFocus, useNetworkStatus } from '@/api';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
-import { applyDirection, I18nProvider, scriptOf, useLanguage } from '@/localization';
+import { I18nProvider, scriptOf, useLanguage, useNativeLanguage } from '@/localization';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import { type Branding, type ThemePreference, ThemeProvider } from '@/theme';
 
@@ -36,10 +36,7 @@ function ThemedProviders({ children }: { children: ReactNode }) {
   const branding = useBranding();
   useAppFocus();
   useNetworkStatus();
-  useEffect(() => {
-    // Keeps the native direction flags on the language's, for the next start (D-008).
-    applyDirection(language);
-  }, [language]);
+  useNativeLanguage();
   return (
     <I18nProvider language={language} timeZone={account?.timezone}>
       <ThemeProvider preference={themePreference} script={scriptOf(language)} branding={branding}>
