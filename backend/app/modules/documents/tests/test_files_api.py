@@ -12,7 +12,6 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.integrations.object_storage import ObjectStorage
-from app.modules.approvals.models import GENERIC_REQUEST
 from app.modules.approvals.tests.requests import form_schema, form_version, request_type
 from app.modules.approvals.tests.support import published_workflow, user_step
 from app.modules.documents.enums import Confidentiality
@@ -104,7 +103,10 @@ async def test_an_approver_downloads_what_a_request_attaches(
     field = {"key": "quote", "type": "file", "label_en": "Quotation", "required": True}
     version = await form_version(db_session, organization_id, form_schema(field))
     workflow_id = await published_workflow(
-        db_session, organization_id, [user_step(1, approver)], entity_type=GENERIC_REQUEST
+        db_session,
+        organization_id,
+        [user_step(1, approver)],
+        entity_type="approvals.generic_request",
     )
     kind = await request_type(db_session, organization_id, workflow_id, version.form_definition_id)
     type_id = str(kind.id)

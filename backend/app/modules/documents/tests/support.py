@@ -12,9 +12,14 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.access.tests.factories import AccessRecords
-from app.modules.approvals.models import RequestType, WorkflowTask
 from app.modules.approvals.tests.requests import request_type
-from app.modules.approvals.tests.support import Person, Staff, published_workflow, user_step
+from app.modules.approvals.tests.support import (
+    Person,
+    Staff,
+    latest_task,
+    published_workflow,
+    user_step,
+)
 from app.modules.documents.enums import Confidentiality, DocumentStatus, RetentionAction
 from app.modules.documents.models import (
     DOCUMENT_TYPE,
@@ -50,6 +55,14 @@ def switched_on(registry: ModuleRegistry) -> None:
 def reach_of(*people: Person) -> Reach:
     """What a narrow grant covers: these people's records."""
     return Reach(user_ids=frozenset(person.user_id for person in people))
+
+
+@dataclass(frozen=True)
+class ApprovalWay:
+    """A request type documents can be submitted under."""
+
+    request_type_id: uuid.UUID
+    workflow_id: uuid.UUID
 
 
 @dataclass
@@ -179,7 +192,7 @@ class Library:
         await self.session.commit()
         return record.id
 
-    async def approved_by(self, *approvers: Person, **workflow: Any) -> RequestType:
+    async def approved_by(self, *approvers: Person, **workflow: Any) -> ApprovalWay:
         """The organization's request type for documents: one step for each of the approvers."""
         workflow_id = await published_workflow(
             self.session,
@@ -191,8 +204,9 @@ class Library:
         kind = await request_type(
             self.session, self.organization_id, workflow_id, None, entity_type=DOCUMENT_TYPE
         )
+        way = ApprovalWay(kind.id, workflow_id)
         await self.session.commit()
-        return kind
+        return way
 
     async def reload(self, document_id: uuid.UUID) -> Document:
         statement = (
@@ -216,10 +230,4 @@ class Library:
 
     async def task_of(self, person: Person) -> uuid.UUID:
         """The person's latest approval task."""
-        statement = (
-            select(WorkflowTask.id)
-            .where(WorkflowTask.assignee_user_id == person.user_id)
-            .order_by(WorkflowTask.id.desc())
-            .limit(1)
-        )
-        return (await self.session.execute(statement)).scalar_one()
+        return await latest_task(self.session, person)

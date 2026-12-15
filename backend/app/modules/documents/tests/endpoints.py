@@ -48,7 +48,7 @@ def placeholder_records() -> DocumentRecords:
 
 async def document_records(library: Library, registry: ModuleRegistry) -> DocumentRecords:
     librarian, owner, approver = [await library.person() for _ in range(3)]
-    kind = await library.approved_by(approver, cancellable_in_review=True)
+    way = await library.approved_by(approver, cancellable_in_review=True)
     document_id = await library.document(owner)
     pending_id = await library.document(owner, status=DocumentStatus.IN_REVIEW)
     subject = ApprovalSubject(
@@ -58,9 +58,9 @@ async def document_records(library: Library, registry: ModuleRegistry) -> Docume
         requester_user_id=owner.user_id,
         reference="DOC-TEST-PENDING",
         facts={"confidentiality": "internal", "category": None},
-        request_type_id=kind.id,
+        request_type_id=way.request_type_id,
     )
-    await submit(library.session, registry, subject, kind.workflow_definition_id)
+    await submit(library.session, registry, subject, way.workflow_id)
     file_id = await library.version(document_id, owner)
     upload_id = await library.upload(librarian)
     await library.session.commit()

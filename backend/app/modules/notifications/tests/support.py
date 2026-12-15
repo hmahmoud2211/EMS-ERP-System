@@ -210,6 +210,14 @@ async def recorded(session: AsyncSession, event_id: uuid.UUID) -> dict[uuid.UUID
     return {row.recipient_user_id: row for row in (await session.execute(statement)).scalars()}
 
 
+async def told_about(session: AsyncSession, entity_id: uuid.UUID) -> list[Notification]:
+    """The notifications about a record, oldest first, for the tests of the module that owns it."""
+    statement = (
+        select(Notification).where(Notification.entity_id == entity_id).order_by(Notification.id)
+    )
+    return list((await session.execute(statement)).scalars())
+
+
 async def deliveries(
     session: AsyncSession, notification_id: uuid.UUID
 ) -> dict[str, NotificationDelivery]:

@@ -297,6 +297,27 @@ class Review:
         return list((await self.session.execute(statement)).scalars())
 
 
+async def approval_of(session: AsyncSession, entity_id: uuid.UUID) -> WorkflowInstance:
+    """The record's only approval, for the tests of the module that owns the record."""
+    statement = (
+        select(WorkflowInstance)
+        .where(WorkflowInstance.entity_id == entity_id)
+        .execution_options(populate_existing=True)
+    )
+    return (await session.execute(statement)).scalar_one()
+
+
+async def latest_task(session: AsyncSession, person: Person) -> uuid.UUID:
+    """The person's latest approval task."""
+    statement = (
+        select(WorkflowTask.id)
+        .where(WorkflowTask.assignee_user_id == person.user_id)
+        .order_by(WorkflowTask.id.desc())
+        .limit(1)
+    )
+    return (await session.execute(statement)).scalar_one()
+
+
 def caller(grants: GrantTable, organization_id: uuid.UUID, person: Person, *codes: str) -> Caller:
     """The person as an API caller holding `codes`, by default `approvals.tasks.act`."""
     grants.grant(person.user_id, organization_id, *(codes or (permissions.TASKS_ACT,)))

@@ -7,7 +7,6 @@ from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.i18n import SUPPORTED_LOCALES, has_message, translate
@@ -23,7 +22,7 @@ from app.modules.documents.events import (
 from app.modules.documents.permissions import RETENTION_MANAGE
 from app.modules.documents.services.expiry import remind_of_expiry
 from app.modules.documents.tests.support import Library
-from app.modules.notifications.models import Notification
+from app.modules.notifications.tests.support import told_about
 from app.modules.users.interface import User, UserStatus
 from app.shared.registries import ModuleRegistry
 from app.shared.services.jobs import JobContext
@@ -155,8 +154,7 @@ async def test_a_reminder_reaches_the_owners_notifications(
     document_id = await library.document(owner, expires_on=TODAY, title="Secret title")
     await remind_of_expiry(jobs, TODAY)
     await dispatch(db_session, registry)
-    statement = select(Notification).where(Notification.entity_id == document_id)
-    (notification,) = (await db_session.execute(statement)).scalars()
+    [notification] = await told_about(db_session, document_id)
     assert notification.recipient_user_id == owner.user_id
     assert notification.link == f"/documents/{document_id}"
     assert "Secret" not in str(notification.params)

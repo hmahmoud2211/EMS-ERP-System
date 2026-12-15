@@ -9,10 +9,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.approvals.models import WorkflowInstance
-from app.modules.approvals.permissions import TASKS_ACT
 from app.modules.approvals.tests.requests import request_type
-from app.modules.approvals.tests.support import Person, published_workflow, user_step
+from app.modules.approvals.tests.support import Person, approval_of, published_workflow, user_step
 from app.modules.documents.enums import Confidentiality, DocumentStatus
 from app.modules.documents.models import DOCUMENT_TYPE, DocumentVersion
 from app.modules.documents.permissions import UPDATE, VIEW
@@ -25,6 +23,7 @@ from tests.support.api import error_code, field_errors
 from tests.support.http import app_of
 
 TASKS = "/api/v1/approval-tasks"
+TASKS_ACT = "approvals.tasks.act"
 
 
 @dataclass
@@ -66,11 +65,6 @@ class Desk:
 async def desk(client: httpx.AsyncClient, library: Library) -> Desk:
     owner, approver = await library.person(), await library.person()
     return Desk(client, library, owner, approver, await library.document(owner))
-
-
-async def instance_of(session: AsyncSession, document_id: uuid.UUID) -> WorkflowInstance:
-    statement = select(WorkflowInstance).where(WorkflowInstance.entity_id == document_id)
-    return (await session.execute(statement.execution_options(populate_existing=True))).scalar_one()
 
 
 async def approved_at(session: AsyncSession, document_id: uuid.UUID) -> list[bool]:
@@ -115,7 +109,7 @@ async def test_approvers_see_the_number_and_never_the_title(
     await desk.library.approved_by(desk.approver)
     await desk.act("submit")
     document = await desk.library.reload(desk.document_id)
-    instance = await instance_of(db_session, desk.document_id)
+    instance = await approval_of(db_session, desk.document_id)
     assert instance.reference == document.number
     assert document.title not in str(instance.facts)
 
@@ -130,7 +124,7 @@ async def test_workflows_route_by_the_stricter_level_and_the_category(
     )
     await desk.library.approved_by(desk.approver)
     assert (await desk.act("submit")).status_code == 200
-    facts = (await instance_of(db_session, desk.document_id)).facts
+    facts = (await approval_of(db_session, desk.document_id)).facts
     assert (facts["confidentiality"], facts["category"]) == ("confidential", "contracts")
 
 
@@ -164,7 +158,7 @@ async def test_a_returned_document_goes_back_to_the_same_approval(
     editor = desk.library.caller(await desk.library.person(), VIEW, UPDATE)
     response = await desk.act("submit", editor)
     assert response.status_code == 200, response.text
-    instance = await instance_of(db_session, desk.document_id)
+    instance = await approval_of(db_session, desk.document_id)
     assert (instance.status, instance.requester_user_id) == ("in_review", desk.owner.user_id)
     assert (await desk.decide("approve")).status_code == 200
     assert await desk.status() == "approved"
@@ -181,7 +175,7 @@ async def test_whoever_uploads_the_correction_cannot_approve_it(
     await desk.library.version(desk.document_id, editor)
     response = await desk.act("submit", desk.library.caller(editor, VIEW, UPDATE))
     assert response.status_code == 200, response.text
-    instance = await instance_of(db_session, desk.document_id)
+    instance = await approval_of(db_session, desk.document_id)
     assert instance.requester_user_id == desk.owner.user_id
     assert instance.prepared_by_user_id == editor.user_id
 
@@ -223,14 +217,14 @@ async def test_a_correction_no_step_applies_to_any_more_is_approved_at_once(desk
 
 
 async def test_several_request_types_need_a_choice(desk: Desk, db_session: AsyncSession) -> None:
-    kinds = [await desk.library.approved_by(desk.approver) for _ in range(2)]
-    chosen = kinds[1].id
+    ways = [await desk.library.approved_by(desk.approver) for _ in range(2)]
+    chosen = ways[1].request_type_id
     unchosen = await desk.act("submit")
     assert field_errors(unchosen) == {("request_type_id", "required")}
     unknown = await desk.act("submit", request_type_id=str(uuid.uuid7()))
     assert field_errors(unknown) == {("request_type_id", "invalid_reference")}
     assert (await desk.act("submit", request_type_id=str(chosen))).status_code == 200
-    assert (await instance_of(db_session, desk.document_id)).request_type_id == chosen
+    assert (await approval_of(db_session, desk.document_id)).request_type_id == chosen
 
 
 async def test_without_a_request_type_there_is_no_approval(desk: Desk) -> None:

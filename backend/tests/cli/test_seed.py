@@ -199,6 +199,7 @@ async def test_the_people_get_their_roles_access(
     assert access.permissions == {
         "approvals.requests.create": DataScope.ORGANIZATION,
         "approvals.tasks.act": DataScope.ORGANIZATION,
+        "documents.view": DataScope.ORGANIZATION,
         "employees.directory.view": DataScope.ORGANIZATION,
         "organizations.view": DataScope.ORGANIZATION,
     }
