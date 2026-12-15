@@ -12,6 +12,7 @@ from tests.support.api import error_code
 DIRECTORY = "/api/v1/employee-directory"
 ENTRY_FIELDS = {
     "id",
+    "user_id",
     "full_name_en",
     "full_name_ar",
     "work_email",
