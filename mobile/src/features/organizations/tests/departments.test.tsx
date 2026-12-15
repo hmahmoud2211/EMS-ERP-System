@@ -43,7 +43,7 @@ const typing = () => act(async () => jest.advanceTimersByTime(300));
 const sent = (method: string, url: string) =>
   JSON.parse(String(requestsTo(method, url)[0]?.data)) as Record<string, unknown>;
 
-function departmentsApi() {
+function departmentsApi(bootstrap = MANAGER) {
   return apiRoutes(
     {
       'get /departments': page([ENGINEERING, FINANCE, PLC, SCADA]),
@@ -52,7 +52,7 @@ function departmentsApi() {
       'get /teams': page([TEAM]),
       'post /teams': { status: 201, data: TEAM },
     },
-    { '/me/bootstrap': MANAGER },
+    { '/me/bootstrap': bootstrap },
   );
 }
 
@@ -98,6 +98,7 @@ describe('the departments tree', () => {
 
     expect(await screen.findByText('Engineering (synthetic)')).toBeOnTheScreen();
     expect(screen.getByText('Whole organization')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Deactivate' })).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Teams' }));
     await waitFor(() => expect(router.getPathname()).toBe('/admin/departments/scada/teams'));
     expect(await screen.findByText('Night shift (synthetic)')).toBeOnTheScreen();
@@ -118,6 +119,15 @@ describe('the departments tree', () => {
       name_ar: 'الوردية الصباحية',
       department_id: 'scada',
     });
+  });
+
+  it('shows a reader a department without its changes', async () => {
+    answerApi(departmentsApi(adminBootstrap({ 'organizations.view': 'organization' })));
+    await startApp('/admin/departments/scada');
+
+    expect(await screen.findByText('Engineering (synthetic)')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Deactivate' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeOnTheScreen();
   });
 
   it('creates a department and opens it', async () => {

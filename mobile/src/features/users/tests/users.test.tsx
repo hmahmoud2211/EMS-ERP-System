@@ -41,6 +41,7 @@ describe('the users list', () => {
       screen.getByRole('button', { name: 'Carol (synthetic), carol@example.test, Locked' }),
     ).toBeOnTheScreen();
     expect(requestsTo('get', '/users')[0]?.params).toEqual({ limit: 30, sort: 'display_name' });
+    expect(screen.getByRole('button', { name: 'New user' })).toBeOnTheScreen();
   });
 
   it('searches on the API once typing pauses, and clears the search', async () => {
@@ -71,8 +72,9 @@ describe('the users list', () => {
       ),
     );
     const router = await startApp('/admin/users');
+    const alice = await screen.findByRole('button', { name: /^Alice/ });
     expect(screen.queryByRole('button', { name: 'New user' })).not.toBeOnTheScreen();
-    await fireEvent.press(await screen.findByRole('button', { name: /^Alice/ }));
+    await fireEvent.press(alice);
 
     await waitFor(() => expect(router.getPathname()).toBe('/admin/users/alice'));
     expect(await screen.findByRole('header', { name: 'Alice (synthetic)' })).toBeOnTheScreen();

@@ -131,6 +131,26 @@ describe('an account’s roles', () => {
     );
   });
 
+  it('keeps the role when the removal is cancelled', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      (buttons as AlertButton[] | undefined)?.[0]?.onPress?.();
+    });
+    answerApi(rolesOfDana([assignment('a1')]));
+    await startApp(URL);
+    await fireEvent.press(await screen.findByRole('button', { name: /^Site_engineer/ }));
+
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalled());
+    expect(requestsTo('post', '/role-assignments/a1/actions/revoke')).toEqual([]);
+  });
+
+  it('is closed without access.assignments.view, and asks the API nothing', async () => {
+    answerApi(rolesOfDana([], adminBootstrap({ 'users.view': 'organization' })));
+    await startApp(URL);
+
+    expect(await screen.findByText('No access')).toBeOnTheScreen();
+    expect(requestsTo('get', '/role-assignments')).toEqual([]);
+  });
+
   it('assigns a role in one branch', async () => {
     answerApi(rolesOfDana([]));
     await startApp(URL);

@@ -121,10 +121,24 @@ describe('an employee', () => {
     expect(screen.getByText('Omar (synthetic)')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: Active')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Reinstate' })).not.toBeOnTheScreen();
+    // Deleting needs its own grant.
+    expect(screen.queryByRole('button', { name: 'Delete' })).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Suspend' }));
 
     expect(await screen.findByText('Employee suspended')).toBeOnTheScreen();
     expect(sent('/employees/hana/actions/suspend')).toEqual({ version: 6 });
+  });
+
+  it('stays active when the suspension is cancelled', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      (buttons as AlertButton[] | undefined)?.[0]?.onPress?.();
+    });
+    answerApi(employeesApi());
+    await startApp('/employees/hana');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Suspend' }));
+
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalled());
+    expect(requestsTo('post', '/employees/hana/actions/suspend')).toEqual([]);
   });
 
   it('ends an employment on the day picked', async () => {

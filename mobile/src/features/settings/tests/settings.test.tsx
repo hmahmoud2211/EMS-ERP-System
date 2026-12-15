@@ -114,6 +114,18 @@ describe('organization settings', () => {
     );
   });
 
+  it('keeps a module on when switching it off is cancelled', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      buttons?.[0]?.onPress?.();
+    });
+    answerApi(settingsApi(MANAGER));
+    await startApp('/admin/settings/modules');
+    await fireEvent(await screen.findByRole('switch', { name: 'Employees' }), 'valueChange', false);
+
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalled());
+    expect(requestsTo('put', '/module-settings/employees')).toEqual([]);
+  });
+
   it('shows modules to a reader without letting them switch any', async () => {
     answerApi(settingsApi(READER));
     await startApp('/admin/settings/modules');
@@ -151,7 +163,13 @@ describe('organization settings', () => {
     );
     await startApp('/admin/settings/feature-flags');
 
-    await fireEvent.press(await screen.findByRole('button', { name: 'Every organization: Off' }));
+    // The organization inherits the deployment's choice, not the built-in default.
+    expect(
+      await screen.findByRole('button', {
+        name: 'This organization: Like every organization (Off)',
+      }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Every organization: Off' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'The built-in default (On)' }));
 
     expect(await screen.findByText('Saved')).toBeOnTheScreen();

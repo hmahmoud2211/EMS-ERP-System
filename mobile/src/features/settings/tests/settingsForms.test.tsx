@@ -38,10 +38,10 @@ const echo =
 
 const sent = (url: string) => JSON.parse(String(requestsTo('put', url)[0]?.data));
 
-function formsApi(permissions: Record<string, string>) {
+function formsApi(permissions: Record<string, string>, policy = POLICY) {
   return apiRoutes(
     {
-      'get /password-policy': { status: 200, data: POLICY },
+      'get /password-policy': { status: 200, data: policy },
       'put /password-policy': echo({ ...POLICY, customized: true }),
       'get /branding': { status: 200, data: { primary_color: null, secondary_color: null } },
       'put /branding': echo({}),
@@ -81,6 +81,19 @@ describe('the password policy', () => {
       max_age_days: 90,
       mfa_required: true,
     });
+  });
+
+  it('sends no expiry when the days are left empty', async () => {
+    const manage = { 'settings.password_policy.manage': 'organization' };
+    answerApi(formsApi(manage, { ...POLICY, max_age_days: 90, customized: true }));
+    await startApp('/admin/settings/password-policy');
+    const days = await screen.findByLabelText('Days before a password expires');
+    expect(days).toHaveDisplayValue('90');
+    await fireEvent.changeText(days, ' ');
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+
+    expect(await screen.findByText('Password policy saved')).toBeOnTheScreen();
+    expect(sent('/password-policy')).toMatchObject({ max_age_days: null });
   });
 
   it('shows the policy to a reader without Save', async () => {

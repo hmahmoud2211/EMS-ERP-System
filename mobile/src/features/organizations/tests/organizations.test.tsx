@@ -95,6 +95,27 @@ describe('an organization', () => {
     expect(body('post', '/organizations/group/actions/deactivate')).toEqual({ version: 4 });
   });
 
+  it('stays active when the deactivation is cancelled', async () => {
+    jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+      (buttons as AlertButton[] | undefined)?.[0]?.onPress?.();
+    });
+    answerApi(organizationsApi());
+    await startApp('/admin/organizations/group');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Deactivate' }));
+
+    await waitFor(() => expect(Alert.alert).toHaveBeenCalled());
+    expect(requestsTo('post', '/organizations/group/actions/deactivate')).toEqual([]);
+  });
+
+  it('offers a reader no changes', async () => {
+    answerApi(organizationsApi(adminBootstrap({ 'organizations.view': 'organization' })));
+    await startApp('/admin/organizations/group');
+
+    expect(await screen.findByLabelText('Status: Active')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Edit' })).not.toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Deactivate' })).not.toBeOnTheScreen();
+  });
+
   it('saves its details without the base currency, which never changes', async () => {
     answerApi(organizationsApi());
     await startApp('/admin/organizations/group/edit');
