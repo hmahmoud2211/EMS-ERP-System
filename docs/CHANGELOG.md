@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: Phase 1 signed off
+
+- The owner signed off Phase 1 ([gates/PHASE_1_GATE.md](gates/PHASE_1_GATE.md) §7). Phase 2 starts with P2-01. The gate report's open items (§6) stay open.
+
 ## 2026-12-15: P1-26, the Phase 1 gate
 
 On branch `chore/phase-1-gate` (D-086). The gate report is [gates/PHASE_1_GATE.md](gates/PHASE_1_GATE.md).

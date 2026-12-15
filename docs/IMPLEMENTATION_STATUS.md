@@ -6,7 +6,9 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is complete and awaits the owner's sign-off.** P1-01 to P1-26 are done; P1-26, the phase gate, is on the branch `chore/phase-1-gate`. The [gate report](gates/PHASE_1_GATE.md) gives the evidence for each acceptance criterion and the simulator walk-through in English and Arabic, light and dark. The backend has the platform, organizations, employees, users and authentication, access, audit, and settings. The mobile app has its foundation, theme, localization, API layer, session, tab shell, and shared components; the authentication screens; Home, More, the profile, preferences, and security; the administration screens; and opt-in biometric unlock. **Phase 2 doesn't start until the owner signs off.**
+**Phase 1 (Core Foundation) was signed off by the owner on 2026-12-15** ([gate report](gates/PHASE_1_GATE.md)). It delivered the backend's platform, organizations, employees, users and authentication, access, audit, and settings, and the mobile app's foundation, authentication, Home, More, profile, preferences, security, administration, and opt-in biometric unlock.
+
+**Phase 2 (Shared Business Infrastructure) is in progress.** P2-01 (the transactional outbox, the event dispatcher worker, the idempotency-key service, and the state-machine helper) is being built.
 
 ## Completed
 
@@ -189,6 +191,7 @@
 | | **Walk-through:** on the iOS simulator, in the development build, against the local API: sign-in with the two-step code, Home, More's Administration group, and a department created and edited, in English and Arabic, light and dark. 30 screenshots in `docs/gates/phase-1/`. It was driven by temporary code, removed before committing; end-to-end tests come with CI (D-086). |
 | | **Fixed:** the status bar was unreadable with the app dark on a light device in development and release builds; every stack now sets it from the theme (`useStackBase`, 6 tests). |
 | | **Docs:** the gate report; DECISIONS D-086; SECURITY §5, §15, and its open decisions; API_CONVENTIONS's status; TESTING; CHANGELOG; DEVELOPMENT_ROADMAP; CLAUDE.md's docs table |
+| 2026-12-15 | **Phase 1 signed off by the owner.** Phase 2 starts with P2-01. |
 
 ## Modules
 
@@ -242,6 +245,7 @@
 | ~~Docker daemon (R-017)~~ | Resolved: Docker Desktop runs; all Compose services are healthy |
 | ~~Repository not under git; `uv` not installed~~ | Resolved in P1-01 |
 | ~~Phase-1 open questions~~ | Resolved 2026-12-14: defaults accepted (D-043) |
+| ~~Phase 1 sign-off~~ | Signed off 2026-12-15. The gate report's §6 items stay open: D-085, the app identifiers, D-086, real-device checks, the Arabic review, the folder rename, the MFA-required roles. |
 | ~~Phase 0 sign-off~~ | Signed off 2026-12-14 |
 
 ## Test Status
@@ -275,6 +279,4 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 
 ## Next Recommended Task
 
-**The owner's sign-off on Phase 1** ([gate report](gates/PHASE_1_GATE.md) §7). Phase 2 doesn't start before it. The report's §6 lists the owner's open items: D-085, the app identifiers, D-086 (the GitHub repository and Maestro), real-device checks, the Arabic review, the folder rename, and the MFA-required roles.
-
-After the sign-off: **P2-01**, the transactional outbox, the event dispatcher worker, the idempotency-key service, and the state-machine helper (DEVELOPMENT_ROADMAP §5).
+**P2-01**: the transactional outbox, the event dispatcher worker, the idempotency-key service, and the state-machine helper (DEVELOPMENT_ROADMAP §5). The owner signed off Phase 1 on 2026-12-15.

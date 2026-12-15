@@ -416,5 +416,5 @@ Docs are created when they first have real content. There are no empty placehold
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Change history | exists |
 | [docs/COMPONENT_LIBRARY.md](docs/COMPONENT_LIBRARY.md) | Shared components, props, usage | exists |
 | [docs/TESTING.md](docs/TESTING.md) | Test strategy, commands, test-database lifecycle | exists |
-| [docs/gates/PHASE_1_GATE.md](docs/gates/PHASE_1_GATE.md) | Phase 1 gate report: acceptance criteria, evidence, simulator screenshots | exists (awaiting the owner's sign-off) |
+| [docs/gates/PHASE_1_GATE.md](docs/gates/PHASE_1_GATE.md) | Phase 1 gate report: acceptance criteria, evidence, simulator screenshots | exists (signed off 2026-12-15) |
 | docs/DEPLOYMENT.md | Deployment, backup and restore runbooks | Phase 11 |

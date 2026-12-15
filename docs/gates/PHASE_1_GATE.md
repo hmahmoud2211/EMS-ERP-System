@@ -1,6 +1,6 @@
 # Phase 1 Gate Report: Core Foundation
 
-> **Status:** **Ready for the owner's sign-off.** Every acceptance criterion in DEVELOPMENT_ROADMAP §4 is met, with the evidence below, except the sign-off itself. Phase 2 starts only after the owner signs off.
+> **Status:** **Signed off by the owner on 2026-12-15.** Every acceptance criterion in DEVELOPMENT_ROADMAP §4 is met, with the evidence below. Phase 2 has started. The open items in §6 stay open.
 > **Date:** 2026-12-15 · **Item:** P1-26, on branch `chore/phase-1-gate`
 > **Related:** [DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md) §4 · [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md) · [SECURITY.md](../SECURITY.md) §22 · [TESTING.md](../TESTING.md) · [DECISIONS.md](../DECISIONS.md) D-086
 > **Data:** every record and account shown here is synthetic and labelled as such.
@@ -175,4 +175,4 @@ These don't block the gate's criteria, but each needs the owner, a device, or bo
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
-| Owner | | | Pending |
+| Owner | The owner | 2026-12-15 | Signed off; Phase 2 may start |

@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 is next.
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 is in progress.
 > **Source:** Requirements §36, adjusted for the engineering rules: the web app is deferred (D-012) and the backend is FastAPI (D-011).
 > **Gate rule:** No phase starts until the previous phase meets its acceptance criteria **and** the owner has signed it off (requirements §38 rule 22). Unfinished or unvalidated modules stay behind feature flags (MODULE_REGISTRY §5).
 
@@ -102,7 +102,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P1-23 | Must | Home (dashboard system and Phase-1 widgets), Work grid, More, profile, preferences, security (password, MFA, sessions). The Work grid came with P1-20. **Done** (D-083). | Verified on the iOS simulator |
 | P1-24 | Must | Administration: users, roles and permission editor, assignments, organization structure, members, audit, login history, security events, modules and flags, password policy, branding. Employees (HR's basic record) joined Work; members are the users list, as membership is derived (D-064). **Done** (D-084). | Verified on the iOS simulator against the real API |
 | P1-25 | Should | Opt-in biometric unlock (`expo-local-authentication`) | Device test on the simulator, where biometrics can be simulated. **Done** (D-085). |
-| P1-26 | Must | Phase gate: the full suite, simulator screenshots (EN/AR × light/dark), docs (SECURITY, API_CONVENTIONS, TESTING, CHANGELOG, IMPLEMENTATION_STATUS) | Acceptance criteria below are met. **Done**, awaiting the owner's sign-off ([gate report](gates/PHASE_1_GATE.md), D-086). |
+| P1-26 | Must | Phase gate: the full suite, simulator screenshots (EN/AR × light/dark), docs (SECURITY, API_CONVENTIONS, TESTING, CHANGELOG, IMPLEMENTATION_STATUS) | Acceptance criteria below are met. **Done**; signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md), D-086). |
 
 **Phase 1 acceptance criteria**
 
@@ -112,7 +112,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 - [x] `alembic upgrade head` works on an empty database, there is one head, and `alembic check` shows no drift.
 - [x] On the iOS simulator against the real API: login → bootstrap → permission-driven navigation → an admin CRUD action, in EN/LTR and AR/RTL, light and dark (screenshots stored with the gate report).
 - [x] No screen is over 150 lines. Lint, type checks, and tests are green for backend and mobile.
-- [ ] Docs are updated, and the owner has signed off. *Docs updated at P1-26; the owner's sign-off is pending (gate report §7).*
+- [x] Docs are updated, and the owner has signed off. *The owner signed off Phase 1 on 2026-12-15.*
 
 ## 5. Phase 2: Shared Business Infrastructure (prioritized backlog)
 
