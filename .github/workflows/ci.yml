@@ -1,5 +1,5 @@
 # CI (Rule §25, ARCHITECTURE §19). Each job runs a script from scripts/ci/, so a local run executes
-# exactly the same commands (D-047). The mobile job is added with the Expo app in P1-16.
+# exactly the same commands (D-047).
 # Actions are pinned to full commit SHAs; the comment names the release.
 name: CI
 
@@ -92,3 +92,19 @@ jobs:
           POSTGRES_APP_PASSWORD: ci-only-app-password
       - name: Lint, types, migrations, tests, dependency audit
         run: scripts/ci/backend-checks.sh
+
+  mobile:
+    name: Mobile checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - name: Lint, format, types, tests, dependency audit
+        run: scripts/ci/mobile-checks.sh
