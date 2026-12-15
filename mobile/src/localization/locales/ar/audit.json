@@ -1,0 +1,84 @@
+{
+  "hub": {
+    "intro": "ما حدث في هذه المؤسسة، ومن دخل، وتنبيهات الأمان. القيم المعلّمة بـ [REDACTED] لا تُعرض أبدًا."
+  },
+  "events": {
+    "title": "سجل التدقيق",
+    "empty": "لا توجد أحداث بعد",
+    "verify": "تحقّق من سجل التدقيق"
+  },
+  "event": {
+    "title": "حدث",
+    "action": "الإجراء",
+    "occurred": "الوقت",
+    "actor": "بواسطة",
+    "actorTypes": {
+      "user": "حساب",
+      "anonymous": "شخص لم يسجّل الدخول",
+      "system": "النظام"
+    },
+    "account": "الحساب",
+    "entity": "السجل",
+    "entityId": "معرّف السجل",
+    "request": "معرّف الطلب",
+    "ip": "عنوان IP",
+    "device": "الجهاز",
+    "changes": "التغييرات",
+    "details": "التفاصيل",
+    "nothing": "لم يُسجَّل شيء",
+    "chain": "سلسلة التجزئة",
+    "position": "الموضع"
+  },
+  "chain": {
+    "intact": "سجل التدقيق سليم",
+    "intactMessage": "فُحص {{events}} حدثًا في {{chains}} سلسلة: لم يتغيّر أو يُحذف شيء.",
+    "broken": "تغيّر سجل التدقيق",
+    "brokenMessage": "تنقطع سلسلة عند الحدث {{position}}. سُجّل ذلك حدثَ أمان حرجًا."
+  },
+  "logins": {
+    "title": "سجل الدخول",
+    "empty": "لا توجد عمليات دخول بعد",
+    "types": {
+      "login_success": "دخول",
+      "login_failure": "تعذّر الدخول",
+      "logout": "خروج",
+      "token_reuse": "أُعيد استخدام رمز",
+      "locked": "قُفل الدخول",
+      "password_reset_requested": "طُلبت إعادة تعيين كلمة المرور",
+      "password_reset": "أُعيد تعيين كلمة المرور",
+      "mfa_required": "طُلب رمز",
+      "mfa_failure": "رمز خاطئ"
+    },
+    "identifier": "دخل باسم",
+    "reason": "سبب التعذّر"
+  },
+  "security": {
+    "title": "أحداث الأمان",
+    "empty": "لا توجد أحداث أمان",
+    "types": {
+      "token_reuse": "أُعيد استخدام رمز دخول",
+      "account_locked": "قُفل الحساب",
+      "account_unlocked": "فُتح قفل الحساب",
+      "account_suspended": "أُوقف الحساب",
+      "account_reactivated": "أُعيد تنشيط الحساب",
+      "sessions_revoked": "سُجّل الخروج من كل مكان",
+      "password_changed": "تغيّرت كلمة المرور",
+      "password_reset": "أُعيد تعيين كلمة المرور",
+      "mfa_enabled": "شُغّل التحقق بخطوتين",
+      "mfa_disabled": "أُوقف التحقق بخطوتين",
+      "mfa_reset": "أُعيد تعيين التحقق بخطوتين",
+      "mfa_recovery_codes_regenerated": "استُبدلت رموز الاسترداد",
+      "mfa_recovery_code_used": "استُخدم رمز استرداد",
+      "role_changed": "تغيّر دور",
+      "role_assigned": "أُسند دور",
+      "role_revoked": "أُزيل دور",
+      "hash_chain_break": "تغيّر سجل التدقيق"
+    },
+    "severity": {
+      "info": "معلومة",
+      "warning": "تحذير",
+      "high": "مرتفع",
+      "critical": "حرج"
+    }
+  }
+}

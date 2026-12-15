@@ -1,9 +1,11 @@
 import arAccess from './locales/ar/access.json';
+import arAudit from './locales/ar/audit.json';
 import arCommon from './locales/ar/common.json';
 import arEmployees from './locales/ar/employees.json';
 import arOrganizations from './locales/ar/organizations.json';
 import arUsers from './locales/ar/users.json';
 import enAccess from './locales/en/access.json';
+import enAudit from './locales/en/audit.json';
 import enCommon from './locales/en/common.json';
 import enEmployees from './locales/en/employees.json';
 import enOrganizations from './locales/en/organizations.json';
@@ -22,6 +24,7 @@ export const resources = {
     common: {
       ...enCommon,
       access: enAccess,
+      audit: enAudit,
       employees: enEmployees,
       organizations: enOrganizations,
       users: enUsers,
@@ -31,6 +34,7 @@ export const resources = {
     common: {
       ...arCommon,
       access: arAccess,
+      audit: arAudit,
       employees: arEmployees,
       organizations: arOrganizations,
       users: arUsers,

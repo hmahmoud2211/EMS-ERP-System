@@ -59,6 +59,12 @@ export const ROUTES = {
   positions: '/admin/positions',
   newPosition: '/admin/positions/new',
   position: '/admin/positions/[positionId]',
+  // The audit trail: a hub, then each record kind (D-084).
+  audit: '/admin/audit',
+  auditEvents: '/admin/audit/events',
+  auditEvent: '/admin/audit/events/[eventId]',
+  loginHistory: '/admin/audit/logins',
+  securityEvents: '/admin/audit/security',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

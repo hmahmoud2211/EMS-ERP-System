@@ -81,4 +81,14 @@ export const MODULES: readonly ModuleEntry[] = [
     order: 30,
     placement: 'admin',
   },
+  {
+    id: 'audit',
+    titleKey: 'modules.audit.title',
+    icon: 'clipboard-text-clock-outline',
+    route: ROUTES.audit,
+    entryPermissions: ['audit.view', 'audit.login_history.view', 'audit.security_events.view'],
+    category: 'administration',
+    order: 40,
+    placement: 'admin',
+  },
 ];

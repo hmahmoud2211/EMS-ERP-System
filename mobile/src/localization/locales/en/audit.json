@@ -1,0 +1,84 @@
+{
+  "hub": {
+    "intro": "What happened in this organization, who signed in, and security alerts. Values marked [REDACTED] are never shown."
+  },
+  "events": {
+    "title": "Audit log",
+    "empty": "No events yet",
+    "verify": "Verify the audit trail"
+  },
+  "event": {
+    "title": "Event",
+    "action": "Action",
+    "occurred": "When",
+    "actor": "By",
+    "actorTypes": {
+      "user": "An account",
+      "anonymous": "Someone not signed in",
+      "system": "The system"
+    },
+    "account": "Account",
+    "entity": "Record",
+    "entityId": "Record ID",
+    "request": "Request ID",
+    "ip": "IP address",
+    "device": "Device",
+    "changes": "Changes",
+    "details": "Details",
+    "nothing": "Nothing recorded",
+    "chain": "Hash chain",
+    "position": "Position"
+  },
+  "chain": {
+    "intact": "The audit trail is intact",
+    "intactMessage": "{{events}} events checked in {{chains}} chains: none was changed or removed.",
+    "broken": "The audit trail was changed",
+    "brokenMessage": "A chain breaks at event {{position}}. It's recorded as a critical security event."
+  },
+  "logins": {
+    "title": "Login history",
+    "empty": "No sign-ins yet",
+    "types": {
+      "login_success": "Signed in",
+      "login_failure": "Sign-in failed",
+      "logout": "Signed out",
+      "token_reuse": "Token reused",
+      "locked": "Locked out",
+      "password_reset_requested": "Password reset asked for",
+      "password_reset": "Password reset",
+      "mfa_required": "Asked for a code",
+      "mfa_failure": "Wrong code"
+    },
+    "identifier": "Signed in as",
+    "reason": "Why it failed"
+  },
+  "security": {
+    "title": "Security events",
+    "empty": "No security events",
+    "types": {
+      "token_reuse": "A sign-in token was reused",
+      "account_locked": "Account locked",
+      "account_unlocked": "Account unlocked",
+      "account_suspended": "Account suspended",
+      "account_reactivated": "Account reactivated",
+      "sessions_revoked": "Signed out everywhere",
+      "password_changed": "Password changed",
+      "password_reset": "Password reset",
+      "mfa_enabled": "Two-step verification turned on",
+      "mfa_disabled": "Two-step verification turned off",
+      "mfa_reset": "Two-step verification reset",
+      "mfa_recovery_codes_regenerated": "Recovery codes replaced",
+      "mfa_recovery_code_used": "Recovery code used",
+      "role_changed": "Role changed",
+      "role_assigned": "Role assigned",
+      "role_revoked": "Role removed",
+      "hash_chain_break": "The audit trail was changed"
+    },
+    "severity": {
+      "info": "Info",
+      "warning": "Warning",
+      "high": "High",
+      "critical": "Critical"
+    }
+  }
+}
