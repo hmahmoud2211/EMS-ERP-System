@@ -1,12 +1,10 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { apiErrorMessage, type ResourceApi } from '@/api';
-import { type ActionItem, useToast } from '@/components';
+import type { ResourceApi } from '@/api';
+import type { ActionItem } from '@/components';
 
-import { useConfirm } from './useConfirm';
-import { isStepUpCancelled } from './useStepUp';
-import { useStepUpMutation } from './useStepUpMutation';
+import { useRecordAction } from './useRecordAction';
 
 type StatusApi = Pick<ResourceApi<unknown, unknown, unknown, unknown>, 'act' | 'remove'>;
 
@@ -43,9 +41,7 @@ const DONE = { activate: 'activated', deactivate: 'deactivated', delete: 'delete
 export function useStatusActions(options: StatusActionsOptions): ActionItem[] {
   const { api, refresh, record, name, allowed, deletable, onDeleted } = options;
   const { t } = useTranslation();
-  const toast = useToast();
-  const confirm = useConfirm();
-  const mutation = useStepUpMutation(
+  const action = useRecordAction(
     async ({ change, id, version }: { change: Change; id: string; version: number }, headers) => {
       if (change === 'delete') await api.remove(id);
       else await api.act(id, change, { version }, headers);
@@ -54,22 +50,17 @@ export function useStatusActions(options: StatusActionsOptions): ActionItem[] {
   );
   if (!record || !allowed) return [];
   const run = async (change: Change, label: string) => {
-    const confirmed = await confirm({
-      title: t(`records.confirm.${change}Title`, { name }),
-      message: t(`records.confirm.${change}Message`),
-      confirmLabel: label,
-      destructive: change !== 'activate',
+    const worked = await action.run({
+      send: { change, id: record.id, version: record.version },
+      confirm: {
+        title: t(`records.confirm.${change}Title`, { name }),
+        message: t(`records.confirm.${change}Message`),
+        confirmLabel: label,
+        destructive: change !== 'activate',
+      },
+      done: t(`records.done.${DONE[change]}`),
     });
-    if (!confirmed) return;
-    await mutation.mutateAsync({ change, id: record.id, version: record.version }).then(
-      () => {
-        toast(t(`records.done.${DONE[change]}`));
-        if (change === 'delete') onDeleted();
-      },
-      (error: unknown) => {
-        if (!isStepUpCancelled(error)) toast(apiErrorMessage(error, t));
-      },
-    );
+    if (worked && change === 'delete') onDeleted();
   };
   const item = (change: Change, icon: ActionItem['icon']): ActionItem => {
     const label = t(`actions.${change}`);

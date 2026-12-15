@@ -19,7 +19,7 @@ export interface DataListProps<Item> {
   query: DataListQuery<Item>;
   renderItem: (item: Item) => ReactElement;
   keyExtractor: (item: Item) => string;
-  /** Stays above every state, under the search box. */
+  /** Stays above every state, under the search box: one element, or several in a fragment. */
   header?: ReactElement;
   /** A search box above the list (`useListSearch`); a search turns "empty" into "no results". */
   search?: ListSearch;
@@ -94,18 +94,18 @@ export function DataList<Item>({
       renderItem={({ item }) => renderItem(item)}
       keyExtractor={keyExtractor}
       ListHeaderComponent={
-        search ? (
+        search || header ? (
           <View style={styles.header}>
-            <SearchBar
-              value={search.search}
-              onChangeText={search.setSearch}
-              placeholder={searchLabel ?? t('forms.search')}
-            />
+            {search && (
+              <SearchBar
+                value={search.search}
+                onChangeText={search.setSearch}
+                placeholder={searchLabel ?? t('forms.search')}
+              />
+            )}
             {header}
           </View>
-        ) : (
-          header
-        )
+        ) : undefined
       }
       ListEmptyComponent={placeholder}
       ListFooterComponent={footer}

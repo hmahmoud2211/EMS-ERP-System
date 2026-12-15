@@ -69,7 +69,12 @@ export function RecordPicker<Item>({
       />
       <BottomSheet visible={open} onClose={() => setOpen(false)} title={label}>
         {open && (
-          <RecordPickerList source={source} value={value} clearable={clearable} onChoose={choose} />
+          <RecordPickerList
+            source={source}
+            chosen={value === null ? [] : [value]}
+            clearable={clearable}
+            onChoose={choose}
+          />
         )}
       </BottomSheet>
     </>

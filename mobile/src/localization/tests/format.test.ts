@@ -5,7 +5,10 @@ import {
   formatDecimal,
   formatFileSize,
   formatMoney,
+  formatMonth,
   formatNumber,
+  formatTime,
+  formatWeekday,
   localizeDigits,
   NOT_AVAILABLE,
 } from '@/localization';
@@ -88,6 +91,21 @@ describe('dates', () => {
 
   it('includes the local time', () => {
     expect(formatDateTime(instant, english)).toMatch(/^16 Dec 2026, 00:30$/);
+  });
+
+  it('names months and weekdays, and shows a time alone', () => {
+    expect(formatMonth('2026-12-01', { ...english, timeZone: 'Pacific/Honolulu' })).toBe(
+      'December 2026',
+    );
+    expect(formatMonth('2026-12-01', arabicDigits)).toBe('ديسمبر ٢٠٢٦');
+    expect([1, 5, 7].map((day) => formatWeekday(day, english))).toEqual([
+      'Monday',
+      'Friday',
+      'Sunday',
+    ]);
+    expect(formatWeekday(7, english, 'short')).toBe('Sun');
+    expect(formatWeekday(5, arabic)).toBe('الجمعة');
+    expect(formatTime(instant, english)).toBe('00:30');
   });
 
   it('never invents a date', () => {

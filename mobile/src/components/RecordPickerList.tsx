@@ -12,17 +12,23 @@ import { SearchBar } from './SearchBar';
 
 interface RecordPickerListProps<Item> {
   source: RecordSource<Item>;
-  value: string | null;
+  /** The ids of what is chosen now. */
+  chosen: readonly string[];
+  /** Records shown before the others, such as those chosen when the sheet opened. */
+  pinned?: readonly RecordOption[];
   /** Offers "None" first, to clear an optional choice. */
-  clearable: boolean;
+  clearable?: boolean;
   onChoose: (option: RecordOption | null) => void;
 }
 
-/** A record picker's sheet: search, the records page by page, and the current choice marked. */
+const NONE: readonly RecordOption[] = [];
+
+/** A record picker's sheet: search, the records page by page, and what is chosen marked. */
 export function RecordPickerList<Item>({
   source,
-  value,
-  clearable,
+  chosen,
+  pinned = NONE,
+  clearable = false,
   onChoose,
 }: RecordPickerListProps<Item>) {
   const { t } = useTranslation();
@@ -33,7 +39,11 @@ export function RecordPickerList<Item>({
     queryKey: source.queryKey(term),
     fetchPage: (request) => source.fetchPage(term, request),
   });
-  const options = useMemo(() => query.items.map(source.toOption), [query.items, source]);
+  const options = useMemo(() => {
+    const found = query.items.map(source.toOption);
+    if (search.filtered || pinned.length === 0) return found;
+    return [...pinned, ...found.filter((option) => !pinned.some(({ id }) => id === option.id))];
+  }, [query.items, source, search.filtered, pinned]);
   return (
     <DataList
       query={{ ...query, items: options }}
@@ -42,7 +52,7 @@ export function RecordPickerList<Item>({
         <ListItem
           title={option.label}
           subtitle={option.description}
-          selected={option.id === value}
+          selected={chosen.includes(option.id)}
           onPress={() => onChoose(option)}
         />
       )}
@@ -58,7 +68,7 @@ export function RecordPickerList<Item>({
           {clearable && !search.filtered && (
             <ListItem
               title={t('forms.none')}
-              selected={value === null}
+              selected={chosen.length === 0}
               onPress={() => onChoose(null)}
             />
           )}

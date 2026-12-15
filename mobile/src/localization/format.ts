@@ -144,6 +144,28 @@ export function formatCalendarDate(
   });
 }
 
+/** A calendar date's month, such as "December 2026". */
+export function formatMonth(value: string, context: FormatContext): string {
+  const utc = { ...context, timeZone: 'UTC' };
+  return formatInstant(`${value}T00:00:00Z`, utc, { month: 'long', year: 'numeric' });
+}
+
+/** A weekday by its ISO number, Monday 1 to Sunday 7: "Sunday", or "Sun" over a narrow column. */
+export function formatWeekday(
+  weekday: number,
+  context: FormatContext,
+  length: 'short' | 'long' = 'long',
+): string {
+  // 1 January 2024 was a Monday.
+  const day = `2024-01-0${weekday}T00:00:00Z`;
+  return formatInstant(day, { ...context, timeZone: 'UTC' }, { weekday: length });
+}
+
+/** The time of day of a UTC timestamp, in the user's time zone. */
+export function formatTime(value: string | Date, context: FormatContext): string {
+  return formatInstant(value, context, { timeStyle: 'short' });
+}
+
 /** A clock time (`HH:MM`), such as a meeting's start: the same wherever it is read. */
 export function formatClockTime(value: string, context: FormatContext): string {
   const utc = { ...context, timeZone: 'UTC' };

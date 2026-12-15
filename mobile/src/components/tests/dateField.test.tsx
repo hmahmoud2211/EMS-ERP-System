@@ -6,15 +6,10 @@ import { Platform } from 'react-native';
 import { DateField, FormDateField } from '@/components';
 import { formatCalendarDate } from '@/localization';
 import { fromCalendarDate, toCalendarDate } from '@/utils/calendarDate';
+import { pickOnIos } from '@tests/utils/datePicker';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 afterEach(() => jest.restoreAllMocks());
-
-/** The native picker's change, as iOS sends it. */
-const pickOnIos = (date: Date) =>
-  fireEvent(screen.getByTestId('date-field-picker'), 'change', {
-    nativeEvent: { timestamp: date.getTime(), utcOffset: 0 },
-  });
 
 describe('calendar dates', () => {
   it('turn into a day on the device and back, at noon so no time zone moves them', () => {

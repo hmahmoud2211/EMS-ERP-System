@@ -2,8 +2,8 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useForm } from 'react-hook-form';
 import { Text } from 'react-native';
 
-import type { ListResponse, PageRequest, RecordSource } from '@/api';
-import { FormRecordPicker, RecordPicker } from '@/components';
+import type { ListResponse, PageRequest, RecordOption, RecordSource } from '@/api';
+import { FormRecordPicker, FormRecordsPicker, RecordPicker } from '@/components';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 interface Department {
@@ -127,5 +127,62 @@ describe('FormRecordPicker', () => {
     expect(
       screen.getByRole('button', { name: 'Department, required: Sales (synthetic)' }),
     ).toBeOnTheScreen();
+  });
+});
+
+describe('FormRecordsPicker', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  function Form({ chosen }: { chosen: RecordOption[] }) {
+    const { control, watch } = useForm({ defaultValues: { departments: chosen } });
+    return (
+      <>
+        <FormRecordsPicker
+          control={control}
+          name="departments"
+          label="Departments"
+          source={sourceOf()}
+        />
+        <Text testID="value">
+          {watch('departments')
+            .map((option) => option.id)
+            .join()}
+        </Text>
+      </>
+    );
+  }
+
+  it('ticks several, keeps the sheet open, and takes one out again', async () => {
+    await renderWithProviders(<Form chosen={[]} />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Departments: Not chosen' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Sales/ }));
+    await fireEvent.press(screen.getByRole('button', { name: /^Support/ }));
+    expect(screen.getByTestId('value')).toHaveTextContent('d-1,d-2');
+    await fireEvent.press(screen.getByRole('button', { name: /^Sales/, selected: true }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+    expect(screen.getByTestId('value')).toHaveTextContent('d-2');
+    expect(
+      screen.getByRole('button', { name: 'Departments: Support (synthetic)' }),
+    ).toBeOnTheScreen();
+  });
+
+  it('shows what is chosen first, once, even when the list doesn’t reach it', async () => {
+    const gone = { id: 'd-9', label: 'Archive (synthetic)' };
+    const sales = { id: 'd-1', label: 'Sales (synthetic)', description: 'SAL' };
+    await renderWithProviders(<Form chosen={[gone, sales]} />);
+    await fireEvent.press(screen.getByRole('button', { name: /^Departments/ }));
+    await screen.findByRole('button', { name: /^Support/ });
+    const rows = screen.getAllByRole('button', { name: /\(synthetic\)(, \w+)?$/ });
+    // The field itself, then the sheet's rows.
+    expect(rows.slice(1).map((row) => row.props.accessibilityLabel)).toEqual([
+      'Archive (synthetic)',
+      'Sales (synthetic), SAL',
+      'Support (synthetic), SUP',
+    ]);
+    await fireEvent.press(screen.getByRole('button', { name: 'Archive (synthetic)' }));
+    expect(screen.getByTestId('value')).toHaveTextContent('d-1');
+    // Still there, unticked, to undo a slip.
+    expect(screen.getByRole('button', { name: 'Archive (synthetic)' })).not.toBeSelected();
   });
 });

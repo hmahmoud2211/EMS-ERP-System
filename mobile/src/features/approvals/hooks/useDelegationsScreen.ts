@@ -1,12 +1,8 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { apiErrorMessage } from '@/api';
-import { useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
-import { useConfirm } from '@/hooks/useConfirm';
-import { isStepUpCancelled } from '@/hooks/useStepUp';
-import { useStepUpMutation } from '@/hooks/useStepUpMutation';
+import { useRecordAction } from '@/hooks/useRecordAction';
 import { useSessionSummary } from '@/hooks/useSessionSummary';
 import { usePermissions } from '@/permissions';
 
@@ -18,33 +14,27 @@ import { approvalTasks, delegations } from './useApprovalQueries';
  * manages them (`approvals.delegations.manage`). */
 export function useDelegationsScreen() {
   const { t } = useTranslation();
-  const toast = useToast();
-  const confirm = useConfirm();
   const userId = useSessionSummary()?.userId;
   const { can } = usePermissions();
   const manages = can('approvals.delegations.manage');
   const allowed = can('approvals.tasks.act') || manages;
-  const revoke = useStepUpMutation(
+  const revoke = useRecordAction(
     (id: string, headers) => delegationsApi.act(id, 'revoke', {}, headers),
     [delegations.keys.all, approvalTasks.keys.all],
   );
-  const end = async (delegation: DelegationRead) => {
-    const confirmed = await confirm({
-      title: t('approvals.delegations.endTitle'),
-      message: t('approvals.delegations.endMessage', {
-        name: delegation.delegate?.display_name ?? '',
-      }),
-      confirmLabel: t('approvals.delegations.end'),
-      destructive: true,
-    });
-    if (!confirmed) return;
-    await revoke.mutateAsync(delegation.id).then(
-      () => toast(t('approvals.delegations.ended')),
-      (error: unknown) => {
-        if (!isStepUpCancelled(error)) toast(apiErrorMessage(error, t));
+  const end = (delegation: DelegationRead) =>
+    revoke.run({
+      send: delegation.id,
+      confirm: {
+        title: t('approvals.delegations.endTitle'),
+        message: t('approvals.delegations.endMessage', {
+          name: delegation.delegate?.display_name ?? '',
+        }),
+        confirmLabel: t('approvals.delegations.end'),
+        destructive: true,
       },
-    );
-  };
+      done: t('approvals.delegations.ended'),
+    });
   return {
     allowed,
     query: delegations.useList('', allowed),

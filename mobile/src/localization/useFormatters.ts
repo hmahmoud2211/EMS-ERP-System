@@ -11,7 +11,10 @@ import {
   formatDecimal,
   formatFileSize,
   formatMoney,
+  formatMonth,
   formatNumber,
+  formatTime,
+  formatWeekday,
 } from './format';
 import { useTimeZone } from './timeZone';
 import { useLanguage } from './useLanguage';
@@ -34,6 +37,10 @@ export function useFormatters() {
       dateTime: (value: string | Date) => formatDateTime(value, context),
       calendarDate: (value: string, length?: 'short' | 'long') =>
         formatCalendarDate(value, context, length),
+      month: (value: string) => formatMonth(value, context),
+      weekday: (weekday: number, length?: 'short' | 'long') =>
+        formatWeekday(weekday, context, length),
+      time: (value: string | Date) => formatTime(value, context),
       clockTime: (value: string) => formatClockTime(value, context),
     };
   }, [language, digits, timeZone]);

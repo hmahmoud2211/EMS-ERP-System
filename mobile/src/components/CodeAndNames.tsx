@@ -5,8 +5,9 @@ import { FormTextField } from './FormTextField';
 
 export interface CodeAndNamesProps<Values extends FieldValues> {
   control: Control<Values>;
-  /** The code's field; the names' fields, `name_en` and `name_ar` unless given. */
-  code?: Path<Values>;
+  /** The code's field, or null for a record without one; the names' fields, `name_en` and
+   * `name_ar` unless given. */
+  code?: Path<Values> | null;
   /** The code can't change once the record exists. */
   codeLocked?: boolean;
   english?: Path<Values>;
@@ -27,17 +28,19 @@ export function CodeAndNames<Values extends FieldValues>({
   const { t } = useTranslation();
   return (
     <>
-      <FormTextField
-        control={control}
-        name={code}
-        label={t('records.fields.code')}
-        helper={t(codeLocked ? 'records.fields.codeLocked' : 'records.fields.codeHelper')}
-        editable={!codeLocked}
-        required
-        autoCapitalize="characters"
-        autoComplete="off"
-        ltr
-      />
+      {code && (
+        <FormTextField
+          control={control}
+          name={code}
+          label={t('records.fields.code')}
+          helper={t(codeLocked ? 'records.fields.codeLocked' : 'records.fields.codeHelper')}
+          editable={!codeLocked}
+          required
+          autoCapitalize="characters"
+          autoComplete="off"
+          ltr
+        />
+      )}
       <FormTextField
         control={control}
         name={english}
