@@ -23,6 +23,12 @@ export const ROUTES = {
   changePassword: '/settings/security/password',
   twoStep: '/settings/security/two-step',
   sessions: '/settings/security/sessions',
+  // Employees (SCREEN_INVENTORY §2): from Work, for HR and the directory.
+  employees: '/employees',
+  newEmployee: '/employees/new',
+  employee: '/employees/[employeeId]',
+  editEmployee: '/employees/[employeeId]/edit',
+  reportingLine: '/employees/[employeeId]/reporting-line',
   // Administration (SCREEN_INVENTORY §2): opened from More, each behind its permissions.
   users: '/admin/users',
   newUser: '/admin/users/new',

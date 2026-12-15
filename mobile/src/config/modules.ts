@@ -41,6 +41,17 @@ export interface ModuleEntry {
  */
 export const MODULES: readonly ModuleEntry[] = [
   {
+    id: 'employees',
+    titleKey: 'modules.employees.title',
+    icon: 'badge-account-horizontal-outline',
+    route: ROUTES.employees,
+    entryPermissions: ['employees.directory.view', 'employees.view'],
+    featureFlag: 'module.employees',
+    category: 'people',
+    order: 10,
+    placement: 'work',
+  },
+  {
     id: 'users',
     titleKey: 'modules.users.title',
     icon: 'account-multiple-outline',

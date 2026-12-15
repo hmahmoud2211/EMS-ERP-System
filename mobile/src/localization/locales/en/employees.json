@@ -1,0 +1,77 @@
+{
+  "search": "Search by name or email",
+  "searchHr": "Search by name, code, or email",
+  "empty": "No employees",
+  "new": "New employee",
+  "edit": "Edit employee",
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "left": "Left"
+  },
+  "fields": {
+    "code": "Employee code",
+    "nameEn": "Full name in English",
+    "nameAr": "Full name in Arabic",
+    "email": "Work email",
+    "phone": "Work phone",
+    "branch": "Branch",
+    "department": "Department",
+    "team": "Team",
+    "teamHelper": "One of the department's teams.",
+    "position": "Job position",
+    "manager": "Direct manager",
+    "account": "Sign-in account",
+    "accountHelper": "The person's internal account, so they sign in as this employee.",
+    "head": "Department head",
+    "lead": "Team lead",
+    "joinedOn": "Joined on",
+    "leftOn": "Left on",
+    "status": "Status"
+  },
+  "sections": {
+    "contact": "Contact",
+    "placement": "Placement",
+    "employment": "Employment"
+  },
+  "detail": {
+    "yes": "Yes",
+    "no": "No",
+    "linked": "Linked",
+    "notLinked": "Not linked"
+  },
+  "actions": {
+    "reportingLine": "Reporting line",
+    "account": "Open the sign-in account",
+    "suspend": "Suspend",
+    "reinstate": "Reinstate",
+    "end": "End employment"
+  },
+  "confirm": {
+    "suspendTitle": "Suspend {{name}}?",
+    "suspendMessage": "They stay employed, but out of work until reinstated.",
+    "reinstateTitle": "Reinstate {{name}}?",
+    "reinstateMessage": "Their branch, department, team, position, and manager must all be active.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Only a record nothing refers to can be deleted, such as one created by mistake. This can't be undone."
+  },
+  "done": {
+    "created": "Employee created",
+    "saved": "Saved",
+    "suspended": "Employee suspended",
+    "reinstated": "Employee reinstated",
+    "ended": "Employment ended",
+    "deleted": "Employee deleted"
+  },
+  "end": {
+    "title": "End {{name}}'s employment",
+    "message": "The record stays, marked as left on this day. Anyone who reports to them needs another manager first."
+  },
+  "line": {
+    "title": "Reporting line",
+    "managers": "Reports to",
+    "reports": "Direct reports",
+    "noManagers": "Reports to no one",
+    "noReports": "No direct reports"
+  }
+}
