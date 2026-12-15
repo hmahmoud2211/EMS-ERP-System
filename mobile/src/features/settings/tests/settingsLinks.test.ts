@@ -1,6 +1,6 @@
 import { MODULES } from '@/config/modules';
 
-import { SETTINGS_LINKS } from '../hooks/useSettingsHubScreen';
+import { SETTINGS_LINKS } from '../constants/settingsLinks';
 
 it('opens the settings for every grant that one of them needs', () => {
   const entry = MODULES.find((module) => module.id === 'settings');

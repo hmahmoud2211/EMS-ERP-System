@@ -152,6 +152,7 @@ export const MODULES: readonly ModuleEntry[] = [
       'calendar.work_calendars.manage',
       'calendar.holidays.manage',
       'notifications.types.manage',
+      'approvals.workflows.view',
       'documents.retention.manage',
     ],
     category: 'administration',

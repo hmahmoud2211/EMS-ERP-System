@@ -126,6 +126,26 @@ export const ROUTES = {
   editWorkCalendar: '/admin/calendars/[workCalendarId]/edit',
   newHoliday: '/admin/calendars/[workCalendarId]/holidays/new',
   holiday: '/admin/calendars/[workCalendarId]/holidays/[holidayId]',
+  // Who approves what, the kinds of requests, and their forms (D-089, D-090).
+  workflows: '/admin/workflows',
+  newWorkflow: '/admin/workflows/new',
+  workflow: '/admin/workflows/[workflowId]',
+  editWorkflow: '/admin/workflows/[workflowId]/edit',
+  workflowVersion: '/admin/workflows/[workflowId]/versions/[versionId]',
+  newWorkflowStep: '/admin/workflows/[workflowId]/versions/[versionId]/steps/new',
+  workflowStep: '/admin/workflows/[workflowId]/versions/[versionId]/steps/[stepId]',
+  requestTypes: '/admin/request-types',
+  newRequestType: '/admin/request-types/new',
+  requestType: '/admin/request-types/[requestTypeId]',
+  forms: '/admin/forms',
+  newForm: '/admin/forms/new',
+  form: '/admin/forms/[formId]',
+  editForm: '/admin/forms/[formId]/edit',
+  formVersion: '/admin/forms/[formId]/versions/[versionId]',
+  formPreview: '/admin/forms/[formId]/versions/[versionId]/preview',
+  formSection: '/admin/forms/[formId]/versions/[versionId]/sections/[sectionKey]',
+  newFormField: '/admin/forms/[formId]/versions/[versionId]/fields/new',
+  formField: '/admin/forms/[formId]/versions/[versionId]/fields/[fieldKey]',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

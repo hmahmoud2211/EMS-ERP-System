@@ -5,11 +5,13 @@ import arCalendar from './locales/ar/calendar.json';
 import arCommon from './locales/ar/common.json';
 import arDocuments from './locales/ar/documents.json';
 import arEmployees from './locales/ar/employees.json';
+import arFormBuilder from './locales/ar/form-builder.json';
 import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
 import arSearch from './locales/ar/search.json';
 import arSettings from './locales/ar/settings.json';
 import arUsers from './locales/ar/users.json';
+import arWorkflows from './locales/ar/workflows.json';
 import enAccess from './locales/en/access.json';
 import enApprovals from './locales/en/approvals.json';
 import enAudit from './locales/en/audit.json';
@@ -17,11 +19,13 @@ import enCalendar from './locales/en/calendar.json';
 import enCommon from './locales/en/common.json';
 import enDocuments from './locales/en/documents.json';
 import enEmployees from './locales/en/employees.json';
+import enFormBuilder from './locales/en/form-builder.json';
 import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
 import enSearch from './locales/en/search.json';
 import enSettings from './locales/en/settings.json';
 import enUsers from './locales/en/users.json';
+import enWorkflows from './locales/en/workflows.json';
 
 /**
  * The translations (Rule §18). Each administration module keeps its own file, merged under the
@@ -41,11 +45,13 @@ export const resources = {
       calendar: enCalendar,
       documents: enDocuments,
       employees: enEmployees,
+      formBuilder: enFormBuilder,
       notifications: enNotifications,
       organizations: enOrganizations,
       search: enSearch,
       settings: enSettings,
       users: enUsers,
+      workflows: enWorkflows,
     },
   },
   ar: {
@@ -57,11 +63,13 @@ export const resources = {
       calendar: arCalendar,
       documents: arDocuments,
       employees: arEmployees,
+      formBuilder: arFormBuilder,
       notifications: arNotifications,
       organizations: arOrganizations,
       search: arSearch,
       settings: arSettings,
       users: arUsers,
+      workflows: arWorkflows,
     },
   },
 } as const;

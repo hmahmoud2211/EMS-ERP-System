@@ -1,0 +1,120 @@
+{
+  "title": "Approval workflows",
+  "one": "Workflow",
+  "new": "New workflow",
+  "edit": "Edit names and rules",
+  "search": "Search workflows",
+  "empty": "No workflows yet",
+  "always": "Always",
+  "fields": {
+    "kind": "Kind of record",
+    "cancellable": "Can be withdrawn during review",
+    "place": "Place",
+    "mode": "Decided when",
+    "approver": "Who decides",
+    "level": "Level",
+    "role": "Role",
+    "scope": "Whose",
+    "person": "Person",
+    "condition": "Applies",
+    "hours": "Decide within (hours)",
+    "escalation": "If it is late",
+    "descriptionEn": "Description in English",
+    "descriptionAr": "Description in Arabic",
+    "form": "Form",
+    "icon": "Icon",
+    "order": "Order in the list"
+  },
+  "cancellableHelper": "Whoever asked may take a request back while others are still deciding.",
+  "activeHelper": "Switched off, it takes no new requests. Those in review carry on.",
+  "publishMessage": "New requests will follow these steps. Requests already in review keep the steps they started with.",
+  "stage": "Stage {{number}}",
+  "modes": {
+    "all": "Everyone at this stage approves",
+    "any": "One of them decides"
+  },
+  "within": "Within {{hours}} hours",
+  "managerAt": "The requester’s manager, {{level}} levels up",
+  "resolvers": {
+    "direct_manager": "The requester’s manager",
+    "manager_level": "A manager further up",
+    "department_head": "Head of the requester’s department",
+    "role_in_scope": "Whoever has a role",
+    "specific_user": "One person"
+  },
+  "scopes": {
+    "organization": "Whole organization",
+    "branch": "The requester’s branch",
+    "department": "The requester’s department"
+  },
+  "levelHelper": "1 is the requester’s own manager, 2 is that manager’s manager.",
+  "places": {
+    "first": "First",
+    "with": "Together with: {{steps}}",
+    "after": "After: {{steps}}"
+  },
+  "hoursHelper": "Leave empty for no time limit.",
+  "escalations": {
+    "none": "Nothing",
+    "notify": "Remind the approver and their manager",
+    "reassign_to_manager": "Hand it to the approver’s manager"
+  },
+  "steps": {
+    "new": "Add a step",
+    "edit": "Edit step",
+    "empty": "No steps yet",
+    "approver": "Approver",
+    "time": "Time",
+    "remove": "Remove this step",
+    "removeTitle": "Remove {{name}}?",
+    "removeMessage": "It is removed from this draft only. Published versions stay as they are.",
+    "removed": "Removed"
+  },
+  "facts": {
+    "amount": "Amount",
+    "currency_code": "Currency",
+    "requester_branch_id": "Requester’s branch",
+    "requester_department_id": "Requester’s department",
+    "request_type": "Request type",
+    "confidentiality": "Confidentiality",
+    "category": "Category code"
+  },
+  "choices": {
+    "confidentiality": {
+      "internal": "Internal",
+      "confidential": "Confidential",
+      "restricted": "Restricted"
+    }
+  },
+  "requestTypes": {
+    "title": "Request types",
+    "new": "New request type",
+    "edit": "Edit request type",
+    "search": "Search request types",
+    "empty": "No request types yet",
+    "activeHelper": "Switched off, nobody can raise new requests of this type."
+  },
+  "formHelper": "What the requester fills in. It needs a published version.",
+  "workflowHelper": "Who approves it. It needs a published version.",
+  "orderHelper": "From 0 to 999; the lowest comes first.",
+  "icons": {
+    "file-document-outline": "Document",
+    "briefcase-outline": "Work",
+    "cash-multiple": "Money",
+    "calendar-remove-outline": "Time off",
+    "clock-outline": "Time",
+    "map-marker-outline": "Place",
+    "earth": "Travel",
+    "badge-account-horizontal-outline": "ID card",
+    "account-plus-outline": "New person",
+    "key-outline": "Access",
+    "monitor": "Equipment",
+    "cellphone": "Phone",
+    "office-building-outline": "Office",
+    "email-outline": "Letter",
+    "bank-outline": "Bank",
+    "book-open-variant-outline": "Training",
+    "shield-check-outline": "Safety",
+    "help-circle-outline": "Other"
+  }
+}

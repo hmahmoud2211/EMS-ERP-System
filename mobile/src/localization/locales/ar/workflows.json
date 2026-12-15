@@ -1,0 +1,120 @@
+{
+  "title": "مسارات الموافقة",
+  "one": "مسار الموافقة",
+  "new": "مسار موافقة جديد",
+  "edit": "تعديل الأسماء والقواعد",
+  "search": "البحث في مسارات الموافقة",
+  "empty": "لا توجد مسارات موافقة بعد",
+  "always": "دائمًا",
+  "fields": {
+    "kind": "نوع السجل",
+    "cancellable": "يمكن سحبه أثناء المراجعة",
+    "place": "الموضع",
+    "mode": "يُحسم عندما",
+    "approver": "من يقرر",
+    "level": "المستوى",
+    "role": "الدور",
+    "scope": "نطاق الدور",
+    "person": "الشخص",
+    "condition": "ينطبق",
+    "hours": "المهلة (بالساعات)",
+    "escalation": "عند التأخر",
+    "descriptionEn": "الوصف بالإنجليزية",
+    "descriptionAr": "الوصف بالعربية",
+    "form": "النموذج",
+    "icon": "الأيقونة",
+    "order": "الترتيب في القائمة"
+  },
+  "cancellableHelper": "يمكن لمقدم الطلب سحبه بينما لا يزال الآخرون يقررون.",
+  "activeHelper": "عند إيقافه لا يستقبل طلبات جديدة، وتستمر الطلبات قيد المراجعة.",
+  "publishMessage": "ستتبع الطلبات الجديدة هذه الخطوات، وتبقى الطلبات قيد المراجعة على الخطوات التي بدأت بها.",
+  "stage": "المرحلة {{number}}",
+  "modes": {
+    "all": "يوافق كل من في هذه المرحلة",
+    "any": "يقرر واحد منهم"
+  },
+  "within": "خلال {{hours}} ساعة",
+  "managerAt": "مدير مقدم الطلب، على بُعد {{level}} مستويات",
+  "resolvers": {
+    "direct_manager": "مدير مقدم الطلب",
+    "manager_level": "مدير في مستوى أعلى",
+    "department_head": "رئيس إدارة مقدم الطلب",
+    "role_in_scope": "من يحمل دورًا",
+    "specific_user": "شخص محدد"
+  },
+  "scopes": {
+    "organization": "المؤسسة بأكملها",
+    "branch": "فرع مقدم الطلب",
+    "department": "إدارة مقدم الطلب"
+  },
+  "levelHelper": "1 هو المدير المباشر لمقدم الطلب، و2 هو مدير ذلك المدير.",
+  "places": {
+    "first": "أولًا",
+    "with": "مع: {{steps}}",
+    "after": "بعد: {{steps}}"
+  },
+  "hoursHelper": "اتركه فارغًا لعدم تحديد مهلة.",
+  "escalations": {
+    "none": "لا شيء",
+    "notify": "تذكير الموافِق ومديره",
+    "reassign_to_manager": "إسناده إلى مدير الموافِق"
+  },
+  "steps": {
+    "new": "إضافة خطوة",
+    "edit": "تعديل الخطوة",
+    "empty": "لا توجد خطوات بعد",
+    "approver": "الموافِق",
+    "time": "الوقت",
+    "remove": "إزالة هذه الخطوة",
+    "removeTitle": "إزالة {{name}}؟",
+    "removeMessage": "تُزال من هذه المسودة فقط، وتبقى الإصدارات المنشورة كما هي.",
+    "removed": "تمت الإزالة"
+  },
+  "facts": {
+    "amount": "المبلغ",
+    "currency_code": "العملة",
+    "requester_branch_id": "فرع مقدم الطلب",
+    "requester_department_id": "إدارة مقدم الطلب",
+    "request_type": "نوع الطلب",
+    "confidentiality": "السرية",
+    "category": "رمز الفئة"
+  },
+  "choices": {
+    "confidentiality": {
+      "internal": "داخلي",
+      "confidential": "سري",
+      "restricted": "مقيّد"
+    }
+  },
+  "requestTypes": {
+    "title": "أنواع الطلبات",
+    "new": "نوع طلب جديد",
+    "edit": "تعديل نوع الطلب",
+    "search": "البحث في أنواع الطلبات",
+    "empty": "لا توجد أنواع طلبات بعد",
+    "activeHelper": "عند إيقافه لا يمكن لأحد تقديم طلبات جديدة من هذا النوع."
+  },
+  "formHelper": "ما يملؤه مقدم الطلب. يلزم أن يكون له إصدار منشور.",
+  "workflowHelper": "من يوافق عليه. يلزم أن يكون له إصدار منشور.",
+  "orderHelper": "من 0 إلى 999؛ الأصغر يظهر أولًا.",
+  "icons": {
+    "file-document-outline": "مستند",
+    "briefcase-outline": "عمل",
+    "cash-multiple": "مال",
+    "calendar-remove-outline": "إجازة",
+    "clock-outline": "وقت",
+    "map-marker-outline": "مكان",
+    "earth": "سفر",
+    "badge-account-horizontal-outline": "بطاقة تعريف",
+    "account-plus-outline": "شخص جديد",
+    "key-outline": "صلاحية دخول",
+    "monitor": "معدات",
+    "cellphone": "هاتف",
+    "office-building-outline": "مكتب",
+    "email-outline": "خطاب",
+    "bank-outline": "بنك",
+    "book-open-variant-outline": "تدريب",
+    "shield-check-outline": "سلامة",
+    "help-circle-outline": "أخرى"
+  }
+}
