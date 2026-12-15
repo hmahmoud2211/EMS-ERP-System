@@ -83,6 +83,18 @@ describe('approval workflows', () => {
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
   });
 
+  it.each([
+    ['one that is published, even for whoever manages them', MANAGER, 'v1'],
+    ['a draft, for a reader', READER, 'v2'],
+  ])('offer no change to %s', async (_what, bootstrap, version) => {
+    answerApi(workflowsApi(bootstrap));
+    await startApp(`${BASE}/versions/${version}`);
+    expect(await screen.findByText('Finance approval')).toBeOnTheScreen();
+    for (const name of [/^Finance approval/, 'Add a step', 'Publish']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+  });
+
   it('are changed in a new draft, then published after a confirmation', async () => {
     const alert = confirmWith('Publish');
     answerApi(workflowsApi());
@@ -224,6 +236,16 @@ describe('a workflow’s step', () => {
     });
     expect(steps[1]).not.toHaveProperty('id');
     await waitFor(() => expect(router.getPathname()).toBe(`${BASE}/versions/v2`));
+  });
+
+  it('offers a module’s own way to find an approver only when it needs no settings', async () => {
+    answerApi(workflowsApi());
+    await startApp(`${BASE}/versions/v2/steps/new`);
+    await press(/^Who decides, required/);
+    expect(
+      await screen.findByRole('button', { name: 'projects.project_manager' }),
+    ).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'projects.by_budget' })).toBeNull();
   });
 
   it('is moved beside another, and they then agree on who must decide', async () => {

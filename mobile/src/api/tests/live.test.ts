@@ -112,6 +112,22 @@ describe('the live connection', () => {
     live.stop();
   });
 
+  it('no longer listens to a connection it has closed', () => {
+    const { live, onMessage } = connection();
+    live.start();
+    const closed = latest();
+    closed.open();
+    closed.say('auth.ok');
+    live.stop();
+    live.start();
+    closed.say('notification.created');
+    closed.end(1006);
+    jest.advanceTimersByTime(120_000);
+    expect(onMessage).not.toHaveBeenCalled();
+    expect(FakeWebSocket.opened).toHaveLength(2);
+    live.stop();
+  });
+
   it('sends a renewed token on the open connection', () => {
     let token = 'access-1';
     const { live } = connection({ accessToken: () => token });

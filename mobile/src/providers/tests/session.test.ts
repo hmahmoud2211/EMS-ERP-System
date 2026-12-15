@@ -1,9 +1,11 @@
 import { answerApi, apiRequests } from '@tests/utils/mockApi';
 import { syntheticTokens } from '@tests/utils/bootstrap';
+import { deviceFiles } from '@tests/utils/fakeFileSystem';
 import { envelope } from '@tests/utils/mockTransport';
 import * as SecureStore from 'expo-secure-store';
 
 import { api, apiClient, queryClient } from '@/api';
+import { downloadToOpen } from '@/storage/openedFiles';
 import { loadSession, saveSession } from '@/storage/sessionStorage';
 import { resetAuthState, useAuthStore } from '@/stores/authStore';
 
@@ -103,6 +105,14 @@ describe('ending the session', () => {
     expect(useAuthStore.getState()).toMatchObject({ status: 'signedOut', lastEnd: 'signed_out' });
     expect(queryClient.getQueryData(['bootstrap', null])).toBeUndefined();
     await expect(loadSession()).resolves.toBeNull();
+  });
+
+  it('wipes the file opened last from the device', async () => {
+    await startSession(syntheticTokens());
+    await downloadToOpen('https://storage.example.test/plan', 'plan.pdf');
+    expect(deviceFiles.size).toBe(1);
+    await endSession('signed_out');
+    expect(deviceFiles.size).toBe(0);
   });
 
   it('still signs out on this device when the API cannot be reached', async () => {

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react-native';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { Share } from 'react-native';
 
 import { FileRow, ToastProvider } from '@/components';
@@ -6,7 +6,7 @@ import { clearOpenedFiles } from '@/storage/openedFiles';
 import { device, deviceFiles, previewed, resetDeviceFiles } from '@tests/utils/fakeFileSystem';
 import { syntheticFile } from '@tests/utils/files';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
-import { envelope } from '@tests/utils/mockTransport';
+import { envelope, type MockAnswer } from '@tests/utils/mockTransport';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 jest.mock('@/api/client', () =>
@@ -37,6 +37,31 @@ describe('opening a file', () => {
     expect(deviceFiles.size).toBe(1);
     clearOpenedFiles();
     expect(deviceFiles.size).toBe(0);
+  });
+
+  it('keeps only the last one opened', async () => {
+    await renderWithProviders(
+      <ToastProvider>
+        <FileRow file={syntheticFile('plan')} />
+        <FileRow file={syntheticFile('budget')} />
+      </ToastProvider>,
+    );
+    await fireEvent.press(row());
+    await waitFor(() => expect(previewed).toHaveLength(1));
+    await fireEvent.press(screen.getByRole('button', { name: /^budget/ }));
+    await waitFor(() => expect(previewed).toHaveLength(2));
+    expect([...deviceFiles.keys()]).toEqual(['file:///cache/opened-files/budget.pdf']);
+  });
+
+  it('downloads it once, however often it is tapped', async () => {
+    let answer: (value: MockAnswer) => void = () => undefined;
+    answerApi(() => new Promise<MockAnswer>((resolve) => (answer = resolve)));
+    await show();
+    await fireEvent.press(row());
+    await fireEvent.press(screen.getByRole('button', { name: 'plan.pdf, Opening…' }));
+    await act(async () => answer({ status: 200, data: { url: URL, expires_at: '' } }));
+    await waitFor(() => expect(previewed).toHaveLength(1));
+    expect(requestsTo('get', '/files/plan/download-url')).toHaveLength(1);
   });
 
   it('keeps the file inside its folder, whatever its name', async () => {

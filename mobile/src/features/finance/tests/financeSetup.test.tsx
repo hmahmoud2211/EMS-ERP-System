@@ -133,8 +133,13 @@ describe('the chart of accounts', () => {
     await startApp('/finance/accounts/new');
     await pick(/^Type, required/, 'Asset');
     await pick(/^What it is for, required/, 'Bank');
+    await pick(/^Under/, /^Assets \(synthetic\)/);
     await pick(/^Type, required/, 'Expense');
+    // The account above was one of the other type, too.
+    expect(screen.queryByRole('button', { name: /^Under: Assets/ })).toBeNull();
+    await pick(/^Type, required/, 'Asset');
     expect(screen.queryByRole('button', { name: 'What it is for, required: Bank' })).toBeNull();
+    await pick(/^Type, required/, 'Expense');
     await press(/^What it is for, required/);
     expect(await screen.findByRole('button', { name: 'Cost of sales' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Receivable' })).toBeNull();
@@ -251,6 +256,15 @@ describe('fiscal years', () => {
     expect(sent('post', '/accounting-periods/jan/actions/unlock')).toEqual({ version: 2 });
   });
 
+  it('keep a closed period as it is', async () => {
+    const [january, february] = YEAR.periods;
+    const closed = { ...YEAR, periods: [january, { ...february, status: 'closed' }] };
+    answerApi(financeApi(['finance.periods.lock'], { 'get /fiscal-years/fy': ok(closed) }));
+    await startApp('/finance/periods/fy');
+    expect(await screen.findByRole('button', { name: /^January 2027/ })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^February 2027/ })).toBeNull();
+  });
+
   it('are only read without the grant', async () => {
     answerApi(financeApi());
     await startApp('/finance/periods/fy');
@@ -295,7 +309,10 @@ describe('exchange rates', () => {
     expect(screen.queryByRole('radio', { name: 'Currency: EGP' })).toBeNull();
 
     await press('New exchange rate');
-    await pick(/^Currency, required/, /^USD/);
+    await press(/^Currency, required/);
+    expect(await screen.findByRole('button', { name: /^USD/ })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^EGP/ })).toBeNull();
+    await press(/^USD/);
     expect(await screen.findByText('What one USD is worth in EGP.')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Rate, required'), '0');
     await press('Save');

@@ -83,6 +83,18 @@ describe('request forms', () => {
     expect(screen.queryByRole('button', { name: 'Publish' })).toBeNull();
   });
 
+  it.each([
+    ['one that is published, even for whoever manages them', MANAGER, 'f1'],
+    ['a draft, for a reader', READER, 'f2'],
+  ])('offer no change to %s', async (_what, bootstrap, version) => {
+    answerApi(formsApi(bootstrap));
+    await startApp(`/admin/forms/trip/versions/${version}`);
+    expect(await screen.findByText('Destination')).toBeOnTheScreen();
+    for (const name of [/^Destination/, 'New section', 'Add a field', 'Publish']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+  });
+
   it('are created with a code and a name, then open', async () => {
     answerApi(formsApi(MANAGER, { 'post /form-definitions': { status: 201, data: FORM } }));
     const router = await startApp('/admin/forms');
@@ -200,6 +212,14 @@ describe('a form’s field', () => {
         ],
       },
     ]);
+  });
+
+  it('tests only the answers given before it', async () => {
+    answerApi(formsApi());
+    await startApp(VERSION);
+    await press(/^Destination/);
+    expect(await screen.findByLabelText('Label in English')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Shows/ })).toBeNull();
   });
 
   it('keeps its type and key when edited', async () => {

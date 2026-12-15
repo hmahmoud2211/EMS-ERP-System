@@ -137,6 +137,26 @@ describe('one request', () => {
     expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
   });
 
+  it('is submitted again once returned and confirmed, but no longer deleted', async () => {
+    const returned = syntheticRequest({ status: 'returned' });
+    const url = '/generic-requests/req-1/actions/submit';
+    answerApi(
+      requestsApi({ 'get /generic-requests/req-1': ok(returned), [`post ${url}`]: ok(returned) }),
+    );
+    await startApp('/requests/req-1');
+    const alert = confirmWith('Cancel');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Submit' }));
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(requestsTo('post', url)).toHaveLength(0);
+    expect(screen.queryByRole('button', { name: 'Delete' })).toBeNull();
+
+    alert.mockRestore();
+    confirmWith('Submit');
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    await waitFor(() => expect(requestsTo('post', url)).toHaveLength(1));
+    expect(sent('post', url)).toEqual({ version: 4 });
+  });
+
   it('deletes a draft once confirmed', async () => {
     confirmWith('Delete');
     answerApi(

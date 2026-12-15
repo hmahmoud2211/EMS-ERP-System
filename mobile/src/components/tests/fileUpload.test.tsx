@@ -47,8 +47,12 @@ const routes =
   };
 
 function chooseFiles(...names: string[]) {
+  chooseFrom('file:///cache/picked', ...names);
+}
+
+function chooseFrom(folder: string, ...names: string[]) {
   const assets = names.map((name) => {
-    const uri = `file:///cache/picked/${name}`;
+    const uri = `${folder}/${name}`;
     deviceFiles.set(uri, { size: 500 });
     return { uri, name, size: 500, mimeType: 'application/pdf', lastModified: 0 };
   });
@@ -157,6 +161,29 @@ describe('FormFileUpload', () => {
     await waitFor(() => expect(latest(onFiles)).toHaveLength(1));
     expect(latest(onFiles)[0]?.name).toMatch(/\.jpg$/);
     expect(screen.getByText('900 B')).toBeTruthy();
+  });
+
+  it('never deletes a file that isn’t the picker’s copy', async () => {
+    const onFiles = jest.fn();
+    await renderWithProviders(<Host onFiles={onFiles} />);
+    chooseFrom('file:///documents', 'a.pdf');
+    await add('Choose a file');
+    await waitFor(() => expect(uploadProblem(latest(onFiles))).toBeNull());
+    expect(latest(onFiles)).toHaveLength(1);
+    expect([...deviceFiles.keys()]).toEqual(['file:///documents/a.pdf']);
+  });
+
+  it('stops a file that is taken out on its way', async () => {
+    device.holdUploads = true;
+    const onFiles = jest.fn();
+    await renderWithProviders(<Host onFiles={onFiles} />);
+    chooseFiles('a.pdf');
+    await add('Choose a file');
+    await waitFor(() => expect(sentFiles).toHaveLength(1));
+    await fireEvent.press(screen.getByRole('button', { name: 'Remove a.pdf' }));
+    await act(async () => sentFiles[0]?.answer(200));
+    expect(latest(onFiles)).toEqual([]);
+    expect(requestsTo('post', '/files/upload-sessions/a.pdf/actions/complete')).toHaveLength(0);
   });
 
   it('stops what is on its way when the form closes', async () => {

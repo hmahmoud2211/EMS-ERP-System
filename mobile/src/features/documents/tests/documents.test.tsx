@@ -3,7 +3,7 @@ import { confirmWith } from '@tests/utils/confirm';
 import { previewed } from '@tests/utils/fakeFileSystem';
 import { page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
-import type { MockAnswer, MockHandler } from '@tests/utils/mockTransport';
+import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
@@ -102,6 +102,20 @@ describe('the documents browser', () => {
     await waitFor(() => expect(router.getPathname()).toBe('/documents/folders/contracts'));
   });
 
+  it('says so when the folder is gone, rather than showing an empty one', async () => {
+    const gone = { status: 404, data: envelope('not_found', 'This folder is gone.') };
+    answerApi(
+      documentsApi(undefined, {
+        'get /documents': page([]),
+        'get /document-folders': page([]),
+        'get /document-folders/contracts': gone,
+      }),
+    );
+    await startApp('/documents/folders/contracts');
+    expect(await screen.findByText('This folder is gone.')).toBeOnTheScreen();
+    expect(screen.queryByText(/^No documents/)).toBeNull();
+  });
+
   it('searches everywhere, not only in the open folder', async () => {
     answerApi(documentsApi());
     await startApp('/documents/folders/contracts');
@@ -128,11 +142,17 @@ describe('a document', () => {
   });
 
   it('goes for approval at the version shown, once confirmed', async () => {
-    confirmWith('Send for approval');
+    const url = '/documents/doc-1/actions/submit';
     answerApi(documentsApi());
     await startApp('/documents/doc-1');
+    const alert = confirmWith('Cancel');
     await fireEvent.press(await screen.findByRole('button', { name: 'Send for approval' }));
-    const url = '/documents/doc-1/actions/submit';
+    expect(alert).toHaveBeenCalledTimes(1);
+    expect(requestsTo('post', url)).toHaveLength(0);
+
+    alert.mockRestore();
+    confirmWith('Send for approval');
+    await fireEvent.press(screen.getByRole('button', { name: 'Send for approval' }));
     await waitFor(() => expect(requestsTo('post', url)).toHaveLength(1));
     expect(sent('post', url)).toEqual({ version: 5 });
     expect(requestsTo('post', url)[0]?.headers.get('Idempotency-Key')).toBeTruthy();

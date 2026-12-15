@@ -135,6 +135,13 @@ describe('an existing document', () => {
     });
   });
 
+  it('gets another owner only from someone who may look up colleagues', async () => {
+    answerApi(formsApi());
+    await startApp('/documents/doc-1/edit');
+    expect(await screen.findByDisplayValue('Pump manual (synthetic)')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Owner/ })).toBeNull();
+  });
+
   it('gets a new version with what changed, and says it needs a new decision', async () => {
     const approved = syntheticDocument({ status: 'approved' });
     answerApi(

@@ -149,7 +149,12 @@ describe('journal entries', () => {
 
   it('count a line by its cost center, which can be taken off again', async () => {
     const PUMPS = { id: 'cc', code: 'PUMPS', name_en: 'Pumps (synthetic)', name_ar: null };
-    const counted = { ...DRAFT, lines: [{ ...DRAFT.lines[0], cost_center: PUMPS }] };
+    // What the form doesn't show is sent back as it was.
+    const analytic_account = { ...PUMPS, id: 'station' };
+    const counted = {
+      ...DRAFT,
+      lines: [{ ...DRAFT.lines[0], cost_center: PUMPS, analytic_account }],
+    };
     answerApi(
       entriesApi([CREATE, 'organizations.view'], {
         'get /journal-entries/e1': ok(counted),
@@ -165,8 +170,40 @@ describe('journal entries', () => {
     await press('Save');
     await waitFor(() => expect(requestsTo('patch', '/journal-entries/e1')).toHaveLength(1));
     expect(sent('patch', '/journal-entries/e1')).toMatchObject({
-      lines: [{ account_id: 'rent', cost_center_id: null, debit: '1500' }],
+      lines: [
+        {
+          account_id: 'rent',
+          cost_center_id: null,
+          analytic_account_id: 'station',
+          debit: '1500',
+        },
+      ],
     });
+  });
+
+  it('offer no cost center to someone who can’t read them', async () => {
+    answerApi(entriesApi([CREATE]));
+    await startApp('/finance/journal-entries/e1/edit');
+    await press(/^Rent \(synthetic\), Debit/);
+    expect(await screen.findByLabelText('Note on this line')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Cost center/ })).toBeNull();
+    expect(requestsTo('get', '/cost-centers')).toHaveLength(0);
+  });
+
+  it('start a line in the currency of the last one, and close when one is removed', async () => {
+    const [first] = POSTED.lines;
+    const draft = { ...DRAFT, lines: [DRAFT.lines[1], first] };
+    answerApi(entriesApi([CREATE], { 'get /journal-entries/e1': ok(draft) }));
+    await startApp('/finance/journal-entries/e1/edit');
+    await press('Add a line');
+    const amount = () => screen.queryByLabelText('Amount, required: amount');
+    await waitFor(() => expect(amount()).toBeOnTheScreen());
+    expect(screen.getByRole('button', { name: /^Amount.*currency: USD/ })).toBeOnTheScreen();
+    await press(/^Bank \(synthetic\), Credit/);
+    await press('Remove this line');
+    // The line that took its place stays closed.
+    await waitFor(() => expect(amount()).toBeNull());
+    expect(screen.getByRole('button', { name: /^Rent \(synthetic\), Debit/ })).toBeOnTheScreen();
   });
 
   it('mark the line that is incomplete, or that the API refuses', async () => {

@@ -160,6 +160,36 @@ describe('a decision', () => {
     expect(body('post', act('delegate'))).toEqual({ user_id: OMAR.id, comment: null });
   });
 
+  it('goes back to what still waits once decided, but not after a comment', async () => {
+    const decided = { ...TASK_DETAIL, status: 'approved' };
+    answerApi(
+      approvalsApi({
+        [`post ${act('comment')}`]: ok(TASK_DETAIL),
+        [`post ${act('approve')}`]: ok(decided),
+      }),
+    );
+    const router = await startApp('/requests');
+    await fireEvent.press(await screen.findByRole('tab', { name: /^To approve/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Trip approval/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Add a comment' }));
+    await fireEvent.changeText(screen.getByLabelText('Comment, required'), 'Which hotel?');
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Add a comment' }).at(-1)!);
+    await waitFor(() => expect(requestsTo('post', act('comment'))).toHaveLength(1));
+    expect(router.getPathname()).toBe('/requests/tasks/task-1');
+
+    await fireEvent.press(await screen.findByRole('button', { name: 'Approve' }));
+    await fireEvent.press(screen.getAllByRole('button', { name: 'Approve' })[0]!);
+    await waitFor(() => expect(router.getPathname()).toBe('/requests'));
+  });
+
+  it('is handed over only by someone who may look up colleagues', async () => {
+    const grants = { 'approvals.tasks.act': 'organization' };
+    answerApi(approvalsApi({}, adminBootstrap(grants, ['approvals'])));
+    await startApp('/requests/tasks/task-1');
+    expect(await screen.findByRole('button', { name: 'Return for changes' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Hand over' })).toBeNull();
+  });
+
   it('leads to the record it is about, when that has a page of its own', async () => {
     const instance = {
       ...INSTANCE,

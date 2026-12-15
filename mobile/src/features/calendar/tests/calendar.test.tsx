@@ -51,10 +51,10 @@ function calendarApi(routes: Record<string, MockAnswer | MockHandler> = {}, boot
 }
 
 /** Opens a page of the app on the fixtures' day: the app starts elsewhere, so its clock is set. */
-async function openOn(title: 'Calendar') {
+async function openOn(title: 'Calendar', now = NOW) {
   const router = await startApp('/more');
   await screen.findByRole('button', { name: title });
-  jest.setSystemTime(NOW);
+  jest.setSystemTime(now);
   await fireEvent.press(screen.getByRole('button', { name: title }));
   return router;
 }
@@ -108,6 +108,25 @@ describe('the calendar', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Today' }));
     expect(
       screen.getByRole('button', { name: '10 December 2026, Today', selected: true }),
+    ).toBeOnTheScreen();
+  });
+
+  it('chooses today again on the way back to this month', async () => {
+    answerApi(calendarApi());
+    await openOn('Calendar');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Next month' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Previous month' }));
+    expect(
+      screen.getByRole('button', { name: '10 December 2026, Today', selected: true }),
+    ).toBeOnTheScreen();
+  });
+
+  it('takes today from the user’s time zone', async () => {
+    answerApi(calendarApi());
+    // Already Friday in Cairo.
+    await openOn('Calendar', new Date('2026-12-10T23:00:00Z'));
+    expect(
+      await screen.findByRole('button', { name: /^11 December 2026, Today/, selected: true }),
     ).toBeOnTheScreen();
   });
 
@@ -176,7 +195,16 @@ describe('an event', () => {
     expect(screen.getByRole('button', { name: 'Decline' })).toBeOnTheScreen();
   });
 
-  it('asks for no answer once it is cancelled or over', async () => {
+  it('asks for no answer once it is over', async () => {
+    const times = { starts_at: '2026-12-09T12:00:00Z', ends_at: '2026-12-09T13:30:00Z' };
+    await openReview({ [`get ${ONE}`]: ok({ ...REVIEW_1, ...times, can_update: true }) });
+    expect(screen.getByRole('button', { name: 'Edit' })).toBeOnTheScreen();
+    for (const name of ['Accept', 'Decline', 'Cancel the event']) {
+      expect(screen.queryByRole('button', { name })).toBeNull();
+    }
+  });
+
+  it('asks for no answer once it is cancelled', async () => {
     const cancelled = { ...REVIEW_1, status: 'cancelled' as const, can_update: true };
     await openReview({ [`get ${ONE}`]: ok(cancelled) });
     expect(screen.getByText('Cancelled')).toBeOnTheScreen();
@@ -265,6 +293,20 @@ describe('planning an event', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
     expect(await screen.findByText('Fill in this field.')).toBeOnTheScreen();
     expect(requestsTo('post', '/calendar-events')).toHaveLength(0);
+  });
+
+  it.each([
+    ['an event of someone else’s by the grant to manage them', DANA.id, 'invitees', 'organization'],
+    ['one’s own with who sees it now, beyond one’s own grant', ME.id, 'organization', 'own'],
+  ] as const)('edits %s', async (_what, organizer, visibility, manage) => {
+    const event = { ...REVIEW_1, organizer: { ...DANA, id: organizer }, can_update: true };
+    const grants = { 'calendar.events.create': 'own', 'calendar.events.manage': manage };
+    answerApi(calendarApi({ [`get ${ONE}`]: ok({ ...event, visibility }) }, planner(grants)));
+    await startApp('/calendar/ev-1/edit');
+    await fireEvent.press(await screen.findByRole('button', { name: /^Who sees it, required/ }));
+    expect(
+      await screen.findByRole('button', { name: 'Everyone in the organization' }),
+    ).toBeOnTheScreen();
   });
 
   it('edits one’s own event with everything it has', async () => {

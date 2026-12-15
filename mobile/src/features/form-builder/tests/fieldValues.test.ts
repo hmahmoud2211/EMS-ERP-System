@@ -3,7 +3,7 @@ import { createI18n } from '@/localization/i18n';
 
 import type { FormFieldData } from '../api/formsApi';
 import { createFieldSchema, EMPTY_FIELD, EMPTY_OPTION } from '../schemas/fieldSchema';
-import { fieldErrorName } from '../utils/fieldChange';
+import { fieldErrorName, withFieldValues } from '../utils/fieldChange';
 import { toField, toFieldValues } from '../utils/fieldValues';
 import { SECTIONS } from './formFixtures';
 
@@ -56,6 +56,19 @@ describe('a form’s field', () => {
     expect(toField('pick', values, FACTS)).toMatchObject({
       options: [{ value: 'one' }, { value: 'one_2' }, { value: 'option_1' }],
     });
+  });
+
+  it('takes no key that every request already has, nor another field’s', () => {
+    const add = (label_en: string) => {
+      const values = { ...EMPTY_FIELD, type: 'date', label_en };
+      return withFieldValues(SECTIONS, values, { field: undefined, into: 'travel', facts: [] }).key;
+    };
+    expect(['Amount', 'Currency code', 'Fare', 'Day'].map(add)).toEqual([
+      'amount_2',
+      'currency_code_2',
+      'fare_2',
+      'day',
+    ]);
   });
 
   it('that is always required has no condition for it', () => {

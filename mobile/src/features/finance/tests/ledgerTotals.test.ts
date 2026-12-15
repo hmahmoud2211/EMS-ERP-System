@@ -17,7 +17,10 @@ describe('an entry’s totals', () => {
 
   it('are kept apart by currency', () => {
     const lines = [line('debit', '100', 'USD'), line('credit', '5063')];
-    expect(totalsOf(lines).map(({ currency }) => currency)).toEqual(['USD', 'EGP']);
+    expect(totalsOf(lines)).toEqual([
+      { currency: 'USD', debit: '100.0000', credit: '0.0000' },
+      { currency: 'EGP', debit: '0.0000', credit: '5063.0000' },
+    ]);
   });
 
   it('take either kind of digits, and nothing from what isn’t an amount yet', () => {
