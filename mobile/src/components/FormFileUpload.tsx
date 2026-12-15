@@ -69,7 +69,8 @@ export function FormFileUpload<Values extends FieldValues>({
         ))}
         {left > 0 && (
           <AppButton
-            label={t('files.addTo', { label })}
+            label={t('files.add')}
+            accessibilityLabel={t('files.addTo', { label })}
             icon="upload-outline"
             onPress={() => setAdding(true)}
             variant="secondary"

@@ -16,6 +16,8 @@ export interface AppButtonProps {
   /** Shows a spinner and blocks presses while a request runs (no double submit). */
   loading?: boolean;
   disabled?: boolean;
+  /** Read out instead of `label` where that needs its context, such as which field it adds to. */
+  accessibilityLabel?: string;
   accessibilityHint?: string;
 }
 
@@ -34,6 +36,7 @@ export function AppButton({
   icon,
   loading = false,
   disabled = false,
+  accessibilityLabel = label,
   accessibilityHint,
 }: AppButtonProps) {
   const styles = useStyles();
@@ -47,7 +50,7 @@ export function AppButton({
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
       style={({ pressed }) => [

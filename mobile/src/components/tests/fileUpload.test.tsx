@@ -118,6 +118,17 @@ describe('FormFileUpload', () => {
     expect(deviceFiles.size).toBe(0);
   });
 
+  it('says that an empty file is empty, and sends nothing', async () => {
+    const onFiles = jest.fn();
+    await renderWithProviders(<Host onFiles={onFiles} />);
+    const asset = { uri: 'file:///cache/empty.pdf', name: 'empty.pdf', size: 0, lastModified: 0 };
+    jest.mocked(getDocumentAsync).mockResolvedValueOnce({ canceled: false, assets: [asset] });
+    await add('Choose a file');
+    expect(await screen.findByText('This file is empty. Choose another one.')).toBeTruthy();
+    expect(uploadProblem(latest(onFiles))).toBe('failed');
+    expect(requestsTo('post', '/files/upload-sessions')).toEqual([]);
+  });
+
   it('tries a failed upload again', async () => {
     device.holdUploads = true;
     const onFiles = jest.fn();

@@ -45,6 +45,10 @@ export function useUploads(
     change(latest.current.map((item) => (item.key === key ? { ...item, ...part } : item)));
 
   const send = async (key: string, file: LocalFile) => {
+    if (file.size === 0) {
+      patch(key, { state: 'failed', problem: t('files.empty') });
+      return;
+    }
     const controller = new AbortController();
     running.current.set(key, controller);
     try {
