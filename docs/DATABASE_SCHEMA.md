@@ -848,14 +848,13 @@ erDiagram
     uuid id PK
     uuid organization_id FK
     uuid recipient_user_id FK
-    uuid event_id "outbox event, used for de-duplication"
+    uuid event_id "outbox event, used for de-duplication; not a foreign key"
     string type_code "registered notification type"
-    string title "rendered in the recipient's locale, no confidential data"
-    string body
-    string deep_link "allowlisted route"
+    jsonb params "display values for the in-app text"
     string entity_type
     uuid entity_id
-    string priority
+    string link "app route fixed in code"
+    string priority "normal, high"
     timestamptz read_at
     timestamptz created_at
   }
@@ -865,7 +864,10 @@ erDiagram
     string channel "push, email"
     string status "pending, sent, failed, suppressed"
     int attempts
+    timestamptz available_at "due time, moved by the backoff"
+    string last_error "the error's type only"
     timestamptz sent_at
+    timestamptz created_at
   }
   notification_preferences {
     uuid user_id PK
@@ -877,20 +879,32 @@ erDiagram
     uuid id PK
     uuid user_id FK
     uuid session_id FK
-    string platform
+    string platform "ios, android"
     string token UK
-    timestamptz revoked_at
+    timestamptz created_at
+    timestamptz last_seen_at
   }
   notification_type_settings {
-    uuid organization_id PK
-    string type_code PK
+    uuid id PK
+    uuid organization_id FK
+    string type_code
     bool enabled
     bool email_enabled
     bool push_enabled
   }
 ```
 
-**Uniqueness:** `uq_notifications_event_id_recipient_user_id` prevents duplicate notifications (requirements §22).
+**Uniqueness:** a notification is unique per `(event_id, type_code, recipient_user_id)`, a delivery per `(notification_id, channel)`, a push token in the deployment, and a type's settings per organization (requirements §22).
+
+**As built (P2-05, D-091):**
+
+- A notification stores its type and the values its text shows (`params`), not the rendered text, so it is read in the reader's current language.
+- `event_id` is not a foreign key: dispatched events are deleted after 7 days.
+- No row in `notification_preferences` means on, and none in `notification_type_settings` means the type's defaults.
+- A device has no `revoked_at`. Push goes only to devices whose session is live, and a removed device is deleted.
+- Deleting a notification deletes its deliveries. Deleting an account deletes its preferences and devices.
+- Only `notification_type_settings` is audited.
+- Partial indexes serve the two hot queries: unread notifications (`read_at IS NULL`) and due deliveries (`status = 'pending'`).
 
 ## 11. Documents (module `documents`, Phase 2)
 
@@ -1463,7 +1477,7 @@ Transitions are declared as state machines in each module's service layer and ar
 | Posted financial records, payroll, stock moves | Never deleted. Corrected only by reversal or adjustment entries. |
 | Audit events | Never deleted by the application. Archival policy to be confirmed. |
 | Login events, security events | Proposed: 2 years |
-| Notifications | Proposed: 1 year after being read |
+| Notifications | 1 year after being read, with their deliveries; unread ones stay. **Built (P2-05).** |
 | Outbox events | Proposed: 30 days after dispatch |
 | Idempotency keys | Proposed: 24 hours by default; 7 days for offline-sync endpoints |
 | Documents | Per `retention_policies`, with expiry actions `review`, `archive`, or `delete`. Deletion is audited and requires a permission. |

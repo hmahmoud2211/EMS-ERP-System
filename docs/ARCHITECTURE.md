@@ -196,6 +196,8 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |
 | `ai_tools`            | read-only, permission-aware query tools                                                                           | `ai_assistant`     |
 | `posting_providers`   | builders that turn source documents into accounting postings                                                      | `finance`          |
+| `notifications`       | its notification types: the event, who hears of it, the app route, and the default channels; `notifications` sets the sink that records them (D-091) | outbox dispatcher, `notifications` |
+| `token_verifier`      | the function that checks an access token that arrives in a message (registered by `auth`, D-091) | the WebSocket |
 | `scheduled_jobs`      | its beat jobs: a name, an interval, and the async work, which beat runs through the one task `jobs.run` (D-089) | `workers`          |
 
 Registries hold **code** that the module registered. Configuration stored in the database can only *select* entries that already exist in a registry. It never adds new behaviour (Rule §4).
@@ -243,7 +245,8 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Document numbering                                             | `shared/services/numbering.py` (types), `modules/settings` (formats, counters, `interface.allocate_number`) (D-088) | 2 (built) |
 | Status transitions (state machines declared in code)           | `shared/services/state_machine.py` (D-087)                      | 2 (built) |
 | Approval workflows                                             | `shared/services/approvables.py` (types), `approvers.py` (resolvers), `modules/approvals` (engine, API, `interface`; request types, forms, and generic requests) (D-089, D-090) | 2 (built) |
-| Notifications (in-app, push, email)                            | `modules/notifications`                                         | 2     |
+| Notifications (in-app, email; push without a gateway)         | `shared/services/notification_types.py` (types), `app_links.py` (routes), `modules/notifications` (recording, API, delivery) (D-091) | 2 (built) |
+| Live updates (WebSocket)                                       | `shared/services/live.py` (messages after the commit, Redis), `modules/notifications` (the socket) (D-091) | 2 (built) |
 | File uploads (presigned URLs, validation, scanning)            | `modules/documents`, `integrations/storage`                   | 2     |
 | Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087), `shared/services/jobs.py` (module jobs, D-089) | 2 (built) |
 | Accounting posting interface                                   | `modules/finance/interface.py`                                  | 2     |
@@ -485,9 +488,23 @@ flowchart LR
 
 ## 15. Notifications and Real-Time (D-033)
 
-- **Fan-out:** a domain event writes to the outbox. The notifications handler resolves the recipients and their preferences, de-duplicates on `(event_id, recipient, channel)`, and writes the in-app notification. It then delivers by push and email through the worker, and publishes to Redis for live WebSocket updates.
-- **Localization:** each notification is rendered on the server in the recipient's language. Previews never contain confidential content.
+- **Fan-out:** a domain event writes to the outbox. The notifications handler resolves the recipients and their preferences, de-duplicates on `(event_id, type, recipient)`, and writes the in-app notification with its pending email and push deliveries. A job on the worker sends those, and Redis carries the live WebSocket updates.
+- **Localization:** each notification is rendered on the server: in the app, in the language of the request; by email and push, in the recipient's language. Previews never contain confidential content.
 - **WebSocket use:** WebSockets only push changes, such as a new notification or an updated count. The client then refreshes the data through REST.
+
+**As built (P2-05, D-091):**
+
+```text
+approve() ─► emit() ─► outbox_events ─► dispatcher ─► describe() ─► notifications + deliveries ─► commit
+                                                                          │                        │
+                                              notifications.deliver (1 min) ◄┘       Redis ─► /ws ─► app refetches
+                                                 email ─► SMTP
+                                                 push  ─► suppressed until a gateway is chosen (Q-018)
+```
+
+- A module declares its types on the registry and never imports `notifications`. With the module missing or off, nothing is recorded and the event still counts as handled.
+- Live messages wait on the session and go out after the commit, so the app never refetches before the data is there. They are dropped when a handler fails.
+- Each API process forwards a user's Redis channel to that user's open sockets, so any number of processes can run side by side.
 
 ## 16. Background Jobs and Schedules
 
@@ -513,6 +530,8 @@ Beat schedules include approval escalation, document-expiry reminders, leave acc
 | `outbox-delete-dispatched` | `outbox.delete_dispatched`: dispatched events older than `OUTBOX_RETENTION_DAYS` (7) | daily |
 | `idempotency-delete-expired` | `idempotency.delete_expired` | hourly |
 | `approvals.escalate_overdue` | `jobs.run`: overdue approval tasks escalate once, by their step's rule (D-089) | every 15 minutes; a run left waiting longer is dropped |
+| `notifications.deliver` | `jobs.run`: up to 100 due email and push deliveries, one transaction each (D-091) | every minute; a run left waiting longer is dropped |
+| `notifications.delete_read` | `jobs.run`: notifications read more than a year ago (D-091) | daily |
 
 A module adds a beat entry by registering a `ScheduledJob` (`registry.scheduled_jobs`). Beat runs every one through the generic task `jobs.run`, named after the job, so modules never import the workers. A job must be safe to run twice or side by side.
 

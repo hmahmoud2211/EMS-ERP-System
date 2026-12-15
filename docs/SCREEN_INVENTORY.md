@@ -114,6 +114,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Request detail | `/requests/[requestId]` | G | Requester, approver, or scoped viewer. `ApprovalTimeline` and permitted actions. |
 | Approval task | `/requests/tasks/[taskId]` | G | Assignee: approve, reject, request changes, or return, with a comment. SoD rules are enforced. |
 | My delegations | `/requests/delegations` (`/new`) | L, F | Self |
+| Unassigned tasks | `/requests/unassigned` | L | `approvals.workflows.manage` for the whole organization. Assign each to someone. The "Approval without an approver" notification opens it (D-091). |
 
 ### Notifications Tab
 
@@ -144,7 +145,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Request types | `/admin/request-types` | L, F | `approvals.request_types.manage` |
 | Form definitions and field editor | `/admin/forms` (`/[formId]`) | S | `approvals.forms.manage`. **Constrained on mobile:** see §6. |
 | Document sequences | `/admin/settings/sequences` | L, F | `settings.sequences.manage` |
-| Notification types | `/admin/settings/notifications` | L, F | `settings.notification_types.manage` |
+| Notification types | `/admin/settings/notifications` | L, F | `notifications.types.manage` |
 | Cost centers | `/admin/cost-centers` | L, F | `organizations.cost_centers.manage` |
 | Work calendars and holidays | `/admin/calendars` | L, F | `calendar.work_calendars.manage`, `calendar.holidays.manage` |
 | Integrations | `/admin/integrations` | L, D | `integrations.view` / `integrations.manage` |

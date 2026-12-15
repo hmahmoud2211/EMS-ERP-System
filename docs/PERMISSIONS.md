@@ -28,6 +28,7 @@ permission  (code in the form module[.resource].action, declared in each module'
 
 - Every internal user may view and edit their own profile contact fields, preferences, sessions, MFA settings, and notifications.
 - They may also act on workflow tasks assigned or delegated to them.
+- *As built (P2-05, D-091):* notifications belong to an organization, so their routes use `require_membership("notifications")`: the caller must belong to the active organization, the module must be on there, and a required password change comes first. Someone who reaches an organization only through a group-wide grant has no notifications there (`403 permission_denied`).
 - Every internal user is automatically given the `employee` template (§5).
 
 *As built (P1-12, D-072):*
@@ -114,7 +115,6 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `settings.modules.manage`, `settings.feature_flags.manage` | Organization-wide grants only. A flag's deployment-wide choice needs `all` (D-074). **Built (P1-14).** |
 | | `settings.password_policy.manage`, `settings.branding.manage` | `settings.password_policy.manage` is **sensitive** and requires step-up (§9). **Built (P1-14).** |
 | | `settings.sequences.manage` | Document number formats and the next number. Organization-wide grants only; reading the sequences needs `settings.view` (D-088). **Built (P2-02).** |
-| | `settings.notification_types.manage` (Phase 2) | |
 | `dashboard` | `dashboard.executive.view` | **Sensitive**. Executive KPI widgets. Other widgets require the permissions of the module they come from. |
 
 ### 4.2 Phase 2
@@ -126,7 +126,8 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `calendar` | `calendar.view`, `calendar.events.create`, `calendar.events.manage` · `calendar.work_calendars.manage`, `calendar.holidays.manage` |
 | `finance` (structures) | `finance.view` · `finance.accounts.view`, `finance.accounts.manage` · `finance.fiscal_years.manage` · `finance.periods.lock` (step-up) · `finance.journal_entries.view`, `finance.journal_entries.create`, `finance.journal_entries.post`, `finance.journal_entries.reverse` · `finance.exchange_rates.manage` · `finance.tax_codes.manage` · `finance.analytic_accounts.view` |
 | `integrations` | `integrations.view` · `integrations.manage` (step-up) |
-| `notifications`, `search` | No permissions of their own. Results are filtered by the permission on each underlying record. |
+| `notifications` | `notifications.types.manage`: which notification types the organization sends, and whether by email and push. Organization-wide grants only. A user's own notifications, choices, and devices need no permission (§3). **Built (P2-05, D-091).** |
+| `search` | No permissions of its own. Results are filtered by the permission on each underlying record. |
 
 ### 4.3 Later Phases (core set; refined when each phase starts)
 
@@ -205,7 +206,7 @@ The migration that creates the roles seeds these grants (P1-12); the audit migra
 | `sales_manager` | `users.view`, `organizations.view` (`organization`) |
 | `accountant`, `sales_engineer`, `project_manager`, `project_engineer`, `site_engineer`, `procurement_manager`, `purchasing_officer`, `maintenance_engineer` | `organizations.view` (`organization`) |
 | `warehouse_manager`, `warehouse_keeper` | `organizations.view` (`branch`) |
-| `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view`; `audit.security_events.view`, `audit.login_history.view`; every `settings` permission (`organization`) |
+| `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view`; `audit.security_events.view`, `audit.login_history.view`; every `settings` permission; `notifications.types.manage` (`organization`) |
 | `employee` | `organizations.view`, `employees.directory.view`, `approvals.tasks.act`, `approvals.requests.create` (`organization`) |
 | `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, the three `audit` views, `settings.view`, `approvals.requests.view`, and `approvals.workflows.view` (`all`) |
 | `external_customer`, `external_supplier` | None until the portals (Phase 9). Only accounts of the matching type can hold them. |

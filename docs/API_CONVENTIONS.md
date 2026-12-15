@@ -384,7 +384,8 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 - Authentication:
   - Within 5 seconds of connecting, the client must send `{"type": "auth", "data": {"access_token": "…"}}`. The **token is never put in the URL**, because URLs end up in logs.
   - On success, the server replies `auth.ok`.
-  - After a token refresh, the client sends `auth` again.
+  - After a token refresh, the client sends `auth` again, with a token of the same user.
+  - The server checks the token again every minute and when it expires, so a revoked session or a suspended account is closed within a minute.
 
 **Messages**
 
@@ -393,9 +394,9 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
   ```json
   { "id": "<uuidv7>", "type": "notification.created", "data": { … }, "sent_at": "2026-12-14T09:30:00Z" }
   ```
-- **Server to client:** server push only. Types are `auth.ok`, `notification.created`, `approval_task.assigned`, `record.updated`, and `session.revoked`.
-- **Client to server:** only `auth` and `ping`.
-- The server works out each user's channels (user, active organization, role) from the principal. Clients cannot subscribe to arbitrary channels.
+- **Server to client:** server push only. Built so far (P2-05): `auth.ok` and `notification.created`, whose data is `organization_id`, `notification_id`, and `type_code`. Later modules add their own types; the client ignores a type it doesn't know.
+- **Client to server:** only `auth` and `ping`. A `ping` keeps the connection open and gets no answer. Anything else closes the socket (`1008`).
+- Each user has one channel, worked out from the principal. Clients cannot subscribe to other channels. Messages from every organization the user belongs to arrive on it, so the client checks `organization_id`.
 - **Payloads are minimal:** IDs, entity type, `version`, and a non-confidential title key. Clients invalidate the affected TanStack Query keys and refetch over REST.
 
 **Reliability**
@@ -407,10 +408,12 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 
 | Code | Meaning |
 |---|---|
-| `4401` | Unauthenticated or token expired |
-| `4403` | Forbidden or session revoked |
+| `1008` | A message that is neither `auth` nor `ping` |
+| `1011` | The server failed, for example because Redis went away. The client reconnects. |
+| `4401` | The first message isn't a valid `auth`, its token is refused, or a token expired |
+| `4403` | The session was revoked, the account was suspended or must change its password, or a new token belongs to another user |
 | `4408` | Authentication timeout |
-| `4429` | Rate limited |
+| `4429` | Rate limited (not built yet) |
 
 ## 15. Localization
 
@@ -431,7 +434,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
   - its filter and sort allowlists
 - **Extensions:**
   - `x-permissions: ["procurement.purchase_orders.submit"]`, generated automatically from the route's `require_permission` dependency
-  - `x-access: public | authenticated`, for routes that need no permission (§17)
+  - `x-access: public | authenticated | member`, for routes that need no permission (§17). `member` also names the module, in `x-module`.
   - `x-step-up: true`, for routes that also need a recent authentication (PERMISSIONS §9, D-070)
   - `x-idempotency: required | optional | unsupported`, on every `POST` (§9, D-087)
   - `x-data-scoped: true`
@@ -443,6 +446,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 
 - Every route declares its permission through `Depends(require_permission("<permission_id>"))`.
 - Routes that have no permission (`/auth/*`, `/me/*`) are explicitly marked with `Depends(public_access)` or `Depends(require_authenticated)`. Health endpoints sit outside `/api/v1`.
+- A user's own records inside a module, such as their notifications, use `Depends(require_membership("<module>"))`: any member of the active organization, while the module is on there (D-091). The WebSocket declares no rule, because it authenticates with its first message (§14).
 - **The app refuses to start** if a route under `/api/v1` declares no access rule, more than one, or a permission that no module registered (D-051). Each module also has a test matrix that calls every one of its endpoints without the permission and from another organization.
 - Without an authenticator the API answers `401` on every protected route, and without a permission resolver it answers `403`. Nothing is open by default (D-051).
 - Permission IDs follow [PERMISSIONS.md](PERMISSIONS.md): `<module>.<action>` or `<module>.<resource>.<action>`.

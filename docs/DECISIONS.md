@@ -352,6 +352,8 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - WebSockets with Redis pub/sub are used only to signal a change. The data itself is fetched through REST.
 - A WebSocket connection authenticates with its first message, never with a token in the URL.
 
+**As built:** D-091 (P2-05).
+
 **Why:** Rule §1, which allows WebSockets where they are required.
 
 ### D-034 · 2026-12-14 · Accepted (Phase 0 sign-off) — Configuration storage
@@ -816,7 +818,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - **Language:** the recipient's `preferred_locale`, else the request's language.
 - **Links:** `EMAIL_LINK_BASE_URL` (default `emserp://`) plus `reset-password?token=…` or `verify-email?token=…`. The app opens them (SCREEN_INVENTORY). A web fallback page is a deployment choice (Phase 11).
 - **Tests:** development and CI send to Mailpit. End-to-end tests read the caught emails through Mailpit's API (`tests/support/mailpit.py`).
-- **Later:** the notifications module (Phase 2) moves sending to its outbox and a Celery worker, with retries. The templates and `compose` stay.
+- **Later:** the notifications module (Phase 2) moves sending to its outbox and a Celery worker, with retries. The templates and `compose` stay. **As built (D-091):** notification emails go through the worker with retries; these account emails stay on background tasks, because the outbox would store their one-time tokens.
 - **Rate-limit keys** can carry a namespace (`RATE_LIMIT_NAMESPACE`). Deployments that share one Redis use it. The test suite sets a random one per run, because synthetic employee codes repeat between runs and the reset limit lasts an hour.
 
 **Why:** Password reset needs email now, and Phase 2 brings the real delivery pipeline. The standard library avoids a new dependency. Background tasks keep the request fast without a worker that does not exist yet.
@@ -1619,6 +1621,41 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - **Deferred:** names for chosen people and departments in a request's values (P2-10); limiting a request type to an audience; a module's own record types reading their request type (Phase 3); and `file` and `project` fields.
 
 **Why:** Rule §14 (one dynamic-form engine with allowlisted types), Rule §4 (configuration is data the server validates, never code), D-026 (JSONB only for configurable forms), and the Phase 2 acceptance criterion that one workflow routes three request types. Treating unknown as no in forms is safe, because the server still decides what a submission needs; treating it as "applies" in steps stays safe for approvals.
+
+### D-091 · 2026-12-15 · Accepted — Notifications and live updates as built (P2-05)
+
+**Decision:**
+
+- **Types are declared in code.** A module declares which of its events tell whom with `registry.add_notification_types`. The type's `describe` names the recipients, the record, and the values its text shows. The `notifications` module sets the sink that records them, so modules raise notifications without importing it, and the approvals module works without it.
+- **Texts** live in the declaring module's catalogs, under `notifications.<module>.<name>`. `title` and `body` may use the values and are shown only in the app, after sign-in. `preview` never uses them and is all that email and push carry, so no record content leaves the app (requirements §22, SECURITY §7). A notification stores its type and values, not its text, so the app shows it in the reader's current language.
+- **Links** are app routes fixed in code (`app_links.py`), with at most the record's id in them: never user input, a host, or a query. A record type can have its own route (`ApprovableType.link`), so a decision about another module's record opens that module's screen, or none.
+- **Recording** happens in the outbox handler, at most once per event, type, and recipient. Recipients must be active accounts that belong to the event's organization. Nothing is recorded while the module is off there, or for a type the organization turned off.
+- **Channels.** The app always keeps the notification. Email and push each need the organization's flag (`notifications.email`, `notifications.push`), the organization's setting for the type, and the user's choice, which is on by default and applies in every organization. A `mandatory` type ignores the user's choice, and neither it nor its email can be turned off.
+- **Push is off (Q-018).** `notifications.push` defaults to off and no gateway is built in: devices can be registered, and a push delivery without a gateway is `suppressed`. Nothing is sent to an outside service until the owner chooses a gateway.
+- **Delivery** is a job that runs every minute. It sends one delivery per transaction (`SKIP LOCKED`), with the outbox's backoff and 8 attempts. It is at least once: a crash between sending and committing sends again. A delivery with nowhere to go, such as to a suspended account, is `suppressed`. Only an error's type is stored and logged, never an address.
+- **Devices** belong to the sign-in session that registered them. Push goes only to devices whose session is live, so signing out stops it. A token registered again by another account moves to that account. Registration takes no `Idempotency-Key`, because its stored response would hold the token.
+- **Own records need no permission.** `require_membership("<module>")` is a new access rule for a user's own records in a module: any member of the active organization, while the module is on there, once any required password change is done. OpenAPI shows it as `x-access: member`. Required MFA that isn't set up yet doesn't block it, because these are self-service rights (PERMISSIONS §3).
+- **`notifications.types.manage`** replaces the planned `settings.notification_types.manage`, because the settings belong to this module. It is unscoped and needs an organization-wide grant. `super_admin` and `it_admin` hold it.
+- **Live updates (D-033).** A handler leaves live messages on the session (`publish_after_commit`), and the dispatcher publishes them on Redis after the commit, one channel per user. The socket at `/api/v1/ws` authenticates with its first message, checks the token again every minute and when it expires, and closes when the session ends, the account is suspended, or a password change is required. It sends ids and codes only. Today the only message is `notification.created`.
+- **Approval notifications** (six types):
+
+  | Type | Tells | Opens |
+  |---|---|---|
+  | `approvals.task_assigned` | the approver, and those who act for them through a running delegation | the task |
+  | `approvals.task_overdue` (high) | the same people | the task |
+  | `approvals.task_unassigned` (high) | whoever may administer workflows in the whole organization, when an overdue task has no approver | the unassigned tasks |
+  | `approvals.request_approved`, `…_rejected`, `…_returned` | the requester | the record |
+
+  A notice that is out of date when it is dispatched, such as about a task already decided or handed over, tells nobody. The requester and the preparer are never told to approve their own request.
+- **Account emails stay where they are** (password reset, email verification, password changed), on the request's background tasks, without retries. Their links carry one-time tokens, which must never be stored, and the outbox would store them. This closes D-067's "Later" item.
+- **Retention:** a notification is deleted a year after it was read. Unread ones stay.
+- **Deferred:**
+  - notifications about an account rather than an organization's record: temporary locks, refresh-token reuse (D-063), and alerts to administrators about high-severity security events (D-073). They need a notification without an organization. The owner is asked at the Phase 2 gate whether they come before it.
+  - telling an administrator as soon as a task is created without an approver. Today they hear once it is overdue.
+  - live messages from HTTP routes, and a limit on socket connections (`4429`)
+  - the screens, the app's live client, and its push token (P2-10)
+
+**Why:** Requirements §22 (de-duplication, preferences, no confidential previews), Rule §12 (one notification system for every module), D-033, and Q-018. Keeping the type and values instead of rendered text lets one notification be read in either language. Recording inside the outbox's transaction means a notification exists exactly when its event was handled.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 

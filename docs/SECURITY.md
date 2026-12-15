@@ -115,7 +115,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 - A refresh fails if the session has been revoked, the user is suspended, or the session's absolute lifetime has passed. The client then clears its local session (§15).
 - *As built (P1-19, D-079):* the app's client sends one refresh at a time and retries each failed request once. A refresh the API rejects ends the session; a refresh lost on the network keeps the old token for the next try, within the reuse interval.
 - *As built (P1-20, D-080):* the app keeps the refresh token, the session id, and the active organization in one SecureStore item, readable only while the device is unlocked and never backed up or moved (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`). The access token stays in memory. Sign-out and every ending the API reports wipe the state, the query cache, and that item, and a refresh still in flight at that moment can't save the session again.
-- *As built (P1-09):* a revoked token presented again is treated as reuse too. Reuse is recorded in the login history (`token_reuse`). The security event and the notification arrive with `audit` (P1-13) and notifications (Phase 2).
+- *As built (P1-09):* a revoked token presented again is treated as reuse too. Reuse is recorded in the login history (`token_reuse`). The security event came with `audit` (P1-13). The notification is deferred (D-091).
 
 ### 3.5 Sessions, Logout, Suspension
 
@@ -141,7 +141,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - A refused new password leaves the reset link usable. A successful reset clears a lock and a forced change, marks the email verified, and ends every session.
   - Verification: `POST /me/email-verification` sends a 24-hour link to the current address, and `POST /auth/email-verification/confirm` needs no sign-in. A link for an address that has since changed is refused.
   - An administrator's email change takes effect at once and clears the verification. Verify-before-change waits for self-service email change (D-068).
-  - Emails go through SMTP after the response (FastAPI background tasks) until the notifications outbox (Phase 2). Failures are logged without the address.
+  - Emails go through SMTP after the response (FastAPI background tasks), not through the outbox, which would store their one-time tokens (D-091). Failures are logged without the address.
 - *As built in the app (P1-22, D-082):*
   - The reset and verification links open their screens whether or not someone is signed in on the device.
   - A successful reset also wipes the device's saved session.
@@ -198,7 +198,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 - A temporary lock raises a security event, notifies the user, and can be cleared early by an admin (`users.unlock`).
 - *As built (P1-14, D-074):* the number of failures that locks (3–10) and the lock's length (15–1440 minutes) come from the strictest policy among the account's organizations (§3.1). The backoff stays as described.
-- *As built (P1-09, D-063):* from the 5th consecutive failure the wait is `2^(n−5)` seconds, at most 60. The 10th failure locks for 15 minutes and resets the count. Attempts during a wait or a lock are not counted and still verify a dummy hash. The lock is recorded in the login history; the security event and the notification arrive with P1-13 and Phase 2.
+- *As built (P1-09, D-063):* from the 5th consecutive failure the wait is `2^(n−5)` seconds, at most 60. The 10th failure locks for 15 minutes and resets the count. Attempts during a wait or a lock are not counted and still verify a dummy hash. The lock is recorded in the login history; the security event came with P1-13, and the notification is deferred (D-091).
 - Per-IP limits see the address of the peer. Behind a reverse proxy, the API must be started with trusted proxy headers (`uvicorn --proxy-headers --forwarded-allow-ips=<proxy>`), or every client shares the proxy's limit (DEPLOYMENT, Phase 11).
 - Locks are never permanent. This limits the damage an attacker can do by deliberately locking accounts.
 - Credential-stuffing detection: a spike in failures across many accounts from one IP or ASN triggers an alert (§14).
@@ -417,7 +417,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 - **Recorded:** temporary locks, refresh-token reuse (high), password changes and resets, MFA turned on, off, or reset, recovery codes regenerated or used, suspension and reactivation, unlocking, sessions ended by an administrator, role changes, role assignments and revocations, and hash-chain breaks (critical).
 - Each event is logged to `ems.security` after the commit, at a level that follows its severity, without its details.
 - **Reading:** `audit.security_events.view` (`it_admin` for the organization; `auditor` with `all`) and `audit.login_history.view` (the same roles). Organization-wide readers see the organization's events and those about its members' accounts. Sign-in attempts that matched no account need `all`.
-- **Deferred:** in-app and email alerts (notifications, Phase 2), and detecting bursts of permission denials.
+- **Deferred:** in-app and email alerts, which need notifications that don't belong to an organization (D-091), and detecting bursts of permission denials.
 
 ## 15. Mobile App Security
 
@@ -426,7 +426,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Token storage | Access token in memory; refresh token in SecureStore (D-005). Never in AsyncStorage or the SQLite key-value store. *As built (P1-20, D-080):* the refresh token is kept with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`, and an unreadable saved session is deleted. With biometric unlock on, a separate item bound to the biometrics guards it (§3.8, D-085). |
 | Offline data | SQLCipher-encrypted SQLite, with its key in SecureStore. Only approved workflows (Rule §21). No restricted data. |
 | Logout, revocation, suspension | Wipe SecureStore entries, the SQLite database, the TanStack Query cache, cached files, and pending drafts. Drafts are synced first when possible, after the user confirms. A server response of `token_invalid` or `account_suspended` triggers the same wipe. *As built (P1-20, P1-25):* the saved session, the unlock item, and the query cache are wiped. There is no SQLite database, cached file, or draft yet. |
-| Push notifications | No sensitive content: a generic title plus a deep link. The content loads only after authentication (§7). |
+| Push notifications | No sensitive content: a generic title plus a deep link. The content loads only after authentication (§7). *As built (P2-05, D-091):* email and push carry the type's fixed preview, never a value of the record, and push stays off until a gateway is chosen (Q-018). |
 | Sensitive screens | Payslip, salary, and bank screens can optionally block screenshots (an organization setting) and blur the app-switcher snapshot. |
 | Deep links | Validated against the typed route registry (Rule §15). Parameters are parsed and type-checked. Permissions are checked on arrival. |
 | App bundle | No secrets. Environment URLs only. Production builds have debugging disabled. |

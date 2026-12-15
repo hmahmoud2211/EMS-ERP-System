@@ -122,7 +122,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P2-02 | Must | Document sequences (gapless allocation). **Done** (D-088). |
 | P2-03 | Must | Approval engine: definitions, versions, steps, resolvers (`direct_manager`, `department_head`, `role_in_scope`, `specific_user`, registered), conditions, parallel groups, delegation, escalation (beat), SoD-01, the inbox. **Done** (D-089). |
 | P2-04 | Must | Request types and dynamic forms (`form_versions`, `generic_requests`), with `DynamicForm` on mobile. **Done** (D-090). |
-| P2-05 | Must | Notifications: in-app, push (Q-018), email (SMTP adapter), preferences, de-duplication, WebSocket push |
+| P2-05 | Must | Notifications: in-app, push (Q-018), email (SMTP adapter), preferences, de-duplication, WebSocket push. **Done** (D-091); push is built without a gateway and stays off until Q-018 is answered. |
 | P2-06 | Must | Documents: folders, versions, presigned upload and download, MIME sniffing, size limits, optional ClamAV, access logs, retention policies |
 | P2-07 | Must | Calendar: work calendars, holidays, company events |
 | P2-08 | Should | Global search (`search_index`, indexers, permission-filtered queries) |

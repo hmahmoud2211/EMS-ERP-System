@@ -164,7 +164,7 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 
 Each module declares its flags in code with their defaults (`registry.add_feature_flags`). `feature_flags` stores only the choices that differ: the deployment's and each organization's. The organization's choice wins, then the deployment's, then the default. The result is cached in Redis for 60 seconds and delivered in the bootstrap response. Flag keys are typed constants on both ends (D-074).
 
-Declared so far: `module.employees`, `auth.employee_id_login`, and `auth.biometric_unlock` (P1-14), and `module.approvals` (P2-03, default off until the Phase 2 gate). The rest of this catalogue is declared by each module when it is built.
+Declared so far: `module.employees`, `auth.employee_id_login` and `auth.biometric_unlock` (P1-14); `module.approvals` (P2-03); and `module.notifications`, `notifications.email`, and `notifications.push` (P2-05). The two module flags are off until the Phase 2 gate. The rest of this catalogue is declared by each module when it is built.
 
 ### Module Flags (`module.<id>`)
 
@@ -184,7 +184,7 @@ There is one flag per module with a "Flag" value in §4.
 | `documents.malware_scan` | off | Scan uploads with ClamAV |
 | `communication.direct_messages` | off | Direct messages between users |
 | `notifications.email` | on | Email notification channel |
-| `notifications.push` | on | Mobile push channel |
+| `notifications.push` | off | Mobile push channel. Off until the owner chooses a gateway (Q-018, D-091). |
 | `finance.e_invoicing` | off | Egyptian e-invoicing adapter. **No transmission** until it is configured, tested, and approved. |
 | `inventory.negative_stock_exceptions` | off | Allow audited negative-stock exceptions |
 | `restaurant.finance_integration` | off | Post restaurant subsidies and charges to accounting |

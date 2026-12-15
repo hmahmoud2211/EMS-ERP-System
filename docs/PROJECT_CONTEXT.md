@@ -101,7 +101,7 @@ The ERP must serve:
 | Q-015 | Timesheets arrive in Phase 3, projects in Phase 5. Is it acceptable for Phase-3 timesheets to use activity codes and cost centers, with project and task links added in Phase 5? | Yes | 3 |
 | Q-016 | Customer and supplier portals: is the mobile app acceptable for external users, or is a web portal required (the deferred web app)? | Mobile first | 9 |
 | Q-017 | When should the deferred web admin app be considered? See SCREEN_INVENTORY §6. | Review at the Phase 4 gate | 4 |
-| Q-018 | Push gateway: Expo's push service (free, a third-party relay) or direct APNs and FCM? | Generic payloads only, either way. Decide in Phase 2. | 2 |
+| Q-018 | Push gateway: Expo's push service (free, a third-party relay) or direct APNs and FCM? | Generic payloads only, either way. Decide in Phase 2. Built without a gateway and switched off until then (D-091). | 2 |
 | Q-019 | Attendance: is location-based check-in wanted? Which biometric device vendors and models are in use? | Location off by default; devices later | 3 |
 | Q-020 | Is the restaurant module wanted? What are the subsidy rules? Should it integrate with finance? | Optional, isolated, no finance integration | 9 |
 | Q-021 | AI assistant: local or cloud provider, budget, and data-authorization policy | Disabled. Local provider preferred. | 10 |

@@ -2,6 +2,35 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-05, notifications and live updates
+
+On branch `feature/notifications` (D-091).
+
+### Added
+
+- **Notification types:** a module declares which of its events tell whom, with the app route each opens. The texts live in its catalogs: a title and body for the app, and a preview without values for email and push.
+- **In-app notifications:** at most one per event, type, and recipient, shown in the reader's language: the list, the unread count, and marking one or all as read.
+- **Email** to the recipient's address in their language, sent by the worker every minute, with backoff and 8 attempts. It carries the preview and a link into the app.
+- **Push devices** are registered per sign-in session, and push delivery is built, but no gateway is. Push stays off until the owner chooses one (Q-018).
+- **Choices:** each user turns email and push on or off per type. Each organization turns a type, its email, or its push on or off. Mandatory types can't be silenced.
+- **Live updates:** the WebSocket `/ws` tells the app about new notifications. It authenticates with its first message, checks the session every minute, and sends ids only.
+- **Approval notifications:** a task to decide, an overdue task, an overdue task without an approver (to the workflow administrators), and a request approved, rejected, or returned (to the requester). Delegates are told too.
+- **API:** `/notifications` (list, unread count, read, read all), `/me/notification-preferences`, `/notification-types`, `/push-devices`, and the WebSocket `/ws`.
+- **Access rule `require_membership`:** a member's own records in a module, with no permission needed. OpenAPI shows `x-access: member`.
+- **Permission:** `notifications.types.manage`, granted to `super_admin` and `it_admin`.
+- **Flags:** `module.notifications` (off until the Phase 2 gate), `notifications.email` (on), and `notifications.push` (off).
+- **Retention:** notifications are deleted a year after they were read.
+- **Tables:** `notifications`, `notification_deliveries`, `notification_preferences`, `notification_type_settings`, and `push_devices` (migration `2d903e021f52`).
+
+### Changed
+
+- Scheduled jobs receive a `JobContext` (sessions, registry, settings) instead of two arguments.
+- An approvable type can name the app route of its records (`ApprovableType.link`).
+- `notifications.types.manage` replaces the planned `settings.notification_types.manage`.
+- The emails about passwords and email addresses stay on request background tasks: the outbox would store their one-time tokens (D-091, closing D-067).
+- The OpenAPI contract and the app's types gain the new endpoints. Nothing existing changed.
+- Docs: DECISIONS D-091 (and notes on D-033, D-067); ARCHITECTURE §6.3, §6.6, §15, §16; DATABASE_SCHEMA §10, §27; PERMISSIONS §3, §4.1, §4.2, §5.1; API_CONVENTIONS §14, §16, §17; SECURITY §3, §14, §15; MODULE_REGISTRY §5; SCREEN_INVENTORY; TESTING.
+
 ## 2026-12-15: P2-04, request types and dynamic forms
 
 On branch `feature/request-types` (D-090).
