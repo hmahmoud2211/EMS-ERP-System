@@ -1,8 +1,10 @@
 """The file jobs (D-092): the malware scan, and deleting files that no record needs.
 
 The scan waits for the scanner: while it isn't configured or can't be reached, files stay
-`pending_scan` and can't be downloaded. Deleting removes the bytes first, then the row, so a crash
-between the two is finished by the next run.
+`pending_scan` and can't be downloaded. An infected file is refused first, and its bytes deleted
+then: deleting them first could leave a file that can never be scanned, which would stop the scan
+for everyone. Deleting an unneeded file removes the bytes first, then the row, so a crash between
+the two is finished by the next run.
 """
 
 import logging
@@ -49,8 +51,6 @@ async def scan_pending(context: JobContext, storage: ObjectStorage | None = None
                         settings.clamav_port,
                         settings.clamav_timeout_seconds,
                     )
-                if infected:
-                    await storage.delete(file.object_key)
             except (ScannerUnavailableError, StorageUnavailableError) as error:
                 logger.warning("malware scan failed", extra={"error": str(error)})
                 break
@@ -60,7 +60,17 @@ async def scan_pending(context: JobContext, storage: ObjectStorage | None = None
                 file.status = FileStatus.AVAILABLE
             await session.commit()
         scanned += 1
+        if infected:
+            await _delete_infected(storage, file)
     return scanned
+
+
+async def _delete_infected(storage: ObjectStorage, file: StoredFile) -> None:
+    try:
+        await storage.delete(file.object_key)
+    except StorageUnavailableError as error:  # Nobody can download a refused file.
+        extra = {"file_id": str(file.id), "error": str(error)}
+        logger.error("the bytes of an infected file were not deleted", extra=extra)
 
 
 async def delete_unneeded(

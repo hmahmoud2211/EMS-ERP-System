@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from app.integrations.object_storage import ObjectStorage
+from app.integrations.object_storage import ObjectStorage, StorageUnavailableError
 from app.shared.models.audit import SecurityEventType, SecuritySeverity
 from app.shared.models.files import FileDownload, FileStatus, Rejection, StoredFile
 from app.shared.services.files.attachments import attach, release
@@ -41,6 +41,27 @@ async def test_a_clean_file_becomes_available_and_malware_goes(desk: FileDesk) -
         SecuritySeverity.HIGH,
         desk.user_id,
     )
+
+
+async def test_a_storage_failure_after_a_finding_does_not_stop_the_scan(
+    desk: FileDesk, caplog: pytest.LogCaptureFixture
+) -> None:
+    infected = await desk.stored(PDF_BYTES + MALWARE_MARKER, scan=True)
+    clean = await desk.stored(scan=True)
+
+    class NothingDeleted(ObjectStorage):
+        async def delete(self, *_: str) -> None:
+            msg = "SlowDown"
+            raise StorageUnavailableError(msg)
+
+    async with fake_clamav() as scanner:
+        context = desk.jobs(**_at(scanner))
+        assert await scan_pending(context, NothingDeleted(desk.settings)) == 2
+    for file in (infected, clean):
+        await desk.session.refresh(file)
+    assert (infected.status, clean.status) == (FileStatus.REJECTED, FileStatus.AVAILABLE)
+    [record] = [each for each in caplog.records if "infected file" in each.getMessage()]
+    assert record.__dict__["file_id"] == str(infected.id)
 
 
 async def test_without_a_working_scanner_files_wait(
