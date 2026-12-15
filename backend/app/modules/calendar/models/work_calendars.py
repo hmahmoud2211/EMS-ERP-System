@@ -107,6 +107,7 @@ class PublicHoliday(
 
     __table_args__ = (
         same_organization("work_calendar_id", "work_calendars", ondelete="CASCADE"),
+        UniqueConstraint("organization_id", "id"),
         UniqueConstraint("work_calendar_id", "starts_on"),
         Index(None, "organization_id", "work_calendar_id"),
         any_present("name_present", "name_en", "name_ar"),

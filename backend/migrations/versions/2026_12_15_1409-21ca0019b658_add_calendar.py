@@ -243,6 +243,9 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_public_holidays")),
         sa.UniqueConstraint(
+            "organization_id", "id", name=op.f("uq_public_holidays_organization_id_id")
+        ),
+        sa.UniqueConstraint(
             "work_calendar_id",
             "starts_on",
             name=op.f("uq_public_holidays_work_calendar_id_starts_on"),

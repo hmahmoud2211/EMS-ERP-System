@@ -25,12 +25,17 @@ def test_the_installed_modules_tenant_tables_are_covered() -> None:
 
 @pytest.mark.parametrize("name", TENANT_TABLES)
 def test_tenant_tables_are_indexed_by_organization(name: str) -> None:
-    """Every query filters by organization first (ARCHITECTURE §8): an index must lead with it."""
+    """Every query filters by organization first (ARCHITECTURE §8): an index must lead with it.
+
+    A table without an `id` is keyed by its parents, such as an event's attendees. Nothing refers
+    to its rows, so only the others need the key that composite foreign keys point to.
+    """
     table = Base.metadata.tables[name]
     keys: list[Index | UniqueConstraint] = [*table.indexes]
     keys += [c for c in table.constraints if isinstance(c, UniqueConstraint)]
     leading = {next(iter(key.columns)).name for key in keys}
     assert "organization_id" in leading
-    assert any(
-        [column.name for column in key.columns] == ["organization_id", "id"] for key in keys
-    ), "the target of composite foreign keys"
+    if "id" in table.columns:
+        assert any(
+            [column.name for column in key.columns] == ["organization_id", "id"] for key in keys
+        ), "the target of composite foreign keys"
