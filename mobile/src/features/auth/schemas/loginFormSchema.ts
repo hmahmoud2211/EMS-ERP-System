@@ -1,14 +1,19 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
+/** An email or an employee code, as `LoginRequest` and `PasswordResetRequest` take it. */
+export function identifierField(t: TFunction) {
+  return z
+    .string()
+    .trim()
+    .min(1, t('auth.login.identifierRequired'))
+    .max(254, t('validation.tooLong', { max: 254 }));
+}
+
 /** Matches `LoginRequest` (contracts/openapi.json); messages arrive in the interface language. */
 export function createLoginFormSchema(t: TFunction) {
   return z.object({
-    identifier: z
-      .string()
-      .trim()
-      .min(1, t('auth.login.identifierRequired'))
-      .max(254, t('validation.tooLong', { max: 254 })),
+    identifier: identifierField(t),
     password: z.string().min(1, t('auth.login.passwordRequired')),
   });
 }
@@ -23,3 +28,10 @@ export function createMfaFormSchema(t: TFunction) {
 }
 
 export type MfaFormValues = z.infer<ReturnType<typeof createMfaFormSchema>>;
+
+/** `PasswordResetRequest`. */
+export function createForgotPasswordFormSchema(t: TFunction) {
+  return z.object({ identifier: identifierField(t) });
+}
+
+export type ForgotPasswordFormValues = z.infer<ReturnType<typeof createForgotPasswordFormSchema>>;

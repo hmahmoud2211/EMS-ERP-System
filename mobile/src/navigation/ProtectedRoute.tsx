@@ -1,4 +1,4 @@
-import { Redirect, Stack } from 'expo-router';
+import { Redirect, Stack, usePathname } from 'expo-router';
 
 import {
   ErrorState,
@@ -15,13 +15,15 @@ import { useTheme } from '@/theme';
 import { useActiveOrganization } from './useActiveOrganization';
 
 /**
- * Everything behind sign-in (MODULE_REGISTRY §3): no session goes to sign-in, and nothing shows
- * until the bootstrap has the permissions. The API still checks every request.
+ * Everything behind sign-in (MODULE_REGISTRY §3): no session goes to sign-in, nothing shows
+ * until the bootstrap has the permissions, and a required password change comes first. The API
+ * still checks every request.
  */
 export function ProtectedRoute() {
   const status = useAuthStore((state) => state.status);
   const upgradeRequired = useAuthStore((state) => state.upgradeRequired);
   const bootstrap = useBootstrapQuery();
+  const pathname = usePathname();
   const { colors } = useTheme();
   useActiveOrganization(bootstrap);
   if (status === 'signedOut') return <Redirect href={ROUTES.login} />;
@@ -34,6 +36,11 @@ export function ProtectedRoute() {
     );
   }
   if (bootstrap.data) {
+    // A password change the administrator asked for comes before anything else (SECURITY §3).
+    const mustChange = bootstrap.data.password_change_required;
+    const onChangeScreen = pathname === ROUTES.changePasswordRequired;
+    if (mustChange && !onChangeScreen) return <Redirect href={ROUTES.changePasswordRequired} />;
+    if (!mustChange && onChangeScreen) return <Redirect href={ROUTES.home} />;
     return (
       <Stack
         screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}

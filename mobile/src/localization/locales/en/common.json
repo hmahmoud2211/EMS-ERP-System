@@ -79,20 +79,65 @@
       "password": "Password",
       "submit": "Sign in",
       "identifierRequired": "Enter your email or employee code.",
-      "passwordRequired": "Enter your password."
+      "passwordRequired": "Enter your password.",
+      "forgot": "Forgot password?",
+      "languageHint": "Changes the app's language"
     },
     "mfa": {
       "title": "Two-step sign-in",
       "instructions": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
       "code": "Code",
       "submit": "Verify",
-      "back": "Back to sign in",
       "codeInvalid": "Enter the 6-digit code or a recovery code."
     },
     "ended": {
       "expired": "Your session ended. Sign in again.",
       "revoked": "You were signed out on this device. Sign in again.",
       "suspended": "Your account is suspended. Contact your administrator."
+    },
+    "backToSignIn": "Back to sign in",
+    "link": {
+      "invalidTitle": "This link doesn't work",
+      "invalidMessage": "It may have expired or been used already."
+    },
+    "forgot": {
+      "title": "Reset your password",
+      "instructions": "Enter your email or employee code. If it matches an account, we'll email a link to set a new password.",
+      "submit": "Send link",
+      "sentTitle": "Check your email",
+      "sentMessage": "If an account matches, an email with a link is on its way. The link works once."
+    },
+    "reset": {
+      "title": "Set a new password",
+      "instructions": "Choose a password you don't use anywhere else. Every device signed in to your account will be signed out.",
+      "submit": "Set password",
+      "doneTitle": "Password changed",
+      "doneMessage": "Sign in with your new password.",
+      "requestNew": "Get a new link"
+    },
+    "verify": {
+      "doneTitle": "Email verified",
+      "doneMessage": "Thank you. Your email address is confirmed.",
+      "resend": "Send a new link",
+      "resent": "We sent a new link to your email.",
+      "signInToResend": "Sign in to ask for a new link.",
+      "continue": "Continue"
+    },
+    "changePassword": {
+      "title": "Change your password",
+      "required": "Your administrator asked you to choose a new password before you continue. Other devices signed in to your account will be signed out.",
+      "submit": "Change password",
+      "done": "Your password was changed."
+    },
+    "password": {
+      "current": "Current password",
+      "new": "New password",
+      "confirm": "Repeat the new password",
+      "helper": "At least {{min}} characters. Avoid common words and your name.",
+      "tooShort": "Use at least {{min}} characters.",
+      "confirmRequired": "Repeat the new password.",
+      "mismatch": "The passwords don't match.",
+      "currentRequired": "Enter your current password."
     }
   },
   "validation": {
@@ -103,7 +148,6 @@
     "noOrganization": "No organization assigned yet",
     "notices": {
       "title": "Action needed",
-      "passwordChange": "Your administrator asked you to change your password. Until you do, only your own account is available.",
       "mfaEnrollment": "Your role requires two-step sign-in. Set it up to use the rest of the app."
     }
   },

@@ -5,7 +5,10 @@ import { useSessionSummary } from '@/hooks/useSessionSummary';
 export interface HomeScreenState {
   greeting: string;
   organizationName: string | null;
-  /** What the account must do before the API opens the rest of the app (D-063). */
+  /**
+   * What the account must do before the API opens the rest of the app (D-063). A required
+   * password change never reaches Home: the protected layout holds the user on its screen.
+   */
   notices: string[];
 }
 
@@ -18,7 +21,6 @@ export function useHomeScreen(): HomeScreenState | null {
   const summary = useSessionSummary();
   if (!summary) return null;
   const notices: string[] = [];
-  if (summary.passwordChangeRequired) notices.push(t('home.notices.passwordChange'));
   if (summary.mfaEnrollmentRequired) notices.push(t('home.notices.mfaEnrollment'));
   return {
     greeting: t('home.greeting', { name: summary.displayName }),

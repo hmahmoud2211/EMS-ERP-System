@@ -6,6 +6,11 @@ export const ROUTES = {
   startup: '/',
   login: '/login',
   mfa: '/mfa',
+  forgotPassword: '/forgot-password',
+  // Opened from the emails' links (`emserp://…?token=`), signed in or not.
+  resetPassword: '/reset-password',
+  verifyEmail: '/verify-email',
+  changePasswordRequired: '/change-password-required',
   home: '/home',
   work: '/work',
   more: '/more',
