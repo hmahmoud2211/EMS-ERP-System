@@ -33,3 +33,35 @@ export function useManagerSource() {
     [name],
   );
 }
+
+/** The directory's active employees to pick from, for whoever may read it. */
+export function useEmployeeSource() {
+  const name = useLocalizedName();
+  return useMemo(
+    () =>
+      directory.source((item) => ({
+        id: item.id,
+        label: name(item.full_name_en, item.full_name_ar),
+        description: name(item.department.name_en, item.department.name_ar),
+      })),
+    [name],
+  );
+}
+
+/** The people who can sign in, by account, such as to hand a task to one: each option's id is
+ * the account's. */
+export function usePeopleSource() {
+  const name = useLocalizedName();
+  return useMemo(
+    () =>
+      directory.source(
+        (item) => ({
+          id: item.user_id ?? '',
+          label: name(item.full_name_en, item.full_name_ar),
+          description: name(item.department.name_en, item.department.name_ar),
+        }),
+        { user_id__isnull: false },
+      ),
+    [name],
+  );
+}

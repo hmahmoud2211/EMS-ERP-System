@@ -51,7 +51,8 @@
     "rangeEnd": "{{label}}: to",
     "chosenCount": "Chosen: {{count}}",
     "currency": "{{label}}: currency",
-    "amount": "{{label}}: amount"
+    "amount": "{{label}}: amount",
+    "all": "All"
   },
   "records": {
     "status": {
@@ -105,6 +106,7 @@
     "tabs": {
       "home": "Home",
       "work": "Work",
+      "requests": "Requests",
       "more": "More"
     },
     "categories": {
@@ -117,7 +119,8 @@
       "self_service": "Self-service",
       "workspace": "Workspace",
       "administration": "Administration"
-    }
+    },
+    "badgeLabel": "{{label}}, {{count}} waiting"
   },
   "auth": {
     "login": {
@@ -409,10 +412,37 @@
     },
     "employees": {
       "title": "Employees"
+    },
+    "approvals": {
+      "title": "Requests and approvals"
     }
   },
   "values": {
     "on": "On",
-    "off": "Off"
+    "off": "Off",
+    "yes": "Yes",
+    "no": "No",
+    "range": "{{start}} – {{end}}"
+  },
+  "lifecycle": {
+    "draft": "Draft",
+    "pending": "Waiting",
+    "in_review": "In review",
+    "approved": "Approved",
+    "rejected": "Rejected",
+    "returned": "Returned for changes",
+    "cancelled": "Cancelled",
+    "skipped": "Skipped",
+    "overdue": "Overdue",
+    "archived": "Archived",
+    "published": "Published",
+    "retired": "Replaced",
+    "posted": "Posted",
+    "reversed": "Reversed",
+    "running": "Running",
+    "upcoming": "Upcoming",
+    "ended": "Ended",
+    "open": "Open",
+    "locked": "Locked"
   }
 }

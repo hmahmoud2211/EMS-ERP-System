@@ -11,12 +11,22 @@ export function page<Item>(items: Item[], next: string | null = null): MockAnswe
   };
 }
 
-/** A signed-in administrator's bootstrap: the given grants, and the modules that show them. */
+/** A signed-in administrator's bootstrap: the given grants, and the modules that show them, with
+ * their flags on. */
 export function adminBootstrap(
   permissions: Record<string, string>,
   modules: string[] = [],
 ): MockAnswer {
-  return { status: 200, data: syntheticBootstrap({ permissions, modules, user: syntheticUser() }) };
+  const flags = Object.fromEntries(modules.map((module) => [`module.${module}`, true]));
+  return {
+    status: 200,
+    data: syntheticBootstrap({
+      permissions,
+      modules,
+      feature_flags: flags,
+      user: syntheticUser(),
+    }),
+  };
 }
 
 /** A synthetic account as `GET /users/{id}` returns it (Rule §25: no real people). */

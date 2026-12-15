@@ -1,0 +1,39 @@
+import type { AppIconName } from './icons';
+import type { StatusTone } from '@/theme';
+
+interface LifecycleLook {
+  tone: StatusTone;
+  icon: AppIconName;
+}
+
+/**
+ * The statuses records go through, with their tone and icon (DESIGN_SYSTEM §3.4). Each has its
+ * label under `lifecycle.<status>`.
+ */
+export const LIFECYCLE = {
+  draft: { tone: 'neutral', icon: 'pencil-outline' },
+  pending: { tone: 'warning', icon: 'clock-outline' },
+  in_review: { tone: 'warning', icon: 'clock-outline' },
+  approved: { tone: 'success', icon: 'check-circle-outline' },
+  rejected: { tone: 'danger', icon: 'close-circle-outline' },
+  returned: { tone: 'warning', icon: 'undo-variant' },
+  cancelled: { tone: 'neutral', icon: 'cancel' },
+  skipped: { tone: 'neutral', icon: 'cancel' },
+  overdue: { tone: 'danger', icon: 'alert-circle-outline' },
+  archived: { tone: 'neutral', icon: 'archive-outline' },
+  published: { tone: 'success', icon: 'check-all' },
+  retired: { tone: 'neutral', icon: 'history' },
+  posted: { tone: 'accent', icon: 'book-check-outline' },
+  reversed: { tone: 'neutral', icon: 'backup-restore' },
+  running: { tone: 'success', icon: 'play-circle-outline' },
+  upcoming: { tone: 'info', icon: 'clock-outline' },
+  ended: { tone: 'neutral', icon: 'history' },
+  open: { tone: 'success', icon: 'lock-open-outline' },
+  locked: { tone: 'neutral', icon: 'lock-outline' },
+} as const satisfies Record<string, LifecycleLook>;
+
+export type LifecycleStatus = keyof typeof LIFECYCLE;
+
+export function isLifecycleStatus(status: string): status is LifecycleStatus {
+  return Object.prototype.hasOwnProperty.call(LIFECYCLE, status);
+}

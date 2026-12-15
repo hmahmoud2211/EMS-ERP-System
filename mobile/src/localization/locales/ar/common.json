@@ -51,7 +51,8 @@
     "rangeEnd": "{{label}}: إلى",
     "chosenCount": "المختار: {{count}}",
     "currency": "{{label}}: العملة",
-    "amount": "{{label}}: المبلغ"
+    "amount": "{{label}}: المبلغ",
+    "all": "الكل"
   },
   "records": {
     "status": {
@@ -105,6 +106,7 @@
     "tabs": {
       "home": "الرئيسية",
       "work": "العمل",
+      "requests": "الطلبات",
       "more": "المزيد"
     },
     "categories": {
@@ -117,7 +119,8 @@
       "self_service": "الخدمة الذاتية",
       "workspace": "مساحة العمل",
       "administration": "الإدارة"
-    }
+    },
+    "badgeLabel": "{{label}}، في الانتظار: {{count}}"
   },
   "auth": {
     "login": {
@@ -409,10 +412,37 @@
     },
     "employees": {
       "title": "الموظفون"
+    },
+    "approvals": {
+      "title": "الطلبات والاعتمادات"
     }
   },
   "values": {
     "on": "مفعّل",
-    "off": "غير مفعّل"
+    "off": "غير مفعّل",
+    "yes": "نعم",
+    "no": "لا",
+    "range": "{{start}} – {{end}}"
+  },
+  "lifecycle": {
+    "draft": "مسودة",
+    "pending": "في الانتظار",
+    "in_review": "قيد المراجعة",
+    "approved": "معتمد",
+    "rejected": "مرفوض",
+    "returned": "أُعيد للتعديل",
+    "cancelled": "ملغى",
+    "skipped": "تم تخطيه",
+    "overdue": "متأخر",
+    "archived": "مؤرشف",
+    "published": "منشور",
+    "retired": "مستبدل",
+    "posted": "مرحّل",
+    "reversed": "معكوس",
+    "running": "سارٍ",
+    "upcoming": "قادم",
+    "ended": "منتهٍ",
+    "open": "مفتوح",
+    "locked": "مقفل"
   }
 }

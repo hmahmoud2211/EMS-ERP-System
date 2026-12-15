@@ -46,9 +46,9 @@ export function useStatusActions(options: StatusActionsOptions): ActionItem[] {
   const toast = useToast();
   const confirm = useConfirm();
   const mutation = useStepUpMutation(
-    async ({ change, id, version }: { change: Change; id: string; version: number }) => {
+    async ({ change, id, version }: { change: Change; id: string; version: number }, headers) => {
       if (change === 'delete') await api.remove(id);
-      else await api.act(id, change, version);
+      else await api.act(id, change, { version }, headers);
     },
     [refresh],
   );

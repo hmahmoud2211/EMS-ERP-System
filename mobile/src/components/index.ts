@@ -6,6 +6,7 @@ export { AppButton, type AppButtonProps, type ButtonVariant } from './AppButton'
 export { AppCard, type AppCardProps } from './AppCard';
 export { APP_ICONS, AppIcon, type AppIconName, type AppIconProps } from './AppIcon';
 export { AppSwitch, type AppSwitchProps } from './AppSwitch';
+export { type AppTab, AppTabs, type AppTabsProps } from './AppTabs';
 export { AppText, type AppTextProps, type TextTone } from './AppText';
 export { AppTextInput, type AppTextInputProps } from './AppTextInput';
 export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
@@ -30,7 +31,9 @@ export {
   initialValues,
   parseFormDefinition,
   toRequestValues,
+  walkFields,
 } from './dynamic-form';
+export { FilterBar, type FilterBarProps } from './FilterBar';
 export { FormCheckbox, type FormCheckboxProps } from './FormCheckbox';
 export {
   FormCurrencyField,
@@ -55,6 +58,7 @@ export { FormSwitch, type FormSwitchProps } from './FormSwitch';
 export { FormTextField, type FormTextFieldProps } from './FormTextField';
 export { type HubSection, HubScreen, type HubScreenProps } from './HubScreen';
 export { IdentityHeader, type IdentityHeaderProps } from './IdentityHeader';
+export { LifecycleBadge, type LifecycleBadgeProps } from './LifecycleBadge';
 export { ListGroup, type ListGroupProps } from './ListGroup';
 export { ListItem, type ListItemProps } from './ListItem';
 export { ListScreen, type ListScreenProps } from './ListScreen';
@@ -63,6 +67,7 @@ export { LtrText, type LtrTextProps } from './LtrText';
 export { MultiSelectField, type MultiSelectFieldProps } from './MultiSelectField';
 export { NoticeCard, type NoticeCardProps, type NoticeTone } from './NoticeCard';
 export { OfflineBanner } from './OfflineBanner';
+export { ReasonSheet, type ReasonSheetProps } from './ReasonSheet';
 export { RecordPicker, type RecordPickerProps } from './RecordPicker';
 export { RecordRow, type RecordRowProps } from './RecordRow';
 export { RecordStatusRow, type RecordStatusRowProps } from './RecordStatusRow';

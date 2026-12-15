@@ -45,6 +45,15 @@ describe('decimal strings and money', () => {
     expect(formatDecimal('1e5', english)).toBe('1e5');
   });
 
+  it('leaves out the zeros the API stores beyond the currency’s decimals, and nothing else', () => {
+    expect(formatMoney('1500.5000', 'EGP', english)).toBe('EGP 1,500.50');
+    expect(formatMoney('1500.0000', 'JPY', english)).toBe('JPY 1,500');
+    expect(formatMoney('1500.1250', 'KWD', english)).toBe('KWD 1,500.125');
+    expect(formatMoney('0.1234', 'EGP', english)).toBe('EGP 0.1234');
+    expect(formatMoney('1500', 'EGP', english)).toBe('EGP 1,500');
+    expect(formatMoney('n/a', 'not a code', english)).toBe('not a code n/a');
+  });
+
   it('puts the ISO code on the side the language uses', () => {
     expect(formatMoney('1234.50', 'EGP', english)).toBe('EGP 1,234.50');
     expect(formatMoney('1234.50', 'EGP', arabic)).toBe('\u20671,234.50 EGP\u2069');

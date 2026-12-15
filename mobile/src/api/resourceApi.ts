@@ -13,11 +13,17 @@ export interface ResourceApi<ListItem, Read, Create, Update> {
     filters?: ListFilters,
   ) => Promise<ListResponse<ListItem>>;
   get: (id: string, signal?: AbortSignal) => Promise<Read>;
-  create: (body: Create) => Promise<Read>;
+  /** With the action's `Idempotency-Key` (`useActionKey`), so a repeat creates nothing more. */
+  create: (body: Create, headers?: Record<string, string>) => Promise<Read>;
   update: (id: string, body: Update) => Promise<Read>;
   remove: (id: string) => Promise<void>;
-  /** An action that takes the record's version, such as `activate` (API_CONVENTIONS §3). */
-  act: (id: string, action: string, version: number) => Promise<Read>;
+  /** An action on the record, such as `activate`, with its version and what else it takes. */
+  act: (
+    id: string,
+    action: string,
+    body: { version?: number; [field: string]: unknown },
+    headers?: Record<string, string>,
+  ) => Promise<Read>;
 }
 
 /**
@@ -39,8 +45,8 @@ export function resourceApi<ListItem, Read, Create, Update>(
       const { data } = await apiClient.get<Read>(one(id), { signal });
       return data;
     },
-    async create(body) {
-      const { data } = await apiClient.post<Read>(path, body);
+    async create(body, headers) {
+      const { data } = await apiClient.post<Read>(path, body, { headers });
       return data;
     },
     async update(id, body) {
@@ -50,8 +56,9 @@ export function resourceApi<ListItem, Read, Create, Update>(
     async remove(id) {
       await apiClient.delete(one(id));
     },
-    async act(id, action, version) {
-      const { data } = await apiClient.post<Read>(`${one(id)}/actions/${action}`, { version });
+    async act(id, action, body, headers) {
+      const url = `${one(id)}/actions/${action}`;
+      const { data } = await apiClient.post<Read>(url, body, { headers });
       return data;
     },
   };

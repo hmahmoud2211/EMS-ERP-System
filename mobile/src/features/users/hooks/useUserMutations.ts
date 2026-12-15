@@ -25,6 +25,6 @@ export function useUserActionMutation(id: string) {
   return useStepUpMutation(async (action: UserActionRequest): Promise<void> => {
     if (action.name === 'suspend') await usersApi.suspend(id, action.version, action.reason ?? '');
     else if (action.name === 'revoke-sessions') await usersApi.revokeSessions(id);
-    else await usersApi.act(id, action.name, action.version);
+    else await usersApi.act(id, action.name, { version: action.version });
   }, REFRESH);
 }

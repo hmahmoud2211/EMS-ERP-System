@@ -60,12 +60,39 @@ export function formatDecimal(value: string, context: FormatContext): string {
   return localizeNumeral(text, context.digits);
 }
 
+const minorDigits = new Map<string, number>();
+
+/** How many decimals the currency has: 2 for EGP, 3 for KWD, none for JPY. */
+function currencyDigits(currency: string): number {
+  let digits = minorDigits.get(currency);
+  if (digits === undefined) {
+    try {
+      const options = { style: 'currency', currency } as const;
+      digits = new Intl.NumberFormat('en-US', options).resolvedOptions().maximumFractionDigits ?? 2;
+    } catch {
+      digits = 2; // Not a currency code the engine knows.
+    }
+    minorDigits.set(currency, digits);
+  }
+  return digits;
+}
+
+/** "1500.5000" as "1500.50": the API stores four decimals, and only zeros are left out. */
+function trimAmount(amount: string, currency: string): string {
+  const [whole = '', fraction] = amount.trim().split('.');
+  if (fraction === undefined) return amount;
+  const least = currencyDigits(currency);
+  let end = fraction.length;
+  while (end > least && fraction[end - 1] === '0') end -= 1;
+  return end === 0 ? whole : `${whole}.${fraction.slice(0, end)}`;
+}
+
 /**
  * The ISO code on the side the language puts it: "EGP 1,234.50"; in Arabic the amount is read
  * first, so the code shows on its left in a right-to-left isolate.
  */
 export function formatMoney(amount: string, currency: string, context: FormatContext): string {
-  const number = formatDecimal(amount, context);
+  const number = formatDecimal(trimAmount(amount, currency), context);
   return context.language === 'ar' ? isolateRtl(`${number} ${currency}`) : `${currency} ${number}`;
 }
 

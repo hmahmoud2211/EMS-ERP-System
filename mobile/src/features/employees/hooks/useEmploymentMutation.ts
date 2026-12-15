@@ -15,7 +15,7 @@ export function useEmploymentMutation(id: string) {
       if (change.name === 'delete') await employeesApi.remove(id);
       else if (change.name === 'end') {
         await employeesApi.endEmployment(id, { version: change.version, left_on: change.leftOn });
-      } else await employeesApi.act(id, change.name, change.version);
+      } else await employeesApi.act(id, change.name, { version: change.version });
     },
     [employees.keys.all, directory.keys.all],
   );
