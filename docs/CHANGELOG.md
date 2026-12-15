@@ -2,6 +2,28 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-21, the Phase-1 shared components
+
+On branch `feature/shared-components`.
+
+### Added
+
+- **Lists** (D-081): `DataList`, one server-paged list with every state: skeleton, offline, error with Retry, empty or no results, pull to refresh, and the next page at the end with its own Retry. Also `useInfiniteListQuery` for the API's cursor paging, `ListItem`, `SectionHeader`, `ListSeparator`, `SearchBar`, and `useDebouncedValue`.
+- **Details and forms:** `DetailRow`, `StatusBadge`, `AppAvatar`, `SelectField` and `FormSelect`, `AppSwitch` and `FormSwitch`, and `FormSection`.
+- **Layout and feedback:** `ActionBar`, through `ScreenContainer`'s new `footer`; `BottomSheet`; the toast (`useToast`); and the confirmation dialog (`useConfirm`).
+- **States:** `ListSkeleton` (after 300 ms), `EmptyState`, and `OfflineState`.
+- **Offline:** every screen shows a banner while the device is offline. Reads wait and resume on reconnecting. Writes fail at once instead of being held, as there is no sync queue yet.
+- The theme tokens `layout.rowHeight` and `layout.opacity`, and the icons `check`, `chevron-down`, `close-circle`, `inbox-outline`, and `magnify`.
+- Dependency: `expo-network`.
+
+### Changed
+
+- Text fields show the focus ring. Buttons take their pressed and disabled opacity from tokens.
+- `AppCard` uses the elevated surface colour in dark mode.
+- The Work tab's module tiles and the new list rows are named explicitly for screen readers, so the icons' glyphs are not read out.
+- `PermissionGuard` and `ProtectedRoute` say the app is offline when their first request waits for the network.
+- Sign-out asks through `useConfirm`.
+
 ## 2026-12-15: P1-20, the session, permissions, and the app shell
 
 On branch `feature/session-shell`.

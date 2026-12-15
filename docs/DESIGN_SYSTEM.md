@@ -269,7 +269,17 @@ Sizes are in pt. Line heights are given for Latin and for Arabic, since Arabic n
 | Token | Value | Use |
 |---|---|---|
 | `layout.borderWidth.thin` | 1 | Inputs, outlined buttons, cards |
-| `layout.borderWidth.focus` | 2 | An invalid field, and the focus ring when it is built |
+| `layout.borderWidth.focus` | 2 | An invalid field, and the focus ring (`colors.focusRing`) of a focused field |
+
+### Row Height and Opacity
+
+| Token | Value | Use |
+|---|---|---|
+| `layout.rowHeight.default` | 56 | A one-line list row, and a setting with a switch |
+| `layout.rowHeight.twoLine` | 72 | A row with a subtitle |
+| `layout.rowHeight.compact` | 44 | Dense tables: ledger lines, stock moves |
+| `layout.opacity.pressed` | 0.8 | A pressed button |
+| `layout.opacity.disabled` | 0.5 | A disabled button or field |
 
 ### Elevation
 
@@ -288,6 +298,7 @@ Shadows barely show in dark mode. There, show elevation with the `surfaceElevate
 - **Set:** **MaterialCommunityIcons** from `@expo/vector-icons`, which ships with the Expo SDK. The app lists it, and `expo-asset`, which loads its font, as direct dependencies (D-080). It is broad and includes engineering and industrial glyphs: `chip`, `gauge`, `pipe-valve`, `server-network`, `transmission-tower`, `hard-hat`, `flash`, `water-pump`, `factory`.
 - **Wrapper:** all icons render through `AppIcon`. It applies sizes and colors from tokens and mirrors directional icons automatically.
 - **Allowlist:** `AppIcon` takes only the names in `APP_ICONS` (`src/components/AppIcon.tsx`). A screen that needs another glyph adds it there, so the set in use stays visible. An icon beside its text is hidden from screen readers.
+- **In accessible rows:** an icon is a character of the icon font, and iOS reads every character inside an accessible row or button into its name. A pressable row or tile that contains icons therefore gets an explicit `accessibilityLabel` (`ListItem` builds one).
 
 | Token | `xs` | `sm` | `md` | `lg` | `xl` | `xxl` | `emptyState` |
 |---|---|---|---|---|---|---|---|
@@ -443,7 +454,8 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
   - primary text, secondary text
   - trailing value or status at the end edge
   - a chevron at the end edge, mirrored in RTL
-- **Lists** are virtualized and paginated on the server (Rule §20), using `DataList`, `InfiniteList`, and `RefreshableList`.
+- **Lists** are virtualized and paginated on the server (Rule §20), using `DataList`, which also pulls to refresh and loads the next page at the end (D-081).
+- **Option lists** (in a `SelectField`'s sheet) mark the chosen row with a check instead of a chevron.
 
 ### Forms
 
@@ -489,10 +501,11 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 
 | Component | When | Content |
 |---|---|---|
-| `LoadingState` / `AppSkeleton` | Initial load | Skeletons mirror the final layout. Show them only after a 300 ms delay to avoid flicker. Spinners are only for short actions and app bootstrap. |
-| `EmptyState` | No data | Icon (64), title, description, and an optional permission-aware action. Variants: *nothing yet*, *no results for these filters* (action: clear filters), *permission denied* (no action), *offline*. |
+| `LoadingState` / `ListSkeleton` | Initial load | Skeletons mirror the final layout. Show them only after a 300 ms delay to avoid flicker. Spinners are only for short actions and app bootstrap. |
+| `EmptyState` | No data | Icon (64), title, description, and an optional permission-aware action. Variants: *nothing yet*, *no results for these filters* (action: clear filters). Permission denied and offline have their own states (`AccessDeniedState`, `OfflineState`). |
+| `OfflineBanner` | The device is offline | A warning strip at the top of every screen (`ScreenContainer`): what is shown may be out of date, and changes can't be sent. |
 | `ErrorState` | Request failed | A translated message (mapped from the error code), a Retry button, and a small LTR-isolated "Reference: {requestId}" for support. Never fake data (Rule §19). |
-| `AppToast` *(proposed addition)* | An operation succeeded | Non-blocking, shown for 3–4 s, with optional Undo. Announced to screen readers. Never used for errors that need action. |
+| `AppToast` (`useToast`) | An operation succeeded | Non-blocking, at the top of the screen, clear of the tab bar and the keyboard, for 3.5 s. Announced to screen readers. Never used for errors that need action. Undo comes with the first action that can be undone. |
 
 ### Overlays: When to Use Which
 
@@ -500,7 +513,7 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 |---|---|---|
 | `BottomSheet` | Pickers, filters (`FilterSheet`), action lists, short forms (up to 3 fields) | Long forms, critical confirmations |
 | `AppModal` | Focused isolated tasks: signature capture, image or document preview, scanner | Standard create and edit flows (push a screen instead) |
-| `ConfirmationDialog` | Destructive or irreversible actions (delete, reject, post, cancel). States the consequence and has a verb-labelled destructive button. | Success messages, information |
+| `ConfirmationDialog` (`useConfirm`, the platform's alert) | Destructive or irreversible actions (delete, reject, post, cancel). States the consequence and has a verb-labelled destructive button. | Success messages, information |
 
 ### Search, Filter, Sort
 

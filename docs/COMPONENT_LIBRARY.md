@@ -64,6 +64,8 @@ It sets `writingDirection: 'ltr'` and wraps the value in Unicode isolates (U+206
 | `color` | `string` | `textSecondary` | Pass a theme colour |
 | `accessibilityLabel` | `string` | — | Only for an icon that stands alone; without one it is hidden from screen readers |
 
+An icon draws a character from the icon font, and iOS reads every character inside an accessible row into the row's name. So a pressable row or tile that contains icons is given an explicit `accessibilityLabel` (as `ListItem` does).
+
 ### AppButton
 
 **Purpose:** buttons with 44-point targets; one primary per screen or section (DESIGN_SYSTEM §9).
@@ -75,7 +77,7 @@ It sets `writingDirection: 'ltr'` and wraps the value in Unicode isolates (U+206
 | `variant` | `'primary' \| 'secondary' \| 'tertiary' \| 'destructive'` | `primary` | |
 | `icon` | `AppIconName` | — | Before the label |
 | `loading` | `boolean` | `false` | Shows a spinner, ignores presses, and reports `busy` |
-| `disabled` | `boolean` | `false` | |
+| `disabled` | `boolean` | `false` | At `layout.opacity.disabled` |
 | `accessibilityHint` | `string` | — | |
 
 ```tsx
@@ -84,18 +86,119 @@ It sets `writingDirection: 'ltr'` and wraps the value in Unicode isolates (U+206
 
 ### AppCard
 
-**Purpose:** a surface that groups related content, with an optional heading.
+**Purpose:** a surface that groups related content, with an optional heading. Light mode lifts it with `elevation.level1`; dark mode, where shadows barely show, gives it a border instead.
 
 | Prop | Type | Notes |
 |---|---|---|
 | `title` | `string` | Translated; read out as a heading |
 | `children` | `ReactNode` | |
 
+### AppAvatar
+
+**Purpose:** up to two initials in a circle, for people and organizations. It is decorative: the name beside it is what screen readers read. `initialsOf(name)` is exported for the same rule elsewhere.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `name` | `string` | — | The display name; Arabic names work the same way |
+| `size` | `'sm' \| 'md'` | `md` | `iconSize.xl` or `iconSize.xxl` |
+
+### StatusBadge
+
+**Purpose:** a status as a tone, a label, and an optional icon, never as colour alone. It is read out as "Status: Active" (`states.statusLabel`).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `label` | `string` | — | Translated |
+| `tone` | `StatusTone` | `neutral` | `neutral`, `info`, `success`, `warning`, `danger`, `accent` |
+| `icon` | `AppIconName` | — | |
+
+## Lists
+
+### DataList
+
+**Purpose:** every server-paged list (Rule §20). It is a virtualized `FlatList` that shows every state itself (Rule §19):
+
+- a skeleton while the first page loads;
+- `OfflineState` while that page waits for the network;
+- `ErrorState` with Retry;
+- `EmptyState`, or "No results" with Clear filters when `filtered`;
+- pull to refresh;
+- the next page on reaching the end. While that page loads, the footer shows a spinner. If it fails, the footer offers Retry, and reaching the end again does not ask again on its own.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `query` | from `useInfiniteListQuery` | |
+| `renderItem` | `(item) => ReactElement` | Usually a `ListItem` |
+| `keyExtractor` | `(item) => string` | The record's id |
+| `header` | `ReactElement` | Stays above every state, such as a `SearchBar` |
+| `empty` | `EmptyStateProps` | What an empty list says, with one permission-aware action |
+| `filtered`, `onClearFilters` | `boolean`, `() => void` | Switches the empty state to "No results" |
+| `twoLine` | `boolean` | The skeleton's shape, for rows with subtitles |
+| `testID` | `string` | |
+
+```tsx
+const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPage: (page) => usersApi.list(filters, page) });
+<DataList query={query} keyExtractor={(user) => user.id} renderItem={(user) => <ListItem title={user.display_name} onPress={() => open(user)} />} header={<SearchBar … />} filtered={search !== ''} onClearFilters={() => setSearch('')} />
+```
+
+`useInfiniteListQuery` (`@/api`) follows the API's cursor (API_CONVENTIONS §5) and joins the pages into `items`.
+
+### ListItem
+
+**Purpose:** a list row: 56 points, or 72 with a subtitle (`layout.rowHeight`). With `onPress` it is a button with a chevron, mirrored right to left. With `selected` it is an option, marked with a check.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | |
+| `subtitle` | `string` | A second line |
+| `icon` or `leading` | `AppIconName` or `ReactNode` | `leading` for an `AppAvatar` |
+| `value` | `string` | A trailing value, already formatted |
+| `trailing` | `ReactNode` | Such as a `StatusBadge` |
+| `onPress` | `() => void` | |
+| `selected` | `boolean` | For option lists; replaces the chevron |
+| `accessibilityLabel` | `string` | Defaults to the title, subtitle, and value joined with `app.listSeparator` (`, ` or `، `). Give one when `trailing` or `leading` says something |
+| `accessibilityHint` | `string` | |
+
+### SectionHeader
+
+**Purpose:** the heading of a group of rows, cards, or fields, with one optional low-emphasis action ("See all").
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Read out as a heading |
+| `action` | `{ label: string; onPress: () => void }` | A tertiary button at the end edge |
+
+### ListSeparator
+
+**Purpose:** the hairline between rows; `DataList` and `SelectField` use it as their `ItemSeparatorComponent`.
+
+### SearchBar
+
+**Purpose:** a search field with a magnifier and a clear button. The screen debounces the value with `useDebouncedValue` (300 ms, `@/hooks/useDebouncedValue`) and searches on the server.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `value`, `onChangeText` | `string`, `(text) => void` | |
+| `placeholder` | `string` | Translated, such as "Search users"; also the field's accessible name |
+
+## Details
+
+### DetailRow
+
+**Purpose:** one labelled value on a detail screen, read out as "label, value". A missing value shows "—", never a false zero.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Translated |
+| `value` | `string \| null` | Formatted already |
+| `ltr` | `boolean` | For emails, codes, and numbers |
+| `children` | `ReactNode` | Instead of `value`, such as a `StatusBadge` |
+
 ## Forms
 
 ### AppTextInput
 
-**Purpose:** a themed text field. Forms use `FormTextField`, which adds the label and the error.
+**Purpose:** a themed text field. Forms use `FormTextField`, which adds the label and the error. While focused it shows the focus ring (`colors.focusRing` at `layout.borderWidth.focus`); an invalid field keeps its danger border.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -103,7 +206,7 @@ It sets `writingDirection: 'ltr'` and wraps the value in Unicode isolates (U+206
 | `ltr` | `boolean` | `false` | For emails, codes, and numbers |
 | `ref` | `Ref<TextInput>` | — | React 19's ref prop; React Hook Form focuses the field with it |
 
-Every other `TextInput` prop passes through.
+Every other `TextInput` prop passes through, `onFocus` and `onBlur` included.
 
 ### FormTextField
 
@@ -124,6 +227,39 @@ Every `AppTextInput` prop passes through, except `value`, `onChangeText`, `onBlu
 
 Errors come from the form's Zod schema or, through `applyApiFieldErrors` (`@/validation`), from the API's field details.
 
+### SelectField and FormSelect
+
+**Purpose:** a choice from a short list (preferences, statuses, types). The field opens a `BottomSheet` of options; the chosen one has a check. It is read out as "Label: value", or "Label, required: value" (`forms.selectLabel`). Long or searchable lists (users, projects) get dedicated selectors when their features arrive.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Translated; also the sheet's title |
+| `value`, `onChange` | `Value \| null`, `(value) => void` | `SelectField` only; `FormSelect` takes `control` and `name` |
+| `options` | `SelectOption[]` | `{ value, label, description? }`, labels translated; from the backend's configuration where admins edit them (Rule §4) |
+| `placeholder` | `string` | Shown while nothing is chosen; else "Not chosen" |
+| `required` | `boolean` | |
+| `invalid`, `disabled` | `boolean` | `SelectField` only; `FormSelect` sets `invalid` from the form's error, which it shows as a `FormErrorMessage` |
+
+### AppSwitch and FormSwitch
+
+**Purpose:** an on/off setting: the label at the start edge, the switch at the end. The switch is named by the label and hinted by the description; the visible text is hidden from screen readers so it isn't heard twice.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Translated |
+| `description` | `string` | What the setting does |
+| `value`, `onValueChange` | `boolean`, `(value) => void` | `AppSwitch` only; `FormSwitch` takes `control` and `name` |
+| `disabled` | `boolean` | |
+
+### FormSection
+
+**Purpose:** a titled group of fields in a longer form: a `SectionHeader` over its children.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Translated |
+| `children` | `ReactNode` | |
+
 ### FormErrorMessage
 
 **Purpose:** an error under a field or above a form's button. It is one accessibility element with the `alert` role and a polite live region, read out as the message alone.
@@ -136,19 +272,66 @@ Errors come from the form's Zod schema or, through `applyApiFieldErrors` (`@/val
 
 ### ScreenContainer
 
-**Purpose:** the frame of every screen: safe areas, the background, the gutter, and the keyboard.
+**Purpose:** the frame of every screen: safe areas, the background, the gutter, the keyboard, and the `OfflineBanner` at the top.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `scroll` | `boolean` | `false` | Forms and long details scroll |
 | `centered` | `boolean` | `false` | Sign-in and full-screen states |
 | `inTabs` | `boolean` | `false` | A tab's screen: the tab bar keeps clear of the bottom edge |
+| `footer` | `ReactNode` | — | Stays under the content and above the keyboard, such as an `ActionBar` |
+
+### ActionBar
+
+**Purpose:** the sticky bar of one or two buttons under a form or detail screen. Pass it as `ScreenContainer`'s `footer`. The primary button goes last, so it sits at the end edge.
+
+```tsx
+<ScreenContainer scroll footer={<ActionBar><AppButton label={t('actions.cancel')} variant="secondary" onPress={cancel} /><AppButton label={t('actions.save')} onPress={submit} loading={saving} /></ActionBar>}>
+```
+
+### BottomSheet
+
+**Purpose:** a sheet from the bottom edge for pickers, filters, and short action lists. It has a heading and a Close button. Tapping outside, the back button, the screen reader's escape gesture, or a choice also closes it.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `visible`, `onClose` | `boolean`, `() => void` | |
+| `title` | `string` | Translated; read out as a heading |
+| `children` | `ReactNode` | |
+
+## Feedback
+
+### OfflineBanner
+
+**Purpose:** a warning strip at the top of every screen while the device is offline. `ScreenContainer` already includes it, so a screen never adds it.
+
+The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanStack Query when the network comes and goes. `useIsOnline()` reads that state. Unknown reachability counts as online: only a known loss is offline. Reads pause offline and resume on reconnecting. Writes fail at once with the network error instead of being held, because Phase 1 has no sync queue (D-081).
+
+### ToastProvider and useToast
+
+**Purpose:** a short success message at the top of the screen for 3.5 seconds (`TOAST_DURATION_MS`), announced to screen readers. A new message replaces the one on screen. It is never used for an error the user must act on, which stays on the screen. The app's providers mount `ToastProvider` once.
+
+```tsx
+const toast = useToast();
+onSuccess: () => toast(t('users.saved'));
+```
+
+### useConfirm (the confirmation dialog)
+
+**Purpose:** asks before a destructive or consequential action, with the platform's own alert. Resolves `true` only when the user confirms; Cancel or tapping outside resolves `false`. In `@/hooks/useConfirm`.
+
+| Option | Type | Notes |
+|---|---|---|
+| `title` | `string` | A question: "Sign out?" |
+| `message` | `string` | The consequence |
+| `confirmLabel` | `string` | A verb for the action, never "OK" |
+| `destructive` | `boolean` | Styles the action as destructive |
 
 ## Screen States (Rule §19)
 
 ### StateMessage
 
-**Purpose:** the shared layout of the empty, error, and access states: an icon, a title (a heading), a message, one action, and a footnote.
+**Purpose:** the shared layout of the empty, error, offline, and access states: an icon, a title (a heading), a message, one action, and a footnote.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -160,7 +343,30 @@ Errors come from the form's Zod schema or, through `applyApiFieldErrors` (`@/val
 
 ### LoadingState
 
-**Purpose:** a labelled spinner for the app's start and short waits. Lists get skeletons (P1-21).
+**Purpose:** a labelled spinner for the app's start and short waits. Lists use `ListSkeleton` instead.
+
+### ListSkeleton
+
+**Purpose:** placeholder rows in the shape of `ListItem` while a list loads. It draws nothing for the first 300 ms, so a quick answer never flashes it, and is read out as "Loading". `DataList` uses it.
+
+| Prop | Type | Default |
+|---|---|---|
+| `rows` | `number` | `6` |
+| `twoLine` | `boolean` | `false` |
+
+### EmptyState
+
+**Purpose:** no data. `variant="empty"` says "Nothing here yet"; `variant="noResults"` says nothing matches the search or filters. Either can carry one permission-aware action.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `variant` | `'empty' \| 'noResults'` | Default `empty` |
+| `title`, `message`, `icon` | | Override the variant's own |
+| `action` | `{ label: string; onPress: () => void }` | Such as "Add user" or "Clear filters" |
+
+### OfflineState
+
+**Purpose:** nothing has loaded yet and the device is offline; the request resumes on reconnecting. `DataList`, `PermissionGuard`, and `ProtectedRoute` show it while their first request waits for the network.
 
 ### ErrorState
 
@@ -179,10 +385,14 @@ Errors come from the form's Zod schema or, through `applyApiFieldErrors` (`@/val
 
 **Purpose:** the API refused this app version (`426`); nothing works until the app is updated.
 
+## Not Built Yet
+
+These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `ScreenHeader` and the other headers, the dashboard widgets, the employee and organization selectors, the date and file fields, the charts, and the approval components.
+
 ## Related: Permission Components
 
 These live in `@/permissions`, not here, because they read the session (D-080):
 
 - `CanAccess` shows its children only with the permissions (`permission`, `anyOf`, `allOf`), else its `fallback`.
-- `PermissionGuard` puts a whole screen behind permissions, with the loading, error, and access-denied states.
+- `PermissionGuard` puts a whole screen behind permissions, with the loading, offline, error, and access-denied states.
 - `usePermissions()` gives `can`, `meets`, and `scopeOf` for logic in hooks.

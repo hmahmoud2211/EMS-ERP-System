@@ -191,6 +191,15 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 Each component is created when it is first needed and documented in COMPONENT_LIBRARY.md (D-002).
 
+As built through P1-21 (D-080, D-081), some names differ from the plan above:
+
+- `AppInput` and `FormInput` are `AppTextInput` and `FormTextField`; `AppBadge` is `StatusBadge`; `AppDivider` is `ListSeparator`; `AppSkeleton` is `ListSkeleton`; `AppSpinner` is `LoadingState`.
+- `DataList` also covers `InfiniteList` and pages itself.
+- `KeyboardAwareContainer` is part of `ScreenContainer`.
+- `ConfirmationDialog` is `useConfirm()`.
+- `BottomSheet` came early, with `SelectField`.
+- Still to come with their first screens: `ScreenHeader`, `AppModal`, `AppTabs`, `FormCheckbox`, `FilterBar`, `FilterSheet`, the dashboard components, and the employee components.
+
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)
 
 The web app is deferred (D-012), so the screens below get **simplified, functional mobile versions**. They are the strongest reasons to prioritize the web expansion later (risk R-003 in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)).

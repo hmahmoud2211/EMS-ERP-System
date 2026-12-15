@@ -1272,6 +1272,40 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Rules §7, §9, §15, and §16, and SECURITY §3.4 and §15. The session's rules sit in one module that the API client and the screens share, so a revoked session ends the same way wherever it is noticed.
 
+### D-081 · 2026-12-15 · Accepted — The Phase-1 shared components and offline behaviour (P1-21)
+
+**Decision:**
+
+- **Scope.** P1-21 builds the generic part of SCREEN_INVENTORY §5 that the rest of Phase 1 needs:
+  - lists: `DataList`, `ListItem`, `SectionHeader`, `ListSeparator`, `SearchBar`, and the `ListSkeleton`, `EmptyState`, and `OfflineState` states;
+  - details: `DetailRow`, `StatusBadge`, `AppAvatar`;
+  - forms: `SelectField` and `FormSelect`, `AppSwitch` and `FormSwitch`, `FormSection`, and the focus ring on `AppTextInput`;
+  - layout and feedback: `ActionBar` (`ScreenContainer`'s new `footer`), `BottomSheet`, `OfflineBanner`, the toast, and `useConfirm`;
+  - hooks: `useInfiniteListQuery`, `useDebouncedValue`, `useDelayed`, `useNetworkStatus`, and `useIsOnline`.
+
+  The headers, dashboard widgets, employee and organization selectors, date and file fields, charts, and approval components wait for their first screens (D-002).
+- **One list.** `DataList` covers what DESIGN_SYSTEM §9 split into `DataList`, `InfiniteList`, and `RefreshableList`: every list is server-paged, refreshable, and shows the same states, so three components would repeat one another.
+  - It asks for the next page only when there is one, none is loading, and the last attempt didn't fail; after a failure the footer offers Retry instead of asking again on every scroll.
+- **Offline** (Rule §19).
+  - `expo-network` reports the device's network to TanStack Query's `onlineManager`. Unknown reachability counts as online: only a known loss is offline.
+  - Every screen shows the `OfflineBanner` (in `ScreenContainer`).
+  - Reads pause offline and resume on reconnecting. A screen with nothing loaded yet shows `OfflineState`; this applies to `DataList`, `PermissionGuard`, and `ProtectedRoute`. A screen that has data keeps showing it under the banner.
+  - Writes fail at once offline (`networkMode: 'always'`), with the network error, instead of being held. A held write could be sent long after the user left the screen, and Phase 1 has no sync queue (Rule §21 starts with Phase 3's offline features). This completes D-079's "offline detection comes with P1-21".
+- **Confirmation dialog.** `useConfirm()` asks with the platform's own alert and resolves `true` only on confirm. Cancel or tapping outside resolves `false`. The alert is accessible and familiar on both systems, and needs no new component. A confirmation that needs input, such as a rejection reason, is a sheet or a screen.
+- **Toast.** One message at a time at the top of the screen, for 3.5 s, announced to screen readers. The top keeps it clear of the tab bar, the keyboard, and the action bar. A new message replaces the old and gets its full time. Undo comes with the first action that can be undone.
+- **Bottom sheet** on React Native's `Modal`, without a library. It has a heading and a Close button, and the screen reader's escape gesture also closes it. A gesture-driven sheet can replace it later behind the same props. This settles the "bottom sheet" and "list virtualization" rows of the open technical decisions.
+- **Accessible names.** An icon is a character of the icon font, and iOS reads every character inside an accessible row into its name. So:
+  - `ListItem` names a pressable row explicitly: its title, subtitle, and value, joined with a translated separator (`, ` or `، `);
+  - P1-20's `ModuleTile` is named by its title;
+  - the toast is one accessibility element named by its message;
+  - `AppSwitch` and `FormSelect` hide their visible label from screen readers, as `FormTextField` does, so it isn't heard twice.
+- **Tokens.**
+  - `layout.rowHeight` (`default` 56, `twoLine` 72, `compact` 44) and `layout.opacity` (`pressed` 0.8, `disabled` 0.5), from DESIGN_SYSTEM §9.
+  - `AppCard` and `BottomSheet` follow the elevation rule (DESIGN_SYSTEM §5): a shadow in light mode; in dark mode the `surfaceElevated` colour and a border.
+- **New dependency:** `expo-network` (`npx expo install`), the SDK's own reachability events. It replaces a third-party NetInfo package.
+
+**Why:** Rules §3, §19, and §20. Every Phase-1 list, detail, and settings screen (P1-22 to P1-24) is composed from these parts. The offline rules are set once here, so no screen decides them on its own.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)
@@ -1281,7 +1315,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 | Mobile end-to-end tests | Maestro (must work with Expo development builds) | Phase 1 gate |
 | Offline SQLite encryption | `expo-sqlite` with SQLCipher enabled (needs development builds) | Phase 3 (first offline feature) |
 | Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 2 / 10 |
-| Bottom sheet, date/time picker, document/image picker, list virtualization | Prefer Expo or built-in options (`FlatList`) before adding third-party libraries | When first needed |
+| Date/time picker, document/image picker | Prefer Expo or built-in options before adding third-party libraries. The bottom sheet and list virtualization are settled (D-081). | When first needed |
 | Database-level tenant isolation (PostgreSQL RLS) | Evaluate as defence in depth. The application-level filter is mandatory either way. | Phase 2 |
 | Layer contracts between modules | An AST test already enforces interface-only imports (D-061). `import-linter` could add layer-direction contracts (ARCHITECTURE §7). | When the module count makes it worthwhile |
 | Semantic search for the AI assistant | The `pgvector` extension | Phase 10 |
