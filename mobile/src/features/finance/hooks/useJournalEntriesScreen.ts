@@ -5,7 +5,7 @@ import { ROUTES } from '@/config/routes';
 import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
 import { useListSearch } from '@/hooks/useListSearch';
 import { useStatusFilter } from '@/hooks/useStatusFilter';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { EntryListItem, EntryStatus } from '../api/entriesApi';
@@ -35,9 +35,10 @@ export function useJournalEntriesScreen() {
     row: (entry: EntryListItem) => {
       const texts = {
         title: entry.description,
-        subtitle: [entry.number ?? entry.journal.code, format.calendarDate(entry.entry_date)].join(
-          ' · ',
-        ),
+        subtitle: joinDetails([
+          entry.number ?? entry.journal.code,
+          format.calendarDate(entry.entry_date),
+        ]),
         // A draft's total is known once it is posted, at that day's rates.
         meta: entry.total ? format.money(entry.total, entry.base_currency_code) : undefined,
       };

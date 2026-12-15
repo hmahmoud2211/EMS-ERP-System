@@ -1,4 +1,4 @@
-export { isolateLtr, isolateRtl } from './bidi';
+export { isolateLtr, isolateRtl, joinDetails } from './bidi';
 export { applyDirection, directionMatches } from './direction';
 export * from './format';
 export { I18nProvider } from './I18nProvider';

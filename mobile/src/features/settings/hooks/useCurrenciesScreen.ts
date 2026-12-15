@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { wholeListQuery } from '@/api';
 import { useListSearch } from '@/hooks/useListSearch';
 import { useRecordAction } from '@/hooks/useRecordAction';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { matchesTerm } from '@/utils/matchesTerm';
 
@@ -64,10 +64,10 @@ export function useCurrenciesScreen() {
     },
     row: (currency: CurrencyRead) => ({
       label: name(currency.name_en, currency.name_ar),
-      description: t('settings.currencies.details', {
-        code: currency.code,
-        digits: currency.minor_units,
-      }),
+      description: joinDetails([
+        currency.code,
+        t('settings.currencies.digits', { digits: currency.minor_units }),
+      ]),
       value: currency.is_active,
       disabled: sending,
       onValueChange: (active: boolean) => change(currency, active),

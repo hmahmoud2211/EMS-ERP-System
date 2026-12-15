@@ -5,6 +5,7 @@ import { AppSwitch, SelectField, type SelectOption } from '@/components';
 import { createStyles } from '@/theme';
 
 import type { DataScope } from '../api/accessApi';
+import { joinDetails } from '@/localization';
 
 export interface PermissionRowModel {
   code: string;
@@ -27,7 +28,7 @@ export interface PermissionRowProps {
 export function PermissionRow({ row, reaches }: PermissionRowProps) {
   const { t } = useTranslation();
   const styles = useStyles();
-  const detail = row.sensitive ? [row.code, t('access.editor.sensitive')].join(' · ') : row.code;
+  const detail = row.sensitive ? joinDetails([row.code, t('access.editor.sensitive')]) : row.code;
   return (
     <View style={styles.row}>
       <AppSwitch

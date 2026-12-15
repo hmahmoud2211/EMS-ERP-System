@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordList } from '@/hooks/useRecordList';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 
 import type { WorkCalendarRead } from '../api/workCalendarsApi';
 import { workCalendars } from './useWorkCalendarQueries';
@@ -16,12 +16,10 @@ export function useWorkCalendarsScreen() {
     useList: workCalendars.useList,
     describe: (item) => ({
       title: name(item.name_en, item.name_ar),
-      subtitle: [
+      subtitle: joinDetails([
         item.is_default && t('calendar.workCalendars.default'),
         t('calendar.workCalendars.dayCount', { count: item.days.length }),
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      ]),
       inactive: false,
     }),
     open: {

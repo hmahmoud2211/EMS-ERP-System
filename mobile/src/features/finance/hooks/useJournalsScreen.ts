@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordList } from '@/hooks/useRecordList';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 
 import type { JournalRead } from '../api/structuresApi';
 import { journals } from './useFinanceQueries';
@@ -18,13 +18,11 @@ export function useJournalsScreen() {
     useList: journals.useList,
     describe: (item) => ({
       title: name(item.name_en, item.name_ar),
-      subtitle: [
+      subtitle: joinDetails([
         item.code,
         t(`finance.journals.types.${item.journal_type}`),
         item.is_default && t('finance.journals.default'),
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      ]),
       inactive: item.status === 'inactive',
     }),
     open: { permission: MANAGE, route: ROUTES.journal, param: 'journalId' },

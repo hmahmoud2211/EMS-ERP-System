@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { type ActionItem, type Condition, useConditionText } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useRecordAction } from '@/hooks/useRecordAction';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { type StepRead, workflowVersionsApi } from '../api/workflowsApi';
@@ -49,7 +49,7 @@ export function useWorkflowVersionScreen() {
     key: step.id,
     title: name(step.name_en, step.name_ar),
     subtitle: approverText(step),
-    meta: details(step).join(' · ') || undefined,
+    meta: joinDetails(details(step)) || undefined,
     onPress: editable
       ? () => router.push({ pathname: ROUTES.workflowStep, params: { ...place, stepId: step.id } })
       : undefined,

@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
-import { type TranslationKey, useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, type TranslationKey, useFormatters, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { EntryRead, LineRead } from '../api/entriesApi';
@@ -43,25 +43,21 @@ export function useJournalEntryScreen() {
     return {
       key: String(each.line_no),
       title: name(each.account.name_en, each.account.name_ar),
-      subtitle: [
+      subtitle: joinDetails([
         each.account.code,
         each.cost_center && name(each.cost_center.name_en, each.cost_center.name_ar),
         each.analytic_account && name(each.analytic_account.name_en, each.analytic_account.name_ar),
         each.finance_partner && name(each.finance_partner.name_en, each.finance_partner.name_ar),
         each.description,
-      ]
-        .filter(Boolean)
-        .join(' · '),
-      meta: [
+      ]),
+      meta: joinDetails([
         t(`finance.entries.${side}`, { amount: format.money(amount, currency) }),
         foreign &&
           t('finance.entries.converted', {
             rate: format.decimal(plainDecimal(rate)),
             amount: format.money(base, entry.base_currency_code),
           }),
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      ]),
     };
   };
   const view = (each: EntryRead) => {

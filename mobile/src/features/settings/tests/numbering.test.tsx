@@ -7,6 +7,7 @@ import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
 import type { Schema } from '@/api';
+import { isolateLtr } from '@/localization';
 import { saveSession } from '@/storage/sessionStorage';
 
 jest.mock('@/api/client', () =>
@@ -82,8 +83,12 @@ describe('document numbering', () => {
     const router = await startApp('/admin/settings/sequences');
 
     expect(
-      await screen.findByRole('button', { name: 'Requests, Next: REQ-2026-0012' }),
+      await screen.findByRole('button', {
+        name: `Requests, Next: ${isolateLtr('REQ-2026-0012')}`,
+      }),
     ).toBeOnTheScreen();
+    // In Arabic its braces and digits would change places.
+    expect(screen.getByText(`Like ${isolateLtr('{SERIES}-2026-0001')}`)).toBeOnTheScreen();
     // A kind the app doesn't know yet shows its code.
     expect(screen.getByText('sales.quotation')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: /^Journal entries/ }));

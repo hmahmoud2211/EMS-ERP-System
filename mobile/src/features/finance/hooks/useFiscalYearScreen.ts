@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { ActionItem } from '@/components';
 import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
 import { useRecordAction } from '@/hooks/useRecordAction';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { type AccountingPeriodRead, fiscalYearsApi, periodsApi } from '../api/structuresApi';
@@ -51,8 +51,7 @@ export function useFiscalYearScreen() {
   const row = (each: AccountingPeriodRead) => {
     const title = format.month(each.start_date);
     const by =
-      each.locked_at &&
-      [each.locked_by?.display_name, format.date(each.locked_at)].filter(Boolean).join(' · ');
+      each.locked_at && joinDetails([each.locked_by?.display_name, format.date(each.locked_at)]);
     const changes = locks && each.status !== 'closed';
     return {
       key: each.id,

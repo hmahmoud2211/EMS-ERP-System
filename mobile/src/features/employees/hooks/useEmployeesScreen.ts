@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useListSearch } from '@/hooks/useListSearch';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { DirectoryEntry, EmployeeListItem, EmployeeStatus } from '../api/employeesApi';
@@ -44,7 +44,7 @@ export function useEmployeesScreen() {
         return {
           id: item.id,
           title: name(item.full_name_en, item.full_name_ar),
-          subtitle: [record?.employee_code, ...placement].filter(Boolean).join(' · '),
+          subtitle: joinDetails([record?.employee_code, ...placement]),
           status: record && record.status !== 'active' ? record.status : null,
           open: () => router.push({ pathname: ROUTES.employee, params: { employeeId: item.id } }),
         };

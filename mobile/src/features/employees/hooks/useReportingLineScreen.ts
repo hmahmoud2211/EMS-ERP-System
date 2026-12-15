@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 
 import { ROUTES } from '@/config/routes';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { DirectoryEntry } from '../api/employeesApi';
@@ -17,12 +17,10 @@ export function useReportingLineScreen() {
   const person = (entry: DirectoryEntry) => ({
     key: entry.id,
     title: name(entry.full_name_en, entry.full_name_ar),
-    subtitle: [
+    subtitle: joinDetails([
       name(entry.department.name_en, entry.department.name_ar),
       entry.job_position && name(entry.job_position.title_en, entry.job_position.title_ar),
-    ]
-      .filter(Boolean)
-      .join(' · '),
+    ]),
     open: () => router.push({ pathname: ROUTES.employee, params: { employeeId: entry.id } }),
   });
   const line = query.data;

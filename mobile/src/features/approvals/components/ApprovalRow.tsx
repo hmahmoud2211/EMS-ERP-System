@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { LifecycleBadge, ListItem } from '@/components';
 import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 
 import type { ApprovalSummary } from '../api/approvalsApi';
 
@@ -27,7 +27,7 @@ export function ApprovalRow({ approval, onPress }: ApprovalRowProps) {
   return (
     <ListItem
       title={title}
-      subtitle={details.join(' · ')}
+      subtitle={joinDetails(details)}
       trailing={<LifecycleBadge status={approval.status} />}
       accessibilityLabel={[title, ...details, status(approval.status)].join(t('app.listSeparator'))}
       onPress={onPress}

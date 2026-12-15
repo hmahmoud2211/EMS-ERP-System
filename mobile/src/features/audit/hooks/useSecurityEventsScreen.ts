@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { SecurityEventRead } from '../api/auditApi';
@@ -17,9 +17,7 @@ export function useSecurityEventsScreen() {
     query: securityEvents.useList('', allowed),
     row: (event: SecurityEventRead) => {
       const title = t(`audit.security.types.${event.event_type}`);
-      const subtitle = [event.ip_address, format.dateTime(event.occurred_at)]
-        .filter(Boolean)
-        .join(' · ');
+      const subtitle = joinDetails([event.ip_address, format.dateTime(event.occurred_at)]);
       const severity = t(`audit.security.severity.${event.severity}`);
       return {
         title,

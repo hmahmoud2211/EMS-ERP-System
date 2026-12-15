@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { FileRow, ListGroup } from '@/components';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 
 import type { DocumentRead, DocumentVersion } from '../api/documentsApi';
 
@@ -28,14 +28,12 @@ export function DocumentVersions({ document, versions }: DocumentVersionsProps) 
         <FileRow
           key={version.version_no}
           file={version.file}
-          caption={[
+          caption={joinDetails([
             t('documents.version', { number: format.number(version.version_no) }),
             version.created_by?.display_name,
             format.date(version.created_at),
             version.approved_at && t('lifecycle.approved'),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          ])}
           note={version.change_note}
         />
       ))}

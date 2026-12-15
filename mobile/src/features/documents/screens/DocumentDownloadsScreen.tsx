@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ListItem, ListScreen } from '@/components';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { useDownloadsQuery } from '../hooks/useDocumentQueries';
@@ -23,7 +23,10 @@ export function DocumentDownloadsScreen() {
       renderItem={(download) => (
         <ListItem
           title={download.user?.display_name ?? t('documents.someone')}
-          subtitle={`${t('documents.version', { number: format.number(download.version_no) })} · ${download.file_name}`}
+          subtitle={joinDetails([
+            t('documents.version', { number: format.number(download.version_no) }),
+            download.file_name,
+          ])}
           meta={format.dateTime(download.occurred_at)}
           icon="download-outline"
         />

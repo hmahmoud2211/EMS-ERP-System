@@ -4,6 +4,7 @@ import { ListItem } from '@/components';
 
 import type { AssignmentScope } from '../api/accessApi';
 import { useScopeName } from '../hooks/useScopeName';
+import { joinDetails } from '@/localization';
 
 export interface AssignmentRowProps {
   /** The role's name, in the interface language. */
@@ -23,7 +24,7 @@ export function AssignmentRow({ role, scopeType, scopeId, dates, onRemove }: Ass
   return (
     <ListItem
       title={role}
-      subtitle={dates ? [place, dates].join(' · ') : place}
+      subtitle={dates ? joinDetails([place, dates]) : place}
       icon="shield-key-outline"
       onPress={onRemove}
       accessibilityHint={onRemove && t('access.assignments.removeHint')}

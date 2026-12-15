@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordTree } from '@/hooks/useRecordTree';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import type { TreeRow } from '@/utils/recordTree';
 
@@ -27,7 +27,7 @@ export function useDepartmentsScreen() {
     row: ({ item, depth, hasChildren, expanded }: TreeRow<DepartmentRead>) => ({
       title: name(item.name_en, item.name_ar),
       subtitle: item.branch
-        ? [item.code, name(item.branch.name_en, item.branch.name_ar)].join(' · ')
+        ? joinDetails([item.code, name(item.branch.name_en, item.branch.name_ar)])
         : item.code,
       inactive: item.status === 'inactive',
       depth,

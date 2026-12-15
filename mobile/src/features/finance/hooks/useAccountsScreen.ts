@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordTree } from '@/hooks/useRecordTree';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import type { TreeRow } from '@/utils/recordTree';
 
@@ -32,7 +32,7 @@ export function useAccountsScreen() {
     query,
     row: ({ item, depth, hasChildren, expanded }: TreeRow<AccountRead>) => ({
       title: name(item.name_en, item.name_ar),
-      subtitle: [item.code, kind(item), item.currency_code].filter(Boolean).join(' · '),
+      subtitle: joinDetails([item.code, kind(item), item.currency_code]),
       inactive: item.status === 'inactive',
       depth,
       expanded,

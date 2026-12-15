@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { AppCard, DetailRow } from '@/components';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 
 import { type CurrencyTotals, differenceOf } from '../utils/ledgerTotals';
 
@@ -20,14 +20,12 @@ export function EntryTotals({ totals }: { totals: readonly CurrencyTotals[] }) {
         <DetailRow
           key={currency}
           label={t('finance.entries.totals', { currency })}
-          value={[
+          value={joinDetails([
             t('finance.entries.debit', { amount: format.money(debit, currency) }),
             t('finance.entries.credit', { amount: format.money(credit, currency) }),
             difference &&
               t('finance.entries.difference', { amount: format.money(difference, currency) }),
-          ]
-            .filter(Boolean)
-            .join(' · ')}
+          ])}
         />
       ))}
     </AppCard>

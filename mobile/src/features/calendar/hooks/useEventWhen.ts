@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useFormatters, useTimeZone } from '@/localization';
+import { joinDetails, useFormatters, useTimeZone } from '@/localization';
 
 import type { EventListItem } from '../api/calendarApi';
 import { eventDays } from '../utils/eventDays';
@@ -26,7 +26,7 @@ export function useEventWhen() {
       const time = event.all_day
         ? t('calendar.allDay')
         : range(format.time(event.starts_at), format.time(event.ends_at));
-      return day ? time : `${format.calendarDate(first)} · ${time}`;
+      return day ? time : joinDetails([format.calendarDate(first), time]);
     },
     [t, format, timeZone],
   );

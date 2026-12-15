@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { type ActionItem, useConditionText } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useRecordAction } from '@/hooks/useRecordAction';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { type FormFieldData, type FormSectionData, formVersionsApi } from '../api/formsApi';
@@ -39,9 +39,10 @@ export function useFormVersionScreen() {
     return {
       key: each.key,
       title: name(each.label_en, each.label_ar),
-      subtitle: [t(`formBuilder.types.${each.type}`), each.required && t('formBuilder.required')]
-        .filter(Boolean)
-        .join(' · '),
+      subtitle: joinDetails([
+        t(`formBuilder.types.${each.type}`),
+        each.required && t('formBuilder.required'),
+      ]),
       meta: shown ? t('formBuilder.shownWhen', { condition: shown }) : undefined,
       onPress: editable
         ? () =>

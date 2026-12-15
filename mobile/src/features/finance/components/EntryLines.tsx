@@ -9,7 +9,7 @@ import {
   ListItem,
   StatusBadge,
 } from '@/components';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 
 import { useEntryLines } from '../hooks/useEntryLines';
 import type { EntryValues } from '../schemas/entrySchema';
@@ -55,7 +55,7 @@ export function EntryLines({ control, setValue, base, currencies }: EntryLinesPr
             <ListItem
               title={title}
               subtitle={subtitle}
-              meta={[line.cost_center_name, line.description].filter(Boolean).join(' · ')}
+              meta={joinDetails([line.cost_center_name, line.description])}
               trailing={problem && <StatusBadge label={problem} tone="danger" />}
               accessibilityLabel={[title, subtitle, problem].filter(Boolean).join(', ')}
               accessibilityHint={t('finance.entries.lines.openHint')}

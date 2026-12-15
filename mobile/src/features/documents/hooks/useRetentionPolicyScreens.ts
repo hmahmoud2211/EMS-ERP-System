@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/config/routes';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { useRecordList } from '@/hooks/useRecordList';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 import { orNull, toWholeNumber } from '@/validation/fields';
 
 import { retentionPoliciesApi, type RetentionPolicyRead } from '../api/documentsApi';
@@ -26,14 +26,14 @@ export function useRetentionPoliciesScreen() {
     useList: retentionPolicies.useList,
     describe: (item) => ({
       title: name(item.name_en, item.name_ar),
-      subtitle: [
+      subtitle: joinDetails([
         item.code,
         t('documents.retention.days', {
           count: item.retain_days,
           days: format.number(item.retain_days),
         }),
         t(`documents.retention.actions.${item.action}`),
-      ].join(' · '),
+      ]),
       inactive: !item.active,
     }),
     open: { permission: MANAGE, route: ROUTES.retentionPolicy, param: 'retentionPolicyId' },

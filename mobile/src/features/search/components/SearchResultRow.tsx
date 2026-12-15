@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ListItem } from '@/components';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 import { appLinkRoute } from '@/navigation/appLinks';
 
 import type { SearchResult } from '../api/searchApi';
@@ -14,7 +14,7 @@ export function SearchResultRow({ result }: { result: SearchResult }) {
   const format = useFormatters();
   const { entity_type: type, title, subtitle, starts_at: startsAt } = result;
   const known = isRecordKind(type);
-  const details = [subtitle, startsAt && format.dateTime(startsAt)].filter(Boolean).join(' · ');
+  const details = joinDetails([subtitle, startsAt && format.dateTime(startsAt)]);
   const route = appLinkRoute(result.link);
   return (
     <ListItem

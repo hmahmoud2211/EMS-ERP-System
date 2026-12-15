@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/api';
 import { useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { type AuditEventListItem, auditEventsApi, type ChainVerification } from '../api/auditApi';
@@ -50,13 +50,11 @@ export function useAuditEventsScreen() {
     query,
     row: (event: AuditEventListItem) => ({
       title: event.action,
-      subtitle: [
+      subtitle: joinDetails([
         t(`audit.event.actorTypes.${event.actor_type}`),
         event.entity_type,
         format.dateTime(event.occurred_at),
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      ]),
       open: () => router.push({ pathname: ROUTES.auditEvent, params: { eventId: event.id } }),
     }),
     verify: WIDE.has(scopeOf('audit.view') ?? '')

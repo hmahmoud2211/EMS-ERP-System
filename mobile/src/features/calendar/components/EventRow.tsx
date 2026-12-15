@@ -9,6 +9,7 @@ import type { EventListItem } from '../api/calendarApi';
 import { useEventWhen } from '../hooks/useEventWhen';
 import { isOver } from '../utils/eventDays';
 import { EVENT_ICONS } from '../utils/eventLooks';
+import { joinDetails } from '@/localization';
 
 export interface EventRowProps {
   event: EventListItem;
@@ -23,7 +24,7 @@ export function EventRow({ event, day }: EventRowProps) {
   const lifecycle = useLifecycleLabel();
   const cancelled = event.status === 'cancelled';
   const asks = !cancelled && event.my_response === 'pending' && !isOver(event);
-  const details = [when(event, { day }), event.location].filter(Boolean).join(' · ');
+  const details = joinDetails([when(event, { day }), event.location]);
   const status = cancelled ? lifecycle(event.status) : asks && t('calendar.needsAnswer');
   return (
     <ListItem

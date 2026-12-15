@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next';
 
 import { LifecycleBadge, ListItem } from '@/components';
 import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 
 import type { TaskListItem } from '../api/approvalsApi';
 import { isOverdue } from '../utils/approvalStatuses';
@@ -33,7 +33,7 @@ export function TaskRow({ task, onPress }: TaskRowProps) {
   return (
     <ListItem
       title={title}
-      subtitle={details.join(' · ')}
+      subtitle={joinDetails(details)}
       trailing={<LifecycleBadge status={status} />}
       accessibilityLabel={[title, ...details, label(status)].join(t('app.listSeparator'))}
       onPress={onPress}

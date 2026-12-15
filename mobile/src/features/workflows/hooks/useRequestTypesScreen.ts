@@ -1,7 +1,7 @@
 import { ROUTES } from '@/config/routes';
 import { useRecordKindTitle } from '@/hooks/useRecordKindTitle';
 import { useRecordList } from '@/hooks/useRecordList';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 
 import type { RequestTypeRead } from '../api/workflowsApi';
 import { requestTypes } from './useWorkflowQueries';
@@ -17,7 +17,7 @@ export function useRequestTypesScreen() {
     useList: requestTypes.useList,
     describe: (item) => ({
       title: name(item.name_en, item.name_ar),
-      subtitle: [item.code, kind(item.entity_type)].join(' · '),
+      subtitle: joinDetails([item.code, kind(item.entity_type)]),
       inactive: !item.active,
     }),
     open: { permission: MANAGE, route: ROUTES.requestType, param: 'requestTypeId' },

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { AppCard, AppText, DetailRow, LifecycleBadge } from '@/components';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 
 import type { DocumentRead } from '../api/documentsApi';
 
@@ -41,9 +41,7 @@ export function DocumentSummaryCard({ document }: { document: DocumentRead }) {
       {policy && (
         <DetailRow
           label={t('documents.fields.retention')}
-          value={[name(policy.name_en, policy.name_ar), until && format.date(until)]
-            .filter(Boolean)
-            .join(' · ')}
+          value={joinDetails([name(policy.name_en, policy.name_ar), until && format.date(until)])}
         />
       )}
       <DetailRow

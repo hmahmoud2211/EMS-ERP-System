@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useListSearch } from '@/hooks/useListSearch';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { RoleListItem } from '../api/accessApi';
@@ -25,7 +25,7 @@ export function useRolesScreen() {
       const kind = roleKind(role);
       return {
         title: roleName(role, name),
-        subtitle: [role.code, t(`access.role.${kind}`)].join(' · '),
+        subtitle: joinDetails([role.code, t(`access.role.${kind}`)]),
         open: () => router.push({ pathname: ROUTES.role, params: { roleId: role.id } }),
       };
     },

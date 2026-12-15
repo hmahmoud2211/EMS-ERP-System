@@ -81,7 +81,7 @@
     "search": "Search currencies",
     "intro": "Currencies that are on can be chosen on new records. They are shared by every organization of this system.",
     "onlyActive": "Only the ones in use",
-    "details": "{{code}} · Decimal places: {{digits}}",
+    "digits": "Decimal places: {{digits}}",
     "switchOffTitle": "Switch off {{currency}}?",
     "switchOffMessage": "No organization can choose it on new records. Records that use it stay as they are.",
     "switchedOn": "{{currency}} is on",

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { wholeListQuery } from '@/api';
 import { ROUTES } from '@/config/routes';
 import { useRecordKindTitle } from '@/hooks/useRecordKindTitle';
+import { isolateLtr } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { SequenceRead } from '../api/sequencesApi';
@@ -22,7 +23,7 @@ export function useSequencesScreen() {
     row: (sequence: SequenceRead) => ({
       title: title(sequence.document_type),
       subtitle: t(sequence.by_series ? 'settings.sequences.like' : 'settings.sequences.next', {
-        number: sequence.preview,
+        number: isolateLtr(sequence.preview),
       }),
       onPress: () =>
         router.push({

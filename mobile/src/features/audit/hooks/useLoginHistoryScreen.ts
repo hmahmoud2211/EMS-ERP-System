@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import type { AppIconName } from '@/components';
-import { useFormatters } from '@/localization';
+import { joinDetails, useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { LoginEventRead } from '../api/auditApi';
@@ -32,9 +32,11 @@ export function useLoginHistoryScreen() {
     row: (event: LoginEventRead) => ({
       title: t(`audit.logins.types.${event.event_type}`),
       // The identifier comes masked (SECURITY §3): "d***@example.test".
-      subtitle: [event.identifier_masked, event.ip_address, format.dateTime(event.occurred_at)]
-        .filter(Boolean)
-        .join(' · '),
+      subtitle: joinDetails([
+        event.identifier_masked,
+        event.ip_address,
+        format.dateTime(event.occurred_at),
+      ]),
       icon: iconOf(event.event_type),
     }),
   };

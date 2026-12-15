@@ -1,6 +1,6 @@
 import { ROUTES } from '@/config/routes';
 import { useRecordList } from '@/hooks/useRecordList';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 
 import type { PositionRead } from '../api/structureApi';
 import { positions } from './useStructureQueries';
@@ -15,13 +15,11 @@ export function usePositionsScreen() {
     useList: positions.useList,
     describe: (item) => ({
       title: name(item.title_en, item.title_ar),
-      subtitle: [
+      subtitle: joinDetails([
         item.code,
         item.grade,
         item.department && name(item.department.name_en, item.department.name_ar),
-      ]
-        .filter(Boolean)
-        .join(' · '),
+      ]),
       inactive: item.status === 'inactive',
     }),
     open: { permission: MANAGE, route: ROUTES.position, param: 'positionId' },

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { ListItem } from '@/components';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 
 import type { HolidayRead } from '../api/workCalendarsApi';
 
@@ -24,9 +24,7 @@ export function HolidayRow({ holiday, open }: HolidayRowProps) {
   return (
     <ListItem
       title={name(holiday.name_en, holiday.name_ar)}
-      subtitle={[days, holiday.is_half_day && t('calendar.holidays.half')]
-        .filter(Boolean)
-        .join(' · ')}
+      subtitle={joinDetails([days, holiday.is_half_day && t('calendar.holidays.half')])}
       onPress={open}
     />
   );

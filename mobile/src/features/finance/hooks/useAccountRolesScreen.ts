@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { wholeListQuery } from '@/api';
 import { ROUTES } from '@/config/routes';
 import { useListSearch } from '@/hooks/useListSearch';
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { matchesTerm } from '@/utils/matchesTerm';
 
@@ -37,7 +37,7 @@ export function useAccountRolesScreen() {
     row: (role: AccountRoleRead) => ({
       title: title(role),
       subtitle: role.account
-        ? [role.account.code, name(role.account.name_en, role.account.name_ar)].join(' · ')
+        ? joinDetails([role.account.code, name(role.account.name_en, role.account.name_ar)])
         : t('finance.roles.none'),
       onPress: manages
         ? () => router.push({ pathname: ROUTES.accountRole, params: { role: role.role } })

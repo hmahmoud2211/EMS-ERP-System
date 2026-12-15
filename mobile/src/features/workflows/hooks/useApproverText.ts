@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useLocalizedName } from '@/localization';
+import { joinDetails, useLocalizedName } from '@/localization';
 
 import type { ApprovalCatalog, StepRead } from '../api/workflowsApi';
 
@@ -21,10 +21,10 @@ export function useApproverText(catalog: ApprovalCatalog | undefined) {
         case 'role_in_scope': {
           const role = catalog?.roles.find((each) => each.code === code);
           const place = scope === 'branch' || scope === 'department' ? scope : 'organization';
-          return [
+          return joinDetails([
             role ? name(role.name_en, role.name_ar) : String(code),
             t(`workflows.scopes.${place}`),
-          ].join(' · ');
+          ]);
         }
         case 'specific_user':
           return step.approver?.display_name ?? t('workflows.resolvers.specific_user');
