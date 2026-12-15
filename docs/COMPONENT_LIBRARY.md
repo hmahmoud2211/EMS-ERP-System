@@ -127,7 +127,7 @@ An icon draws a character from the icon font, and iOS reads every character insi
 
 | Prop | Type | Notes |
 |---|---|---|
-| `query` | from `useInfiniteListQuery` | |
+| `query` | `DataListQuery` | From `useInfiniteListQuery`, or `wholeListQuery` for a list the API returns at once |
 | `renderItem` | `(item) => ReactElement` | Usually a `ListItem` |
 | `keyExtractor` | `(item) => string` | The record's id |
 | `header` | `ReactElement` | Stays above every state, such as a `SearchBar` |
@@ -141,7 +141,7 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 <DataList query={query} keyExtractor={(user) => user.id} renderItem={(user) => <ListItem title={user.display_name} onPress={() => open(user)} />} header={<SearchBar … />} filtered={search !== ''} onClearFilters={() => setSearch('')} />
 ```
 
-`useInfiniteListQuery` (`@/api`) follows the API's cursor (API_CONVENTIONS §5) and joins the pages into `items`.
+`useInfiniteListQuery` (`@/api`) follows the API's cursor (API_CONVENTIONS §5) and joins the pages into `items`. A short list that comes whole, such as `{items}` from `/me/sessions` or `/time-zones`, goes through `wholeListQuery(query, items)` (`@/api`): one page with no next, so the same states apply. Filter it on the device only when the list is short and fixed (D-083).
 
 ### ListItem
 
@@ -171,6 +171,19 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 ### ListSeparator
 
 **Purpose:** the hairline between rows; `DataList` and `SelectField` use it as their `ItemSeparatorComponent`.
+
+### ListGroup
+
+**Purpose:** rows that belong together on one raised surface, with separators between them and an optional heading: More's menus, Security, Preferences. It draws nothing, heading included, when it has no rows, so a permission-filtered group simply disappears.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Translated; a header |
+| `children` | `ListItem`s | Empty slots (`false`, `null`) are skipped |
+
+```tsx
+<ListGroup title={t('more.settings')}><ListItem title={t('preferences.title')} icon="tune-variant" onPress={openPreferences} /></ListGroup>
+```
 
 ### SearchBar
 
@@ -248,6 +261,12 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `placeholder` | `string` | Shown while nothing is chosen; else "Not chosen" |
 | `required` | `boolean` | |
 | `invalid`, `disabled` | `boolean` | `SelectField` only; `FormSelect` sets `invalid` from the form's error, which it shows as a `FormErrorMessage` |
+| `variant` | `'field' \| 'row'` | `SelectField` only. `field` (default) is the bare control, labelled by its form. `row` is a settings row in a `ListGroup` that shows the label and the choice; a disabled row doesn't open |
+| `icon` | `AppIconName` | The row's leading icon |
+
+```tsx
+<ListGroup><SelectField variant="row" icon="translate" label={t('preferences.language')} value={language} options={languages} onChange={changeLanguage} /></ListGroup>
+```
 
 ### AppSwitch and FormSwitch
 
@@ -289,6 +308,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `centered` | `boolean` | `false` | Sign-in and full-screen states |
 | `inTabs` | `boolean` | `false` | A tab's screen: the tab bar keeps clear of the bottom edge |
 | `footer` | `ReactNode` | — | Stays under the content and above the keyboard, such as an `ActionBar` |
+| `title` | `string` | — | A pushed screen's title, shown in the native header with its back button (`useStackHeader`, D-083). The top edge is then the header's |
 
 ### ActionBar
 
@@ -316,6 +336,27 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanStack Query when the network comes and goes. `useIsOnline()` reads that state. Unknown reachability counts as online: only a known loss is offline. Reads pause offline and resume on reconnecting. Writes fail at once with the network error instead of being held, because Phase 1 has no sync queue (D-081).
 
+### NoticeCard
+
+**Purpose:** something the user should know or do, inside a screen: a status tone with an icon, a heading, the message, and at most one action. Home and Two-step verification use it while the role needs MFA; the recovery codes use it to say they are shown once.
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `title` | `string` | — | Translated; a header |
+| `message` | `string` | — | Translated |
+| `tone` | `'info' \| 'warning'` | `info` | |
+| `action` | `{ label, onPress }` | — | A secondary button |
+
+### StepUpSheet and useStepUp
+
+**Purpose:** confirming who the user is before a protected action (SECURITY §3.7). `StepUpProvider` (in `AppProviders`) renders the sheet; features never render it themselves. Wrap the API call:
+
+```ts
+mutationFn: () => stepUp.run(securityApi.disableMfa) // stepUp = useStepUp()
+```
+
+On `403 reauthentication_required`, the sheet asks for the password (or a code from the app, when MFA is on), sends `POST /auth/reauthenticate`, and runs the action once more. Closing it rejects with `StepUpCancelledError`; check `isStepUpCancelled(error)` and say nothing. The sheet's own errors, such as a wrong password, stay on it.
+
 ### ToastProvider and useToast
 
 **Purpose:** a short success message at the top of the screen for 3.5 seconds (`TOAST_DURATION_MS`), announced to screen readers. A new message replaces the one on screen. It is never used for an error the user must act on, which stays on the screen. The app's providers mount `ToastProvider` once.
@@ -335,6 +376,36 @@ onSuccess: () => toast(t('users.saved'));
 | `message` | `string` | The consequence |
 | `confirmLabel` | `string` | A verb for the action, never "OK" |
 | `destructive` | `boolean` | Styles the action as destructive |
+
+## Dashboard (Rule §4)
+
+### DashboardGrid
+
+**Purpose:** Home's grid. Widgets fill rows of equal columns, start to end: one column on a phone, two on a tablet, three on a large tablet (`DASHBOARD_COLUMNS`, DESIGN_SYSTEM §5). A last row that isn't full keeps the columns' width. Empty slots are skipped.
+
+### DashboardWidget
+
+**Purpose:** one widget's frame. It has a heading with an icon (a button with a chevron when `onPress` opens the screen behind it), then a skeleton while `loading`, or the error with Retry, or the content. One widget failing leaves the rest of Home working.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Translated |
+| `icon` | `AppIconName` | |
+| `onPress` | `() => void` | Opens the widget's screen from the heading |
+| `loading` | `boolean` | |
+| `error`, `onRetry` | `unknown`, `() => void` | The message comes from `apiErrorMessage` |
+
+### StatCard
+
+**Purpose:** one figure and what it counts, read out together ("Active users: 12", `dashboard.statLabel`). The value arrives formatted, in the user's digits.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Translated |
+| `value` | `string` | Formatted with `useFormatters` |
+| `icon` | `AppIconName` | |
+
+A widget is added to Home's registry (`features/home/constants/homeWidgets.ts`) with its requirement: permissions, a module, a flag (D-083). Widgets used only by one feature stay in that feature.
 
 ## Screen States (Rule §19)
 
@@ -396,7 +467,7 @@ onSuccess: () => toast(t('users.saved'));
 
 ## Not Built Yet
 
-These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `ScreenHeader` and the other headers, the dashboard widgets, the employee and organization selectors, the date and file fields, the charts, and the approval components.
+These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `ScreenHeader` (pushed screens use the native header, D-083), `KPICard`, `QuickActionCard`, and `SummaryCard`, the employee and organization selectors, the date and file fields, the charts, and the approval components.
 
 ## Related: Permission Components
 

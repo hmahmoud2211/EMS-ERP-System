@@ -2,6 +2,33 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-23, Home, More, and the account screens
+
+On branch `feature/home-account`.
+
+### Added
+
+- **Home is the dashboard system** (D-083). Widgets appear by permission, module, and flag: my profile; security (two-step verification, the email, signed-in devices); and the organization's active users, departments, and employees for those who may see each list. An account whose role needs MFA gets a notice that takes it to the setup.
+- **Profile:** the account's details; editing the phone.
+- **Preferences:** the language (also saved for emails), appearance, time zone (searchable list, or the device's), and the digits in Arabic.
+- **Security:**
+  - Change password.
+  - Two-step verification: set up with an authenticator app by its link or the key, with the recovery codes shown once; replace the codes; turn it off.
+  - Signed-in devices: sign out one, or all the others.
+- **About:** the version, the build, and the server.
+- **More** gains Settings (Preferences, Security), About, and an organization switcher when there are several.
+- **Step-up:** one sheet confirms the password, or a code, for every protected action, then runs it.
+- **API:**
+  - `PATCH /me` for the phone and the preferences;
+  - `GET /time-zones`;
+  - the account's `theme_preference` (migration) and `version` in the bootstrap.
+- **Shared components:** `ListGroup`, `NoticeCard`, `DashboardGrid`, `DashboardWidget`, `StatCard`, `StepUpSheet`, `SelectField`'s settings-row variant, and `ScreenContainer`'s `title` for pushed screens with the native header.
+
+### Changed
+
+- While signed in, the account's time zone and appearance apply.
+- `DataList` also shows lists the API returns whole (`wholeListQuery`).
+
 ## 2026-12-15: P1-22, the remaining authentication screens
 
 On branch `feature/auth-screens`.

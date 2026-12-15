@@ -36,23 +36,24 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 
 | Screen | Route | Type | Phase-1 behaviour |
 |---|---|---|---|
-| Home | `/home` | S | Dashboard grid showing the permitted widgets: my profile summary, security status (MFA, active sessions), organization summary for administrators (user, department, and pending-invite counts) |
+| Home | `/home` | S | Dashboard grid showing the permitted widgets: my profile summary, security status (MFA, email, signed-in devices), and the organization's active users, departments, and employees, each for whoever may see that list. Phase 1 has no invitations, so no pending-invite count. A notice while the role needs MFA (D-083). |
 | Work | `/work` | S | Module grid from the registry, grouped by category. In Phase 1 only the Administration entries exist. |
 | Requests | `/requests` | — | **Hidden** until Phase 2 (`module.approvals`) |
 | Notifications | `/notifications` | — | **Hidden** until Phase 2 (`module.notifications`) |
-| More | `/more` | S | Profile, preferences, security, administration (when permitted), about, log out |
+| More | `/more` | S | Profile, the organization (a switcher when there are several), Settings (preferences, security), the workspace and administration modules (when permitted), about, sign out |
 
 ### Account and Preferences (More)
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
 | My profile | `/profile` | D | Self |
-| Edit contact details | `/profile/edit` | F | Self (allowed fields only) |
-| Preferences | `/settings/preferences` | F | Self: language (with the reload confirmation from D-008), theme, timezone |
+| Edit contact details | `/profile/edit` | F | Self: the phone; the name and email stay the administrator's (D-083) |
+| Preferences | `/settings/preferences` | F | Self: language (with the reload confirmation from D-008; also saved for emails), appearance, time zone, and the digits in Arabic |
+| Time zone | `/settings/preferences/time-zone` | L | Self: the API's list, searched on the device, or this device's |
 | Security | `/settings/security` | D | Self |
 | Change password | `/settings/security/password` | F | Self |
-| MFA enrollment | `/settings/security/mfa` | S | Self: QR code and secret, confirm code, show recovery codes once |
-| Active sessions | `/settings/security/sessions` | L | Self: revoke one session, or all (step-up) |
+| Two-step verification | `/settings/security/two-step` | S | Self: set up (password, the key by link or by hand, no QR code, a first code), recovery codes shown once, replace them or turn MFA off (step-up) (D-083) |
+| Signed-in devices | `/settings/security/sessions` | L | Self: sign out one other device, or all the others (step-up) |
 | About | `/about` | D | App version and environment |
 
 ### Administration (`/admin/…`)
@@ -191,14 +192,15 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 Each component is created when it is first needed and documented in COMPONENT_LIBRARY.md (D-002).
 
-As built through P1-21 (D-080, D-081), some names differ from the plan above:
+As built through P1-23 (D-080, D-081, D-083), some names differ from the plan above:
 
 - `AppInput` and `FormInput` are `AppTextInput` and `FormTextField`; `AppBadge` is `StatusBadge`; `AppDivider` is `ListSeparator`; `AppSkeleton` is `ListSkeleton`; `AppSpinner` is `LoadingState`.
 - `DataList` also covers `InfiniteList` and pages itself.
 - `KeyboardAwareContainer` is part of `ScreenContainer`.
 - `ConfirmationDialog` is `useConfirm()`.
 - `BottomSheet` came early, with `SelectField`.
-- Still to come with their first screens: `ScreenHeader`, `AppModal`, `AppTabs`, `FormCheckbox`, `FilterBar`, `FilterSheet`, the dashboard components, and the employee components.
+- `DashboardGrid`, `DashboardWidget`, and `StatCard` are built (P1-23), with `ListGroup` and `NoticeCard`. Pushed screens use the native stack header instead of a `ScreenHeader`.
+- Still to come with their first screens: `AppModal`, `AppTabs`, `FormCheckbox`, `FilterBar`, `FilterSheet`, `KPICard`, and the employee components.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)
 

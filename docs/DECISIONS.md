@@ -1342,6 +1342,60 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 ---
 
+### D-083 · 2026-12-15 · Accepted — Home's dashboard, the account's own screens, and step-up (P1-23)
+
+**Decision:**
+
+- **The account changes itself with `PATCH /me`.**
+  - A user changes their phone, `preferred_locale`, `timezone`, and `theme_preference` (a new column: `light`, `dark`, or `system`, with a check constraint).
+  - The name, the email, and the account's flags stay the administrator's: sending them is `unknown_field`.
+  - The change carries the account's `version` (D-030) and is audited as `users.user.updated`.
+  - Null clears a value, so the device's time zone or theme applies again.
+  - The answer replaces the account in the cached bootstrap, so the next change carries the new version. A version conflict reloads the bootstrap.
+- **Where each preference applies.**
+  - **Appearance** is saved on the account and on the device. While someone is signed in, the account's value wins; before sign-in, the device's applies.
+  - **Time zone:** the account's applies through `I18nProvider`'s `timeZone`, else the device's. The choices come from `GET /time-zones`: the canonical IANA names, UTC first, for any signed-in user. The app searches them on the device, since the list is short and fixed. Names are shown as IANA writes them, in Latin script, with underscores as spaces.
+  - **Language:** the interface language stays per device, because changing direction restarts the app (D-008). Choosing it on Preferences first saves `preferred_locale`, which the API uses for emails; if saving fails, nothing changes. The button on sign-in changes only the device.
+  - **Digits** stay on the device and are offered only in Arabic (Q-010).
+- **Step-up.** One `StepUpProvider`, between `ToastProvider` and `AuthProvider`, runs every protected action.
+  - On `403 reauthentication_required` it shows `StepUpSheet`: the password, or a code from the app when MFA is on.
+  - It confirms through `POST /auth/reauthenticate`, then runs the action once more.
+  - Closing the sheet rejects with `StepUpCancelledError`, which screens leave unsaid.
+  - It guards new recovery codes, turning MFA off, and signing out every other device.
+- **Setting up MFA.**
+  - Steps: the password; then the key, opened in an authenticator app on the device by its `otpauth://` link, or typed by hand from groups of four; then a first code.
+  - **No QR code.** The phone that would scan it is usually this one, and drawing one would add a dependency for little gain.
+  - **Recovery codes** appear once. They can be saved through the system share sheet, and leave memory (`gcTime: 0`) when the user says they have saved them.
+  - An account whose role needs MFA sees a notice on Home and on the setup screen.
+- **Signed-in devices:** this device first, then the others by last activity. Signing out one other device asks first; signing out all the others also needs step-up.
+- **Home is the dashboard system (Rule §4).**
+  - **What decides what shows:** in Phase 1, Home renders an allowlist of widgets kept in app code (`features/home/constants/homeWidgets.ts`). Each shows when the user meets its requirement of permissions, a module, or a flag (`canShowWidget`). Those come from the bootstrap, so the server still decides who sees what. Server-defined widgets (`dashboard_widgets`) and choosing and ordering them come with Phase 10's `dashboard` module. Until then no administrator edits the set, so it is presentation.
+  - **The widgets:**
+    - my profile;
+    - security: MFA, the email's verification, and the signed-in devices;
+    - the organization's active users, departments, and employees, each counted only for those who may see that list (`limit=1&include_total=true&status=active`).
+  - **No pending-invite count:** SCREEN_INVENTORY planned one, but Phase 1 has no invitations. Administrators create accounts with an initial password that must be changed, so the active employees take that place.
+  - **States and layout:** each widget shows its own loading, and its error with Retry; one failing leaves the rest. The grid has one, two, or three columns by window size.
+- **Navigation and More.**
+  - Screens pushed over the tabs use the native stack header (`useStackHeader`): a back button and the title from `ScreenContainer`'s `title`.
+  - More lists, in order:
+    - the account;
+    - the organization, as a switcher when there is more than one;
+    - Settings (Preferences, Security);
+    - the workspace and administration modules;
+    - About;
+    - sign-out.
+  - The profile shows the account; only the phone is edited there.
+- **Shared additions:**
+  - components: `ListGroup`, `NoticeCard`, `DashboardGrid`, `DashboardWidget`, `StatCard`, `StepUpSheet`, and `SelectField`'s `row` variant, a settings row with its label;
+  - `wholeListQuery`, for a list the API returns whole, shown in a `DataList`;
+  - hooks: `useUpdateMeMutation` and `useStepUp`.
+- **Tests:** `resetApp` also resets the device's preferences, so one test's language or theme never leaks into the next.
+
+**Why:** SCREEN_INVENTORY §2, SECURITY §3.2 and §3.7, and Rules §4, §7, and §16. Each preference lives where it has an effect: the account for what the server sends, the device for what only this phone shows. One step-up provider gives every sensitive action the same confirmation, and the API stays the one that asks for it. Widgets filtered on the server's permissions satisfy Rule §4 now, without building a configuration surface no one can use yet.
+
+---
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

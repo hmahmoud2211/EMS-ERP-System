@@ -368,7 +368,7 @@ erDiagram
 
 | Table | Module | Built now | Not yet |
 |---|---|---|---|
-| `users` | `users` | Every column above except those in the last column, plus `last_failed_login_at` (for the backoff), `created_by_id`, `updated_by_id`, `created_at`, `updated_at` | `theme_preference` (P1-23); statuses `locked` and `deactivated` (D-063). `email_verified_at` came with P1-10 and `mfa_enabled` with P1-11. |
+| `users` | `users` | Every column above except those in the last column, plus `last_failed_login_at` (for the backoff), `created_by_id`, `updated_by_id`, `created_at`, `updated_at` | Statuses `locked` and `deactivated` (D-063). `email_verified_at` came with P1-10 and `mfa_enabled` with P1-11. `theme_preference` came with P1-23 (migration `f6fa5ffd8bdb`, D-083). |
 | `password_history` | `users` | As above | |
 | `auth_sessions` | `auth` | As above, plus `created_at` and `authenticated_at` (the last sign-in or step-up; P1-11). `mfa_verified_at` came with P1-11. | |
 | `refresh_tokens` | `auth` | As above | |
@@ -380,7 +380,7 @@ erDiagram
 | `auth_mfa_challenges` | `auth` | `user_id`, `token_hash` (unique, 32 bytes), `device_id`, `device_name`, `password_change_required`, `attempts` (0–5), `created_at`, `expires_at`, `used_at` (P1-11) | |
 | `password_policies` | `settings` | As above, plus `created_by_id`, `updated_by_id`, `created_at`, `updated_at` (P1-14, migration `ed8691d0f36f`). See §7. | |
 
-- **Users:** `uq_users_email` is a unique index on `lower(email)`, and `ck_users_email_lower_case` keeps emails stored in lower case. `ck_users_status` allows `active` and `suspended`; a temporary lock is `locked_until`, never a status. `ck_users_user_type`, `ck_users_preferred_locale`, and `ck_users_failed_login_count_not_negative` complete it.
+- **Users:** `uq_users_email` is a unique index on `lower(email)`, and `ck_users_email_lower_case` keeps emails stored in lower case. `ck_users_status` allows `active` and `suspended`; a temporary lock is `locked_until`, never a status. `ck_users_user_type`, `ck_users_preferred_locale`, `ck_users_theme_preference` (`light`, `dark`, `system`), and `ck_users_failed_login_count_not_negative` complete it.
 - **Password history:** the last `history_count` hashes per user (five by default; the strictest of the account's organizations' policies, D-074), the current one included (`ix_password_history_user_id_created_at`). Older rows are deleted when a new password is set.
 - **Sessions:** `ck_auth_sessions_revocation_has_reason` requires `revoked_reason` exactly when `revoked_at` is set. `ck_auth_sessions_revoked_reason` allows `logout`, `user`, `admin`, `suspension`, `password_change`, and `reuse_detected`. `ck_auth_sessions_platform` allows `ios` and `android`. `ip_address` is `inet`.
 - **Email tokens:** `uq_password_reset_tokens_token_hash` and `uq_email_verification_tokens_token_hash`; `ck_*_token_hash_sha256` requires 32 bytes. A new link deletes the user's earlier tokens of its kind, and using one deletes them all, so the tables stay small (D-068). MFA challenges work the same way: a new sign-in replaces the user's earlier challenge (D-070).
