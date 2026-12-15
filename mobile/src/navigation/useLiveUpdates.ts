@@ -1,14 +1,7 @@
 import { focusManager, type QueryKey, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useRef, useSyncExternalStore } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 
-import {
-  api,
-  createLiveConnection,
-  type LiveConnection,
-  type LiveMessage,
-  liveUrl,
-  useIsOnline,
-} from '@/api';
+import { api, createLiveConnection, type LiveMessage, liveUrl, useIsOnline } from '@/api';
 import { approvalTaskKeys } from '@/features/approvals';
 import { notificationKeys } from '@/features/notifications';
 import { apiSession } from '@/providers/session';
@@ -35,14 +28,13 @@ export function useLiveUpdates(enabled: boolean): void {
   const focused = useSyncExternalStore(onFocus, isFocused);
   const online = useIsOnline();
   const token = useAuthStore((state) => state.accessToken);
-  const connection = useRef<LiveConnection | null>(null);
-  const connected = enabled && focused && online;
-  useEffect(() => {
-    if (!connected) return;
+  // One for as long as the app is open: back from the background, it knows that it was connected
+  // before, and that something may have been missed.
+  const [live] = useState(() => {
     const refetch = () => {
       for (const queryKey of AFTER_NOTIFICATION) void queryClient.invalidateQueries({ queryKey });
     };
-    const live = createLiveConnection({
+    return createLiveConnection({
       url: liveUrl(api.http.defaults.baseURL ?? ''),
       accessToken: apiSession.accessToken,
       refresh: api.refresh,
@@ -51,13 +43,13 @@ export function useLiveUpdates(enabled: boolean): void {
       },
       onReconnect: refetch,
     });
-    connection.current = live;
+  });
+  const connected = enabled && focused && online;
+  useEffect(() => {
+    if (!connected) return;
     live.start();
-    return () => {
-      connection.current = null;
-      live.stop();
-    };
-  }, [connected, queryClient]);
+    return live.stop;
+  }, [connected, live]);
   // A refreshed token goes to the server before it closes the connection on the old one.
-  useEffect(() => connection.current?.renew(), [token]);
+  useEffect(() => live.renew(), [live, token]);
 }

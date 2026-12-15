@@ -5,9 +5,11 @@ import { FakeWebSocket } from '@tests/utils/fakeWebSocket';
 import { live, liveSocket } from '@tests/utils/liveSocket';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { focusManager } from '@tanstack/react-query';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
+import { useAuthStore } from '@/stores/authStore';
 
 import type { NotificationRead, TypePreferences } from '../api/notificationsApi';
 
@@ -139,6 +141,40 @@ describe('live updates', () => {
     expect(
       await screen.findByRole('button', { name: 'Notifications, 2 waiting' }),
     ).toBeOnTheScreen();
+  });
+
+  it('stop in the background, and catch up once back', async () => {
+    let unread = 1;
+    answerApi(notificationsApi({ 'get /notifications/unread-count': () => ok({ unread }) }));
+    await startApp('/home');
+    await screen.findByRole('button', { name: 'Notifications, 1 waiting' });
+    await live((socket) => socket.open());
+    await live((socket) => socket.say('auth.ok'));
+
+    await act(async () => focusManager.setFocused(false));
+    expect(liveSocket()?.closed).toBe(true);
+    expect(FakeWebSocket.opened).toHaveLength(1);
+    unread = 2;
+    await act(async () => focusManager.setFocused(true));
+    expect(FakeWebSocket.opened).toHaveLength(2);
+    await live((socket) => socket.open());
+    await live((socket) => socket.say('auth.ok'));
+    expect(
+      await screen.findByRole('button', { name: 'Notifications, 2 waiting' }),
+    ).toBeOnTheScreen();
+  });
+
+  it('go on with a renewed token', async () => {
+    answerApi(notificationsApi());
+    await startApp('/home');
+    await screen.findByRole('button', { name: /^Notifications/ });
+    await live((socket) => socket.open());
+    await act(async () => useAuthStore.setState({ accessToken: 'access-9' }));
+    expect(FakeWebSocket.opened).toHaveLength(1);
+    expect(liveSocket()?.sent.at(-1)).toEqual({
+      type: 'auth',
+      data: { access_token: 'access-9' },
+    });
   });
 });
 
