@@ -1,0 +1,174 @@
+"""The synthetic demo organization (Rule §24: synthetic, labelled data only; D-075).
+
+Every code starts with `SYN-`, every English name says "Synthetic", and every email is at the
+reserved `.example` domain, so no record can be mistaken for real data.
+"""
+
+from dataclasses import dataclass, field
+from datetime import date
+from typing import Final
+
+EMAIL_DOMAIN: Final = "ems-demo.example"
+JOINED_ON: Final = date(2026, 1, 4)
+
+ORGANIZATION: Final = {
+    "code": "SYN-DEMO",
+    "legal_name_en": "Synthetic Demo Engineering Co. (synthetic data)",
+    "legal_name_ar": "شركة الهندسة التجريبية (بيانات تجريبية)",
+    "country_code": "EG",
+    "base_currency_code": "EGP",
+    "timezone": "Africa/Cairo",
+    "default_locale": "ar",
+    "fiscal_year_start_month": 1,
+}
+
+# (code, English name, Arabic name, headquarters)
+BRANCHES: Final = (
+    ("SYN-HQ", "Synthetic Head Office", "المقر الرئيسي التجريبي", True),
+    ("SYN-ALX", "Synthetic Alexandria Branch", "فرع الإسكندرية التجريبي", False),
+)
+# (code, English name, Arabic name, branch, parent department)
+DEPARTMENTS: Final = (
+    ("SYN-MGT", "Synthetic Management", "الإدارة التجريبية", "SYN-HQ", None),
+    ("SYN-ENG", "Synthetic Engineering", "الهندسة التجريبية", "SYN-HQ", None),
+    ("SYN-AUT", "Synthetic Automation", "الأتمتة التجريبية", "SYN-HQ", "SYN-ENG"),
+    ("SYN-HR", "Synthetic Human Resources", "الموارد البشرية التجريبية", "SYN-HQ", None),
+    ("SYN-FIN", "Synthetic Finance", "المالية التجريبية", "SYN-HQ", None),
+    ("SYN-OPS", "Synthetic Field Operations", "العمليات الميدانية التجريبية", "SYN-ALX", None),
+)
+# (code, English name, Arabic name, department)
+TEAMS: Final = (
+    ("SYN-SCADA", "Synthetic SCADA Team", "فريق سكادا التجريبي", "SYN-AUT"),
+    ("SYN-FIELD", "Synthetic Field Service Team", "فريق الخدمة الميدانية التجريبي", "SYN-OPS"),
+)
+# (code, English title, Arabic title, department)
+POSITIONS: Final = (
+    ("SYN-GM", "Synthetic General Manager", "مدير عام تجريبي", "SYN-MGT"),
+    ("SYN-ENGM", "Synthetic Engineering Manager", "مدير هندسة تجريبي", "SYN-ENG"),
+    ("SYN-AUTE", "Synthetic Automation Engineer", "مهندس أتمتة تجريبي", "SYN-AUT"),
+    ("SYN-HRM", "Synthetic HR Manager", "مدير موارد بشرية تجريبي", "SYN-HR"),
+    ("SYN-HRO", "Synthetic HR Officer", "أخصائي موارد بشرية تجريبي", "SYN-HR"),
+    ("SYN-FINM", "Synthetic Finance Manager", "مدير مالي تجريبي", "SYN-FIN"),
+    ("SYN-TECH", "Synthetic Field Technician", "فني ميداني تجريبي", "SYN-OPS"),
+)
+
+
+@dataclass(frozen=True)
+class Role:
+    """A template assigned over the organization, or over one department."""
+
+    template: str
+    department: str | None = None
+
+
+@dataclass(frozen=True)
+class Person:
+    code: str
+    email: str  # The local part; the domain is EMAIL_DOMAIN.
+    name_en: str
+    name_ar: str
+    branch: str
+    department: str
+    position: str
+    team: str | None = None
+    manager: str | None = None
+    head: bool = False
+    lead: bool = False
+    roles: tuple[Role, ...] = field(default_factory=tuple)
+
+
+# Managers come before their reports.
+PEOPLE: Final = (
+    Person(
+        "SYN-E001",
+        "general.manager",
+        "Synthetic General Manager",
+        "مدير عام تجريبي",
+        "SYN-HQ",
+        "SYN-MGT",
+        "SYN-GM",
+        head=True,
+        roles=(Role("general_manager"),),
+    ),
+    Person(
+        "SYN-E002",
+        "engineering.manager",
+        "Synthetic Engineering Manager",
+        "مدير هندسة تجريبي",
+        "SYN-HQ",
+        "SYN-ENG",
+        "SYN-ENGM",
+        manager="SYN-E001",
+        head=True,
+        roles=(Role("department_manager", "SYN-ENG"),),
+    ),
+    Person(
+        "SYN-E003",
+        "automation.lead",
+        "Synthetic Automation Lead",
+        "قائد أتمتة تجريبي",
+        "SYN-HQ",
+        "SYN-AUT",
+        "SYN-AUTE",
+        team="SYN-SCADA",
+        manager="SYN-E002",
+        lead=True,
+    ),
+    Person(
+        "SYN-E004",
+        "automation.engineer",
+        "Synthetic Automation Engineer",
+        "مهندس أتمتة تجريبي",
+        "SYN-HQ",
+        "SYN-AUT",
+        "SYN-AUTE",
+        team="SYN-SCADA",
+        manager="SYN-E003",
+    ),
+    Person(
+        "SYN-E005",
+        "hr.manager",
+        "Synthetic HR Manager",
+        "مدير موارد بشرية تجريبي",
+        "SYN-HQ",
+        "SYN-HR",
+        "SYN-HRM",
+        manager="SYN-E001",
+        head=True,
+        roles=(Role("hr_manager"),),
+    ),
+    Person(
+        "SYN-E006",
+        "hr.officer",
+        "Synthetic HR Officer",
+        "أخصائي موارد بشرية تجريبي",
+        "SYN-HQ",
+        "SYN-HR",
+        "SYN-HRO",
+        manager="SYN-E005",
+        roles=(Role("hr_officer"),),
+    ),
+    Person(
+        "SYN-E007",
+        "finance.manager",
+        "Synthetic Finance Manager",
+        "مدير مالي تجريبي",
+        "SYN-HQ",
+        "SYN-FIN",
+        "SYN-FINM",
+        manager="SYN-E001",
+        head=True,
+        roles=(Role("finance_manager"),),
+    ),
+    Person(
+        "SYN-E008",
+        "field.technician",
+        "Synthetic Field Technician",
+        "فني ميداني تجريبي",
+        "SYN-ALX",
+        "SYN-OPS",
+        "SYN-TECH",
+        team="SYN-FIELD",
+        manager="SYN-E001",
+    ),
+)

@@ -8,7 +8,7 @@ import json
 import logging
 import sys
 from datetime import UTC, datetime
-from typing import Any, Final
+from typing import Any, Final, TextIO
 
 from app.core.request_context import organization_id_var, request_id_var, user_id_var
 
@@ -62,9 +62,10 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(payload, default=str, ensure_ascii=False)
 
 
-def setup_logging(level: str) -> None:
-    """Routes the root logger and Uvicorn's loggers through one JSON handler on stdout."""
-    handler = logging.StreamHandler(sys.stdout)
+def setup_logging(level: str, stream: TextIO | None = None) -> None:
+    """Routes the root logger and Uvicorn's loggers through one JSON handler, on stdout unless
+    another stream is given (the command-line tools keep stdout for their result)."""
+    handler = logging.StreamHandler(stream or sys.stdout)
     handler.setFormatter(JsonFormatter())
     root = logging.getLogger()
     root.handlers[:] = [handler]
