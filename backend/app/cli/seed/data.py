@@ -51,6 +51,16 @@ POSITIONS: Final = (
     ("SYN-FINM", "Synthetic Finance Manager", "مدير مالي تجريبي", "SYN-FIN"),
     ("SYN-TECH", "Synthetic Field Technician", "فني ميداني تجريبي", "SYN-OPS"),
 )
+# The only work calendar, so the default one. Its week is an example, not a rule: the organization
+# sets its own, and enters the holidays (A-003).
+WORKING_WEEK: Final = {
+    "name_en": "Synthetic working week",
+    "name_ar": "أسبوع عمل تجريبي",
+    # Sunday to Thursday (ISO: Monday is 1, Sunday is 7).
+    "days": [
+        {"weekday": day, "start_time": "09:00", "end_time": "17:00"} for day in (7, 1, 2, 3, 4)
+    ],
+}
 
 
 @dataclass(frozen=True)

@@ -2,6 +2,7 @@
 
 import uuid
 from collections import Counter
+from datetime import date
 
 import pytest
 from sqlalchemy import func, select, update
@@ -16,6 +17,8 @@ from app.cli.seed.people import email_of
 from app.core.config import Environment
 from app.modules.access.models import Role, RoleAssignment
 from app.modules.access.services.effective import effective_access
+from app.modules.calendar.interface import work_schedule
+from app.modules.calendar.models import WorkCalendar
 from app.modules.employees.models import Employee
 from app.modules.organizations.models import Branch, Department, JobPosition, Organization, Team
 from app.modules.users.models import User
@@ -31,6 +34,7 @@ EXPECTED = {
     Team: 2,
     JobPosition: 7,
     Employee: 8,
+    WorkCalendar: 1,
 }
 
 
@@ -125,6 +129,8 @@ async def test_every_record_is_labelled_synthetic(
             JobPosition.organization_id == organization_id
         ),
     )
+    calendars = select(WorkCalendar.name_en).where(WorkCalendar.organization_id == organization_id)
+    assert list((await db_session.execute(calendars)).scalars()) == ["Synthetic working week"]
     for statement in named:
         for code, name in await db_session.execute(statement):
             assert code.startswith("SYN-"), code
@@ -147,6 +153,16 @@ async def test_every_record_is_labelled_synthetic(
     assert organization is not None
     assert organization.legal_name_en is not None
     assert "synthetic" in organization.legal_name_en.lower()
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_working_week_has_no_holidays(runtime: Runtime, db_session: AsyncSession) -> None:
+    """They are the organization's to enter (A-003): the seed invents none."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    start, end = date(2027, 1, 1), date(2027, 12, 31)
+    schedule = await work_schedule(db_session, await demo_id(db_session), None, start, end)
+    assert schedule is not None
+    assert (sorted(schedule.week), schedule.holidays) == ([1, 2, 3, 4, 7], ())
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -199,6 +215,7 @@ async def test_the_people_get_their_roles_access(
     assert access.permissions == {
         "approvals.requests.create": DataScope.ORGANIZATION,
         "approvals.tasks.act": DataScope.ORGANIZATION,
+        "calendar.view": DataScope.ORGANIZATION,
         "documents.view": DataScope.ORGANIZATION,
         "employees.directory.view": DataScope.ORGANIZATION,
         "organizations.view": DataScope.ORGANIZATION,
