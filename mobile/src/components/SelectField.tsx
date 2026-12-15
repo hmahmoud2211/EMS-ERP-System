@@ -32,9 +32,10 @@ export interface SelectFieldProps<Value extends string> {
   required?: boolean;
   /**
    * `field`: the bare control, labelled by its form (`FormSelect`). `row`: a settings row that
-   * shows the label and the choice, for a `ListGroup`.
+   * shows the label and the choice, for a `ListGroup`. `stackedRow`: the same, with the choice
+   * under the label, for long names.
    */
-  variant?: 'field' | 'row';
+  variant?: 'field' | 'row' | 'stackedRow';
   /** The row's leading icon. */
   icon?: AppIconName;
   /** A search field over the options, which filters them on the device. */
@@ -73,10 +74,10 @@ export function SelectField<Value extends string>({
   const accessibilityLabel = t('forms.selectLabel', { label: name, value: shown });
   return (
     <>
-      {variant === 'row' ? (
+      {variant !== 'field' ? (
         <ListItem
           title={label}
-          value={shown}
+          {...(variant === 'row' ? { value: shown } : { subtitle: shown })}
           icon={icon}
           onPress={disabled ? undefined : () => setOpen(true)}
           accessibilityLabel={accessibilityLabel}

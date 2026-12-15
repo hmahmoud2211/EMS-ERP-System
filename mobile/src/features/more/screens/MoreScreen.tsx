@@ -41,7 +41,7 @@ export function MoreScreen() {
       <ListGroup>
         {more.organizations.length > 1 ? (
           <SelectField
-            variant="row"
+            variant="stackedRow"
             icon="office-building-outline"
             label={t('more.organization')}
             value={more.activeOrganizationId}
@@ -51,7 +51,7 @@ export function MoreScreen() {
         ) : (
           <ListItem
             title={t('more.organization')}
-            value={more.summary.organizationName ?? t('home.noOrganization')}
+            subtitle={more.summary.organizationName ?? t('home.noOrganization')}
             icon="office-building-outline"
           />
         )}

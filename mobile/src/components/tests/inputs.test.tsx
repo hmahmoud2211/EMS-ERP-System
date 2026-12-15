@@ -161,11 +161,11 @@ describe('SelectField', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
-  it('shows its label and choice as a settings row', async () => {
+  it.each(['row', 'stackedRow'] as const)('shows its label and choice as a %s', async (variant) => {
     const onChange = jest.fn();
     await renderWithProviders(
       <SelectField
-        variant="row"
+        variant={variant}
         icon="translate"
         label="Status"
         value="active"
