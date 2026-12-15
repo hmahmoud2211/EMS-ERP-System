@@ -83,6 +83,9 @@ async def test_filters_match_their_python_equivalents(
         ([("due_on__isnull", "true")], lambda i: i.due_on is None),
         ([("due_on__ne", "2027-01-02")], lambda i: i.due_on != date(2027, 1, 2)),
         ([("is_active", "true"), ("priority", "1")], lambda i: i.is_active and i.priority == 1),
+        ([("tag", "blue")], lambda i: "blue" in i.tags),
+        ([("tag", "red"), ("tag", "blue")], lambda i: bool(i.tags)),
+        ([("tag", "green")], lambda _: False),
     ]
     for pairs, predicate in cases:
         assert await ids_for(db_session, *pairs) == ids_where(items, predicate), pairs

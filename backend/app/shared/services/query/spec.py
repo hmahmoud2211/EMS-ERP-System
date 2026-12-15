@@ -20,6 +20,8 @@ class FieldType(StrEnum):
     DATETIME = "datetime"
     UUID = "uuid"
     CHOICE = "choice"
+    # An array column of strings, such as tags: matches when any of the values is in it.
+    STRING_LIST = "string_list"
 
 
 class Operator(StrEnum):
@@ -45,6 +47,7 @@ _DEFAULT_OPERATORS: dict[FieldType, frozenset[Operator]] = {
     FieldType.DATETIME: _ORDERED,
     FieldType.UUID: MULTI_VALUE_OPERATORS,
     FieldType.CHOICE: MULTI_VALUE_OPERATORS,
+    FieldType.STRING_LIST: frozenset({Operator.EQ}),
 }
 
 type Column = InstrumentedAttribute[Any]

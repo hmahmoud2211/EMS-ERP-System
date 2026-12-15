@@ -34,6 +34,7 @@ _TYPE_SCHEMAS: dict[FieldType, dict[str, Any]] = {
     FieldType.DATETIME: {"type": "string", "format": "date-time"},
     FieldType.UUID: {"type": "string", "format": "uuid"},
     FieldType.CHOICE: {"type": "string"},
+    FieldType.STRING_LIST: {"type": "string", "maxLength": MAX_STRING_LENGTH},
 }
 
 

@@ -91,6 +91,7 @@ _PARSERS = {
     FieldType.DATETIME: _parse_datetime,
     FieldType.UUID: _parse_uuid,
     FieldType.CHOICE: _parse_choice,
+    FieldType.STRING_LIST: _parse_string,
 }
 
 

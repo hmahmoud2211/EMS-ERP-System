@@ -108,5 +108,7 @@ async def test_openapi_documents_the_allowlists(client: httpx.AsyncClient) -> No
     assert {"limit", "cursor", "sort", "q", "include_total"} <= names
     assert {"category", "category__ne", "priority__gte", "due_on__isnull"} <= names
     assert "priority__isnull" not in names  # Only nullable fields accept isnull.
+    # A list has no order, and "not in it" has no use yet.
+    assert {name for name in names if name.startswith("tag")} == {"tag"}
     error_ref = operation["responses"]["400"]["content"]["application/json"]["schema"]["$ref"]
     assert error_ref.endswith("/ErrorResponse")

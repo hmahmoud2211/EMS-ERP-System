@@ -12,7 +12,7 @@ from sqlalchemy import ColumnElement, and_, false, literal, or_
 from sqlalchemy.sql.elements import UnaryExpression
 
 from app.shared.services.query.list_query import CursorPosition, FilterCondition, SortTerm
-from app.shared.services.query.spec import Column, Operator
+from app.shared.services.query.spec import Column, FieldType, Operator
 
 _RANGE_COMPARISONS = {
     Operator.GT: operator.gt,
@@ -25,7 +25,9 @@ _RANGE_COMPARISONS = {
 def filter_clause(condition: FilterCondition) -> ColumnElement[bool]:
     column, values = condition.field.column, condition.values
     clause: ColumnElement[bool]
-    if condition.operator is Operator.EQ:
+    if condition.field.type is FieldType.STRING_LIST:
+        clause = column.overlap(list(values))
+    elif condition.operator is Operator.EQ:
         clause = column == values[0] if len(values) == 1 else column.in_(values)
     elif condition.operator is Operator.NE:
         # "Not equal" keeps rows where the column is null, as clients expect.

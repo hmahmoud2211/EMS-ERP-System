@@ -51,4 +51,5 @@ class QueryItemFactory(Factory[QueryItem]):
             if sequence % 4 == 0
             else date(2027, 1, 1) + timedelta(days=sequence % 6),
             "is_active": sequence % 2 == 0,
+            "tags": [["red"], ["red", "blue"], []][sequence % 3],
         }

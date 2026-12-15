@@ -9,6 +9,7 @@ from decimal import Decimal
 from typing import Any, ClassVar
 
 from sqlalchemy import ForeignKey, MetaData, Numeric, String
+from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
 
 from app.shared.models.audited import AuditPolicy
@@ -37,6 +38,7 @@ class QueryItem(UuidPrimaryKeyMixin, TimestampMixin, VersionMixin, FixtureBase):
     amount: Mapped[Decimal] = mapped_column(Numeric(19, 4))
     due_on: Mapped[date | None]
     is_active: Mapped[bool] = mapped_column(default=True)
+    tags: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list)
 
 
 class FixtureParent(UuidPrimaryKeyMixin, FixtureBase):

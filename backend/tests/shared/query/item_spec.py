@@ -26,6 +26,7 @@ ITEM_SPEC = QuerySpec(
         FilterField("is_active", QueryItem.is_active, FieldType.BOOLEAN),
         FilterField("created_at", QueryItem.created_at, FieldType.DATETIME),
         FilterField("id", QueryItem.id, FieldType.UUID),
+        FilterField("tag", QueryItem.tags, FieldType.STRING_LIST),
     ),
     sorts=(
         SortField("created_at", QueryItem.created_at, FieldType.DATETIME),
