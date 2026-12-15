@@ -68,6 +68,17 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'tab',
   },
   {
+    id: 'documents',
+    titleKey: 'modules.documents.title',
+    icon: 'folder-outline',
+    route: ROUTES.documents,
+    entryPermissions: ['documents.view'],
+    featureFlag: 'module.documents',
+    category: 'workspace',
+    order: 30,
+    placement: 'more',
+  },
+  {
     id: 'employees',
     titleKey: 'modules.employees.title',
     icon: 'badge-account-horizontal-outline',

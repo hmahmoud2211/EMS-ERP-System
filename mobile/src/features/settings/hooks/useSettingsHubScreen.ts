@@ -31,6 +31,22 @@ const LINKS: readonly HubLink[] = [
     icon: 'palette-outline',
     permissions: ['settings.view'],
   },
+  {
+    key: 'categories',
+    title: 'documents.categories.title',
+    route: ROUTES.documentCategories,
+    icon: 'tag-outline',
+    permissions: ['documents.retention.manage'],
+    module: 'documents',
+  },
+  {
+    key: 'retention',
+    title: 'documents.retention.title',
+    route: ROUTES.retentionPolicies,
+    icon: 'clock-outline',
+    permissions: ['documents.retention.manage'],
+    module: 'documents',
+  },
 ];
 
 /** The organization's settings, for a user who may read them. */

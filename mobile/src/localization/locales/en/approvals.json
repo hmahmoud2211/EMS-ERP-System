@@ -137,5 +137,6 @@
     "comment": "Comment added",
     "delegate": "Handed over",
     "reassign": "Assigned"
-  }
+  },
+  "openRecord": "Open {{reference}}"
 }

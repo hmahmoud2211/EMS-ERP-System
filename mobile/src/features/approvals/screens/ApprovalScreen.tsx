@@ -2,10 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import { QueryState, ScreenContainer } from '@/components';
 
-import { ApprovalHistory } from '../components/ApprovalHistory';
-import { ApprovalSteps } from '../components/ApprovalSteps';
+import { ApprovalProgress } from '../components/ApprovalProgress';
+import { ApprovalSubject } from '../components/ApprovalSubject';
 import { ApprovalSummaryCard } from '../components/ApprovalSummaryCard';
-import { RequestValues } from '../components/RequestValues';
 import { useApprovalScreen } from '../hooks/useApprovalScreen';
 
 /** One approval to read: what was asked, its steps, and its history. Deciding is in the inbox. */
@@ -23,9 +22,8 @@ export function ApprovalScreen() {
   return (
     <ScreenContainer scroll title={heading}>
       <ApprovalSummaryCard approval={approval} />
-      {approval.generic_request && <RequestValues request={approval.generic_request} />}
-      <ApprovalSteps tasks={approval.tasks} />
-      <ApprovalHistory actions={approval.actions} />
+      <ApprovalSubject approval={approval} request={approval.generic_request} />
+      <ApprovalProgress approval={approval} />
     </ScreenContainer>
   );
 }

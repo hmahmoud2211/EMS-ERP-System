@@ -1,4 +1,11 @@
-export { approvalTaskKeys, usePendingApprovalsQuery } from './hooks/useApprovalQueries';
+export { ApprovalProgress } from './components/ApprovalProgress';
+export {
+  AFTER_APPROVAL_ACTION,
+  approvalTaskKeys,
+  useApprovalQuery,
+  usePendingApprovalsQuery,
+  useRequestCatalogQuery,
+} from './hooks/useApprovalQueries';
 export { ApprovalScreen } from './screens/ApprovalScreen';
 export { ApprovalTaskScreen } from './screens/ApprovalTaskScreen';
 export { DelegationFormScreen } from './screens/DelegationFormScreen';

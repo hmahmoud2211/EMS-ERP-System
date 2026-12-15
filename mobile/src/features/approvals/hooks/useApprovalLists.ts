@@ -1,35 +1,12 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
-import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
-import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
 import { useListSearch } from '@/hooks/useListSearch';
+import { useStatusFilter } from '@/hooks/useStatusFilter';
 
 import type { ApprovalStatus, RequestStatus, TaskStatus } from '../api/approvalsApi';
 import { APPROVAL_FILTERS, REQUEST_FILTERS, TASK_FILTERS } from '../utils/approvalStatuses';
 import { approvals, approvalTasks, requests } from './useApprovalQueries';
-
-/** A list's status chips: the choice goes into the list's query, so the API filters. */
-function useStatusFilter<Status extends string>(
-  statuses: readonly Status[],
-  initial: Status | null = null,
-) {
-  const { t } = useTranslation();
-  const label = useLifecycleLabel();
-  const [status, setStatus] = useState<Status | null>(initial);
-  return {
-    filter: {
-      label: t('records.fields.status'),
-      options: statuses.map((value) => ({ value, label: label(value) })),
-      value: status,
-      onChange: setStatus,
-    },
-    filters: status ? { status } : {},
-    filtered: status !== initial,
-    clear: () => setStatus(initial),
-  };
-}
 
 /** One's own requests, searched by number and narrowed by status. */
 export function useMyRequests() {

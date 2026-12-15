@@ -17,6 +17,10 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/requests/tasks/${ID}$`),
     route: (taskId) => ({ pathname: ROUTES.approvalTask, params: { taskId } }),
   },
+  {
+    pattern: new RegExp(`^/documents/${ID}$`),
+    route: (documentId) => ({ pathname: ROUTES.document, params: { documentId } }),
+  },
   { pattern: /^\/requests\/unassigned$/, route: () => ROUTES.unassignedTasks },
 ];
 

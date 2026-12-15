@@ -8,8 +8,7 @@ import {
   ScreenContainer,
 } from '@/components';
 
-import { ApprovalHistory } from '../components/ApprovalHistory';
-import { ApprovalSteps } from '../components/ApprovalSteps';
+import { ApprovalProgress } from '../components/ApprovalProgress';
 import { RequestSummaryCard } from '../components/RequestSummaryCard';
 import { RequestValues } from '../components/RequestValues';
 import { useRequestScreen } from '../hooks/useRequestScreen';
@@ -31,8 +30,7 @@ export function RequestScreen() {
     <ScreenContainer scroll title={heading}>
       <RequestSummaryCard request={request} />
       <RequestValues request={request} />
-      {approval && <ApprovalSteps tasks={approval.tasks} />}
-      {approval && <ApprovalHistory actions={approval.actions} />}
+      <ApprovalProgress approval={approval} />
       <ActionList title={t('actions.title')} items={actions.items} />
       <ReasonSheet
         {...actions.withdraw}

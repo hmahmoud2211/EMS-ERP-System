@@ -28,13 +28,24 @@ export const AFTER_APPROVAL_ACTION = [
   approvals.keys.all,
 ] as const;
 
-/** The request types the user may raise. */
-export function useRequestCatalogQuery(enabled: boolean) {
+const GENERIC_REQUEST = 'approvals.generic_request';
+
+/**
+ * The request types the user may raise for one kind of record: requests with a form of their own
+ * by default, or another module's records, such as documents, which start from their own page.
+ */
+export function useRequestCatalogQuery(enabled: boolean, entityType = GENERIC_REQUEST) {
   return useQuery({
     queryKey: [...catalogKeys.all, 'list'],
     queryFn: ({ signal }) => requestCatalogApi.list(signal),
+    select: (types) => types.filter((type) => type.entity_type === entityType),
     enabled,
   });
+}
+
+/** The latest approval of another module's record, for its page. */
+export function useApprovalQuery(instanceId: string | null | undefined, enabled: boolean) {
+  return approvals.useOne(instanceId, enabled);
 }
 
 /** One request type with its form's published version, for a new request. */

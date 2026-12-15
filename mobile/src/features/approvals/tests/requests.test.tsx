@@ -160,9 +160,13 @@ describe('one request', () => {
 
 describe('a new request', () => {
   it('is chosen from the catalogue, searched by name', async () => {
-    answerApi(requestsApi());
+    const review = { ...CATALOG[1], id: 'type-doc', name_en: 'Document review' };
+    const items = [...CATALOG, { ...review, entity_type: 'documents.document' }];
+    answerApi(requestsApi({ 'get /request-catalog': ok({ items }) }));
     const router = await startApp('/requests/new');
     expect(await screen.findByText('New badge')).toBeOnTheScreen();
+    // A document is sent for approval from its own page.
+    expect(screen.queryByText('Document review')).toBeNull();
     await fireEvent.changeText(screen.getByPlaceholderText('Search request types'), 'travel');
     await waitFor(() => expect(screen.queryByText('New badge')).toBeNull());
     await fireEvent.press(screen.getByRole('button', { name: /^Business trip/ }));

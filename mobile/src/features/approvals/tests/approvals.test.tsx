@@ -160,6 +160,20 @@ describe('a decision', () => {
     expect(body('post', act('delegate'))).toEqual({ user_id: OMAR.id, comment: null });
   });
 
+  it('leads to the record it is about, when that has a page of its own', async () => {
+    const instance = {
+      ...INSTANCE,
+      entity_type: 'documents.document',
+      entity_id: 'doc-1',
+      reference: 'DOC-2026-0001',
+    };
+    const task = { ...TASK_DETAIL, instance, generic_request: null };
+    answerApi(approvalsApi({ 'get /approval-tasks/task-1': ok(task) }));
+    const router = await startApp('/requests/tasks/task-1');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Open DOC-2026-0001' }));
+    await waitFor(() => expect(router.getPathname()).toBe('/documents/doc-1'));
+  });
+
   it('offers nothing once decided', async () => {
     const decided = { ...TASK_DETAIL, status: 'approved' };
     answerApi(approvalsApi({ 'get /approval-tasks/task-1': ok(decided) }));

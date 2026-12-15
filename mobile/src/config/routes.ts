@@ -44,6 +44,17 @@ export const ROUTES = {
   employee: '/employees/[employeeId]',
   editEmployee: '/employees/[employeeId]/edit',
   reportingLine: '/employees/[employeeId]/reporting-line',
+  // Documents (SCREEN_INVENTORY §3): from More, from notifications, and from an approval.
+  documents: '/documents',
+  documentFolder: '/documents/folders/[folderId]',
+  newFolder: '/documents/folders/new',
+  editFolder: '/documents/folders/[folderId]/edit',
+  uploadDocument: '/documents/upload',
+  document: '/documents/[documentId]',
+  editDocument: '/documents/[documentId]/edit',
+  newDocumentVersion: '/documents/[documentId]/versions/new',
+  documentDownloads: '/documents/[documentId]/downloads',
+  documentRetention: '/documents/[documentId]/retention',
   // Administration (SCREEN_INVENTORY §2): opened from More, each behind its permissions.
   users: '/admin/users',
   newUser: '/admin/users/new',
@@ -86,6 +97,12 @@ export const ROUTES = {
   featureFlags: '/admin/settings/feature-flags',
   passwordPolicy: '/admin/settings/password-policy',
   branding: '/admin/settings/branding',
+  documentCategories: '/admin/settings/document-categories',
+  newDocumentCategory: '/admin/settings/document-categories/new',
+  documentCategory: '/admin/settings/document-categories/[categoryId]',
+  retentionPolicies: '/admin/settings/retention-policies',
+  newRetentionPolicy: '/admin/settings/retention-policies/new',
+  retentionPolicy: '/admin/settings/retention-policies/[retentionPolicyId]',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

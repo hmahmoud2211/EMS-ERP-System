@@ -1,0 +1,111 @@
+{
+  "document": "Document",
+  "upload": "Upload a document",
+  "edit": "Edit document",
+  "search": "Search all documents",
+  "empty": "No documents here yet",
+  "expires": "Expires {{date}}",
+  "versions": "Files",
+  "version": "Version {{number}}",
+  "someone": "Someone",
+  "noDownloads": "Nobody has opened it yet",
+  "tagsHelper": "Separate tags with commas, such as site, pump.",
+  "tagsMany": "Use at most 20 tags.",
+  "tagLong": "Use at most {{max}} characters in each tag.",
+  "remindHelper": "The owner is reminded this many days before it expires.",
+  "ownerHelper": "The owner always reads it, and is asked about its expiry and retention.",
+  "newVersionNotice": "This document was decided already. A new version makes it a draft again, to be approved on its own.",
+  "levels": {
+    "internal": "Internal",
+    "confidential": "Confidential",
+    "restricted": "Restricted"
+  },
+  "fields": {
+    "file": "File",
+    "title": "Title",
+    "description": "Description",
+    "number": "Number",
+    "category": "Category",
+    "folder": "Folder",
+    "level": "Who may read it",
+    "owner": "Owner",
+    "tags": "Tags",
+    "expires": "Expires on",
+    "remindDays": "Remind before (days)",
+    "retention": "Kept under",
+    "updated": "Last changed",
+    "changeNote": "What changed"
+  },
+  "actions": {
+    "submit": "Send for approval",
+    "newVersion": "New version",
+    "edit": "Edit details",
+    "withdraw": "Withdraw from approval",
+    "downloads": "Who opened it",
+    "retention": "How long it is kept",
+    "archive": "Archive",
+    "restore": "Restore",
+    "delete": "Delete"
+  },
+  "submit": {
+    "title": "Which approval does it need?",
+    "message": "It can't be changed while it is in review."
+  },
+  "withdraw": {
+    "title": "Withdraw this document?",
+    "message": "It becomes a draft again. The people in the approval can read your comment."
+  },
+  "confirm": {
+    "submitTitle": "Send it for approval?",
+    "submitMessage": "It can't be changed while it is in review.",
+    "archiveTitle": "Archive this document?",
+    "archiveMessage": "It stays readable but can't be changed until it is restored.",
+    "restoreTitle": "Restore this document?",
+    "restoreMessage": "It can be changed again.",
+    "deleteTitle": "Delete this document?",
+    "deleteMessage": "Every version is deleted for good. This can't be undone."
+  },
+  "done": {
+    "uploaded": "Document uploaded",
+    "newVersion": "New version added",
+    "submit": "Sent for approval",
+    "withdraw": "Withdrawn",
+    "archive": "Archived",
+    "restore": "Restored",
+    "delete": "Deleted"
+  },
+  "folders": {
+    "new": "New folder",
+    "edit": "Edit folder",
+    "name": "Name",
+    "parent": "Inside",
+    "levelHelper": "The level covers everything in the folder, and the folders in it.",
+    "deleteMessage": "Only an empty folder can be deleted. This can't be undone."
+  },
+  "categories": {
+    "title": "Document categories",
+    "new": "New category",
+    "edit": "Edit category",
+    "search": "Search categories",
+    "empty": "No categories yet",
+    "policyHelper": "New documents of this category are kept under it."
+  },
+  "retention": {
+    "title": "Retention policies",
+    "new": "New retention policy",
+    "edit": "Edit retention policy",
+    "search": "Search retention policies",
+    "empty": "No retention policies yet",
+    "policy": "Retention policy",
+    "policyHelper": "It can't be deleted before its period ends.",
+    "keepDays": "Keep for (days)",
+    "keepDaysHelper": "Counted from the day of its latest version.",
+    "after": "When the period ends",
+    "actions": {
+      "review": "Ask the owner",
+      "archive": "Archive it",
+      "delete": "Archive it, and delete it 30 days later"
+    },
+    "days": "{{days}} days"
+  }
+}

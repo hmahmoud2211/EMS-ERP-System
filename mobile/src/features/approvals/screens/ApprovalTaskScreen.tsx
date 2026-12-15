@@ -10,10 +10,10 @@ import {
 } from '@/components';
 
 import { ApprovalHistory } from '../components/ApprovalHistory';
+import { ApprovalSubject } from '../components/ApprovalSubject';
 import { ApprovalSummaryCard } from '../components/ApprovalSummaryCard';
 import { DecisionSheet } from '../components/DecisionSheet';
 import { HandOverSheet } from '../components/HandOverSheet';
-import { RequestValues } from '../components/RequestValues';
 import { useTaskScreen } from '../hooks/useTaskScreen';
 
 /** A decision that waits for the user: what was asked, the discussion, and the choices. */
@@ -54,7 +54,7 @@ export function ApprovalTaskScreen() {
         due={due}
         onBehalfOf={task.on_behalf_of?.display_name}
       />
-      {task.generic_request && <RequestValues request={task.generic_request} />}
+      <ApprovalSubject approval={task.instance} request={task.generic_request} />
       <ApprovalHistory actions={task.actions} />
       <ActionList title={t('actions.title')} items={actions.items} />
       <DecisionSheet {...actions.decision} />

@@ -137,5 +137,6 @@
     "comment": "أُضيف التعليق",
     "delegate": "تمت الإحالة",
     "reassign": "تم التعيين"
-  }
+  },
+  "openRecord": "فتح {{reference}}"
 }

@@ -12,6 +12,10 @@ describe('links from the API', () => {
       pathname: '/requests/tasks/[taskId]',
       params: { taskId: ID },
     });
+    expect(appLinkRoute(`/documents/${ID}`)).toEqual({
+      pathname: '/documents/[documentId]',
+      params: { documentId: ID },
+    });
     expect(appLinkRoute('/requests/unassigned')).toBe('/requests/unassigned');
   });
 
