@@ -149,3 +149,4 @@ async def test_every_approval_action_is_audited(
         assert event.actor_type == (ActorType.SYSTEM if by_the_job else ActorType.USER)
         assert event.changes is not None
         assert event.changes["after"]["action"] == action.action
+        assert event.changes["after"]["workflow_instance_id"] == str(action.workflow_instance_id)
