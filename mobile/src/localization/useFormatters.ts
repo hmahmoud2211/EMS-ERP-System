@@ -4,6 +4,7 @@ import { usePreferencesStore } from '@/stores/preferencesStore';
 
 import {
   type FormatContext,
+  formatCalendarDate,
   formatDate,
   formatDateTime,
   formatDecimal,
@@ -28,6 +29,8 @@ export function useFormatters() {
       money: (amount: string, currency: string) => formatMoney(amount, currency, context),
       date: (value: string | Date, length?: 'short' | 'long') => formatDate(value, context, length),
       dateTime: (value: string | Date) => formatDateTime(value, context),
+      calendarDate: (value: string, length?: 'short' | 'long') =>
+        formatCalendarDate(value, context, length),
     };
   }, [language, digits, timeZone]);
 }

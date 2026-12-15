@@ -16,7 +16,8 @@
     "delete": "Delete",
     "activate": "Activate",
     "deactivate": "Deactivate",
-    "title": "Actions"
+    "title": "Actions",
+    "done": "Done"
   },
   "language": {
     "names": {

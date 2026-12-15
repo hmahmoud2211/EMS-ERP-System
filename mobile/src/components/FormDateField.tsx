@@ -1,0 +1,46 @@
+import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
+
+import { DateField, type DateFieldProps } from './DateField';
+import { FormFieldFrame } from './FormFieldFrame';
+
+export interface FormDateFieldProps<Values extends FieldValues> extends Omit<
+  DateFieldProps,
+  'value' | 'onChange' | 'invalid'
+> {
+  control: Control<Values>;
+  /** A field holding a calendar date (`YYYY-MM-DD`), or null. */
+  name: Path<Values>;
+  helper?: string;
+}
+
+/** A React Hook Form date (`DateField`), with its label and error. */
+export function FormDateField<Values extends FieldValues>({
+  control,
+  name,
+  label,
+  required = false,
+  helper,
+  ...props
+}: FormDateFieldProps<Values>) {
+  return (
+    <Controller
+      control={control}
+      name={name}
+      render={({ field, fieldState: { error } }) => (
+        <FormFieldFrame label={label} required={required} error={error?.message} helper={helper}>
+          <DateField
+            {...props}
+            label={label}
+            required={required}
+            value={typeof field.value === 'string' ? field.value : null}
+            onChange={(value) => {
+              field.onChange(value);
+              field.onBlur();
+            }}
+            invalid={error !== undefined}
+          />
+        </FormFieldFrame>
+      )}
+    />
+  );
+}

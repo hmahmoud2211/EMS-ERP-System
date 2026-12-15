@@ -1,0 +1,91 @@
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { fireEvent, screen } from '@testing-library/react-native';
+import { useForm } from 'react-hook-form';
+import { Platform } from 'react-native';
+
+import { DateField, FormDateField } from '@/components';
+import { formatCalendarDate } from '@/localization';
+import { fromCalendarDate, toCalendarDate } from '@/utils/calendarDate';
+import { renderWithProviders } from '@tests/utils/renderWithProviders';
+
+afterEach(() => jest.restoreAllMocks());
+
+/** The native picker's change, as iOS sends it. */
+const pickOnIos = (date: Date) =>
+  fireEvent(screen.getByTestId('date-field-picker'), 'change', {
+    nativeEvent: { timestamp: date.getTime(), utcOffset: 0 },
+  });
+
+describe('calendar dates', () => {
+  it('turn into a day on the device and back, at noon so no time zone moves them', () => {
+    const date = fromCalendarDate('2026-03-09');
+    expect([date.getFullYear(), date.getMonth(), date.getDate(), date.getHours()]).toEqual([
+      2026, 2, 9, 12,
+    ]);
+    expect(toCalendarDate(date)).toBe('2026-03-09');
+    expect(toCalendarDate(fromCalendarDate(null))).toBe(toCalendarDate(new Date()));
+  });
+
+  it('show the same day in any time zone', () => {
+    const context = { language: 'en', digits: 'latn', timeZone: 'Pacific/Honolulu' } as const;
+    expect(formatCalendarDate('2026-03-09', context)).toBe('9 Mar 2026');
+    expect(formatCalendarDate('2026-03-09', { ...context, timeZone: 'Pacific/Kiritimati' })).toBe(
+      '9 Mar 2026',
+    );
+  });
+});
+
+describe('DateField', () => {
+  it('opens a calendar in a sheet on iOS and gives back the picked day', async () => {
+    const onChange = jest.fn();
+    await renderWithProviders(<DateField label="Joined on" value={null} onChange={onChange} />);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Joined on: Not chosen' }));
+    expect(await screen.findByRole('header', { name: 'Joined on' })).toBeOnTheScreen();
+    await pickOnIos(new Date(2026, 0, 15, 9));
+    expect(onChange).toHaveBeenCalledWith('2026-01-15');
+  });
+
+  it('uses the system dialog on Android, and ignores a dismissed one', async () => {
+    jest.replaceProperty(Platform, 'OS', 'android');
+    const open = jest.spyOn(DateTimePickerAndroid, 'open').mockImplementation(() => undefined);
+    const onChange = jest.fn();
+    await renderWithProviders(
+      <DateField label="Left on" value="2026-02-01" onChange={onChange} required />,
+    );
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Left on, required: 1 Feb 2026' }));
+    const options = open.mock.calls[0]![0];
+    expect(toCalendarDate(options.value)).toBe('2026-02-01');
+    options.onChange?.(
+      { type: 'dismissed', nativeEvent: { timestamp: 0, utcOffset: 0 } },
+      undefined,
+    );
+    expect(onChange).not.toHaveBeenCalled();
+    options.onChange?.(
+      { type: 'set', nativeEvent: { timestamp: 0, utcOffset: 0 } },
+      new Date(2026, 1, 3, 12),
+    );
+    expect(onChange).toHaveBeenCalledWith('2026-02-03');
+  });
+});
+
+describe('FormDateField', () => {
+  function Form() {
+    const { control } = useForm<{ joined_on: string | null }>({
+      defaultValues: { joined_on: '2026-01-10' },
+    });
+    return <FormDateField control={control} name="joined_on" label="Joined on" required />;
+  }
+
+  it('shows the form’s day and takes a new one', async () => {
+    await renderWithProviders(<Form />);
+    await fireEvent.press(screen.getByRole('button', { name: 'Joined on, required: 10 Jan 2026' }));
+    await pickOnIos(new Date(2026, 0, 12, 12));
+    await fireEvent.press(screen.getByRole('button', { name: 'Done' }));
+
+    expect(
+      screen.getByRole('button', { name: 'Joined on, required: 12 Jan 2026' }),
+    ).toBeOnTheScreen();
+  });
+});

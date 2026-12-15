@@ -91,6 +91,21 @@ export function formatDate(
   return formatInstant(value, context, { dateStyle: length === 'long' ? 'long' : 'medium' });
 }
 
+/**
+ * A calendar date (`YYYY-MM-DD`), such as a joining date: the same day wherever it is read, so it
+ * is never shifted into the user's time zone.
+ */
+export function formatCalendarDate(
+  value: string,
+  context: FormatContext,
+  length: 'short' | 'long' = 'short',
+): string {
+  const utc = { ...context, timeZone: 'UTC' };
+  return formatInstant(`${value}T00:00:00Z`, utc, {
+    dateStyle: length === 'long' ? 'long' : 'medium',
+  });
+}
+
 export function formatDateTime(value: string | Date, context: FormatContext): string {
   return formatInstant(value, context, { dateStyle: 'medium', timeStyle: 'short' });
 }
