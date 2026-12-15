@@ -1,6 +1,7 @@
 # API Conventions
 
 > **Status:** **Approved** (Phase 0 signed off 2026-12-14). These conventions are binding for every endpoint from Phase 1 onward.
+> **Built at the Phase 1 gate (P1-26):** §1–§8; optimistic locking (§9); §10; §15–§17; §19; and the authentication rate-limit classes (§18). **Still to come:** `Idempotency-Key` (§9, P2-01), files (§11, P2-06), WebSockets (§14, P2-05), bulk operations (§12) and asynchronous jobs (§13) with their first endpoints, and the `read`, `write`, `export`, and `ai` rate-limit classes.
 > **Applies to:** the FastAPI backend (`backend/app/`) and every client that calls it. The first client is the mobile app; a future web app will follow.
 > **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §9–§12 and Appendix A, [DECISIONS.md](DECISIONS.md) (D-004, D-017, D-030, D-033), [SECURITY.md](SECURITY.md), [PERMISSIONS.md](PERMISSIONS.md).
 

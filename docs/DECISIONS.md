@@ -1497,11 +1497,29 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** SECURITY §3.8 and D-025, with a design that works on both platforms without prompting at every token rotation.
 
+### D-086 · 2026-12-15 · Accepted — Mobile end-to-end tests at the Phase 1 gate (P1-26)
+
+**Decision:** Maestro stays the choice for mobile end-to-end tests, run against an Expo development build. It is adopted when CI runs on GitHub, not at the Phase 1 gate. The gate's simulator walk-through was driven by temporary code that was never committed.
+
+- **Why not now:**
+  - Maestro's CLI is a third-party download that installs outside the repository. Its usage analytics, on by default, would send data from the development machine unless they are turned off. Both are the owner's call (CLAUDE.md: external data transfer).
+  - Its flows earn their keep in CI on a macOS runner, and there is no GitHub repository yet.
+- **The gate's walk-through:**
+  - A small in-app poller took commands from a helper on `127.0.0.1`. It filled a screen's fields through the screen's own form, ran its submit, opened routes, and changed the language and theme through the preferences store.
+  - The secrets came from files outside the repository, through the helper: the synthetic administrator's password, and the TOTP code computed when it was sent.
+  - The code was added for the walk-through and removed before committing, as in P1-20 to P1-25.
+  - It doesn't tap. The buttons, gestures, and dialogs on the path are covered by the Jest tests through the real routes.
+- **When adopted:**
+  - The flows go in `mobile/e2e/`, with credentials from CI secrets.
+  - The app gets an end-to-end build profile.
+
+**Why:** the gate needs evidence on the simulator now. A tool that taps needs the owner's approval to install, and CI to run in.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
 |---|---|---|
-| Mobile end-to-end tests | Maestro (must work with Expo development builds) | Phase 1 gate |
+| Mobile end-to-end tests | Maestro with a development build, in CI (D-086) | When CI runs on GitHub |
 | Offline SQLite encryption | `expo-sqlite` with SQLCipher enabled (needs development builds) | Phase 3 (first offline feature) |
 | Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 2 / 10 |
 | Date/time picker, document/image picker | Prefer Expo or built-in options before adding third-party libraries. The bottom sheet and list virtualization are settled (D-081). | When first needed |

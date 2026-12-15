@@ -2,6 +2,24 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-26, the Phase 1 gate
+
+On branch `chore/phase-1-gate` (D-086). The gate report is [gates/PHASE_1_GATE.md](gates/PHASE_1_GATE.md).
+
+### Added
+
+- **The Phase 1 gate report:** each acceptance criterion with its evidence, and the simulator walk-through in English and Arabic, light and dark, with 30 screenshots. The owner's sign-off is pending.
+
+### Fixed
+
+- **The status bar in the dark theme:** with the app dark on a light device, iOS development and release builds drew the clock and icons dark on dark. Every navigation stack now sets the status bar from the app's theme.
+
+### Changed
+
+- SECURITY: as-built notes for the device's session storage and sign-out. Row-Level Security is decided in Phase 2, as DECISIONS says.
+- API_CONVENTIONS: what is built at the Phase 1 gate, and what comes later.
+- DEVELOPMENT_ROADMAP: the Phase 1 criteria are ticked, except the owner's sign-off.
+
 ## 2026-12-15: P1-25, opt-in biometric unlock
 
 On branch `feature/biometric-unlock` (D-085).

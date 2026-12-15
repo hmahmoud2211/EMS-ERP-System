@@ -242,7 +242,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 - A meta-test lists every registered route. It fails unless the route is covered by an isolation test or is explicitly marked global.
 - The same tests run against Celery tasks that read scoped data, and against the AI tools.
 
-**Open decision: PostgreSQL Row-Level Security.** RLS, using `SET LOCAL app.organization_id` in each transaction, would add defense in depth. It is evaluated in Phase 1B against its cost in migrations, background jobs, and reporting queries. The application-level scoping above is mandatory either way.
+**Open decision: PostgreSQL Row-Level Security.** RLS, using `SET LOCAL app.organization_id` in each transaction, would add defense in depth. It is evaluated in Phase 2 against its cost in migrations, background jobs, and reporting queries. The application-level scoping above is mandatory either way.
 
 ## 6. External Users (Customer and Supplier Portals)
 
@@ -421,9 +421,9 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 | Control | Rule |
 |---|---|
-| Token storage | Access token in memory; refresh token in SecureStore (D-005). Never in AsyncStorage or the SQLite key-value store. |
+| Token storage | Access token in memory; refresh token in SecureStore (D-005). Never in AsyncStorage or the SQLite key-value store. *As built (P1-20, D-080):* the refresh token is kept with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`, and an unreadable saved session is deleted. With biometric unlock on, a separate item bound to the biometrics guards it (§3.8, D-085). |
 | Offline data | SQLCipher-encrypted SQLite, with its key in SecureStore. Only approved workflows (Rule §21). No restricted data. |
-| Logout, revocation, suspension | Wipe SecureStore entries, the SQLite database, the TanStack Query cache, cached files, and pending drafts. Drafts are synced first when possible, after the user confirms. A server response of `token_invalid` or `account_suspended` triggers the same wipe. |
+| Logout, revocation, suspension | Wipe SecureStore entries, the SQLite database, the TanStack Query cache, cached files, and pending drafts. Drafts are synced first when possible, after the user confirms. A server response of `token_invalid` or `account_suspended` triggers the same wipe. *As built (P1-20, P1-25):* the saved session, the unlock item, and the query cache are wiped. There is no SQLite database, cached file, or draft yet. |
 | Push notifications | No sensitive content: a generic title plus a deep link. The content loads only after authentication (§7). |
 | Sensitive screens | Payslip, salary, and bank screens can optionally block screenshots (an organization setting) and blur the app-switcher snapshot. |
 | Deep links | Validated against the typed route registry (Rule §15). Parameters are parsed and type-checked. Permissions are checked on arrival. |
@@ -562,7 +562,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 | Topic | Options | Decide by |
 |---|---|---|
-| PostgreSQL Row-Level Security as defense in depth | Enable for tenant tables, or rely on application scoping alone | Phase 1B |
+| PostgreSQL Row-Level Security as defense in depth | Enable for tenant tables, or rely on application scoping alone | Phase 2 (DECISIONS, Open — Technical) |
 | Field-level encryption for bank accounts and national IDs | Encrypt (harder to search), or rely on volume encryption plus field permissions | Phase 3 (HR) |
 | Secret manager | Docker secrets, Vault, or a cloud provider's manager | Phase 11 (depends on hosting) |
 | Certificate pinning (mobile) | Pin, or don't (rotation risk) | Before the first production release |

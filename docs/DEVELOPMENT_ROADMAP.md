@@ -102,17 +102,17 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P1-23 | Must | Home (dashboard system and Phase-1 widgets), Work grid, More, profile, preferences, security (password, MFA, sessions). The Work grid came with P1-20. **Done** (D-083). | Verified on the iOS simulator |
 | P1-24 | Must | Administration: users, roles and permission editor, assignments, organization structure, members, audit, login history, security events, modules and flags, password policy, branding. Employees (HR's basic record) joined Work; members are the users list, as membership is derived (D-064). **Done** (D-084). | Verified on the iOS simulator against the real API |
 | P1-25 | Should | Opt-in biometric unlock (`expo-local-authentication`) | Device test on the simulator, where biometrics can be simulated. **Done** (D-085). |
-| P1-26 | Must | Phase gate: the full suite, simulator screenshots (EN/AR × light/dark), docs (SECURITY, API_CONVENTIONS, TESTING, CHANGELOG, IMPLEMENTATION_STATUS) | Acceptance criteria below are met |
+| P1-26 | Must | Phase gate: the full suite, simulator screenshots (EN/AR × light/dark), docs (SECURITY, API_CONVENTIONS, TESTING, CHANGELOG, IMPLEMENTATION_STATUS) | Acceptance criteria below are met. **Done**, awaiting the owner's sign-off ([gate report](gates/PHASE_1_GATE.md), D-086). |
 
 **Phase 1 acceptance criteria**
 
-- [ ] Every Phase-1 endpoint enforces permissions, and **each** has a permission-denied test and a cross-organization isolation test.
-- [ ] The auth security suite passes: lockout, rate limit, refresh rotation, reuse revocation, suspension revoking sessions, MFA replay rejection, step-up expiry, an identical response for unknown accounts.
-- [ ] Audit events cannot be updated or deleted at the database level, and the chain verifies.
-- [ ] `alembic upgrade head` works on an empty database, there is one head, and `alembic check` shows no drift.
-- [ ] On the iOS simulator against the real API: login → bootstrap → permission-driven navigation → an admin CRUD action, in EN/LTR and AR/RTL, light and dark (screenshots stored with the gate report).
-- [ ] No screen is over 150 lines. Lint, type checks, and tests are green for backend and mobile.
-- [ ] Docs are updated, and the owner has signed off.
+- [x] Every Phase-1 endpoint enforces permissions, and **each** has a permission-denied test and a cross-organization isolation test.
+- [x] The auth security suite passes: lockout, rate limit, refresh rotation, reuse revocation, suspension revoking sessions, MFA replay rejection, step-up expiry, an identical response for unknown accounts.
+- [x] Audit events cannot be updated or deleted at the database level, and the chain verifies.
+- [x] `alembic upgrade head` works on an empty database, there is one head, and `alembic check` shows no drift.
+- [x] On the iOS simulator against the real API: login → bootstrap → permission-driven navigation → an admin CRUD action, in EN/LTR and AR/RTL, light and dark (screenshots stored with the gate report).
+- [x] No screen is over 150 lines. Lint, type checks, and tests are green for backend and mobile.
+- [ ] Docs are updated, and the owner has signed off. *Docs updated at P1-26; the owner's sign-off is pending (gate report §7).*
 
 ## 5. Phase 2: Shared Business Infrastructure (prioritized backlog)
 
