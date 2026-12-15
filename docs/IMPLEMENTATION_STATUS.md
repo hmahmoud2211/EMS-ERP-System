@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-18 are done and merged into `main`, the last on the branch `feature/i18n`. The backend part of Phase 1 is complete; the mobile app has its foundation, theme, and localization. Next is P1-19 (the API layer).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-19 are done and merged into `main`, the last on the branch `feature/api-layer`. The backend part of Phase 1 is complete; the mobile app has its foundation, theme, localization, and API layer. Next is P1-20 (session, permissions, and the tab shell).
 
 ## Completed
 
@@ -129,6 +129,14 @@
 | | **Lint:** no hardcoded text in JSX or in text props, proven by tests |
 | | **Tests:** 94 mobile tests. On the iOS simulator (iPhone 17, iOS 26.5): Arabic text in IBM Plex Sans Arabic, Arabic-Indic digits and separators, Gregorian Arabic dates in the device's time zone, the right-to-left layout, and the money order were checked with a temporary debug build, then reverted. |
 | | **Docs:** DECISIONS D-078 (and D-076 amended: the accepted `glob` advisories); COMPONENT_LIBRARY (new); DESIGN_SYSTEM §7; TESTING; CLAUDE.md docs table; DEVELOPMENT_ROADMAP |
+| 2026-12-15 | **P1-19 mobile API layer**, on branch `feature/api-layer`: |
+| | **Client:** one Axios client with the language, request id, app version and platform, bearer token, and active organization; `EXPO_PUBLIC_API_URL`, HTTPS outside development (D-079) |
+| | **Refresh:** requests failing with an expired token share one refresh and are retried once; a newer token is reused without refreshing; a rejected refresh, `token_invalid`, and `account_suspended` end the session; a lost refresh keeps it; `426` reaches an upgrade handler. The session plugs in through `ApiSession` (P1-20). |
+| | **Errors:** `ApiError` from the Zod-checked envelope, with status fallbacks for answers without one; the API's localized message shown, the app's text for network failures and timeouts |
+| | **Queries:** TanStack Query (reads retry only after network and server failures, writes never on their own, refetch on returning to the foreground), `createQueryKeys`, idempotency keys |
+| | **Contract:** `contracts/openapi.json` kept equal to the API by a backend test; the app's types generated from it and checked in the mobile CI. The paging schema is now typed in OpenAPI (it was an untyped object). |
+| | **Tests:** 122 mobile tests (28 for the API layer), 2 backend contract tests and a stronger paging test. Mutation check: 17 of 17 deliberate bugs caught. On the iOS simulator, against the local API: Arabic messages from the API for a missing token, wrong credentials, and invalid fields, with the app's request ids echoed. |
+| | **Docs:** DECISIONS D-079; API_CONVENTIONS §7, §16; SECURITY §3.4; ARCHITECTURE §4, §5; TESTING; README; CLAUDE.md commands; DEVELOPMENT_ROADMAP |
 
 ## Modules
 
@@ -136,7 +144,7 @@
 |---|---|
 | Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09 to P1-11), access (P1-12), audit (P1-13), settings (P1-14, flags, module switches, policies, branding, bootstrap), and the command-line tools (P1-15); backend only, the mobile screens follow the mobile foundation (P1-16) |
 | In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09, data scopes, memberships, field masking, and the body size limit in P1-12, the audit writer in P1-13, flags, the module check, the account policy, and the app-version check in P1-14) |
-| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 is the mobile app (P1-19 to P1-25) and the phase gate (P1-26). |
+| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 is the mobile app (P1-20 to P1-25) and the phase gate (P1-26). |
 
 ## Known Issues and Blockers
 
@@ -178,7 +186,8 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 |---|---|
 | `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check (431 files) with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
-| pytest | 1726 passed (377 kernel, 403 `organizations`, 211 `employees`, 202 `users`, 104 `auth`, 199 `access`, 86 `audit`, 144 `settings`), against PostgreSQL 18.7, Redis 8.12, and Mailpit 1.35 |
+| pytest | 1763 passed (380 kernel, 34 command-line tools, 403 `organizations`, 211 `employees`, 202 `users`, 104 `auth`, 199 `access`, 86 `audit`, 144 `settings`), against PostgreSQL 18.7, Redis 8.12, and Mailpit 1.35 |
+| Mutation check (P1-19) | 17 deliberate bugs, one at a time, were each caught: the single-flight refresh removed; the newer-token shortcut removed; a rejected refresh keeping the session; a lost refresh ending it; `token_invalid` or `account_suspended` not ending it; the upgrade handler not called; the request's own organization overridden; the refresh sent through the interceptors; no `Accept-Language`; a disconnect ignored; 4xx reads retried; writes retried; timeouts reported as network failures; the envelope ignored; HTTP allowed in a release; the API's message not shown. |
 | Mutation check (P1-15) | 22 deliberate bugs, one at a time; all were caught after one test was added. The refusals in production, without a super admin, once a super admin exists, and for an existing account; the same-email check; the organization code not upper-cased or several organizations accepted; the email not lower-cased; revoked super admins counting; the security event not recorded; revoked assignments counting as live; each of the idempotency lookups (structure, accounts, employees, assignments); the password asked eagerly; the secret confirmation, the non-interactive refusal; a refusal printing a field's message, exiting 0, or not caught. The miss, the password asked for each account, is now caught by a test that counts the prompts. |
 | Mutation check (P1-14) | 22 deliberate bugs, one at a time; all were caught after one test was added. Kernel: the module check removed; the minimum version off by one; the platform case-sensitive; unversioned clients served in staging; the docs paths not exempt; the stricter lockout threshold or expiry reversed. Settings: an organization without a policy not counting with the defaults; the cache not cleared after a flag or module change; the deployment choice without `all`; platform modules switchable; branding not upper-cased; the bootstrap listing a switched-off module's permissions or accepting another organization. Enforcement: the lockout threshold, expiry, composition, and the organization's MFA rule ignored; the employee-code flag ignored; `effective_access` granting in a missing organization. The first miss, the cache bypassed on reads, is now caught by a test that changes the database behind the service's back. |
 | Mutation check (P1-13) | 22 deliberate bugs, one at a time; 21 were caught. Writer: a savepoint release writing, a rolled-back savepoint or an ended session keeping its events, an event recorded outside a transaction, the chain head not locked, orphans not captured, redaction off, `*_hash` columns not redacted, ignored columns recorded, role grants in the deployment chain. Verification: hashes not recomputed, the head not compared, a break not recorded, verification with a narrow grant. Viewers: every account's events or security events shown, a narrow trail seeing the organization, the login history unfiltered. Call sites: lockout, token reuse, and revocation not recorded. The miss, equal values recorded, changed a branch that could never run (SQLAlchemy reports an equal value as unchanged); it was removed. |
@@ -187,16 +196,16 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 | Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
 | Mutation check (P1-08b) | 21 deliberate bugs, one at a time, were each caught. The organization filter, the branch and team fit rules, the changed-only reference check, the manager cycle and active checks, the direct-reports rule, the reinstatement placement check, the transition table, the `left_on` check, the team-lead rule, the directory's active-only filter, the reporting-line stop, the interface's current-only placement, suspended employees counting as users, organizations asking the usage checks, delete of a referenced record, and each of the four locks were removed or broken. |
 | Mutation check (P1-09) | 25 deliberate security bugs, one at a time, were each caught. Mutations covered: accepting revoked sessions, suspended accounts, or another user's session id; no reuse detection, revoked tokens rotating, no reuse window; idle sessions and expired refresh tokens accepted; the audience check removed; backoff, lock, or lock-at-ten removed; suspended accounts signing in; organization-wide grants managing accounts; self-suspension; suspension keeping sessions; password reuse, the current-password check, the forced-change gate, and the session handling of a password change removed or broken; external accounts linked to employees; former employees signing in by code; the sign-in limit removed; the history never pruned. |
-| `scripts/ci/mobile-checks.sh` | Passes: ESLint (no warnings), Prettier, TypeScript strict, 94 Jest tests in 10 suites, and `npm audit` with no high or critical runtime findings |
+| `scripts/ci/mobile-checks.sh` | Passes: ESLint (no warnings), Prettier, TypeScript strict, the API types against the contract, 122 Jest tests in 14 suites, and `npm audit` with no high or critical runtime findings |
 | actionlint, shellcheck | No findings on the workflow and the shell scripts |
 | API smoke run | `uvicorn` started; `/health/live` and `/health/ready` return 200 with the database and Redis checks ok; Swagger UI at `/api/v1/docs`. P1-12: the access paths are in OpenAPI, `/api/v1/roles` answers `401` without a token, and a 2 MB body gets `413 payload_too_large`. P1-14: the settings and bootstrap paths are in OpenAPI, `/api/v1/me/bootstrap` answers `401` without a token, and a malformed `X-Client-Version` gets `400 malformed_request`. |
 
 ## Next Recommended Task
 
-**P1-19 The API layer** (ARCHITECTURE §5, API_CONVENTIONS, Rules §9 and §16):
+**P1-20 Session, permissions, and the tab shell** (ARCHITECTURE §5, MODULE_REGISTRY, SCREEN_INVENTORY, SECURITY §15, D-005, D-027):
 
-1. The central Axios client in `src/api/`, with the base URL from the app config, the `X-Organization-ID`, `X-Client-Version`, `Accept-Language`, and `Idempotency-Key` headers, and the access token held in memory.
-2. Refresh on `401` that runs once for every request failing at the same time, then retries them; a failed refresh ends the session.
-3. `ApiError` from the AR/EN error envelope: the code, the message, field errors, and the request id; network errors and `426 client_upgrade_required` told apart.
-4. Types generated from the OpenAPI document, checked in CI, and query-key factories; TanStack Query with no automatic retry for writes without an idempotency key.
-5. Tests with a mocked transport, including concurrent refreshes.
+1. The refresh token in SecureStore and the access token in memory, in `useAuthStore` (Zustand), implementing `ApiSession`; the session restored at start, then `GET /me/bootstrap` checked against `contracts/bootstrap.schema.json`.
+2. Sign-out and session endings wipe SecureStore, the query cache, and the session state; switching organization clears the cache.
+3. `usePermissions`, `hasPermission`, `CanAccess`, `PermissionGuard`, and `ProtectedRoute`, from the bootstrap's permissions; never a role check.
+4. The typed module registry (`src/config/modules.ts`) and the `(auth)` and `(protected)/(tabs)` route groups with the five tabs (D-027), filtered by permissions, enabled modules, and flags.
+5. Navigation and permission tests.

@@ -2,6 +2,23 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-19, the mobile API layer
+
+On branch `feature/api-layer`.
+
+### Added
+
+- **`mobile/src/api/`** (D-079): the one Axios client, with the language, request id, app version and platform, bearer token, and active organization on every request. Requests that fail with an expired token share one refresh and are retried once. A rejected refresh, `token_invalid`, and `account_suspended` end the session; a lost refresh keeps it.
+- `ApiError` for every failure: the kind, status, code, field details, request id, and `Retry-After`. The user sees the API's localized message, or the app's own text when the API never answered.
+- TanStack Query: reads retry only after network and server failures, writes never on their own, and stale reads refetch when the app returns to the foreground. `createQueryKeys` and idempotency keys.
+- **`contracts/openapi.json`**, kept equal to the API by a backend test, and the app's types generated from it with `npm run api:types`. The mobile checks fail when the types are out of date.
+- `mobile/.env.example` with `EXPO_PUBLIC_API_URL`. Builds other than development need an HTTPS URL.
+
+### Changed
+
+- The paging schema in OpenAPI is now typed: `limit`, `next_cursor`, `has_more`, and the optional `total`. `total` is still left out unless asked for, and a test now checks that.
+- The app's providers include the query client.
+
 ## 2026-12-15: P1-18, localization and RTL
 
 On branch `feature/i18n`.

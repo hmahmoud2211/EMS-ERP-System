@@ -317,7 +317,8 @@ Run from the repository root unless a `cd` is shown. Details are in [docs/TESTIN
 | All mobile checks, as in CI | `scripts/ci/mobile-checks.sh` |
 | Mobile lint, format, and types | `cd mobile && npm run lint && npm run format:check && npm run typecheck` |
 | Mobile tests | `cd mobile && npm test` |
-| Run the app (Expo dev server; `i` opens the iOS simulator) | `cd mobile && npx expo start` |
+| Run the app (Expo dev server; `i` opens the iOS simulator) | `cd mobile && npx expo start` (the API URL: `mobile/.env.example`) |
+| After an API change: the contract, then the app's types (D-079) | `cd backend && UPDATE_CONTRACTS=1 uv run pytest tests/core/test_openapi_contract.py`, then `cd mobile && npm run api:types` |
 | Add an Expo or native package | `cd mobile && npx expo install <package>` |
 
 ## Workflow for Every Task (Rule §28)

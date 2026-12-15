@@ -171,6 +171,7 @@ Every error response, at every status code, uses this envelope:
   - The mobile app maps `code` to the translation key `errors.<code>`.
   - If the code is unknown, the app falls back to a generic message for the HTTP status.
   - `message` is localized from `Accept-Language`, but it is for display and logs only. Never branch on it.
+  - *As built (P1-19, D-079):* the app shows `message` when the response has the envelope, since the API's catalogs already cover every module's codes in both languages, and uses its own text only for failures without an envelope (no connection, a timeout, a proxy's error page). Screens branch on `code`.
 - `details` lists field-level problems.
   - `field` is a dotted path, such as `lines.2.quantity`.
   - Field codes are: `required`, `invalid_format`, `too_short`, `too_long`, `out_of_range`, `invalid_choice`, `not_unique`, `invalid_reference`, `inactive_reference`, `unknown_field` (D-049, D-056), plus `incorrect` (for example a wrong current password), `password_reused` (D-063), and `too_common` (a guessable password, D-068).
@@ -419,6 +420,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
   - `x-idempotency: required | optional`
   - `x-data-scoped: true`
 - **TypeScript generation:** `openapi-typescript` writes `mobile/src/api/generated/`. That folder is generated, never hand-edited, and exempt from line limits.
+  - *As built (P1-19, D-079):* the document is kept in `contracts/openapi.json`. A backend test fails when it differs from the code (`UPDATE_CONTRACTS=1 uv run pytest tests/core/test_openapi_contract.py` rewrites it), and the mobile checks fail when `src/api/generated/schema.ts` differs from it (`npm run api:types` regenerates it).
 - **Swagger UI:** served at `/api/v1/docs`, with the schema at `/api/v1/openapi.json`. Both are enabled in development, test, and staging, and disabled in production (D-049). Restricting them to administrators in production remains a later option.
 
 ## 17. Permissions per Endpoint

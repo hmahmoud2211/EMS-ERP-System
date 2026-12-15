@@ -95,7 +95,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P1-16 | Must | Mobile foundation: Expo app (pinned SDK), TypeScript strict, ESLint/Prettier/import rules, Jest with React Native Testing Library, path alias. **Done** (D-076). | `lint`, `typecheck`, and `test` are green |
 | P1-17 | Must | Theme system (DESIGN_SYSTEM): tokens, `createStyles`, light/dark/system, branding override, fonts. **Done** (D-077). | Tokens are snapshot-tested. No colour literals (ESLint). |
 | P1-18 | Must | i18n: AR/EN resources per module, RTL switching with the reload flow (D-008), number and date formatting (Q-010). **Done** (D-078). | RTL tests |
-| P1-19 | Must | API layer: Axios client, interceptors, single-flight refresh, `ApiError`, generated OpenAPI types, query-key factories | Hook tests with a mocked transport cover refresh concurrency |
+| P1-19 | Must | API layer: Axios client, interceptors, single-flight refresh, `ApiError`, generated OpenAPI types, query-key factories. **Done** (D-079). | Hook tests with a mocked transport cover refresh concurrency |
 | P1-20 | Must | Session and permissions: SecureStore, Zustand stores, `ProtectedRoute`, `CanAccess`, `usePermissions`, module registry, the five-tab shell | Navigation and permission tests |
 | P1-21 | Must | Phase-1 shared components (SCREEN_INVENTORY §5) plus COMPONENT_LIBRARY.md | Component tests: themes, RTL, accessibility labels |
 | P1-22 | Must | Auth screens: login, MFA, forgot and reset password, verify email, forced password change | Each screen is ≤ 150 lines and covers every state |

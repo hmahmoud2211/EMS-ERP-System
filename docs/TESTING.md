@@ -26,6 +26,7 @@ Run these from the repository root. Docker Desktop must be running, with `docker
 | One module's tests | `cd backend && uv run pytest app/modules/organizations` |
 | Lint, format, and types | `cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations` |
 | The command-line tools' tests | `cd backend && uv run pytest tests/cli` |
+| Rewrite the API contract after an intended API change (D-079) | `cd backend && UPDATE_CONTRACTS=1 uv run pytest tests/core/test_openapi_contract.py`, then `cd mobile && npm run api:types` |
 | File-length check | `node scripts/check-file-lengths.mjs` |
 | File-length self-tests | `node --test 'scripts/**/*.test.mjs'` |
 
@@ -47,8 +48,9 @@ Mobile (needs Node.js 24; run from `mobile/`):
 | Tests | `npm test` |
 | One test file | `npm test -- src/features/startup/tests/StartupScreen.test.tsx` |
 | Lint, format, and types | `npm run lint && npm run format:check && npm run typecheck` |
+| The API types match `contracts/openapi.json` | `npm run api:types:check` |
 
-`mobile-checks.sh` runs `npm ci`, ESLint (warnings fail), the Prettier check, TypeScript, Jest (`--ci`), and `npm audit` on the runtime dependencies at the `high` level (D-076).
+`mobile-checks.sh` runs `npm ci`, ESLint (warnings fail), the Prettier check, TypeScript, the API-types check (D-079), Jest (`--ci`), and `npm audit` on the runtime dependencies at the `high` level (D-076).
 
 ## 3. Backend Test Layout
 
@@ -59,8 +61,8 @@ Mobile (needs Node.js 24; run from `mobile/`):
 | `backend/tests/db/` | Migrations (upgrade, drift check, downgrade, upgrade again on a scratch database), database roles and privileges, savepoint isolation, the base model mixins |
 | `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, the shared field types, the usage-check registry, advisory locks, feature-flag declarations and the account security policy, and the audit writer (`shared/audit/`: capture, redaction, savepoints, chains, tampering, append-only privileges and triggers, concurrent commits) |
 | `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP clients (`http.py`, including `module_client`), the authentication and authorization doubles (`access.py`), the endpoint table and request helpers (`api.py`), schema-test helpers (`constraints.py`), advisory-lock inspection (`locks.py`), and security-event queries (`audit.py`) |
-| `mobile/src/**/tests/` | Mobile tests beside the code they cover: Jest with `jest-expo` and React Native Testing Library (`render` is asynchronous in version 14). `@/` resolves to `mobile/src/`. The theme's tests check every contrast pair of DESIGN_SYSTEM §3, branding and its fallbacks, the provider, and snapshots of every token (`src/theme/tests/`). The localization tests check that English and Arabic have the same keys and interpolation variables, the formatters in both digit styles, and every outcome of the language switch (`src/localization/tests/`). |
-| `mobile/tests/` | Shared test helpers (`tests/utils/`, imported as `@tests/...`: `renderWithProviders` renders with a language, a theme mode, and branding) and the tests of the ESLint design and hardcoded-text rules, which lint sample code (`tests/lint/`). |
+| `mobile/src/**/tests/` | Mobile tests beside the code they cover: Jest with `jest-expo` and React Native Testing Library (`render` is asynchronous in version 14). `@/` resolves to `mobile/src/`. The theme's tests check every contrast pair of DESIGN_SYSTEM §3, branding and its fallbacks, the provider, and snapshots of every token (`src/theme/tests/`). The localization tests check that English and Arabic have the same keys and interpolation variables, the formatters in both digit styles, and every outcome of the language switch (`src/localization/tests/`). The API tests run the real client over a mocked transport (`mockTransport`): the headers, one refresh for requests failing together, a lost or rejected refresh, the session endings, and the retry policy (`src/api/tests/`). |
+| `mobile/tests/` | Shared test helpers (`tests/utils/`, imported as `@tests/...`: `renderWithProviders` renders with a language, a theme mode, branding, and a fresh query client; `mockTransport` answers Axios requests and records them) and the tests of the ESLint design and hardcoded-text rules, which lint sample code (`tests/lint/`). |
 | `backend/app/modules/<module>/tests/` | Each module's own tests (D-057). `organizations` and `employees` each have an access matrix over all of their endpoints, API tests per resource, and database-constraint tests. `employees` also tests its public interface, the structure usage checks, and the locks its rules take. `access` compares `effective_access` with the resolver over the whole catalogue (`test_effective.py`). `settings` tests the policies through real sign-in and the real resolver (`test_policy_enforcement.py`) and the bootstrap contract (`test_bootstrap_contract.py`). |
 
 ## 4. Test Database Lifecycle

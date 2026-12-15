@@ -15,6 +15,7 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
 | `mobile/` | Expo app (SDK 58, Expo Router, TypeScript strict) |
 | `infrastructure/` | Docker support files, later Nginx and monitoring |
 | `scripts/` | Repository tooling: the file-length check and the CI scripts |
+| `contracts/` | The API's contracts with the app: the OpenAPI document and the bootstrap schema |
 | `docs/` | Requirements, architecture, and decisions |
 
 ## Prerequisites
@@ -78,6 +79,8 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    npx expo start
    ```
 
+   The app calls the API from step 5 at `http://localhost:8000/api/v1`. To use another address, set `EXPO_PUBLIC_API_URL` in `mobile/.env` (see `mobile/.env.example`).
+
 ## Checks
 
 The same scripts run locally and in GitHub Actions:
@@ -85,7 +88,7 @@ The same scripts run locally and in GitHub Actions:
 ```sh
 scripts/ci/repository-checks.sh   # file-length check, its self-tests, secret scan
 scripts/ci/backend-checks.sh      # ruff, mypy, migrations, pytest, dependency audit
-scripts/ci/mobile-checks.sh       # eslint, prettier, tsc, jest, dependency audit
+scripts/ci/mobile-checks.sh       # eslint, prettier, tsc, API types, jest, dependency audit
 ```
 
 Mailpit's inbox is at <http://localhost:8025>. Development data is always synthetic.

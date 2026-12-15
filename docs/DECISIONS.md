@@ -1214,6 +1214,37 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 ---
 
+### D-079 · 2026-12-15 · Accepted — The mobile API layer (P1-19)
+
+**Decision:**
+
+- **Files.** `mobile/src/api/` holds the one Axios client (`client.ts`), its configuration, `ApiError`, the token refresh, idempotency keys, the TanStack Query client and query-key factory, and the generated types (`generated/schema.ts`). Feature services use `apiClient`; screens and components never import it (Rule §8, enforced by ESLint since P1-16).
+- **Base URL.** `EXPO_PUBLIC_API_URL`, compiled into the bundle (`mobile/.env.example`). Development falls back to `http://localhost:8000/api/v1`. Any other build without an HTTPS URL fails at start, so a release can't talk to the API in clear text (Rule §16).
+- **Headers on every request:** `Accept-Language` (the interface language), `X-Request-ID` (a new UUID, which the API echoes and logs), `X-Client-Version` and `X-Client-Platform` (API_CONVENTIONS §1), the bearer token, and `X-Organization-ID` unless the request names one itself.
+- **Session binding.** The client knows the session only through `ApiSession`: the access token, the active organization, the refresh token, saving new tokens, and ending the session. The session layer (P1-20) provides it from memory and SecureStore (D-005), so this layer stores no credentials.
+- **Refresh** (Rule §9, SECURITY §3.4).
+  - On `401 token_expired` the request is retried once after a refresh. Requests that fail together share one `POST /auth/refresh`.
+  - A request whose token was already replaced by another request's refresh is retried with the newer token, without refreshing again.
+  - The refresh goes through its own Axios instance without the interceptors, so it never sends the bearer token or triggers itself.
+  - The API rejecting the refresh token (400, 401, 403, 422) ends the session. A refresh lost on the network keeps the session and the old refresh token, which the API's 30-second reuse window accepts on the next try.
+  - Retrying a write after a refresh is safe: the API refused it at authentication, before any of it ran. Its body and `Idempotency-Key` are sent again unchanged.
+- **Session endings.** `token_invalid` and `account_suspended` end the session (SECURITY §15); `426 client_upgrade_required` calls the app's upgrade handler.
+- **`ApiError`.** Every failure becomes one: `kind` (`response`, `network`, `timeout`, `cancelled`, `unexpected`), `status`, `code`, the field `details`, `requestId`, and `retryAfterSeconds`.
+  - The error envelope is checked with Zod. An answer without one, such as a proxy's error page, gets the generic code for its status.
+- **Messages.** The app shows the API's `message` when there is one: the API writes it in the request's language and has text for every module's codes, which the app can't know in advance. The app's own text (`errors.*`) covers failures that never reached the API or got no envelope. This amends API_CONVENTIONS §7's "maps `code` to `errors.<code>`": screens still branch on `code`, never on the message.
+- **TanStack Query.** Reads retry twice, only after network, timeout, or 5xx failures. Writes never retry on their own (Rule §9); a write hook with an idempotency key may opt in. Stale reads refetch when the app returns to the foreground. Offline detection comes with the shared offline state (P1-21).
+- **Query keys** come from `createQueryKeys(resource)`: `all`, `lists`, `list(params)`, `details`, `detail(id)`. They don't carry the organization: signing out and switching organization clear the whole cache (P1-20).
+- **The contract.** The API's OpenAPI document is kept in `contracts/openapi.json`. A backend test fails when the code and the file differ, and checks that the document is the same in every environment. `npm run api:types` generates the app's types from the file with `openapi-typescript`, and `mobile-checks.sh` fails when they are out of date (`api:types:check`).
+  - The paging schema had come out as an untyped object, because `PageInfo` dropped an absent `total` with a wrapping serializer. It now uses `exclude_if`, so lists are fully typed, and a test checks that `total` is still left out unless asked for.
+- **New dependencies:**
+  - `axios`, `@tanstack/react-query`, and `zod` (Rule §1);
+  - `expo-crypto` (`npx expo install`), for request ids and idempotency keys: Hermes has no `crypto.randomUUID`;
+  - `openapi-typescript` (development only), named by API_CONVENTIONS §16. Its 7.13 release declares a peer of TypeScript 5. TypeScript 6 keeps the compiler API it uses, so a scoped `overrides` entry lets it use the project's TypeScript, and `api:types:check` proves the output. Remove the override when a release supports TypeScript 6.
+
+**Why:** Rules §7–§9 and §16. One client keeps the headers, the refresh, and the error shape the same for every feature. A contract file in the repository makes an API change visible in review and stops the app's types from drifting.
+
+---
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
