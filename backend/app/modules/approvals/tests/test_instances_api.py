@@ -104,7 +104,8 @@ async def test_the_people_in_an_approval_read_it_without_a_permission(
     org_a: AccessRecords,
 ) -> None:
     """Its requester reads why it was returned, and whom it waits for; so does its preparer, and
-    its approvers, also by delegation, once it is over. Nobody else, and not in the list."""
+    its approvers, also by delegation, once it is over. Nobody else, not even who approves
+    another request, and not in the list."""
     org = org_a.organization_id
     requester, preparer, first, second, delegate, other = [await staff.person() for _ in range(6)]
     workflow = await published_workflow(
@@ -124,7 +125,7 @@ async def test_the_people_in_an_approval_read_it_without_a_permission(
         )
     )
     url = f"{INSTANCES}/{instance.id}"
-    await db_session.commit()
+    await _submitted(db_session, review, requester, other)
     for person in (requester, preparer, first, second, delegate):
         headers = caller(grants, org, person).headers
         response = await client.get(url, headers=headers)

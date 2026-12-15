@@ -3,7 +3,14 @@
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.employees.interface import Placement, get_placement, manager_chain, report_ids
+from app.modules.employees.interface import (
+    EmployeeName,
+    Placement,
+    employee_names,
+    get_placement,
+    manager_chain,
+    report_ids,
+)
 from app.modules.employees.models import Employee
 from app.modules.employees.repositories.employees import MAX_CHAIN_DEPTH
 from app.modules.employees.tests.api import set_status
@@ -40,6 +47,18 @@ async def test_no_placement_for_former_employees_or_other_organizations(
     assert await get_placement(db_session, org_b.organization_id, org_a.employee_id) is None
     await set_status(db_session, org_a.employee_id, "left", left_on=JOINED_ON)
     assert await get_placement(db_session, org_a.organization_id, org_a.employee_id) is None
+
+
+async def test_names_the_organizations_employees_former_ones_included(
+    db_session: AsyncSession, org_a: StaffRecords, org_b: StaffRecords
+) -> None:
+    await set_status(db_session, org_a.employee_id, "left", left_on=JOINED_ON)
+    asked = {org_a.employee_id, org_b.employee_id}
+    names = await employee_names(db_session, org_a.organization_id, asked)
+    employee = await db_session.get_one(Employee, org_a.employee_id)
+    expected = EmployeeName(employee.full_name_en, employee.full_name_ar)
+    assert names == {org_a.employee_id: expected}
+    assert await employee_names(db_session, org_a.organization_id, set()) == {}
 
 
 async def test_the_reporting_line_up_and_down(
