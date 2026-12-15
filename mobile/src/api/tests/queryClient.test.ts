@@ -31,6 +31,14 @@ describe('createQueryClient', () => {
     expect(client.getDefaultOptions().mutations?.retry).toBe(false);
     expect(client.getDefaultOptions().queries?.retry).toBe(shouldRetryQuery);
   });
+
+  it('fails a write at once offline instead of holding it: there is no sync queue yet', () => {
+    // Reads pause offline and resume on reconnecting; a held write could be sent long after the
+    // user left the screen, so it fails and says the server can't be reached.
+    const client = createQueryClient();
+    expect(client.getDefaultOptions().mutations?.networkMode).toBe('always');
+    expect(client.getDefaultOptions().queries?.networkMode).toBeUndefined();
+  });
 });
 
 describe('createQueryKeys', () => {

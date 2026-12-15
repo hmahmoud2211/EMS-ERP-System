@@ -7,4 +7,11 @@ export { createQueryClient, queryClient, shouldRetryQuery } from './queryClient'
 export { createQueryKeys } from './queryKeys';
 export type { ApiBinding, ApiSession, SessionEndReason } from './session';
 export type * from './types';
+export { useIsOnline, useNetworkStatus } from './onlineStatus';
 export { useAppFocus } from './useAppFocus';
+export {
+  type InfiniteListOptions,
+  type InfiniteListQuery,
+  type PageRequest,
+  useInfiniteListQuery,
+} from './useInfiniteListQuery';
