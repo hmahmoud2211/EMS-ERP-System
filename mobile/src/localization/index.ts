@@ -3,6 +3,8 @@ export { applyDirection, directionMatches } from './direction';
 export * from './format';
 export { I18nProvider } from './I18nProvider';
 export * from './languages';
+export type { TranslationKey } from './keys';
+export { localizedName } from './names';
 export { NAMESPACES, type Namespace } from './resources';
 export { useFormatters } from './useFormatters';
 export { currentLanguage, useLanguage } from './useLanguage';

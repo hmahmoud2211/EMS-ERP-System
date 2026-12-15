@@ -4,7 +4,9 @@
   },
   "actions": {
     "cancel": "Cancel",
-    "ok": "OK"
+    "ok": "OK",
+    "retry": "Try again",
+    "signOut": "Sign out"
   },
   "language": {
     "names": {
@@ -26,5 +28,85 @@
     "timeout": "The server took too long to answer. Try again.",
     "server": "Something went wrong on the server. Try again later.",
     "unexpected": "Something went wrong. Try again."
+  },
+  "forms": {
+    "requiredLabel": "{{label}}, required"
+  },
+  "states": {
+    "errorTitle": "Something went wrong",
+    "offlineTitle": "You're offline",
+    "reference": "Reference: {{reference}}",
+    "accessDeniedTitle": "No access",
+    "accessDeniedMessage": "You don't have permission to open this. Ask your administrator if you need it.",
+    "upgradeTitle": "Update the app",
+    "upgradeMessage": "This version of the app is no longer supported. Install the latest version to continue."
+  },
+  "nav": {
+    "tabs": {
+      "home": "Home",
+      "work": "Work",
+      "more": "More"
+    },
+    "categories": {
+      "people": "People",
+      "commercial": "Commercial",
+      "projects": "Projects",
+      "operations": "Operations",
+      "finance": "Finance",
+      "insights": "Insights",
+      "self_service": "Self-service",
+      "workspace": "Workspace",
+      "administration": "Administration"
+    }
+  },
+  "auth": {
+    "login": {
+      "title": "Sign in",
+      "identifier": "Email or employee code",
+      "password": "Password",
+      "submit": "Sign in",
+      "identifierRequired": "Enter your email or employee code.",
+      "passwordRequired": "Enter your password."
+    },
+    "mfa": {
+      "title": "Two-step sign-in",
+      "instructions": "Enter the 6-digit code from your authenticator app, or one of your recovery codes.",
+      "code": "Code",
+      "submit": "Verify",
+      "back": "Back to sign in",
+      "codeInvalid": "Enter the 6-digit code or a recovery code."
+    },
+    "ended": {
+      "expired": "Your session ended. Sign in again.",
+      "revoked": "You were signed out on this device. Sign in again.",
+      "suspended": "Your account is suspended. Contact your administrator."
+    }
+  },
+  "validation": {
+    "tooLong": "Use at most {{max}} characters."
+  },
+  "home": {
+    "greeting": "Welcome, {{name}}",
+    "noOrganization": "No organization assigned yet",
+    "notices": {
+      "title": "Action needed",
+      "passwordChange": "Your administrator asked you to change your password. Until you do, only your own account is available.",
+      "mfaEnrollment": "Your role requires two-step sign-in. Set it up to use the rest of the app."
+    }
+  },
+  "more": {
+    "account": "Account",
+    "organization": "Organization",
+    "signOut": {
+      "title": "Sign out?",
+      "message": "You'll need your password to sign in again on this device."
+    }
+  },
+  "work": {
+    "emptyTitle": "Nothing here yet",
+    "emptyMessage": "The modules you can open will appear here."
+  },
+  "startup": {
+    "unreachable": "We couldn't reach the server to restore your session. Check your connection and try again."
   }
 }

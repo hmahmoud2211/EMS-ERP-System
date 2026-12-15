@@ -39,4 +39,5 @@ export const layout: LayoutTokens = {
   minTouchTarget: 44,
   breakpoints: { tablet: 600, largeTablet: 900 },
   maxFontScale: { default: 1.6, dense: 1.3 },
+  borderWidth: { thin: 1, focus: 2 },
 };

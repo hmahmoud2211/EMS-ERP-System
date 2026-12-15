@@ -1,9 +1,9 @@
-import { Text, type TextProps } from 'react-native';
-
 import { isolateLtr } from '@/localization';
 import { createStyles } from '@/theme';
 
-interface LtrTextProps extends Omit<TextProps, 'children'> {
+import { AppText, type AppTextProps } from './AppText';
+
+export interface LtrTextProps extends Omit<AppTextProps, 'children'> {
   /** A code, email, URL, phone, IBAN, or document number: always read left to right. */
   children: string;
 }
@@ -12,9 +12,9 @@ interface LtrTextProps extends Omit<TextProps, 'children'> {
 export function LtrText({ children, style, ...props }: LtrTextProps) {
   const styles = useStyles();
   return (
-    <Text {...props} style={[styles.ltr, style]}>
+    <AppText {...props} style={[styles.ltr, style]}>
       {isolateLtr(children)}
-    </Text>
+    </AppText>
   );
 }
 
