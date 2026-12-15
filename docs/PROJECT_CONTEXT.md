@@ -135,7 +135,7 @@ The ERP must serve:
 | R-010 | Dependency churn (yearly Expo SDK and React Native upgrades) | Medium | Pinned versions, `npx expo install`, one SDK upgrade per phase gate with full tests |
 | R-011 | The push relay leaks metadata | Low | Generic payloads (Q-018) |
 | R-012 | Maintainability by a small team | Medium | The 150-line rules, the module boundaries, docs-as-code, tests per module |
-| R-013 | The repository path contains a space (`ERP system`), which can break native builds | Medium | Rename the folder to `ems-erp` before the first native iOS build (P1-16). The backend is unaffected. Renaming only needs `uv sync` to recreate the virtual environment. |
+| R-013 | The repository path contains a space (`ERP system`), which can break native builds | Medium | Rename the folder to `ems-erp` before the first Android or release build. The first iOS development build (P1-25) built and ran from this path. The backend is unaffected. Renaming only needs `uv sync` to recreate the virtual environment. |
 | R-014 | Legacy data migration quality | Medium | Validated import tools for each module, dry-run reports (Q-013) |
 | R-015 | Data leaking to an external AI provider | High | External providers disabled by default; admin authorization; restricted data never sent (D-031) |
 | R-016 | Industrial integration becomes an attack path into OT networks | High | Read-only gateway that pushes into the ERP, no inbound path, no control commands (D-032) |

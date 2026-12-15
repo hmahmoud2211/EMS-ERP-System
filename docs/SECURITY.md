@@ -178,8 +178,12 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 ### 3.8 Biometric Unlock (Local Only)
 
 - This is an optional convenience, using `expo-local-authentication`. It is **not a server authentication factor.**
-- Biometrics unlock access to the refresh token in SecureStore (`requireAuthentication`). Where the platform supports it, a change in biometric enrollment invalidates the item, which forces a password login.
-- Password login is always available as a fallback. Biometric unlock never bypasses server-side session checks.
+- Biometrics unlock access to the refresh token in SecureStore. **As built (D-085):**
+  - The token stays in its own device-only item.
+  - An unlock item, kept with `requireAuthentication`, must be read (the biometric prompt) before the token is used at start. It is not written again while the session's tokens rotate.
+  - A change in biometric enrollment makes the unlock item unreadable, which ends the session and forces a password login.
+- It is opt-in on Security, offered while the `auth.biometric_unlock` flag is on and the device has strong biometrics enrolled. Turning it on is confirmed with the biometrics. It belongs to the saved session: signing out, a session that ends, and a new sign-in remove it.
+- Password login is always available as a fallback. Choosing it forgets the saved session without using its token. Biometric unlock never bypasses server-side session checks.
 
 ### 3.9 Rate Limits, Backoff, Lockout
 

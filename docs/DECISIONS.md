@@ -1468,6 +1468,35 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 ---
 
+### D-085 · 2026-12-15 · Accepted, owner review requested — Opt-in biometric unlock (P1-25)
+
+**Decision:** SECURITY §3.8 is built with an **unlock item**: a small SecureStore item kept with `requireAuthentication`, bound to the device's enrolled biometrics. The refresh token stays in its own device-only item (D-005).
+
+- **Why not the refresh token itself:**
+  - The refresh token rotates at every renewal (D-025), at least every 15 minutes while the app is in use. Each rotation must be written to the device, or the next start reuses an old token and the API revokes the session.
+  - On Android, writing an item with `requireAuthentication` shows the biometric prompt every time. It fails when the app isn't in the foreground. A protected refresh token would prompt at every renewal, and a renewal in the background would lose the new token.
+  - On iOS, a protected item can be replaced without a prompt (delete, then add). One design for both platforms was chosen, so Android isn't a weaker variant.
+- **What the unlock item gives:**
+  - **At start**, the saved session is marked `biometricLock`. The app reads the unlock item (one prompt) before it uses the refresh token.
+  - **An enrollment change** (a face or finger added or removed) makes the item unreadable on both platforms. The app then ends the session, and only a password sign-in can start another.
+  - **Nothing else changes:** the API still checks every renewal and request. Biometrics are not a server factor.
+  - **What it doesn't give:** on a jailbroken or rooted device, the refresh token at rest is protected by the device-only keychain class, not by the biometrics. **The owner is asked to confirm this trade-off**, or to choose protecting the token itself on iOS only.
+- **Turning it on and off:**
+  - It is offered on Security when the `auth.biometric_unlock` flag is on and the device has strong biometrics enrolled (`BIOMETRIC_STRONG`), which an authentication-bound key needs.
+  - Turning it on is confirmed with the biometrics (`authenticateAsync`, no passcode fallback). Then the item is written, and the session marked.
+  - Turning it off asks for nothing: the person already has the open app.
+  - It belongs to the saved session. Signing out, a session that ends, and a new sign-in all remove the item.
+- **At start:**
+  - `/unlock` asks once as it opens, then on each press.
+  - A cancelled or failed prompt keeps the session locked.
+  - "Sign in with your password instead" forgets the saved session without using its token. The API ends that session when it goes idle, or it can be signed out from another device's session list.
+  - Links to signed-in screens and to sign-in wait behind the lock.
+  - Retrying after the API was out of reach doesn't ask for the biometrics again.
+- **The organization's switch:** the flag can't be read before the session is unlocked. With the flag off, a device that turned unlock on drops it once the bootstrap says so.
+- **Dependency:** `expo-local-authentication` ~58.0.3 (Expo SDK 58's version, installed with `npx expo install`). The ERP's stack has no other way to check enrolled biometrics or to confirm them. `NSFaceIDUsageDescription` is set through both plugins, in English and Arabic (`app.json` `locales`).
+
+**Why:** SECURITY §3.8 and D-025, with a design that works on both platforms without prompting at every token rotation.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

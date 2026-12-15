@@ -178,7 +178,7 @@ There is one flag per module with a "Flag" value in §4.
 | Flag | Default | Purpose |
 |---|---|---|
 | `auth.employee_id_login` | on | Allow login by employee ID as well as email |
-| `auth.biometric_unlock` | on | Allow opt-in local biometric unlock on devices |
+| `auth.biometric_unlock` | on | Allow opt-in local biometric unlock on devices. Read by the app since P1-25: off hides the choice, and a device that turned it on drops it after its next unlock (D-085). |
 | `attendance.location_check` | off | Location-based attendance validation, with transparent consent and no continuous tracking |
 | `attendance.biometric_devices` | off | Biometric attendance device integration |
 | `documents.malware_scan` | off | Scan uploads with ClamAV |

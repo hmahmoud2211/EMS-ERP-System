@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-25, opt-in biometric unlock
+
+On branch `feature/biometric-unlock` (D-085).
+
+### Added
+
+- **Biometric unlock** on Security, where the organization's `auth.biometric_unlock` flag is on and the device has strong biometrics enrolled. Turning it on is confirmed with the biometrics; turning it off asks for nothing.
+- **`/unlock`:** with it on, the app asks for the biometrics at start, before the saved session's token is used. Cancelling keeps it locked; the password is always the alternative.
+  - Biometrics that changed since then end the session, so the next sign-in needs the password.
+  - Sign-in and signed-in links wait behind the lock.
+  - Retrying an out-of-reach API doesn't ask again.
+- **The organization's switch:** with the flag turned off, a device drops its lock after its next unlock.
+- **Dependency:** `expo-local-authentication` ~58.0.3. The Face ID usage text is in English and Arabic.
+
+### Changed
+
+- The session layer knows a `locked` state. A new sign-in, a sign-out, and a session that ends remove the unlock item.
+- Startup's Try again renews the session without restoring it from the start, so an unlocked session isn't asked to unlock again.
+
 ## 2026-12-15: P1-24, the administration screens
 
 On branch `feature/admin-screens` (D-084).

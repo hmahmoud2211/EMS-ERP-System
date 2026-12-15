@@ -30,7 +30,7 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 | Reset password | `/reset-password` | F | Opened by a deep link with a single-use token. Enforces the password policy. |
 | Verify email | `/verify-email` | D | Deep-link result. Like reset password, it opens signed in or not, so both sit outside `(auth)` (D-082). |
 | Forced password change | `/change-password-required` | F | When `must_change_password` is set. Behind sign-in; the protected layout holds the user here (D-082). |
-| Biometric unlock | `/unlock` | S | Local unlock before the stored refresh token is used (D-025) |
+| Biometric unlock | `/unlock` | S | Built (P1-25, D-085). Before the saved refresh token is used at start: one biometric prompt as it opens, Unlock to try again, or the password instead. Outside `(auth)`, like the email links; sign-in and signed-in links wait behind it. |
 
 ### Tabs (`app/(protected)/(tabs)/…`)
 
@@ -50,7 +50,7 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 | Edit contact details | `/profile/edit` | F | Self: the phone; the name and email stay the administrator's (D-083) |
 | Preferences | `/settings/preferences` | F | Self: language (with the reload confirmation from D-008; also saved for emails), appearance, time zone, and the digits in Arabic |
 | Time zone | `/settings/preferences/time-zone` | L | Self: the API's list, searched on the device, or this device's |
-| Security | `/settings/security` | D | Self |
+| Security | `/settings/security` | D | Self. Also the biometric unlock switch, where the `auth.biometric_unlock` flag and the device allow it (D-085). |
 | Change password | `/settings/security/password` | F | Self |
 | Two-step verification | `/settings/security/two-step` | S | Self: set up (password, the key by link or by hand, no QR code, a first code), recovery codes shown once, replace them or turn MFA off (step-up) (D-083) |
 | Signed-in devices | `/settings/security/sessions` | L | Self: sign out one other device, or all the others (step-up) |
@@ -100,7 +100,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Create or edit employee (placement, manager, head/lead flags, login link) | `/employees/new`, `/employees/[employeeId]/edit` | F | `employees.create` / `employees.update` |
 | Reporting line | `/employees/[employeeId]/reporting-line` | S | `employees.directory.view`. The manager chain up and the direct reports down. |
 
-**Phase 1 total:** planned at about 48 route files; built through P1-24, 62 route files and 4 layouts. Each route file only renders its screen, and most screens are thin over the shared list, form, and hub shells.
+**Phase 1 total:** planned at about 48 route files; built through P1-25, 63 route files and 4 layouts. Each route file only renders its screen, and most screens are thin over the shared list, form, and hub shells.
 
 ## 3. Phase 2: Shared Business Infrastructure
 

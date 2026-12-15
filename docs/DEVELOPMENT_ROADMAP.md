@@ -101,7 +101,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P1-22 | Must | Auth screens: forgot and reset password, verify email, forced password change, and the sign-in refinements (employee-code flag, language switch). Sign-in and MFA were built in P1-20 (D-080). **Done** (D-082). | Each screen is ≤ 150 lines and covers every state |
 | P1-23 | Must | Home (dashboard system and Phase-1 widgets), Work grid, More, profile, preferences, security (password, MFA, sessions). The Work grid came with P1-20. **Done** (D-083). | Verified on the iOS simulator |
 | P1-24 | Must | Administration: users, roles and permission editor, assignments, organization structure, members, audit, login history, security events, modules and flags, password policy, branding. Employees (HR's basic record) joined Work; members are the users list, as membership is derived (D-064). **Done** (D-084). | Verified on the iOS simulator against the real API |
-| P1-25 | Should | Opt-in biometric unlock (`expo-local-authentication`) | Device test on the simulator, where biometrics can be simulated |
+| P1-25 | Should | Opt-in biometric unlock (`expo-local-authentication`) | Device test on the simulator, where biometrics can be simulated. **Done** (D-085). |
 | P1-26 | Must | Phase gate: the full suite, simulator screenshots (EN/AR × light/dark), docs (SECURITY, API_CONVENTIONS, TESTING, CHANGELOG, IMPLEMENTATION_STATUS) | Acceptance criteria below are met |
 
 **Phase 1 acceptance criteria**
