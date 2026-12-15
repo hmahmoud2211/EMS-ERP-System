@@ -131,7 +131,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Document detail and versions | `/documents/[documentId]` | D | `documents.view`, plus confidentiality permissions; also the approvers of a document in approval, without any documents permission (D-092) |
 | Upload or new version | `/documents/upload` | F | `documents.create` (presigned upload flow) |
 | Document preview | `/documents/[documentId]/preview` | S | Short-lived URL. Access is logged. |
-| Global search | `/search` | S | Results filtered by permission |
+| Global search | `/search` | S | None of its own: each module finds only what the caller may open (D-094). A result opens its record's `link`. |
 | Calendar (month and agenda) | `/calendar` | S | `calendar.view` |
 | Event detail and form | `/calendar/[eventId]`, `/calendar/new` | D, F | `calendar.view` for the detail, and to answer an invitation; `calendar.events.create` or `calendar.events.manage` to plan and change |
 

@@ -125,7 +125,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P2-05 | Must | Notifications: in-app, push (Q-018), email (SMTP adapter), preferences, de-duplication, WebSocket push. **Done** (D-091); push is built without a gateway and stays off until Q-018 is answered. |
 | P2-06 | Must | Documents: folders, versions, presigned upload and download, MIME sniffing, size limits, optional ClamAV, access logs, retention policies. **Done** (D-092), with `file` fields in forms. The production storage server stays a deployment choice (R-019). |
 | P2-07 | Must | Calendar: work calendars, holidays, company events. **Done** (D-093) |
-| P2-08 | Should | Global search (`search_index`, indexers, permission-filtered queries) |
+| P2-08 | Should | Global search across modules, showing only what the caller may open, with Arabic-aware matching that list searches share. **Done** (D-094) |
 | P2-09 | Must | Finance structures: currencies, exchange rates, fiscal years and periods (locking), chart of accounts and control-account roles, journals, manual journal entries, `finance.interface.post` with I-1 to I-10 tests, analytic accounts, finance partners, cost centers |
 | P2-10 | Must | Mobile: Requests tab, Notifications tab, documents, calendar, search; admin screens for workflows, request types, forms, sequences, notification types, calendars, cost centers, and finance setup |
 | P2-11 | Must | Phase gate: all workflow-engine tests, posting invariant tests, screenshots, docs |

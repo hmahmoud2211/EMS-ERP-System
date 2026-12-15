@@ -25,7 +25,7 @@
 | JSON | Allowed only for validated configuration and payloads: form schemas and values (D-026), step conditions, audit diffs, outbox payloads, idempotency responses. **Never** for relational business data. |
 | Soft delete | `deleted_at` and `deleted_by_id` only on master data that other records reference (customers, products, …). Posted financial records, stock moves, and the audit log are **never** deleted (§27). |
 | Polymorphic references | `(entity_type, entity_id)` pairs are allowed only for generic attachments, links, the audit trail, outbox events, workflow instances, and source-document references. `entity_type` values are checked against a code registry. |
-| Text search | PostgreSQL full-text search plus the `pg_trgm` extension, through `search_index` (§13) |
+| Text search | The `pg_trgm` extension, on a generated `search_text` column of each searchable table (§13, D-094) |
 
 ## 2. Shared Reference Data (L0 kernel)
 
@@ -1112,11 +1112,25 @@ erDiagram
 
 ## 13. Search (module `search`, Phase 2)
 
-`search_index` has these columns: `id`, `organization_id`, `branch_id`, `department_id`, `entity_type`, `entity_id`, `title`, `subtitle`, `document` (tsvector built from AR and EN), `required_permission`, `updated_at`.
+**As built (P2-08, D-094; migration `6f0c2d7be914`).** The module has no table. The `search_index` sketched in Phase 0 would have been a second copy of every title, with its own permissions to keep right. Instead, each searchable table carries its own search text.
 
-- **Uniqueness:** `UQ(entity_type, entity_id)`.
-- **Indexes:** a GIN index on `document` and a trigram GIN index on `title`.
-- **Permissions:** when a query runs, results are filtered by `required_permission` and by data scope.
+- **`normalize_search(text)`** is an immutable SQL function that makes equal whatever a searcher shouldn't have to care about:
+  - letter case, and compatibility forms (NFKC), such as full-width letters and Arabic presentation forms;
+  - the forms of alef (`أ إ آ ٱ ا`), yaa (`ى ئ ي`), and waw (`ؤ و`); taa marbuta and haa (`ة ه`); the Persian yaa and kaf;
+  - Arabic, Persian, and Latin digits.
+  - Diacritics, tatweel, and invisible direction marks are left out.
+- **`search_text`** is a stored generated column: `normalize_search` of the columns a record is found by. PostgreSQL writes it with the record, so it can't fall behind. It has a GIN trigram index. The audit trail leaves it out.
+
+| Table | Found by |
+|---|---|
+| `employees` | `full_name_en`, `full_name_ar`, `work_email` |
+| `documents` | `number`, `title` |
+| `generic_requests` | `number` |
+| `calendar_events` | `title`, `location` |
+
+- **Never change `normalize_search` in place.** Stored columns and indexes hold its earlier results. A new version needs a migration that builds them again.
+- **The database's locale must be UTF-8, not `C`.** With `C`, `lower()` and trigrams ignore letters outside ASCII, so Arabic would be found but not ranked. The Compose image's default is right.
+- **Permissions:** there is none in the index. Each module's own query applies the caller's grants and scope.
 
 ## 14. Finance Core Structures (module `finance`, Phase 2; full ledger in Phase 7)
 

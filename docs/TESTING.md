@@ -169,6 +169,9 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
   - `app/modules/calendar/tests/support.py` (`Agenda`) makes an organization's people, work calendars, holidays, and events directly. `ahead(days, hour)` gives a time relative to today, and the reminder job takes `now`, so no test waits or depends on the date it runs.
   - `test_working_time.py` tests the working-day arithmetic as plain functions, one rule per case. `test_visibility.py` checks that an event's page, its place in the list, and `can_update` always agree.
   - Endpoints under another record's path, such as a calendar's holidays, name it as `parent` in the access-matrix table (`tests/support/api.py`).
+- **Global search** (from P2-08, D-094):
+  - `app/modules/search/tests/` installs every module with a source and switches all their flags on. `test_visibility.py` checks, source by source, that search finds exactly what the module's own list would show.
+  - A module that adds a `SearchSource` adds its cases there, through the factories in its `tests` package. `tests/shared/test_search.py` covers the normalization, one form per case.
 - **Never run pytest beside another pytest run:** every session drops and recreates the same `<database>_test`, so a second run breaks the first one's database partway through.
 - **Keep the machine awake during a full run** (on macOS, `caffeinate -is scripts/ci/backend-checks.sh`). If it sleeps for longer than an access token lasts (15 minutes), the test that was running gets a correct `401` and fails.
 - **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.

@@ -233,7 +233,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 - Every tenant-scoped table has a non-null `organization_id`. Foreign keys to other scoped tables must point within the same organization. Services validate this, and composite foreign keys enforce it where practical.
 - The active organization comes from the validated principal. `organization_id` is never accepted in request bodies or filters from internal users.
-- Cache keys, object-storage prefixes, WebSocket channels, job results, and search indexes all include the organization id.
+- Cache keys, object-storage prefixes, WebSocket channels, and job results all include the organization id. Global search has no index of its own to protect: it runs each module's isolated queries (D-094).
 - A cross-organization view (for example, group-level executive dashboards) is a separate, explicit permission with scope `all`. It is never a side effect of having several memberships.
 
 **Mandatory isolation tests**

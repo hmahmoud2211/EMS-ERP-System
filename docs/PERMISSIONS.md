@@ -129,7 +129,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `finance` (structures) | `finance.view` · `finance.accounts.view`, `finance.accounts.manage` · `finance.fiscal_years.manage` · `finance.periods.lock` (step-up) · `finance.journal_entries.view`, `finance.journal_entries.create`, `finance.journal_entries.post`, `finance.journal_entries.reverse` · `finance.exchange_rates.manage` · `finance.tax_codes.manage` · `finance.analytic_accounts.view` |
 | `integrations` | `integrations.view` · `integrations.manage` (step-up) |
 | `notifications` | `notifications.types.manage`: which notification types the organization sends, and whether by email and push. Organization-wide grants only. A user's own notifications, choices, and devices need no permission (§3). **Built (P2-05, D-091).** |
-| `search` | No permissions of its own. Results are filtered by the permission on each underlying record. |
+| `search` | No permissions of its own; every member may search. Each source needs its module's permission: `employees.directory.view`, `documents.view` (with the confidentiality levels), `approvals.requests.create` (one's own requests only), and `calendar.view`. Without it, that source finds nothing. **Built (P2-08, D-094).** |
 
 ### 4.3 Later Phases (core set; refined when each phase starts)
 

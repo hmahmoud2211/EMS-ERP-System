@@ -1729,6 +1729,31 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** attendance, leave, and service levels all need the same working-day arithmetic, so it lives below them. Requirements §22 ask for company events, meetings, and reminders.
 
+### D-094 · 2026-12-15 · Accepted — Global search as built (P2-08)
+
+- **No index table.** The Phase 0 sketch had a `search_index` filled through the outbox. It would have been a second copy of every title, late by a few seconds, with permissions of its own to keep in step. Instead, each searchable table has a generated `search_text` column with a trigram index, and search runs each module's own list query. **What search finds is exactly what the caller may open.**
+- **A module registers a source** (`registry.search.add_sources`): the record type, the app's route to one, the statement of its own list for this caller, and how a record shows. Sources so far:
+
+| Source | Found by | Who finds it |
+|---|---|---|
+| `employees.employee` | Names, work email | `employees.directory.view`. Current employees only, as in the directory. |
+| `documents.document` | Number, title | Whoever may read the document, with its confidentiality level |
+| `approvals.generic_request` | Number | Its requester |
+| `calendar.event` | Title, place | Whoever sees the event |
+
+- **An employee code is never searched,** because people also sign in with it (D-063), and the directory doesn't show it.
+- **`GET /search`** takes 2 to 100 characters. Every word, up to eight, must be somewhere in the record, in any order. `entity_type` narrows the types, and `limit` is at most 50 (20 by default).
+- **Order:** whole words before the starts of words, and those before their middles; then the record the query covers more of; then the newest. Similarity is comparable between modules, so the results mix.
+- **No next page.** `has_more` says whether some were left out. Paging through a ranking that changes with each edit would repeat and skip records, and each module's list has the rest.
+- **A module that is off finds nothing,** and so does a missing permission. Neither is an error.
+- **Normalization is PostgreSQL's `normalize_search`** (DATABASE_SCHEMA §13), on both sides of every comparison. The `q` of every list uses it too, which settles API_CONVENTIONS §6. A list's `q` still matches as one piece.
+- **Results come in the caller's language,** or the other one where a record has only that.
+- **`module.search`** stays off until the Phase 2 gate. The module has no table and no permission.
+
+**Deferred:** the text inside documents; synonyms and spelling mistakes; the codes and names of organization structures, which have their own lists; and the screen (P2-10).
+
+**Considered:** PostgreSQL full-text search. It has no Arabic stemming worth relying on for names and numbers, and it matches only from the start of a word, while people search for the middle of a document number.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

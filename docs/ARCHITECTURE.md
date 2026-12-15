@@ -192,7 +192,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `placement_provider` | the user's employee placement: branch, department path, team, reports (registered by `employees`, D-072) | the `access` resolver (data scopes), `users` narrow reads |
 | `membership_queries` | who belongs to which organization: current employees and live role assignments (added by `employees` and `access`, D-072) | `users` (`MembershipsDependency`) |
 | `dashboard_widgets`   | widget types and their data providers                                                                             | `dashboard`        |
-| `search_indexers`     | the indexable entities, with the permission filter for each                                                       | `search`           |
+| `search`              | its searchable record types (`SearchSource`): the app route, the statement its own list runs for the caller, and how a record shows (D-094) | `search`           |
 | `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |
 | `ai_tools`            | read-only, permission-aware query tools                                                                           | `ai_assistant`     |
 | `posting_providers`   | builders that turn source documents into accounting postings                                                      | `finance`          |
@@ -206,7 +206,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 ### 6.4 Cross-Module Communication
 
 1. **Synchronous calls** go through the target module's `interface.py`, and only in the allowed dependency direction (§7). `tests/core/test_module_boundaries.py` fails on any other import between modules (D-061).
-2. **Asynchronous reactions** use the **transactional outbox** (D-087). A service calls `emit()`, which adds an `outbox_events` row to the same transaction as its change. The worker then dispatches the event to the registered handlers, delivering it at least once, and every handler is idempotent. Examples: notifications, search indexing, and asset creation from goods receipts.
+2. **Asynchronous reactions** use the **transactional outbox** (D-087). A service calls `emit()`, which adds an `outbox_events` row to the same transaction as its change. The worker then dispatches the event to the registered handlers, delivering it at least once, and every handler is idempotent. Examples: notifications and asset creation from goods receipts.
    - Event types are named `<module>.<aggregate>.<verb>`. Each has a Pydantic payload model that carries ids and minimal facts, never restricted data.
    - The dispatcher takes one due event at a time with `FOR UPDATE SKIP LOCKED`, so several workers can run side by side. It runs all of the event's handlers in one savepoint and marks the event dispatched in the same commit.
    - Handlers never commit. If one fails, none of the handlers' changes are kept. The event is retried with exponential backoff (30 s, doubling, at most an hour) and left `failed` after the last attempt.
@@ -242,6 +242,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Audit logging, hash chains, security events                    | `shared/services/audit/` (writer, D-073), `modules/audit` (reader) | 1     |
 | Feature flags, module enablement, account security policy     | `shared/services/configuration.py`, `shared/services/account_policy.py` (kernel), `modules/settings` (storage, cache, API; D-074) | 1     |
 | Idempotency keys                                               | `core/idempotency.py`, `core/idempotency_middleware.py`, `shared/services/idempotency.py` (D-087) | 2 (built) |
+| Search sources and normalized text                             | `shared/services/search.py`, `search_column` in `shared/models/columns.py`, `normalized` and `containing` in `shared/services/query/` (D-094) | 2 (built) |
 | Transactional outbox and domain events                         | `shared/services/outbox.py`, `shared/services/outbox_dispatcher.py`, `workers/` (D-087) | 2 (built) |
 | Document numbering                                             | `shared/services/numbering.py` (types), `modules/settings` (formats, counters, `interface.allocate_number`) (D-088) | 2 (built) |
 | Status transitions (state machines declared in code)           | `shared/services/state_machine.py` (D-087)                      | 2 (built) |
@@ -512,7 +513,7 @@ approve() ─► emit() ─► outbox_events ─► dispatcher ─► describe()
 
 | Queue             | Jobs                                                                         |
 | ----------------- | ---------------------------------------------------------------------------- |
-| `default`       | Outbox dispatch, search indexing                                             |
+| `default`       | Outbox dispatch and scheduled jobs                                           |
 | `notifications` | Push and email delivery, reminders, escalations                              |
 | `reports`       | Large reports and exports (PDF, Excel, CSV), scheduled report delivery       |
 | `finance`       | Depreciation runs, payroll calculation, exchange-rate imports (later phases) |
@@ -548,7 +549,7 @@ Run the worker with `uv run celery -A app.workers.celery_app worker --queues def
 
 | Area                | Design                                                                                                                                                                                                                                                 |
 | ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Global search       | A `search_index` table built on PostgreSQL full-text search plus `pg_trgm`, fed by outbox events through registered `search_indexers`. Permission filters are applied when the query runs.                                                       |
+| Global search       | `GET /search` runs one query per registered source (`registry.search`), each built on the statement of that module's own list, and ranks the matches by trigram similarity (`pg_trgm`). Nothing is copied into an index table (D-094). |
 | Reporting           | Reports declared in code through `report_definitions`, each with KPI definitions documented next to it. Heavy reports run on the `reports` queue. Exports to PDF, Excel, and CSV. Results are always filtered by the user's permissions.           |
 | PDF                 | HTML templates rendered on the server. The engine must shape Arabic correctly, so **WeasyPrint** is proposed (it uses HarfBuzz and Pango); it will be verified in Phase 4 before adoption. Documents are bilingual and branded per organization. |
 | Documents           | Versioned files in a private bucket, with metadata in PostgreSQL. Uploads and downloads use presigned URLs (D-092). A file belongs to at most one record, whose module decides who may read it. Linking library documents to other modules' records (`document_links`) comes with the first module that needs it.                                                                       |

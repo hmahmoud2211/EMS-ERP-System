@@ -2,6 +2,21 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-08, global search
+
+On branch `feature/search` (D-094).
+
+### Added
+
+- **Global search:** `GET /search` finds employees, documents, one's own requests, and calendar events by any part of their words, the best matches first. It finds only what the caller may open in each module.
+- **Flag:** `module.search` (off until the Phase 2 gate).
+- **For modules:** `registry.search` and `search_column`, with which a module makes its records searchable.
+
+### Changed
+
+- **List searches (`q`) understand Arabic:** diacritics, the forms of alef, yaa, hamza, and taa marbuta, and Arabic or Persian digits make no difference.
+- `employees`, `documents`, `generic_requests`, and `calendar_events` have a generated `search_text` column with a trigram index (migration `6f0c2d7be914`, which adds the `pg_trgm` extension).
+
 ## 2026-12-15: P2-07, the calendar
 
 On branch `feature/calendar` (D-093).
