@@ -92,7 +92,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P1-13 | Must | `audit`: writer, append-only trigger, per-organization hash chain, redaction, viewer API, security events, login history. **Done** (D-073). | Immutability and chain-verification tests |
 | P1-14 | Must | `settings`: module settings and feature flags (cached); `GET /me/bootstrap`; the per-organization password and MFA policy, branding, and the `426` app-version check deferred to it. **Done** (D-074). | Bootstrap contract test |
 | P1-15 | Must | CLIs: super-admin bootstrap (credentials from env or a prompt), permission sync, **synthetic** seed (labelled). **Done** (D-075). | Idempotent re-runs |
-| P1-16 | Must | Mobile foundation: Expo app (pinned SDK), TypeScript strict, ESLint/Prettier/import rules, Jest with React Native Testing Library, path alias | `lint`, `typecheck`, and `test` are green |
+| P1-16 | Must | Mobile foundation: Expo app (pinned SDK), TypeScript strict, ESLint/Prettier/import rules, Jest with React Native Testing Library, path alias. **Done** (D-076). | `lint`, `typecheck`, and `test` are green |
 | P1-17 | Must | Theme system (DESIGN_SYSTEM): tokens, `createStyles`, light/dark/system, branding override, fonts | Tokens are snapshot-tested. No colour literals (ESLint). |
 | P1-18 | Must | i18n: AR/EN resources per module, RTL switching with the reload flow (D-008), number and date formatting (Q-010) | RTL tests |
 | P1-19 | Must | API layer: Axios client, interceptors, single-flight refresh, `ApiError`, generated OpenAPI types, query-key factories | Hook tests with a mocked transport cover refresh concurrency |

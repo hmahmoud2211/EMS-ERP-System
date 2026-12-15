@@ -39,7 +39,16 @@ Run these from the repository root. Docker Desktop must be running, with `docker
 6. pytest
 7. `pip-audit` on the locked dependencies
 
-The mobile commands (`npm test`, lint, typecheck) are added with the mobile foundation (P1-16).
+Mobile (needs Node.js 24; run from `mobile/`):
+
+| Purpose | Command |
+|---|---|
+| Every mobile check (the same steps as CI) | `scripts/ci/mobile-checks.sh` (from the repository root) |
+| Tests | `npm test` |
+| One test file | `npm test -- src/features/startup/tests/StartupScreen.test.tsx` |
+| Lint, format, and types | `npm run lint && npm run format:check && npm run typecheck` |
+
+`mobile-checks.sh` runs `npm ci`, ESLint (warnings fail), the Prettier check, TypeScript, Jest (`--ci`), and `npm audit` on the runtime dependencies at the `high` level (D-076).
 
 ## 3. Backend Test Layout
 
@@ -50,6 +59,7 @@ The mobile commands (`npm test`, lint, typecheck) are added with the mobile foun
 | `backend/tests/db/` | Migrations (upgrade, drift check, downgrade, upgrade again on a scratch database), database roles and privileges, savepoint isolation, the base model mixins |
 | `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, the shared field types, the usage-check registry, advisory locks, feature-flag declarations and the account security policy, and the audit writer (`shared/audit/`: capture, redaction, savepoints, chains, tampering, append-only privileges and triggers, concurrent commits) |
 | `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP clients (`http.py`, including `module_client`), the authentication and authorization doubles (`access.py`), the endpoint table and request helpers (`api.py`), schema-test helpers (`constraints.py`), advisory-lock inspection (`locks.py`), and security-event queries (`audit.py`) |
+| `mobile/src/**/tests/` | Mobile tests beside the code they cover: Jest with `jest-expo` and React Native Testing Library (`render` is asynchronous in version 14). `@/` resolves to `mobile/src/`. |
 | `backend/app/modules/<module>/tests/` | Each module's own tests (D-057). `organizations` and `employees` each have an access matrix over all of their endpoints, API tests per resource, and database-constraint tests. `employees` also tests its public interface, the structure usage checks, and the locks its rules take. `access` compares `effective_access` with the resolver over the whole catalogue (`test_effective.py`). `settings` tests the policies through real sign-in and the real resolver (`test_policy_enforcement.py`) and the bootstrap contract (`test_bootstrap_contract.py`). |
 
 ## 4. Test Database Lifecycle

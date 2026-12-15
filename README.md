@@ -12,7 +12,7 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
 | Folder | Contents |
 |---|---|
 | `backend/` | FastAPI API, Alembic migrations, backend tests |
-| `mobile/` | Expo app (from P1-16) |
+| `mobile/` | Expo app (SDK 58, Expo Router, TypeScript strict) |
 | `infrastructure/` | Docker support files, later Nginx and monitoring |
 | `scripts/` | Repository tooling: the file-length check and the CI scripts |
 | `docs/` | Requirements, architecture, and decisions |
@@ -70,6 +70,14 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    uv run uvicorn app.main:create_app --factory --reload --no-access-log
    ```
 
+6. Run the mobile app (Node.js 24). Press `i` to open the iOS simulator in Expo Go:
+
+   ```sh
+   cd mobile
+   npm ci
+   npx expo start
+   ```
+
 ## Checks
 
 The same scripts run locally and in GitHub Actions:
@@ -77,6 +85,7 @@ The same scripts run locally and in GitHub Actions:
 ```sh
 scripts/ci/repository-checks.sh   # file-length check, its self-tests, secret scan
 scripts/ci/backend-checks.sh      # ruff, mypy, migrations, pytest, dependency audit
+scripts/ci/mobile-checks.sh       # eslint, prettier, tsc, jest, dependency audit
 ```
 
 Mailpit's inbox is at <http://localhost:8025>. Development data is always synthetic.

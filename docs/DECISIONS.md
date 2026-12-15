@@ -516,7 +516,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
   - The workflow token is read-only (`permissions: contents: read`).
 - **gitleaks** (MIT) scans the whole git history. `.gitleaks.toml` extends the default rules. Each allowlist entry must be narrow and give its reason. The first entry covers the example `Idempotency-Key` UUIDs in API_CONVENTIONS.
 - **mypy** (strict) also checks the tests and the migrations.
-- The mobile job is added with P1-16.
+- The mobile job is added with P1-16. *Done: `scripts/ci/mobile-checks.sh` (D-076).*
 
 **Why:** Rule §25 and SECURITY §18. There is no GitHub repository yet, so CI must be fully runnable locally.
 
@@ -1112,6 +1112,30 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - Going through the services keeps one set of rules for every write. A command can't create a record the API would refuse.
 - A single bootstrap path, refused once it has done its job, means a super admin is never made silently. The recovery case needs the same access that could change the database directly.
 - Environment variables suit automated deployments, and prompts suit an operator at a terminal. Neither leaves a secret where it could leak.
+
+---
+
+### D-076 · 2026-12-15 · Accepted — The mobile foundation (P1-16)
+
+**Decision:**
+
+- **Versions.** Expo SDK 58, the latest stable release, with React Native 0.88, React 19.3, TypeScript 6.0, and Expo Router 58. Exact pins are in `mobile/package.json` and `package-lock.json`. Expo packages are added with `npx expo install`, so their versions match the SDK.
+- **`react-dom` is a dependency** although the app doesn't target the web. Expo Router's web tabs depend on packages that need it. Without a pin, npm picks a `react-dom` that requires a newer React than the SDK's, and the install fails. `npx expo install react-dom` pins the SDK's version. Relaxing npm's peer checks (`legacy-peer-deps`) was rejected, because it would hide real conflicts.
+- **Layout.** Routes live in `mobile/app/` (Expo Router's default) and everything else in `mobile/src/` (Rule §5). Expo's current templates put routes in `src/app/`; this project doesn't, and `src/app/` must never be created, because the router would then prefer it. The template's `AGENTS.md`, Claude settings, and licence file were removed: CLAUDE.md governs this repository.
+- **TypeScript.** `strict`, plus `noUncheckedIndexedAccess`, `noImplicitOverride`, `noImplicitReturns`, and `noFallthroughCasesInSwitch`. TypeScript 6 no longer loads `@types` packages automatically, so `types` lists `jest`. `@/*` maps to `src/*`, in `tsconfig.json` and in Jest's `moduleNameMapper`.
+- **ESLint** uses `eslint-config-expo` (flat config, with its import rules) and `eslint-config-prettier`. Warnings fail the run. The project's own rules:
+  - `import/no-cycle`;
+  - another feature is imported only through its `index.ts` (`@/features/<name>/...` deeper paths are refused, Rule §6);
+  - route files, screens, and components can't import `axios` or call `fetch` (Rule §8).
+- **Prettier:** single quotes, trailing commas, 100 columns.
+- **Jest:** `jest-expo` with React Native Testing Library 14, whose `render` is asynchronous and whose matchers load with the library.
+- **CI.** `scripts/ci/mobile-checks.sh` runs `npm ci`, ESLint, Prettier, TypeScript, Jest, and `npm audit`. The workflow's `mobile` job calls it.
+  - **The audit gate is high and critical findings in the runtime dependencies** (`--omit=dev --audit-level=high`).
+  - SDK 58 carries moderate advisories in `minimatch`, through Expo's build tooling (`@expo/fingerprint`): GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4. That tooling matches the project's own patterns at build time. npm's only fix is a downgrade to SDK 52. Revisit with each SDK upgrade.
+- **The first route** renders `StartupScreen` (`features/startup`), which shows the app name from the app config while the app gets ready. Session restore and the bootstrap call join it in P1-20.
+- **App config.** The name is `EMS ERP` and the scheme is `emserp` (the links in emails, D-067). `userInterfaceStyle` is `automatic`, so dark mode follows the system until the theme system arrives (P1-17). Typed routes are on.
+
+**Why:** Rule §1 names the stack. The lint rules turn Rules §6 and §8 into checks, instead of relying on review. The audit gate fails on what matters at run time, and the accepted advisories are recorded instead of being ignored silently.
 
 ---
 

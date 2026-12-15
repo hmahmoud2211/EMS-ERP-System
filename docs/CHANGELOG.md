@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-16, the mobile foundation
+
+On branch `feature/mobile-foundation`.
+
+### Added
+
+- **`mobile/`**: Expo SDK 58, React Native 0.88, TypeScript 6 (strict), and Expo Router, with routes in `app/` and the code in `src/`, imported through `@/` (D-076).
+- ESLint (Expo's flat config, Prettier-compatible, warnings fail) with the project's rules: no import cycles, other features only through their `index.ts`, and no `axios` or `fetch` in routes, screens, and components.
+- Prettier, Jest with `jest-expo` and React Native Testing Library, and the `lint`, `format`, `format:check`, `typecheck`, and `test` scripts.
+- The first route and `StartupScreen`, which shows the app name while the app gets ready.
+- `scripts/ci/mobile-checks.sh` and the workflow's `mobile` job. The dependency audit fails on high and critical findings in the runtime dependencies.
+
 ## 2026-12-15: P1-15, the command-line tools
 
 On branch `feature/cli`.

@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-15 are done and merged into `main`, the last on the branch `feature/cli`. The backend part of Phase 1 is complete. Next is P1-16 (the Expo foundation of the mobile app).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-16 are done and merged into `main`, the last on the branch `feature/mobile-foundation`. The backend part of Phase 1 is complete, and the mobile app has its foundation. Next is P1-17 (the theme system).
 
 ## Completed
 
@@ -107,6 +107,12 @@
 | | **`seed`:** the synthetic `SYN-DEMO` organization: 2 branches, 6 departments, 2 teams, 7 positions, 8 people with accounts and employee records, and 5 role assignments. Every code starts with `SYN-` and every name says "Synthetic"; accounts are at `@ems-demo.example`. Refused in production and without a super admin; a second run adds only what is missing. |
 | | **Tests:** 34 in `tests/cli`, plus a boundary test (no module imports `app.cli`). Mutation check: 22 of 22 caught, after one added test. A smoke run on a throwaway database ran every command and every refusal, and the database was then dropped. |
 | | **Docs:** DECISIONS D-075; ARCHITECTURE §4, §6; PERMISSIONS §5.1; SECURITY §3.1, §9; DATABASE_SCHEMA §5; TESTING; README; CLAUDE.md commands; `.env.example`; DEVELOPMENT_ROADMAP |
+| 2026-12-15 | **P1-16 mobile foundation**, on branch `feature/mobile-foundation`: |
+| | **App:** Expo SDK 58, React Native 0.88, React 19.3, TypeScript 6 (strict, plus stricter index and return checks), Expo Router with typed routes; routes in `mobile/app/`, code in `mobile/src/`, the `@/` alias (D-076) |
+| | **Tooling:** ESLint (Expo's flat config with Prettier; rules against import cycles, deep imports into other features, and network calls in routes, screens, and components), Prettier, Jest with `jest-expo` and React Native Testing Library |
+| | **First route:** `StartupScreen` (`features/startup`) with its screen hook and a test. The app bundles for iOS (`expo export`) and runs in Expo Go on the iOS 27.2 simulator (iPhone 17); `expo-doctor` passes 20 of 20 checks. |
+| | **CI:** `scripts/ci/mobile-checks.sh` and the `mobile` job; `npm audit` gates high and critical runtime findings; the accepted moderate `minimatch` advisories in Expo's build tooling are recorded in D-076 |
+| | **Docs:** DECISIONS D-076; CLAUDE.md commands; TESTING; README; DEVELOPMENT_ROADMAP |
 
 ## Modules
 
@@ -114,7 +120,7 @@
 |---|---|
 | Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09 to P1-11), access (P1-12), audit (P1-13), settings (P1-14, flags, module switches, policies, branding, bootstrap), and the command-line tools (P1-15); backend only, the mobile screens follow the mobile foundation (P1-16) |
 | In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09, data scopes, memberships, field masking, and the body size limit in P1-12, the audit writer in P1-13, flags, the module check, the account policy, and the app-version check in P1-14) |
-| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 is the mobile app (P1-16 to P1-25) and the phase gate (P1-26). |
+| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 is the mobile app (P1-17 to P1-25) and the phase gate (P1-26). |
 
 ## Known Issues and Blockers
 
@@ -132,7 +138,8 @@
 | Not yet in `organizations` | Logo (Phase 2; the brand colours are in `settings` since P1-14); cost centers (Phase 2); endpoints to read currencies and countries (with the first screen that needs them) |
 | Not yet in `employees` | `employees.export` (with the shared export service) (D-062). Structure changes (moving a team, limiting a department to a branch) don't move employees; HR updates the placement, and the next placement change is checked again (D-059). |
 | No GitHub repository and no `gh` CLI | CI passes locally with the same scripts. Running it on GitHub needs a repository that the owner creates or authorizes. |
-| The folder name still contains a space (R-013) | The backend is unaffected. **Rename the folder to `ems-erp` before the first native iOS build (P1-16).** Afterwards run `uv sync` in `backend/`. |
+| The folder name still contains a space (R-013) | The backend is unaffected, and the app runs in Expo Go, which needs no native build. **Rename the folder to `ems-erp` before the first native (development) build.** Afterwards run `uv sync` in `backend/` and `npm ci` in `mobile/`. |
+| App icon and splash image | `mobile/assets/` holds Expo's template images until EMS supplies its brand assets (DESIGN_SYSTEM: the brand colours are placeholders too). |
 | Object storage server for staging and production (R-019) | The MinIO community edition is archived. Development uses the Chainguard build. Choose the production server before P2-06. |
 | Deferred from P1-05 | The request-body size limit was built in P1-12 and the `426` app-version check in P1-14. Rate limiting exists since P1-09 for the auth routes. The storage readiness check comes with P2-06. (The check that every route declares a permission or an explicit marker was built in P1-08, as a startup check.) |
 | Deferred from P1-02 | The backend `Dockerfile` and the `api` and `worker` Compose services: added when the first background job or a deployment needs them. Until then the API runs with `uv run uvicorn`. |
@@ -166,11 +173,9 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 
 ## Next Recommended Task
 
-**P1-16 Expo foundation** (DEVELOPMENT_ROADMAP §4, ARCHITECTURE §5, DEVELOPMENT_RULES §5–§9, D-020):
+**P1-17 Theme system** (DESIGN_SYSTEM, Rules §17–§18, D-041):
 
-1. Create `mobile/` with Expo (SDK of the current stable release), TypeScript strict, and Expo Router, following the Rule §5 layout and the `@/` alias for `src/`.
-2. ESLint, Prettier, and type checking; Jest with React Native Testing Library; the `npm run lint`, `format:check`, `typecheck`, and `test` scripts.
-3. Add the mobile checks to `scripts/ci/` and the CI workflow, and include `mobile/` in the file-length check.
-4. Update the CLAUDE.md commands, TESTING, and README.
-
-Before the first native iOS build, rename the folder to `ems-erp` (R-013).
+1. Semantic tokens in `mobile/src/theme/`: colours for light and dark, typography, spacing, radius, shadows, icon sizes, durations, and breakpoints. Raw values appear only in the token files.
+2. `createStyles` returning a `useStyles()` hook; `ThemeProvider` with light, dark, and system modes; the organization's brand colours applied only when they pass the contrast check.
+3. IBM Plex Sans and IBM Plex Sans Arabic through `@expo-google-fonts`.
+4. An ESLint rule that refuses colour literals outside the token files; snapshot tests of the tokens.
