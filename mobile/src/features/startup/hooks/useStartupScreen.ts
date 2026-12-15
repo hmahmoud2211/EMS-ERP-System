@@ -1,10 +1,23 @@
 import Constants from 'expo-constants';
 
+import { restoreSession } from '@/providers/session';
+import { type AuthStatus, useAuthStore } from '@/stores/authStore';
+
 export interface StartupScreenState {
   appName: string;
+  status: AuthStatus;
+  upgradeRequired: boolean;
+  retry: () => void;
 }
 
-/** What the startup screen shows while the app gets ready. Session restore joins it in P1-20. */
+/** The first screen: it waits for the saved session, then hands over to sign-in or Home. */
 export function useStartupScreen(): StartupScreenState {
-  return { appName: Constants.expoConfig?.name ?? '' };
+  const status = useAuthStore((state) => state.status);
+  const upgradeRequired = useAuthStore((state) => state.upgradeRequired);
+  return {
+    appName: Constants.expoConfig?.name ?? '',
+    status,
+    upgradeRequired,
+    retry: () => void restoreSession(),
+  };
 }

@@ -1,32 +1,38 @@
+import { Redirect } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator } from 'react-native';
 
-import { createStyles, useTheme } from '@/theme';
+import { AppText, ScreenContainer, StateMessage, UpgradeRequiredState } from '@/components';
+import { ROUTES } from '@/config/routes';
+import { useTheme } from '@/theme';
 
 import { useStartupScreen } from '../hooks/useStartupScreen';
 
 export function StartupScreen() {
-  const { appName } = useStartupScreen();
   const { t } = useTranslation();
-  const styles = useStyles();
   const { colors } = useTheme();
+  const { appName, status, upgradeRequired, retry } = useStartupScreen();
+  if (status === 'signedIn') return <Redirect href={ROUTES.home} />;
+  if (status === 'signedOut') return <Redirect href={ROUTES.login} />;
   return (
-    <View style={styles.container}>
-      <Text style={styles.title} accessibilityRole="header">
-        {appName}
-      </Text>
-      <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
-    </View>
+    <ScreenContainer centered>
+      {upgradeRequired ? (
+        <UpgradeRequiredState />
+      ) : status === 'unreachable' ? (
+        <StateMessage
+          icon="cloud-off-outline"
+          title={t('states.offlineTitle')}
+          message={t('startup.unreachable')}
+          action={{ label: t('actions.retry'), onPress: retry }}
+        />
+      ) : (
+        <>
+          <AppText variant="headline" align="center" accessibilityRole="header">
+            {appName}
+          </AppText>
+          <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
+        </>
+      )}
+    </ScreenContainer>
   );
 }
-
-const useStyles = createStyles((theme) => ({
-  container: {
-    flex: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: theme.spacing.lg,
-    backgroundColor: theme.colors.background,
-  },
-  title: { ...theme.typography.headline, color: theme.colors.textPrimary },
-}));
