@@ -1,0 +1,219 @@
+"""`seed`: the synthetic demo organization, complete after one run, unchanged by the next."""
+
+import uuid
+from collections import Counter
+
+import pytest
+from sqlalchemy import func, select, update
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.cli.bootstrap_admin import bootstrap_admin
+from app.cli.inputs import CliError, Inputs
+from app.cli.runtime import Runtime
+from app.cli.seed import seed
+from app.cli.seed.data import EMAIL_DOMAIN, PEOPLE
+from app.cli.seed.people import email_of
+from app.core.config import Environment
+from app.modules.access.models import Role, RoleAssignment
+from app.modules.access.services.effective import effective_access
+from app.modules.employees.models import Employee
+from app.modules.organizations.models import Branch, Department, JobPosition, Organization, Team
+from app.modules.users.models import User
+from app.modules.users.services.passwords import passwords_for
+from app.shared.services.scope import DataScope
+from tests.cli.conftest import ADMIN, ORGANIZATION, given
+
+SEED_PASSWORD = "pewter-orchard-73-kite"
+EXPECTED = {
+    Organization: 1,
+    Branch: 2,
+    Department: 6,
+    Team: 2,
+    JobPosition: 7,
+    Employee: 8,
+}
+
+
+async def seeded(session: AsyncSession, model: type[object]) -> int:
+    """Rows of the synthetic organization (the organization itself, by its code)."""
+    column = model.code if model is Organization else model.organization_id  # type: ignore[attr-defined]
+    target = "SYN-DEMO" if model is Organization else await demo_id(session)
+    statement = select(func.count()).select_from(model).where(column == target)
+    return int((await session.execute(statement)).scalar_one())
+
+
+async def demo_id(session: AsyncSession) -> uuid.UUID:
+    statement = select(Organization.id).where(Organization.code == "SYN-DEMO")
+    found: uuid.UUID = (await session.execute(statement)).scalar_one()
+    return found
+
+
+async def demo_assignments(session: AsyncSession) -> Counter[str]:
+    statement = (
+        select(Role.code)
+        .join(RoleAssignment, RoleAssignment.role_id == Role.id)
+        .where(
+            RoleAssignment.organization_id == await demo_id(session),
+            RoleAssignment.revoked_at.is_(None),
+        )
+    )
+    return Counter((await session.execute(statement)).scalars())
+
+
+@pytest.fixture
+async def bootstrapped(runtime: Runtime) -> None:
+    await bootstrap_admin(runtime, given(**ADMIN, **ORGANIZATION))
+
+
+async def test_refuses_in_production(runtime: Runtime) -> None:
+    settings = runtime.settings.model_copy(update={"app_environment": Environment.PRODUCTION})
+    production = Runtime(settings, runtime.session, runtime.registry)
+    with pytest.raises(CliError, match="never runs in production"):
+        await seed(production, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+
+
+async def test_needs_a_super_admin(runtime: Runtime) -> None:
+    with pytest.raises(CliError, match="Run bootstrap-admin first"):
+        await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_builds_the_synthetic_organization(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    message = await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+
+    assert message.startswith("Synthetic organization SYN-DEMO. Created: organizations 1, ")
+    assert SEED_PASSWORD not in message
+    for model, expected in EXPECTED.items():
+        assert await seeded(db_session, model) == expected, model.__name__
+    assert await demo_assignments(db_session) == Counter(
+        {
+            "general_manager": 1,
+            "department_manager": 1,
+            "hr_manager": 1,
+            "hr_officer": 1,
+            "finance_manager": 1,
+        }
+    )
+    accounts = (
+        await db_session.execute(select(User).where(User.email.endswith(f"@{EMAIL_DOMAIN}")))
+    ).scalars()
+    by_email = {user.email: user for user in accounts}
+    assert set(by_email) == {email_of(person) for person in PEOPLE}
+    passwords = passwords_for(runtime.settings)
+    for user in by_email.values():
+        assert user.password_hash is not None
+        assert await passwords.verify(user.password_hash, SEED_PASSWORD)
+        assert not user.must_change_password
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_every_record_is_labelled_synthetic(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+
+    named = (
+        select(Branch.code, Branch.name_en).where(Branch.organization_id == organization_id),
+        select(Department.code, Department.name_en).where(
+            Department.organization_id == organization_id
+        ),
+        select(Team.code, Team.name_en).where(Team.organization_id == organization_id),
+        select(JobPosition.code, JobPosition.title_en).where(
+            JobPosition.organization_id == organization_id
+        ),
+    )
+    for statement in named:
+        for code, name in await db_session.execute(statement):
+            assert code.startswith("SYN-"), code
+            assert name is not None
+            assert "Synthetic" in name, name
+    employees = (
+        await db_session.execute(
+            select(Employee.full_name_en, Employee.work_email).where(
+                Employee.organization_id == organization_id
+            )
+        )
+    ).all()
+    for name, email in employees:
+        assert name is not None
+        assert "Synthetic" in name, name
+        assert email is not None
+        assert email.endswith(".example"), email
+    assert EMAIL_DOMAIN.endswith(".example")
+    organization = await db_session.get(Organization, organization_id)
+    assert organization is not None
+    assert organization.legal_name_en is not None
+    assert "synthetic" in organization.legal_name_en.lower()
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_a_second_run_changes_nothing_and_asks_for_no_password(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    counts = [await seeded(db_session, model) for model in EXPECTED]
+
+    message = await seed(runtime, given())
+
+    assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
+    assert [await seeded(db_session, model) for model in EXPECTED] == counts
+    assert sum((await demo_assignments(db_session)).values()) == 5
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_a_revoked_role_is_given_back(runtime: Runtime, db_session: AsyncSession) -> None:
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    hr_officer = select(Role.id).where(Role.code == "hr_officer", Role.organization_id.is_(None))
+    await db_session.execute(
+        update(RoleAssignment)
+        .where(RoleAssignment.role_id == hr_officer.scalar_subquery())
+        .values(revoked_at=func.now())
+    )
+
+    message = await seed(runtime, given())
+
+    assert "Created: role assignments 1." in message
+    assert (await demo_assignments(db_session))["hr_officer"] == 1
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_people_get_their_roles_access(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    rows = await db_session.execute(select(User.email, User.id))
+    ids = {row.email: row.id for row in rows}
+
+    manager = ids[email_of(PEOPLE[0])]
+    access = await effective_access(db_session, runtime.registry, manager, organization_id)
+    assert access.mfa_enrollment_required  # general_manager requires MFA
+
+    technician = ids[email_of(PEOPLE[-1])]
+    access = await effective_access(db_session, runtime.registry, technician, organization_id)
+    assert not access.mfa_enrollment_required
+    # No role of their own: the employee template, over their organization.
+    assert access.permissions == {
+        "employees.directory.view": DataScope.ORGANIZATION,
+        "organizations.view": DataScope.ORGANIZATION,
+    }
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_password_is_asked_for_once(runtime: Runtime) -> None:
+    """Typed and confirmed once in a terminal, then used for every account."""
+    prompts: list[str] = []
+
+    def ask_hidden(label: str) -> str:
+        prompts.append(label)
+        return SEED_PASSWORD
+
+    await seed(runtime, Inputs({}, interactive=True, ask_hidden=ask_hidden))
+
+    assert prompts == [
+        "Password for the synthetic accounts: ",
+        "Password for the synthetic accounts again: ",
+    ]

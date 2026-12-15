@@ -49,3 +49,14 @@ def test_the_rule_catches_a_direct_import() -> None:
     assert _allowed("employees", "app.modules.organizations.tests.factories", in_tests=True)
     assert _allowed("employees", "app.modules.organizations.interface.Team", in_tests=False)
     assert _allowed("employees", "app.modules.employees.models.Employee", in_tests=False)
+
+
+def test_no_module_imports_the_command_line_tools() -> None:
+    """`app/cli` composes the modules, like the app factory (D-075): it is never imported back."""
+    violations = [
+        f"{path.relative_to(MODULES_ROOT)}: {imported}"
+        for path in sorted(MODULES_ROOT.rglob("*.py"))
+        for imported in _imported_modules(path)
+        if imported == "app.cli" or imported.startswith("app.cli.")
+    ]
+    assert violations == []
