@@ -155,6 +155,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "audit.security_events.view",
             "audit.login_history.view",
             *SETTINGS_ADMIN,
+            "notifications.types.manage",
         ),
     ),
     "employee": (

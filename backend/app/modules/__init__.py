@@ -13,4 +13,5 @@ INSTALLED_MODULES: tuple[str, ...] = (
     "audit",
     "settings",
     "approvals",
+    "notifications",
 )

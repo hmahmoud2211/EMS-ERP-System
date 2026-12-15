@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "notifications": {
+      "types": {
+        "manage": "Choose which notifications the organization sends, and whether by email and push"
+      }
+    }
+  },
+  "emails": {
+    "notifications": {
+      "notification": {
+        "body": "You have a new notification in EMS ERP. Sign in to the app to see it.",
+        "action": "Open in the app"
+      }
+    }
+  },
+  "notifications": {
+    "notifications": {
+      "fallback": {
+        "title": "Notification",
+        "body": "Open the app to see it.",
+        "preview": "You have a new notification"
+      }
+    }
+  }
+}

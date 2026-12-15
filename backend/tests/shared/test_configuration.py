@@ -53,6 +53,10 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "module.employees": True,
         # Phase 1-2 modules stay off until their phase gate (MODULE_REGISTRY §5).
         "module.approvals": False,
+        "module.notifications": False,
+        "notifications.email": True,
+        # Off until the owner chooses a push gateway (Q-018).
+        "notifications.push": False,
     }
 
 

@@ -33,6 +33,7 @@ UNSUPPORTED: Final = {
     "users_confirm_totp_enrollment",
     "users_replace_recovery_codes",
     "auth_confirm_identity",
+    "notifications_register_device",
 }
 
 

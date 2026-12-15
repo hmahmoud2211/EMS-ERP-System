@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "notifications": {
+      "types": {
+        "manage": "اختيار الإشعارات التي ترسلها المؤسسة، وإرسالها بالبريد الإلكتروني والإشعارات الفورية"
+      }
+    }
+  },
+  "emails": {
+    "notifications": {
+      "notification": {
+        "body": "لديك إشعار جديد في نظام EMS ERP. سجّل الدخول إلى التطبيق للاطلاع عليه.",
+        "action": "فتح في التطبيق"
+      }
+    }
+  },
+  "notifications": {
+    "notifications": {
+      "fallback": {
+        "title": "إشعار",
+        "body": "افتح التطبيق للاطلاع عليه.",
+        "preview": "لديك إشعار جديد"
+      }
+    }
+  }
+}
