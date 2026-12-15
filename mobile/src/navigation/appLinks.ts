@@ -22,6 +22,12 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     route: (documentId) => ({ pathname: ROUTES.document, params: { documentId } }),
   },
   {
+    // The API names somebody's page in the staff directory, which the app shows to whoever may
+    // only read that, too.
+    pattern: new RegExp(`^/directory/${ID}$`),
+    route: (employeeId) => ({ pathname: ROUTES.employee, params: { employeeId } }),
+  },
+  {
     pattern: new RegExp(`^/calendar/${ID}$`),
     route: (eventId) => ({ pathname: ROUTES.calendarEvent, params: { eventId } }),
   },

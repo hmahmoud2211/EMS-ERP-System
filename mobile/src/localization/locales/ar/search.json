@@ -1,0 +1,21 @@
+{
+  "placeholder": "ابحث عن أشخاص ومستندات وغير ذلك",
+  "kind": "النوع",
+  "kinds": {
+    "employees": {
+      "employee": "الأشخاص"
+    },
+    "documents": {
+      "document": "المستندات"
+    },
+    "approvals": {
+      "generic_request": "طلباتي"
+    },
+    "calendar": {
+      "event": "الأحداث"
+    }
+  },
+  "more": "هذه أقرب النتائج. أضف كلمة لتضييق البحث.",
+  "startTitle": "عمّ تبحث؟",
+  "startMessage": "اكتب اسمًا أو رقمًا أو بعض كلمات العنوان."
+}

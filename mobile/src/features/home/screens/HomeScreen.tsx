@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { AppText, DashboardGrid, LoadingState, NoticeCard, ScreenContainer } from '@/components';
+import { TabHeader } from '@/navigation/TabHeader';
 
 import { useHomeScreen } from '../hooks/useHomeScreen';
 
@@ -10,9 +11,7 @@ export function HomeScreen() {
   if (!home) return <LoadingState />;
   return (
     <ScreenContainer scroll inTabs>
-      <AppText variant="headline" accessibilityRole="header">
-        {home.greeting}
-      </AppText>
+      <TabHeader title={home.greeting} />
       <AppText tone="secondary">{home.organizationName ?? t('home.noOrganization')}</AppText>
       {home.mfaRequired && (
         <NoticeCard

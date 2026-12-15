@@ -1,14 +1,8 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import {
-  AccessDeniedState,
-  ActionBar,
-  AppButton,
-  AppTabs,
-  AppText,
-  ScreenContainer,
-} from '@/components';
+import { AccessDeniedState, ActionBar, AppButton, AppTabs, ScreenContainer } from '@/components';
+import { TabHeader } from '@/navigation/TabHeader';
 import { ROUTES } from '@/config/routes';
 
 import { AllApprovalsList } from '../components/AllApprovalsList';
@@ -45,9 +39,7 @@ export function RequestsScreen() {
         )
       }
     >
-      <AppText variant="headline" accessibilityRole="header">
-        {t('nav.tabs.requests')}
-      </AppText>
+      <TabHeader title={t('nav.tabs.requests')} />
       {tabs.length > 1 && <AppTabs tabs={tabs} value={view} onChange={setView} />}
       <List />
     </ScreenContainer>

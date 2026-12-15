@@ -432,6 +432,9 @@
     },
     "calendar": {
       "title": "التقويم"
+    },
+    "search": {
+      "title": "البحث"
     }
   },
   "values": {

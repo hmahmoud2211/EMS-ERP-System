@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import { AppText, ScreenContainer, StateMessage } from '@/components';
+import { TabHeader } from '@/navigation/TabHeader';
 import { createStyles } from '@/theme';
 
 import { ModuleTile } from '../components/ModuleTile';
@@ -13,9 +14,7 @@ export function WorkScreen() {
   const { groups, open } = useWorkScreen();
   return (
     <ScreenContainer scroll inTabs>
-      <AppText variant="headline" accessibilityRole="header">
-        {t('nav.tabs.work')}
-      </AppText>
+      <TabHeader title={t('nav.tabs.work')} />
       {groups.length === 0 && (
         <StateMessage
           icon="view-grid-outline"

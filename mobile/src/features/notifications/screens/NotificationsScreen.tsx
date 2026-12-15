@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { AppTabs, AppText, DataList, ScreenContainer } from '@/components';
+import { AppTabs, DataList, ScreenContainer } from '@/components';
+import { TabHeader } from '@/navigation/TabHeader';
 
 import { NotificationListActions } from '../components/NotificationListActions';
 import { NotificationRow } from '../components/NotificationRow';
@@ -12,9 +13,7 @@ export function NotificationsScreen() {
   const screen = useNotificationsScreen();
   return (
     <ScreenContainer inTabs>
-      <AppText variant="headline" accessibilityRole="header">
-        {t('nav.tabs.notifications')}
-      </AppText>
+      <TabHeader title={t('nav.tabs.notifications')} />
       <AppTabs tabs={screen.tabs} value={screen.view} onChange={screen.setView} />
       <DataList
         query={screen.query}

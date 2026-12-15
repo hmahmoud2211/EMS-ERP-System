@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import {
   AppAvatar,
   AppButton,
-  AppText,
   ListGroup,
   ListItem,
   LoadingState,
   ScreenContainer,
   SelectField,
 } from '@/components';
+import { TabHeader } from '@/navigation/TabHeader';
 import type { ModuleEntry } from '@/config/modules';
 
 import { useMoreScreen } from '../hooks/useMoreScreen';
@@ -28,9 +28,7 @@ export function MoreScreen() {
   );
   return (
     <ScreenContainer scroll inTabs>
-      <AppText variant="headline" accessibilityRole="header">
-        {t('nav.tabs.more')}
-      </AppText>
+      <TabHeader title={t('nav.tabs.more')} />
       <ListGroup>
         <ListItem
           title={more.summary.displayName}

@@ -432,6 +432,9 @@
     },
     "calendar": {
       "title": "Calendar"
+    },
+    "search": {
+      "title": "Search"
     }
   },
   "values": {

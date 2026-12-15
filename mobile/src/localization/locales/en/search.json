@@ -1,0 +1,21 @@
+{
+  "placeholder": "Search people, documents, and more",
+  "kind": "Kind",
+  "kinds": {
+    "employees": {
+      "employee": "People"
+    },
+    "documents": {
+      "document": "Documents"
+    },
+    "approvals": {
+      "generic_request": "My requests"
+    },
+    "calendar": {
+      "event": "Events"
+    }
+  },
+  "more": "These are the best matches. Add a word to narrow them down.",
+  "startTitle": "What are you looking for?",
+  "startMessage": "Type a name, a number, or a few words of a title."
+}

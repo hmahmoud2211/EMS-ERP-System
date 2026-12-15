@@ -7,6 +7,7 @@ import arDocuments from './locales/ar/documents.json';
 import arEmployees from './locales/ar/employees.json';
 import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
+import arSearch from './locales/ar/search.json';
 import arSettings from './locales/ar/settings.json';
 import arUsers from './locales/ar/users.json';
 import enAccess from './locales/en/access.json';
@@ -18,6 +19,7 @@ import enDocuments from './locales/en/documents.json';
 import enEmployees from './locales/en/employees.json';
 import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
+import enSearch from './locales/en/search.json';
 import enSettings from './locales/en/settings.json';
 import enUsers from './locales/en/users.json';
 
@@ -41,6 +43,7 @@ export const resources = {
       employees: enEmployees,
       notifications: enNotifications,
       organizations: enOrganizations,
+      search: enSearch,
       settings: enSettings,
       users: enUsers,
     },
@@ -56,6 +59,7 @@ export const resources = {
       employees: arEmployees,
       notifications: arNotifications,
       organizations: arOrganizations,
+      search: arSearch,
       settings: arSettings,
       users: arUsers,
     },

@@ -60,6 +60,8 @@ export const ROUTES = {
   newCalendarEvent: '/calendar/new',
   calendarEvent: '/calendar/[eventId]',
   editCalendarEvent: '/calendar/[eventId]/edit',
+  // Everything the user may open (D-094): from the top of each tab.
+  search: '/search',
   // Administration (SCREEN_INVENTORY §2): opened from More, each behind its permissions.
   users: '/admin/users',
   newUser: '/admin/users/new',

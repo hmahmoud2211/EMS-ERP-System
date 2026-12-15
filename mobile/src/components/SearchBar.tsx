@@ -11,13 +11,15 @@ export interface SearchBarProps {
   onChangeText: (text: string) => void;
   /** Translated, such as "Search users". Also the field's accessible name. */
   placeholder: string;
+  /** Ready to type at once, on a screen that is only a search. */
+  autoFocus?: boolean;
 }
 
 /**
  * A search field with a clear button. The screen debounces the value (`useDebouncedValue`,
  * 300 ms) and searches on the server (DESIGN_SYSTEM §9).
  */
-export function SearchBar({ value, onChangeText, placeholder }: SearchBarProps) {
+export function SearchBar({ value, onChangeText, placeholder, autoFocus }: SearchBarProps) {
   const { t } = useTranslation();
   const styles = useStyles();
   const { spacing } = useTheme();
@@ -31,6 +33,7 @@ export function SearchBar({ value, onChangeText, placeholder }: SearchBarProps) 
         onChangeText={onChangeText}
         placeholder={placeholder}
         accessibilityLabel={placeholder}
+        autoFocus={autoFocus}
         autoCapitalize="none"
         autoCorrect={false}
         returnKeyType="search"
