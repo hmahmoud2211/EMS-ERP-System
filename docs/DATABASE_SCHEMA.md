@@ -550,7 +550,8 @@ erDiagram
   organizations ||--o{ module_settings : enables
   organizations ||--o{ feature_flags : configures
   organizations ||--o| organization_brandings : "brands (P1-14)"
-  organizations ||--o{ document_sequences : "numbers (Phase 2)"
+  organizations ||--o{ document_sequences : "formats (P2-02)"
+  organizations ||--o{ document_sequence_counters : "counts (P2-02)"
   users ||--o{ dashboard_widget_placements : "arranges (module dashboard)"
 
   module_settings {
@@ -574,13 +575,17 @@ erDiagram
   document_sequences {
     uuid id PK
     uuid organization_id FK
-    string document_type "e.g. sales.quotation"
-    uuid fiscal_year_id FK "nullable"
+    string document_type "uq with organization_id, e.g. approvals.request"
     string prefix "e.g. QT-{YYYY}-"
-    int padding
-    bigint next_value
-    bool gapless
-    string reset_policy "never, yearly"
+    smallint padding "1-12"
+    string reset_policy "never, yearly, fiscal_year"
+  }
+  document_sequence_counters {
+    uuid id PK
+    uuid organization_id FK
+    string document_type
+    string period "all, 2026, or FY2026; uq with organization_id and document_type"
+    bigint last_value "the last number issued"
   }
   dashboard_widget_placements {
     uuid id PK
@@ -593,7 +598,7 @@ erDiagram
   }
 ```
 
-**Tables as built in P1-14** (migration `ed8691d0f36f`, D-074)
+**Tables as built in P1-14** (migration `ed8691d0f36f`, D-074) **and P2-02** (migration `973ffce7d0f7`, D-088)
 
 | Table | Built now | Not yet |
 |---|---|---|
@@ -601,7 +606,9 @@ erDiagram
 | `module_settings` | As above, plus the authorship and timestamp columns | |
 | `organization_brandings` | As above, plus the authorship and timestamp columns | The logo (`documents`, Phase 2) |
 | `password_policies` | §4, plus `mfa_required` and the authorship and timestamp columns | |
-| `document_sequences`, `dashboard_widget_placements` | | Phase 2 |
+| `document_sequences` | As above, plus the authorship and timestamp columns (P2-02, migration `973ffce7d0f7`, D-088). A row exists only when the organization replaced the type's default format. | |
+| `document_sequence_counters` | As above, plus the timestamp columns (P2-02). One row per type and period, created by the first number. | |
+| `dashboard_widget_placements` | | Phase 10 (`dashboard`) |
 
 - **Constraints:** `uq_feature_flags_organization_id_key` (`NULLS NOT DISTINCT`, so one deployment row per key) and `ck_feature_flags_key_format`; `uq_module_settings_organization_id_module_id`; `uq_password_policies_organization_id` with a range check per rule (`ck_password_policies_<rule>_range`, the limits in D-074); `uq_organization_brandings_organization_id` and `ck_organization_brandings_*_color_format` (`^#[0-9A-F]{6}$`). The three tenant tables also have the `(organization_id, id)` key (D-054).
 - **Audit:** every change is in the trail (`settings.feature_flag`, `settings.module_setting`, `settings.password_policy`, `settings.branding`). Deployment-wide flag choices are in the deployment chain.
@@ -609,8 +616,9 @@ erDiagram
 **Rules**
 
 - **No generic key-value settings store.** Module-specific settings live in typed tables owned by the module that uses them, such as `attendance_policies` and `leave_policies` (D-034).
-- **Sequences:** values are allocated `FOR UPDATE` inside the business transaction. `gapless = true` is required for legally numbered documents such as invoices.
-- **Uniqueness:** `uq_document_sequences` on `(organization_id, document_type, fiscal_year_id)`.
+- **Sequences (D-088):** the document types, with their default formats and whether they are gapless, are declared in code. A number is taken by an upsert on the period's counter in the document's own transaction, which keeps the row locked until that transaction ends, so a rollback gives the number back. The reset policy can't change once a number was issued.
+- **Uniqueness:** `uq_document_sequences_organization_id_document_type` and `uq_document_sequence_counters_organization_id_document_type_period`. Checks: the type's format (`<module>.<name>`), the prefix's characters and tokens, padding 1–12, the reset policy, the period's format, and `last_value >= 0`. The document tables themselves keep a unique number per organization.
+- **Audit:** format changes (`settings.document_sequence`) and an administrator's change of the next number (`settings.document_sequence_counter`). Taking a number is not audited: the numbered document is.
 
 ## 8. Platform Infrastructure Tables (Phase 2, built in P2-01)
 

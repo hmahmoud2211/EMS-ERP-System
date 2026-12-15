@@ -19,7 +19,7 @@
 | I-7 | A source document and its posting commit **atomically** | One transaction (ARCHITECTURE §6.5) |
 | I-8 | Only postable (leaf) accounts receive lines. Each account's currency restriction is respected. | `PostingService` validation |
 | I-9 | Every posting carries its dimensions: cost center, analytic account, finance partner where applicable | Required by each posting kind (§5) |
-| I-10 | Journal and invoice numbers are **gapless** per organization and journal | `document_sequences` with `gapless = true` (DATABASE_SCHEMA §7) |
+| I-10 | Journal and invoice numbers are **gapless** per organization and journal | Gapless document types, numbered by `settings.interface.allocate_number` in the posting transaction (DATABASE_SCHEMA §7, D-088) |
 
 ## 2. Chart of Accounts
 

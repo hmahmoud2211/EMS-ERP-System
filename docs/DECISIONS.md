@@ -1552,6 +1552,24 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Phase 2's approvals, notifications, and numbering need events that are stored with the change that causes them, and retries that never repeat a posting. Running the claim, the route, and the stored response in one transaction is what makes a key safe across a crash. Storing the claim separately, after the commit, would leave a window in which a retry runs twice.
 
+### D-088 · 2026-12-15 · Accepted — Document numbering as built (P2-02)
+
+**Decision:**
+
+- **Types in code:** each module declares the documents it numbers on `registry.numbering`: a code such as `approvals.request`, a default format, and whether it is **gapless** (legally numbered, such as invoices and journal entries).
+- **Format:** a prefix, then the counter zero-padded to 1–12 digits. The prefix holds letters, digits, `-`, `/`, `_`, `.`, and the date tokens `{YYYY}`, `{YY}`, `{MM}`, and `{FY}`, at most 30 characters.
+- **Periods:** the counter restarts never, each calendar year, or each fiscal year. The fiscal year comes from the organization's first fiscal month and is named by the year it starts in: with a July start, 30 June 2026 falls in `FY2025`. A restarting counter needs its period in the prefix, or numbers would repeat. Finance's fiscal-year table (P2-09) may later take over this calculation.
+- **Organizations:** each may replace a type's format with its own (`document_sequences`). Without one, the type's default applies. The reset policy is fixed once a number has been issued. A new prefix or padding is safe, because the counter keeps rising within its period.
+- **Allocation:** `settings.interface.allocate_number(session, type, organization_id, on)` runs one upsert on `document_sequence_counters` in the document's own transaction. The row stays locked until that transaction ends, so documents of the same type wait for each other, and a rollback gives the number back. No sequence skips numbers because of a failure, gapless or not. Services take the number as late as they can, just before writing the document.
+- **Gapless types** also refuse a skipped number when an administrator sets the next one, except before the period's first number, to continue a series begun elsewhere. The module that owns a gapless document never deletes one that has a number; it voids or reverses it.
+- **Next number:** an administrator may move the counter of today's period forward, never back to an issued number.
+- **API:** `GET /document-sequences`, `GET` and `PUT /document-sequences/{document_type}`, and `POST /document-sequences/{document_type}/actions/set-next-number`. Reading needs `settings.view`, changing needs `settings.sequences.manage`, and both need organization-wide grants. The migration grants the new permission to `super_admin` (`all`) and `it_admin` (`organization`).
+- **Audit:** format changes and an administrator's change of the next number are audited. Taking a number is not, because the numbered document is.
+- `fiscal_year_id` from the Phase 0 sketch is replaced by the period key, because fiscal years arrive only in P2-09.
+- Journal entries are numbered per journal (ACCOUNTING_RULES I-10), and journals are data, not code. P2-09 adds a series key under the type for that, such as the journal's code.
+
+**Why:** One shared, gapless way to number documents, as Requirements §6 and ACCOUNTING_RULES I-10 ask. Allocating in the document's own transaction is what makes numbers gapless. A separate, already-committed counter would skip a number whenever a document failed. The cost is that documents of one type are created one at a time, which suits EMS's volumes.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

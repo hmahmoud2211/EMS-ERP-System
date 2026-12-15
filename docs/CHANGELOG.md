@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-02, document sequences
+
+On branch `feature/document-sequences` (D-088).
+
+### Added
+
+- **Numbered document types:** each module declares the documents it numbers on `registry.numbering`, with a default format and whether it is gapless.
+- **Formats:** a prefix with the date tokens `{YYYY}`, `{YY}`, `{MM}`, and `{FY}`, then a counter zero-padded to 1–12 digits. The counter restarts never, yearly, or each fiscal year (from the organization's first fiscal month).
+- **Allocation:** `settings.interface.allocate_number` takes the next number in the document's own transaction. Documents of one type wait for each other, and a rolled-back document gives its number back, so no number is skipped.
+- **API:** `GET /document-sequences`, `GET` and `PUT /document-sequences/{document_type}`, and `POST /document-sequences/{document_type}/actions/set-next-number`. An organization replaces a type's format, and moves its next number forward. A gapless series can start anywhere but never skip a number.
+- **Permission:** `settings.sequences.manage`, granted to `super_admin` and `it_admin`.
+- Tables `document_sequences` and `document_sequence_counters` (migration `973ffce7d0f7`).
+
+### Changed
+
+- `settings.view` now also covers the document sequences.
+- The OpenAPI contract and the app's generated types gain the sequence endpoints.
+- Docs: DECISIONS D-088; ARCHITECTURE §6.3, §6.5, §6.6; DATABASE_SCHEMA §7; PERMISSIONS §4.1, §5.1; ACCOUNTING_RULES I-10; TESTING.
+
 ## 2026-12-15: P2-01, the outbox, the worker, idempotency keys, and state machines
 
 On branch `feature/outbox-idempotency` (D-087).

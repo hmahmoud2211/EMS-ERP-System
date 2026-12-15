@@ -183,6 +183,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `permissions`         | its permission identifiers and descriptions (synced to the DB)                                                    | `access`           |
 | `routers`             | its API router                                                                                                    | `api/v1/router.py` |
 | `events`              | its event types with their payload models, and handlers for other modules' types (D-087)                          | outbox dispatcher    |
+| `numbering`           | its numbered document types, each with a default number format and whether it is gapless (D-088)                 | `settings` (sequences) |
 | `approvable_handlers` | `on_submitted`, `on_approved`, `on_rejected`, `on_returned`, `on_cancelled` for its approvable entities | `approvals`        |
 | `approver_resolvers`  | resolvers such as `project_manager` (registered by `projects`)                                                | `approvals`        |
 | `usage_checks`        | checks that a lower module's record is still in use, under targets such as `organizations.department` (registered by `employees`, D-058) | the owning module, before it deactivates a record |
@@ -220,7 +221,7 @@ Registries hold **code** that the module registered. Configuration stored in the
   - A key is claimed after authorization. The stored response is written in the same transaction as the request's changes, in `idempotency_keys`, and kept 24 hours. Concurrent requests with the same key are separated by an advisory lock on the key (D-087).
   - Postings are protected by a unique `(source_type, source_id, posting_kind)` key.
 - **Optimistic locking:** every mutable business record has a `version` column. A stale update fails with `409 version_conflict`.
-- **Pessimistic locks** (`SELECT … FOR UPDATE`) are used only where serialization is required: stock quants, document sequences, and period locks.
+- **Pessimistic locks** (`SELECT … FOR UPDATE`) are used only where serialization is required: stock quants, document sequences, and period locks. A document number is taken by an upsert that keeps its counter row locked until the document's transaction ends, so a rollback gives the number back (D-088).
 - **Advisory locks** (`shared/services/locks.py`, D-060) serialize rules that span rows no single row lock covers, per organization: the reporting line (`employees.reporting_lines`) and the use of records that may be deactivated (`shared.usage`, D-058). An idempotency key takes one too, without waiting (D-087).
 - **Status changes** go through a `StateMachine` declared next to the status enum (D-034, D-087). It raises `409 invalid_state_transition` for an action the current status does not allow.
 
@@ -240,7 +241,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Feature flags, module enablement, account security policy     | `shared/services/configuration.py`, `shared/services/account_policy.py` (kernel), `modules/settings` (storage, cache, API; D-074) | 1     |
 | Idempotency keys                                               | `core/idempotency.py`, `core/idempotency_middleware.py`, `shared/services/idempotency.py` (D-087) | 2 (built) |
 | Transactional outbox and domain events                         | `shared/services/outbox.py`, `shared/services/outbox_dispatcher.py`, `workers/` (D-087) | 2 (built) |
-| Document numbering                                             | `modules/settings` (sequences)                                  | 2     |
+| Document numbering                                             | `shared/services/numbering.py` (types), `modules/settings` (formats, counters, `interface.allocate_number`) (D-088) | 2 (built) |
 | Status transitions (state machines declared in code)           | `shared/services/state_machine.py` (D-087)                      | 2 (built) |
 | Approval workflows                                             | `modules/approvals`                                             | 2     |
 | Notifications (in-app, push, email)                            | `modules/notifications`                                         | 2     |

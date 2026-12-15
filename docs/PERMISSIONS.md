@@ -110,10 +110,11 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `audit` | `audit.view` | **Sensitive**. The audit trail, and verifying the hash chains (organization-wide grants only; `all` verifies every chain). An organization-wide grant shows the organization's events and the account events of its members; a narrower one, what the accounts in its reach did (D-073). **Built (P1-13).** |
 | | `audit.export` | Requires step-up. Arrives with the shared export service. |
 | | `audit.login_history.view`, `audit.security_events.view` | The members' sign-ins and security events. Sign-in attempts that matched no account need `all`. **Built (P1-13).** |
-| `settings` | `settings.view` | The organization's flags, module switches, security policy, and branding. **Built (P1-14).** |
+| `settings` | `settings.view` | The organization's flags, module switches, security policy, branding, and document sequences. **Built (P1-14, P2-02).** |
 | | `settings.modules.manage`, `settings.feature_flags.manage` | Organization-wide grants only. A flag's deployment-wide choice needs `all` (D-074). **Built (P1-14).** |
 | | `settings.password_policy.manage`, `settings.branding.manage` | `settings.password_policy.manage` is **sensitive** and requires step-up (§9). **Built (P1-14).** |
-| | `settings.sequences.manage` (Phase 2), `settings.notification_types.manage` (Phase 2) | |
+| | `settings.sequences.manage` | Document number formats and the next number. Organization-wide grants only; reading the sequences needs `settings.view` (D-088). **Built (P2-02).** |
+| | `settings.notification_types.manage` (Phase 2) | |
 | `dashboard` | `dashboard.executive.view` | **Sensitive**. Executive KPI widgets. Other widgets require the permissions of the module they come from. |
 
 ### 4.2 Phase 2
@@ -190,7 +191,7 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), and the settings migration the `settings` grants (P1-14). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), and the sequences migration `settings.sequences.manage` (P2-02). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
