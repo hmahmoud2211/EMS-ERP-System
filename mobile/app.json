@@ -42,7 +42,15 @@
         }
       ],
       "expo-asset",
-      "@react-native-community/datetimepicker"
+      "@react-native-community/datetimepicker",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "The camera takes photos you attach to a request or a document.",
+          "photosPermission": "You choose which photos to attach to a request or a document.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "scheme": "emserp",
     "locales": {

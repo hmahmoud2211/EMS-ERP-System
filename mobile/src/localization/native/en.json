@@ -1,5 +1,7 @@
 {
   "ios": {
-    "NSFaceIDUsageDescription": "Face ID unlocks your saved session, once you turn on biometric unlock in Security."
+    "NSFaceIDUsageDescription": "Face ID unlocks your saved session, once you turn on biometric unlock in Security.",
+    "NSCameraUsageDescription": "The camera takes photos you attach to a request or a document.",
+    "NSPhotoLibraryUsageDescription": "You choose which photos to attach to a request or a document."
   }
 }

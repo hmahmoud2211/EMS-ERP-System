@@ -69,3 +69,16 @@ jest.mock('expo-network', () => ({
 globalThis.WebSocket = jest.requireActual<typeof import('./tests/utils/fakeWebSocket')>(
   './tests/utils/fakeWebSocket',
 ).FakeWebSocket as unknown as typeof WebSocket;
+
+// The device's files live in memory, reset by `resetDeviceFiles` (`tests/utils/fakeFileSystem.ts`).
+jest.mock('expo-file-system', () => jest.requireActual<object>('./tests/utils/fakeFileSystem'));
+
+// The pickers are the system's own screens: a test says what the user chose; nothing, at first.
+jest.mock('expo-document-picker', () => ({
+  getDocumentAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+}));
+jest.mock('expo-image-picker', () => ({
+  requestCameraPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  launchCameraAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+  launchImageLibraryAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
+}));

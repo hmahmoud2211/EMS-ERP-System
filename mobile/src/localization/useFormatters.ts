@@ -9,6 +9,7 @@ import {
   formatDate,
   formatDateTime,
   formatDecimal,
+  formatFileSize,
   formatMoney,
   formatNumber,
 } from './format';
@@ -28,6 +29,7 @@ export function useFormatters() {
         formatNumber(value, context, options),
       decimal: (value: string) => formatDecimal(value, context),
       money: (amount: string, currency: string) => formatMoney(amount, currency, context),
+      fileSize: (bytes: number) => formatFileSize(bytes, context),
       date: (value: string | Date, length?: 'short' | 'long') => formatDate(value, context, length),
       dateTime: (value: string | Date) => formatDateTime(value, context),
       calendarDate: (value: string, length?: 'short' | 'long') =>

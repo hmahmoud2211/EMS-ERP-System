@@ -1,6 +1,7 @@
 export { AccessDeniedScreen, type AccessDeniedScreenProps } from './AccessDeniedScreen';
 export { ActionBar, type ActionBarProps } from './ActionBar';
 export { type ActionItem, ActionList, type ActionListProps } from './ActionList';
+export { AddFileSheet, type AddFileSheetProps } from './AddFileSheet';
 export { AppAvatar, type AppAvatarProps, initialsOf } from './AppAvatar';
 export { AppButton, type AppButtonProps, type ButtonVariant } from './AppButton';
 export { AppCard, type AppCardProps } from './AppCard';
@@ -33,6 +34,7 @@ export {
   toRequestValues,
   walkFields,
 } from './dynamic-form';
+export { FileRow, type FileRowProps } from './FileRow';
 export { FilterBar, type FilterBarProps } from './FilterBar';
 export { FormCheckbox, type FormCheckboxProps } from './FormCheckbox';
 export {
@@ -48,6 +50,7 @@ export {
 } from './FormDateRangeField';
 export { FormErrorMessage, type FormErrorMessageProps } from './FormErrorMessage';
 export { FormFieldFrame, type FormFieldFrameProps } from './FormFieldFrame';
+export { FormFileUpload, type FormFileUploadProps } from './FormFileUpload';
 export { FormMultiSelect, type FormMultiSelectProps } from './FormMultiSelect';
 export { FormRadioGroup, type FormRadioGroupProps } from './FormRadioGroup';
 export { FormRecordPicker, type FormRecordPickerProps } from './FormRecordPicker';
@@ -88,3 +91,4 @@ export { StateMessage, type StateMessageProps } from './states/StateMessage';
 export { UpgradeRequiredState } from './states/UpgradeRequiredState';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 export { StepUpSheet, type StepUpSecret, type StepUpSheetProps } from './StepUpSheet';
+export { UploadRow, type UploadRowProps } from './UploadRow';

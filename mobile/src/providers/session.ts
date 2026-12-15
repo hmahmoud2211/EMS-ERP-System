@@ -12,6 +12,7 @@ import {
   saveSession,
   type StoredSession,
 } from '@/storage/sessionStorage';
+import { clearOpenedFiles } from '@/storage/openedFiles';
 import { deleteUnlockItem } from '@/storage/unlockStorage';
 import { resetAuthState, type SessionEnd, useAuthStore } from '@/stores/authStore';
 import { logger } from '@/utils/logger';
@@ -40,13 +41,14 @@ export async function updateStored(
 }
 
 /**
- * Ends the session on this device (SECURITY §15): the state at once, then the cache and the
- * saved tokens. Offline data and drafts join the wipe when they exist (Phase 3).
+ * Ends the session on this device (SECURITY §15): the state at once, then the cache, the files
+ * opened, and the saved tokens. Offline data and drafts join the wipe when they exist (Phase 3).
  */
 export async function endSession(end: SessionEnd): Promise<void> {
   generation += 1;
   resetAuthState(end);
   queryClient.clear();
+  clearOpenedFiles();
   try {
     await clearSession();
   } catch {

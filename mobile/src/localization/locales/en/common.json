@@ -215,7 +215,10 @@
     "dateOrder": "The end can't be before the start.",
     "mustCheck": "Tick this box to go on.",
     "tooManyChoices": "Choose at most {{max}}.",
-    "choose": "Choose one of the options."
+    "choose": "Choose one of the options.",
+    "uploading": "Wait until the files are uploaded.",
+    "uploadFailed": "A file wasn't uploaded. Try it again or remove it.",
+    "tooManyFiles": "Attach up to {{max}} files."
   },
   "home": {
     "greeting": "Welcome, {{name}}",
@@ -448,5 +451,23 @@
     "ended": "Ended",
     "open": "Open",
     "locked": "Locked"
+  },
+  "files": {
+    "add": "Add a file",
+    "addTo": "Add a file: {{label}}",
+    "sources": {
+      "files": "Choose a file",
+      "photos": "Choose a photo",
+      "camera": "Take a photo"
+    },
+    "uploading": "Uploading: {{share}}",
+    "remove": "Remove {{name}}",
+    "opening": "Opening…",
+    "noViewer": "No app on this device opens this kind of file.",
+    "openFailed": "Couldn't open the file. Try again.",
+    "pickFailed": "Couldn't read the file. Try another one.",
+    "cameraRefused": "The app can't use the camera. Allow it in the device's settings.",
+    "waiting": "The file is being checked. Try again in a few minutes.",
+    "openHint": "Opens the file"
   }
 }

@@ -3,6 +3,7 @@ import {
   formatDate,
   formatDateTime,
   formatDecimal,
+  formatFileSize,
   formatMoney,
   formatNumber,
   localizeDigits,
@@ -25,6 +26,15 @@ describe('numbers', () => {
   it('maps digits both ways', () => {
     expect(localizeDigits('2026-12-15', 'arab')).toBe('٢٠٢٦-١٢-١٥');
     expect(localizeDigits('٢٠٢٦', 'latn')).toBe('2026');
+  });
+});
+
+describe('file sizes', () => {
+  it('use the largest unit that fits, with a decimal only for small numbers', () => {
+    expect(formatFileSize(0, english)).toBe('0 B');
+    expect(formatFileSize(999, english)).toBe('999 B');
+    expect(formatFileSize(2_400_000, english)).toBe('2.4 MB');
+    expect(formatFileSize(25_000_000, english)).toBe('25 MB');
   });
 });
 

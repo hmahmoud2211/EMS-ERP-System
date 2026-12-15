@@ -96,6 +96,16 @@ export function formatMoney(amount: string, currency: string, context: FormatCon
   return context.language === 'ar' ? isolateRtl(`${number} ${currency}`) : `${currency} ${number}`;
 }
 
+const SIZE_UNITS = ['B', 'KB', 'MB', 'GB'] as const;
+
+/** A file's size, such as "2.4 MB", with the units people know from their devices. */
+export function formatFileSize(bytes: number, context: FormatContext): string {
+  const step = bytes < 1000 ? 0 : Math.min(3, Math.floor(Math.log10(bytes) / 3));
+  const value = bytes / 1000 ** step;
+  const number = formatNumber(value, context, { maximumFractionDigits: value < 10 ? 1 : 0 });
+  return `${number} ${SIZE_UNITS[step]}`;
+}
+
 function formatInstant(
   value: string | Date,
   context: FormatContext,
