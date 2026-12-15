@@ -1,0 +1,53 @@
+{
+  "permissions": {
+    "calendar": {
+      "view": "View the calendar: events, working days, and holidays",
+      "events": {
+        "create": "Plan events, for the people the scope reaches",
+        "manage": "Change and cancel other people's events, except private meetings"
+      },
+      "work_calendars": {
+        "manage": "Set the working week, its hours, and which branches use it"
+      },
+      "holidays": {
+        "manage": "Enter and change public holidays"
+      }
+    }
+  },
+  "errors": {
+    "calendar": {
+      "default_calendar": "The default calendar can't be deleted. Make another one the default first.",
+      "event_over": "This event is already over.",
+      "time_kind": "An all-day event has dates, and any other event has times."
+    }
+  },
+  "notifications": {
+    "calendar": {
+      "invited": {
+        "title": "Invitation",
+        "body": "You are invited to {title} on {date}.",
+        "preview": "You are invited to an event"
+      },
+      "uninvited": {
+        "title": "Invitation withdrawn",
+        "body": "You are no longer invited to {title} on {date}.",
+        "preview": "An invitation was withdrawn"
+      },
+      "moved": {
+        "title": "Event changed",
+        "body": "The time or place of {title} has changed. It is on {date}.",
+        "preview": "The time or place of an event has changed"
+      },
+      "cancelled": {
+        "title": "Event cancelled",
+        "body": "{title} on {date} was cancelled.",
+        "preview": "An event was cancelled"
+      },
+      "coming_up": {
+        "title": "Coming up",
+        "body": "{title} is coming up on {date}.",
+        "preview": "One of your events is coming up"
+      }
+    }
+  }
+}

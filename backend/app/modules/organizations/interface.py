@@ -2,7 +2,9 @@
 
 - The structure models, for foreign keys and read-only summaries. Other modules never write them.
 - Summary schemas, which other modules embed in their responses.
-- `find`, which looks up a structure record within the caller's organization.
+- `find`, which looks up a structure record within the caller's organization, and `find_all`, which
+  looks up several of the organization's at once.
+- `departments_in`: a query condition, the departments a scope covers.
 - `active_organizations`: summaries of the active organizations, for the bootstrap.
 - Usage-check targets, under which higher modules register checks (`app.shared.services.usage`).
 """
@@ -10,7 +12,7 @@
 import uuid
 from collections.abc import Collection
 
-from sqlalchemy import select
+from sqlalchemy import ColumnElement, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.organizations import usage
@@ -23,7 +25,7 @@ from app.modules.organizations.models import (
     Team,
     TenantStructureRecord,
 )
-from app.modules.organizations.repositories.structure import StructureRepository
+from app.modules.organizations.repositories.structure import StructureRepository, in_reach
 from app.modules.organizations.schemas.common import (
     BranchSummary,
     DepartmentSummary,
@@ -46,7 +48,9 @@ __all__ = [
     "Team",
     "TeamSummary",
     "active_organizations",
+    "departments_in",
     "find",
+    "find_all",
     "usage",
 ]
 
@@ -56,6 +60,25 @@ async def find[ModelT: TenantStructureRecord](
 ) -> ModelT | None:
     """The branch, department, team, or position of the scope's organization, or None."""
     return await StructureRepository(session, model).get(scope, record_id)
+
+
+async def find_all[ModelT: TenantStructureRecord](
+    session: AsyncSession,
+    organization_id: uuid.UUID,
+    model: type[ModelT],
+    ids: Collection[uuid.UUID],
+) -> dict[uuid.UUID, ModelT]:
+    """The organization's branches, departments, teams, or positions among `ids`, by id."""
+    if not ids:
+        return {}
+    statement = select(model).where(model.organization_id == organization_id, model.id.in_(ids))
+    return {record.id: record for record in (await session.execute(statement)).scalars()}
+
+
+def departments_in(scope: OrgScope) -> ColumnElement[bool]:
+    """The departments a scope covers, for a query already filtered to its organization."""
+    reach = scope.narrow_reach
+    return true() if reach is None else in_reach(Department, reach)
 
 
 async def active_organizations(

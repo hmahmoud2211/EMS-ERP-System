@@ -62,7 +62,12 @@ VIEWS_STRUCTURE: Final = at(ORG, "organizations.view")
 OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", *DOCUMENT_WRITES)}
 ADDS_OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", "documents.view", "documents.create")}
 
-# code: (requires MFA, user type, grants). `super_admin` is checked separately: it holds everything.
+# Every internal template reads the calendar as widely as the template goes, since `calendar.view`
+# has no narrower scope: the events say who sees them (D-093).
+GROUP_WIDE: Final = frozenset({"ceo", "auditor"})
+
+# code: (requires MFA, user type, grants besides `calendar.view`). `super_admin` is checked
+# separately: it holds everything.
 EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "ceo": (
         True,
@@ -109,6 +114,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "approvals.requests.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
+            "calendar.events.create",
         ),
     ),
     "hr_manager": (
@@ -130,6 +136,9 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "documents.delete",
             CONFIDENTIAL,
             "documents.restricted.view",
+            "calendar.events.create",
+            "calendar.events.manage",
+            "calendar.holidays.manage",
         ),
     ),
     "hr_officer": (
@@ -158,7 +167,11 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
         at(ORG, "users.view", "organizations.view", *DOCUMENT_WRITES),
     ),
     "sales_engineer": (False, "internal", OWN_DOCUMENTS),
-    "project_manager": (False, "internal", OWN_DOCUMENTS),
+    "project_manager": (
+        False,
+        "internal",
+        {**OWN_DOCUMENTS, **at("own", "calendar.events.create")},
+    ),
     "project_engineer": (False, "internal", OWN_DOCUMENTS),
     "site_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
     "procurement_manager": (False, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
@@ -242,10 +255,12 @@ async def test_the_templates_grant_the_documented_permissions(db_session: AsyncS
     assert set(roles) == {*EXPECTED, "super_admin"}
     for code, (requires_mfa, user_type, grants) in EXPECTED.items():
         role = roles[code]
+        calendar = at(ALL if code in GROUP_WIDE else ORG, "calendar.view")
+        expected = grants | (calendar if user_type == "internal" else {})
         assert (role.requires_mfa, role.user_type, _grants(role)) == (
             requires_mfa,
             user_type,
-            grants,
+            expected,
         ), code
         assert (role.template_code, role.is_system) == (code, False), code
         assert role.name_en, code

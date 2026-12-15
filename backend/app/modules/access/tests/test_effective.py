@@ -87,6 +87,7 @@ async def test_an_employee_holds_the_employee_template(
         "approvals.tasks.act": DataScope.ORGANIZATION,
         "approvals.requests.create": DataScope.ORGANIZATION,
         "documents.view": DataScope.ORGANIZATION,
+        "calendar.view": DataScope.ORGANIZATION,
     }
 
 

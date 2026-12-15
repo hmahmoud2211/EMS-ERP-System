@@ -32,10 +32,14 @@ class Records(Protocol):
 @dataclass(frozen=True)
 class Endpoint[RecordsT: Records]:
     method: str
-    path: str  # The full path, with `{id}` for the record the endpoint acts on.
+    # The full path, with `{id}` for the record the endpoint acts on, and `{parent}` for the one it
+    # belongs to.
+    path: str
     permission: str
     resource: str
     body: Callable[[RecordsT], dict[str, Any]] | None = None
+    parent: str | None = None  # The resource of `{parent}`.
+    query: str = ""  # The query string of an endpoint that requires one.
 
     @property
     def kind(self) -> str:
@@ -45,13 +49,22 @@ class Endpoint[RecordsT: Records]:
         return "list" if self.method == "GET" else "create"
 
     @property
+    def route(self) -> tuple[str, str]:
+        """The endpoint's key in `declared_routes`."""
+        return self.method, self.path.replace("{parent}", "{id}")
+
+    @property
     def name(self) -> str:
         return f"{self.method} {self.path}"
 
     def url(self, records: RecordsT | None = None) -> str:
         """The path for `records`' record of this resource, or for a random id."""
-        record_id = records.id_of(self.resource) if records is not None else uuid.uuid7()
-        return self.path.format(id=record_id)
+
+        def id_of(resource: str | None) -> uuid.UUID:
+            return records.id_of(resource) if records and resource else uuid.uuid7()
+
+        path = self.path.format(id=id_of(self.resource), parent=id_of(self.parent))
+        return f"{path}?{self.query}" if self.query else path
 
     def payload(self, records: RecordsT) -> dict[str, Any] | None:
         return self.body(records) if self.body is not None else None
