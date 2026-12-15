@@ -9,6 +9,8 @@
   steps route to (D-089). Only active employees with an account count.
 - `login_account`: the account behind an employee code, and the employee's organization, so
   `auth` can sign people in with it where the organization allows it.
+- `active_employee_ids`: which of some employees are active in the organization, for the
+  employee fields of dynamic forms (D-090).
 """
 
 import uuid
@@ -28,6 +30,7 @@ from app.shared.services.scope import DataScope, OrgScope
 __all__ = [
     "EmployeeLogin",
     "Placement",
+    "active_employee_ids",
     "department_head_accounts",
     "get_placement",
     "login_account",
@@ -103,6 +106,20 @@ async def department_head_accounts(
     )
     rows = await session.execute(statement)
     return {row.department_id: row.user_id for row in rows if row.user_id is not None}
+
+
+async def active_employee_ids(
+    session: AsyncSession, organization_id: uuid.UUID, employee_ids: Collection[uuid.UUID]
+) -> set[uuid.UUID]:
+    """The employees among `employee_ids` who are active in the organization."""
+    if not employee_ids:
+        return set()
+    statement = select(Employee.id).where(
+        Employee.organization_id == organization_id,
+        Employee.id.in_(employee_ids),
+        Employee.status == EmployeeStatus.ACTIVE,
+    )
+    return set((await session.execute(statement)).scalars())
 
 
 async def login_account(session: AsyncSession, employee_code: str) -> EmployeeLogin | None:

@@ -99,6 +99,9 @@ class ApprovalSubject:
     amount: Decimal | None = None
     currency_code: str | None = None
     facts: Mapping[str, FactValue] = field(default_factory=dict)
+    # The request type it was raised as, if the organization configured one: a delegation may be
+    # limited to one (D-090).
+    request_type_id: uuid.UUID | None = None
 
 
 @dataclass(frozen=True, slots=True)
