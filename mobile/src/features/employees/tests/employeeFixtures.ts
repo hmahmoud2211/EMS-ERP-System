@@ -39,11 +39,20 @@ export function syntheticEmployee(
   };
 }
 
-/** The directory's view of the same employee: basic fields only. */
+/** The directory's view of the same employee: basic fields, and the account to choose. */
 export function directoryEntry(employee: Schema<'EmployeeRead'>): Schema<'DirectoryEntry'> {
-  const { id, full_name_en, full_name_ar, work_email, work_phone, department, job_position } =
-    employee;
-  return { id, full_name_en, full_name_ar, work_email, work_phone, department, job_position };
+  const { id, user_id, full_name_en, full_name_ar, work_email, work_phone } = employee;
+  const { department, job_position } = employee;
+  return {
+    id,
+    user_id,
+    full_name_en,
+    full_name_ar,
+    work_email,
+    work_phone,
+    department,
+    job_position,
+  };
 }
 
 /** A bootstrap with the employees module switched on (`module.employees`). */
