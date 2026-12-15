@@ -322,7 +322,7 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 
 | Check | Result |
 |---|---|
-| `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check (1342 files) with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
+| `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check (1359 files) with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
 | Phase 1 gate evidence | The access matrices, the auth security suite, audit immutability and the chain, and the migration test, run together: 917 passed (gate report §2) |
 | pytest | 4178 passed (858 kernel, 37 command-line tools, 8 worker, 403 `organizations`, 211 `employees`, 214 `users`, 106 `auth`, 200 `access`, 86 `audit`, 224 `settings`, 809 `approvals`, 174 `notifications`, 461 `documents`, 341 `calendar`, 46 `search`), against PostgreSQL 18.7, Redis 8.12, Mailpit 1.35, and MinIO |
