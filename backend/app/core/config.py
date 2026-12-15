@@ -3,6 +3,7 @@
 from enum import StrEnum
 from functools import lru_cache
 from pathlib import Path
+from typing import Final
 from urllib.parse import urlsplit
 
 from pydantic import Field, SecretStr, field_validator, model_validator
@@ -12,6 +13,10 @@ from app.core.keys import parse_encryption_keys, parse_signing_keys
 
 # The repository-root .env is shared with Docker Compose. Real environment variables win over it.
 _ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
+
+
+# A semantic version such as 1.4.0 or 1.4.0-beta.2 (X-Client-Version, API_CONVENTIONS §1).
+SEMVER_PATTERN: Final = r"^\d{1,6}\.\d{1,6}\.\d{1,6}(?:[-+][0-9A-Za-z.-]{1,40})?$"
 
 
 class Environment(StrEnum):
@@ -75,6 +80,11 @@ class Settings(BaseSettings):
     rate_limits_enabled: bool = True
     # Prefixes the rate-limit keys when several deployments share one Redis.
     rate_limit_namespace: str = Field(default="", pattern=r"^[a-z0-9-]{0,32}$")
+
+    # The oldest app versions the API still serves, per platform (API_CONVENTIONS §1, D-074). An
+    # older app gets `426 client_upgrade_required`. Unset: every version is served.
+    client_min_version_ios: str | None = Field(default=None, pattern=SEMVER_PATTERN)
+    client_min_version_android: str | None = Field(default=None, pattern=SEMVER_PATTERN)
 
     # Outgoing email (D-067). Development and tests use Mailpit, which keeps every message.
     smtp_host: str = "localhost"

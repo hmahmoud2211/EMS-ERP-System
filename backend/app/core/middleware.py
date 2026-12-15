@@ -1,7 +1,8 @@
 """Request context middleware (pure ASGI).
 
 Sets the request id and locale, adds the standard response headers, writes the access log, and turns
-unexpected exceptions into a logged internal_error envelope.
+unexpected exceptions into a logged internal_error envelope. API requests from an app that is too
+old are refused before they reach a route (`client_version`).
 """
 
 import ipaddress
@@ -12,8 +13,9 @@ import uuid
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from app.core.client_version import client_refusal
 from app.core.error_handlers import error_response
-from app.core.exceptions import ErrorCode
+from app.core.exceptions import ERROR_STATUS, ErrorCode
 from app.core.i18n import negotiate_locale
 from app.core.request_context import (
     client_ip_var,
@@ -92,7 +94,13 @@ class RequestContextMiddleware:
             await send(message)
 
         try:
-            await self.app(scope, receive, send_with_headers)
+            settings = scope["app"].state.settings
+            refusal = client_refusal(settings, scope["path"], headers) if is_api else None
+            if refusal is not None:
+                response = error_response(refusal, ERROR_STATUS[refusal])
+                await response(scope, receive, send_with_headers)
+            else:
+                await self.app(scope, receive, send_with_headers)
         except Exception:
             error_logger.exception("Unhandled exception", extra={"path": scope["path"]})
             if response_started:
