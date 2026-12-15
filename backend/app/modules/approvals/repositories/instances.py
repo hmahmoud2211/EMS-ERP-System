@@ -9,7 +9,7 @@ from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, and_, or_, select
+from sqlalchemy import ColumnElement, Select, and_, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import QueryableAttribute
 
@@ -189,12 +189,10 @@ class InstanceRepository:
         )
         return bool((await self.session.execute(select(tasks.exists()))).scalar_one())
 
-    async def inbox(
-        self, user_id: uuid.UUID, now: datetime, query: ListQuery
-    ) -> Page[WorkflowTask]:
+    def _inbox(self, user_id: uuid.UUID, now: datetime) -> Select[WorkflowTask]:
         """Tasks assigned to the user, or to someone whose delegation to them runs now, except
         those of the user's own requests (SoD-01)."""
-        statement = (
+        return (
             self._tasks()
             .join(WorkflowInstance, WorkflowInstance.id == WorkflowTask.workflow_instance_id)
             .where(
@@ -206,7 +204,17 @@ class InstanceRepository:
                 ),
             )
         )
-        return await paginate(self.session, statement, query)
+
+    async def inbox(
+        self, user_id: uuid.UUID, now: datetime, query: ListQuery
+    ) -> Page[WorkflowTask]:
+        return await paginate(self.session, self._inbox(user_id, now), query)
+
+    async def pending_count(self, user_id: uuid.UUID, now: datetime) -> int:
+        """How many tasks of the inbox wait for a decision."""
+        waiting = self._inbox(user_id, now).where(WorkflowTask.status == TaskStatus.PENDING)
+        statement = select(func.count()).select_from(waiting.subquery())
+        return (await self.session.execute(statement)).scalar_one()
 
     async def unassigned(self, query: ListQuery) -> Page[WorkflowTask]:
         statement = self._tasks().where(

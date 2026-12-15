@@ -21,6 +21,7 @@ from app.modules.approvals.routers.common import (
 from app.modules.approvals.schemas.instances import (
     DecisionRequest,
     HandOverRequest,
+    PendingCount,
     ReasonRequest,
     TaskListItem,
     TaskRead,
@@ -54,6 +55,13 @@ async def list_unassigned_tasks(
     """Pending tasks whose step found nobody to approve them, for an administrator to assign."""
     service = TaskService(session, access, get_registry(request.app))
     return listed(*await service.unassigned(query))
+
+
+@router.get("/pending-count", name="approvals_count_pending_tasks")
+async def count_pending_tasks(session: DbSession, access: CanAct, request: Request) -> PendingCount:
+    """How many tasks wait for the caller, for the badge on the app's Requests tab."""
+    service = TaskService(session, access, get_registry(request.app))
+    return PendingCount(pending=await service.pending())
 
 
 @router.get("/{task_id}", name="approvals_get_task")

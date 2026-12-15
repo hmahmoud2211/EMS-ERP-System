@@ -57,6 +57,9 @@ class TaskService:
         }
         return page, await self.views.task_items(page.items, on_behalf_of)
 
+    async def pending(self) -> int:
+        return await self.repository.pending_count(self.user_id, self.now)
+
     async def unassigned(self, query: ListQuery) -> tuple[Page[WorkflowTask], list[TaskListItem]]:
         organization_wide_scope(self.access)
         page = await self.repository.unassigned(query)

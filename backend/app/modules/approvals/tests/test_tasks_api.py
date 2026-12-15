@@ -32,6 +32,14 @@ TASKS = "/api/v1/approval-tasks"
 REASON = {"comment": "Synthetic reason"}
 
 
+async def _pending(client: httpx.AsyncClient, headers: dict[str, str]) -> int:
+    """The badge on the app's Requests tab."""
+    response = await client.get(f"{TASKS}/pending-count", headers=headers)
+    assert response.status_code == 200, response.text
+    count: int = response.json()["pending"]
+    return count
+
+
 async def _one_step(
     session: AsyncSession,
     review: Review,
@@ -88,9 +96,11 @@ async def test_the_inbox_lists_the_callers_tasks_with_their_request(
     assert summary["amount"] == {"amount": "1500.5000", "currency": "EGP"}
     assert summary["requester"]["id"] == str(requester.user_id)
     assert summary["workflow_name_en"] == "Synthetic workflow"
+    assert await _pending(client, caller(grants, org, approver).headers) == 1
     # The requester sees nothing of their own request's tasks.
-    mine = await client.get(TASKS, headers=caller(grants, org, requester).headers)
-    assert mine.json()["items"] == []
+    own = caller(grants, org, requester).headers
+    assert (await client.get(TASKS, headers=own)).json()["items"] == []
+    assert await _pending(client, own) == 0
 
 
 async def test_approving_moves_the_request_on(
@@ -201,9 +211,12 @@ async def test_a_delegate_acts_on_the_delegators_behalf(
     assert item["on_behalf_of"]["id"] == str(approver.user_id)
     later_headers = caller(grants, org, later).headers
     assert (await client.get(TASKS, headers=later_headers)).json()["items"] == []
+    assert [await _pending(client, each) for each in (headers, later_headers)] == [1, 0]
     task_id = tasks[approver.user_id]
     response = await client.post(f"{TASKS}/{task_id}/actions/approve", headers=headers, json={})
     assert response.status_code == 200, response.text
+    # Decided tasks no longer wait.
+    assert await _pending(client, headers) == 0
     decision = response.json()["actions"][-1]
     assert decision["actor"]["id"] == str(delegate.user_id)
     assert decision["on_behalf_of"]["id"] == str(approver.user_id)

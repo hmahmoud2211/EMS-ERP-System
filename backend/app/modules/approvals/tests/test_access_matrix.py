@@ -54,7 +54,7 @@ def _approver(
 
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
     assert {(e.method, e.path): e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 46
+    assert len(ENDPOINTS) == 47
 
 
 @each_endpoint

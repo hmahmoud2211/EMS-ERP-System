@@ -66,6 +66,10 @@ class TaskSummary(ResponseSchema):
     escalated_at: datetime | None
 
 
+class PendingCount(ResponseSchema):
+    pending: int
+
+
 class TaskListItem(TaskSummary):
     """A task in the inbox. `on_behalf_of` is the assignee when the caller acts for them through a
     delegation."""

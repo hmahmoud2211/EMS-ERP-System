@@ -219,6 +219,7 @@ ENDPOINTS: Final[list[ApprovalEndpoint]] = [
     Endpoint("POST", f"{VERSION}/actions/publish", MANAGE, "version"),
     Endpoint("GET", TASKS, ACT, "task"),
     Endpoint("GET", f"{TASKS}/unassigned", MANAGE, "task"),
+    Endpoint("GET", f"{TASKS}/pending-count", ACT, "task"),
     Endpoint("GET", TASK, ACT, "task"),
     Endpoint("POST", f"{TASK}/actions/approve", ACT, "task", lambda _: {}),
     Endpoint("POST", f"{TASK}/actions/reject", ACT, "task", _REASON),
