@@ -22,15 +22,18 @@ from app.modules.employees.models import Employee
 from app.modules.employees.services.base import CONSTRAINTS, EmployeeServiceBase
 from app.shared.services.integrity import guarded_write
 from app.shared.services.records import ACTIVE, apply
+from app.shared.services.state_machine import StateMachine, Transition
 from app.shared.services.usage import lock_usage
 from app.shared.services.versioning import ensure_version
 
-# Target status -> the statuses it can be reached from.
-ALLOWED_FROM: Final = {
-    EmployeeStatus.SUSPENDED: frozenset({EmployeeStatus.ACTIVE}),
-    EmployeeStatus.ACTIVE: frozenset({EmployeeStatus.SUSPENDED, EmployeeStatus.LEFT}),
-    EmployeeStatus.LEFT: frozenset({EmployeeStatus.ACTIVE, EmployeeStatus.SUSPENDED}),
-}
+# D-034: the employment status machine. The action names are the routes' action names.
+EMPLOYMENT: Final = StateMachine(
+    Transition("suspend", {EmployeeStatus.ACTIVE}, EmployeeStatus.SUSPENDED),
+    Transition("reinstate", {EmployeeStatus.SUSPENDED, EmployeeStatus.LEFT}, EmployeeStatus.ACTIVE),
+    Transition(
+        "end-employment", {EmployeeStatus.ACTIVE, EmployeeStatus.SUSPENDED}, EmployeeStatus.LEFT
+    ),
+)
 
 
 def _has_inactive_placement(employee: Employee) -> bool:
@@ -46,36 +49,34 @@ def _has_inactive_placement(employee: Employee) -> bool:
 
 class EmploymentService(EmployeeServiceBase):
     async def suspend(self, employee_id: uuid.UUID, version: int) -> Employee:
-        employee = await self._transition(employee_id, version, EmployeeStatus.SUSPENDED)
-        return await self._move(employee, EmployeeStatus.SUSPENDED)
+        employee, target = await self._transition(employee_id, version, "suspend")
+        return await self._move(employee, target)
 
     async def reinstate(self, employee_id: uuid.UUID, version: int) -> Employee:
         # Locks before reading the placement and manager, so neither is deactivated meanwhile.
         await lock_usage(self.session, self.scope.organization_id)
         await self.repository.lock_reporting_lines()
-        employee = await self._transition(employee_id, version, EmployeeStatus.ACTIVE)
+        employee, target = await self._transition(employee_id, version, "reinstate")
         if _has_inactive_placement(employee):
             raise employees_error(EmployeesError.PLACEMENT_INACTIVE)
-        return await self._move(employee, EmployeeStatus.ACTIVE, left_on=None)
+        return await self._move(employee, target, left_on=None)
 
     async def end_employment(self, employee_id: uuid.UUID, version: int, left_on: date) -> Employee:
         await self.repository.lock_reporting_lines()
-        employee = await self._transition(employee_id, version, EmployeeStatus.LEFT)
+        employee, target = await self._transition(employee_id, version, "end-employment")
         if left_on < employee.joined_on:
             detail = field_detail("left_on", FieldErrorCode.OUT_OF_RANGE)
             raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
         if await self.repository.has_current_reports(employee.id):
             raise employees_error(EmployeesError.HAS_DIRECT_REPORTS)
-        return await self._move(employee, EmployeeStatus.LEFT, left_on=left_on)
+        return await self._move(employee, target, left_on=left_on)
 
     async def _transition(
-        self, employee_id: uuid.UUID, version: int, target: EmployeeStatus
-    ) -> Employee:
+        self, employee_id: uuid.UUID, version: int, action: str
+    ) -> tuple[Employee, EmployeeStatus]:
         employee = await self.get(employee_id)
         ensure_version(employee.version, version)
-        if employee.status not in ALLOWED_FROM[target]:
-            raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
-        return employee
+        return employee, EMPLOYMENT.target(action, employee.status)
 
     async def _move(self, employee: Employee, target: EmployeeStatus, **changes: Any) -> Employee:
         async with guarded_write(self.session, CONSTRAINTS):
