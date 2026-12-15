@@ -6,4 +6,5 @@ export { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
 export { LoginScreen } from './screens/LoginScreen';
 export { MfaScreen } from './screens/MfaScreen';
 export { ResetPasswordScreen } from './screens/ResetPasswordScreen';
+export { UnlockScreen } from './screens/UnlockScreen';
 export { VerifyEmailScreen } from './screens/VerifyEmailScreen';

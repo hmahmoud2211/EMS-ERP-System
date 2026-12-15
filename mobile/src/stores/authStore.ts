@@ -2,12 +2,13 @@ import { create } from 'zustand';
 
 /**
  * - `restoring`: the app is reading the saved session at start.
+ * - `locked`: a session is saved behind biometric unlock, and waits for it (D-085).
  * - `unreachable`: a session is saved, but the API couldn't be reached to renew it.
  */
-export type AuthStatus = 'restoring' | 'signedOut' | 'signedIn' | 'unreachable';
+export type AuthStatus = 'restoring' | 'locked' | 'signedOut' | 'signedIn' | 'unreachable';
 
 /** Why the last session ended, for the sign-in screen to explain. */
-export type SessionEnd = 'signed_out' | 'expired' | 'revoked' | 'suspended';
+export type SessionEnd = 'signed_out' | 'expired' | 'revoked' | 'suspended' | 'biometrics_changed';
 
 /** A password that was right, waiting for its second step (SECURITY §3.2). Never saved. */
 export interface MfaChallenge {
@@ -24,6 +25,8 @@ interface AuthState {
   mfaChallenge: MfaChallenge | null;
   /** The API refused this app version (`426`). */
   upgradeRequired: boolean;
+  /** The saved session waits for biometric unlock at each start. */
+  biometricLock: boolean;
 }
 
 const SIGNED_OUT = {
@@ -31,6 +34,7 @@ const SIGNED_OUT = {
   accessToken: null,
   organizationId: null,
   mfaChallenge: null,
+  biometricLock: false,
 } as const satisfies Partial<AuthState>;
 
 /** The session in memory (Rule §7). Server data, such as the bootstrap, stays in TanStack Query. */
@@ -41,6 +45,7 @@ export const useAuthStore = create<AuthState>()(() => ({
   lastEnd: null,
   mfaChallenge: null,
   upgradeRequired: false,
+  biometricLock: false,
 }));
 
 /** Keeps a sign-in's MFA challenge until it expires (`expiresIn` in seconds, from the API). */

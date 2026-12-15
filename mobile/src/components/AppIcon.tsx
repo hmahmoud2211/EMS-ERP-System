@@ -33,6 +33,7 @@ export const APP_ICONS = [
   'dots-horizontal',
   'earth',
   'file-tree-outline',
+  'fingerprint',
   'flag-outline',
   'form-textbox-password',
   'history',

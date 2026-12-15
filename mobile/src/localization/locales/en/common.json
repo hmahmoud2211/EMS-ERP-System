@@ -100,10 +100,19 @@
       "submit": "Verify",
       "codeInvalid": "Enter the 6-digit code or a recovery code."
     },
+    "unlock": {
+      "title": "Unlock to continue",
+      "message": "Your session on this device is locked with your face or fingerprint.",
+      "submit": "Unlock",
+      "usePassword": "Sign in with your password instead",
+      "prompt": "Unlock your session",
+      "failed": "It didn't unlock. Try again, or sign in with your password."
+    },
     "ended": {
       "expired": "Your session ended. Sign in again.",
       "revoked": "You were signed out on this device. Sign in again.",
-      "suspended": "Your account is suspended. Contact your administrator."
+      "suspended": "Your account is suspended. Contact your administrator.",
+      "biometricsChanged": "The face or fingerprints on this device changed, so biometric unlock is off. Sign in with your password."
     },
     "backToSignIn": "Back to sign in",
     "link": {
@@ -293,6 +302,14 @@
       "turnOffTitle": "Turn off two-step verification?",
       "turnOffMessage": "Signing in will ask only for your password, and your recovery codes stop working.",
       "turnedOff": "Two-step verification is off."
+    },
+    "biometric": {
+      "title": "Biometric unlock",
+      "description": "Asks for your face or fingerprint when the app starts. Your password always works instead.",
+      "prompt": "Confirm it's you",
+      "on": "Biometric unlock is on",
+      "off": "Biometric unlock is off",
+      "failed": "Biometric unlock couldn't be changed. Try again."
     },
     "codes": {
       "title": "Save your recovery codes",

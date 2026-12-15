@@ -12,6 +12,7 @@ import {
   saveSession,
   type StoredSession,
 } from '@/storage/sessionStorage';
+import { deleteUnlockItem } from '@/storage/unlockStorage';
 import { resetAuthState, type SessionEnd, useAuthStore } from '@/stores/authStore';
 import { logger } from '@/utils/logger';
 
@@ -28,7 +29,9 @@ const ENDS: Record<SessionEndReason, SessionEnd> = {
 let generation = 0;
 
 /** Changes the saved session, unless it ended or another began in the meantime. */
-async function updateStored(change: (stored: StoredSession) => StoredSession): Promise<boolean> {
+export async function updateStored(
+  change: (stored: StoredSession) => StoredSession,
+): Promise<boolean> {
   const at = generation;
   const stored = await loadSession();
   if (!stored || at !== generation) return false;
@@ -49,11 +52,14 @@ export async function endSession(end: SessionEnd): Promise<void> {
   } catch {
     logger.warn('session.wipe_failed');
   }
+  await deleteUnlockItem().catch(() => logger.warn('session.unlock_wipe_failed'));
 }
 
 /** Starts a session from a sign-in's tokens; the bootstrap then picks the organization. */
 export async function startSession(tokens: TokenResponse): Promise<void> {
   generation += 1;
+  // A new session starts without biometric unlock; an earlier one's item goes with it.
+  await deleteUnlockItem().catch(() => logger.warn('session.unlock_wipe_failed'));
   await saveSession({
     refreshToken: tokens.refresh_token,
     sessionId: tokens.session_id,
@@ -66,10 +72,14 @@ export async function startSession(tokens: TokenResponse): Promise<void> {
     organizationId: null,
     lastEnd: null,
     mfaChallenge: null,
+    biometricLock: false,
   });
 }
 
-/** At start: renews the saved session, or signs out. Offline, the user can try again. */
+/**
+ * At start: renews the saved session, or signs out. Offline, the user can try again. Behind
+ * biometric unlock, the session waits locked, and its token unused, until it is unlocked.
+ */
 export async function restoreSession(): Promise<void> {
   useAuthStore.setState({ status: 'restoring' });
   const stored = await loadSession();
@@ -77,7 +87,15 @@ export async function restoreSession(): Promise<void> {
     resetAuthState(null);
     return;
   }
-  useAuthStore.setState({ organizationId: stored.organizationId });
+  const biometricLock = stored.biometricLock === true;
+  useAuthStore.setState({ organizationId: stored.organizationId, biometricLock });
+  if (biometricLock) useAuthStore.setState({ status: 'locked' });
+  else await renewSession();
+}
+
+/** Exchanges the saved refresh token for a session: signed in, signed out, or out of reach. */
+export async function renewSession(): Promise<void> {
+  useAuthStore.setState({ status: 'restoring' });
   try {
     await api.refresh();
     // A rejected refresh has already ended the session; a vanished one ends here.

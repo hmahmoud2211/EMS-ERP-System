@@ -11,6 +11,8 @@ const storedSessionSchema = z.object({
   refreshToken: z.string().min(1),
   sessionId: z.string().min(1),
   organizationId: z.string().min(1).nullable(),
+  // Biometric unlock is on: the token is used only after the unlock item is read (D-085).
+  biometricLock: z.boolean().optional(),
 });
 
 /** What survives a restart: the refresh token, never the access token (D-005). */

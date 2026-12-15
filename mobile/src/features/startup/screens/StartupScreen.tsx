@@ -14,6 +14,7 @@ export function StartupScreen() {
   const { appName, status, upgradeRequired, retry } = useStartupScreen();
   if (status === 'signedIn') return <Redirect href={ROUTES.home} />;
   if (status === 'signedOut') return <Redirect href={ROUTES.login} />;
+  if (status === 'locked') return <Redirect href={ROUTES.unlock} />;
   return (
     <ScreenContainer centered>
       {upgradeRequired ? (

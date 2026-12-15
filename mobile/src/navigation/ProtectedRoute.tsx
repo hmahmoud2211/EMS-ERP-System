@@ -12,6 +12,7 @@ import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useAuthStore } from '@/stores/authStore';
 
 import { useActiveOrganization } from './useActiveOrganization';
+import { useBiometricPolicy } from './useBiometricPolicy';
 import { useStackHeader } from './useStackHeader';
 
 const NO_HEADER = { headerShown: false };
@@ -28,8 +29,10 @@ export function ProtectedRoute() {
   const pathname = usePathname();
   const header = useStackHeader();
   useActiveOrganization(bootstrap);
+  useBiometricPolicy(bootstrap);
   if (status === 'signedOut') return <Redirect href={ROUTES.login} />;
   if (status === 'unreachable') return <Redirect href={ROUTES.startup} />;
+  if (status === 'locked') return <Redirect href={ROUTES.unlock} />;
   if (upgradeRequired) {
     return (
       <ScreenContainer centered>

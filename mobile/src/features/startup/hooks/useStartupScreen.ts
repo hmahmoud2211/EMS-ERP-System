@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 
-import { restoreSession } from '@/providers/session';
+import { renewSession } from '@/providers/session';
 import { type AuthStatus, useAuthStore } from '@/stores/authStore';
 
 export interface StartupScreenState {
@@ -18,6 +18,7 @@ export function useStartupScreen(): StartupScreenState {
     appName: Constants.expoConfig?.name ?? '',
     status,
     upgradeRequired,
-    retry: () => void restoreSession(),
+    // Offline after an unlock too: the retry doesn't ask for the biometrics again.
+    retry: () => void renewSession(),
   };
 }

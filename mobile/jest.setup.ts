@@ -9,23 +9,53 @@ jest.mock('expo-crypto', () => ({
   randomUUID: () => globalThis.crypto.randomUUID(),
 }));
 
-// SecureStore lives in the device keychain; tests keep it in memory, reset by `__reset`.
+// SecureStore lives in the device keychain; tests keep it in memory, reset by `__reset`. An item
+// stored with `requireAuthentication` answers as the device's biometrics do, set by
+// `__setBiometrics`: they match, the prompt is cancelled, or the enrolled ones changed.
 jest.mock('expo-secure-store', () => {
   const items = new Map<string, string>();
+  let biometrics: 'match' | 'cancel' | 'changed' = 'match';
+  const asks = (options?: { requireAuthentication?: boolean }) =>
+    options?.requireAuthentication === true;
   return {
     WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'WHEN_UNLOCKED_THIS_DEVICE_ONLY',
-    getItemAsync: jest.fn((key: string) => Promise.resolve(items.get(key) ?? null)),
-    setItemAsync: jest.fn((key: string, value: string) => {
-      items.set(key, value);
-      return Promise.resolve();
+    getItemAsync: jest.fn((key: string, options?: { requireAuthentication?: boolean }) => {
+      if (asks(options) && biometrics === 'cancel') {
+        return Promise.reject(new Error('User canceled the operation.'));
+      }
+      if (asks(options) && biometrics === 'changed') return Promise.resolve(null);
+      return Promise.resolve(items.get(key) ?? null);
     }),
+    // Android asks for the biometrics to write such an item too.
+    setItemAsync: jest.fn(
+      (key: string, value: string, options?: { requireAuthentication?: boolean }) => {
+        if (asks(options) && biometrics === 'cancel') {
+          return Promise.reject(new Error('User canceled the authentication'));
+        }
+        items.set(key, value);
+        return Promise.resolve();
+      },
+    ),
     deleteItemAsync: jest.fn((key: string) => {
       items.delete(key);
       return Promise.resolve();
     }),
-    __reset: () => items.clear(),
+    __reset: () => {
+      items.clear();
+      biometrics = 'match';
+    },
+    __setBiometrics: (answer: typeof biometrics) => {
+      biometrics = answer;
+    },
   };
 });
+
+// The device's biometrics: strong ones enrolled, and the prompt confirmed, unless a test says.
+jest.mock('expo-local-authentication', () => ({
+  SecurityLevel: { NONE: 0, SECRET: 1, BIOMETRIC_WEAK: 2, BIOMETRIC_STRONG: 3 },
+  getEnrolledLevelAsync: jest.fn(() => Promise.resolve(3)),
+  authenticateAsync: jest.fn(() => Promise.resolve({ success: true })),
+}));
 
 // The device's network comes from native code; tests start online and drive changes themselves.
 jest.mock('expo-network', () => ({

@@ -7,6 +7,8 @@ export const ROUTES = {
   login: '/login',
   mfa: '/mfa',
   forgotPassword: '/forgot-password',
+  // A saved session behind biometric unlock waits here at start (D-085).
+  unlock: '/unlock',
   // Opened from the emails' links (`emserp://…?token=`), signed in or not.
   resetPassword: '/reset-password',
   verifyEmail: '/verify-email',

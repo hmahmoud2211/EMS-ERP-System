@@ -16,6 +16,7 @@ const NOTICES = {
   expired: 'auth.ended.expired',
   revoked: 'auth.ended.revoked',
   suspended: 'auth.ended.suspended',
+  biometrics_changed: 'auth.ended.biometricsChanged',
 } as const satisfies Record<Exclude<SessionEnd, 'signed_out'>, string>;
 
 /** Sign-in: the password, then either a session or the MFA step (SECURITY §3). */

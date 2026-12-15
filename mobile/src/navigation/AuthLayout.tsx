@@ -11,6 +11,7 @@ export function AuthLayout() {
   const { colors } = useTheme();
   if (status === 'signedIn') return <Redirect href={ROUTES.home} />;
   if (status === 'restoring') return <LoadingState />;
+  if (status === 'locked') return <Redirect href={ROUTES.unlock} />;
   return (
     <Stack
       screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
