@@ -10,6 +10,8 @@ import { AppText } from './AppText';
 export interface ListItemProps {
   title: string;
   subtitle?: string;
+  /** A short third line, such as when it happened; formatted already. */
+  meta?: string;
   /** A leading icon; pass `leading` instead for an avatar. */
   icon?: AppIconName;
   leading?: ReactNode;
@@ -19,7 +21,7 @@ export interface ListItemProps {
   trailing?: ReactNode;
   /** Makes the row a button with a chevron, mirrored right to left. */
   onPress?: () => void;
-  /** Read out for a pressable row. Defaults to the title, subtitle, and value; give one when
+  /** Read out for a pressable row. Defaults to the texts; give one when
    * `trailing` or `leading` says something, such as a status. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -31,6 +33,7 @@ export interface ListItemProps {
 export function ListItem({
   title,
   subtitle,
+  meta,
   icon,
   leading,
   value,
@@ -54,6 +57,11 @@ export function ListItem({
             {subtitle}
           </AppText>
         )}
+        {meta && (
+          <AppText variant="caption" tone="secondary" numberOfLines={1}>
+            {meta}
+          </AppText>
+        )}
       </View>
       {value && (
         <AppText variant="caption" tone="secondary">
@@ -73,7 +81,8 @@ export function ListItem({
       accessibilityRole="button"
       // Named explicitly: iOS would otherwise read the icons' glyphs into the row's name.
       accessibilityLabel={
-        accessibilityLabel ?? [title, subtitle, value].filter(Boolean).join(t('app.listSeparator'))
+        accessibilityLabel ??
+        [title, subtitle, meta, value].filter(Boolean).join(t('app.listSeparator'))
       }
       accessibilityHint={accessibilityHint}
       accessibilityState={selected === undefined ? undefined : { selected }}

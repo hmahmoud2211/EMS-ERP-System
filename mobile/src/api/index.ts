@@ -1,9 +1,15 @@
 export { type Bootstrap, bootstrapSchema, fetchBootstrap } from './bootstrap';
 export { api, apiClient, type ApiClient, createApiClient } from './client';
-export { serverHost } from './config';
+export { liveUrl, serverHost } from './config';
 export { apiErrorMessage } from './errorMessage';
 export { ApiError, type ApiErrorKind, type ApiFieldError, isApiError, toApiError } from './errors';
 export { IDEMPOTENCY_HEADER, idempotencyHeaders, newIdempotencyKey } from './idempotency';
+export {
+  createLiveConnection,
+  type LiveConnection,
+  type LiveConnectionOptions,
+  type LiveMessage,
+} from './live';
 export { meApi, type MeRead, type MeUpdate } from './me';
 export { type ReauthenticateRequest, stepUpApi } from './stepUp';
 export { createQueryClient, queryClient, shouldRetryQuery } from './queryClient';

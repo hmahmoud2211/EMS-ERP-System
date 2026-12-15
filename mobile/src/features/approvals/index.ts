@@ -1,4 +1,4 @@
-export { usePendingApprovalsQuery } from './hooks/useApprovalQueries';
+export { approvalTaskKeys, usePendingApprovalsQuery } from './hooks/useApprovalQueries';
 export { ApprovalScreen } from './screens/ApprovalScreen';
 export { ApprovalTaskScreen } from './screens/ApprovalTaskScreen';
 export { DelegationFormScreen } from './screens/DelegationFormScreen';

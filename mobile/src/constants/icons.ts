@@ -24,6 +24,7 @@ export const APP_ICONS = [
   'badge-account-horizontal-outline',
   'badge-account-outline',
   'bank-outline',
+  'bell-badge-outline',
   'bell-cog-outline',
   'bell-outline',
   'book-check-outline',

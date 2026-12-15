@@ -64,3 +64,8 @@ jest.mock('expo-network', () => ({
   ),
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
+
+// No test opens a real connection: `tests/utils/liveSocket.ts` answers for the server.
+globalThis.WebSocket = jest.requireActual<typeof import('./tests/utils/fakeWebSocket')>(
+  './tests/utils/fakeWebSocket',
+).FakeWebSocket as unknown as typeof WebSocket;

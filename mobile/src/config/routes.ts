@@ -16,6 +16,7 @@ export const ROUTES = {
   home: '/home',
   work: '/work',
   requests: '/requests',
+  notifications: '/notifications',
   more: '/more',
   // Requests and approvals (SCREEN_INVENTORY §2): from the Requests tab and from notifications.
   requestCatalog: '/requests/new',
@@ -32,6 +33,7 @@ export const ROUTES = {
   about: '/about',
   preferences: '/settings/preferences',
   timeZone: '/settings/preferences/time-zone',
+  notificationPreferences: '/settings/notifications',
   security: '/settings/security',
   changePassword: '/settings/security/password',
   twoStep: '/settings/security/two-step',

@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { usePendingApprovalsQuery } from '@/features/approvals';
+import { useUnreadNotificationsQuery } from '@/features/notifications';
 import { useFormatters } from '@/localization';
 import { useAccessibleModules, usePermissions } from '@/permissions';
 
@@ -21,6 +22,7 @@ export function useTabs() {
   const decides = own.has('approvals') && can('approvals.tasks.act');
   const waiting: Partial<Record<TabName, number>> = {
     requests: usePendingApprovalsQuery(decides).data,
+    notifications: useUnreadNotificationsQuery(own.has('notifications')).data,
   };
   return TABS.map((tab) => {
     const title = t(tab.titleKey);

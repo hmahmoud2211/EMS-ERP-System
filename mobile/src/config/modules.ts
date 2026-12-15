@@ -28,7 +28,7 @@ export interface ModuleEntry {
   titleKey: TranslationKey;
   icon: AppIconName;
   route: AppRoute;
-  /** Any one of these opens the module. */
+  /** Any one of these opens the module; none listed: every member has their own records in it. */
   entryPermissions: readonly string[];
   featureFlag?: string;
   category: NavigationCategory;
@@ -54,6 +54,17 @@ export const MODULES: readonly ModuleEntry[] = [
     featureFlag: 'module.approvals',
     category: 'workspace',
     order: 10,
+    placement: 'tab',
+  },
+  {
+    id: 'notifications',
+    titleKey: 'modules.notifications.title',
+    icon: 'bell-outline',
+    route: ROUTES.notifications,
+    entryPermissions: [],
+    featureFlag: 'module.notifications',
+    category: 'workspace',
+    order: 20,
     placement: 'tab',
   },
   {

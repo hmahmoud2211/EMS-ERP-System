@@ -107,6 +107,7 @@
       "home": "Home",
       "work": "Work",
       "requests": "Requests",
+      "notifications": "Notifications",
       "more": "More"
     },
     "categories": {
@@ -415,6 +416,9 @@
     },
     "approvals": {
       "title": "Requests and approvals"
+    },
+    "notifications": {
+      "title": "Notifications"
     }
   },
   "values": {

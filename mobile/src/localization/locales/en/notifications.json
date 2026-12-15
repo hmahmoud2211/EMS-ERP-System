@@ -1,0 +1,21 @@
+{
+  "unread": "Unread",
+  "all": "All",
+  "new": "New",
+  "urgent": "Important",
+  "readAll": "Mark all as read",
+  "emptyUnread": "Nothing new",
+  "emptyAll": "No notifications yet",
+  "channels": {
+    "email": "Email",
+    "push": "Push notification"
+  },
+  "preferences": {
+    "open": "What I receive",
+    "title": "Notification preferences",
+    "intro": "Everything shows in the app. Choose what also reaches you by other ways.",
+    "locked": "Your organization always sends this.",
+    "appOnly": "Only in the app.",
+    "empty": "There is nothing to choose yet"
+  }
+}

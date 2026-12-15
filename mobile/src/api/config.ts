@@ -19,6 +19,11 @@ export function resolveApiBaseUrl(configured: string | undefined, development: b
   return url.replace(/\/+$/, '');
 }
 
+/** The live connection's URL beside the API's (API_CONVENTIONS §14): `wss://` wherever it is HTTPS. */
+export function liveUrl(baseUrl: string): string {
+  return `${baseUrl.replace(/^http/i, 'ws')}/ws`;
+}
+
 /** The API's host, such as `erp.example.com`, as the About screen shows it for support. */
 export function serverHost(baseUrl: string): string {
   // React Native's URL can't read `host`, so the base URL is split by hand.

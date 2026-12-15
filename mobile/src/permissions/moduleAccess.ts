@@ -7,14 +7,16 @@ type Access = Pick<Bootstrap, 'modules' | 'feature_flags' | 'permissions'>;
 
 /**
  * Whether the app shows a module (MODULE_REGISTRY §1): the organization has it, its flag is on,
- * and the user holds one of its entry permissions. Being in the registry is the fourth condition.
+ * and the user holds one of its entry permissions, if it has any. Being in the registry is the
+ * fourth condition.
  */
 export function canOpenModule(entry: ModuleEntry, access: Access): boolean {
   if (!access.modules.includes(entry.id)) return false;
   if (entry.featureFlag !== undefined && access.feature_flags[entry.featureFlag] !== true) {
     return false;
   }
-  return hasAnyPermission(access.permissions, entry.entryPermissions);
+  const { entryPermissions } = entry;
+  return entryPermissions.length === 0 || hasAnyPermission(access.permissions, entryPermissions);
 }
 
 /** The modules for one place in the app, by category and then by order. */

@@ -8,6 +8,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 
 import { ORG_ID, syntheticBootstrap, syntheticTokens } from './bootstrap';
+import { FakeWebSocket } from './fakeWebSocket';
 import { answerApi } from './mockApi';
 import { envelope, type MockAnswer, type MockHandler } from './mockTransport';
 
@@ -78,6 +79,7 @@ export async function resetApp(): Promise<void> {
   useAuthStore.setState({ status: 'restoring', lastEnd: null, upgradeRequired: false });
   // The device's choices, as on a fresh install.
   usePreferencesStore.setState({ themePreference: 'system', language: null, digits: 'latn' });
+  FakeWebSocket.opened.length = 0;
   answerApi(apiWith());
 }
 

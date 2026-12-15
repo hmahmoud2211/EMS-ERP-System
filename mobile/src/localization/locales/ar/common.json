@@ -107,6 +107,7 @@
       "home": "الرئيسية",
       "work": "العمل",
       "requests": "الطلبات",
+      "notifications": "الإشعارات",
       "more": "المزيد"
     },
     "categories": {
@@ -415,6 +416,9 @@
     },
     "approvals": {
       "title": "الطلبات والاعتمادات"
+    },
+    "notifications": {
+      "title": "الإشعارات"
     }
   },
   "values": {

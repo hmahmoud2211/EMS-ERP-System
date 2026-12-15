@@ -3,6 +3,7 @@ import arApprovals from './locales/ar/approvals.json';
 import arAudit from './locales/ar/audit.json';
 import arCommon from './locales/ar/common.json';
 import arEmployees from './locales/ar/employees.json';
+import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
 import arSettings from './locales/ar/settings.json';
 import arUsers from './locales/ar/users.json';
@@ -11,6 +12,7 @@ import enApprovals from './locales/en/approvals.json';
 import enAudit from './locales/en/audit.json';
 import enCommon from './locales/en/common.json';
 import enEmployees from './locales/en/employees.json';
+import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
 import enSettings from './locales/en/settings.json';
 import enUsers from './locales/en/users.json';
@@ -31,6 +33,7 @@ export const resources = {
       approvals: enApprovals,
       audit: enAudit,
       employees: enEmployees,
+      notifications: enNotifications,
       organizations: enOrganizations,
       settings: enSettings,
       users: enUsers,
@@ -43,6 +46,7 @@ export const resources = {
       approvals: arApprovals,
       audit: arAudit,
       employees: arEmployees,
+      notifications: arNotifications,
       organizations: arOrganizations,
       settings: arSettings,
       users: arUsers,

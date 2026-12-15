@@ -21,6 +21,12 @@ export const TABS = [
     icon: 'clipboard-text-outline',
     module: 'approvals',
   },
+  {
+    name: 'notifications',
+    titleKey: 'nav.tabs.notifications',
+    icon: 'bell-outline',
+    module: 'notifications',
+  },
   { name: 'more', titleKey: 'nav.tabs.more', icon: 'dots-horizontal' },
 ] as const satisfies readonly Tab[];
 

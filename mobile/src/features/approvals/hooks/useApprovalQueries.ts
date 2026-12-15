@@ -13,6 +13,7 @@ import {
 
 export const requests = resourceQueries('requests', requestsApi);
 export const approvalTasks = resourceQueries('approval-tasks', approvalTasksApi);
+export const approvalTaskKeys = approvalTasks.keys;
 export const approvals = resourceQueries('approvals', approvalsApi);
 export const delegations = resourceQueries('approval-delegations', delegationsApi);
 export const unassignedTasks = resourceQueries('unassigned-approval-tasks', unassignedTasksApi);

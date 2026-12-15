@@ -1,0 +1,169 @@
+import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { ORG_ID } from '@tests/utils/bootstrap';
+import { adminBootstrap, page } from '@tests/utils/fixtures';
+import { FakeWebSocket } from '@tests/utils/fakeWebSocket';
+import { live, liveSocket } from '@tests/utils/liveSocket';
+import { answerApi, requestsTo } from '@tests/utils/mockApi';
+import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
+import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+
+import { saveSession } from '@/storage/sessionStorage';
+
+import type { NotificationRead, TypePreferences } from '../api/notificationsApi';
+
+jest.mock('@/api/client', () =>
+  jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
+);
+
+afterEach(settleApp);
+beforeEach(async () => {
+  await resetApp();
+  await saveSession(SAVED_SESSION);
+});
+
+const ok = (data: unknown): MockAnswer => ({ status: 200, data });
+const REQUEST_ID = '0199f0a0-0000-7000-8000-000000000001';
+
+function synthetic(id: string, overrides: Partial<NotificationRead> = {}): NotificationRead {
+  return {
+    id,
+    type_code: 'approvals.completed',
+    title: 'Your request was approved',
+    body: 'REQ-2026-0001',
+    entity_type: 'approvals.generic_request',
+    entity_id: REQUEST_ID,
+    link: `/requests/${REQUEST_ID}`,
+    priority: 'normal',
+    read_at: null,
+    created_at: '2026-12-15T08:00:00Z',
+    ...overrides,
+  };
+}
+
+const PREFERENCES: TypePreferences[] = [
+  {
+    type_code: 'approvals.completed',
+    title: 'Your request was decided',
+    channels: [
+      { channel: 'email', enabled: true, available: true, locked: false },
+      { channel: 'push', enabled: true, available: false, locked: false },
+    ],
+  },
+  {
+    type_code: 'documents.expiring',
+    title: 'A document expires soon',
+    channels: [{ channel: 'email', enabled: true, available: true, locked: true }],
+  },
+];
+
+const MEMBER = adminBootstrap({}, ['notifications']);
+
+function notificationsApi(
+  routes: Record<string, MockAnswer | MockHandler> = {},
+  bootstrap: MockAnswer = MEMBER,
+) {
+  return apiRoutes(
+    {
+      'get /notifications': page([synthetic('n-1')]),
+      'get /notifications/unread-count': ok({ unread: 1 }),
+      'post /notifications/n-1/actions/read': ok(synthetic('n-1', { read_at: '2026-12-15' })),
+      'post /notifications/actions/read-all': ok({ marked: 1 }),
+      'get /me/notification-preferences': ok(PREFERENCES),
+      ...routes,
+    },
+    { '/me/bootstrap': bootstrap },
+  );
+}
+
+describe('notifications', () => {
+  it('shows what is new, and opening one marks it read and opens its record', async () => {
+    answerApi(notificationsApi());
+    const router = await startApp('/notifications');
+
+    expect(
+      await screen.findByRole('button', { name: 'Notifications, 1 waiting' }),
+    ).toBeOnTheScreen();
+    const row = await screen.findByRole('button', { name: /^New, Your request was approved, REQ/ });
+    expect(requestsTo('get', '/notifications')[0]?.params).toMatchObject({ read_at__isnull: true });
+    await fireEvent.press(row);
+    await waitFor(() => expect(router.getPathname()).toBe(`/requests/${REQUEST_ID}`));
+    expect(requestsTo('post', '/notifications/n-1/actions/read')).toHaveLength(1);
+  });
+
+  it('opens nothing for a link it doesn’t know, and doesn’t mark a read one again', async () => {
+    const read = synthetic('n-2', { link: '/admin/users', read_at: '2026-12-15T09:00:00Z' });
+    answerApi(notificationsApi({ 'get /notifications': page([read]) }));
+    const router = await startApp('/notifications');
+    await fireEvent.press(await screen.findByRole('tab', { name: 'All' }));
+    await fireEvent.press(await screen.findByRole('button', { name: /^Your request was/ }));
+    expect(router.getPathname()).toBe('/notifications');
+    expect(requestsTo('post', '/notifications/n-2/actions/read')).toHaveLength(0);
+  });
+
+  it('marks everything read', async () => {
+    answerApi(notificationsApi());
+    await startApp('/notifications');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Mark all as read' }));
+    await waitFor(() =>
+      expect(requestsTo('post', '/notifications/actions/read-all')).toHaveLength(1),
+    );
+  });
+
+  it('has no tab and no live connection while the module is off', async () => {
+    answerApi(notificationsApi({}, adminBootstrap({})));
+    await startApp('/home');
+    expect(await screen.findByText(/^Welcome/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Notifications/ })).toBeNull();
+    expect(FakeWebSocket.opened).toHaveLength(0);
+  });
+});
+
+describe('live updates', () => {
+  it('refetch the list and the count for this organization only', async () => {
+    let unread = 1;
+    answerApi(notificationsApi({ 'get /notifications/unread-count': () => ok({ unread }) }));
+    await startApp('/home');
+    expect(
+      await screen.findByRole('button', { name: 'Notifications, 1 waiting' }),
+    ).toBeOnTheScreen();
+    expect(liveSocket()?.url).toBe('wss://api.example.test/api/v1/ws');
+    await live((socket) => socket.open());
+    expect(liveSocket()?.sent[0]).toMatchObject({ type: 'auth' });
+    await live((socket) => socket.say('auth.ok'));
+
+    unread = 2;
+    const asked = requestsTo('get', '/notifications/unread-count').length;
+    await live((socket) => socket.say('notification.created', { organization_id: 'another' }));
+    expect(requestsTo('get', '/notifications/unread-count')).toHaveLength(asked);
+    await live((socket) => socket.say('notification.created', { organization_id: ORG_ID }));
+    expect(
+      await screen.findByRole('button', { name: 'Notifications, 2 waiting' }),
+    ).toBeOnTheScreen();
+  });
+});
+
+describe('notification preferences', () => {
+  it('offers the ways the organization sends each kind, and saves a change', async () => {
+    const url = '/me/notification-preferences';
+    answerApi(notificationsApi({ [`put ${url}`]: ok(PREFERENCES) }));
+    await startApp('/settings/notifications');
+    expect(await screen.findByText('Your request was decided')).toBeOnTheScreen();
+    const [email, mandatory] = screen.getAllByRole('switch', { name: 'Email' });
+    expect(screen.queryByRole('switch', { name: 'Push notification' })).toBeNull();
+    expect(mandatory).toBeDisabled();
+    await fireEvent(email!, 'valueChange', false);
+    await waitFor(() => expect(requestsTo('put', url)).toHaveLength(1));
+    expect(JSON.parse(String(requestsTo('put', url)[0]?.data))).toEqual({
+      changes: [{ type_code: 'approvals.completed', channel: 'email', enabled: false }],
+    });
+  });
+
+  it('says why a change failed', async () => {
+    const url = '/me/notification-preferences';
+    const refused = { status: 409, data: envelope('conflict', 'Not now.') };
+    answerApi(notificationsApi({ [`put ${url}`]: refused }));
+    await startApp('/settings/notifications');
+    await fireEvent((await screen.findAllByRole('switch'))[0]!, 'valueChange', false);
+    expect(await screen.findByText('Not now.')).toBeOnTheScreen();
+  });
+});
