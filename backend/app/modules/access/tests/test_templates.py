@@ -49,6 +49,8 @@ SETTINGS_ADMIN: Final = (
     "settings.branding.manage",
     "settings.sequences.manage",
 )
+DOCUMENT_WRITES: Final = ("documents.view", "documents.create", "documents.update")
+CONFIDENTIAL: Final = "documents.confidential.view"
 
 
 def at(scope: str, *codes: str) -> dict[str, str]:
@@ -56,6 +58,9 @@ def at(scope: str, *codes: str) -> dict[str, str]:
 
 
 VIEWS_STRUCTURE: Final = at(ORG, "organizations.view")
+# Project roles reach their own documents until projects exist (Phase 5).
+OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", *DOCUMENT_WRITES)}
+ADDS_OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", "documents.view", "documents.create")}
 
 # code: (requires MFA, user type, grants). `super_admin` is checked separately: it holds everything.
 EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
@@ -71,6 +76,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "audit.view",
             "approvals.requests.view",
             "approvals.workflows.view",
+            "documents.view",
+            CONFIDENTIAL,
         ),
     ),
     "general_manager": (
@@ -87,6 +94,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "settings.view",
             "approvals.requests.view",
             "approvals.workflows.view",
+            *DOCUMENT_WRITES,
+            CONFIDENTIAL,
         ),
     ),
     "department_manager": (
@@ -98,6 +107,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "organizations.view",
             "employees.view",
             "approvals.requests.view",
+            *DOCUMENT_WRITES,
+            CONFIDENTIAL,
         ),
     ),
     "hr_manager": (
@@ -115,9 +126,17 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "audit.view",
             "approvals.workflows.view",
             "approvals.delegations.manage",
+            *DOCUMENT_WRITES,
+            "documents.delete",
+            CONFIDENTIAL,
+            "documents.restricted.view",
         ),
     ),
-    "hr_officer": (True, "internal", at(ORG, "users.view", "organizations.view", *STAFF_ADMIN)),
+    "hr_officer": (
+        True,
+        "internal",
+        at(ORG, "users.view", "organizations.view", *STAFF_ADMIN, *DOCUMENT_WRITES),
+    ),
     "finance_manager": (
         True,
         "internal",
@@ -128,19 +147,29 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.directory.view",
             "audit.view",
             "approvals.workflows.view",
+            *DOCUMENT_WRITES,
+            CONFIDENTIAL,
         ),
     ),
-    "accountant": (True, "internal", VIEWS_STRUCTURE),
-    "sales_manager": (False, "internal", at(ORG, "users.view", "organizations.view")),
-    "sales_engineer": (False, "internal", VIEWS_STRUCTURE),
-    "project_manager": (False, "internal", VIEWS_STRUCTURE),
-    "project_engineer": (False, "internal", VIEWS_STRUCTURE),
-    "site_engineer": (False, "internal", VIEWS_STRUCTURE),
-    "procurement_manager": (False, "internal", VIEWS_STRUCTURE),
-    "purchasing_officer": (False, "internal", VIEWS_STRUCTURE),
-    "warehouse_manager": (False, "internal", at("branch", "organizations.view")),
-    "warehouse_keeper": (False, "internal", at("branch", "organizations.view")),
-    "maintenance_engineer": (False, "internal", VIEWS_STRUCTURE),
+    "accountant": (True, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
+    "sales_manager": (
+        False,
+        "internal",
+        at(ORG, "users.view", "organizations.view", *DOCUMENT_WRITES),
+    ),
+    "sales_engineer": (False, "internal", OWN_DOCUMENTS),
+    "project_manager": (False, "internal", OWN_DOCUMENTS),
+    "project_engineer": (False, "internal", OWN_DOCUMENTS),
+    "site_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
+    "procurement_manager": (False, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
+    "purchasing_officer": (False, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
+    "warehouse_manager": (False, "internal", at("branch", "organizations.view", *DOCUMENT_WRITES)),
+    "warehouse_keeper": (
+        False,
+        "internal",
+        at("branch", "organizations.view", "documents.view", "documents.create"),
+    ),
+    "maintenance_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
     "it_admin": (
         True,
         "internal",
@@ -156,6 +185,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "audit.login_history.view",
             *SETTINGS_ADMIN,
             "notifications.types.manage",
+            "documents.view",
         ),
     ),
     "employee": (
@@ -167,6 +197,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.directory.view",
             "approvals.tasks.act",
             "approvals.requests.create",
+            "documents.view",
         ),
     ),
     "auditor": (
@@ -183,6 +214,9 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "settings.view",
             "approvals.requests.view",
             "approvals.workflows.view",
+            "documents.view",
+            CONFIDENTIAL,
+            "documents.restricted.view",
         ),
     ),
     "external_customer": (False, "external_customer", {}),

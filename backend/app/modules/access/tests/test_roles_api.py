@@ -62,6 +62,7 @@ async def test_reads_a_role_with_its_grants_in_code_order(
     assert response.json()["permissions"] == [
         grant("approvals.requests.create"),
         grant("approvals.tasks.act"),
+        grant("documents.view"),
         grant("employees.directory.view"),
         grant("organizations.view"),
     ]

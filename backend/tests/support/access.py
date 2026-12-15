@@ -22,7 +22,7 @@ from app.core.permissions import Grant
 from app.core.security import Principal
 from app.modules.users.interface import User
 from app.shared.registries import ModuleRegistry
-from app.shared.services.scope import DataScope
+from app.shared.services.scope import DataScope, Reach
 
 TEST_USER_HEADER = "X-Test-User"
 _STALE_HEADER = "X-Test-Stale-Authentication"
@@ -55,9 +55,9 @@ async def header_authenticator(request: Request, session: AsyncSession) -> Princ
 
 @dataclass
 class GrantTable:
-    """Role assignments for tests: (user, organization) -> {permission: data scope}."""
+    """Role assignments for tests: (user, organization) -> {permission: grant}."""
 
-    grants: dict[tuple[uuid.UUID, uuid.UUID], dict[str, DataScope]] = field(
+    grants: dict[tuple[uuid.UUID, uuid.UUID], dict[str, Grant]] = field(
         default_factory=lambda: defaultdict(dict)
     )
 
@@ -67,9 +67,11 @@ class GrantTable:
         organization_id: uuid.UUID,
         *permissions: str,
         scope: DataScope = DataScope.ORGANIZATION,
+        reach: Reach | None = None,
     ) -> None:
+        """A scope narrower than the organization covers `reach`, and nothing without one."""
         for permission in permissions:
-            self.grants[user_id, organization_id][permission] = scope
+            self.grants[user_id, organization_id][permission] = Grant(permission, scope, reach)
 
     async def resolve(
         self,
@@ -78,8 +80,7 @@ class GrantTable:
         organization_id: uuid.UUID,
         permission: str,
     ) -> Grant | None:
-        scope = self.grants.get((principal.user_id, organization_id), {}).get(permission)
-        return Grant(permission, scope) if scope is not None else None
+        return self.grants.get((principal.user_id, organization_id), {}).get(permission)
 
 
 def install(registry: ModuleRegistry, grants: GrantTable) -> ModuleRegistry:

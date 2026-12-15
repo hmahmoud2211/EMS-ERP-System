@@ -10,14 +10,17 @@ import re
 import uuid
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
-from typing import Any, Protocol
+from typing import Any, Final, Protocol
 
 import httpx
 from fastapi import APIRouter
 from fastapi.routing import APIRoute
 
 from app.api.v1.router import access_rules
-from app.core.permissions import RequirePermission
+from app.core.permissions import RequireMembership, RequirePermission
+
+# In place of a permission, for a route any member of the organization may call.
+MEMBER: Final = "member"
 
 
 class Records(Protocol):
@@ -59,16 +62,18 @@ def endpoint_id(endpoint: Endpoint[Any]) -> str:
 
 
 def declared_routes(routers: Iterable[APIRouter]) -> dict[tuple[str, str], str]:
-    """`{(method, path with {id}): permission}` of every route of the routers."""
+    """`{(method, path with {id}): permission}` of every route of the routers, or `MEMBER`."""
     declared: dict[tuple[str, str], str] = {}
     for router in routers:
         for route in router.routes:
             assert isinstance(route, APIRoute)
             (rule,) = access_rules(route)
-            assert isinstance(rule, RequirePermission)
+            assert isinstance(rule, RequirePermission | RequireMembership)
             path = "/api/v1" + re.sub(r"\{[a-z_]+\}", "{id}", route.path)
             for method in route.methods or ():
-                declared[method, path] = rule.permission
+                declared[method, path] = (
+                    rule.permission if isinstance(rule, RequirePermission) else MEMBER
+                )
     return declared
 
 

@@ -20,8 +20,9 @@ from app.main import build_registry, create_app
 from app.shared.registries import RegistryError
 
 # A field whose value is a credential: `password`, `new_password`, `refresh_token`, `secret`, ...
+# A signed URL is one too: whoever has it can use it.
 CREDENTIAL_FIELD: Final = re.compile(
-    r"(^|_)(password|secret|token|recovery_codes|otpauth_uri|credentials?|api_key|private_key)$"
+    r"(^|_)(password|secret|token|recovery_codes|otpauth_uri|credentials?|api_key|private_key|upload_url)$"
 )
 # Names that look like one but hold a flag about it.
 NOT_CREDENTIALS: Final = frozenset({"must_change_password"})
@@ -34,6 +35,7 @@ UNSUPPORTED: Final = {
     "users_replace_recovery_codes",
     "auth_confirm_identity",
     "notifications_register_device",
+    "documents_start_upload",
 }
 
 

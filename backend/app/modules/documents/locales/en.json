@@ -1,0 +1,58 @@
+{
+  "permissions": {
+    "documents": {
+      "view": "View internal documents, and the folders and categories they are in",
+      "create": "Upload new documents, which are then yours",
+      "update": "Change documents: their details, versions, owner, approval, and archiving",
+      "delete": "Delete documents for good, once nothing requires keeping them",
+      "confidential": {
+        "view": "View confidential documents and folders"
+      },
+      "restricted": {
+        "view": "View restricted and confidential documents and folders"
+      },
+      "folders": {
+        "manage": "Create, move, rename, and delete document folders, and set their confidentiality"
+      },
+      "retention": {
+        "manage": "Manage document categories and retention policies, and choose what a document is kept under"
+      }
+    }
+  },
+  "errors": {
+    "documents": {
+      "not_editable": "This document can't be changed while it is in review or archived.",
+      "retained": "This document can't be deleted until its retention period ends.",
+      "file_not_ready": "This document's file can't be sent for approval: it is still being checked, or was refused.",
+      "approval_unavailable": "Documents can't be sent for approval: no active request type does that here.",
+      "folder_loop": "A folder can't be moved into itself or a folder inside it.",
+      "folder_too_deep": "Folders can't be nested this deep.",
+      "folder_level_low": "A folder can't be less confidential than the folder it is in.",
+      "folder_level_unseen": "You can only choose a level of confidentiality you can see."
+    }
+  },
+  "notifications": {
+    "documents": {
+      "expiring": {
+        "title": "Document expiring",
+        "body": "{number} expires on {date}.",
+        "preview": "One of your documents is about to expire"
+      },
+      "retention_review": {
+        "title": "Retention period ended",
+        "body": "The retention period of {number} has ended. Decide whether to keep, archive, or delete it.",
+        "preview": "A document's retention period has ended"
+      },
+      "retention_archived": {
+        "title": "Document archived",
+        "body": "The retention period of {number} has ended, and it was archived.",
+        "preview": "A document was archived"
+      },
+      "retention_deletion": {
+        "title": "Document to be deleted",
+        "body": "The retention period of {number} has ended. It was archived, and will be deleted for good on {date}. To keep it, change its retention policy.",
+        "preview": "A document is going to be deleted"
+      }
+    }
+  }
+}
