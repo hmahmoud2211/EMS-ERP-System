@@ -8,12 +8,12 @@ export interface FormDateFieldProps<Values extends FieldValues> extends Omit<
   'value' | 'onChange' | 'invalid'
 > {
   control: Control<Values>;
-  /** A field holding a calendar date (`YYYY-MM-DD`), or null. */
+  /** A field holding a calendar date (`YYYY-MM-DD`), or a clock time (`HH:MM`) with `mode="time"`, or null. */
   name: Path<Values>;
   helper?: string;
 }
 
-/** A React Hook Form date (`DateField`), with its label and error. */
+/** A React Hook Form date or time (`DateField`), with its label and error. */
 export function FormDateField<Values extends FieldValues>({
   control,
   name,

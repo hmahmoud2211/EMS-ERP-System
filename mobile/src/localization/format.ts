@@ -107,6 +107,12 @@ export function formatCalendarDate(
   });
 }
 
+/** A clock time (`HH:MM`), such as a meeting's start: the same wherever it is read. */
+export function formatClockTime(value: string, context: FormatContext): string {
+  const utc = { ...context, timeZone: 'UTC' };
+  return formatInstant(`2000-01-01T${value}:00Z`, utc, { timeStyle: 'short' });
+}
+
 export function formatDateTime(value: string | Date, context: FormatContext): string {
   return formatInstant(value, context, { dateStyle: 'medium', timeStyle: 'short' });
 }

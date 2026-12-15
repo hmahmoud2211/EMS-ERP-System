@@ -46,7 +46,12 @@
     "nothingChosen": "Not chosen",
     "search": "Search",
     "none": "None",
-    "chosen": "Chosen"
+    "chosen": "Chosen",
+    "rangeStart": "{{label}}: from",
+    "rangeEnd": "{{label}}: to",
+    "chosenCount": "Chosen: {{count}}",
+    "currency": "{{label}}: currency",
+    "amount": "{{label}}: amount"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -166,7 +171,15 @@
     "email": "Enter an email address, such as name@example.com.",
     "phone": "Enter a phone number: digits, spaces, brackets, and dashes, with an optional + at the start.",
     "oneName": "Give a name in English, Arabic, or both.",
-    "tooShort": "Use at least {{min}} characters."
+    "tooShort": "Use at least {{min}} characters.",
+    "number": "Enter a number, such as 12.5.",
+    "decimals": "Use at most {{decimals}} decimal places.",
+    "atLeast": "Enter {{min}} or more.",
+    "atMost": "Enter {{max}} or less.",
+    "dateOrder": "The end can't be before the start.",
+    "mustCheck": "Tick this box to go on.",
+    "tooManyChoices": "Choose at most {{max}}.",
+    "choose": "Choose one of the options."
   },
   "home": {
     "greeting": "Welcome, {{name}}",

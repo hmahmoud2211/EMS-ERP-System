@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList } from 'react-native';
+import { FlatList, View } from 'react-native';
+
+import { createStyles } from '@/theme';
 
 import type { AppIconName } from './AppIcon';
 import { BottomSheet } from './BottomSheet';
 import { ChoiceButton } from './ChoiceButton';
 import { ListItem } from './ListItem';
 import { ListSeparator } from './ListSeparator';
+import { SearchBar } from './SearchBar';
 
 export interface SelectOption<Value extends string = string> {
   value: Value;
@@ -33,6 +36,8 @@ export interface SelectFieldProps<Value extends string> {
   variant?: 'field' | 'row';
   /** The row's leading icon. */
   icon?: AppIconName;
+  /** A search field over the options, which filters them on the device. */
+  searchable?: boolean;
 }
 
 /** A field that opens a sheet of options; for preferences and short lists of choices. */
@@ -47,9 +52,20 @@ export function SelectField<Value extends string>({
   required = false,
   variant = 'field',
   icon,
+  searchable = false,
 }: SelectFieldProps<Value>) {
   const { t } = useTranslation();
+  const styles = useStyles();
   const [open, setOpen] = useState(false);
+  const [term, setTerm] = useState('');
+  const close = () => {
+    setOpen(false);
+    setTerm('');
+  };
+  const wanted = term.trim().toLocaleLowerCase();
+  const listed = wanted
+    ? options.filter((option) => option.label.toLocaleLowerCase().includes(wanted))
+    : options;
   const chosen = options.find((option) => option.value === value);
   const shown = chosen?.label ?? placeholder ?? t('forms.nothingChosen');
   const name = required ? t('forms.requiredLabel', { label }) : label;
@@ -75,9 +91,15 @@ export function SelectField<Value extends string>({
           disabled={disabled}
         />
       )}
-      <BottomSheet visible={open} onClose={() => setOpen(false)} title={label}>
+      <BottomSheet visible={open} onClose={close} title={label}>
+        {searchable && (
+          <View style={styles.search}>
+            <SearchBar value={term} onChangeText={setTerm} placeholder={t('forms.search')} />
+          </View>
+        )}
         <FlatList
-          data={options}
+          data={listed}
+          keyboardShouldPersistTaps="handled"
           keyExtractor={(option) => option.value}
           ItemSeparatorComponent={ListSeparator}
           renderItem={({ item }) => (
@@ -86,7 +108,7 @@ export function SelectField<Value extends string>({
               subtitle={item.description}
               selected={item.value === value}
               onPress={() => {
-                setOpen(false);
+                close();
                 onChange(item.value);
               }}
             />
@@ -96,3 +118,7 @@ export function SelectField<Value extends string>({
     </>
   );
 }
+
+const useStyles = createStyles(({ spacing }) => ({
+  search: { paddingHorizontal: spacing.lg, paddingBottom: spacing.sm },
+}));

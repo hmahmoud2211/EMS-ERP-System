@@ -5,6 +5,7 @@ import { usePreferencesStore } from '@/stores/preferencesStore';
 import {
   type FormatContext,
   formatCalendarDate,
+  formatClockTime,
   formatDate,
   formatDateTime,
   formatDecimal,
@@ -31,6 +32,7 @@ export function useFormatters() {
       dateTime: (value: string | Date) => formatDateTime(value, context),
       calendarDate: (value: string, length?: 'short' | 'long') =>
         formatCalendarDate(value, context, length),
+      clockTime: (value: string) => formatClockTime(value, context),
     };
   }, [language, digits, timeZone]);
 }

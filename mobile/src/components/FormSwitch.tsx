@@ -1,6 +1,7 @@
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 
 import { AppSwitch, type AppSwitchProps } from './AppSwitch';
+import { FormErrorMessage } from './FormErrorMessage';
 
 export interface FormSwitchProps<Values extends FieldValues> extends Omit<
   AppSwitchProps,
@@ -10,7 +11,7 @@ export interface FormSwitchProps<Values extends FieldValues> extends Omit<
   name: Path<Values>;
 }
 
-/** A React Hook Form on/off field. */
+/** A React Hook Form on/off field, with its error under it, such as one that must be on. */
 export function FormSwitch<Values extends FieldValues>({
   control,
   name,
@@ -20,8 +21,11 @@ export function FormSwitch<Values extends FieldValues>({
     <Controller
       control={control}
       name={name}
-      render={({ field }) => (
-        <AppSwitch {...props} value={field.value === true} onValueChange={field.onChange} />
+      render={({ field, fieldState: { error } }) => (
+        <>
+          <AppSwitch {...props} value={field.value === true} onValueChange={field.onChange} />
+          {error?.message && <FormErrorMessage message={error.message} />}
+        </>
       )}
     />
   );

@@ -6,6 +6,7 @@ import { Platform, View } from 'react-native';
 import { useFormatters, useLanguage } from '@/localization';
 import { createStyles, useTheme } from '@/theme';
 import { fromCalendarDate, toCalendarDate } from '@/utils/calendarDate';
+import { fromClockTime, toClockTime } from '@/utils/clockTime';
 
 import { AppButton } from './AppButton';
 import { BottomSheet } from './BottomSheet';
@@ -14,10 +15,12 @@ import { ChoiceButton } from './ChoiceButton';
 export interface DateFieldProps {
   /** Translated; also the sheet's title. */
   label: string;
-  /** A calendar date (`YYYY-MM-DD`), or null while none is chosen. */
+  /** `time` picks a clock time instead of a day. */
+  mode?: 'date' | 'time';
+  /** A calendar date (`YYYY-MM-DD`) or a clock time (`HH:MM`), or null while none is chosen. */
   value: string | null;
   onChange: (value: string) => void;
-  /** The earliest and latest days that may be picked, as calendar dates. */
+  /** The earliest and latest days that may be picked, as calendar dates (`date` mode). */
   minimumDate?: string;
   maximumDate?: string;
   invalid?: boolean;
@@ -27,11 +30,12 @@ export interface DateFieldProps {
 }
 
 /**
- * A field for one day, such as a joining date: the system's own date picker, a dialog on
- * Android and a calendar in a sheet on iOS, in the interface language.
+ * A field for one day, such as a joining date, or a time of day: the system's own picker, a
+ * dialog on Android and a sheet on iOS, in the interface language.
  */
 export function DateField({
   label,
+  mode = 'date',
   value,
   onChange,
   minimumDate,
@@ -44,22 +48,30 @@ export function DateField({
   const format = useFormatters();
   const language = useLanguage();
   const styles = useStyles();
-  const { colors, mode } = useTheme();
+  const { colors, mode: scheme } = useTheme();
   const [open, setOpen] = useState(false);
-  const shown = value ? format.calendarDate(value) : t('forms.nothingChosen');
+  const time = mode === 'time';
+  const [toPicker, fromPicker] = time
+    ? [fromClockTime, toClockTime]
+    : [fromCalendarDate, toCalendarDate];
+  const shown = !value
+    ? t('forms.nothingChosen')
+    : time
+      ? format.clockTime(value)
+      : format.calendarDate(value);
   const name = required ? t('forms.requiredLabel', { label }) : label;
   const limits = {
-    minimumDate: minimumDate ? fromCalendarDate(minimumDate) : undefined,
-    maximumDate: maximumDate ? fromCalendarDate(maximumDate) : undefined,
+    minimumDate: minimumDate && !time ? fromCalendarDate(minimumDate) : undefined,
+    maximumDate: maximumDate && !time ? fromCalendarDate(maximumDate) : undefined,
   };
   const pick = (date: Date | undefined) => {
-    if (date) onChange(toCalendarDate(date));
+    if (date) onChange(fromPicker(date));
   };
   const press = () => {
     if (Platform.OS !== 'android') return setOpen(true);
     DateTimePickerAndroid.open({
-      value: fromCalendarDate(value),
-      mode: 'date',
+      value: toPicker(value),
+      mode,
       ...limits,
       onChange: (event, date) => {
         if (event.type === 'set') pick(date);
@@ -82,11 +94,11 @@ export function DateField({
           <View style={styles.body}>
             <DateTimePicker
               testID="date-field-picker"
-              value={fromCalendarDate(value)}
-              mode="date"
-              display="inline"
+              value={toPicker(value)}
+              mode={mode}
+              display={time ? 'spinner' : 'inline'}
               locale={language}
-              themeVariant={mode}
+              themeVariant={scheme}
               accentColor={colors.primary}
               {...limits}
               onChange={(_event, date) => pick(date)}
