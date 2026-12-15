@@ -33,7 +33,9 @@ from app.core.security import Principal
 from app.main import build_registry, create_app
 from app.shared.models.audit import AuditEvent
 from app.shared.models.idempotency import IdempotencyKey
+from app.shared.services import email as email_service
 from app.shared.services import idempotency
+from app.shared.services.email import Email, Emails, Mailer
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_with
 from tests.support.http import running_client
 from tests.support.models import AuditedItem, FixtureParent
@@ -139,6 +141,21 @@ async def create_audited(
     return WidgetRead(id=item.id, code=item.name)
 
 
+class NotifiedCreate(WidgetCreate):
+    fail: bool = False
+
+
+@router.post("/notified", name="probes_create_notified", status_code=status.HTTP_201_CREATED)
+async def create_notified(
+    payload: NotifiedCreate, session: DbSession, _: CanCreate, emails: Emails
+) -> None:
+    """Queues an email, as the account routes do, then adds a widget or fails."""
+    emails.queue(Email("probe@ems-demo.example", "en", payload.code, ("Synthetic.",)))
+    await _add(session, payload.code)
+    if payload.fail:
+        raise AppError(ErrorCode.BUSINESS_RULE_VIOLATION)
+
+
 async def _authenticate(request: Request, _: AsyncSession) -> Principal | None:
     """Like the test header authenticator, but writes nothing: these requests commit for real."""
     value = request.headers.get(TEST_USER_HEADER)
@@ -191,6 +208,22 @@ async def client(settings: Settings, probe: Probe) -> AsyncIterator[httpx.AsyncC
     registry.add_router(router)
     async with running_client(create_app(settings, registry, configure_logging=False)) as client:
         yield client
+
+
+@pytest.fixture
+def sent(monkeypatch: pytest.MonkeyPatch, db_engine: AsyncEngine, probe: Probe) -> list[Sent]:
+    """Each email the requests send, with the widgets committed when it went out."""
+    sent: list[Sent] = []
+
+    async def record(_: Mailer, email: Email) -> None:
+        sent.append((email.subject, await _widgets(db_engine, probe)))
+
+    monkeypatch.setattr(email_service, "_send_quietly", record)
+    return sent
+
+
+# An email's subject, and the widget codes committed when it was sent.
+type Sent = tuple[str, list[str]]
 
 
 def _keyed(caller: Caller, key: uuid.UUID | str) -> dict[str, str]:
@@ -497,3 +530,43 @@ async def test_a_replay_writes_no_second_audit_event(
         caller.user_id,
         first.headers["x-request-id"],
     )
+
+
+@pytest.mark.parametrize("keyed", [True, False])
+async def test_emails_go_out_once_the_change_is_committed(
+    client: httpx.AsyncClient, probe: Probe, sent: list[Sent], keyed: bool
+) -> None:
+    caller, code = probe.caller(), probe.code("E")
+    headers = _keyed(caller, uuid.uuid4()) if keyed else caller.headers
+
+    response = await client.post("/api/v1/probes/notified", json={"code": code}, headers=headers)
+
+    assert response.status_code == 201
+    assert sent == [(code, [code])]
+
+
+@pytest.mark.parametrize("keyed", [True, False])
+async def test_a_failed_request_sends_no_email(
+    client: httpx.AsyncClient, probe: Probe, sent: list[Sent], keyed: bool
+) -> None:
+    caller, body = probe.caller(), {"code": probe.code("F"), "fail": True}
+    headers = _keyed(caller, uuid.uuid4()) if keyed else caller.headers
+
+    response = await client.post("/api/v1/probes/notified", json=body, headers=headers)
+
+    assert _error(response) == (422, "business_rule_violation")
+    assert sent == []
+
+
+async def test_a_replay_sends_no_second_email(
+    client: httpx.AsyncClient, probe: Probe, sent: list[Sent]
+) -> None:
+    caller, key, code = probe.caller(), uuid.uuid4(), probe.code("R")
+    for _ in range(2):
+        response = await client.post(
+            "/api/v1/probes/notified", json={"code": code}, headers=_keyed(caller, key)
+        )
+        assert response.status_code == 201
+
+    assert response.headers["idempotent-replayed"] == "true"
+    assert sent == [(code, [code])]

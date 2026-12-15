@@ -3,7 +3,8 @@
 - Templates live in the module catalogs, under `emails.<module>.<name>`: `subject`, `body`
   (paragraphs separated by blank lines), and an optional `action` label for the link button.
 - Emails are queued on the request's background tasks. They are sent after the response, so
-  sending time never shows in it, and only when the request succeeded.
+  sending time never shows in it, and only when the request succeeded. A request with an
+  `Idempotency-Key` sends them once its transaction has committed (D-087).
 - Messages carry no sensitive data apart from a link (SECURITY §3.6). Failures are logged without
   the recipient's address.
 
@@ -19,12 +20,14 @@ import ssl
 from dataclasses import dataclass
 from email.message import EmailMessage
 from email.utils import formataddr, make_msgid
+from functools import partial
 from typing import Annotated, Any
 
-from fastapi import BackgroundTasks, Depends
+from fastapi import BackgroundTasks, Depends, Request
 
 from app.core.config import Settings, SmtpSecurity
 from app.core.i18n import has_message, translate
+from app.core.idempotency import IdempotencyContext, idempotency_context
 from app.core.resources import Resources
 
 logger = logging.getLogger("ems.email")
@@ -137,16 +140,30 @@ async def _send_quietly(mailer: Mailer, email: Email) -> None:
 class EmailQueue:
     """Emails to send once the request has succeeded."""
 
-    def __init__(self, background: BackgroundTasks, mailer: Mailer) -> None:
+    def __init__(
+        self,
+        background: BackgroundTasks,
+        mailer: Mailer,
+        idempotency: IdempotencyContext | None = None,
+    ) -> None:
         self.background = background
         self.mailer = mailer
+        self.idempotency = idempotency
 
     def queue(self, email: Email) -> None:
-        self.background.add_task(_send_quietly, self.mailer, email)
+        self.background.add_task(self._release, email)
+
+    async def _release(self, email: Email) -> None:
+        # Background tasks run once the route's response has gone out. A keyed request's response
+        # goes to its middleware first, before the commit, so the email waits for the commit.
+        if self.idempotency is None:
+            await _send_quietly(self.mailer, email)
+        else:
+            self.idempotency.after_commit.append(partial(_send_quietly, self.mailer, email))
 
 
-def _email_queue(background: BackgroundTasks, resources: Resources) -> EmailQueue:
-    return EmailQueue(background, Mailer(resources.settings))
+def _email_queue(request: Request, background: BackgroundTasks, resources: Resources) -> EmailQueue:
+    return EmailQueue(background, Mailer(resources.settings), idempotency_context(request))
 
 
 # FastAPI dependency: queue an email for after the response.

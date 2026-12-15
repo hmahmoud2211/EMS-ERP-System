@@ -9,6 +9,10 @@ commit fails, the request context answers `500 internal_error` instead, and noth
 Whatever the status, the transaction commits, as a request without a key would have: a route may
 keep a record of a failure, such as a failed sign-in, and still answer 4xx. Only an unhandled
 exception rolls it back.
+
+The route's background tasks run inside the transaction, as the response comes out. What must wait
+for the commit, such as emails, goes on `IdempotencyContext.after_commit` and runs once the client
+has the response, as a background task does without a key.
 """
 
 import uuid
@@ -98,6 +102,8 @@ class IdempotencyMiddleware:
             await idempotency.store_response(context, buffer.status, buffer.body, buffer.headers)
         # Committed: only now may the client learn that the request succeeded.
         await buffer(scope, receive, send)
+        for task in context.after_commit:
+            await task()
 
 
 def _keyed_post(scope: Scope) -> str | None:

@@ -6,14 +6,16 @@ Every POST route has a policy, published in OpenAPI as `x-idempotency`:
 - `required`: the route adds `Depends(require_idempotency_key)`, and a request without a key is
   refused. For financial postings, stock moves, payroll runs, and offline-sync creates.
 - `unsupported`: public routes, and routes that add `Depends(idempotency_unsupported)` because
-  their request or response carries credentials, which must never be stored. A key is ignored.
+  their request or response carries credentials, which must never be stored. Nothing is stored or
+  replayed; the middleware, which runs before routing, still checks the key and locks it.
 
 `IdempotencyMiddleware` runs a keyed request in one database transaction (`IdempotencyContext`),
 and the route's access rule claims the key once the caller is known (`claim_idempotency_key`).
 """
 
 import uuid
-from dataclasses import dataclass
+from collections.abc import Awaitable, Callable
+from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Final
 
@@ -55,6 +57,8 @@ class IdempotencyContext:
     connection: AsyncConnection
     # Set when the route claimed the key; the middleware then stores a 2xx response.
     claim: Claim | None = None
+    # Work that must wait for the commit, such as emails; run after the response is sent.
+    after_commit: list[Callable[[], Awaitable[None]]] = field(default_factory=list)
 
 
 def idempotency_context(request: Request) -> IdempotencyContext | None:
