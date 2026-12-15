@@ -10,6 +10,7 @@ from app.cli.inputs import CliError, Inputs
 from app.cli.runtime import Operator, Runtime
 from app.cli.seed.calendar import seed_calendar
 from app.cli.seed.data import ORGANIZATION, PEOPLE
+from app.cli.seed.finance import seed_finance
 from app.cli.seed.people import email_of, seed_people
 from app.cli.seed.seeding import Seeding
 from app.cli.seed.structure import seed_structure
@@ -28,6 +29,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     seeding = Seeding(runtime, inputs, Operator(min(holders)))
     await seed_structure(seeding)
     await seed_calendar(seeding)
+    await seed_finance(seeding)
     await seed_people(seeding)
     return _summary(seeding)
 

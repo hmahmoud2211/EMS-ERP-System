@@ -49,6 +49,7 @@ POSITIONS: Final = (
     ("SYN-HRM", "Synthetic HR Manager", "مدير موارد بشرية تجريبي", "SYN-HR"),
     ("SYN-HRO", "Synthetic HR Officer", "أخصائي موارد بشرية تجريبي", "SYN-HR"),
     ("SYN-FINM", "Synthetic Finance Manager", "مدير مالي تجريبي", "SYN-FIN"),
+    ("SYN-ACC", "Synthetic Accountant", "محاسب تجريبي", "SYN-FIN"),
     ("SYN-TECH", "Synthetic Field Technician", "فني ميداني تجريبي", "SYN-OPS"),
 )
 # The only work calendar, so the default one. Its week is an example, not a rule: the organization
@@ -169,6 +170,18 @@ PEOPLE: Final = (
         manager="SYN-E001",
         head=True,
         roles=(Role("finance_manager"),),
+    ),
+    # The second person that posting a journal entry needs (SoD-02).
+    Person(
+        "SYN-E009",
+        "accountant",
+        "Synthetic Accountant",
+        "محاسب تجريبي",
+        "SYN-HQ",
+        "SYN-FIN",
+        "SYN-ACC",
+        manager="SYN-E007",
+        roles=(Role("accountant"),),
     ),
     Person(
         "SYN-E008",

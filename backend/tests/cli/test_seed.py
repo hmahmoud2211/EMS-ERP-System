@@ -20,7 +20,16 @@ from app.modules.access.services.effective import effective_access
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
 from app.modules.employees.models import Employee
-from app.modules.organizations.models import Branch, Department, JobPosition, Organization, Team
+from app.modules.finance.enums import AccountRole
+from app.modules.finance.models import Account, AccountRoleMapping, FiscalYear, Journal
+from app.modules.organizations.models import (
+    Branch,
+    CostCenter,
+    Department,
+    JobPosition,
+    Organization,
+    Team,
+)
 from app.modules.users.models import User
 from app.modules.users.services.passwords import passwords_for
 from app.shared.services.scope import DataScope
@@ -32,9 +41,14 @@ EXPECTED = {
     Branch: 2,
     Department: 6,
     Team: 2,
-    JobPosition: 7,
-    Employee: 8,
+    JobPosition: 8,
+    Employee: 9,
     WorkCalendar: 1,
+    CostCenter: 4,
+    Account: 39,
+    AccountRoleMapping: len(AccountRole),
+    Journal: 8,
+    FiscalYear: 1,
 }
 
 
@@ -98,6 +112,7 @@ async def test_builds_the_synthetic_organization(
             "hr_manager": 1,
             "hr_officer": 1,
             "finance_manager": 1,
+            "accountant": 1,
         }
     )
     accounts = (
@@ -127,6 +142,10 @@ async def test_every_record_is_labelled_synthetic(
         select(Team.code, Team.name_en).where(Team.organization_id == organization_id),
         select(JobPosition.code, JobPosition.title_en).where(
             JobPosition.organization_id == organization_id
+        ),
+        *(
+            select(model.code, model.name_en).where(model.organization_id == organization_id)
+            for model in (CostCenter, Account, Journal)
         ),
     )
     calendars = select(WorkCalendar.name_en).where(WorkCalendar.organization_id == organization_id)
@@ -176,7 +195,7 @@ async def test_a_second_run_changes_nothing_and_asks_for_no_password(
 
     assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
     assert [await seeded(db_session, model) for model in EXPECTED] == counts
-    assert sum((await demo_assignments(db_session)).values()) == 5
+    assert sum((await demo_assignments(db_session)).values()) == 6
 
 
 @pytest.mark.usefixtures("bootstrapped")
