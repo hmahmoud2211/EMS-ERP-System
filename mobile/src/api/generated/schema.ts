@@ -6653,6 +6653,8 @@ export interface components {
             prepared_by_user_id: string | null;
             /** Current Step Order */
             current_step_order: number | null;
+            /** Cancellable In Review */
+            cancellable_in_review: boolean;
             amount: components["schemas"]["Money"] | null;
             /**
              * Submitted At
@@ -6710,6 +6712,8 @@ export interface components {
             prepared_by_user_id: string | null;
             /** Current Step Order */
             current_step_order: number | null;
+            /** Cancellable In Review */
+            cancellable_in_review: boolean;
             amount: components["schemas"]["Money"] | null;
             /**
              * Submitted At

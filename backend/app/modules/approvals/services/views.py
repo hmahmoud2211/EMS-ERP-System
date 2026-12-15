@@ -61,6 +61,9 @@ class Views:
                 requester=people.get(instance.requester_user_id),
                 prepared_by_user_id=instance.prepared_by_user_id,
                 current_step_order=instance.current_step_order,
+                cancellable_in_review=definitions[
+                    instance.workflow_version_id
+                ].cancellable_in_review,
                 amount=money(instance.amount, instance.currency_code),
                 submitted_at=instance.submitted_at,
                 completed_at=instance.completed_at,

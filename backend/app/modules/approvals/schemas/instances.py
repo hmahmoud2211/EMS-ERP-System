@@ -44,6 +44,8 @@ class InstanceSummary(ResponseSchema):
     requester: UserSummary | None
     prepared_by_user_id: uuid.UUID | None
     current_step_order: int | None
+    # Whether its requester may withdraw it while it is in review, and not only once returned.
+    cancellable_in_review: bool
     # The record's amount when it was submitted, for conditions and lists.
     amount: Money | None
     submitted_at: datetime

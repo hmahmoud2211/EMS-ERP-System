@@ -53,7 +53,9 @@ async def test_lists_and_reads_the_organizations_requests(
     org = org_a.organization_id
     requester, approver, viewer = [await staff.person() for _ in range(3)]
     first = await _submitted(db_session, review, requester, approver)
-    workflow = await published_workflow(db_session, org, [user_step(1, approver)])
+    workflow = await published_workflow(
+        db_session, org, [user_step(1, approver)], cancellable_in_review=True
+    )
     second = await review.submit(subject(org, requester), workflow)
     await review.decide(second, approver, ActionType.REJECT, "Synthetic reason")
     second_id = str(second.id)
@@ -61,6 +63,7 @@ async def test_lists_and_reads_the_organizations_requests(
     headers = caller(grants, org, viewer, permissions.REQUESTS_VIEW).headers
     listed = (await client.get(INSTANCES, headers=headers)).json()["items"]
     assert [item["id"] for item in listed] == [second_id, first]
+    assert [item["cancellable_in_review"] for item in listed] == [True, False]
     params = {"status": "in_review"}
     in_review = (await client.get(INSTANCES, headers=headers, params=params)).json()["items"]
     assert [item["id"] for item in in_review] == [first]

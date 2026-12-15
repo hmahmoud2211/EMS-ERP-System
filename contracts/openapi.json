@@ -47090,6 +47090,10 @@
             ],
             "title": "Current Step Order"
           },
+          "cancellable_in_review": {
+            "type": "boolean",
+            "title": "Cancellable In Review"
+          },
           "amount": {
             "anyOf": [
               {
@@ -47156,6 +47160,7 @@
           "requester",
           "prepared_by_user_id",
           "current_step_order",
+          "cancellable_in_review",
           "amount",
           "submitted_at",
           "completed_at",
@@ -47265,6 +47270,10 @@
             ],
             "title": "Current Step Order"
           },
+          "cancellable_in_review": {
+            "type": "boolean",
+            "title": "Cancellable In Review"
+          },
           "amount": {
             "anyOf": [
               {
@@ -47307,6 +47316,7 @@
           "requester",
           "prepared_by_user_id",
           "current_step_order",
+          "cancellable_in_review",
           "amount",
           "submitted_at",
           "completed_at"
