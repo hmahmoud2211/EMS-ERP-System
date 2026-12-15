@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.employees.tests.api import act, set_status
 from app.modules.employees.tests.conftest import Chain
 from app.modules.employees.tests.factories import JOINED_ON, StaffFactories, StaffRecords
+from app.modules.users.tests.factories import UserFactory
 from tests.support.access import Caller
 from tests.support.api import error_code
 
@@ -54,6 +55,23 @@ async def test_lists_by_name_and_searches(
     ]
     found = await client.get(DIRECTORY, headers=admin.headers, params={"q": "b mid"})
     assert [item["id"] for item in found.json()["items"]] == [str(chain.mid)]
+
+
+async def test_finds_the_people_who_can_sign_in(
+    client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    factories: StaffFactories,
+    org_a: StaffRecords,
+    admin: Caller,
+) -> None:
+    """Such as to hand a task to one: someone without an account can't take it."""
+    user = await UserFactory().create(db_session)
+    person = await factories.employees.placed_in(db_session, org_a, user_id=user.id)
+    user_id, person_id = str(user.id), str(person.id)
+    await db_session.commit()
+    for params in ({"user_id__isnull": "false"}, {"user_id": user_id}):
+        found = await client.get(DIRECTORY, headers=admin.headers, params=params)
+        assert [item["id"] for item in found.json()["items"]] == [person_id]
 
 
 async def test_a_reporting_line_runs_up_the_chain_and_down_to_direct_reports(

@@ -21,9 +21,12 @@ class ActionRead(ResponseSchema):
     id: uuid.UUID
     action: ActionType
     workflow_task_id: uuid.UUID | None
-    actor_user_id: uuid.UUID | None
-    on_behalf_of_user_id: uuid.UUID | None
-    target_user_id: uuid.UUID | None
+    # None when the engine acted on its own, such as an escalation.
+    actor: UserSummary | None
+    # The assignee, when their delegate acted.
+    on_behalf_of: UserSummary | None
+    # Who a task was handed to.
+    target: UserSummary | None
     comment: str | None
     occurred_at: datetime
 
@@ -55,17 +58,17 @@ class TaskSummary(ResponseSchema):
     step_name_en: str | None
     step_name_ar: str | None
     assignee: UserSummary | None
-    delegated_from_user_id: uuid.UUID | None
+    delegated_from: UserSummary | None
     due_at: datetime | None
     acted_at: datetime | None
     escalated_at: datetime | None
 
 
 class TaskListItem(TaskSummary):
-    """A task in the inbox. `on_behalf_of_user_id` names the assignee when the caller acts for
-    them through a delegation."""
+    """A task in the inbox. `on_behalf_of` is the assignee when the caller acts for them through a
+    delegation."""
 
-    on_behalf_of_user_id: uuid.UUID | None
+    on_behalf_of: UserSummary | None
     instance: InstanceSummary
 
 

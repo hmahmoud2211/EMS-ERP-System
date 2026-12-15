@@ -41,7 +41,7 @@ async def test_a_user_delegates_their_own_tasks_and_revokes_it(
     response = await client.post(DELEGATIONS, headers=headers, json=_body(delegate))
     assert response.status_code == 201, response.text
     created = response.json()
-    assert (created["delegator_user_id"], created["created_by_id"]) == (str(me.user_id),) * 2
+    assert (created["delegator"]["id"], created["created_by_id"]) == (str(me.user_id),) * 2
     # Someone else's delegation is theirs alone.
     other_headers = caller(grants, org, other).headers
     assert (await client.get(DELEGATIONS, headers=other_headers)).json()["items"] == []
@@ -51,6 +51,12 @@ async def test_a_user_delegates_their_own_tasks_and_revokes_it(
     delegate_headers = caller(grants, org, delegate).headers
     (seen,) = (await client.get(DELEGATIONS, headers=delegate_headers)).json()["items"]
     assert seen["id"] == created["id"]
+    assert seen["request_type"] is None
+    names = {
+        person["id"]: person["display_name"] for person in (seen["delegator"], seen["delegate"])
+    }
+    assert set(names) == {str(me.user_id), str(delegate.user_id)}
+    assert all(names.values())
     assert error_code(await client.post(revoke, headers=delegate_headers)) == (404, "not_found")
     revoked = await client.post(revoke, headers=headers)
     assert revoked.status_code == 200, revoked.text
@@ -108,7 +114,7 @@ async def test_a_manager_of_delegations_covers_anyones(
     ).headers
     response = await client.post(DELEGATIONS, headers=hr_headers, json=on_behalf)
     assert response.status_code == 201, response.text
-    assert response.json()["delegator_user_id"] == str(away.user_id)
+    assert response.json()["delegator"]["id"] == str(away.user_id)
     assert response.json()["created_by_id"] == str(hr.user_id)
     (listed,) = (await client.get(DELEGATIONS, headers=hr_headers)).json()["items"]
     revoke = f"{DELEGATIONS}/{listed['id']}/actions/revoke"
@@ -143,4 +149,6 @@ async def test_a_delegation_may_cover_one_request_type_of_the_organization(
     body = _body(colleague, request_type_id=kinds[0])
     response = await client.post(DELEGATIONS, headers=headers, json=body)
     assert response.status_code == 201, response.text
-    assert response.json()["request_type_id"] == kinds[0]
+    assert response.json()["request_type"]["id"] == kinds[0]
+    (listed,) = (await client.get(DELEGATIONS, headers=headers)).json()["items"]
+    assert listed["request_type"]["name_en"] == "Synthetic request type"

@@ -23,9 +23,11 @@ from app.modules.approvals.tests.endpoints import (
 from app.shared.registries import ModuleRegistry
 from app.shared.services.scope import DataScope
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable
-from tests.support.api import declared_routes, endpoint_id, error_code, send
+from tests.support.api import MEMBER, declared_routes, endpoint_id, error_code, send
 
+PROTECTED = [endpoint for endpoint in ENDPOINTS if endpoint.permission != MEMBER]
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
+each_protected = pytest.mark.parametrize("endpoint", PROTECTED, ids=endpoint_id)
 NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "all"}]
 
 
@@ -86,7 +88,7 @@ async def test_the_endpoint_permission_alone_is_enough(
     assert response.status_code in {200, 201, 204}, response.text
 
 
-@each_endpoint
+@each_protected
 async def test_denies_a_caller_without_the_endpoint_permission(
     client: httpx.AsyncClient,
     grants: GrantTable,
@@ -131,7 +133,7 @@ async def test_cannot_reach_another_organizations_record(
     assert error_code(response) == (404, "not_found")
 
 
-@each_endpoint
+@each_protected
 @pytest.mark.parametrize("scope", NARROW_SCOPES)
 async def test_a_narrow_grant(
     client: httpx.AsyncClient,
@@ -149,7 +151,5 @@ async def test_a_narrow_grant(
         assert error_code(response) == (403, "permission_denied")
     elif endpoint.resource != "instance":
         assert response.status_code in {200, 201, 204}, response.text
-    elif endpoint.kind == "list":
-        assert response.json()["items"] == []
     else:
-        assert error_code(response) == (404, "not_found")
+        assert response.json()["items"] == []

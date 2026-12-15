@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import Collection
+from typing import TypedDict
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -16,14 +17,26 @@ from app.modules.approvals.schemas.generic_requests import (
     GenericRequestListItem,
     GenericRequestRead,
     RequestForm,
+    ValueName,
+    Values,
 )
 from app.modules.approvals.schemas.request_types import RequestTypeSummary
 from app.modules.approvals.services.forms import schema_of
 from app.modules.approvals.services.request_files import file_owner
+from app.modules.approvals.services.value_names import value_names
 from app.shared.schemas.files import FileRead
 from app.shared.schemas.money import money
 from app.shared.services.files.attachments import files_of
 from app.shared.services.scope import DataScope, OrgScope
+
+
+class FilledIn(TypedDict):
+    """A request's form as filled in, the same for its requester and its approvers."""
+
+    values: Values
+    form: RequestForm
+    names: dict[uuid.UUID, ValueName]
+    files: list[FileRead]
 
 
 class RequestViews:
@@ -49,11 +62,16 @@ class RequestViews:
             for record in records
         ]
 
-    async def _form(self, record: GenericRequest) -> RequestForm:
+    async def _filled_in(self, record: GenericRequest) -> FilledIn:
         versions = await self.forms.versions_by_id({record.form_version_id})
         version = versions[record.form_version_id]
-        return RequestForm(
-            id=version.id, version_no=version.version_no, sections=schema_of(version).sections
+        schema = schema_of(version)
+        form = RequestForm(id=version.id, version_no=version.version_no, sections=schema.sections)
+        return FilledIn(
+            values=record.values,
+            form=form,
+            names=await value_names(self.session, record, schema),
+            files=await self._files(record),
         )
 
     async def _files(self, record: GenericRequest) -> list[FileRead]:
@@ -65,9 +83,7 @@ class RequestViews:
         latest = await self.instances.latest_for(GENERIC_REQUEST, record.id)
         return GenericRequestRead(
             **item.model_dump(),
-            values=record.values,
-            form=await self._form(record),
-            files=await self._files(record),
+            **await self._filled_in(record),
             approval=_approval(latest) if latest is not None else None,
             version=record.version,
         )
@@ -84,9 +100,7 @@ class RequestViews:
             id=record.id,
             number=record.number,
             request_type=item.request_type,
-            values=record.values,
-            form=await self._form(record),
-            files=await self._files(record),
+            **await self._filled_in(record),
         )
 
 

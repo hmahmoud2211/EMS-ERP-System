@@ -158,7 +158,7 @@ async def test_one_workflow_routes_three_request_types(
     # The deputy acts for the manager on purchases only.
     deputy_inbox = await _inbox(client, sc, "deputy")
     assert set(deputy_inbox) == {purchase}
-    assert deputy_inbox[purchase]["on_behalf_of_user_id"] == str(sc.people["manager"].user_id)
+    assert deputy_inbox[purchase]["on_behalf_of"]["id"] == str(sc.people["manager"].user_id)
 
     # Sequential, then parallel for a purchase: both parallel approvers must approve.
     await _decide(client, sc, "deputy", purchase)
@@ -200,7 +200,7 @@ async def test_one_workflow_routes_three_request_types(
     # Every action is on the record: the deputy's approval names whom it was for.
     actions = (await _instance(client, sc, purchase))["actions"]
     assert [a["action"] for a in actions] == ["submit", "approve", "approve", "approve"]
-    assert (actions[1]["actor_user_id"], actions[1]["on_behalf_of_user_id"]) == (
+    assert (actions[1]["actor"]["id"], actions[1]["on_behalf_of"]["id"]) == (
         str(sc.people["deputy"].user_id),
         str(sc.people["manager"].user_id),
     )

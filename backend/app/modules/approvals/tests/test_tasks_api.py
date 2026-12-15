@@ -82,7 +82,7 @@ async def test_the_inbox_lists_the_callers_tasks_with_their_request(
     (item,) = response.json()["items"]
     assert item["id"] == str(tasks[approver.user_id])
     assert item["assignee"]["id"] == str(approver.user_id)
-    assert item["on_behalf_of_user_id"] is None
+    assert item["on_behalf_of"] is None
     summary = item["instance"]
     assert summary["id"] == str(instance_id)
     assert summary["amount"] == {"amount": "1500.5000", "currency": "EGP"}
@@ -198,15 +198,16 @@ async def test_a_delegate_acts_on_the_delegators_behalf(
     await db_session.commit()
     headers = caller(grants, org, delegate).headers
     (item,) = (await client.get(TASKS, headers=headers)).json()["items"]
-    assert item["on_behalf_of_user_id"] == str(approver.user_id)
+    assert item["on_behalf_of"]["id"] == str(approver.user_id)
     later_headers = caller(grants, org, later).headers
     assert (await client.get(TASKS, headers=later_headers)).json()["items"] == []
     task_id = tasks[approver.user_id]
     response = await client.post(f"{TASKS}/{task_id}/actions/approve", headers=headers, json={})
     assert response.status_code == 200, response.text
     decision = response.json()["actions"][-1]
-    assert decision["actor_user_id"] == str(delegate.user_id)
-    assert decision["on_behalf_of_user_id"] == str(approver.user_id)
+    assert decision["actor"]["id"] == str(delegate.user_id)
+    assert decision["on_behalf_of"]["id"] == str(approver.user_id)
+    assert decision["target"] is None
 
 
 async def test_the_requester_never_decides_even_as_a_delegate(
@@ -252,8 +253,8 @@ async def test_a_task_is_delegated_to_an_eligible_approver_only(
     assert response.status_code == 200, response.text
     body = response.json()
     assert body["assignee"]["id"] == str(colleague.user_id)
-    assert body["delegated_from_user_id"] == str(approver.user_id)
-    assert body["actions"][-1]["target_user_id"] == str(colleague.user_id)
+    assert body["delegated_from"]["id"] == str(approver.user_id)
+    assert body["actions"][-1]["target"]["id"] == str(colleague.user_id)
     assert error_code(await client.get(f"{TASKS}/{task_id}", headers=headers)) == (404, "not_found")
     colleague_headers = caller(grants, org, colleague).headers
     approve = await client.post(
@@ -317,7 +318,7 @@ async def test_an_administrator_assigns_a_task_nobody_could_be_given(
     response = await client.post(url, headers=headers, json={"user_id": str(approver.user_id)})
     assert response.status_code == 200, response.text
     assert response.json()["assignee"]["id"] == str(approver.user_id)
-    assert response.json()["delegated_from_user_id"] is None
+    assert response.json()["delegated_from"] is None
     assert (await client.get(f"{TASKS}/unassigned", headers=headers)).json()["items"] == []
     approver_headers = caller(grants, org, approver).headers
     (mine,) = (await client.get(TASKS, headers=approver_headers)).json()["items"]

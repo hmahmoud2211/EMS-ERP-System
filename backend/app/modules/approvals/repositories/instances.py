@@ -148,6 +148,17 @@ class InstanceRepository:
             WorkflowTask.assignee_user_id == user_id, WorkflowTask.assignee_user_id.in_(delegators)
         )
 
+    def involving(self, user_id: uuid.UUID, now: datetime) -> ColumnElement[bool]:
+        """Approvals the user asked for, prepared, or has a task in, whatever became of it."""
+        tasks = self._tasks().where(
+            WorkflowTask.workflow_instance_id == WorkflowInstance.id, self._theirs(user_id, now)
+        )
+        return or_(
+            WorkflowInstance.requester_user_id == user_id,
+            WorkflowInstance.prepared_by_user_id == user_id,
+            tasks.correlate(WorkflowInstance).exists(),
+        )
+
     def _tasks_about(
         self, user_id: uuid.UUID, entity_type: str, entity_id: uuid.UUID, now: datetime
     ) -> Select[WorkflowTask]:

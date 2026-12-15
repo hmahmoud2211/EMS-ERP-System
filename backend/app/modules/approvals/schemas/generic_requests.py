@@ -39,6 +39,11 @@ class GenericRequestCancel(ActionRequest):
     comment: str | None = Field(default=None, min_length=1, max_length=COMMENT_MAX_LENGTH)
 
 
+class ValueName(ResponseSchema):
+    name_en: str | None
+    name_ar: str | None
+
+
 class RequestForm(ResponseSchema):
     id: uuid.UUID
     version_no: int
@@ -72,12 +77,16 @@ class GenericRequestDetail(ResponseSchema):
     request_type: RequestTypeSummary
     values: Values
     form: RequestForm
+    # The people and departments its values choose, by id.
+    names: dict[uuid.UUID, ValueName]
     files: list[FileRead]
 
 
 class GenericRequestRead(GenericRequestListItem):
     values: Values
     form: RequestForm
+    # The people and departments its values choose, by id.
+    names: dict[uuid.UUID, ValueName]
     # What its `file` fields hold.
     files: list[FileRead]
     # Its latest approval: none before the first submission.

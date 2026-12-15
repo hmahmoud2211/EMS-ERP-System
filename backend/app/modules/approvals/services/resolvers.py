@@ -20,11 +20,13 @@ from pydantic import BaseModel, ConfigDict, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.access.interface import AssignmentScope, RoleHolder, role_exists, role_holders
+from app.modules.approvals.models import WorkflowStep
 from app.modules.employees.interface import department_head_accounts, manager_accounts
-from app.modules.users.interface import active_internal_user_ids
+from app.modules.users.interface import UserSummary, active_internal_user_ids, user_summaries
 from app.shared.services.approvers import ApproverResolver, ResolutionContext
 
 MAX_MANAGER_LEVEL: Final = 10
+SPECIFIC_USER: Final = "specific_user"
 
 
 class NoConfig(BaseModel):
@@ -142,10 +144,23 @@ async def _user_can_approve(
     return "errors.approvals.resolver_unknown_user"
 
 
+async def named_approvers(
+    session: AsyncSession, steps: Sequence[WorkflowStep]
+) -> dict[uuid.UUID, UserSummary]:
+    """Who each `specific_user` step names, by step id, for whoever reads the workflow (D-096)."""
+    named = {
+        step.id: SpecificUserConfig.model_validate(step.resolver_config).user_id
+        for step in steps
+        if step.resolver_type == SPECIFIC_USER
+    }
+    people = await user_summaries(session, set(named.values()))
+    return {step_id: people[user_id] for step_id, user_id in named.items() if user_id in people}
+
+
 BUILT_IN_RESOLVERS: Final = (
     ApproverResolver("direct_manager", NoConfig, _direct_manager),
     ApproverResolver("manager_level", ManagerLevelConfig, _manager_level),
     ApproverResolver("department_head", NoConfig, _department_head),
     ApproverResolver("role_in_scope", RoleInScopeConfig, _role_in_scope, _role_is_known),
-    ApproverResolver("specific_user", SpecificUserConfig, _specific_user, _user_can_approve),
+    ApproverResolver(SPECIFIC_USER, SpecificUserConfig, _specific_user, _user_can_approve),
 )

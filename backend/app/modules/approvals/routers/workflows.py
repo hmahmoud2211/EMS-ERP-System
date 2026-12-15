@@ -32,9 +32,12 @@ PREFIX = "/workflow-definitions"
 
 
 @router.get("/approval-catalog", name="approvals_get_catalog")
-async def get_catalog(_: CanViewWorkflows, request: Request) -> ApprovalCatalog:
-    """The entity types a workflow may route, with their facts, and the approver resolvers."""
-    return catalog(get_registry(request.app))
+async def get_catalog(
+    session: DbSession, access: CanViewWorkflows, request: Request
+) -> ApprovalCatalog:
+    """The entity types a workflow may route, with their facts, the approver resolvers, and the
+    roles a step may name."""
+    return await catalog(session, access, get_registry(request.app))
 
 
 @router.get(PREFIX, name="approvals_list_workflows", openapi_extra=list_query.openapi_extra)

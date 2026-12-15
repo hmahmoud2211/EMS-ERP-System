@@ -41,7 +41,7 @@ from app.modules.approvals.tests.support import (
     user_step,
 )
 from app.shared.registries import ModuleRegistry
-from tests.support.api import Endpoint
+from tests.support.api import MEMBER, Endpoint
 
 
 @dataclass(frozen=True)
@@ -227,7 +227,7 @@ ENDPOINTS: Final[list[ApprovalEndpoint]] = [
     Endpoint("POST", f"{TASK}/actions/comment", ACT, "task", _REASON),
     Endpoint("POST", f"{TASK}/actions/reassign", MANAGE, "task", _TO_COLLEAGUE),
     Endpoint("GET", INSTANCES, OVERSEE, "instance"),
-    Endpoint("GET", f"{INSTANCES}/{{id}}", OVERSEE, "instance"),
+    Endpoint("GET", f"{INSTANCES}/{{id}}", MEMBER, "instance"),
     Endpoint("GET", DELEGATIONS, ACT, "delegation"),
     Endpoint("POST", DELEGATIONS, ACT, "delegation", _delegation),
     Endpoint("POST", f"{DELEGATIONS}/{{id}}/actions/revoke", ACT, "delegation"),

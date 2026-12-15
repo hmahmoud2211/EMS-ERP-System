@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.permissions import AccessContext
+from app.modules.access.interface import RoleSummary, staff_roles
 from app.modules.approvals.enums import VersionStatus
 from app.modules.approvals.models import WorkflowDefinition, WorkflowVersion
 from app.modules.approvals.repositories.workflows import WorkflowRepository
@@ -30,7 +31,9 @@ from app.shared.services.versioning import ensure_version
 _NAMES = ("name_en", "name_ar")
 
 
-def catalog(registry: ModuleRegistry) -> ApprovalCatalog:
+async def catalog(
+    session: AsyncSession, access: AccessContext, registry: ModuleRegistry
+) -> ApprovalCatalog:
     types = [
         ApprovableTypeRead(
             entity_type=approvable.entity_type,
@@ -45,7 +48,12 @@ def catalog(registry: ModuleRegistry) -> ApprovalCatalog:
         ResolverRead(code=resolver.code, config_schema=resolver.config.model_json_schema())
         for resolver in sorted(registry.approvals.resolvers.values(), key=lambda r: r.code)
     ]
-    return ApprovalCatalog(entity_types=types, resolvers=resolvers)
+    roles = await staff_roles(session, access.organization_id)
+    return ApprovalCatalog(
+        entity_types=types,
+        resolvers=resolvers,
+        roles=[RoleSummary.model_validate(role) for role in roles],
+    )
 
 
 class WorkflowService:

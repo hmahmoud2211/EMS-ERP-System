@@ -6,9 +6,11 @@ from typing import Any, ClassVar
 
 from pydantic import Field
 
+from app.modules.access.interface import RoleSummary
 from app.modules.approvals.enums import EscalationAction, ParallelMode, VersionStatus
 from app.modules.approvals.models import CODE_PATTERN, SLA_HOURS_RANGE, STEP_ORDER_RANGE
 from app.modules.approvals.schemas.conditions import Condition
+from app.modules.users.interface import UserSummary
 from app.shared.schemas.base import RequestSchema, ResponseSchema, UpdateSchema
 from app.shared.schemas.fields import Name
 from app.shared.services.approvables import ENTITY_TYPE_PATTERN, FactKind
@@ -74,6 +76,8 @@ class StepRead(ResponseSchema):
     name_ar: str | None
     resolver_type: str
     resolver_config: dict[str, Any]
+    # Who a `specific_user` step names.
+    approver: UserSummary | None = None
     condition: dict[str, Any] | None
     sla_hours: int | None
     escalation_action: EscalationAction
@@ -114,7 +118,10 @@ class ApprovableTypeRead(ResponseSchema):
 
 
 class ApprovalCatalog(ResponseSchema):
-    """What the installed modules offer a workflow: entity types and resolvers."""
+    """What a workflow may use: the installed modules' entity types and resolvers, and the
+    organization's roles."""
 
     entity_types: list[ApprovableTypeRead]
     resolvers: list[ResolverRead]
+    # For a `role_in_scope` step.
+    roles: list[RoleSummary]

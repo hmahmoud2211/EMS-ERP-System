@@ -2,7 +2,7 @@
 
 import uuid
 from dataclasses import dataclass
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from typing import Any
 
 import httpx
@@ -16,6 +16,7 @@ from app.modules.approvals.enums import VersionStatus
 from app.modules.approvals.models import GENERIC_REQUEST, FormVersion, RequestType
 from app.modules.approvals.tests.requests import PURPOSE, form_schema, form_version, request_type
 from app.modules.approvals.tests.support import Staff, caller, published_workflow, user_step
+from app.modules.organizations.interface import Department
 from tests.support.access import Caller, GrantTable
 from tests.support.api import error_code, field_errors
 
@@ -286,3 +287,52 @@ async def test_only_an_available_request_type_takes_new_requests(
     unknown = {"request_type_id": str(uuid.uuid7())}
     response = await client.post(REQUESTS, headers=setup.requester.headers, json=unknown)
     assert field_errors(response) == {("request_type_id", "invalid_reference")}
+
+
+async def test_the_people_and_departments_chosen_are_named(
+    client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    grants: GrantTable,
+    staff: Staff,
+    org_a: AccessRecords,
+) -> None:
+    """For the requester and the approver alike, also once the person has left."""
+    org = org_a.organization_id
+    requester, approver = await staff.person(), await staff.person()
+    employee = await staff.factories.employees.placed_in(db_session, org_a)
+    department = await db_session.get_one(Department, await staff.department())
+    expected = {
+        str(employee.id): {"name_en": employee.full_name_en, "name_ar": employee.full_name_ar},
+        str(department.id): {"name_en": department.name_en, "name_ar": department.name_ar},
+    }
+    steps = [user_step(1, approver)]
+    workflow_id = await published_workflow(db_session, org, steps, entity_type=GENERIC_REQUEST)
+    fields = (
+        {"key": "stand_in", "type": "employee", "label_en": "Stand-in"},
+        {"key": "charged_to", "type": "department", "label_en": "Charged to"},
+        # An id typed as text names nobody.
+        {"key": "note", "type": "text", "label_en": "Note"},
+    )
+    version = await form_version(db_session, org, form_schema(*fields))
+    kind = await request_type(db_session, org, workflow_id, version.form_definition_id)
+    ids = (kind.id, version.form_definition_id, version.id)
+    await db_session.commit()
+    setup = Setup(
+        *ids,
+        caller(grants, org, requester, permissions.REQUESTS_CREATE),
+        caller(grants, org, approver),
+    )
+    values = {
+        "stand_in": str(employee.id),
+        "charged_to": str(department.id),
+        "note": str(requester.employee_id),
+    }
+    draft = await _create(client, setup, values)
+    assert draft["names"] == expected
+    assert (await _act(client, setup, draft["id"], "submit")).status_code == 200
+    employee.status, employee.left_on = "left", date(2026, 12, 1)
+    await db_session.commit()
+    inbox = await client.get(TASKS, headers=setup.approver.headers)
+    (task,) = inbox.json()["items"]
+    detail = (await client.get(f"{TASKS}/{task['id']}", headers=setup.approver.headers)).json()
+    assert detail["generic_request"]["names"] == expected

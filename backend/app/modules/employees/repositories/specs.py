@@ -46,6 +46,8 @@ DIRECTORY_SPEC = QuerySpec(
     filters=(
         FilterField("department_id", Employee.department_id, _UUID),
         FilterField("job_position_id", Employee.job_position_id, _UUID, nullable=True),
+        # The people who can sign in: `user_id__isnull=false`, such as to delegate to one.
+        FilterField("user_id", Employee.user_id, _UUID, nullable=True),
     ),
     sorts=_NAME_SORTS,
     search_columns=(Employee.full_name_en, Employee.full_name_ar, Employee.work_email),

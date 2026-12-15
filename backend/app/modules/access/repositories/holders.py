@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.access.enums import AssignmentScope
 from app.modules.access.models import Permission, Role, RoleAssignment, RolePermission
 from app.modules.access.repositories.assignments import active
+from app.modules.users.interface import UserType
 from app.shared.services.scope import DataScope
 
 
@@ -53,6 +54,19 @@ async def role_holders(
 async def role_exists(session: AsyncSession, organization_id: uuid.UUID, role_code: str) -> bool:
     statement = select(_role_ids(organization_id, role_code).exists())
     return bool((await session.execute(statement)).scalar_one())
+
+
+async def staff_roles(session: AsyncSession, organization_id: uuid.UUID) -> list[Role]:
+    """The roles people of the organization can hold, its own and the group-wide ones, by code."""
+    statement = (
+        select(Role)
+        .where(
+            Role.user_type == UserType.INTERNAL,
+            or_(Role.organization_id.is_(None), Role.organization_id == organization_id),
+        )
+        .order_by(Role.code)
+    )
+    return list((await session.execute(statement)).scalars())
 
 
 async def permission_holders(

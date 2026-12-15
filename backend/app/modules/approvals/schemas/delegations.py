@@ -5,6 +5,8 @@ from datetime import datetime
 
 from pydantic import AwareDatetime
 
+from app.modules.approvals.schemas.request_types import RequestTypeSummary
+from app.modules.users.interface import UserSummary
 from app.shared.schemas.base import RequestSchema, ResponseSchema
 
 
@@ -22,11 +24,12 @@ class DelegationCreate(RequestSchema):
 
 class DelegationRead(ResponseSchema):
     id: uuid.UUID
-    delegator_user_id: uuid.UUID
-    delegate_user_id: uuid.UUID
+    delegator: UserSummary | None
+    delegate: UserSummary | None
     starts_at: datetime
     ends_at: datetime
     revoked_at: datetime | None
-    request_type_id: uuid.UUID | None
+    # None when it covers every request type.
+    request_type: RequestTypeSummary | None
     created_by_id: uuid.UUID | None
     created_at: datetime

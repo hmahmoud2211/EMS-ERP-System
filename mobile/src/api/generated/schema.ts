@@ -1795,7 +1795,8 @@ export interface paths {
         };
         /**
          * Approvals Get Catalog
-         * @description The entity types a workflow may route, with their facts, and the approver resolvers.
+         * @description The entity types a workflow may route, with their facts, the approver resolvers, and the
+         *     roles a step may name.
          */
         get: operations["approvals_get_catalog"];
         put?: never;
@@ -2139,7 +2140,8 @@ export interface paths {
         };
         /**
          * Approvals Get Instance
-         * @description With every task and the full history of actions.
+         * @description With every task and the full history of actions: for its requester, its preparer, and its
+         *     approvers, and for whoever `approvals.requests.view` covers it.
          */
         get: operations["approvals_get_instance"];
         put?: never;
@@ -3948,12 +3950,9 @@ export interface components {
             action: components["schemas"]["ActionType"];
             /** Workflow Task Id */
             workflow_task_id: string | null;
-            /** Actor User Id */
-            actor_user_id: string | null;
-            /** On Behalf Of User Id */
-            on_behalf_of_user_id: string | null;
-            /** Target User Id */
-            target_user_id: string | null;
+            actor: components["schemas"]["UserSummary"] | null;
+            on_behalf_of: components["schemas"]["UserSummary"] | null;
+            target: components["schemas"]["UserSummary"] | null;
             /** Comment */
             comment: string | null;
             /**
@@ -4054,13 +4053,16 @@ export interface components {
         };
         /**
          * ApprovalCatalog
-         * @description What the installed modules offer a workflow: entity types and resolvers.
+         * @description What a workflow may use: the installed modules' entity types and resolvers, and the
+         *     organization's roles.
          */
         ApprovalCatalog: {
             /** Entity Types */
             entity_types: components["schemas"]["ApprovableTypeRead"][];
             /** Resolvers */
             resolvers: components["schemas"]["ResolverRead"][];
+            /** Roles */
+            roles: components["schemas"]["RoleSummary"][];
         };
         /** ApprovalStateRead */
         ApprovalStateRead: {
@@ -4974,16 +4976,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            /**
-             * Delegator User Id
-             * Format: uuid
-             */
-            delegator_user_id: string;
-            /**
-             * Delegate User Id
-             * Format: uuid
-             */
-            delegate_user_id: string;
+            delegator: components["schemas"]["UserSummary"] | null;
+            delegate: components["schemas"]["UserSummary"] | null;
             /**
              * Starts At
              * Format: date-time
@@ -4996,8 +4990,7 @@ export interface components {
             ends_at: string;
             /** Revoked At */
             revoked_at: string | null;
-            /** Request Type Id */
-            request_type_id: string | null;
+            request_type: components["schemas"]["RequestTypeSummary"] | null;
             /** Created By Id */
             created_by_id: string | null;
             /**
@@ -6425,6 +6418,10 @@ export interface components {
                 [key: string]: unknown;
             };
             form: components["schemas"]["RequestForm"];
+            /** Names */
+            names: {
+                [key: string]: components["schemas"]["ValueName"];
+            };
             /** Files */
             files: components["schemas"]["FileRead"][];
         };
@@ -6482,6 +6479,10 @@ export interface components {
                 [key: string]: unknown;
             };
             form: components["schemas"]["RequestForm"];
+            /** Names */
+            names: {
+                [key: string]: components["schemas"]["ValueName"];
+            };
             /** Files */
             files: components["schemas"]["FileRead"][];
             approval: components["schemas"]["ApprovalStateRead"] | null;
@@ -8724,6 +8725,7 @@ export interface components {
             resolver_config: {
                 [key: string]: unknown;
             };
+            approver?: components["schemas"]["UserSummary"] | null;
             /** Condition */
             condition: {
                 [key: string]: unknown;
@@ -8812,8 +8814,8 @@ export interface components {
         Tags: components["schemas"]["Tag"][];
         /**
          * TaskListItem
-         * @description A task in the inbox. `on_behalf_of_user_id` names the assignee when the caller acts for
-         *     them through a delegation.
+         * @description A task in the inbox. `on_behalf_of` is the assignee when the caller acts for them through a
+         *     delegation.
          */
         TaskListItem: {
             /**
@@ -8834,16 +8836,14 @@ export interface components {
             /** Step Name Ar */
             step_name_ar: string | null;
             assignee: components["schemas"]["UserSummary"] | null;
-            /** Delegated From User Id */
-            delegated_from_user_id: string | null;
+            delegated_from: components["schemas"]["UserSummary"] | null;
             /** Due At */
             due_at: string | null;
             /** Acted At */
             acted_at: string | null;
             /** Escalated At */
             escalated_at: string | null;
-            /** On Behalf Of User Id */
-            on_behalf_of_user_id: string | null;
+            on_behalf_of: components["schemas"]["UserSummary"] | null;
             instance: components["schemas"]["InstanceSummary"];
         };
         /** TaskRead */
@@ -8866,16 +8866,14 @@ export interface components {
             /** Step Name Ar */
             step_name_ar: string | null;
             assignee: components["schemas"]["UserSummary"] | null;
-            /** Delegated From User Id */
-            delegated_from_user_id: string | null;
+            delegated_from: components["schemas"]["UserSummary"] | null;
             /** Due At */
             due_at: string | null;
             /** Acted At */
             acted_at: string | null;
             /** Escalated At */
             escalated_at: string | null;
-            /** On Behalf Of User Id */
-            on_behalf_of_user_id: string | null;
+            on_behalf_of: components["schemas"]["UserSummary"] | null;
             instance: components["schemas"]["InstanceSummary"];
             /** Actions */
             actions: components["schemas"]["ActionRead"][];
@@ -8908,8 +8906,7 @@ export interface components {
             /** Step Name Ar */
             step_name_ar: string | null;
             assignee: components["schemas"]["UserSummary"] | null;
-            /** Delegated From User Id */
-            delegated_from_user_id: string | null;
+            delegated_from: components["schemas"]["UserSummary"] | null;
             /** Due At */
             due_at: string | null;
             /** Acted At */
@@ -9329,6 +9326,13 @@ export interface components {
             preferred_locale?: components["schemas"]["Locale"] | null;
             /** Timezone */
             timezone?: string | null;
+        };
+        /** ValueName */
+        ValueName: {
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
         };
         /**
          * VersionCreate
@@ -16529,6 +16533,12 @@ export interface operations {
                 job_position_id__isnull?: boolean;
                 /** @description Filter: job_position_id ne */
                 job_position_id__ne?: string[];
+                /** @description Filter: user_id eq */
+                user_id?: string[];
+                /** @description Filter: user_id isnull */
+                user_id__isnull?: boolean;
+                /** @description Filter: user_id ne */
+                user_id__ne?: string[];
             };
             header?: {
                 /** @description The active organization (API_CONVENTIONS §8) */

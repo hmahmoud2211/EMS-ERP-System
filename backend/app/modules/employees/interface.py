@@ -9,6 +9,7 @@
   steps route to (D-089). Only active employees with an account count.
 - `login_account`: the account behind an employee code, and the employee's organization, so
   `auth` can sign people in with it where the organization allows it.
+- `employee_names`: several employees' names, whatever their status, for records that name them.
 - `active_employee_ids`: which of some employees are active in the organization, for the
   employee fields of dynamic forms (D-090).
 """
@@ -29,9 +30,11 @@ from app.shared.services.scope import DataScope, OrgScope
 
 __all__ = [
     "EmployeeLogin",
+    "EmployeeName",
     "Placement",
     "active_employee_ids",
     "department_head_accounts",
+    "employee_names",
     "get_placement",
     "login_account",
     "manager_accounts",
@@ -120,6 +123,25 @@ async def active_employee_ids(
         Employee.status == EmployeeStatus.ACTIVE,
     )
     return set((await session.execute(statement)).scalars())
+
+
+@dataclass(frozen=True)
+class EmployeeName:
+    name_en: str | None
+    name_ar: str | None
+
+
+async def employee_names(
+    session: AsyncSession, organization_id: uuid.UUID, employee_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, EmployeeName]:
+    """The names of the organization's employees among `employee_ids`, former ones included."""
+    if not employee_ids:
+        return {}
+    statement = select(Employee.id, Employee.full_name_en, Employee.full_name_ar).where(
+        Employee.organization_id == organization_id, Employee.id.in_(employee_ids)
+    )
+    rows = await session.execute(statement)
+    return {row.id: EmployeeName(row.full_name_en, row.full_name_ar) for row in rows}
 
 
 async def login_account(session: AsyncSession, employee_code: str) -> EmployeeLogin | None:

@@ -14,14 +14,18 @@ from app.modules.approvals.routers.common import (
     CanViewWorkflows,
 )
 from app.modules.approvals.schemas.workflows import StepRead, StepsReplace, WorkflowVersionRead
+from app.modules.approvals.services.resolvers import named_approvers
 from app.modules.approvals.services.versions import VersionService
 from app.shared.registries import get_registry
 
 router = APIRouter(prefix="/workflow-versions", tags=TAGS)
 
 
-def _read(found: tuple[WorkflowVersion, list[WorkflowStep]]) -> WorkflowVersionRead:
+async def _read(
+    session: DbSession, found: tuple[WorkflowVersion, list[WorkflowStep]]
+) -> WorkflowVersionRead:
     version, steps = found
+    named = await named_approvers(session, steps)
     return WorkflowVersionRead(
         id=version.id,
         workflow_definition_id=version.workflow_definition_id,
@@ -30,7 +34,10 @@ def _read(found: tuple[WorkflowVersion, list[WorkflowStep]]) -> WorkflowVersionR
         published_at=version.published_at,
         published_by_id=version.published_by_id,
         created_at=version.created_at,
-        steps=[StepRead.model_validate(step) for step in steps],
+        steps=[
+            StepRead.model_validate(step).model_copy(update={"approver": named.get(step.id)})
+            for step in steps
+        ],
     )
 
 
@@ -38,7 +45,8 @@ def _read(found: tuple[WorkflowVersion, list[WorkflowStep]]) -> WorkflowVersionR
 async def get_version(
     version_id: uuid.UUID, session: DbSession, access: CanViewWorkflows, request: Request
 ) -> WorkflowVersionRead:
-    return _read(await VersionService(session, access, get_registry(request.app)).get(version_id))
+    service = VersionService(session, access, get_registry(request.app))
+    return await _read(session, await service.get(version_id))
 
 
 @router.put(
@@ -53,7 +61,7 @@ async def replace_steps(
 ) -> WorkflowVersionRead:
     """Replaces a draft's steps. Every problem with them is reported at once (`422`)."""
     service = VersionService(session, access, get_registry(request.app))
-    return _read(await service.replace_steps(version_id, payload))
+    return await _read(session, await service.replace_steps(version_id, payload))
 
 
 @router.post(
@@ -67,4 +75,4 @@ async def publish_version(
     """Freezes the draft and retires the previous published version. Requests already in review
     stay on the version they started under."""
     service = VersionService(session, access, get_registry(request.app))
-    return _read(await service.publish(version_id))
+    return await _read(session, await service.publish(version_id))

@@ -11326,6 +11326,45 @@
             "description": "Filter: job_position_id ne",
             "style": "form",
             "explode": true
+          },
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Filter: user_id eq",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "user_id__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter: user_id isnull"
+          },
+          {
+            "name": "user_id__ne",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Filter: user_id ne",
+            "style": "form",
+            "explode": true
           }
         ],
         "responses": {
@@ -16568,7 +16607,7 @@
           "approvals"
         ],
         "summary": "Approvals Get Catalog",
-        "description": "The entity types a workflow may route, with their facts, and the approver resolvers.",
+        "description": "The entity types a workflow may route, with their facts, the approver resolvers, and the\nroles a step may name.",
         "operationId": "approvals_get_catalog",
         "parameters": [
           {
@@ -19669,7 +19708,7 @@
           "approvals"
         ],
         "summary": "Approvals Get Instance",
-        "description": "With every task and the full history of actions.",
+        "description": "With every task and the full history of actions: for its requester, its preparer, and its\napprovers, and for whoever `approvals.requests.view` covers it.",
         "operationId": "approvals_get_instance",
         "parameters": [
           {
@@ -19774,9 +19813,8 @@
             "description": "Internal Server Error"
           }
         },
-        "x-permissions": [
-          "approvals.requests.view"
-        ]
+        "x-access": "member",
+        "x-module": "approvals"
       }
     },
     "/api/v1/approval-delegations": {
@@ -38945,41 +38983,35 @@
             ],
             "title": "Workflow Task Id"
           },
-          "actor_user_id": {
+          "actor": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Actor User Id"
+            ]
           },
-          "on_behalf_of_user_id": {
+          "on_behalf_of": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "On Behalf Of User Id"
+            ]
           },
-          "target_user_id": {
+          "target": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Target User Id"
+            ]
           },
           "comment": {
             "anyOf": [
@@ -39003,9 +39035,9 @@
           "id",
           "action",
           "workflow_task_id",
-          "actor_user_id",
-          "on_behalf_of_user_id",
-          "target_user_id",
+          "actor",
+          "on_behalf_of",
+          "target",
           "comment",
           "occurred_at"
         ],
@@ -39275,15 +39307,23 @@
             },
             "type": "array",
             "title": "Resolvers"
+          },
+          "roles": {
+            "items": {
+              "$ref": "#/components/schemas/RoleSummary"
+            },
+            "type": "array",
+            "title": "Roles"
           }
         },
         "type": "object",
         "required": [
           "entity_types",
-          "resolvers"
+          "resolvers",
+          "roles"
         ],
         "title": "ApprovalCatalog",
-        "description": "What the installed modules offer a workflow: entity types and resolvers."
+        "description": "What a workflow may use: the installed modules' entity types and resolvers, and the\norganization's roles."
       },
       "ApprovalStateRead": {
         "properties": {
@@ -42129,15 +42169,25 @@
             "format": "uuid",
             "title": "Id"
           },
-          "delegator_user_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Delegator User Id"
+          "delegator": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
-          "delegate_user_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Delegate User Id"
+          "delegate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "starts_at": {
             "type": "string",
@@ -42161,17 +42211,15 @@
             ],
             "title": "Revoked At"
           },
-          "request_type_id": {
+          "request_type": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/RequestTypeSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Request Type Id"
+            ]
           },
           "created_by_id": {
             "anyOf": [
@@ -42194,12 +42242,12 @@
         "type": "object",
         "required": [
           "id",
-          "delegator_user_id",
-          "delegate_user_id",
+          "delegator",
+          "delegate",
           "starts_at",
           "ends_at",
           "revoked_at",
-          "request_type_id",
+          "request_type",
           "created_by_id",
           "created_at"
         ],
@@ -46400,6 +46448,16 @@
           "form": {
             "$ref": "#/components/schemas/RequestForm"
           },
+          "names": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ValueName"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Names"
+          },
           "files": {
             "items": {
               "$ref": "#/components/schemas/FileRead"
@@ -46415,6 +46473,7 @@
           "request_type",
           "values",
           "form",
+          "names",
           "files"
         ],
         "title": "GenericRequestDetail",
@@ -46554,6 +46613,16 @@
           "form": {
             "$ref": "#/components/schemas/RequestForm"
           },
+          "names": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ValueName"
+            },
+            "propertyNames": {
+              "format": "uuid"
+            },
+            "type": "object",
+            "title": "Names"
+          },
           "files": {
             "items": {
               "$ref": "#/components/schemas/FileRead"
@@ -46588,6 +46657,7 @@
           "updated_at",
           "values",
           "form",
+          "names",
           "files",
           "approval",
           "version"
@@ -53287,6 +53357,16 @@
             "type": "object",
             "title": "Resolver Config"
           },
+          "approver": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "condition": {
             "anyOf": [
               {
@@ -53615,17 +53695,15 @@
               }
             ]
           },
-          "delegated_from_user_id": {
+          "delegated_from": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Delegated From User Id"
+            ]
           },
           "due_at": {
             "anyOf": [
@@ -53663,17 +53741,15 @@
             ],
             "title": "Escalated At"
           },
-          "on_behalf_of_user_id": {
+          "on_behalf_of": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "On Behalf Of User Id"
+            ]
           },
           "instance": {
             "$ref": "#/components/schemas/InstanceSummary"
@@ -53688,15 +53764,15 @@
           "step_name_en",
           "step_name_ar",
           "assignee",
-          "delegated_from_user_id",
+          "delegated_from",
           "due_at",
           "acted_at",
           "escalated_at",
-          "on_behalf_of_user_id",
+          "on_behalf_of",
           "instance"
         ],
         "title": "TaskListItem",
-        "description": "A task in the inbox. `on_behalf_of_user_id` names the assignee when the caller acts for\nthem through a delegation."
+        "description": "A task in the inbox. `on_behalf_of` is the assignee when the caller acts for them through a\ndelegation."
       },
       "TaskRead": {
         "properties": {
@@ -53749,17 +53825,15 @@
               }
             ]
           },
-          "delegated_from_user_id": {
+          "delegated_from": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Delegated From User Id"
+            ]
           },
           "due_at": {
             "anyOf": [
@@ -53797,17 +53871,15 @@
             ],
             "title": "Escalated At"
           },
-          "on_behalf_of_user_id": {
+          "on_behalf_of": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "On Behalf Of User Id"
+            ]
           },
           "instance": {
             "$ref": "#/components/schemas/InstanceSummary"
@@ -53839,11 +53911,11 @@
           "step_name_en",
           "step_name_ar",
           "assignee",
-          "delegated_from_user_id",
+          "delegated_from",
           "due_at",
           "acted_at",
           "escalated_at",
-          "on_behalf_of_user_id",
+          "on_behalf_of",
           "instance",
           "actions",
           "generic_request"
@@ -53914,17 +53986,15 @@
               }
             ]
           },
-          "delegated_from_user_id": {
+          "delegated_from": {
             "anyOf": [
               {
-                "type": "string",
-                "format": "uuid"
+                "$ref": "#/components/schemas/UserSummary"
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Delegated From User Id"
+            ]
           },
           "due_at": {
             "anyOf": [
@@ -53972,7 +54042,7 @@
           "step_name_en",
           "step_name_ar",
           "assignee",
-          "delegated_from_user_id",
+          "delegated_from",
           "due_at",
           "acted_at",
           "escalated_at"
@@ -55140,6 +55210,38 @@
           "version"
         ],
         "title": "UserUpdate"
+      },
+      "ValueName": {
+        "properties": {
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "name_en",
+          "name_ar"
+        ],
+        "title": "ValueName"
       },
       "VersionCreate": {
         "properties": {

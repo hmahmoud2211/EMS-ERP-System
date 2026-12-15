@@ -11,7 +11,7 @@ from app.modules.approvals.routers.common import CONFLICT_RESPONSES, TAGS, CanAc
 from app.modules.approvals.schemas.delegations import DelegationCreate, DelegationRead
 from app.modules.approvals.services.delegations import DelegationService
 from app.shared.registries import get_registry
-from app.shared.schemas.pagination import ListResponse
+from app.shared.schemas.pagination import ListResponse, listed
 from app.shared.services.query import ListQuery, ListQueryDependency
 
 router = APIRouter(prefix="/approval-delegations", tags=TAGS)
@@ -27,8 +27,9 @@ async def list_delegations(
 ) -> ListResponse[DelegationRead]:
     """The caller's, given or received; every one of the organization's with
     `approvals.delegations.manage`."""
-    page = await DelegationService(session, access, get_registry(request.app)).page(query)
-    return ListResponse[DelegationRead].from_page(page, DelegationRead)
+    service = DelegationService(session, access, get_registry(request.app))
+    page = await service.page(query)
+    return listed(page, await service.read(page.items))
 
 
 @router.post(
@@ -42,7 +43,8 @@ async def create_delegation(
 ) -> DelegationRead:
     """Delegates the caller's tasks, or, with `approvals.delegations.manage`, someone else's."""
     service = DelegationService(session, access, get_registry(request.app))
-    return DelegationRead.model_validate(await service.create(payload))
+    [delegation] = await service.read([await service.create(payload)])
+    return delegation
 
 
 @router.post(
@@ -54,4 +56,5 @@ async def revoke_delegation(
     delegation_id: uuid.UUID, session: DbSession, access: CanAct, request: Request
 ) -> DelegationRead:
     service = DelegationService(session, access, get_registry(request.app))
-    return DelegationRead.model_validate(await service.revoke(delegation_id))
+    [delegation] = await service.read([await service.revoke(delegation_id)])
+    return delegation

@@ -10,7 +10,7 @@ from app.core.i18n import translate
 from app.modules.access.tests.factories import AccessFactories, AccessRecords
 from app.modules.approvals import permissions
 from app.modules.approvals.enums import EscalationAction, ParallelMode
-from app.modules.approvals.tests.support import TEST_TYPE, Staff, caller, step
+from app.modules.approvals.tests.support import TEST_TYPE, Staff, caller, step, user_step
 from tests.support.access import Caller, GrantTable
 from tests.support.api import error_code, field_errors
 
@@ -66,6 +66,45 @@ async def test_the_catalog_offers_the_registered_types_and_resolvers(
         "specific_user",
     }
     assert resolvers["manager_level"]["properties"]["level"]["maximum"] == 10
+
+
+async def test_the_catalog_offers_the_roles_people_here_can_hold(
+    client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    factories: AccessFactories,
+    admin: Caller,
+    org_a: AccessRecords,
+    org_b: AccessRecords,
+) -> None:
+    for code, organization_id in (
+        ("synthetic_role_here", org_a.organization_id),
+        ("synthetic_role_elsewhere", org_b.organization_id),
+    ):
+        await factories.roles.create(db_session, code=code, organization_id=organization_id)
+    await db_session.commit()
+    response = await client.get("/api/v1/approval-catalog", headers=admin.headers)
+    codes = [item["code"] for item in response.json()["roles"]]
+    assert {"finance_manager", "employee", "synthetic_role_here"} <= set(codes)
+    assert not {"synthetic_role_elsewhere", "external_customer", "external_supplier"} & set(codes)
+    assert codes == sorted(codes)
+
+
+async def test_a_step_for_one_person_names_them(
+    client: httpx.AsyncClient, admin: Caller, db_session: AsyncSession, staff: Staff
+) -> None:
+    approver = await staff.person(display_name="Synthetic Approver")
+    await db_session.commit()
+    _, draft_id = await _created(client, admin)
+    response = await _put_steps(
+        client, admin, draft_id, user_step(1, approver), step(2, "direct_manager")
+    )
+    assert response.status_code == 200, response.text
+    read = (await client.get(f"{VERSIONS}/{draft_id}", headers=admin.headers)).json()
+    assert response.json() == read
+    named, unnamed = read["steps"]
+    assert named["approver"]["display_name"] == "Synthetic Approver"
+    assert named["resolver_config"] == {"user_id": str(approver.user_id)}
+    assert unnamed["approver"] is None
 
 
 async def test_a_workflow_starts_with_an_empty_draft(
