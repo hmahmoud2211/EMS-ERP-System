@@ -1,28 +1,67 @@
 import { useTranslation } from 'react-i18next';
 
-import { AppButton, AppCard, AppText, LoadingState, LtrText, ScreenContainer } from '@/components';
+import {
+  AppAvatar,
+  AppButton,
+  AppText,
+  DetailRow,
+  ListGroup,
+  ListItem,
+  LoadingState,
+  ScreenContainer,
+  SelectField,
+} from '@/components';
+import type { ModuleEntry } from '@/config/modules';
 
 import { useMoreScreen } from '../hooks/useMoreScreen';
 
 export function MoreScreen() {
   const { t } = useTranslation();
-  const { summary, confirmSignOut } = useMoreScreen();
-  if (!summary) return <LoadingState />;
+  const more = useMoreScreen();
+  if (!more.summary) return <LoadingState />;
+  const moduleRow = (entry: ModuleEntry) => (
+    <ListItem
+      key={entry.id}
+      title={t(entry.titleKey)}
+      icon={entry.icon}
+      onPress={() => more.openModule(entry)}
+    />
+  );
   return (
     <ScreenContainer scroll inTabs>
       <AppText variant="headline" accessibilityRole="header">
         {t('nav.tabs.more')}
       </AppText>
-      <AppCard title={t('more.account')}>
-        <AppText variant="bodyStrong">{summary.displayName}</AppText>
-        <LtrText tone="secondary">{summary.email}</LtrText>
-      </AppCard>
-      <AppCard title={t('more.organization')}>
-        <AppText>{summary.organizationName ?? t('home.noOrganization')}</AppText>
-      </AppCard>
+      <ListGroup>
+        <ListItem
+          title={more.summary.displayName}
+          subtitle={more.summary.email}
+          leading={<AppAvatar name={more.summary.displayName} />}
+          onPress={more.openProfile}
+          accessibilityLabel={t('more.profileLabel', { name: more.summary.displayName })}
+        />
+      </ListGroup>
+      {more.organizations.length > 1 ? (
+        <SelectField
+          label={t('more.organization')}
+          value={more.activeOrganizationId}
+          options={more.organizations}
+          onChange={more.switchOrganization}
+        />
+      ) : (
+        <DetailRow
+          label={t('more.organization')}
+          value={more.summary.organizationName ?? t('home.noOrganization')}
+        />
+      )}
+      <ListGroup title={t('more.workspace')}>{more.workspace.map(moduleRow)}</ListGroup>
+      <ListGroup title={t('more.administration')}>{more.administration.map(moduleRow)}</ListGroup>
+      <ListGroup>
+        <ListItem title={t('about.title')} icon="information-outline" onPress={more.openAbout} />
+      </ListGroup>
       <AppButton
         label={t('actions.signOut')}
-        onPress={confirmSignOut}
+        onPress={more.confirmSignOut}
         variant="destructive"
         icon="logout"
       />

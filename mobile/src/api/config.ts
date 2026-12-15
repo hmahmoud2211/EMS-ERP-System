@@ -19,6 +19,12 @@ export function resolveApiBaseUrl(configured: string | undefined, development: b
   return url.replace(/\/+$/, '');
 }
 
+/** The API's host, such as `erp.example.com`, as the About screen shows it for support. */
+export function serverHost(baseUrl: string): string {
+  // React Native's URL can't read `host`, so the base URL is split by hand.
+  return /^[a-z]+:\/\/([^/]+)/i.exec(baseUrl)?.[1] ?? baseUrl;
+}
+
 /** The app's version and platform, which the API checks against its minimums (API_CONVENTIONS §1). */
 export function clientHeaders(): Record<string, string> {
   const headers: Record<string, string> = {};

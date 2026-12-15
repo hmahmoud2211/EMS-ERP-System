@@ -10,7 +10,8 @@
     "signOut": "تسجيل الخروج",
     "clearSearch": "مسح البحث",
     "clearFilters": "مسح عوامل التصفية",
-    "close": "إغلاق"
+    "close": "إغلاق",
+    "save": "حفظ"
   },
   "language": {
     "names": {
@@ -152,8 +153,10 @@
     }
   },
   "more": {
-    "account": "الحساب",
-    "organization": "الشركة"
+    "organization": "الشركة",
+    "profileLabel": "{{name}}، ملفك الشخصي",
+    "workspace": "مساحة العمل",
+    "administration": "الإدارة"
   },
   "work": {
     "emptyTitle": "لا يوجد شيء هنا بعد",
@@ -177,5 +180,42 @@
     "confirm": "تأكيد",
     "useCode": "استخدام رمز بدلًا من ذلك",
     "usePassword": "استخدام كلمة المرور بدلًا من ذلك"
+  },
+  "profile": {
+    "title": "الملف الشخصي",
+    "contact": "بيانات التواصل",
+    "email": "البريد الإلكتروني",
+    "emailStatus": "حالة البريد الإلكتروني",
+    "verified": "تم التحقق",
+    "notVerified": "لم يتم التحقق",
+    "phone": "الهاتف",
+    "phoneHelper": "أضف رمز الدولة، مثل ‎+20.",
+    "phoneInvalid": "أدخل رقم هاتف: أرقام ومسافات وأقواس وشرطات، ويمكن أن يبدأ بعلامة +.",
+    "verifyTitle": "تحقق من بريدك الإلكتروني",
+    "verifyMessage": "سنرسل رابطًا إلى بريدك الإلكتروني. افتحه على هذا الجهاز لتأكيد أن العنوان يخصك.",
+    "sendLink": "إرسال الرابط",
+    "account": "الحساب",
+    "accountType": "نوع الحساب",
+    "types": {
+      "internal": "موظف",
+      "external_customer": "عميل",
+      "external_supplier": "مورّد",
+      "service": "حساب خدمة"
+    },
+    "language": "لغة الرسائل",
+    "timeZone": "المنطقة الزمنية",
+    "lastSignIn": "آخر تسجيل دخول",
+    "passwordChanged": "تاريخ تغيير كلمة المرور",
+    "editContact": "تعديل الهاتف",
+    "saved": "تم الحفظ"
+  },
+  "about": {
+    "title": "حول التطبيق",
+    "version": "الإصدار",
+    "build": "البناء",
+    "development": "تطوير",
+    "release": "إصدار نهائي",
+    "server": "الخادم",
+    "support": "عند التواصل مع الدعم، اذكر الإصدار والخادم."
   }
 }

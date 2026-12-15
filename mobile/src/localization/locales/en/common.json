@@ -10,7 +10,8 @@
     "signOut": "Sign out",
     "clearSearch": "Clear search",
     "clearFilters": "Clear filters",
-    "close": "Close"
+    "close": "Close",
+    "save": "Save"
   },
   "language": {
     "names": {
@@ -152,8 +153,10 @@
     }
   },
   "more": {
-    "account": "Account",
-    "organization": "Organization"
+    "organization": "Organization",
+    "profileLabel": "{{name}}, your profile",
+    "workspace": "Workspace",
+    "administration": "Administration"
   },
   "work": {
     "emptyTitle": "Nothing here yet",
@@ -177,5 +180,42 @@
     "confirm": "Confirm",
     "useCode": "Use a code instead",
     "usePassword": "Use your password instead"
+  },
+  "profile": {
+    "title": "Profile",
+    "contact": "Contact details",
+    "email": "Email",
+    "emailStatus": "Email status",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "phone": "Phone",
+    "phoneHelper": "Include the country code, such as +20.",
+    "phoneInvalid": "Enter a phone number: digits, spaces, brackets, and dashes, with an optional + at the start.",
+    "verifyTitle": "Verify your email",
+    "verifyMessage": "We'll send a link to your email. Open it on this device to confirm the address is yours.",
+    "sendLink": "Send link",
+    "account": "Account",
+    "accountType": "Account type",
+    "types": {
+      "internal": "Staff",
+      "external_customer": "Customer",
+      "external_supplier": "Supplier",
+      "service": "Service account"
+    },
+    "language": "Language for emails",
+    "timeZone": "Time zone",
+    "lastSignIn": "Last sign-in",
+    "passwordChanged": "Password changed",
+    "editContact": "Edit phone",
+    "saved": "Saved"
+  },
+  "about": {
+    "title": "About",
+    "version": "Version",
+    "build": "Build",
+    "development": "Development",
+    "release": "Release",
+    "server": "Server",
+    "support": "When you contact support, include the version and the server."
   }
 }

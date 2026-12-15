@@ -14,6 +14,9 @@ export const ROUTES = {
   home: '/home',
   work: '/work',
   more: '/more',
+  profile: '/profile',
+  editContact: '/profile/edit',
+  about: '/about',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

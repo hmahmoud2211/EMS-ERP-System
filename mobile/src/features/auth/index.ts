@@ -1,4 +1,5 @@
 export { ChangePasswordForm, type ChangePasswordFormProps } from './components/ChangePasswordForm';
+export { useRequestEmailVerificationMutation } from './hooks/useAuthMutations';
 export { useChangePasswordForm } from './hooks/useChangePasswordForm';
 export { ChangePasswordRequiredScreen } from './screens/ChangePasswordRequiredScreen';
 export { ForgotPasswordScreen } from './screens/ForgotPasswordScreen';
