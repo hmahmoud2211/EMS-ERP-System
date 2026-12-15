@@ -1,10 +1,24 @@
 import { useTranslation } from 'react-i18next';
 
+import type { AppIconName } from '@/components';
 import { useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { LoginEventRead } from '../api/auditApi';
 import { loginEvents } from './useAuditQueries';
+
+// What went wrong is marked as an alert; a sign-out has its own icon.
+const ALERTS: ReadonlySet<LoginEventRead['event_type']> = new Set([
+  'login_failure',
+  'mfa_failure',
+  'locked',
+  'token_reuse',
+]);
+
+function iconOf(type: LoginEventRead['event_type']): AppIconName {
+  if (ALERTS.has(type)) return 'alert-circle-outline';
+  return type === 'logout' ? 'logout' : 'login';
+}
 
 /** Sign-ins, failures, and sign-outs, newest first (`audit.login_history.view`). */
 export function useLoginHistoryScreen() {
@@ -21,7 +35,7 @@ export function useLoginHistoryScreen() {
       subtitle: [event.identifier_masked, event.ip_address, format.dateTime(event.occurred_at)]
         .filter(Boolean)
         .join(' · '),
-      failed: event.event_type.endsWith('failure') || event.event_type === 'locked',
+      icon: iconOf(event.event_type),
     }),
   };
 }

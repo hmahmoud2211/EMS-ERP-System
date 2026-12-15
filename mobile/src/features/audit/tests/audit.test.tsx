@@ -1,10 +1,12 @@
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
 import { adminBootstrap, page } from '@tests/utils/fixtures';
+import { glyphOf } from '@tests/utils/icons';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import type { Schema } from '@/api';
 import { saveSession } from '@/storage/sessionStorage';
+import { createTheme } from '@/theme';
 
 import { changeRows, formatValue } from '../utils/auditValues';
 
@@ -128,6 +130,9 @@ describe('the audit trail', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'Login history' }));
     expect(await screen.findByText('Sign-in failed')).toBeOnTheScreen();
     expect(screen.getByText(/^d\*\*\*@example\.test · 203\.0\.113\.9/)).toBeOnTheScreen();
+    expect(
+      screen.getByText(glyphOf('alert-circle-outline'), { includeHiddenElements: true }),
+    ).toBeOnTheScreen();
   });
 
   it('lists events newest first and opens one with its redacted changes', async () => {
@@ -175,6 +180,9 @@ describe('the audit trail', () => {
     answerApi(auditApi());
     await startApp('/admin/audit/security');
     expect(await screen.findByText('A sign-in token was reused')).toBeOnTheScreen();
-    expect(screen.getByLabelText('Status: Critical')).toBeOnTheScreen();
+    const { status } = createTheme({ mode: 'light', direction: 'ltr', script: 'latin' }).theme;
+    expect(screen.getByLabelText('Status: Critical')).toHaveStyle({
+      backgroundColor: status.danger.bg,
+    });
   });
 });
