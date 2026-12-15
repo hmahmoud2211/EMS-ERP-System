@@ -2,6 +2,28 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-20, the session, permissions, and the app shell
+
+On branch `feature/session-shell`.
+
+### Added
+
+- **The session** (D-080): the access token in memory, and the refresh token, session id, and active organization in SecureStore on this device only. The app restores it at start, offers Retry when the API can't be reached, and wipes the state, the cache, and the device on sign-out or when the API ends the session, saying why on the sign-in screen.
+- **Permissions:** `usePermissions`, `CanAccess`, and `PermissionGuard` from the bootstrap, and the module rule of MODULE_REGISTRY §1. The registry has no entries until module screens exist.
+- **The app shell:** the `(auth)` and `(protected)/(tabs)` route groups, `ProtectedRoute`, and the Home, Work, and More tabs. Work is hidden while the user can open no Work module. `ROUTES` names every route, and a test checks each has a file.
+- **Screens:** sign-in, the MFA step, Home (who and where, and what the account still needs), More (the account, the organization, sign-out), and Work (modules by category).
+- **Shared components:** `AppText`, `AppIcon`, `AppButton`, `AppTextInput`, `FormTextField`, `FormErrorMessage`, `AppCard`, `ScreenContainer`, `StateMessage`, `LoadingState`, `ErrorState`, `AccessDeniedState`, and `UpgradeRequiredState`, documented in COMPONENT_LIBRARY.
+- The theme token `layout.borderWidth`.
+- Dependencies: `expo-secure-store`, `@expo/vector-icons`, `expo-asset`, `react-hook-form`, and `@hookform/resolvers`.
+
+### Changed
+
+- The providers are now `QueryClientProvider → I18nProvider → ThemeProvider → AuthProvider`, and the theme takes the organization's branding from the bootstrap.
+- Expo's typed routes are off (D-080).
+- `LtrText` builds on `AppText`, so it takes the theme's colours.
+- ESLint checks for unawaited promises with type information; the tests now await React Native Testing Library's asynchronous events.
+- P1-22 no longer includes sign-in and MFA, which came with P1-20.
+
 ## 2026-12-15: P1-19, the mobile API layer
 
 On branch `feature/api-layer`.

@@ -1243,6 +1243,35 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Rules §7–§9 and §16. One client keeps the headers, the refresh, and the error shape the same for every feature. A contract file in the repository makes an API change visible in review and stops the app's types from drifting.
 
+### D-080 · 2026-12-15 · Accepted — The session, permissions, and the app shell (P1-20)
+
+**Decision:**
+
+- **Session state.** `useAuthStore` (Zustand) holds the status (`restoring`, `signedOut`, `signedIn`, `unreachable`), the access token (in memory only, D-005), the active organization, why the last session ended, a pending MFA challenge, and whether the API refused this app version. Server data, the bootstrap included, stays in TanStack Query (Rule §7).
+- **On the device.** SecureStore keeps one item, `ems.session`: the refresh token, the session id, and the active organization, readable only while the device is unlocked and never backed up or moved (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`). It is checked with Zod both ways: an unreadable value is wiped rather than trusted, and only the schema's fields are ever written.
+- **Start.** The saved session is renewed with one refresh. A rejected refresh sends the user to sign-in with a reason. When the API can't be reached, the session is kept and the startup screen offers Retry.
+- **Ending a session** (SECURITY §15).
+  - Sign-out calls `POST /auth/logout` (5 s, best effort), then the device forgets everything: the state, the whole query cache, and the saved session.
+  - The API ending it says why on the sign-in screen: a rejected refresh "expired", `token_invalid` "revoked", `account_suspended` "suspended".
+  - Every session start and end bumps a generation counter. A refresh or an organization change still in flight when the session ends is not saved, so it can't put the session back on the device.
+- **Active organization.** A new session adopts the bootstrap's `active_organization_id` and saves it. A saved organization the API now refuses (`403 permission_denied` on the bootstrap) falls back to the API's default. Switching organization resets every cached answer.
+- **Permissions** come from the bootstrap. `hasPermission` only counts the payload's own keys, so a name like `constructor` is never granted. `usePermissions`, `CanAccess`, and `PermissionGuard` (loading, error, and access-denied states) are the only ways screens check them; the API still checks every request.
+- **Module registry.** `src/config/modules.ts` has the four-condition rule of MODULE_REGISTRY §1 and no entries yet: an entry is added with its module's first screen, so nothing ever leads to a missing screen.
+- **Navigation.**
+  - `app/(protected)/_layout.tsx` is the `ProtectedRoute`: no session goes to `/login`, a refused version shows the update screen, and nothing renders until the bootstrap has the permissions. `app/(auth)/_layout.tsx` sends a signed-in user to `/home`.
+  - The tabs are Home, Work, and More. Work is hidden while the user can open no Work module, which is all of Phase 1. Requests and Notifications join in Phase 2 with their screens, since a tab is never a placeholder (D-027). This amends P1-20's "five-tab shell".
+- **Typed routes.** Expo's typed-routes experiment is off. Its types exist only after a development server has run, so the type check differed between CI and a developer's machine. `ROUTES` in `src/config/routes.ts` names every route the app opens, and a test checks that each one has a file in `app/`.
+- **Re-slice of P1-20 and P1-22.** P1-20 also builds the sign-in and MFA screens, so the shell can be checked end to end against the API. P1-22 keeps forgot and reset password, verify email, forced password change, and the sign-in refinements (employee-code flag, language switch). Home and More are their first versions; P1-23 brings the dashboard system, profile, preferences, and security.
+- **Provider order** (ARCHITECTURE §5): `QueryClientProvider → I18nProvider → ThemeProvider → AuthProvider`. The query client is the app's one instance, so the session can clear it, and it sits outermost so the theme can take the organization's branding from the bootstrap.
+- **Shared components** built on demand for these screens (D-002): `AppText`, `AppIcon`, `AppButton`, `AppTextInput`, `FormTextField`, `FormErrorMessage`, `AppCard`, `ScreenContainer`, and the state components. `LtrText` now builds on `AppText`, so it takes the theme's colours. New token: `layout.borderWidth` (`thin` 1, `focus` 2).
+- **Lint.** `@typescript-eslint/no-floating-promises` now runs with type information on every file. React Native Testing Library 14 makes `fireEvent`, `rerender`, and `unmount` asynchronous: an unawaited one overlapped `act()` and stalled the tests that followed. A full lint takes about 6 s.
+- **New dependencies:**
+  - `expo-secure-store` (Rule §1, D-005) and `react-hook-form` with `@hookform/resolvers` (Rule §1);
+  - `@expo/vector-icons`, the icon set DESIGN_SYSTEM §5 names. It ships with the SDK but must be a direct dependency to be imported;
+  - `expo-asset` (`npx expo install`): `expo-font` needs it to load the icon font, and it was only nested under `expo`, where the bundler can't resolve it.
+
+**Why:** Rules §7, §9, §15, and §16, and SECURITY §3.4 and §15. The session's rules sit in one module that the API client and the screens share, so a revoked session ends the same way wherever it is noticed.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)

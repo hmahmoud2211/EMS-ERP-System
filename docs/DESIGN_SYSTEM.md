@@ -264,6 +264,13 @@ Sizes are in pt. Line heights are given for Latin and for Arabic, since Arabic n
 | `xl` | 16 | Bottom sheets (top corners), modals |
 | `pill` | 999 | StatusBadge, filter chips, avatars |
 
+### Border Width
+
+| Token | Value | Use |
+|---|---|---|
+| `layout.borderWidth.thin` | 1 | Inputs, outlined buttons, cards |
+| `layout.borderWidth.focus` | 2 | An invalid field, and the focus ring when it is built |
+
 ### Elevation
 
 | Level | Use | iOS shadow (color `#0F172A`) | Android `elevation` |
@@ -278,8 +285,9 @@ Shadows barely show in dark mode. There, show elevation with the `surfaceElevate
 
 ### Icons
 
-- **Set:** **MaterialCommunityIcons** from `@expo/vector-icons`, which is bundled with Expo, so no new dependency is needed. It is broad and includes engineering and industrial glyphs: `chip`, `gauge`, `pipe-valve`, `server-network`, `transmission-tower`, `hard-hat`, `flash`, `water-pump`, `factory`.
+- **Set:** **MaterialCommunityIcons** from `@expo/vector-icons`, which ships with the Expo SDK. The app lists it, and `expo-asset`, which loads its font, as direct dependencies (D-080). It is broad and includes engineering and industrial glyphs: `chip`, `gauge`, `pipe-valve`, `server-network`, `transmission-tower`, `hard-hat`, `flash`, `water-pump`, `factory`.
 - **Wrapper:** all icons render through `AppIcon`. It applies sizes and colors from tokens and mirrors directional icons automatically.
+- **Allowlist:** `AppIcon` takes only the names in `APP_ICONS` (`src/components/AppIcon.tsx`). A screen that needs another glyph adds it there, so the set in use stays visible. An icon beside its text is hidden from screen readers.
 
 | Token | `xs` | `sm` | `md` | `lg` | `xl` | `xxl` | `emptyState` |
 |---|---|---|---|---|---|---|---|

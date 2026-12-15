@@ -114,6 +114,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 - The mobile client sends only one refresh request at a time (single-flight, Rule §9). The 30-second reuse interval exists only to recover when the network loses a refresh response.
 - A refresh fails if the session has been revoked, the user is suspended, or the session's absolute lifetime has passed. The client then clears its local session (§15).
 - *As built (P1-19, D-079):* the app's client sends one refresh at a time and retries each failed request once. A refresh the API rejects ends the session; a refresh lost on the network keeps the old token for the next try, within the reuse interval.
+- *As built (P1-20, D-080):* the app keeps the refresh token, the session id, and the active organization in one SecureStore item, readable only while the device is unlocked and never backed up or moved (`WHEN_UNLOCKED_THIS_DEVICE_ONLY`). The access token stays in memory. Sign-out and every ending the API reports wipe the state, the query cache, and that item, and a refresh still in flight at that moment can't save the session again.
 - *As built (P1-09):* a revoked token presented again is treated as reuse too. Reuse is recorded in the login history (`token_reuse`). The security event and the notification arrive with `audit` (P1-13) and notifications (Phase 2).
 
 ### 3.5 Sessions, Logout, Suspension
