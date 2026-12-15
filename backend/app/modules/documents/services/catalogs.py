@@ -1,4 +1,5 @@
-"""Document categories and retention policies: the lists documents refer to (D-092)."""
+"""Document categories and retention policies: the lists documents refer to (D-092). They are the
+whole organization's, so changing them needs an organization-wide grant."""
 
 import uuid
 from typing import Any
@@ -7,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
+from app.core.permissions import AccessContext
 from app.modules.documents.models import DocumentCategory, RetentionPolicy
 from app.modules.documents.repositories.catalogs import CatalogRepository
 from app.modules.documents.repositories.documents import DocumentRepository
@@ -18,17 +20,23 @@ from app.modules.documents.schemas.catalogs import (
 )
 from app.shared.services.integrity import guarded_write
 from app.shared.services.query import ListQuery, Page
-from app.shared.services.records import apply, ensure_named, found, merged
+from app.shared.services.records import (
+    apply,
+    ensure_named,
+    found,
+    merged,
+    organization_wide_scope,
+)
 from app.shared.services.versioning import ensure_version
 
 _NAMES = ("name_en", "name_ar")
 
 
 class CatalogService[RecordT: (DocumentCategory, RetentionPolicy)]:
-    def __init__(
-        self, session: AsyncSession, organization_id: uuid.UUID, model: type[RecordT]
-    ) -> None:
+    def __init__(self, session: AsyncSession, access: AccessContext, model: type[RecordT]) -> None:
+        organization_id = access.organization_id
         self.session = session
+        self.access = access
         self.organization_id = organization_id
         self.model: type[RecordT] = model
         self.repository: CatalogRepository[RecordT] = CatalogRepository(
@@ -43,6 +51,7 @@ class CatalogService[RecordT: (DocumentCategory, RetentionPolicy)]:
         return found(await self.repository.get(record_id))
 
     async def create(self, payload: CategoryCreate | RetentionPolicyCreate) -> RecordT:
+        organization_wide_scope(self.access)
         values = payload.model_dump()
         ensure_named(values, *_NAMES)
         await self._check_policy(values)
@@ -56,6 +65,7 @@ class CatalogService[RecordT: (DocumentCategory, RetentionPolicy)]:
     async def update(
         self, record_id: uuid.UUID, payload: CategoryUpdate | RetentionPolicyUpdate
     ) -> RecordT:
+        organization_wide_scope(self.access)
         record = await self.get(record_id)
         ensure_version(record.version, payload.version)
         changes = payload.changes()

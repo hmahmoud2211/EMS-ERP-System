@@ -26,7 +26,6 @@ from app.modules.documents.models import Document, DocumentFolder, DocumentVersi
 from app.modules.documents.permissions import FOLDERS_MANAGE
 from app.modules.documents.schemas.documents import VersionCreate
 from app.modules.documents.schemas.folders import FolderUpdate
-from app.modules.documents.services.access import DocumentAccess
 from app.modules.documents.services.folders import FolderService
 from app.modules.documents.services.retention import apply_retention
 from app.modules.documents.services.versions import VersionService
@@ -91,9 +90,8 @@ async def test_two_moves_never_make_a_loop(race: Race) -> None:
 
     async def move(folder_id: uuid.UUID, into: uuid.UUID) -> None:
         async with race.sessions() as session:
-            access = DocumentAccess(session, race.registry, race.access())
-            payload = FolderUpdate(version=1, parent_id=into)
-            await FolderService(session, access).update(folder_id, payload)
+            service = FolderService(session, race.registry, race.access())
+            await service.update(folder_id, FolderUpdate(version=1, parent_id=into))
 
     first, second = race.folders
     assert await outcomes(move(first, second), move(second, first)) == ["done", "validation_error"]

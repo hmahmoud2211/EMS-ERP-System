@@ -27,7 +27,7 @@ ITEM = "/{category_id}"
 
 
 def _service(session: DbSession, access: AccessContext) -> CatalogService[DocumentCategory]:
-    return CatalogService(session, access.organization_id, DocumentCategory)
+    return CatalogService(session, access, DocumentCategory)
 
 
 @router.get("", name="documents_list_categories", openapi_extra=list_query.openapi_extra)

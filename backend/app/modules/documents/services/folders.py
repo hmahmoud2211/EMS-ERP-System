@@ -1,8 +1,9 @@
 """Folders (D-092): a tree at most `MAX_DEPTH` levels deep, whose levels never fall on the way
 down.
 
-Changes to the tree run one at a time in an organization, since "no loops" and "never less
-confidential than its parent" depend on several rows at once.
+The tree is the whole organization's, so changing it needs an organization-wide grant. Changes run
+one at a time, since "no loops" and "never less confidential than its parent" depend on several rows
+at once.
 """
 
 import uuid
@@ -12,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
+from app.core.permissions import AccessContext
 from app.modules.documents.enums import Confidentiality
 from app.modules.documents.models import DocumentFolder
 from app.modules.documents.models.folders import UNIQUE_NAME
@@ -24,10 +26,11 @@ from app.modules.documents.schemas.folders import (
     FolderUpdate,
 )
 from app.modules.documents.services.access import DocumentAccess
+from app.shared.registries import ModuleRegistry
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.locks import lock_for_transaction
 from app.shared.services.query import ListQuery, Page
-from app.shared.services.records import apply, found
+from app.shared.services.records import apply, found, organization_wide_scope
 from app.shared.services.versioning import ensure_version
 
 MAX_DEPTH: Final = 10
@@ -42,10 +45,13 @@ def _refused(field: str, code: FieldErrorCode, message: str | None = None) -> Ap
 
 
 class FolderService:
-    def __init__(self, session: AsyncSession, access: DocumentAccess) -> None:
+    def __init__(
+        self, session: AsyncSession, registry: ModuleRegistry, caller: AccessContext
+    ) -> None:
         self.session = session
-        self.access = access
-        self.organization_id = access.organization_id
+        self.caller = caller
+        self.access = DocumentAccess(session, registry, caller)
+        self.organization_id = caller.organization_id
 
     async def _visible(self) -> FolderRepository:
         levels = await self.access.levels()
@@ -66,8 +72,12 @@ class FolderService:
             ancestors=[FolderSummary.model_validate(each) for each in above],
         )
 
-    async def create(self, payload: FolderCreate) -> DocumentFolder:
+    async def _start_change(self) -> None:
+        organization_wide_scope(self.caller)
         await lock_for_transaction(self.session, "documents.folders", self.organization_id)
+
+    async def create(self, payload: FolderCreate) -> DocumentFolder:
+        await self._start_change()
         await self._check_place(None, payload.parent_id, payload.confidentiality)
         folder = DocumentFolder(
             id=uuid.uuid7(), organization_id=self.organization_id, **payload.model_dump()
@@ -78,7 +88,7 @@ class FolderService:
         return folder
 
     async def update(self, folder_id: uuid.UUID, payload: FolderUpdate) -> DocumentFolder:
-        await lock_for_transaction(self.session, "documents.folders", self.organization_id)
+        await self._start_change()
         folder = await self.get(folder_id)
         ensure_version(folder.version, payload.version)
         changes = payload.changes()
@@ -97,7 +107,7 @@ class FolderService:
 
     async def delete(self, folder_id: uuid.UUID) -> None:
         """Only an empty folder: `409 record_in_use` otherwise."""
-        await lock_for_transaction(self.session, "documents.folders", self.organization_id)
+        await self._start_change()
         await delete_unreferenced(self.session, await self.get(folder_id))
         await self.session.commit()
 

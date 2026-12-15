@@ -26,7 +26,7 @@ ITEM = "/{retention_policy_id}"
 
 
 def _service(session: DbSession, access: AccessContext) -> CatalogService[RetentionPolicy]:
-    return CatalogService(session, access.organization_id, RetentionPolicy)
+    return CatalogService(session, access, RetentionPolicy)
 
 
 @router.get("", name="documents_list_retention_policies", openapi_extra=list_query.openapi_extra)

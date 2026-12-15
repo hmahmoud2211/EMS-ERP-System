@@ -21,7 +21,6 @@ from app.modules.documents.schemas.folders import (
     FolderRead,
     FolderUpdate,
 )
-from app.modules.documents.services.access import DocumentAccess
 from app.modules.documents.services.folders import FolderService
 from app.shared.registries import get_registry
 from app.shared.schemas.pagination import ListResponse
@@ -33,7 +32,7 @@ ITEM = "/{folder_id}"
 
 
 def _service(session: DbSession, access: AccessContext, request: Request) -> FolderService:
-    return FolderService(session, DocumentAccess(session, get_registry(request.app), access))
+    return FolderService(session, get_registry(request.app), access)
 
 
 @router.get("", name="documents_list_folders", openapi_extra=list_query.openapi_extra)

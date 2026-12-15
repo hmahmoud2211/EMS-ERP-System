@@ -126,14 +126,17 @@ async def test_a_narrow_grant(
     endpoint: DocumentEndpoint,
     scope: DataScope,
 ) -> None:
-    """Here the grants reach nobody, so a colleague's document looks missing. Creating documents,
-    folders, and the lists documents refer to need no scope."""
+    """Here the grants reach nobody, so a colleague's document looks missing. Creating one's own
+    document needs no scope. Folders and the lists documents refer to are the organization's: a
+    narrow grant reads them, and changes nothing."""
     caller = library.caller(records.librarian)
     library.grants.grant(
         caller.user_id, library.organization_id, VIEW, endpoint.permission, scope=scope
     )
     response = await send(client, endpoint, caller.headers, records)
-    if endpoint.resource not in DOCUMENT_RESOURCES or endpoint.kind == "create":
+    if endpoint.resource not in DOCUMENT_RESOURCES and endpoint.method != "GET":
+        assert error_code(response) == (403, "permission_denied")
+    elif endpoint.resource not in DOCUMENT_RESOURCES or endpoint.kind == "create":
         assert response.status_code in {200, 201, 204}, response.text
     elif endpoint.kind == "list":
         assert response.json()["items"] == []
