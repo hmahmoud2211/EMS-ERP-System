@@ -1,5 +1,7 @@
+import arAccess from './locales/ar/access.json';
 import arCommon from './locales/ar/common.json';
 import arUsers from './locales/ar/users.json';
+import enAccess from './locales/en/access.json';
 import enCommon from './locales/en/common.json';
 import enUsers from './locales/en/users.json';
 
@@ -12,6 +14,6 @@ export const NAMESPACES = ['common'] as const;
 export type Namespace = (typeof NAMESPACES)[number];
 
 export const resources = {
-  en: { common: { ...enCommon, users: enUsers } },
-  ar: { common: { ...arCommon, users: arUsers } },
+  en: { common: { ...enCommon, access: enAccess, users: enUsers } },
+  ar: { common: { ...arCommon, access: arAccess, users: arUsers } },
 } as const;

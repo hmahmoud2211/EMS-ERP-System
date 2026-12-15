@@ -29,7 +29,7 @@ export function UserScreen() {
       </ScreenContainer>
     );
   }
-  const yesNo = (on: boolean) => t(on ? 'users.detail.on' : 'users.detail.off');
+  const yesNo = (on: boolean) => t(on ? 'values.on' : 'values.off');
   return (
     <ScreenContainer scroll title={title}>
       <IdentityHeader name={user.name} detail={user.email}>
@@ -66,7 +66,7 @@ export function UserScreen() {
         <DetailRow label={t('users.detail.timeZone')} value={user.timeZone} />
         <DetailRow label={t('users.detail.created')} value={user.created} />
       </AppCard>
-      <ActionList title={t('users.actions.title')} items={actions.items} />
+      <ActionList title={t('actions.title')} items={actions.items} />
       <SuspendUserSheet
         name={user.name}
         visible={actions.suspend.visible}

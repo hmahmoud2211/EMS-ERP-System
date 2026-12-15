@@ -50,4 +50,14 @@ export const MODULES: readonly ModuleEntry[] = [
     order: 10,
     placement: 'admin',
   },
+  {
+    id: 'access',
+    titleKey: 'modules.access.title',
+    icon: 'shield-key-outline',
+    route: ROUTES.roles,
+    entryPermissions: ['access.roles.view'],
+    category: 'administration',
+    order: 20,
+    placement: 'admin',
+  },
 ];

@@ -28,6 +28,12 @@ export const ROUTES = {
   newUser: '/admin/users/new',
   user: '/admin/users/[userId]',
   editUser: '/admin/users/[userId]/edit',
+  userRoles: '/admin/users/[userId]/roles',
+  roles: '/admin/roles',
+  newRole: '/admin/roles/new',
+  role: '/admin/roles/[roleId]',
+  editRole: '/admin/roles/[roleId]/edit',
+  rolePermissions: '/admin/roles/[roleId]/permissions',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

@@ -26,8 +26,6 @@
     "account": "الحساب",
     "type": "نوع الحساب",
     "twoStep": "التحقق بخطوتين",
-    "on": "مفعّل",
-    "off": "غير مفعّل",
     "emailStatus": "البريد الإلكتروني",
     "verified": "تم التحقق",
     "notVerified": "لم يتم التحقق",
@@ -41,7 +39,6 @@
     "suspendedReason": "سبب الإيقاف"
   },
   "actions": {
-    "title": "الإجراءات",
     "roles": "الأدوار",
     "suspend": "إيقاف",
     "reactivate": "إعادة التفعيل",

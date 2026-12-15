@@ -15,7 +15,8 @@
     "edit": "Edit",
     "delete": "Delete",
     "activate": "Activate",
-    "deactivate": "Deactivate"
+    "deactivate": "Deactivate",
+    "title": "Actions"
   },
   "language": {
     "names": {
@@ -343,5 +344,9 @@
     "employees": {
       "title": "Employees"
     }
+  },
+  "values": {
+    "on": "On",
+    "off": "Off"
   }
 }

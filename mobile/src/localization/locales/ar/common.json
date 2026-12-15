@@ -15,7 +15,8 @@
     "edit": "تعديل",
     "delete": "حذف",
     "activate": "تفعيل",
-    "deactivate": "إيقاف"
+    "deactivate": "إيقاف",
+    "title": "الإجراءات"
   },
   "language": {
     "names": {
@@ -343,5 +344,9 @@
     "employees": {
       "title": "الموظفون"
     }
+  },
+  "values": {
+    "on": "مفعّل",
+    "off": "غير مفعّل"
   }
 }

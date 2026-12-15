@@ -1,0 +1,75 @@
+{
+  "roles": {
+    "title": "Roles",
+    "search": "Search roles",
+    "empty": "No roles yet",
+    "new": "New role",
+    "edit": "Edit role",
+    "created": "Role created",
+    "saved": "Saved",
+    "deleted": "Role deleted"
+  },
+  "role": {
+    "code": "Code",
+    "codeHelper": "Lowercase letters, digits, and underscores, such as site_engineer. It can't change later.",
+    "codeInvalid": "Start with a lowercase letter, then use lowercase letters, digits, and underscores.",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "requiresMfa": "Requires two-step verification",
+    "requiresMfaHelper": "People with this role must turn it on before they can work.",
+    "userType": "Account type",
+    "kind": "Kind",
+    "system": "Built in",
+    "template": "Group template",
+    "custom": "This organization's",
+    "permissions": "Permissions",
+    "noPermissions": "This role grants nothing yet.",
+    "editPermissions": "Edit permissions",
+    "readOnly": "Built-in roles can't be changed.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Only a role nobody holds can be deleted. This can't be undone."
+  },
+  "scopes": {
+    "own": "Own records",
+    "team": "Their team",
+    "project": "Their projects",
+    "department": "Their department",
+    "branch": "Their branch",
+    "organization": "Whole organization",
+    "all": "Every organization"
+  },
+  "editor": {
+    "title": "Permissions",
+    "search": "Search permissions",
+    "reach": "Reach",
+    "sensitive": "Sensitive",
+    "saved": "Permissions saved",
+    "granted": "{{count}} granted"
+  },
+  "assignments": {
+    "title": "Roles",
+    "empty": "No roles",
+    "emptyMessage": "This account has no role here, so it can't open anything.",
+    "assign": "Assign role",
+    "role": "Role",
+    "where": "Where it applies",
+    "places": {
+      "organization": "The whole organization",
+      "branch": "One branch",
+      "department": "One department",
+      "project": "One project"
+    },
+    "branch": "Branch",
+    "department": "Department",
+    "since": "Since {{date}}",
+    "until": "Until {{date}}",
+    "ended": "Ended",
+    "remove": "Remove",
+    "removeTitle": "Remove {{role}}?",
+    "removeMessage": "The account loses what this role grants at once.",
+    "removed": "Role removed",
+    "assigned": "Role assigned",
+    "removeHint": "Removes this role",
+    "submit": "Assign"
+  }
+}

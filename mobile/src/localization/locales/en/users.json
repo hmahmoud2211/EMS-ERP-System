@@ -26,8 +26,6 @@
     "account": "Account",
     "type": "Account type",
     "twoStep": "Two-step verification",
-    "on": "On",
-    "off": "Off",
     "emailStatus": "Email address",
     "verified": "Verified",
     "notVerified": "Not verified",
@@ -41,7 +39,6 @@
     "suspendedReason": "Reason for suspension"
   },
   "actions": {
-    "title": "Actions",
     "roles": "Roles",
     "suspend": "Suspend",
     "reactivate": "Reactivate",

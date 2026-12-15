@@ -62,6 +62,12 @@ export function useUserActions(user: UserRead | undefined) {
       icon: 'pencil-outline',
       onPress: () => router.push({ pathname: ROUTES.editUser, params: { userId: user.id } }),
     },
+    can('access.assignments.view') && {
+      key: 'roles',
+      label: t('users.actions.roles'),
+      icon: 'shield-key-outline',
+      onPress: () => router.push({ pathname: ROUTES.userRoles, params: { userId: user.id } }),
+    },
     can('users.unlock') && isLocked(user) && item('unlock', 'lock-open-outline'),
     can('users.suspend') &&
       user.status === 'suspended' &&
