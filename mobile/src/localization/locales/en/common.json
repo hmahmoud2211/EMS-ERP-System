@@ -330,6 +330,9 @@
     "users": {
       "title": "Users"
     },
+    "auth": {
+      "title": "Sign-in"
+    },
     "access": {
       "title": "Roles and permissions"
     },
