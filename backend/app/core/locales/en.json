@@ -50,6 +50,7 @@
     "incorrect": "This value is incorrect.",
     "password_reused": "Choose a password you haven't used recently.",
     "too_common": "This password is too easy to guess.",
+    "missing_characters": "This password needs other kinds of characters too.",
     "current_version": "The current version is {current_version}."
   }
 }

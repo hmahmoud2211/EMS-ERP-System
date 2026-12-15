@@ -12,6 +12,9 @@ Sensitive actions add `require_recent_authentication` beside their rule (step-up
 The access module registers the resolver that turns role assignments into grants (P1-12). Without
 one, every permission check is denied: the API fails closed. A resolver may also refuse the caller
 outright, for example `403 mfa_enrollment_required` while a role's MFA requirement is unmet.
+
+A permission of a module that can be switched off (a `module.<id>` flag) also needs the module to be
+on in the organization; otherwise `403 module_disabled` (MODULE_REGISTRY §1, D-074).
 """
 
 import re
@@ -30,6 +33,7 @@ from app.core.request_context import organization_id_var
 from app.core.resources import Resources
 from app.core.security import CurrentPrincipal, Principal
 from app.shared.registries import get_registry
+from app.shared.services.configuration import get_configuration
 from app.shared.services.scope import DataScope, OrgScope, Reach
 
 _PERMISSION_CODE = re.compile(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}")
@@ -146,6 +150,12 @@ class RequirePermission(AccessRule):
         grant = await lookup(self.permission)
         if grant is None:
             raise AppError(ErrorCode.PERMISSION_DENIED)
+        module_id = self.permission.partition(".")[0]
+        configuration = get_configuration(request)
+        if configuration.gates(module_id):
+            current = await configuration.for_organization(session, organization_id)
+            if not current.module_enabled(module_id):
+                raise AppError(ErrorCode.MODULE_DISABLED)
         return AccessContext(principal, organization_id, grant, lookup)
 
     def openapi_extension(self) -> dict[str, Any]:

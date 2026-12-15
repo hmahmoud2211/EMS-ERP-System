@@ -52,6 +52,16 @@ class Memberships:
             within.append(user_column.in_(self.placements.user_ids(scope.organization_id, reach)))
         return or_(*within)
 
+    async def organizations_of(
+        self, session: AsyncSession, user_id: uuid.UUID
+    ) -> frozenset[uuid.UUID]:
+        """Every organization the account belongs to."""
+        if not self.queries:
+            return frozenset()
+        rows = self._rows()
+        statement = select(rows.c.organization_id).where(rows.c.user_id == user_id).distinct()
+        return frozenset((await session.execute(statement)).scalars())
+
     async def member_elsewhere(
         self, session: AsyncSession, user_id: uuid.UUID, organization_id: uuid.UUID
     ) -> bool:

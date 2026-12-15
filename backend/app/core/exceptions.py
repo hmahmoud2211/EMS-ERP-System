@@ -112,6 +112,8 @@ class FieldErrorCode(StrEnum):
     PASSWORD_REUSED = "password_reused"  # noqa: S105  # A field error code, not a credential.
     # A common password, a simple pattern, or one built from the account's own details.
     TOO_COMMON = "too_common"
+    # A new password without a kind of character the policy requires (D-074).
+    MISSING_CHARACTERS = "missing_characters"
 
 
 class ErrorDetail(BaseModel):

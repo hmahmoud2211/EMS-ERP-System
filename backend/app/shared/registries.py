@@ -15,6 +15,8 @@ if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
     from app.core.resources import AppResources
     from app.core.security import Authenticator, SessionRevoker
+    from app.shared.services.account_policy import SecurityPolicies
+    from app.shared.services.configuration import ConfigurationReader, FeatureFlagDefinition
     from app.shared.services.membership import MembershipQuery
     from app.shared.services.placement import PlacementProvider
     from app.shared.services.usage import UsageCheck
@@ -28,6 +30,8 @@ class RegistryError(Exception):
 
 @dataclass
 class ModuleRegistry:
+    # The installed modules, in the order they registered.
+    modules: list[str] = field(default_factory=list)
     routers: list[APIRouter] = field(default_factory=list)
     readiness_checks: dict[str, ReadinessCheck] = field(default_factory=dict)
     permissions: dict[str, PermissionDefinition] = field(default_factory=dict)
@@ -42,6 +46,12 @@ class ModuleRegistry:
     placement_provider: PlacementProvider | None = None
     # Added by `employees` and `access`: who belongs to which organization (D-072).
     membership_queries: list[MembershipQuery] = field(default_factory=list)
+    # Declared by each module, with their defaults (D-074).
+    feature_flags: dict[str, FeatureFlagDefinition] = field(default_factory=dict)
+    # Set by `settings`: the deployment's and each organization's flags and module switches, and
+    # their security policies. While unset, the defaults apply.
+    configuration_reader: ConfigurationReader | None = None
+    security_policies: SecurityPolicies | None = None
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
@@ -67,6 +77,19 @@ class ModuleRegistry:
                 raise RegistryError(msg)
             self.permissions[definition.code] = definition
 
+    def add_feature_flags(self, module_id: str, *definitions: FeatureFlagDefinition) -> None:
+        """Declares a module's flags: `module.<id>` gates the module; the others start with its
+        id."""
+        for definition in definitions:
+            key = definition.key
+            if key != f"module.{module_id}" and not key.startswith(f"{module_id}."):
+                msg = f"Feature flag {key!r} is outside module {module_id!r}"
+                raise RegistryError(msg)
+            if key in self.feature_flags:
+                msg = f"Feature flag {key!r} is already registered"
+                raise RegistryError(msg)
+            self.feature_flags[key] = definition
+
     def add_usage_check(self, target: str, check: UsageCheck) -> None:
         """Registers a check that `target` records (`<module>.<resource>`) are still in use."""
         checks = self.usage_checks.setdefault(target, [])
@@ -86,6 +109,18 @@ class ModuleRegistry:
             msg = "Membership query is already registered"
             raise RegistryError(msg)
         self.membership_queries.append(query)
+
+    def set_configuration_reader(self, reader: ConfigurationReader) -> None:
+        if self.configuration_reader is not None:
+            msg = "A configuration reader is already registered"
+            raise RegistryError(msg)
+        self.configuration_reader = reader
+
+    def set_security_policies(self, policies: SecurityPolicies) -> None:
+        if self.security_policies is not None:
+            msg = "Security policies are already registered"
+            raise RegistryError(msg)
+        self.security_policies = policies
 
     def set_session_revoker(self, revoker: SessionRevoker) -> None:
         if self.session_revoker is not None:

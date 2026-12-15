@@ -19,6 +19,7 @@ class ModuleDefinition(Protocol):
 def register_modules(registry: ModuleRegistry, module_ids: Iterable[str]) -> None:
     for module_id in module_ids:
         definition = importlib.import_module(f"app.modules.{module_id}.module")
+        registry.modules.append(module_id)
         cast(ModuleDefinition, definition).register(registry)
 
 
