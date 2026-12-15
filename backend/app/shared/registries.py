@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, FastAPI
 
+from app.shared.services.numbering import NumberingRegistry
 from app.shared.services.outbox import EventRegistry
 
 if TYPE_CHECKING:
@@ -56,6 +57,8 @@ class ModuleRegistry:
     security_policies: SecurityPolicies | None = None
     # Each module's event types, and the handlers the outbox dispatcher calls (D-087).
     events: EventRegistry = field(default_factory=EventRegistry)
+    # Each module's numbered document types, with their default formats (D-088).
+    numbering: NumberingRegistry = field(default_factory=NumberingRegistry)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:

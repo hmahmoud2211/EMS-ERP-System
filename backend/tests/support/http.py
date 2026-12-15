@@ -6,7 +6,7 @@ Redis, never carry over from one test to another.
 
 import itertools
 import secrets
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 
 import httpx
@@ -18,6 +18,7 @@ from app.core.database import get_db_session
 from app.core.permissions import public_access
 from app.main import build_registry, create_app
 from app.modules import INSTALLED_MODULES
+from app.shared.registries import ModuleRegistry
 from tests.support.access import GrantTable, header_authenticator, install
 
 # Test routers declare their access rule like any module router (API_CONVENTIONS §17).
@@ -95,15 +96,21 @@ async def access_client(
 
 @asynccontextmanager
 async def module_client(
-    settings: Settings, session: AsyncSession, grants: GrantTable, *module_ids: str
+    settings: Settings,
+    session: AsyncSession,
+    grants: GrantTable,
+    *module_ids: str,
+    extend: Callable[[ModuleRegistry], None] | None = None,
 ) -> AsyncIterator[httpx.AsyncClient]:
     """The real app with only `module_ids` installed, on the test's rolled-back session.
 
     Authentication and grants come from the test doubles (`tests/support/access.py`). Like the real
     session dependency, whatever a request didn't commit is rolled back, so keep ids rather than
-    ORM objects across requests.
+    ORM objects across requests. `extend` adds test-only registrations, such as a document type.
     """
     registry = install(build_registry(module_ids), grants)
+    if extend is not None:
+        extend(registry)
     app = create_app(settings, registry, configure_logging=False)
     _use_session(app, session)
     async with running_client(app) as client:
