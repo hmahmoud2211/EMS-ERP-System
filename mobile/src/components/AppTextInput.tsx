@@ -1,4 +1,4 @@
-import type { ComponentRef, Ref } from 'react';
+import { type ComponentRef, type Ref, useState } from 'react';
 import { TextInput, type TextInputProps } from 'react-native';
 
 import { createStyles, useTheme } from '@/theme';
@@ -17,10 +17,13 @@ export function AppTextInput({
   ltr = false,
   editable = true,
   style,
+  onFocus,
+  onBlur,
   ...props
 }: AppTextInputProps) {
   const styles = useStyles();
   const { colors, layout } = useTheme();
+  const [focused, setFocused] = useState(false);
   return (
     <TextInput
       ref={ref}
@@ -29,9 +32,18 @@ export function AppTextInput({
       maxFontSizeMultiplier={layout.maxFontScale.default}
       accessibilityState={{ disabled: !editable }}
       {...props}
+      onFocus={(event) => {
+        setFocused(true);
+        onFocus?.(event);
+      }}
+      onBlur={(event) => {
+        setFocused(false);
+        onBlur?.(event);
+      }}
       style={[
         styles.input,
         ltr ? styles.ltr : styles.auto,
+        focused && styles.focused,
         invalid && styles.invalid,
         !editable && styles.disabled,
         style,
@@ -54,6 +66,8 @@ const useStyles = createStyles(({ colors, status, typography, spacing, radius, l
   },
   auto: { textAlign: 'auto' },
   ltr: { writingDirection: 'ltr', textAlign: 'auto' },
+  // The focus ring (DESIGN_SYSTEM §8); an error keeps its danger border while focused.
+  focused: { borderColor: colors.focusRing, borderWidth: layout.borderWidth.focus },
   invalid: { borderColor: status.danger.fg, borderWidth: layout.borderWidth.focus },
   disabled: { backgroundColor: colors.surfaceMuted, color: colors.textDisabled },
 }));

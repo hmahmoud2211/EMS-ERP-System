@@ -40,4 +40,6 @@ export const layout: LayoutTokens = {
   breakpoints: { tablet: 600, largeTablet: 900 },
   maxFontScale: { default: 1.6, dense: 1.3 },
   borderWidth: { thin: 1, focus: 2 },
+  rowHeight: { default: 56, twoLine: 72, compact: 44 },
+  opacity: { pressed: 0.8, disabled: 0.5 },
 };

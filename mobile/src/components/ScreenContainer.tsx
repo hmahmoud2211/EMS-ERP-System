@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { createStyles } from '@/theme';
 
+import { OfflineBanner } from './OfflineBanner';
+
 export interface ScreenContainerProps {
   children: ReactNode;
   /** Scrolls the content; forms and long details need it. */
@@ -12,17 +14,23 @@ export interface ScreenContainerProps {
   centered?: boolean;
   /** A tab's screen: the tab bar already keeps clear of the bottom edge. */
   inTabs?: boolean;
+  /** Stays under the content and above the keyboard, such as an `ActionBar`. */
+  footer?: ReactNode;
 }
 
 const ALL_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 const TAB_EDGES = ['top', 'left', 'right'] as const;
 
-/** The frame of every screen (DESIGN_SYSTEM §9): safe areas, background, gutter, keyboard. */
+/**
+ * The frame of every screen (DESIGN_SYSTEM §9): safe areas, background, gutter, keyboard, and
+ * the offline banner.
+ */
 export function ScreenContainer({
   children,
   scroll = false,
   centered = false,
   inTabs = false,
+  footer,
 }: ScreenContainerProps) {
   const styles = useStyles();
   const content = centered ? [styles.content, styles.centered] : styles.content;
@@ -32,6 +40,7 @@ export function ScreenContainer({
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        <OfflineBanner />
         {scroll ? (
           <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">
             {children}
@@ -39,6 +48,7 @@ export function ScreenContainer({
         ) : (
           <View style={[styles.fill, content]}>{children}</View>
         )}
+        {footer}
       </KeyboardAvoidingView>
     </SafeAreaView>
   );

@@ -1,0 +1,62 @@
+import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
+import { createStyles, type StatusTone, type ToneColors, useTheme } from '@/theme';
+
+import { AppIcon, type AppIconName } from './AppIcon';
+import { AppText } from './AppText';
+
+export interface StatusBadgeProps {
+  /** Translated, such as "Active". */
+  label: string;
+  tone?: StatusTone;
+  icon?: AppIconName;
+}
+
+/** A status as a tone, a label, and an optional icon: never colour alone (DESIGN_SYSTEM §9). */
+export function StatusBadge({ label, tone = 'neutral', icon }: StatusBadgeProps) {
+  const { t } = useTranslation();
+  const styles = useStyles();
+  const { status } = useTheme();
+  return (
+    <View
+      style={[styles.badge, styles[tone]]}
+      accessible
+      accessibilityLabel={t('states.statusLabel', { label })}
+    >
+      {icon && <AppIcon name={icon} size="xs" color={status[tone].fg} />}
+      <AppText variant="micro" style={styles[`${tone}Text`]}>
+        {label}
+      </AppText>
+    </View>
+  );
+}
+
+function tone({ bg, border, fg }: ToneColors) {
+  return [{ backgroundColor: bg, borderColor: border }, { color: fg }] as const;
+}
+
+const useStyles = createStyles(({ spacing, radius, layout, status }) => ({
+  neutral: tone(status.neutral)[0],
+  neutralText: tone(status.neutral)[1],
+  info: tone(status.info)[0],
+  infoText: tone(status.info)[1],
+  success: tone(status.success)[0],
+  successText: tone(status.success)[1],
+  warning: tone(status.warning)[0],
+  warningText: tone(status.warning)[1],
+  danger: tone(status.danger)[0],
+  dangerText: tone(status.danger)[1],
+  accent: tone(status.accent)[0],
+  accentText: tone(status.accent)[1],
+  badge: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'flex-start',
+    gap: spacing.xxs,
+    paddingHorizontal: spacing.sm,
+    paddingVertical: spacing.xxs,
+    borderRadius: radius.pill,
+    borderWidth: layout.borderWidth.thin,
+  },
+}));

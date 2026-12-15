@@ -84,6 +84,6 @@ const useStyles = createStyles(({ colors, status, spacing, radius, layout }) => 
   secondary: { borderWidth: layout.borderWidth.thin, borderColor: colors.borderStrong },
   tertiary: {},
   destructive: { borderWidth: layout.borderWidth.thin, borderColor: status.danger.border },
-  pressed: { opacity: 0.8 },
-  inactive: { opacity: 0.5 },
+  pressed: { opacity: layout.opacity.pressed },
+  inactive: { opacity: layout.opacity.disabled },
 }));

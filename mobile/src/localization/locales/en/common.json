@@ -1,12 +1,16 @@
 {
   "app": {
-    "loading": "Loading"
+    "loading": "Loading",
+    "listSeparator": ", "
   },
   "actions": {
     "cancel": "Cancel",
     "ok": "OK",
     "retry": "Try again",
-    "signOut": "Sign out"
+    "signOut": "Sign out",
+    "clearSearch": "Clear search",
+    "clearFilters": "Clear filters",
+    "close": "Close"
   },
   "language": {
     "names": {
@@ -30,7 +34,9 @@
     "unexpected": "Something went wrong. Try again."
   },
   "forms": {
-    "requiredLabel": "{{label}}, required"
+    "requiredLabel": "{{label}}, required",
+    "selectLabel": "{{label}}: {{value}}",
+    "nothingChosen": "Not chosen"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -39,7 +45,14 @@
     "accessDeniedTitle": "No access",
     "accessDeniedMessage": "You don't have permission to open this. Ask your administrator if you need it.",
     "upgradeTitle": "Update the app",
-    "upgradeMessage": "This version of the app is no longer supported. Install the latest version to continue."
+    "upgradeMessage": "This version of the app is no longer supported. Install the latest version to continue.",
+    "emptyTitle": "Nothing here yet",
+    "noResultsTitle": "No results",
+    "noResultsMessage": "Try other words, or clear the filters.",
+    "offlineMessage": "This loads when you are back online.",
+    "offlineBanner": "You're offline. What you see may be out of date, and changes can't be sent.",
+    "statusLabel": "Status: {{label}}",
+    "loadMoreFailed": "Couldn't load more."
   },
   "nav": {
     "tabs": {

@@ -1,12 +1,16 @@
 {
   "app": {
-    "loading": "جارٍ التحميل"
+    "loading": "جارٍ التحميل",
+    "listSeparator": "، "
   },
   "actions": {
     "cancel": "إلغاء",
     "ok": "حسنًا",
     "retry": "حاول مرة أخرى",
-    "signOut": "تسجيل الخروج"
+    "signOut": "تسجيل الخروج",
+    "clearSearch": "مسح البحث",
+    "clearFilters": "مسح عوامل التصفية",
+    "close": "إغلاق"
   },
   "language": {
     "names": {
@@ -30,7 +34,9 @@
     "unexpected": "حدث خطأ ما. حاول مرة أخرى."
   },
   "forms": {
-    "requiredLabel": "{{label}}، مطلوب"
+    "requiredLabel": "{{label}}، مطلوب",
+    "selectLabel": "{{label}}: {{value}}",
+    "nothingChosen": "لم يُختر بعد"
   },
   "states": {
     "errorTitle": "حدث خطأ ما",
@@ -39,7 +45,14 @@
     "accessDeniedTitle": "لا تملك صلاحية الوصول",
     "accessDeniedMessage": "ليست لديك صلاحية لفتح هذا. اطلبها من المسؤول إن كنت تحتاجها.",
     "upgradeTitle": "حدّث التطبيق",
-    "upgradeMessage": "لم يعد هذا الإصدار من التطبيق مدعومًا. ثبّت أحدث إصدار للمتابعة."
+    "upgradeMessage": "لم يعد هذا الإصدار من التطبيق مدعومًا. ثبّت أحدث إصدار للمتابعة.",
+    "emptyTitle": "لا يوجد شيء هنا بعد",
+    "noResultsTitle": "لا توجد نتائج",
+    "noResultsMessage": "جرّب كلمات أخرى، أو امسح عوامل التصفية.",
+    "offlineMessage": "سيُحمَّل هذا عند عودة الاتصال.",
+    "offlineBanner": "أنت غير متصل. قد لا تكون المعلومات محدّثة، ولا يمكن إرسال التغييرات.",
+    "statusLabel": "الحالة: {{label}}",
+    "loadMoreFailed": "تعذّر تحميل المزيد."
   },
   "nav": {
     "tabs": {

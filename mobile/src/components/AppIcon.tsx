@@ -5,12 +5,17 @@ import { createStyles, type IconSizeToken, useTheme } from '@/theme';
 /** The icons the app may use (DESIGN_SYSTEM §5): an allowlist, so a typo fails the type check. */
 export const APP_ICONS = [
   'alert-circle-outline',
+  'check',
+  'chevron-down',
   'chevron-right',
+  'close-circle',
   'cloud-off-outline',
   'dots-horizontal',
   'home-variant-outline',
+  'inbox-outline',
   'lock-outline',
   'logout',
+  'magnify',
   'update',
   'view-grid-outline',
 ] as const;

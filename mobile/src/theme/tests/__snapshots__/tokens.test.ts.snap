@@ -204,6 +204,15 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
     },
     "maxFormWidth": 640,
     "minTouchTarget": 44,
+    "opacity": {
+      "disabled": 0.5,
+      "pressed": 0.8,
+    },
+    "rowHeight": {
+      "compact": 44,
+      "default": 56,
+      "twoLine": 72,
+    },
     "screenGutter": 16,
   },
   "motion": {

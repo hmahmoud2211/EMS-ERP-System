@@ -26,13 +26,14 @@ export function AppCard({ children, title }: AppCardProps) {
   );
 }
 
-const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
+// A raised surface (DESIGN_SYSTEM §5): `level1` is a shadow in light mode and a border in dark
+// mode, where shadows barely show and the elevated colour lifts the card instead.
+const useStyles = createStyles(({ colors, spacing, radius, elevation }) => ({
   card: {
     gap: spacing.sm,
     padding: spacing.lg,
     borderRadius: radius.lg,
-    borderWidth: layout.borderWidth.thin,
-    borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
+    ...elevation.level1,
   },
 }));

@@ -73,6 +73,10 @@ export interface LayoutTokens {
   maxFontScale: { default: number; dense: number };
   /** Border widths: `thin` for fields, outlined buttons, and cards; `focus` for the focus ring. */
   borderWidth: { thin: number; focus: number };
+  /** List-row minimum heights (DESIGN_SYSTEM §9): one line, two lines, dense tables. */
+  rowHeight: { default: number; twoLine: number; compact: number };
+  /** How faded a pressed or disabled control is. */
+  opacity: { pressed: number; disabled: number };
 }
 
 export interface Theme extends ModeTokens {
