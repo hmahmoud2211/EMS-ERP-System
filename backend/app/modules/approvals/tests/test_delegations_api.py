@@ -1,5 +1,6 @@
 """Standing delegations over HTTP (D-089): one's own, or anyone's with the manage permission."""
 
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import httpx
@@ -7,7 +8,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.access.tests.factories import AccessFactories, AccessRecords
 from app.modules.approvals import permissions
-from app.modules.approvals.tests.support import Person, Staff, caller
+from app.modules.approvals.models import GENERIC_REQUEST
+from app.modules.approvals.tests.requests import form_version, request_type
+from app.modules.approvals.tests.support import (
+    Person,
+    Staff,
+    caller,
+    published_workflow,
+    user_step,
+)
 from tests.support.access import GrantTable
 from tests.support.api import error_code, field_errors
 
@@ -104,3 +113,34 @@ async def test_a_manager_of_delegations_covers_anyones(
     (listed,) = (await client.get(DELEGATIONS, headers=hr_headers)).json()["items"]
     revoke = f"{DELEGATIONS}/{listed['id']}/actions/revoke"
     assert (await client.post(revoke, headers=hr_headers)).status_code == 200
+
+
+async def test_a_delegation_may_cover_one_request_type_of_the_organization(
+    client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    grants: GrantTable,
+    staff: Staff,
+    org_a: AccessRecords,
+    org_b: AccessRecords,
+) -> None:
+    """Which tasks it then covers is the acceptance scenario's (`test_request_routing.py`)."""
+    org = org_a.organization_id
+    me, colleague = await staff.person(), await staff.person()
+    kinds = []
+    for organization_id in (org, org_b.organization_id):
+        workflow_id = await published_workflow(
+            db_session, organization_id, [user_step(1, me)], entity_type=GENERIC_REQUEST
+        )
+        form = await form_version(db_session, organization_id)
+        kind = await request_type(db_session, organization_id, workflow_id, form.form_definition_id)
+        kinds.append(str(kind.id))
+    await db_session.commit()
+    headers = caller(grants, org, me).headers
+    for unknown in (kinds[1], str(uuid.uuid7())):
+        body = _body(colleague, request_type_id=unknown)
+        response = await client.post(DELEGATIONS, headers=headers, json=body)
+        assert field_errors(response) == {("request_type_id", "invalid_reference")}
+    body = _body(colleague, request_type_id=kinds[0])
+    response = await client.post(DELEGATIONS, headers=headers, json=body)
+    assert response.status_code == 201, response.text
+    assert response.json()["request_type_id"] == kinds[0]

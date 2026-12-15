@@ -8,7 +8,7 @@ from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.access.tests.factories import AccessRecords
 from app.modules.approvals.enums import EscalationAction
@@ -20,6 +20,7 @@ from app.modules.approvals.tests.support import (
     Person,
     Review,
     Staff,
+    job_sessions,
     published_workflow,
     step,
     subject,
@@ -30,17 +31,6 @@ from app.shared.registries import ModuleRegistry
 
 NOTIFY, TO_MANAGER = EscalationAction.NOTIFY, EscalationAction.REASSIGN_TO_MANAGER
 LATER = timedelta(hours=3)
-
-
-def _sessions(session: AsyncSession) -> async_sessionmaker[AsyncSession]:
-    connection = session.bind
-    assert isinstance(connection, AsyncConnection)
-    return async_sessionmaker(
-        bind=connection,
-        join_transaction_mode="create_savepoint",
-        expire_on_commit=False,
-        autoflush=False,
-    )
 
 
 async def _overdue_instance(
@@ -81,7 +71,7 @@ async def test_an_overdue_task_notifies_once(
 ) -> None:
     requester, approver = await staff.person(), await staff.person()
     instance = await _overdue_instance(db_session, review, requester, approver, NOTIFY)
-    sessions = _sessions(db_session)
+    sessions = job_sessions(db_session)
     assert await escalate_overdue(sessions, registry, datetime.now(UTC)) == 0
     now = datetime.now(UTC) + LATER
     assert await escalate_overdue(sessions, registry, now) == 1
@@ -103,8 +93,8 @@ async def test_an_overdue_task_goes_to_the_approvers_manager(
     approver = await staff.person(manager=manager)
     instance = await _overdue_instance(db_session, review, requester, approver, TO_MANAGER)
     now = datetime.now(UTC) + LATER
-    assert await ESCALATION_JOB.run(_sessions(db_session), registry) == 0
-    assert await escalate_overdue(_sessions(db_session), registry, now) == 1
+    assert await ESCALATION_JOB.run(job_sessions(db_session), registry) == 0
+    assert await escalate_overdue(job_sessions(db_session), registry, now) == 1
     (task,) = await review.tasks(instance)
     assert (task.assignee_user_id, task.delegated_from_user_id) == (
         manager.user_id,
@@ -136,7 +126,7 @@ async def test_without_an_eligible_manager_it_notifies(
         for requester, approver in cases
     ]
     now = datetime.now(UTC) + LATER
-    assert await escalate_overdue(_sessions(db_session), registry, now) == 3
+    assert await escalate_overdue(job_sessions(db_session), registry, now) == 3
     for instance, (_, approver) in zip(instances, cases, strict=True):
         (task,) = await review.tasks(instance)
         expected = approver.user_id if approver is not None else None
@@ -151,7 +141,9 @@ async def test_a_step_that_does_not_escalate_is_left_alone(
     instance = await _overdue_instance(
         db_session, review, requester, approver, EscalationAction.NONE
     )
-    assert await escalate_overdue(_sessions(db_session), registry, datetime.now(UTC) + LATER) == 0
+    assert (
+        await escalate_overdue(job_sessions(db_session), registry, datetime.now(UTC) + LATER) == 0
+    )
     (task,) = await review.tasks(instance)
     assert task.escalated_at is None
 
@@ -168,9 +160,9 @@ async def test_escalated_tasks_never_hold_back_newer_ones(
     requester, approver = await staff.person(), await staff.person()
     older = await _overdue_instance(db_session, review, requester, approver, NOTIFY)
     now = datetime.now(UTC) + LATER
-    assert await escalate_overdue(_sessions(db_session), registry, now) == 1
+    assert await escalate_overdue(job_sessions(db_session), registry, now) == 1
     newer = await _overdue_instance(db_session, review, requester, approver, NOTIFY)
-    assert await escalate_overdue(_sessions(db_session), registry, now + LATER) == 1
+    assert await escalate_overdue(job_sessions(db_session), registry, now + LATER) == 1
     for instance in (older, newer):
         (task,) = await review.tasks(instance)
         assert task.escalated_at is not None
