@@ -48,6 +48,8 @@
     "search": "بحث",
     "none": "لا شيء",
     "chosen": "تم الاختيار",
+    "from": "من",
+    "to": "إلى",
     "rangeStart": "{{label}}: من",
     "rangeEnd": "{{label}}: إلى",
     "chosenCount": "المختار: {{count}}",

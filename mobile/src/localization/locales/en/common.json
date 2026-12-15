@@ -48,6 +48,8 @@
     "search": "Search",
     "none": "None",
     "chosen": "Chosen",
+    "from": "From",
+    "to": "To",
     "rangeStart": "{{label}}: from",
     "rangeEnd": "{{label}}: to",
     "chosenCount": "Chosen: {{count}}",

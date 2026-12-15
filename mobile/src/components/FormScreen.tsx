@@ -17,6 +17,8 @@ export interface FormScreenProps {
   /** An edited record still loading, or failed; the fields wait for it. */
   loading?: QueryStateProps['query'] | null;
   onSave: () => void;
+  /** Translated: what Save does here, such as "Reverse", when it does more than save. */
+  saveLabel?: string;
   /** Shows the fields without Save, for a user who may read but not change them. */
   readOnly?: boolean;
   saving: boolean;
@@ -37,6 +39,7 @@ export function FormScreen({
   allowed,
   loading,
   onSave,
+  saveLabel,
   readOnly = false,
   saving,
   formError,
@@ -59,7 +62,7 @@ export function FormScreen({
       footer={
         readOnly ? undefined : (
           <ActionBar>
-            <AppButton label={t('actions.save')} onPress={onSave} loading={saving} />
+            <AppButton label={saveLabel ?? t('actions.save')} onPress={onSave} loading={saving} />
           </ActionBar>
         )
       }

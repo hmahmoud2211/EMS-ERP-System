@@ -29,6 +29,8 @@ export interface DateFieldProps {
   disabled?: boolean;
   /** Read out as "Label, required". */
   required?: boolean;
+  /** Shown while none is chosen, such as "From"; "Not chosen" otherwise. */
+  placeholder?: string;
 }
 
 /**
@@ -46,6 +48,7 @@ export function DateField({
   invalid = false,
   disabled = false,
   required = false,
+  placeholder,
 }: DateFieldProps) {
   const { t } = useTranslation();
   const format = useFormatters();
@@ -87,7 +90,7 @@ export function DateField({
   return (
     <>
       <ChoiceButton
-        shown={shown}
+        shown={value ? shown : (placeholder ?? shown)}
         chosen={value !== null}
         accessibilityLabel={t('forms.selectLabel', { label: name, value: shown })}
         onPress={press}

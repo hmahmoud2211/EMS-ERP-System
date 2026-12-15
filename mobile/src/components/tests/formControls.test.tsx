@@ -111,6 +111,8 @@ describe('FormDateRangeField', () => {
     await renderWithProviders(<Form />);
     expect(screen.getByRole('button', { name: 'Stay: from, required: 1 Mar 2026' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Stay: to, required: Not chosen' })).toBeTruthy();
+    // On the screen, an empty one says which of the two it is.
+    expect(screen.getByText('To')).toBeTruthy();
     expect(screen.getByText("The end can't be before the start.")).toBeTruthy();
   });
 });

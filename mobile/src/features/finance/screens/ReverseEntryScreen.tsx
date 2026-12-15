@@ -9,7 +9,7 @@ export function ReverseEntryScreen() {
   const { t } = useTranslation();
   const { screen, control, number } = useReverseEntryScreen();
   return (
-    <FormScreen {...screen}>
+    <FormScreen {...screen} saveLabel={t('finance.entries.reverse')}>
       <AppText>{t('finance.entries.reverseIntro', { number })}</AppText>
       <FormTextField
         control={control}

@@ -55,6 +55,7 @@ export function FormDateRangeField<Values extends FieldValues>({
                 <DateField
                   {...common}
                   label={t('forms.rangeStart', { label })}
+                  placeholder={t('forms.from')}
                   value={range.start}
                   maximumDate={range.end ?? undefined}
                   onChange={(start) => change({ start })}
@@ -65,6 +66,7 @@ export function FormDateRangeField<Values extends FieldValues>({
                 <DateField
                   {...common}
                   label={t('forms.rangeEnd', { label })}
+                  placeholder={t('forms.to')}
                   value={range.end}
                   minimumDate={range.start ?? undefined}
                   onChange={(end) => change({ end })}

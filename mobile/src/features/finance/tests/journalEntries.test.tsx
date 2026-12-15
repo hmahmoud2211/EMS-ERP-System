@@ -312,10 +312,12 @@ describe('journal entries', () => {
     const router = await startApp('/finance/journal-entries/e2');
     await press('Reverse');
     expect(await screen.findByText(/undoes GEN-2027-00001/)).toBeOnTheScreen();
-    await press('Save');
+    // It posts an entry at once, so the button says what it does.
+    expect(screen.queryByRole('button', { name: 'Save' })).toBeNull();
+    await press('Reverse');
     expect(await screen.findByText('Fill in this field.')).toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Reason, required'), 'Wrong month');
-    await press('Save');
+    await press('Reverse');
 
     await waitFor(() => expect(router.getPathname()).toBe('/finance/journal-entries/e3'));
     const action = '/journal-entries/e2/actions/reverse';
