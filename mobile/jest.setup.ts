@@ -26,3 +26,11 @@ jest.mock('expo-secure-store', () => {
     __reset: () => items.clear(),
   };
 });
+
+// The device's network comes from native code; tests start online and drive changes themselves.
+jest.mock('expo-network', () => ({
+  getNetworkStateAsync: jest.fn(() =>
+    Promise.resolve({ isConnected: true, isInternetReachable: true }),
+  ),
+  addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
+}));
