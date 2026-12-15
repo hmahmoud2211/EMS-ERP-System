@@ -2,7 +2,7 @@
 
 Each module adds its extensions in `register(registry)`, so lower layers never import higher ones.
 Registries hold code only. Database configuration may select registered entries but never adds
-behaviour. Further registries (event handlers, approver resolvers, ...) come with their consumers.
+behaviour. Further registries (approver resolvers, ...) come with their consumers.
 """
 
 from collections.abc import Awaitable, Callable
@@ -10,6 +10,8 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, FastAPI
+
+from app.shared.services.outbox import EventRegistry
 
 if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
@@ -52,6 +54,8 @@ class ModuleRegistry:
     # their security policies. While unset, the defaults apply.
     configuration_reader: ConfigurationReader | None = None
     security_policies: SecurityPolicies | None = None
+    # Each module's event types, and the handlers the outbox dispatcher calls (D-087).
+    events: EventRegistry = field(default_factory=EventRegistry)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
