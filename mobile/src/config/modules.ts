@@ -145,7 +145,15 @@ export const MODULES: readonly ModuleEntry[] = [
     titleKey: 'modules.settings.title',
     icon: 'cog-outline',
     route: ROUTES.organizationSettings,
-    entryPermissions: ['settings.view'],
+    // Any setting in its hub (`SETTINGS_LINKS`; a test keeps the two in step).
+    entryPermissions: [
+      'settings.view',
+      'settings.currencies.manage',
+      'calendar.work_calendars.manage',
+      'calendar.holidays.manage',
+      'notifications.types.manage',
+      'documents.retention.manage',
+    ],
     category: 'administration',
     order: 50,
     placement: 'admin',

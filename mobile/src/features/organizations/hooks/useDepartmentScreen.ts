@@ -51,7 +51,7 @@ export function useDepartmentScreen() {
       onPress: () => router.push({ pathname: ROUTES.teams, params }),
     },
   ];
-  const { branch, parent } = department;
+  const { branch, parent, cost_center: center } = department;
   return {
     allowed,
     query,
@@ -64,6 +64,7 @@ export function useDepartmentScreen() {
         ? name(branch.name_en, branch.name_ar)
         : t('organizations.departments.wholeOrganization'),
       parent: parent ? name(parent.name_en, parent.name_ar) : null,
+      costCenter: center ? name(center.name_en, center.name_ar) : null,
       inactive: department.status === 'inactive',
       actions: [...actions.filter((action) => action !== false), ...status],
     },

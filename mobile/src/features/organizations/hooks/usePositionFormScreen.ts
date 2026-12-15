@@ -9,7 +9,8 @@ import { orNull } from '@/validation/fields';
 
 import { type PositionRead, positionsApi } from '../api/structureApi';
 import { createPositionSchema, type PositionValues } from '../schemas/structureSchemas';
-import { positions, useDepartmentSource } from './useStructureQueries';
+import { positions } from './useStructureQueries';
+import { useDepartmentSource } from './useStructureSources';
 
 const MANAGE = 'organizations.positions.manage';
 

@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { fetchAllPages, resourceQueries, useInfiniteListQuery } from '@/api';
-import { useLocalizedName } from '@/localization';
+import { useRecordOption } from '@/hooks/useRecordOption';
 
 import { categoriesApi, documentsApi, foldersApi, retentionPoliciesApi } from '../api/documentsApi';
 
@@ -50,34 +50,12 @@ const ACTIVE = { active: true } as const;
 
 /** Kinds of documents to pick from. */
 export function useCategorySource() {
-  const name = useLocalizedName();
-  return useMemo(
-    () =>
-      categories.source(
-        (item) => ({
-          id: item.id,
-          label: name(item.name_en, item.name_ar),
-          description: item.code,
-        }),
-        ACTIVE,
-      ),
-    [name],
-  );
+  const toOption = useRecordOption();
+  return useMemo(() => categories.source(toOption, ACTIVE), [toOption]);
 }
 
 /** Retention policies to pick from. */
 export function useRetentionPolicySource() {
-  const name = useLocalizedName();
-  return useMemo(
-    () =>
-      retentionPolicies.source(
-        (item) => ({
-          id: item.id,
-          label: name(item.name_en, item.name_ar),
-          description: item.code,
-        }),
-        ACTIVE,
-      ),
-    [name],
-  );
+  const toOption = useRecordOption();
+  return useMemo(() => retentionPolicies.source(toOption, ACTIVE), [toOption]);
 }

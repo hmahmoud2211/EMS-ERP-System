@@ -58,7 +58,9 @@
     "parent": "Parent department",
     "parentHelper": "Leave empty for a top-level department.",
     "teams": "Teams",
-    "wholeOrganization": "Whole organization"
+    "wholeOrganization": "Whole organization",
+    "costCenter": "Cost center",
+    "costCenterHelper": "What the department spends is counted there by default."
   },
   "teams": {
     "title": "Teams",
@@ -79,5 +81,14 @@
     "grade": "Grade",
     "department": "Department",
     "departmentHelper": "Leave empty for a position used across departments."
+  },
+  "costCenters": {
+    "title": "Cost centers",
+    "new": "New cost center",
+    "edit": "Edit cost center",
+    "search": "Search cost centers",
+    "empty": "No cost centers yet",
+    "parent": "Under",
+    "parentHelper": "The cost center it is part of, if any."
   }
 }

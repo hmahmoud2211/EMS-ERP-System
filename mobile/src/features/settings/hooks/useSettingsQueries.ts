@@ -2,6 +2,8 @@ import { useQuery } from '@tanstack/react-query';
 
 import { bootstrapKeys } from '@/hooks/useBootstrapQuery';
 
+import { currenciesApi } from '../api/currenciesApi';
+import { sequencesApi } from '../api/sequencesApi';
 import { settingsApi } from '../api/settingsApi';
 
 export const settingsKeys = {
@@ -10,6 +12,8 @@ export const settingsKeys = {
   modules: ['settings', 'modules'] as const,
   passwordPolicy: ['settings', 'password-policy'] as const,
   branding: ['settings', 'branding'] as const,
+  currencies: ['settings', 'currencies'] as const,
+  sequences: ['settings', 'sequences'] as const,
 };
 
 /**
@@ -46,6 +50,30 @@ export function useBrandingQuery(enabled: boolean) {
   return useQuery({
     queryKey: settingsKeys.branding,
     queryFn: ({ signal }) => settingsApi.branding(signal),
+    enabled,
+  });
+}
+
+export function useCurrenciesQuery(enabled: boolean) {
+  return useQuery({
+    queryKey: settingsKeys.currencies,
+    queryFn: ({ signal }) => currenciesApi.list(signal),
+    enabled,
+  });
+}
+
+export function useSequencesQuery(enabled: boolean) {
+  return useQuery({
+    queryKey: [...settingsKeys.sequences, 'list'],
+    queryFn: ({ signal }) => sequencesApi.list(signal),
+    enabled,
+  });
+}
+
+export function useSequenceQuery(documentType: string, enabled: boolean) {
+  return useQuery({
+    queryKey: [...settingsKeys.sequences, 'detail', documentType],
+    queryFn: ({ signal }) => sequencesApi.get(documentType, signal),
     enabled,
   });
 }

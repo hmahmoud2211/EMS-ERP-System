@@ -70,5 +70,5 @@ export function useHolidayFormScreen() {
         },
       ]
     : [];
-  return { screen: form.screen, control: form.form.control, actions };
+  return { screen: { ...form.screen, actions }, control: form.form.control };
 }

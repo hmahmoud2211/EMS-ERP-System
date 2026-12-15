@@ -4,7 +4,7 @@ import { HubScreen } from '@/components';
 
 import { useSettingsHubScreen } from '../hooks/useSettingsHubScreen';
 
-/** The organization's settings: modules, feature flags, password policy, and branding. */
+/** The organization's settings: how it works, and how its documents are numbered and kept. */
 export function SettingsHubScreen() {
   const { t } = useTranslation();
   const screen = useSettingsHubScreen();

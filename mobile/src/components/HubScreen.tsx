@@ -9,6 +9,8 @@ export interface HubSection {
   key: string;
   /** Translated. */
   title: string;
+  /** Translated: the heading of the sections around it, in a longer hub. */
+  group?: string;
   icon: AppIconName;
   onPress: () => void;
 }
@@ -26,19 +28,24 @@ export interface HubScreenProps {
 /** A module's home that lists its sections, such as the audit trail's (DESIGN_SYSTEM §9). */
 export function HubScreen({ title, intro, allowed, sections }: HubScreenProps) {
   if (!allowed) return <AccessDeniedScreen title={title} />;
+  const groups = [...new Set(sections.map((section) => section.group))];
   return (
     <ScreenContainer scroll title={title}>
       <AppText tone="secondary">{intro}</AppText>
-      <ListGroup>
-        {sections.map((section) => (
-          <ListItem
-            key={section.key}
-            title={section.title}
-            icon={section.icon}
-            onPress={section.onPress}
-          />
-        ))}
-      </ListGroup>
+      {groups.map((group) => (
+        <ListGroup key={group ?? ''} title={group}>
+          {sections
+            .filter((section) => section.group === group)
+            .map((section) => (
+              <ListItem
+                key={section.key}
+                title={section.title}
+                icon={section.icon}
+                onPress={section.onPress}
+              />
+            ))}
+        </ListGroup>
+      ))}
     </ScreenContainer>
   );
 }

@@ -20,7 +20,8 @@ import {
   toOrganizationValues,
 } from '../utils/organizationValues';
 import { monthNames } from '../utils/monthNames';
-import { organizations, useOrganizationSource } from './useStructureQueries';
+import { organizations } from './useStructureQueries';
+import { useOrganizationSource } from './useStructureSources';
 
 function afterSave(organization: OrganizationRead, created: boolean) {
   const params = { organizationId: organization.id };

@@ -147,6 +147,7 @@ describe('the departments tree', () => {
       name_ar: null,
       branch_id: null,
       parent_id: 'engineering',
+      cost_center_id: null,
     });
     await waitFor(() => expect(router.getPathname()).toBe('/admin/departments/qa'));
   });

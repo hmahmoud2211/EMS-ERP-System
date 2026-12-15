@@ -7,8 +7,16 @@ import { useDepartmentFormScreen } from '../hooks/useDepartmentFormScreen';
 /** A new department, or a department: the route says which (`/new` or `/[departmentId]/edit`). */
 export function DepartmentFormScreen() {
   const { t } = useTranslation();
-  const { control, branches, parents, branchLabel, parentLabel, ...screen } =
-    useDepartmentFormScreen();
+  const {
+    control,
+    branches,
+    parents,
+    costCenters,
+    costCenterLabel,
+    branchLabel,
+    parentLabel,
+    ...screen
+  } = useDepartmentFormScreen();
   return (
     <FormScreen {...screen}>
       <CodeAndNames control={control} />
@@ -28,6 +36,15 @@ export function DepartmentFormScreen() {
         helper={t('organizations.departments.parentHelper')}
         source={parents}
         valueLabel={parentLabel}
+        clearable
+      />
+      <FormRecordPicker
+        control={control}
+        name="cost_center_id"
+        label={t('organizations.departments.costCenter')}
+        helper={t('organizations.departments.costCenterHelper')}
+        source={costCenters}
+        valueLabel={costCenterLabel}
         clearable
       />
     </FormScreen>

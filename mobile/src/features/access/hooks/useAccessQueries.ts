@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
 import { resourceQueries, useInfiniteListQuery } from '@/api';
-import { useLocalizedName } from '@/localization';
+import { useRecordOption } from '@/hooks/useRecordOption';
 
 import { accessApi, rolesApi } from '../api/accessApi';
 
@@ -33,14 +33,6 @@ export function useAssignmentsQuery(userId: string, enabled: boolean) {
 
 /** Roles to pick from, by name in the interface language, with their code. */
 export function useRoleSource() {
-  const name = useLocalizedName();
-  return useMemo(
-    () =>
-      roles.source((role) => ({
-        id: role.id,
-        label: name(role.name_en, role.name_ar),
-        description: role.code,
-      })),
-    [name],
-  );
+  const toOption = useRecordOption();
+  return useMemo(() => roles.source(toOption), [toOption]);
 }

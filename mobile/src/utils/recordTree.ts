@@ -1,3 +1,5 @@
+import { matchesTerm } from './matchesTerm';
+
 /** A record that may sit under another of its kind, such as a department or a cost center. */
 export interface TreeRecord {
   id: string;
@@ -49,12 +51,7 @@ export function matchingRecords<Item extends TreeRecord>(
   items: readonly Item[],
   term: string,
 ): TreeRow<Item>[] {
-  const needle = term.trim().toLocaleLowerCase();
   return items
-    .filter((item) =>
-      [item.code, item.name_en, item.name_ar].some((text) =>
-        text?.toLocaleLowerCase().includes(needle),
-      ),
-    )
+    .filter((item) => matchesTerm(term, [item.code, item.name_en, item.name_ar]))
     .map((item) => ({ item, depth: 0, hasChildren: false, expanded: false }));
 }

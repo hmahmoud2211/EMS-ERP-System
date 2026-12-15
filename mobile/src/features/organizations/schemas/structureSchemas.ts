@@ -50,7 +50,19 @@ export function createBranchSchema(t: TFunction) {
 /** `DepartmentCreate` and `DepartmentUpdate`: placed in a branch, under a parent, or neither. */
 export function createDepartmentSchema(t: TFunction) {
   return z
-    .object({ ...named(t), branch_id: z.string().nullable(), parent_id: z.string().nullable() })
+    .object({
+      ...named(t),
+      branch_id: z.string().nullable(),
+      parent_id: z.string().nullable(),
+      cost_center_id: z.string().nullable(),
+    })
+    .superRefine(requireOneName(t, 'name_en', 'name_ar'));
+}
+
+/** `CostCenterCreate` and `CostCenterUpdate`. */
+export function createCostCenterSchema(t: TFunction) {
+  return z
+    .object({ ...named(t), parent_id: z.string().nullable() })
     .superRefine(requireOneName(t, 'name_en', 'name_ar'));
 }
 
@@ -82,5 +94,6 @@ export function createPositionSchema(t: TFunction) {
 
 export type BranchValues = z.infer<ReturnType<typeof createBranchSchema>>;
 export type DepartmentValues = z.infer<ReturnType<typeof createDepartmentSchema>>;
+export type CostCenterValues = z.infer<ReturnType<typeof createCostCenterSchema>>;
 export type TeamValues = z.infer<ReturnType<typeof createTeamSchema>>;
 export type PositionValues = z.infer<ReturnType<typeof createPositionSchema>>;

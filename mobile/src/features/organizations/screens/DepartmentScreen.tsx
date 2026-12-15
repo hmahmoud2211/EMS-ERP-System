@@ -34,6 +34,10 @@ export function DepartmentScreen() {
         <DetailRow label={t('records.fields.nameAr')} value={department.nameAr} />
         <DetailRow label={t('organizations.departments.branch')} value={department.branch} />
         <DetailRow label={t('organizations.departments.parent')} value={department.parent} />
+        <DetailRow
+          label={t('organizations.departments.costCenter')}
+          value={department.costCenter}
+        />
         <RecordStatusRow inactive={department.inactive} />
       </AppCard>
       <ActionList title={t('actions.title')} items={department.actions} />

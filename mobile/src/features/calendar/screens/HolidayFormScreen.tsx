@@ -1,13 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
-import { ActionList, CodeAndNames, FormDateField, FormScreen, FormSwitch } from '@/components';
+import { CodeAndNames, FormDateField, FormScreen, FormSwitch } from '@/components';
 
 import { useHolidayFormScreen } from '../hooks/useHolidayFormScreen';
 
 /** A holiday of a work calendar: the route says which, or a new one. */
 export function HolidayFormScreen() {
   const { t } = useTranslation();
-  const { screen, control, actions } = useHolidayFormScreen();
+  const { screen, control } = useHolidayFormScreen();
   return (
     <FormScreen {...screen}>
       <CodeAndNames control={control} code={null} />
@@ -30,7 +30,6 @@ export function HolidayFormScreen() {
         label={t('calendar.holidays.half')}
         description={t('calendar.holidays.halfHelper')}
       />
-      <ActionList title={t('actions.title')} items={actions} />
     </FormScreen>
   );
 }

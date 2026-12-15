@@ -77,3 +77,20 @@ export function syntheticDepartment(
 export function departmentSummary(id: string) {
   return { id, code: id.toUpperCase(), name_en: label(id), name_ar: null };
 }
+
+export function syntheticCostCenter(
+  id: string,
+  overrides: Partial<Schema<'CostCenterRead'>> = {},
+): Schema<'CostCenterRead'> {
+  return {
+    id,
+    code: id.toUpperCase(),
+    status: 'active',
+    version: 3,
+    ...STAMPS,
+    name_en: label(id),
+    name_ar: null,
+    parent: null,
+    ...overrides,
+  };
+}

@@ -1,10 +1,10 @@
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { confirmWith } from '@tests/utils/confirm';
 import { pickDate } from '@tests/utils/datePicker';
 import { adminBootstrap, page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import type { MockAnswer, MockHandler } from '@tests/utils/mockTransport';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
-import { Alert, type AlertButton } from 'react-native';
 
 import { saveSession } from '@/storage/sessionStorage';
 
@@ -91,12 +91,6 @@ function calendarsApi(
       ]),
     },
   );
-}
-
-function confirmWith(label: string) {
-  jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons?: AlertButton[]) => {
-    buttons?.find((button) => button.text === label)?.onPress?.();
-  });
 }
 
 describe('work calendars', () => {

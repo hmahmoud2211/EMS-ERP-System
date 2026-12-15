@@ -7,6 +7,7 @@ export type BranchRead = Schema<'BranchRead'>;
 export type DepartmentRead = Schema<'DepartmentRead'>;
 export type TeamRead = Schema<'TeamRead'>;
 export type PositionRead = Schema<'JobPositionRead'>;
+export type CostCenterRead = Schema<'CostCenterRead'>;
 
 /**
  * The organization structure (PERMISSIONS §4): the group's organizations, and the active
@@ -45,3 +46,11 @@ export const positionsApi = resourceApi<
   Schema<'JobPositionCreate'>,
   Schema<'JobPositionUpdate'>
 >('/job-positions', 'code');
+
+/** What money is spent for (D-095): departments and journal lines refer to them. */
+export const costCentersApi = resourceApi<
+  CostCenterRead,
+  CostCenterRead,
+  Schema<'CostCenterCreate'>,
+  Schema<'CostCenterUpdate'>
+>('/cost-centers', 'code');

@@ -77,15 +77,18 @@ function settingsApi(bootstrap: MockAnswer, routes: Record<string, MockAnswer | 
 }
 
 describe('organization settings', () => {
-  it('opens from More with its four sections', async () => {
+  it('opens from More, with what its reader may open', async () => {
     answerApi(settingsApi(READER));
     const router = await startApp('/more');
     await fireEvent.press(await screen.findByRole('button', { name: 'Organization settings' }));
 
     await waitFor(() => expect(router.getPathname()).toBe('/admin/settings'));
-    for (const name of ['Modules', 'Feature flags', 'Password policy', 'Branding']) {
-      expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    const open = ['Modules', 'Feature flags', 'Password policy', 'Branding', 'Document numbering'];
+    for (const name of open) expect(screen.getByRole('button', { name })).toBeOnTheScreen();
+    for (const heading of ['General', 'Numbering and documents']) {
+      expect(screen.getByRole('header', { name: heading })).toBeOnTheScreen();
     }
+    expect(screen.queryByRole('button', { name: 'Currencies' })).toBeNull();
   });
 
   it('switches a module off once confirmed, and refreshes the bootstrap', async () => {

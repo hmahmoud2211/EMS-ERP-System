@@ -1,10 +1,10 @@
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { confirmWith } from '@tests/utils/confirm';
 import { pickDate } from '@tests/utils/datePicker';
 import { page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
-import { Alert, type AlertButton } from 'react-native';
 
 import { saveSession } from '@/storage/sessionStorage';
 
@@ -57,12 +57,6 @@ async function openOn(title: 'Calendar') {
   jest.setSystemTime(NOW);
   await fireEvent.press(screen.getByRole('button', { name: title }));
   return router;
-}
-
-function confirmWith(label: string) {
-  jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons?: AlertButton[]) => {
-    buttons?.find((button) => button.text === label)?.onPress?.();
-  });
 }
 
 describe('the calendar', () => {

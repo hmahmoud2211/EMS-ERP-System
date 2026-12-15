@@ -32,6 +32,13 @@ const LINKS: readonly HubLink[] = [
     icon: 'briefcase-outline',
     permissions: VIEW,
   },
+  {
+    key: 'costCenters',
+    title: 'organizations.costCenters.title',
+    route: ROUTES.costCenters,
+    icon: 'chart-tree',
+    permissions: VIEW,
+  },
 ];
 
 /** The organization structure's sections (`organizations.view`); teams open from a department. */

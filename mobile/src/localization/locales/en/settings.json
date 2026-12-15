@@ -1,6 +1,8 @@
 {
   "hub": {
-    "intro": "How this organization works: its modules and features, its password and sign-in rules, and its colours."
+    "intro": "How this organization works, and how its documents are numbered and kept.",
+    "general": "General",
+    "documents": "Numbering and documents"
   },
   "modules": {
     "title": "Modules",
@@ -72,5 +74,61 @@
     "inLight": "the light appearance",
     "inDark": "the dark appearance",
     "inBoth": "either appearance"
+  },
+  "currencies": {
+    "title": "Currencies",
+    "search": "Search currencies",
+    "intro": "Currencies that are on can be chosen on new records. They are shared by every organization of this system.",
+    "onlyActive": "Only the ones in use",
+    "details": "{{code}} · Decimal places: {{digits}}",
+    "switchOffTitle": "Switch off {{currency}}?",
+    "switchOffMessage": "No organization can choose it on new records. Records that use it stay as they are.",
+    "switchedOn": "{{currency}} is on",
+    "switchedOff": "{{currency}} is off",
+    "empty": "No currencies"
+  },
+  "sequences": {
+    "title": "Document numbering",
+    "intro": "How each kind of document is numbered in this organization.",
+    "empty": "Nothing is numbered yet",
+    "next": "Next: {{number}}",
+    "types": {
+      "approvals": {
+        "generic_request": "Requests"
+      },
+      "documents": {
+        "document": "Documents"
+      },
+      "finance": {
+        "journal_entry": "Journal entries"
+      }
+    },
+    "format": "Format",
+    "prefix": "Prefix",
+    "prefixHelper": "Letters, digits, and - / _ . Use {YYYY} or {YY} for the year, {MM} for the month, and {FY} for the fiscal year.",
+    "prefixSeriesHelper": "Letters, digits, and - / _ . Use {SERIES} for the series, {YYYY} or {YY} for the year, {MM} for the month, and {FY} for the fiscal year.",
+    "padding": "Digits",
+    "paddingHelper": "Shorter numbers are filled with zeros: 5 digits give 00001.",
+    "resets": "Starts again at 1",
+    "reset": {
+      "never": "Never",
+      "yearly": "Every calendar year",
+      "fiscal_year": "Every fiscal year"
+    },
+    "nextNumber": "Next number",
+    "looksLike": "A number looks like",
+    "builtIn": "This is the built-in format. Saving another makes it this organization’s own.",
+    "gapless": "These numbers never skip one.",
+    "series": "Next numbers",
+    "noSeries": "No number has been issued in this period yet.",
+    "edit": "Edit format",
+    "setNext": "Set the next number",
+    "setNextIntro": "To carry on from numbers issued elsewhere, such as in an earlier system. Numbers already issued here can’t be used again.",
+    "seriesCode": "Series",
+    "seriesHelper": "Such as the journal’s code.",
+    "newNext": "New next number",
+    "newNextHelper": "Digits only, without the prefix.",
+    "saved": "Saved. Numbers now look like {{number}}",
+    "like": "Like {{number}}"
   }
 }

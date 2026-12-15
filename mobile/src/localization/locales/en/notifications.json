@@ -17,5 +17,15 @@
     "locked": "Your organization always sends this.",
     "appOnly": "Only in the app.",
     "empty": "There is nothing to choose yet"
+  },
+  "types": {
+    "title": "Notification types",
+    "search": "Search notification types",
+    "intro": "What this organization tells its people about. Each kind shows in the app; choose the other ways it is sent.",
+    "mandatory": "Always sent in the app and by email.",
+    "enabled": "Send this notification",
+    "email_enabled": "Also by email",
+    "push_enabled": "Also as a push notification",
+    "empty": "No notification types"
   }
 }

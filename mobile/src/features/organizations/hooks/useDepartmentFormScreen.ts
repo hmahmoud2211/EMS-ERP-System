@@ -7,7 +7,8 @@ import { orNull } from '@/validation/fields';
 
 import { type DepartmentRead, departmentsApi } from '../api/structureApi';
 import { createDepartmentSchema, type DepartmentValues } from '../schemas/structureSchemas';
-import { departments, useBranchSource, useDepartmentSource } from './useStructureQueries';
+import { departments } from './useStructureQueries';
+import { useBranchSource, useCostCenterSource, useDepartmentSource } from './useStructureSources';
 
 const MANAGE = 'organizations.departments.manage';
 
@@ -17,6 +18,7 @@ const EMPTY: DepartmentValues = {
   name_ar: '',
   branch_id: null,
   parent_id: null,
+  cost_center_id: null,
 };
 
 function toValues(department: DepartmentRead): DepartmentValues {
@@ -26,6 +28,7 @@ function toValues(department: DepartmentRead): DepartmentValues {
     name_ar: department.name_ar ?? '',
     branch_id: department.branch?.id ?? null,
     parent_id: department.parent?.id ?? null,
+    cost_center_id: department.cost_center?.id ?? null,
   };
 }
 
@@ -66,11 +69,14 @@ export function useDepartmentFormScreen() {
     onSaved: afterSave,
   });
   const { record } = form;
+  const center = record?.cost_center;
   return {
     ...form.screen,
     control: form.form.control,
     branches,
     parents,
+    costCenters: useCostCenterSource(),
+    costCenterLabel: center ? name(center.name_en, center.name_ar) : null,
     branchLabel: record?.branch ? name(record.branch.name_en, record.branch.name_ar) : null,
     parentLabel: record?.parent ? name(record.parent.name_en, record.parent.name_ar) : null,
   };

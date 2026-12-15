@@ -9,11 +9,8 @@ import { orNull } from '@/validation/fields';
 
 import { type TeamRead, teamsApi } from '../api/structureApi';
 import { createTeamSchema, type TeamValues } from '../schemas/structureSchemas';
-import {
-  departments as departmentQueries,
-  teams,
-  useDepartmentSource,
-} from './useStructureQueries';
+import { departments as departmentQueries, teams } from './useStructureQueries';
+import { useDepartmentSource } from './useStructureSources';
 
 const MANAGE = 'organizations.teams.manage';
 

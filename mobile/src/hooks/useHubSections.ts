@@ -13,6 +13,8 @@ export interface HubLink {
   icon: AppIconName;
   /** Any one of these opens the section. */
   permissions: readonly string[];
+  /** The heading it stands under, shared with the links beside it; none for a short hub. */
+  group?: TranslationKey;
   /** The module it belongs to, if it shows only while the organization uses that one. */
   module?: string;
 }
@@ -28,6 +30,7 @@ export function useHubSections(links: readonly HubLink[]): {
     .filter((link) => (!link.module || moduleOn(link.module)) && link.permissions.some(can))
     .map((link) => ({
       key: link.key,
+      group: link.group && t(link.group),
       title: t(link.title),
       icon: link.icon,
       onPress: () => router.push(link.route),
