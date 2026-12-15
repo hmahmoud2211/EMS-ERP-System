@@ -139,6 +139,32 @@ class InstanceRepository:
         statement = _locked(statement.order_by(WorkflowTask.id), lock)
         return list((await self.session.execute(statement)).scalars())
 
+    def _theirs(self, user_id: uuid.UUID, now: datetime) -> ColumnElement[bool]:
+        """Tasks assigned to the user, or to someone whose delegation to them runs now."""
+        delegators = delegators_of(
+            self.organization_id, user_id, now, WorkflowInstance.request_type_id
+        )
+        return or_(
+            WorkflowTask.assignee_user_id == user_id, WorkflowTask.assignee_user_id.in_(delegators)
+        )
+
+    async def reviews(
+        self, user_id: uuid.UUID, entity_type: str, entity_id: uuid.UUID, now: datetime
+    ) -> bool:
+        """Whether the user has, or decided, a task of the record's approval in progress."""
+        tasks = (
+            self._tasks()
+            .join(WorkflowInstance, WorkflowInstance.id == WorkflowTask.workflow_instance_id)
+            .where(
+                WorkflowInstance.entity_type == entity_type,
+                WorkflowInstance.entity_id == entity_id,
+                WorkflowInstance.status.in_(OPEN_STATUSES),
+                WorkflowTask.status.not_in((TaskStatus.SKIPPED, TaskStatus.CANCELLED)),
+                self._theirs(user_id, now),
+            )
+        )
+        return bool((await self.session.execute(select(tasks.exists()))).scalar_one())
+
     async def inbox(
         self, user_id: uuid.UUID, now: datetime, query: ListQuery
     ) -> Page[WorkflowTask]:
@@ -148,14 +174,7 @@ class InstanceRepository:
             self._tasks()
             .join(WorkflowInstance, WorkflowInstance.id == WorkflowTask.workflow_instance_id)
             .where(
-                or_(
-                    WorkflowTask.assignee_user_id == user_id,
-                    WorkflowTask.assignee_user_id.in_(
-                        delegators_of(
-                            self.organization_id, user_id, now, WorkflowInstance.request_type_id
-                        )
-                    ),
-                ),
+                self._theirs(user_id, now),
                 WorkflowInstance.requester_user_id != user_id,
                 or_(
                     WorkflowInstance.prepared_by_user_id.is_(None),
