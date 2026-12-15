@@ -30,7 +30,6 @@ export { LtrText, type LtrTextProps } from './LtrText';
 export { NoticeCard, type NoticeCardProps, type NoticeTone } from './NoticeCard';
 export { OfflineBanner } from './OfflineBanner';
 export { RecordPicker, type RecordPickerProps } from './RecordPicker';
-export type { RecordOption, RecordSource } from './RecordPickerList';
 export { ScreenContainer, type ScreenContainerProps } from './ScreenContainer';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';

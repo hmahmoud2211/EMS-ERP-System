@@ -4,7 +4,7 @@ export * from './format';
 export { I18nProvider } from './I18nProvider';
 export * from './languages';
 export type { TranslationKey } from './keys';
-export { localizedName } from './names';
+export { localizedName, useLocalizedName } from './names';
 export { timeZoneLabel, useTimeZone } from './timeZone';
 export { NAMESPACES, type Namespace } from './resources';
 export { useFormatters } from './useFormatters';

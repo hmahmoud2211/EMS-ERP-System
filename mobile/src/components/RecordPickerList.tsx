@@ -1,29 +1,14 @@
-import type { QueryKey } from '@tanstack/react-query';
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { type ListResponse, type PageRequest, useInfiniteListQuery } from '@/api';
+import { type RecordOption, type RecordSource, useInfiniteListQuery } from '@/api';
 import { useListSearch } from '@/hooks/useListSearch';
 import { createStyles } from '@/theme';
 
 import { DataList } from './DataList';
 import { ListItem } from './ListItem';
 import { SearchBar } from './SearchBar';
-
-export interface RecordOption {
-  id: string;
-  /** Translated or the record's own name, as the user reads it. */
-  label: string;
-  description?: string;
-}
-
-/** Where a picker finds its records: a searchable, cursor-paged list of the API (Rule §20). */
-export interface RecordSource<Item> {
-  queryKey: (term: string) => QueryKey;
-  fetchPage: (term: string, request: PageRequest) => Promise<ListResponse<Item>>;
-  toOption: (item: Item) => RecordOption;
-}
 
 interface RecordPickerListProps<Item> {
   source: RecordSource<Item>;

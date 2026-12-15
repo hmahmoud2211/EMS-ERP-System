@@ -3,7 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import { BottomSheet } from './BottomSheet';
 import { ChoiceButton } from './ChoiceButton';
-import { type RecordOption, RecordPickerList, type RecordSource } from './RecordPickerList';
+import type { RecordOption, RecordSource } from '@/api';
+
+import { RecordPickerList } from './RecordPickerList';
 
 export interface RecordPickerProps<Item> {
   /** Translated; also the sheet's title. */

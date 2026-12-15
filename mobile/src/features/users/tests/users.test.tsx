@@ -40,7 +40,7 @@ describe('the users list', () => {
     expect(
       screen.getByRole('button', { name: 'Carol (synthetic), carol@example.test, Locked' }),
     ).toBeOnTheScreen();
-    expect(requestsTo('get', '/users')[0]?.params).toEqual({ limit: 30 });
+    expect(requestsTo('get', '/users')[0]?.params).toEqual({ limit: 30, sort: 'display_name' });
   });
 
   it('searches on the API once typing pauses, and clears the search', async () => {

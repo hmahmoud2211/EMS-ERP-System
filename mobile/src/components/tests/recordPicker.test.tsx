@@ -2,8 +2,8 @@ import { act, fireEvent, screen } from '@testing-library/react-native';
 import { useForm } from 'react-hook-form';
 import { Text } from 'react-native';
 
-import type { ListResponse, PageRequest } from '@/api';
-import { FormRecordPicker, RecordPicker, type RecordSource } from '@/components';
+import type { ListResponse, PageRequest, RecordSource } from '@/api';
+import { FormRecordPicker, RecordPicker } from '@/components';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 interface Department {
