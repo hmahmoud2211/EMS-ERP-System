@@ -54,6 +54,13 @@ export function MoreScreen() {
           value={more.summary.organizationName ?? t('home.noOrganization')}
         />
       )}
+      <ListGroup title={t('more.settings')}>
+        <ListItem
+          title={t('preferences.title')}
+          icon="tune-variant"
+          onPress={more.openPreferences}
+        />
+      </ListGroup>
       <ListGroup title={t('more.workspace')}>{more.workspace.map(moduleRow)}</ListGroup>
       <ListGroup title={t('more.administration')}>{more.administration.map(moduleRow)}</ListGroup>
       <ListGroup>

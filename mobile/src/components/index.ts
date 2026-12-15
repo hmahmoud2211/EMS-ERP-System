@@ -8,7 +8,7 @@ export { AppText, type AppTextProps, type TextTone } from './AppText';
 export { AppTextInput, type AppTextInputProps } from './AppTextInput';
 export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
-export { DataList, type DataListProps } from './DataList';
+export { DataList, type DataListProps, type DataListQuery } from './DataList';
 export { DetailRow, type DetailRowProps } from './DetailRow';
 export { FormErrorMessage, type FormErrorMessageProps } from './FormErrorMessage';
 export { FormSection, type FormSectionProps } from './FormSection';

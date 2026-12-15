@@ -8,6 +8,7 @@ import {
   directionMatches,
   I18nProvider,
   type LanguageSwitch,
+  type LanguageSwitchOptions,
   useLanguageSwitch,
 } from '@/localization';
 import { usePreferencesStore } from '@/stores/preferencesStore';
@@ -23,8 +24,11 @@ function answerWith(index: number) {
   });
 }
 
-async function switchTo(language: 'en' | 'ar'): Promise<LanguageSwitch> {
-  const { result } = await renderHook(() => useLanguageSwitch(), { wrapper });
+async function switchTo(
+  language: 'en' | 'ar',
+  options?: LanguageSwitchOptions,
+): Promise<LanguageSwitch> {
+  const { result } = await renderHook(() => useLanguageSwitch(options), { wrapper });
   let outcome: LanguageSwitch | undefined;
   await act(async () => {
     outcome = await result.current(language);
@@ -94,5 +98,31 @@ describe('useLanguageSwitch', () => {
     expect(saved.state.language).toBe('ar');
     expect(I18nManager.forceRTL).toHaveBeenCalledWith(true);
     expect(DevSettings.reload).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs beforeApply first, in either case, and not when cancelled', async () => {
+    const order: string[] = [];
+    const beforeApply = jest.fn(async (next: string) => {
+      order.push(`save ${next} while ${usePreferencesStore.getState().language}`);
+    });
+
+    expect(await switchTo('en', { beforeApply })).toBe('switched');
+    answerWith(0);
+    expect(await switchTo('ar', { beforeApply })).toBe('cancelled');
+    answerWith(1);
+    expect(await switchTo('ar', { beforeApply })).toBe('restarting');
+    expect(order).toEqual(['save en while en', 'save ar while en']);
+  });
+
+  it('changes nothing and passes the error on when beforeApply fails', async () => {
+    answerWith(1);
+    const failure = new Error('not saved');
+
+    await expect(switchTo('ar', { beforeApply: () => Promise.reject(failure) })).rejects.toBe(
+      failure,
+    );
+    expect(usePreferencesStore.getState().language).toBe('en');
+    expect(I18nManager.forceRTL).not.toHaveBeenCalled();
+    expect(DevSettings.reload).not.toHaveBeenCalled();
   });
 });

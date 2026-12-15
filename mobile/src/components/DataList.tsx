@@ -13,23 +13,23 @@ import { ErrorState } from './states/ErrorState';
 import { ListSkeleton } from './states/ListSkeleton';
 import { OfflineState } from './states/OfflineState';
 
-type ListQuery<Item> = Pick<
+/**
+ * What a list shows: a cursor-paged query from `useInfiniteListQuery`, or a whole list the API
+ * returns at once, given as one page (`hasNextPage: false`).
+ */
+export type DataListQuery<Item> = Pick<
   InfiniteListQuery<Item>,
-  | 'items'
-  | 'isPending'
-  | 'fetchStatus'
-  | 'isError'
-  | 'error'
-  | 'refetch'
-  | 'isRefetching'
-  | 'hasNextPage'
-  | 'isFetchingNextPage'
-  | 'isFetchNextPageError'
-  | 'fetchNextPage'
->;
+  'items' | 'isPending' | 'fetchStatus' | 'isError' | 'error' | 'isRefetching'
+> & {
+  refetch: () => unknown;
+  hasNextPage: boolean;
+  isFetchingNextPage: boolean;
+  isFetchNextPageError: boolean;
+  fetchNextPage: () => unknown;
+};
 
 export interface DataListProps<Item> {
-  query: ListQuery<Item>;
+  query: DataListQuery<Item>;
   renderItem: (item: Item) => ReactElement;
   keyExtractor: (item: Item) => string;
   /** Stays above every state, such as a SearchBar. */

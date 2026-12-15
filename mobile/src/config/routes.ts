@@ -17,6 +17,8 @@ export const ROUTES = {
   profile: '/profile',
   editContact: '/profile/edit',
   about: '/about',
+  preferences: '/settings/preferences',
+  timeZone: '/settings/preferences/time-zone',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

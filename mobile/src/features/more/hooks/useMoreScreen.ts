@@ -34,6 +34,7 @@ export function useMoreScreen() {
     administration,
     openModule: (entry: ModuleEntry) => router.push(entry.route),
     openProfile: () => router.push(ROUTES.profile),
+    openPreferences: () => router.push(ROUTES.preferences),
     openAbout: () => router.push(ROUTES.about),
     confirmSignOut,
   };

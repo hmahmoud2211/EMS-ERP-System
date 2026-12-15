@@ -156,7 +156,8 @@
     "organization": "الشركة",
     "profileLabel": "{{name}}، ملفك الشخصي",
     "workspace": "مساحة العمل",
-    "administration": "الإدارة"
+    "administration": "الإدارة",
+    "settings": "الإعدادات"
   },
   "work": {
     "emptyTitle": "لا يوجد شيء هنا بعد",
@@ -217,5 +218,20 @@
     "release": "إصدار نهائي",
     "server": "الخادم",
     "support": "عند التواصل مع الدعم، اذكر الإصدار والخادم."
+  },
+  "preferences": {
+    "title": "التفضيلات",
+    "language": "اللغة",
+    "digits": "الأرقام",
+    "theme": "المظهر",
+    "themes": {
+      "system": "مثل الجهاز",
+      "light": "فاتح",
+      "dark": "داكن"
+    },
+    "timeZone": "المنطقة الزمنية",
+    "deviceTimeZone": "المنطقة الزمنية لهذا الجهاز ({{zone}})",
+    "searchTimeZones": "ابحث في المناطق الزمنية",
+    "saved": "تم الحفظ"
   }
 }

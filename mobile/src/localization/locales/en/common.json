@@ -156,7 +156,8 @@
     "organization": "Organization",
     "profileLabel": "{{name}}, your profile",
     "workspace": "Workspace",
-    "administration": "Administration"
+    "administration": "Administration",
+    "settings": "Settings"
   },
   "work": {
     "emptyTitle": "Nothing here yet",
@@ -217,5 +218,20 @@
     "release": "Release",
     "server": "Server",
     "support": "When you contact support, include the version and the server."
+  },
+  "preferences": {
+    "title": "Preferences",
+    "language": "Language",
+    "digits": "Digits",
+    "theme": "Appearance",
+    "themes": {
+      "system": "Match the device",
+      "light": "Light",
+      "dark": "Dark"
+    },
+    "timeZone": "Time zone",
+    "deviceTimeZone": "This device's time zone ({{zone}})",
+    "searchTimeZones": "Search time zones",
+    "saved": "Saved"
   }
 }

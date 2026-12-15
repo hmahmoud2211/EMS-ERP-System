@@ -5,6 +5,7 @@ import { RootStack } from '@/navigation/RootStack';
 import { AppProviders } from '@/providers';
 import { endSession } from '@/providers/session';
 import { useAuthStore } from '@/stores/authStore';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 import { ORG_ID, syntheticBootstrap, syntheticTokens } from './bootstrap';
 import { answerApi } from './mockApi';
@@ -59,6 +60,8 @@ export async function resetApp(): Promise<void> {
   await endSession('signed_out');
   (SecureStore as unknown as { __reset: () => void }).__reset();
   useAuthStore.setState({ status: 'restoring', lastEnd: null, upgradeRequired: false });
+  // The device's choices, as on a fresh install.
+  usePreferencesStore.setState({ themePreference: 'system', language: null, digits: 'latn' });
   answerApi(apiWith());
 }
 
