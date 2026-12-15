@@ -24,6 +24,11 @@ export function usePermissions() {
       loading: isPending && !isError,
       can: (permission: string) => meetsRequirement(granted, { permission }),
       meets: (need: PermissionRequirement) => meetsRequirement(granted, need),
+      /** Whether the organization uses a module, with its flag on (MODULE_REGISTRY §1). */
+      moduleOn: (id: string) =>
+        data !== undefined &&
+        data.modules.includes(id) &&
+        data.feature_flags[`module.${id}`] !== false,
       scopeOf: (permission: string): string | null =>
         hasPermission(granted, permission) ? (granted[permission] ?? null) : null,
     }),

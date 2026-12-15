@@ -1,15 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import type { LocalFile } from '@/api';
-import { createStyles } from '@/theme';
 import { CameraRefusedError, type FileSource, pickFiles } from '@/utils/pickFiles';
 
 import type { AppIconName } from './AppIcon';
 import { useToast } from './AppToast';
-import { BottomSheet } from './BottomSheet';
-import { ListItem } from './ListItem';
+import { ChoiceSheet } from './ChoiceSheet';
 
 export interface AddFileSheetProps {
   visible: boolean;
@@ -19,17 +16,16 @@ export interface AddFileSheetProps {
   onPicked: (files: LocalFile[]) => void;
 }
 
-const SOURCES: readonly { source: FileSource; icon: AppIconName }[] = [
-  { source: 'files', icon: 'file-document-outline' },
-  { source: 'photos', icon: 'image-outline' },
-  { source: 'camera', icon: 'camera-outline' },
+const SOURCES: readonly { key: FileSource; icon: AppIconName }[] = [
+  { key: 'files', icon: 'file-document-outline' },
+  { key: 'photos', icon: 'image-outline' },
+  { key: 'camera', icon: 'camera-outline' },
 ];
 
 /** Where to take a file from: the device's files, its photos, or the camera. */
 export function AddFileSheet({ visible, onClose, limit, onPicked }: AddFileSheetProps) {
   const { t } = useTranslation();
   const toast = useToast();
-  const styles = useStyles();
   const [picking, setPicking] = useState(false);
   const pick = async (source: FileSource) => {
     if (picking) return;
@@ -45,21 +41,12 @@ export function AddFileSheet({ visible, onClose, limit, onPicked }: AddFileSheet
     }
   };
   return (
-    <BottomSheet visible={visible} onClose={onClose} title={t('files.add')}>
-      <View style={styles.body}>
-        {SOURCES.map(({ source, icon }) => (
-          <ListItem
-            key={source}
-            title={t(`files.sources.${source}`)}
-            icon={icon}
-            onPress={() => void pick(source)}
-          />
-        ))}
-      </View>
-    </BottomSheet>
+    <ChoiceSheet
+      visible={visible}
+      onClose={onClose}
+      title={t('files.add')}
+      choices={SOURCES.map(({ key, icon }) => ({ key, icon, title: t(`files.sources.${key}`) }))}
+      onChoose={(source) => void pick(source)}
+    />
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  body: { paddingBottom: spacing.lg },
-}));

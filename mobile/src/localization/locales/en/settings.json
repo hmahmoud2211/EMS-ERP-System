@@ -51,7 +51,6 @@
     "lockoutMinutes": "Minutes the account stays locked",
     "mfaRequired": "Two-step verification for everyone",
     "mfaRequiredHelper": "Everyone acting in this organization must turn it on.",
-    "range": "Enter a whole number from {{min}} to {{max}}.",
     "saved": "Password policy saved"
   },
   "branding": {

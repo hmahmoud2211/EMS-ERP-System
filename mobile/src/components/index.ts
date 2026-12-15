@@ -14,6 +14,7 @@ export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
 export { ChoiceButton, type ChoiceButtonProps } from './ChoiceButton';
 export { ChoiceRow, type ChoiceRowProps } from './ChoiceRow';
+export { ChoiceSheet, type ChoiceSheetProps, type SheetChoice } from './ChoiceSheet';
 export { CodeAndNames, type CodeAndNamesProps } from './CodeAndNames';
 export { DASHBOARD_COLUMNS, DashboardGrid, type DashboardGridProps } from './DashboardGrid';
 export { DashboardWidget, type DashboardWidgetProps } from './DashboardWidget';

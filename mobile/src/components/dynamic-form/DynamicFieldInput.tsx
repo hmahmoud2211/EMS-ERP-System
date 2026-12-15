@@ -100,7 +100,7 @@ export function DynamicFieldInput<Employee, Department>({
       return <FormCurrencyField {...common} currencies={field.currencies ?? []} />;
     case 'date':
     case 'time':
-      return <FormDateField {...common} mode={field.type} />;
+      return <FormDateField {...common} mode={field.type} clearable={!required} />;
     case 'date_range':
       return <FormDateRangeField {...common} />;
     case 'select':

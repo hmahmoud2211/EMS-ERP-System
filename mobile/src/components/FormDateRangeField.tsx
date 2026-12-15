@@ -58,6 +58,7 @@ export function FormDateRangeField<Values extends FieldValues>({
                   value={range.start}
                   maximumDate={range.end ?? undefined}
                   onChange={(start) => change({ start })}
+                  onClear={required ? undefined : () => change({ start: null })}
                 />
               </View>
               <View style={styles.half}>
@@ -67,6 +68,7 @@ export function FormDateRangeField<Values extends FieldValues>({
                   value={range.end}
                   minimumDate={range.start ?? undefined}
                   onChange={(end) => change({ end })}
+                  onClear={required ? undefined : () => change({ end: null })}
                 />
               </View>
             </View>

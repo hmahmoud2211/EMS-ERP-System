@@ -17,7 +17,8 @@
     "activate": "Activate",
     "deactivate": "Deactivate",
     "title": "Actions",
-    "done": "Done"
+    "done": "Done",
+    "clear": "Clear"
   },
   "language": {
     "names": {
@@ -64,7 +65,8 @@
       "codeHelper": "Letters, digits, dots, dashes, and underscores, such as CAI-01.",
       "nameEn": "Name in English",
       "nameAr": "Name in Arabic",
-      "status": "Status"
+      "status": "Status",
+      "codeLocked": "The code can't be changed."
     },
     "confirm": {
       "activateTitle": "Activate {{name}}?",
@@ -84,7 +86,8 @@
     "tree": {
       "expand": "Show what's under {{name}}",
       "collapse": "Hide what's under {{name}}"
-    }
+    },
+    "activeHelper": "Switched off, it stays on the records that use it but can't be chosen for new ones."
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -218,7 +221,8 @@
     "choose": "Choose one of the options.",
     "uploading": "Wait until the files are uploaded.",
     "uploadFailed": "A file wasn't uploaded. Try it again or remove it.",
-    "tooManyFiles": "Attach up to {{max}} files."
+    "tooManyFiles": "Attach up to {{max}} files.",
+    "range": "Enter a whole number from {{min}} to {{max}}."
   },
   "home": {
     "greeting": "Welcome, {{name}}",
@@ -422,6 +426,9 @@
     },
     "notifications": {
       "title": "Notifications"
+    },
+    "documents": {
+      "title": "Documents"
     }
   },
   "values": {

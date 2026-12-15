@@ -5,12 +5,14 @@ import { FormFieldFrame } from './FormFieldFrame';
 
 export interface FormDateFieldProps<Values extends FieldValues> extends Omit<
   DateFieldProps,
-  'value' | 'onChange' | 'invalid'
+  'value' | 'onChange' | 'onClear' | 'invalid'
 > {
   control: Control<Values>;
   /** A field holding a calendar date (`YYYY-MM-DD`), or a clock time (`HH:MM`) with `mode="time"`, or null. */
   name: Path<Values>;
   helper?: string;
+  /** Offers to take the date out again, for one that may stay empty. */
+  clearable?: boolean;
 }
 
 /** A React Hook Form date or time (`DateField`), with its label and error. */
@@ -20,6 +22,7 @@ export function FormDateField<Values extends FieldValues>({
   label,
   required = false,
   helper,
+  clearable = false,
   ...props
 }: FormDateFieldProps<Values>) {
   return (
@@ -37,6 +40,7 @@ export function FormDateField<Values extends FieldValues>({
               field.onChange(value);
               field.onBlur();
             }}
+            onClear={clearable ? () => field.onChange(null) : undefined}
             invalid={error !== undefined}
           />
         </FormFieldFrame>

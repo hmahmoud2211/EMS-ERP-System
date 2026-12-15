@@ -7,6 +7,8 @@ export interface CodeAndNamesProps<Values extends FieldValues> {
   control: Control<Values>;
   /** The code's field; the names' fields, `name_en` and `name_ar` unless given. */
   code?: Path<Values>;
+  /** The code can't change once the record exists. */
+  codeLocked?: boolean;
   english?: Path<Values>;
   arabic?: Path<Values>;
   /** Translated labels for the names, such as "Title in English". */
@@ -17,6 +19,7 @@ export interface CodeAndNamesProps<Values extends FieldValues> {
 export function CodeAndNames<Values extends FieldValues>({
   control,
   code = 'code' as Path<Values>,
+  codeLocked = false,
   english = 'name_en' as Path<Values>,
   arabic = 'name_ar' as Path<Values>,
   labels,
@@ -28,7 +31,8 @@ export function CodeAndNames<Values extends FieldValues>({
         control={control}
         name={code}
         label={t('records.fields.code')}
-        helper={t('records.fields.codeHelper')}
+        helper={t(codeLocked ? 'records.fields.codeLocked' : 'records.fields.codeHelper')}
+        editable={!codeLocked}
         required
         autoCapitalize="characters"
         autoComplete="off"

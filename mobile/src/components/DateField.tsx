@@ -20,6 +20,8 @@ export interface DateFieldProps {
   /** A calendar date (`YYYY-MM-DD`) or a clock time (`HH:MM`), or null while none is chosen. */
   value: string | null;
   onChange: (value: string) => void;
+  /** For a date that may stay empty: offers to take it out again. */
+  onClear?: () => void;
   /** The earliest and latest days that may be picked, as calendar dates (`date` mode). */
   minimumDate?: string;
   maximumDate?: string;
@@ -38,6 +40,7 @@ export function DateField({
   mode = 'date',
   value,
   onChange,
+  onClear,
   minimumDate,
   maximumDate,
   invalid = false,
@@ -64,8 +67,11 @@ export function DateField({
     minimumDate: minimumDate && !time ? fromCalendarDate(minimumDate) : undefined,
     maximumDate: maximumDate && !time ? fromCalendarDate(maximumDate) : undefined,
   };
-  const pick = (date: Date | undefined) => {
-    if (date) onChange(fromPicker(date));
+  const pick = (date: Date) => onChange(fromPicker(date));
+  const clearing = onClear !== undefined && value !== null;
+  const clear = () => {
+    onClear?.();
+    setOpen(false);
   };
   const press = () => {
     if (Platform.OS !== 'android') return setOpen(true);
@@ -73,9 +79,9 @@ export function DateField({
       value: toPicker(value),
       mode,
       ...limits,
-      onChange: (event, date) => {
-        if (event.type === 'set') pick(date);
-      },
+      neutralButton: clearing ? { label: t('actions.clear') } : undefined,
+      onValueChange: (_event, date) => pick(date),
+      onNeutralButtonPress: onClear,
     });
   };
   return (
@@ -101,9 +107,12 @@ export function DateField({
               themeVariant={scheme}
               accentColor={colors.primary}
               {...limits}
-              onChange={(_event, date) => pick(date)}
+              onValueChange={(_event, date) => pick(date)}
             />
             <AppButton label={t('actions.done')} onPress={() => setOpen(false)} />
+            {clearing && (
+              <AppButton label={t('actions.clear')} onPress={clear} variant="tertiary" />
+            )}
           </View>
         </BottomSheet>
       )}

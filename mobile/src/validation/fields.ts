@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
+import { toWesternDigits } from '@/localization';
+
 // The API's own formats (`app.shared.schemas.fields`), so most mistakes show before sending.
 const CODE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
@@ -58,4 +60,24 @@ export function requireOneName<Values extends Record<string, unknown>>(
 export function orNull(value: string): string | null {
   const trimmed = value.trim();
   return trimmed === '' ? null : trimmed;
+}
+
+const WHOLE = /^\d+$/;
+
+/** A whole number as typed, in either kind of digits, within a range the API accepts. */
+export function wholeNumber(t: TFunction, min: number, max: number, { optional = false } = {}) {
+  return z.string().refine(
+    (text) => {
+      const digits = toWesternDigits(text.trim());
+      if (digits === '') return optional;
+      return WHOLE.test(digits) && Number(digits) >= min && Number(digits) <= max;
+    },
+    t('validation.range', { min, max }),
+  );
+}
+
+/** A `wholeNumber` field's value for the API; an empty one is null. */
+export function toWholeNumber(text: string): number | null {
+  const digits = toWesternDigits(text.trim());
+  return digits === '' ? null : Number(digits);
 }

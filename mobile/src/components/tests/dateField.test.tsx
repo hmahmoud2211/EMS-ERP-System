@@ -46,27 +46,31 @@ describe('DateField', () => {
     expect(onChange).toHaveBeenCalledWith('2026-01-15');
   });
 
-  it('uses the system dialog on Android, and ignores a dismissed one', async () => {
+  it('uses the system dialog on Android, where a picked day may be cleared', async () => {
     jest.replaceProperty(Platform, 'OS', 'android');
     const open = jest.spyOn(DateTimePickerAndroid, 'open').mockImplementation(() => undefined);
     const onChange = jest.fn();
-    await renderWithProviders(
-      <DateField label="Left on" value="2026-02-01" onChange={onChange} required />,
-    );
+    const onClear = jest.fn();
+    const props = { label: 'Left on', value: '2026-02-01', onChange };
+    const view = await renderWithProviders(<DateField {...props} required />);
+    const press = () => fireEvent.press(screen.getByRole('button', { name: /^Left on/ }));
 
-    await fireEvent.press(screen.getByRole('button', { name: 'Left on, required: 1 Feb 2026' }));
+    await press();
     const options = open.mock.calls[0]![0];
     expect(toCalendarDate(options.value)).toBe('2026-02-01');
-    options.onChange?.(
-      { type: 'dismissed', nativeEvent: { timestamp: 0, utcOffset: 0 } },
-      undefined,
-    );
-    expect(onChange).not.toHaveBeenCalled();
-    options.onChange?.(
-      { type: 'set', nativeEvent: { timestamp: 0, utcOffset: 0 } },
-      new Date(2026, 1, 3, 12),
-    );
+    // A date that must be there has nothing to clear; a dismissed dialog changes nothing.
+    expect(options.neutralButton).toBeUndefined();
+    const event = { nativeEvent: { timestamp: 0, utcOffset: 0 } };
+    options.onValueChange?.(event, new Date(2026, 1, 3, 12));
     expect(onChange).toHaveBeenCalledWith('2026-02-03');
+
+    await view.unmount();
+    await renderWithProviders(<DateField {...props} onClear={onClear} />);
+    await press();
+    const optional = open.mock.calls[1]![0];
+    expect(optional.neutralButton).toEqual({ label: 'Clear' });
+    optional.onNeutralButtonPress?.();
+    expect(onClear).toHaveBeenCalled();
   });
 });
 

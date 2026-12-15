@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import type { Path } from 'react-hook-form';
 import { z } from 'zod';
 
-import { toWesternDigits } from '@/localization';
+import { toWholeNumber, wholeNumber } from '@/validation/fields';
 
 import type { PasswordPolicyRead, PasswordPolicyUpdate } from '../api/settingsApi';
 
@@ -42,22 +42,13 @@ export const POLICY_FIELDS: readonly Path<PasswordPolicyValues>[] = [
   'mfa_required',
 ];
 
-const WHOLE = /^\d+$/;
-
 function toNumber(text: string): number {
-  return Number(toWesternDigits(text.trim()));
+  return toWholeNumber(text) ?? 0;
 }
 
 function whole(t: TFunction, field: NumberField, optional = false) {
   const [min, max] = POLICY_RANGES[field];
-  return z.string().refine(
-    (text) => {
-      const digits = toWesternDigits(text.trim());
-      if (digits === '') return optional;
-      return WHOLE.test(digits) && Number(digits) >= min && Number(digits) <= max;
-    },
-    t('settings.policy.range', { min, max }),
-  );
+  return wholeNumber(t, min, max, { optional });
 }
 
 export function passwordPolicySchema(
@@ -109,7 +100,7 @@ export function toPolicyBody(values: PasswordPolicyValues): PasswordPolicyUpdate
     require_digit: values.require_digit,
     require_symbol: values.require_symbol,
     history_count: toNumber(values.history_count),
-    max_age_days: values.max_age_days.trim() === '' ? null : toNumber(values.max_age_days),
+    max_age_days: toWholeNumber(values.max_age_days),
     lockout_threshold: toNumber(values.lockout_threshold),
     lockout_minutes: toNumber(values.lockout_minutes),
     mfa_required: values.mfa_required,

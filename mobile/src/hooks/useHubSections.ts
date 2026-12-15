@@ -13,6 +13,8 @@ export interface HubLink {
   icon: AppIconName;
   /** Any one of these opens the section. */
   permissions: readonly string[];
+  /** The module it belongs to, if it shows only while the organization uses that one. */
+  module?: string;
 }
 
 /** A hub's sections the user may open, and whether there is any (Rule §16: the API checks). */
@@ -21,9 +23,9 @@ export function useHubSections(links: readonly HubLink[]): {
   sections: HubSection[];
 } {
   const { t } = useTranslation();
-  const { can } = usePermissions();
+  const { can, moduleOn } = usePermissions();
   const sections = links
-    .filter((link) => link.permissions.some(can))
+    .filter((link) => (!link.module || moduleOn(link.module)) && link.permissions.some(can))
     .map((link) => ({
       key: link.key,
       title: t(link.title),
