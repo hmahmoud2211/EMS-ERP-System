@@ -28,8 +28,8 @@ export interface RecordFormOptions<
     create: (body: Body) => Promise<Read>;
     update: (id: string, body: Body & { version: number }) => Promise<Read>;
   };
-  /** The resource's `all` key, refreshed after saving. */
-  refresh: QueryKey;
+  /** The keys refreshed after saving, such as the resource's `all`. */
+  refresh: readonly QueryKey[];
   schema: (t: TFunction) => z.ZodType<Values, Values>;
   empty: Values;
   toValues: (record: Read) => Values;
@@ -64,10 +64,10 @@ export function useRecordForm<Read extends { version: number }, Values extends F
   const editing = id !== '';
   const allowed = can(editing ? options.permissions.update : options.permissions.create);
   const record = options.useRecord(id, editing && allowed);
-  const create = useStepUpMutation(options.send.create, [options.refresh]);
+  const create = useStepUpMutation(options.send.create, options.refresh);
   const update = useStepUpMutation(
     (body: Body & { version: number }) => options.send.update(id, body),
-    [options.refresh],
+    options.refresh,
   );
   const { toValues } = options;
   const values = useMemo(

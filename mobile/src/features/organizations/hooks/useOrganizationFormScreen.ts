@@ -45,7 +45,7 @@ export function useOrganizationFormScreen() {
         organizationsApi.create({ ...body, base_currency_code: body.base_currency_code ?? '' }),
       update: organizationsApi.update,
     },
-    refresh: organizations.keys.all,
+    refresh: [organizations.keys.all],
     schema: organizationId ? EDIT_ORGANIZATION_SCHEMA : NEW_ORGANIZATION_SCHEMA,
     empty: EMPTY_ORGANIZATION,
     toValues: toOrganizationValues,

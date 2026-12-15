@@ -72,7 +72,7 @@ export function useBranchFormScreen() {
     permissions: { create: MANAGE, update: MANAGE },
     useRecord: branches.useOne,
     send: { create: branchesApi.create, update: branchesApi.update },
-    refresh: branches.keys.all,
+    refresh: [branches.keys.all],
     schema: createBranchSchema,
     empty: EMPTY,
     toValues,

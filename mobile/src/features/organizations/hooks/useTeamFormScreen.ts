@@ -57,7 +57,7 @@ export function useTeamFormScreen() {
     permissions: { create: MANAGE, update: MANAGE },
     useRecord: teams.useOne,
     send: { create: teamsApi.create, update: teamsApi.update },
-    refresh: teams.keys.all,
+    refresh: [teams.keys.all],
     schema: createTeamSchema,
     empty,
     toValues,

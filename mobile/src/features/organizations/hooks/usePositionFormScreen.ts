@@ -56,7 +56,7 @@ export function usePositionFormScreen() {
     permissions: { create: MANAGE, update: MANAGE },
     useRecord: positions.useOne,
     send: { create: positionsApi.create, update: positionsApi.update },
-    refresh: positions.keys.all,
+    refresh: [positions.keys.all],
     schema: createPositionSchema,
     empty: EMPTY,
     toValues,

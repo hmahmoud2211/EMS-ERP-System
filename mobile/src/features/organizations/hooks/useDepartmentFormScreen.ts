@@ -51,7 +51,7 @@ export function useDepartmentFormScreen() {
     permissions: { create: MANAGE, update: MANAGE },
     useRecord: departments.useOne,
     send: { create: departmentsApi.create, update: departmentsApi.update },
-    refresh: departments.keys.all,
+    refresh: [departments.keys.all],
     schema: createDepartmentSchema,
     empty: EMPTY,
     toValues,
