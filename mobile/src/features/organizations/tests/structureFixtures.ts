@@ -68,6 +68,7 @@ export function syntheticDepartment(
     name_ar: null,
     branch: null,
     parent: null,
+    cost_center: null,
     ...overrides,
   };
 }
