@@ -1,0 +1,25 @@
+"""Registers the `approvals` module with the kernel (ARCHITECTURE §6.3).
+
+It declares its permissions and events, its built-in approver resolvers, and the escalation job.
+Its module flag starts off until Phase 2 passes its gate (MODULE_REGISTRY §5).
+"""
+
+from app.modules.approvals.events import EVENT_TYPES
+from app.modules.approvals.permissions import MODULE_ID, PERMISSIONS
+from app.modules.approvals.routers import ROUTERS
+from app.modules.approvals.services.escalation import ESCALATION_JOB
+from app.modules.approvals.services.resolvers import BUILT_IN_RESOLVERS
+from app.shared.registries import ModuleRegistry
+from app.shared.services.configuration import FeatureFlagDefinition
+
+MODULE_FLAG = FeatureFlagDefinition("module.approvals", default=False)
+
+
+def register(registry: ModuleRegistry) -> None:
+    registry.add_permissions(MODULE_ID, *PERMISSIONS)
+    registry.add_feature_flags(MODULE_ID, MODULE_FLAG)
+    for router in ROUTERS:
+        registry.add_router(router)
+    registry.events.add_types(MODULE_ID, *EVENT_TYPES)
+    registry.approvals.add_resolvers(MODULE_ID, *BUILT_IN_RESOLVERS)
+    registry.add_scheduled_job(MODULE_ID, ESCALATION_JOB)

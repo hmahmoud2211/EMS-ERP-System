@@ -1,0 +1,45 @@
+{
+  "permissions": {
+    "approvals": {
+      "tasks": {
+        "act": "Act on approval tasks assigned or delegated to you, and delegate your own tasks"
+      },
+      "requests": {
+        "view": "View approval requests and their history, within the grant's scope"
+      },
+      "workflows": {
+        "view": "View approval workflows, with their versions and steps",
+        "manage": "Create and change approval workflows, publish their versions, and assign tasks nobody could be given"
+      },
+      "delegations": {
+        "manage": "Manage other users' approval delegations"
+      }
+    }
+  },
+  "errors": {
+    "approvals": {
+      "workflow_unavailable": "This workflow can't take requests: it is switched off or has no published version.",
+      "workflow_entity_mismatch": "This workflow routes another kind of record.",
+      "already_submitted": "This record already has an approval in progress.",
+      "not_submitted": "This record has no approval in progress.",
+      "version_not_draft": "Only a draft version can be changed or published.",
+      "draft_exists": "This workflow already has a draft version.",
+      "version_empty": "A version needs at least one step before it can be published.",
+      "cancel_in_review_forbidden": "This request can't be withdrawn while it is in review.",
+      "ineligible_approver": "This person can't approve this request.",
+      "unknown_entity_type": "No installed module offers this kind of record for approval.",
+      "condition_unknown_fact": "The condition tests \"{fact}\", which this kind of record doesn't have.",
+      "condition_operator": "\"{operator}\" can't be used with \"{fact}\".",
+      "condition_currency": "An amount comparison needs a currency, and only an amount comparison takes one.",
+      "condition_value": "This value doesn't fit \"{fact}\".",
+      "condition_too_complex": "The condition is too complex: at most {comparisons} comparisons, nested at most {depth} deep.",
+      "unknown_resolver": "This way of choosing approvers isn't available.",
+      "resolver_config": "These settings don't fit this way of choosing approvers.",
+      "resolver_unknown_role": "There is no role with this code.",
+      "resolver_unknown_user": "This account can't approve requests.",
+      "stage_mode_mismatch": "Steps that run together must agree: all need every approval, or all need just one.",
+      "escalation_needs_sla": "Escalation needs a deadline in hours.",
+      "delegate_self": "Choose someone other than the person delegating."
+    }
+  }
+}

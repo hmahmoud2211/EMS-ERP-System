@@ -51,6 +51,8 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "auth.biometric_unlock": True,
         "auth.employee_id_login": True,
         "module.employees": True,
+        # Phase 1-2 modules stay off until their phase gate (MODULE_REGISTRY §5).
+        "module.approvals": False,
     }
 
 

@@ -60,6 +60,7 @@ async def test_reads_a_role_with_its_grants_in_code_order(
     response = await client.get(f"{ROLES}/{role_id}", headers=admin.headers)
     assert response.status_code == 200
     assert response.json()["permissions"] == [
+        grant("approvals.tasks.act"),
         grant("employees.directory.view"),
         grant("organizations.view"),
     ]

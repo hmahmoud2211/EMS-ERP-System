@@ -16,6 +16,7 @@ from app.core.config import Settings
 from app.shared.models.idempotency import IdempotencyKey
 from app.shared.models.outbox import OutboxEvent, OutboxStatus
 from app.shared.registries import ModuleRegistry
+from app.shared.services.jobs import ScheduledJob
 from app.shared.services.outbox import EventType, emit
 from app.workers import runtime, tasks
 from app.workers.celery_app import DEFAULT_QUEUE, beat_schedule, celery_app
@@ -181,3 +182,40 @@ def test_the_beat_schedule_names_registered_tasks(settings: Settings) -> None:
     dispatch = schedule["outbox-dispatch"]
     assert dispatch["schedule"] == settings.outbox_poll_seconds
     assert dispatch["options"] == {"expires": settings.outbox_poll_seconds}
+
+
+def test_beat_runs_each_registered_job_through_one_task(settings: Settings) -> None:
+    async def nothing(_: runtime.SessionFactory, __: ModuleRegistry) -> int:
+        return 0
+
+    job = ScheduledJob("tests.tidy_up", timedelta(minutes=5), nothing)
+    entry = beat_schedule(settings, [job])["tests.tidy_up"]
+    assert entry == {
+        "task": "jobs.run",
+        "schedule": timedelta(minutes=5),
+        "args": ("tests.tidy_up",),
+        "options": {"expires": 300.0},
+    }
+    # The installed modules' jobs are on the worker's own schedule.
+    assert celery_app.conf.beat_schedule["approvals.escalate_overdue"]["task"] == "jobs.run"
+
+
+def test_the_job_task_runs_the_registered_job(
+    settings: Settings, monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture
+) -> None:
+    ran: list[ModuleRegistry] = []
+
+    async def count(session_factory: runtime.SessionFactory, registry: ModuleRegistry) -> int:
+        async with session_factory() as session:
+            await session.execute(select(1))
+        ran.append(registry)
+        return 3
+
+    registry = ModuleRegistry()
+    registry.add_scheduled_job("tests", ScheduledJob("tests.count", timedelta(minutes=1), count))
+    monkeypatch.setattr(runtime, "worker_settings", lambda: settings)
+    monkeypatch.setattr(runtime, "worker_registry", lambda: registry)
+    tasks.run_scheduled_job.apply(args=("tests.count",)).get()
+    assert ran == [registry]
+    tasks.run_scheduled_job.apply(args=("tests.uninstalled",)).get()
+    assert "unknown scheduled job" in caplog.text

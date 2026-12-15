@@ -57,11 +57,13 @@ class BootstrapService:
             self.session, organization_id
         )
         modules = [m for m in self.registry.modules if configuration.module_enabled(m)]
-        # A switched-off module's permissions are refused (`module_disabled`), so they aren't held.
+        # A switched-off module's permissions are refused (`module_disabled`), so they aren't held,
+        # and one that isn't installed has no endpoints to use them on.
         permissions = {
             code: scope
             for code, scope in access.permissions.items()
-            if configuration.module_enabled(code.partition(".")[0])
+            if (module_id := code.partition(".")[0]) in self.registry.modules
+            and configuration.module_enabled(module_id)
         }
         branding = BrandingRead(primary_color=None, secondary_color=None)
         if organization_id is not None:

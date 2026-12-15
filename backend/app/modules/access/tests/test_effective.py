@@ -81,7 +81,11 @@ async def test_an_employee_holds_the_employee_template(
     db_session: AsyncSession, registry: ModuleRegistry, layout: Layout
 ) -> None:
     held = await assert_parity(db_session, registry, layout.user_id, layout.organization_id)
-    assert held == {DIRECTORY: DataScope.ORGANIZATION, ORGANIZATIONS: DataScope.ORGANIZATION}
+    assert held == {
+        DIRECTORY: DataScope.ORGANIZATION,
+        ORGANIZATIONS: DataScope.ORGANIZATION,
+        "approvals.tasks.act": DataScope.ORGANIZATION,
+    }
 
 
 async def test_narrow_and_capped_assignments_match(

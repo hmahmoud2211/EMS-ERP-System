@@ -1,0 +1,162 @@
+"""Queries for workflow instances, their tasks, and their actions. Never commits (Rule §11).
+
+An action locks the instance first and its tasks second, the same order everywhere, so two
+approvers of one stage, or an approver and the escalation job, never interleave.
+"""
+
+import uuid
+from collections.abc import Collection
+from datetime import datetime
+from typing import Any
+
+from sqlalchemy import ColumnElement, Select, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.approvals.enums import OPEN_STATUSES, TaskStatus
+from app.modules.approvals.models import (
+    ApprovalDelegation,
+    WorkflowAction,
+    WorkflowInstance,
+    WorkflowTask,
+)
+from app.shared.services.query import ListQuery, Page, paginate
+
+
+def _locked[RowT: Any](statement: Select[RowT], lock: bool) -> Select[RowT]:
+    if not lock:
+        return statement
+    return statement.with_for_update().execution_options(populate_existing=True)
+
+
+def delegators_of(
+    organization_id: uuid.UUID, delegate_user_id: uuid.UUID, now: datetime
+) -> Select[uuid.UUID]:
+    """Whose tasks the user may act on now, through a running delegation."""
+    return select(ApprovalDelegation.delegator_user_id).where(
+        ApprovalDelegation.organization_id == organization_id,
+        ApprovalDelegation.delegate_user_id == delegate_user_id,
+        ApprovalDelegation.revoked_at.is_(None),
+        ApprovalDelegation.starts_at <= now,
+        ApprovalDelegation.ends_at > now,
+    )
+
+
+class InstanceRepository:
+    def __init__(self, session: AsyncSession, organization_id: uuid.UUID) -> None:
+        self.session = session
+        self.organization_id = organization_id
+
+    def _instances(self) -> Select[WorkflowInstance]:
+        return select(WorkflowInstance).where(
+            WorkflowInstance.organization_id == self.organization_id
+        )
+
+    async def instance(
+        self, instance_id: uuid.UUID, *, lock: bool = False
+    ) -> WorkflowInstance | None:
+        statement = self._instances().where(WorkflowInstance.id == instance_id)
+        return (await self.session.execute(_locked(statement, lock))).scalar_one_or_none()
+
+    async def open_for(
+        self, entity_type: str, entity_id: uuid.UUID, *, lock: bool = False
+    ) -> WorkflowInstance | None:
+        """The record's approval in progress (in review or returned), if any."""
+        statement = self._instances().where(
+            WorkflowInstance.entity_type == entity_type,
+            WorkflowInstance.entity_id == entity_id,
+            WorkflowInstance.status.in_(OPEN_STATUSES),
+        )
+        return (await self.session.execute(_locked(statement, lock))).scalar_one_or_none()
+
+    async def instances_by_id(
+        self, instance_ids: Collection[uuid.UUID]
+    ) -> dict[uuid.UUID, WorkflowInstance]:
+        if not instance_ids:
+            return {}
+        statement = self._instances().where(WorkflowInstance.id.in_(instance_ids))
+        rows = (await self.session.execute(statement)).scalars()
+        return {instance.id: instance for instance in rows}
+
+    async def visible_instance(
+        self, instance_id: uuid.UUID, visible: ColumnElement[bool] | None
+    ) -> WorkflowInstance | None:
+        statement = self._instances().where(WorkflowInstance.id == instance_id)
+        if visible is not None:
+            statement = statement.where(visible)
+        return (await self.session.execute(statement)).scalar_one_or_none()
+
+    async def page(
+        self, visible: ColumnElement[bool] | None, query: ListQuery
+    ) -> Page[WorkflowInstance]:
+        statement = self._instances()
+        if visible is not None:
+            statement = statement.where(visible)
+        return await paginate(self.session, statement, query)
+
+    def _tasks(self) -> Select[WorkflowTask]:
+        return select(WorkflowTask).where(WorkflowTask.organization_id == self.organization_id)
+
+    async def task(self, task_id: uuid.UUID, *, lock: bool = False) -> WorkflowTask | None:
+        statement = self._tasks().where(WorkflowTask.id == task_id)
+        return (await self.session.execute(_locked(statement, lock))).scalar_one_or_none()
+
+    async def tasks(
+        self, instance_id: uuid.UUID, *, pending: bool = False, lock: bool = False
+    ) -> list[WorkflowTask]:
+        statement = self._tasks().where(WorkflowTask.workflow_instance_id == instance_id)
+        if pending:
+            statement = statement.where(WorkflowTask.status == TaskStatus.PENDING)
+        statement = _locked(statement.order_by(WorkflowTask.id), lock)
+        return list((await self.session.execute(statement)).scalars())
+
+    async def inbox(
+        self, user_id: uuid.UUID, now: datetime, query: ListQuery
+    ) -> Page[WorkflowTask]:
+        """Tasks assigned to the user, or to someone whose delegation to them runs now, except
+        those of the user's own requests (SoD-01)."""
+        statement = (
+            self._tasks()
+            .join(WorkflowInstance, WorkflowInstance.id == WorkflowTask.workflow_instance_id)
+            .where(
+                or_(
+                    WorkflowTask.assignee_user_id == user_id,
+                    WorkflowTask.assignee_user_id.in_(
+                        delegators_of(self.organization_id, user_id, now)
+                    ),
+                ),
+                WorkflowInstance.requester_user_id != user_id,
+                or_(
+                    WorkflowInstance.prepared_by_user_id.is_(None),
+                    WorkflowInstance.prepared_by_user_id != user_id,
+                ),
+            )
+        )
+        return await paginate(self.session, statement, query)
+
+    async def unassigned(self, query: ListQuery) -> Page[WorkflowTask]:
+        statement = self._tasks().where(
+            WorkflowTask.status == TaskStatus.PENDING, WorkflowTask.assignee_user_id.is_(None)
+        )
+        return await paginate(self.session, statement, query)
+
+    async def acts_for(self, user_id: uuid.UUID, assignee_id: uuid.UUID, now: datetime) -> bool:
+        """Whether a delegation from the assignee to the user runs now."""
+        delegators = delegators_of(self.organization_id, user_id, now)
+        statement = select(
+            delegators.where(ApprovalDelegation.delegator_user_id == assignee_id).exists()
+        )
+        return bool((await self.session.execute(statement)).scalar_one())
+
+    async def actions(self, instance_id: uuid.UUID) -> list[WorkflowAction]:
+        statement = (
+            select(WorkflowAction)
+            .where(
+                WorkflowAction.organization_id == self.organization_id,
+                WorkflowAction.workflow_instance_id == instance_id,
+            )
+            .order_by(WorkflowAction.occurred_at, WorkflowAction.id)
+        )
+        return list((await self.session.execute(statement)).scalars())
+
+    def add(self, record: WorkflowInstance | WorkflowTask | WorkflowAction) -> None:
+        self.session.add(record)
