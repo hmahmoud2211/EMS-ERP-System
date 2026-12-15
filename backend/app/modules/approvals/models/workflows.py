@@ -11,6 +11,9 @@
 - `workflow_actions`: every action, append-only: who acted, on whose behalf, and why.
 - `approval_delegations`: a user's standing delegation of their tasks to another user.
 
+An instance and a delegation may name a request type (`requests.py`): a delegation limited to one
+covers only the tasks of its requests (D-090).
+
 Links between them are composite foreign keys on `(organization_id, <id>)`, so nothing points into
 another organization. Every change is in the audit trail.
 """
@@ -18,13 +21,12 @@ another organization. Every change is in the audit trail.
 import uuid
 from datetime import datetime
 from decimal import Decimal
-from typing import Any, Final
+from typing import Any
 
 from sqlalchemy import (
     CHAR,
     CheckConstraint,
     ForeignKey,
-    ForeignKeyConstraint,
     Index,
     Numeric,
     SmallInteger,
@@ -47,6 +49,15 @@ from app.modules.approvals.enums import (
     TaskStatus,
     VersionStatus,
 )
+from app.modules.approvals.models.columns import (
+    CODE_PATTERN,
+    COMMENT_MAX_LENGTH,
+    REFERENCE_MAX_LENGTH,
+    SLA_HOURS_RANGE,
+    STEP_ORDER_RANGE,
+    between,
+    same_organization,
+)
 from app.modules.users.interface import User
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
@@ -56,22 +67,7 @@ from app.shared.models.reference import Currency
 from app.shared.models.tenant import TenantMixin
 from app.shared.services.approvables import ENTITY_TYPE_PATTERN
 
-CODE_PATTERN: Final = "^[a-z][a-z0-9_]{1,59}$"
-STEP_ORDER_RANGE: Final = (1, 30)
-SLA_HOURS_RANGE: Final = (1, 2160)
-COMMENT_MAX_LENGTH: Final = 2000
-REFERENCE_MAX_LENGTH: Final = 64
 _OPEN = "status IN ('in_review', 'returned')"
-
-
-def _same_organization(column: str, table: str) -> ForeignKeyConstraint:
-    return ForeignKeyConstraint(
-        ["organization_id", column], [f"{table}.organization_id", f"{table}.id"]
-    )
-
-
-def _between(column: str, bounds: tuple[int, int]) -> CheckConstraint:
-    return CheckConstraint(f"{column} BETWEEN {bounds[0]} AND {bounds[1]}", name=f"{column}_range")
 
 
 class WorkflowDefinition(
@@ -110,7 +106,7 @@ class WorkflowVersion(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, Timestamp
     published_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey(User.id))
 
     __table_args__ = (
-        _same_organization("workflow_definition_id", "workflow_definitions"),
+        same_organization("workflow_definition_id", "workflow_definitions"),
         UniqueConstraint("workflow_definition_id", "version_no"),
         UniqueConstraint("organization_id", "id"),
         # At most one draft and one published version per workflow.
@@ -151,11 +147,11 @@ class WorkflowStep(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
     escalation_action: Mapped[str] = mapped_column(String(30))
 
     __table_args__ = (
-        _same_organization("workflow_version_id", "workflow_versions"),
+        same_organization("workflow_version_id", "workflow_versions"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "workflow_version_id", "step_order"),
-        _between("step_order", STEP_ORDER_RANGE),
-        _between("sla_hours", SLA_HOURS_RANGE),
+        between("step_order", STEP_ORDER_RANGE),
+        between("sla_hours", SLA_HOURS_RANGE),
         CheckConstraint(
             "escalation_action = 'none' OR sla_hours IS NOT NULL", name="escalation_needs_sla"
         ),
@@ -183,11 +179,14 @@ class WorkflowInstance(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Version
     currency_code: Mapped[str | None] = mapped_column(CHAR(3), ForeignKey(Currency.code))
     # The entity type's declared facts as submitted, for the conditions.
     facts: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
+    # The request type it was raised as, if any: delegations may be limited to one (D-090).
+    request_type_id: Mapped[uuid.UUID | None]
     submitted_at: Mapped[datetime] = mapped_column(server_default=func.now())
     completed_at: Mapped[datetime | None]
 
     __table_args__ = (
-        _same_organization("workflow_version_id", "workflow_versions"),
+        same_organization("workflow_version_id", "workflow_versions"),
+        same_organization("request_type_id", "request_types"),
         UniqueConstraint("organization_id", "id"),
         # One approval in progress per record.
         Index(
@@ -229,8 +228,8 @@ class WorkflowTask(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
     escalated_at: Mapped[datetime | None]
 
     __table_args__ = (
-        _same_organization("workflow_instance_id", "workflow_instances"),
-        _same_organization("workflow_step_id", "workflow_steps"),
+        same_organization("workflow_instance_id", "workflow_instances"),
+        same_organization("workflow_step_id", "workflow_steps"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "workflow_instance_id"),
         Index(None, "assignee_user_id", "status"),
@@ -263,8 +262,8 @@ class WorkflowAction(UuidPrimaryKeyMixin, TenantMixin, Base):
     occurred_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     __table_args__ = (
-        _same_organization("workflow_instance_id", "workflow_instances"),
-        _same_organization("workflow_task_id", "workflow_tasks"),
+        same_organization("workflow_instance_id", "workflow_instances"),
+        same_organization("workflow_task_id", "workflow_tasks"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "workflow_instance_id", "occurred_at"),
         CheckConstraint(f"char_length(comment) <= {COMMENT_MAX_LENGTH}", name="comment_length"),
@@ -283,8 +282,11 @@ class ApprovalDelegation(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, Timest
     starts_at: Mapped[datetime]
     ends_at: Mapped[datetime]
     revoked_at: Mapped[datetime | None]
+    # Null covers every task; otherwise only those of this request type's requests (D-090).
+    request_type_id: Mapped[uuid.UUID | None]
 
     __table_args__ = (
+        same_organization("request_type_id", "request_types"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "delegate_user_id"),
         Index(None, "organization_id", "delegator_user_id"),

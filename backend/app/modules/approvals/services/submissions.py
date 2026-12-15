@@ -49,6 +49,7 @@ class Submissions:
         instance.currency_code = subject.currency_code
         instance.reference = subject.reference
         instance.prepared_by_user_id = subject.prepared_by_user_id
+        instance.request_type_id = subject.request_type_id
 
     async def _open(
         self, entity_type: str, entity_id: uuid.UUID, organization_id: uuid.UUID

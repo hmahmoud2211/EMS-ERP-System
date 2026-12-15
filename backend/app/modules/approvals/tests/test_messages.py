@@ -24,6 +24,14 @@ KEYS = sorted(
         f"errors.approvals.condition_{name}"
         for name in ("unknown_fact", "operator", "currency", "value", "too_complex")
     }
+    # The form checks and the request-type checks name their keys too (D-090).
+    | {
+        f"errors.approvals.{name}"
+        for name in (
+            *("form_key_reserved", "form_amount", "form_bounds", "form_currency"),
+            *("unknown_entity_type", "request_type_workflow", "request_type_form"),
+        )
+    }
 )
 LOCALES = sorted(SUPPORTED_LOCALES)
 

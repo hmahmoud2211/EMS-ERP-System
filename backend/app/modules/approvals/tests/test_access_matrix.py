@@ -52,7 +52,7 @@ def _approver(
 
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
     assert {(e.method, e.path): e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 24
+    assert len(ENDPOINTS) == 46
 
 
 @each_endpoint
@@ -83,7 +83,7 @@ async def test_the_endpoint_permission_alone_is_enough(
 ) -> None:
     caller = _approver(grants, records, endpoint.permission)
     response = await send(client, endpoint, caller.headers, records)
-    assert response.status_code in {200, 201}, response.text
+    assert response.status_code in {200, 201, 204}, response.text
 
 
 @each_endpoint
@@ -140,15 +140,15 @@ async def test_a_narrow_grant(
     endpoint: ApprovalEndpoint,
     scope: DataScope,
 ) -> None:
-    """Workflow changes and the unassigned queue need an organization-wide grant. Oversight sees
-    only requesters in reach, and here the reach is empty. Acting on one's own tasks and
-    delegations, and reading workflows, need no scope at all."""
+    """Changes to workflows, forms and request types, and the unassigned queue, need an
+    organization-wide grant. Oversight sees only requesters in reach, and here the reach is empty.
+    Acting on one's own tasks, delegations and requests, and reading the set-up, need no scope."""
     caller = _approver(grants, records, endpoint.permission, scope=scope)
     response = await send(client, endpoint, caller.headers, records)
     if endpoint.name in ORGANIZATION_WIDE:
         assert error_code(response) == (403, "permission_denied")
     elif endpoint.resource != "instance":
-        assert response.status_code in {200, 201}, response.text
+        assert response.status_code in {200, 201, 204}, response.text
     elif endpoint.kind == "list":
         assert response.json()["items"] == []
     else:

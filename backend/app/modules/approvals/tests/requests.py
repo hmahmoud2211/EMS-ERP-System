@@ -1,0 +1,144 @@
+"""Generic-request records for tests: forms, request types, and requests (D-090).
+
+The records are made directly, as the services would leave them, so a test of one endpoint does not
+depend on the others.
+"""
+
+import uuid
+from datetime import UTC, datetime
+from typing import Any, Final
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.approvals.enums import RequestStatus, VersionStatus
+from app.modules.approvals.models import (
+    GENERIC_REQUEST,
+    FormDefinition,
+    FormVersion,
+    GenericRequest,
+    RequestType,
+)
+from app.modules.approvals.services.generic_hook import REQUEST_TYPE_FACT
+from app.modules.approvals.services.submissions import Submissions
+from app.modules.approvals.tests.support import Person
+from app.shared.registries import ModuleRegistry
+from app.shared.services.approvables import ApprovalSubject
+
+PURPOSE: Final = {"key": "purpose", "type": "text", "label_en": "Purpose", "required": True}
+VALUES: Final = {"purpose": "Synthetic purpose"}
+
+
+def section(*fields: dict[str, Any], key: str = "details") -> dict[str, Any]:
+    return {"key": key, "title_en": "Synthetic section", "fields": list(fields)}
+
+
+def form_schema(*fields: dict[str, Any]) -> dict[str, Any]:
+    return {"sections": [section(*(fields or (PURPOSE,)))]}
+
+
+async def form_version(
+    session: AsyncSession,
+    organization_id: uuid.UUID,
+    schema: dict[str, Any] | None = None,
+    *,
+    status: VersionStatus = VersionStatus.PUBLISHED,
+    definition_id: uuid.UUID | None = None,
+    version_no: int = 1,
+) -> FormVersion:
+    """A version of a new form, or of `definition_id`: by default published, with `PURPOSE`."""
+    if definition_id is None:
+        definition = FormDefinition(
+            id=uuid.uuid7(),
+            organization_id=organization_id,
+            code=f"synthetic_{uuid.uuid7().hex[-12:]}",
+            name_en="Synthetic form",
+        )
+        session.add(definition)
+        await session.flush()
+        definition_id = definition.id
+    published = status == VersionStatus.PUBLISHED
+    version = FormVersion(
+        id=uuid.uuid7(),
+        organization_id=organization_id,
+        form_definition_id=definition_id,
+        version_no=version_no,
+        status=status,
+        schema=form_schema() if schema is None else schema,
+        published_at=datetime.now(UTC) if published else None,
+    )
+    session.add(version)
+    await session.flush()
+    return version
+
+
+async def request_type(
+    session: AsyncSession,
+    organization_id: uuid.UUID,
+    workflow_id: uuid.UUID,
+    form_definition_id: uuid.UUID | None,
+    **values: Any,
+) -> RequestType:
+    defaults = {
+        "code": f"synthetic_{uuid.uuid7().hex[-12:]}",
+        "name_en": "Synthetic request type",
+        "entity_type": GENERIC_REQUEST,
+    }
+    record = RequestType(
+        id=uuid.uuid7(),
+        organization_id=organization_id,
+        form_definition_id=form_definition_id,
+        workflow_definition_id=workflow_id,
+        **(defaults | values),
+    )
+    session.add(record)
+    await session.flush()
+    return record
+
+
+async def draft_request(
+    session: AsyncSession,
+    kind: RequestType,
+    version: FormVersion,
+    requester: Person,
+    values: dict[str, Any] | None = None,
+    **state: Any,
+) -> GenericRequest:
+    """The requester's draft, with `VALUES` unless given: `state` sets other columns."""
+    record = GenericRequest(
+        id=uuid.uuid7(),
+        organization_id=kind.organization_id,
+        request_type_id=kind.id,
+        form_version_id=version.id,
+        requester_user_id=requester.user_id,
+        values=dict(VALUES) if values is None else values,
+        **({"status": RequestStatus.DRAFT} | state),
+    )
+    session.add(record)
+    await session.flush()
+    return record
+
+
+async def submitted_request(
+    session: AsyncSession,
+    registry: ModuleRegistry,
+    kind: RequestType,
+    version: FormVersion,
+    requester: Person,
+) -> GenericRequest:
+    """A request in review, as the service leaves it after its first submit (at version 1)."""
+    number = f"REQ-TEST-{uuid.uuid7().hex[-8:].upper()}"
+    submitted: dict[str, Any] = {"number": number, "submitted_at": datetime.now(UTC)}
+    record = await draft_request(
+        session, kind, version, requester, status=RequestStatus.IN_REVIEW, **submitted
+    )
+    subject = ApprovalSubject(
+        entity_type=GENERIC_REQUEST,
+        entity_id=record.id,
+        organization_id=kind.organization_id,
+        requester_user_id=requester.user_id,
+        reference=number,
+        facts={REQUEST_TYPE_FACT: kind.code},
+        request_type_id=kind.id,
+    )
+    await Submissions(session, registry).submit(subject, kind.workflow_definition_id)
+    return record

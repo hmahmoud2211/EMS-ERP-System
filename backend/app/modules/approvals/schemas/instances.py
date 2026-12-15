@@ -11,6 +11,7 @@ from pydantic import Field
 
 from app.modules.approvals.enums import ActionType, InstanceStatus, TaskStatus
 from app.modules.approvals.models import COMMENT_MAX_LENGTH
+from app.modules.approvals.schemas.generic_requests import GenericRequestDetail
 from app.modules.users.interface import UserSummary
 from app.shared.schemas.base import RequestSchema, ResponseSchema
 from app.shared.schemas.money import Money
@@ -70,11 +71,14 @@ class TaskListItem(TaskSummary):
 
 class TaskRead(TaskListItem):
     actions: list[ActionRead]
+    # The request itself, when it is a generic request (D-090); a module shows its own records.
+    generic_request: GenericRequestDetail | None
 
 
 class InstanceRead(InstanceSummary):
     tasks: list[TaskSummary]
     actions: list[ActionRead]
+    generic_request: GenericRequestDetail | None
 
 
 class DecisionRequest(RequestSchema):

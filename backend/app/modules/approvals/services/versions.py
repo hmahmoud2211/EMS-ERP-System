@@ -8,21 +8,19 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any
 
-from pydantic import TypeAdapter
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import AccessContext
 from app.modules.approvals.enums import VersionStatus
 from app.modules.approvals.exceptions import ApprovalsError, approvals_error
 from app.modules.approvals.models import WorkflowStep, WorkflowVersion
-from app.modules.approvals.schemas.conditions import Condition
+from app.modules.approvals.schemas.conditions import stored
 from app.modules.approvals.schemas.workflows import StepsReplace, StepWrite
 from app.modules.approvals.services.step_checks import StepChecker
 from app.modules.approvals.services.workflows import WorkflowService
 from app.shared.registries import ModuleRegistry
 from app.shared.services.records import found
 
-_CONDITION: TypeAdapter[Condition] = TypeAdapter(Condition)
 _COPIED = (
     "step_order",
     "parallel_mode",
@@ -106,13 +104,7 @@ class VersionService:
     def _values(self, step: StepWrite, config: dict[str, Any]) -> dict[str, Any]:
         values = step.model_dump(exclude={"condition", "resolver_config"})
         values["resolver_config"] = config
-        values["condition"] = (
-            None
-            if step.condition is None
-            else _CONDITION.dump_python(
-                step.condition, mode="json", by_alias=True, exclude_none=True
-            )
-        )
+        values["condition"] = None if step.condition is None else stored(step.condition)
         return values
 
     async def publish(self, version_id: uuid.UUID) -> tuple[WorkflowVersion, list[WorkflowStep]]:

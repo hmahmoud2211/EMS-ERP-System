@@ -20,6 +20,13 @@ CanViewWorkflows = Annotated[AccessContext, Depends(require_permission(permissio
 CanManageWorkflows = Annotated[
     AccessContext, Depends(require_permission(permissions.WORKFLOWS_MANAGE))
 ]
+CanCreateRequests = Annotated[
+    AccessContext, Depends(require_permission(permissions.REQUESTS_CREATE))
+]
+CanManageRequestTypes = Annotated[
+    AccessContext, Depends(require_permission(permissions.REQUEST_TYPES_MANAGE))
+]
+CanManageForms = Annotated[AccessContext, Depends(require_permission(permissions.FORMS_MANAGE))]
 
 
 def listed[ItemT: BaseModel](page: Page[Any], items: list[ItemT]) -> ListResponse[ItemT]:

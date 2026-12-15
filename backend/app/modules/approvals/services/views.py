@@ -17,6 +17,7 @@ from app.modules.approvals.schemas.instances import (
     TaskRead,
     TaskSummary,
 )
+from app.modules.approvals.services.request_views import RequestViews
 from app.modules.users.interface import UserSummary, user_summaries
 from app.shared.schemas.money import money
 from app.shared.services.scope import DataScope, OrgScope
@@ -26,6 +27,7 @@ class Views:
     def __init__(self, session: AsyncSession, organization_id: uuid.UUID) -> None:
         self.session = session
         self.instances = InstanceRepository(session, organization_id)
+        self.requests = RequestViews(session, organization_id)
         self.workflows = WorkflowRepository(
             session, OrgScope(organization_id, DataScope.ORGANIZATION)
         )
@@ -87,8 +89,11 @@ class Views:
     async def task(self, task: WorkflowTask, on_behalf_of: uuid.UUID | None) -> TaskRead:
         [item] = await self.task_items([task], {task.id: on_behalf_of})
         actions = await self.instances.actions(task.workflow_instance_id)
+        instance = await self.instances.instance(task.workflow_instance_id)
         return TaskRead(
-            **item.model_dump(), actions=[ActionRead.model_validate(a) for a in actions]
+            **item.model_dump(),
+            actions=[ActionRead.model_validate(a) for a in actions],
+            generic_request=await self.requests.detail_for(instance) if instance else None,
         )
 
     async def instance(self, instance: WorkflowInstance) -> InstanceRead:
@@ -100,6 +105,7 @@ class Views:
             **summary.model_dump(),
             tasks=[tasks_read[task.id] for task in tasks],
             actions=[ActionRead.model_validate(action) for action in actions],
+            generic_request=await self.requests.detail_for(instance),
         )
 
 

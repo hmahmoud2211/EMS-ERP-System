@@ -51,7 +51,9 @@ async def test_the_catalog_offers_the_registered_types_and_resolvers(
     assert response.status_code == 200
     body = response.json()
     types = {item["entity_type"]: item for item in body["entity_types"]}
-    assert set(types) == {TEST_TYPE, "approvals.test_other"}
+    assert set(types) == {TEST_TYPE, "approvals.test_other", "approvals.generic_request"}
+    generic = {fact["name"] for fact in types["approvals.generic_request"]["facts"]}
+    assert "request_type" in generic
     facts = {fact["name"]: fact for fact in types[TEST_TYPE]["facts"]}
     assert facts["category"] == {"name": "category", "kind": "choice", "choices": ["it", "travel"]}
     assert facts["amount"]["kind"] == "decimal"

@@ -4,6 +4,7 @@ delegator's tasks, on their behalf.
 Anyone may delegate their own tasks to someone else in the organization, and revoke it.
 `approvals.delegations.manage` also covers other people's delegations, such as for a manager who is
 away. A delegation is not passed on: a delegate's own delegate doesn't get the first one's tasks.
+One limited to a request type covers only the tasks of that type's requests (D-090).
 """
 
 import uuid
@@ -17,6 +18,7 @@ from app.core.permissions import AccessContext
 from app.modules.approvals import permissions
 from app.modules.approvals.models import ApprovalDelegation
 from app.modules.approvals.repositories.delegations import DelegationRepository
+from app.modules.approvals.repositories.requests import RequestRepository
 from app.modules.approvals.schemas.delegations import DelegationCreate
 from app.modules.approvals.services.routing import Router
 from app.shared.registries import ModuleRegistry
@@ -30,6 +32,7 @@ class DelegationService:
         self.access = access
         self.user_id = access.principal.user_id
         self.repository = DelegationRepository(session, access.organization_id)
+        self.requests = RequestRepository(session, access.organization_id)
         self.router = Router(session, registry)
         self.now = datetime.now(UTC)
 
@@ -54,6 +57,9 @@ class DelegationService:
         for field, person in people.items():
             if person not in staff:
                 details.append(field_detail(field, FieldErrorCode.INVALID_REFERENCE))
+        type_id = payload.request_type_id
+        if type_id is not None and await self.requests.request_type(type_id) is None:
+            details.append(field_detail("request_type_id", FieldErrorCode.INVALID_REFERENCE))
         if delegator == payload.delegate_user_id:
             key = "errors.approvals.delegate_self"
             details.append(
@@ -67,6 +73,7 @@ class DelegationService:
             delegate_user_id=payload.delegate_user_id,
             starts_at=payload.starts_at,
             ends_at=payload.ends_at,
+            request_type_id=type_id,
         )
         self.repository.add(delegation)
         await self.session.commit()

@@ -2046,6 +2046,300 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/form-definitions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approvals List Forms */
+        get: operations["approvals_list_forms"];
+        put?: never;
+        /**
+         * Approvals Create Form
+         * @description Creates the form with an empty draft, version 1.
+         */
+        post: operations["approvals_create_form"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/form-definitions/{definition_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approvals Get Form */
+        get: operations["approvals_get_form"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Approvals Update Form
+         * @description Names, and `active`: an inactive form takes no new requests.
+         */
+        patch: operations["approvals_update_form"];
+        trace?: never;
+    };
+    "/api/v1/form-definitions/{definition_id}/versions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approvals List Form Versions
+         * @description Newest first.
+         */
+        get: operations["approvals_list_form_versions"];
+        put?: never;
+        /**
+         * Approvals Create Form Draft
+         * @description A new draft with the published version's sections. `409 approvals.draft_exists` if the form
+         *     already has one.
+         */
+        post: operations["approvals_create_form_draft"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/form-versions/{version_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approvals Get Form Version */
+        get: operations["approvals_get_form_version"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/form-versions/{version_id}/sections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Approvals Replace Form Sections
+         * @description Replaces a draft's sections. Every problem in the form is reported at once (`422`).
+         */
+        put: operations["approvals_replace_form_sections"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/form-versions/{version_id}/actions/publish": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approvals Publish Form Version
+         * @description Freezes the draft and retires the published version. New requests use it; existing ones
+         *     keep theirs.
+         */
+        post: operations["approvals_publish_form_version"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/request-catalog": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approvals Get Request Catalog
+         * @description The request types that can take a request now, in display order.
+         */
+        get: operations["approvals_get_request_catalog"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/request-catalog/{request_type_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approvals Get Request Form
+         * @description A generic request type with its published form, to fill in a new request.
+         */
+        get: operations["approvals_get_request_form"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/request-types": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approvals List Request Types */
+        get: operations["approvals_list_request_types"];
+        put?: never;
+        /** Approvals Create Request Type */
+        post: operations["approvals_create_request_type"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/request-types/{request_type_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approvals Get Request Type */
+        get: operations["approvals_get_request_type"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Approvals Update Request Type
+         * @description `active: false` takes the type out of the catalog; requests already raised go on.
+         */
+        patch: operations["approvals_update_request_type"];
+        trace?: never;
+    };
+    "/api/v1/generic-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Approvals List Generic Requests
+         * @description The caller's own requests, newest first.
+         */
+        get: operations["approvals_list_generic_requests"];
+        put?: never;
+        /**
+         * Approvals Create Generic Request
+         * @description A draft, under the type's published form. Values may be partial; each one given must fit.
+         */
+        post: operations["approvals_create_generic_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/generic-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Approvals Get Generic Request */
+        get: operations["approvals_get_generic_request"];
+        put?: never;
+        post?: never;
+        /**
+         * Approvals Delete Generic Request
+         * @description Only a draft, which was never submitted.
+         */
+        delete: operations["approvals_delete_generic_request"];
+        options?: never;
+        head?: never;
+        /**
+         * Approvals Update Generic Request
+         * @description Replaces the values of a draft or a returned request.
+         */
+        patch: operations["approvals_update_generic_request"];
+        trace?: never;
+    };
+    "/api/v1/generic-requests/{request_id}/actions/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approvals Submit Generic Request
+         * @description Checks every value, numbers the request the first time, and sends it for approval. A
+         *     returned request goes back into review under the same workflow version.
+         */
+        post: operations["approvals_submit_generic_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/generic-requests/{request_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Approvals Cancel Generic Request
+         * @description Withdraws a returned request, or one in review where its workflow allows it.
+         */
+        post: operations["approvals_cancel_generic_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2097,14 +2391,24 @@ export interface components {
          */
         ActorType: "user" | "anonymous" | "system";
         /** AllOf */
-        AllOf: {
+        "AllOf-Input": {
             /** All */
-            all: components["schemas"]["Condition"][];
+            all: components["schemas"]["Condition-Input"][];
+        };
+        /** AllOf */
+        "AllOf-Output": {
+            /** All */
+            all: components["schemas"]["Condition-Output"][];
         };
         /** AnyOf */
-        AnyOf: {
+        "AnyOf-Input": {
             /** Any */
-            any: components["schemas"]["Condition"][];
+            any: components["schemas"]["Condition-Input"][];
+        };
+        /** AnyOf */
+        "AnyOf-Output": {
+            /** Any */
+            any: components["schemas"]["Condition-Output"][];
         };
         /**
          * ApprovableTypeRead
@@ -2125,6 +2429,24 @@ export interface components {
             entity_types: components["schemas"]["ApprovableTypeRead"][];
             /** Resolvers */
             resolvers: components["schemas"]["ResolverRead"][];
+        };
+        /** ApprovalStateRead */
+        ApprovalStateRead: {
+            /**
+             * Workflow Instance Id
+             * Format: uuid
+             */
+            workflow_instance_id: string;
+            status: components["schemas"]["InstanceStatus"];
+            /** Current Step Order */
+            current_step_order: number | null;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Completed At */
+            completed_at: string | null;
         };
         /**
          * AssignmentCreate
@@ -2472,6 +2794,64 @@ export interface components {
             /** Secondary Color */
             secondary_color: string | null;
         };
+        /**
+         * CatalogEntry
+         * @description A request type the caller may raise now: active, with an active, published workflow, and
+         *     for a generic request an active, published form.
+         */
+        CatalogEntry: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Icon */
+            icon: string | null;
+            /** Description En */
+            description_en: string | null;
+            /** Description Ar */
+            description_ar: string | null;
+            /** Entity Type */
+            entity_type: string;
+        };
+        /**
+         * CatalogForm
+         * @description An entry with the form a new request is filled in with: the published version.
+         */
+        CatalogForm: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Icon */
+            icon: string | null;
+            /** Description En */
+            description_en: string | null;
+            /** Description Ar */
+            description_ar: string | null;
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Form Version Id
+             * Format: uuid
+             */
+            form_version_id: string;
+            /** Sections */
+            sections: components["schemas"]["FormSection"][];
+        };
         /** ChainCheckRead */
         ChainCheckRead: {
             /**
@@ -2497,6 +2877,30 @@ export interface components {
         };
         /** @enum {string} */
         CheckStatus: "ok" | "unavailable";
+        /** CheckboxField */
+        CheckboxField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "checkbox";
+        };
         /**
          * ClientPlatform
          * @description From the `X-Client-Platform` header (API_CONVENTIONS §1).
@@ -2522,18 +2926,111 @@ export interface components {
              */
             currency?: string | null;
         };
-        Condition: components["schemas"]["Comparison"] | components["schemas"]["AllOf"] | components["schemas"]["AnyOf"] | components["schemas"]["NotOf"];
+        "Condition-Input": components["schemas"]["Comparison"] | components["schemas"]["AllOf-Input"] | components["schemas"]["AnyOf-Input"] | components["schemas"]["NotOf-Input"];
+        "Condition-Output": components["schemas"]["Comparison"] | components["schemas"]["AllOf-Output"] | components["schemas"]["AnyOf-Output"] | components["schemas"]["NotOf-Output"];
         /**
          * ConditionOperator
          * @enum {string}
          */
         ConditionOperator: "eq" | "ne" | "gt" | "gte" | "lt" | "lte" | "in" | "not_in";
         /**
+         * CurrencyField
+         * @description An amount in one of `currencies`. `is_amount` makes it the request's amount, which
+         *     approval limits compare; one field at most may be.
+         */
+        CurrencyField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "currency";
+            /**
+             * Currencies
+             * @example [
+             *       "EGP"
+             *     ]
+             */
+            currencies: string[];
+            /** Min */
+            min?: number | string | null;
+            /** Max */
+            max?: number | string | null;
+            /**
+             * Is Amount
+             * @default false
+             */
+            is_amount: boolean;
+        };
+        /**
          * DataScope
          * @description How far a permission reaches (PERMISSIONS §3). `all` spans every organization.
          * @enum {string}
          */
         DataScope: "own" | "team" | "project" | "department" | "branch" | "organization" | "all";
+        /** DateField */
+        DateField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "date";
+        };
+        /** DateRangeField */
+        DateRangeField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "date_range";
+        };
         /**
          * DecisionRequest
          * @description `approve` takes an optional comment.
@@ -2545,7 +3042,8 @@ export interface components {
         /**
          * DelegationCreate
          * @description `delegator_user_id` defaults to the caller. Delegating someone else's tasks needs
-         *     `approvals.delegations.manage`.
+         *     `approvals.delegations.manage`. With `request_type_id`, only the tasks of that request type's
+         *     requests are delegated (D-090).
          */
         DelegationCreate: {
             /** Delegator User Id */
@@ -2565,6 +3063,8 @@ export interface components {
              * Format: date-time
              */
             ends_at: string;
+            /** Request Type Id */
+            request_type_id?: string | null;
         };
         /** DelegationRead */
         DelegationRead: {
@@ -2595,6 +3095,8 @@ export interface components {
             ends_at: string;
             /** Revoked At */
             revoked_at: string | null;
+            /** Request Type Id */
+            request_type_id: string | null;
             /** Created By Id */
             created_by_id: string | null;
             /**
@@ -2618,6 +3120,33 @@ export interface components {
             branch_id?: string | null;
             /** Parent Id */
             parent_id?: string | null;
+        };
+        /**
+         * DepartmentField
+         * @description An active department of the organization, by id.
+         */
+        DepartmentField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "department";
         };
         /** DepartmentRead */
         DepartmentRead: {
@@ -2680,6 +3209,7 @@ export interface components {
             /** Parent Id */
             parent_id?: string | null;
         };
+        Description: string;
         /** DirectoryEntry */
         DirectoryEntry: {
             /**
@@ -2698,6 +3228,7 @@ export interface components {
             department: components["schemas"]["DepartmentSummary"];
             job_position: components["schemas"]["JobPositionSummary"] | null;
         };
+        DisplayOrder: number;
         /** DocumentSequenceRead */
         DocumentSequenceRead: {
             /**
@@ -2755,6 +3286,30 @@ export interface components {
              */
             padding: number;
             reset_policy: components["schemas"]["ResetPolicy"];
+        };
+        /** EmailField */
+        EmailField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "email";
         };
         /** EmailVerificationConfirm */
         EmailVerificationConfirm: {
@@ -2815,6 +3370,33 @@ export interface components {
              * Format: date
              */
             joined_on: string;
+        };
+        /**
+         * EmployeeField
+         * @description An active employee of the organization, by id.
+         */
+        EmployeeField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "employee";
         };
         /** EmployeeListItem */
         EmployeeListItem: {
@@ -3055,6 +3637,265 @@ export interface components {
          */
         FieldErrorCode: "required" | "invalid_format" | "too_short" | "too_long" | "out_of_range" | "invalid_choice" | "not_unique" | "invalid_reference" | "inactive_reference" | "unknown_field" | "incorrect" | "password_reused" | "too_common" | "missing_characters";
         /**
+         * FormDefinitionCreate
+         * @description At least one name is required. Creating a form also creates its first, empty draft.
+         */
+        FormDefinitionCreate: {
+            /**
+             * Code
+             * @example business_trip
+             */
+            code: string;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+        };
+        /** FormDefinitionRead */
+        FormDefinitionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Active */
+            active: boolean;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** FormDefinitionUpdate */
+        FormDefinitionUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Active */
+            active?: boolean | null;
+        };
+        FormField: components["schemas"]["TextField"] | components["schemas"]["EmailField"] | components["schemas"]["PhoneField"] | components["schemas"]["NumberField"] | components["schemas"]["CurrencyField"] | components["schemas"]["DateField"] | components["schemas"]["TimeField"] | components["schemas"]["DateRangeField"] | components["schemas"]["SelectField"] | components["schemas"]["MultiSelectField"] | components["schemas"]["RadioField"] | components["schemas"]["CheckboxField"] | components["schemas"]["SwitchField"] | components["schemas"]["EmployeeField"] | components["schemas"]["DepartmentField"];
+        /**
+         * FormSchema
+         * @description A draft may have no section yet; a published version has at least one.
+         */
+        FormSchema: {
+            /** Sections */
+            sections?: components["schemas"]["FormSection"][];
+        };
+        /** FormSection */
+        FormSection: {
+            /**
+             * Key
+             * @example trip
+             */
+            key: string;
+            title_en?: components["schemas"]["Label"] | null;
+            title_ar?: components["schemas"]["Label"] | null;
+            /** Fields */
+            fields: components["schemas"]["FormField"][];
+        };
+        /** FormVersionListItem */
+        FormVersionListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Form Definition Id
+             * Format: uuid
+             */
+            form_definition_id: string;
+            /** Version No */
+            version_no: number;
+            status: components["schemas"]["VersionStatus"];
+            /** Published At */
+            published_at: string | null;
+            /** Published By Id */
+            published_by_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** FormVersionRead */
+        FormVersionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Form Definition Id
+             * Format: uuid
+             */
+            form_definition_id: string;
+            /** Version No */
+            version_no: number;
+            status: components["schemas"]["VersionStatus"];
+            /** Published At */
+            published_at: string | null;
+            /** Published By Id */
+            published_by_id: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Sections */
+            sections: components["schemas"]["FormSection"][];
+        };
+        /** GenericRequestCancel */
+        GenericRequestCancel: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Comment */
+            comment?: string | null;
+        };
+        /**
+         * GenericRequestCreate
+         * @description A draft of an available request type. Its values may be partial until it is submitted.
+         */
+        GenericRequestCreate: {
+            /**
+             * Request Type Id
+             * Format: uuid
+             */
+            request_type_id: string;
+            /**
+             * Values
+             * @example {
+             *       "destination": "Alexandria",
+             *       "trip_type": "domestic"
+             *     }
+             */
+            values?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * GenericRequestDetail
+         * @description What an approver or an overseer sees of a generic request beside its approval.
+         */
+        GenericRequestDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string | null;
+            request_type: components["schemas"]["RequestTypeSummary"];
+            /** Values */
+            values: {
+                [key: string]: unknown;
+            };
+            form: components["schemas"]["RequestForm"];
+        };
+        /** GenericRequestListItem */
+        GenericRequestListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string | null;
+            request_type: components["schemas"]["RequestTypeSummary"];
+            status: components["schemas"]["RequestStatus"];
+            amount: components["schemas"]["Money"] | null;
+            /** Submitted At */
+            submitted_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** GenericRequestRead */
+        GenericRequestRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string | null;
+            request_type: components["schemas"]["RequestTypeSummary"];
+            status: components["schemas"]["RequestStatus"];
+            amount: components["schemas"]["Money"] | null;
+            /** Submitted At */
+            submitted_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Values */
+            values: {
+                [key: string]: unknown;
+            };
+            form: components["schemas"]["RequestForm"];
+            approval: components["schemas"]["ApprovalStateRead"] | null;
+            /** Version */
+            version: number;
+        };
+        /**
+         * GenericRequestUpdate
+         * @description Replaces the values of a draft or returned request.
+         */
+        GenericRequestUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /**
+             * Values
+             * @example {
+             *       "destination": "Alexandria",
+             *       "trip_type": "domestic"
+             *     }
+             */
+            values: {
+                [key: string]: unknown;
+            };
+        };
+        /**
          * HandOverRequest
          * @description `delegate` (by the assignee) and `reassign` (by an administrator).
          */
@@ -3075,6 +3916,9 @@ export interface components {
                 [key: string]: components["schemas"]["CheckStatus"];
             } | null;
         };
+        Help: string;
+        /** @example airplane */
+        Icon: string;
         /** InstanceRead */
         InstanceRead: {
             /**
@@ -3123,6 +3967,7 @@ export interface components {
             tasks: components["schemas"]["TaskSummary"][];
             /** Actions */
             actions: components["schemas"]["ActionRead"][];
+            generic_request: components["schemas"]["GenericRequestDetail"] | null;
         };
         /**
          * InstanceStatus
@@ -3254,6 +4099,7 @@ export interface components {
             /** Department Id */
             department_id?: string | null;
         };
+        Label: string;
         /** ListResponse[AssignmentRead] */
         ListResponse_AssignmentRead_: {
             /** Items */
@@ -3296,6 +4142,18 @@ export interface components {
             items: components["schemas"]["EmployeeListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[FormDefinitionRead] */
+        ListResponse_FormDefinitionRead_: {
+            /** Items */
+            items: components["schemas"]["FormDefinitionRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[GenericRequestListItem] */
+        ListResponse_GenericRequestListItem_: {
+            /** Items */
+            items: components["schemas"]["GenericRequestListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[InstanceSummary] */
         ListResponse_InstanceSummary_: {
             /** Items */
@@ -3324,6 +4182,12 @@ export interface components {
         ListResponse_PermissionRead_: {
             /** Items */
             items: components["schemas"]["PermissionRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[RequestTypeRead] */
+        ListResponse_RequestTypeRead_: {
+            /** Items */
+            items: components["schemas"]["RequestTypeRead"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[RoleListItem] */
@@ -3592,6 +4456,34 @@ export interface components {
              */
             currency: string;
         };
+        /** MultiSelectField */
+        MultiSelectField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "multi_select";
+            /** Options */
+            options: components["schemas"]["Option"][];
+            /** Max Items */
+            max_items?: number | null;
+        };
         /**
          * NextNumber
          * @description For continuing a series begun elsewhere, or for skipping ahead where gaps are allowed.
@@ -3604,8 +4496,55 @@ export interface components {
             next_number: number;
         };
         /** NotOf */
-        NotOf: {
-            not: components["schemas"]["Condition"];
+        "NotOf-Input": {
+            not: components["schemas"]["Condition-Input"];
+        };
+        /** NotOf */
+        "NotOf-Output": {
+            not: components["schemas"]["Condition-Output"];
+        };
+        /** NumberField */
+        NumberField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "number";
+            /** Min */
+            min?: number | string | null;
+            /** Max */
+            max?: number | string | null;
+            /**
+             * Decimals
+             * @default 0
+             */
+            decimals: number;
+        };
+        /** Option */
+        Option: {
+            /**
+             * Value
+             * @example domestic
+             */
+            value: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
         };
         /**
          * OrganizationCreate
@@ -3903,6 +4842,56 @@ export interface components {
             /** Scope Applicable */
             scope_applicable: boolean;
         };
+        /** PhoneField */
+        PhoneField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "phone";
+        };
+        /** RadioField */
+        RadioField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "radio";
+            /** Options */
+            options: components["schemas"]["Option"][];
+        };
         /**
          * ReasonRequest
          * @description `reject` and `return` need the reason, for the requester.
@@ -3958,6 +4947,145 @@ export interface components {
             managers: components["schemas"]["DirectoryEntry"][];
             /** Direct Reports */
             direct_reports: components["schemas"]["DirectoryEntry"][];
+        };
+        /** RequestCatalog */
+        RequestCatalog: {
+            /** Items */
+            items: components["schemas"]["CatalogEntry"][];
+        };
+        /** RequestForm */
+        RequestForm: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Version No */
+            version_no: number;
+            /** Sections */
+            sections: components["schemas"]["FormSection"][];
+        };
+        /**
+         * RequestStatus
+         * @description A generic request's own status (D-090). `in_review` covers its approval, from submission.
+         * @enum {string}
+         */
+        RequestStatus: "draft" | "in_review" | "returned" | "approved" | "rejected" | "cancelled";
+        /**
+         * RequestTypeCreate
+         * @description At least one name is required. A generic request type names its form; a module's own
+         *     record type has none. The workflow must route the same entity type.
+         */
+        RequestTypeCreate: {
+            /**
+             * Code
+             * @example business_trip
+             */
+            code: string;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            description_en?: components["schemas"]["Description"] | null;
+            description_ar?: components["schemas"]["Description"] | null;
+            /**
+             * Entity Type
+             * @default approvals.generic_request
+             */
+            entity_type: string;
+            /** Form Definition Id */
+            form_definition_id?: string | null;
+            /**
+             * Workflow Definition Id
+             * Format: uuid
+             */
+            workflow_definition_id: string;
+            icon?: components["schemas"]["Icon"] | null;
+            /** @default 0 */
+            display_order: components["schemas"]["DisplayOrder"];
+        };
+        /** RequestTypeRead */
+        RequestTypeRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Icon */
+            icon: string | null;
+            /** Description En */
+            description_en: string | null;
+            /** Description Ar */
+            description_ar: string | null;
+            /** Entity Type */
+            entity_type: string;
+            /** Form Definition Id */
+            form_definition_id: string | null;
+            /**
+             * Workflow Definition Id
+             * Format: uuid
+             */
+            workflow_definition_id: string;
+            /** Display Order */
+            display_order: number;
+            /** Active */
+            active: boolean;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** RequestTypeSummary */
+        RequestTypeSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Icon */
+            icon: string | null;
+        };
+        /** RequestTypeUpdate */
+        RequestTypeUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            description_en?: components["schemas"]["Description"] | null;
+            description_ar?: components["schemas"]["Description"] | null;
+            /** Form Definition Id */
+            form_definition_id?: string | null;
+            /** Workflow Definition Id */
+            workflow_definition_id?: string | null;
+            icon?: components["schemas"]["Icon"] | null;
+            display_order?: components["schemas"]["DisplayOrder"] | null;
+            /** Active */
+            active?: boolean | null;
         };
         /**
          * ResetPolicy
@@ -4152,6 +5280,37 @@ export interface components {
          * @enum {string}
          */
         SecuritySeverity: "info" | "warning" | "high" | "critical";
+        /** SelectField */
+        SelectField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "select";
+            /** Options */
+            options: components["schemas"]["Option"][];
+            /**
+             * Searchable
+             * @default false
+             */
+            searchable: boolean;
+        };
         /**
          * SessionList
          * @description Every live session of the user; there are few, so the list is not paginated.
@@ -4248,7 +5407,7 @@ export interface components {
             resolver_config?: {
                 [key: string]: unknown;
             };
-            condition?: components["schemas"]["Condition"] | null;
+            condition?: components["schemas"]["Condition-Input"] | null;
             /** Sla Hours */
             sla_hours?: number | null;
             /** @default none */
@@ -4274,6 +5433,30 @@ export interface components {
              * @description Why the account is suspended
              */
             reason: string;
+        };
+        /** SwitchField */
+        SwitchField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "switch";
         };
         /**
          * TaskListItem
@@ -4344,6 +5527,7 @@ export interface components {
             instance: components["schemas"]["InstanceSummary"];
             /** Actions */
             actions: components["schemas"]["ActionRead"][];
+            generic_request: components["schemas"]["GenericRequestDetail"] | null;
         };
         /**
          * TaskStatus
@@ -4457,6 +5641,40 @@ export interface components {
             department_id?: string | null;
         };
         Text: string;
+        /** TextField */
+        TextField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "text";
+            /**
+             * Max Length
+             * @default 200
+             */
+            max_length: number;
+            /**
+             * Multiline
+             * @default false
+             */
+            multiline: boolean;
+        };
         TextList: components["schemas"]["Text"][];
         /**
          * ThemePreference
@@ -4464,6 +5682,30 @@ export interface components {
          * @enum {string}
          */
         ThemePreference: "light" | "dark" | "system";
+        /** TimeField */
+        TimeField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "time";
+        };
         /** TimeZoneList */
         TimeZoneList: {
             /**
@@ -16179,6 +17421,12 @@ export interface operations {
                 ends_at__lte?: string;
                 /** @description Filter: ends_at ne */
                 ends_at__ne?: string[];
+                /** @description Filter: request_type_id eq */
+                request_type_id?: string[];
+                /** @description Filter: request_type_id isnull */
+                request_type_id__isnull?: boolean;
+                /** @description Filter: request_type_id ne */
+                request_type_id__ne?: string[];
             };
             header?: {
                 /** @description The active organization (API_CONVENTIONS §8) */
@@ -16365,6 +17613,1939 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DelegationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_list_forms: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: code, created_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: active eq */
+                active?: boolean[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_FormDefinitionRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_create_form: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormDefinitionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDefinitionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_get_form: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                definition_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDefinitionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_update_form: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                definition_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormDefinitionUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormDefinitionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_list_form_versions: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                definition_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormVersionListItem"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_create_form_draft: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                definition_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormVersionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_get_form_version: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormVersionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_replace_form_sections: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FormSchema"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormVersionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_publish_form_version: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                version_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FormVersionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_get_request_catalog: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestCatalog"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_get_request_form: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CatalogForm"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_list_request_types: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: code, display_order */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: active eq */
+                active?: boolean[];
+                /** @description Filter: entity_type eq */
+                entity_type?: string[];
+                /** @description Filter: entity_type ne */
+                entity_type__ne?: string[];
+                /** @description Filter: workflow_definition_id eq */
+                workflow_definition_id?: string[];
+                /** @description Filter: workflow_definition_id ne */
+                workflow_definition_id__ne?: string[];
+                /** @description Filter: form_definition_id eq */
+                form_definition_id?: string[];
+                /** @description Filter: form_definition_id isnull */
+                form_definition_id__isnull?: boolean;
+                /** @description Filter: form_definition_id ne */
+                form_definition_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_RequestTypeRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_create_request_type: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestTypeCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTypeRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_get_request_type: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTypeRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_update_request_type: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_type_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RequestTypeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RequestTypeRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_list_generic_requests: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, submitted_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("draft" | "in_review" | "returned" | "approved" | "rejected" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("draft" | "in_review" | "returned" | "approved" | "rejected" | "cancelled")[];
+                /** @description Filter: request_type_id eq */
+                request_type_id?: string[];
+                /** @description Filter: request_type_id ne */
+                request_type_id__ne?: string[];
+                /** @description Filter: submitted_at eq */
+                submitted_at?: string[];
+                /** @description Filter: submitted_at gt */
+                submitted_at__gt?: string;
+                /** @description Filter: submitted_at gte */
+                submitted_at__gte?: string;
+                /** @description Filter: submitted_at isnull */
+                submitted_at__isnull?: boolean;
+                /** @description Filter: submitted_at lt */
+                submitted_at__lt?: string;
+                /** @description Filter: submitted_at lte */
+                submitted_at__lte?: string;
+                /** @description Filter: submitted_at ne */
+                submitted_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_GenericRequestListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_create_generic_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_get_generic_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_delete_generic_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_update_generic_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericRequestUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_submit_generic_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    approvals_cancel_generic_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GenericRequestCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GenericRequestRead"];
                 };
             };
             /** @description Bad Request */

@@ -160,7 +160,13 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "employee": (
         False,
         "internal",
-        at(ORG, "organizations.view", "employees.directory.view", "approvals.tasks.act"),
+        at(
+            ORG,
+            "organizations.view",
+            "employees.directory.view",
+            "approvals.tasks.act",
+            "approvals.requests.create",
+        ),
     ),
     "auditor": (
         True,

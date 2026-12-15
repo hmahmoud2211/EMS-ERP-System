@@ -38,13 +38,13 @@ class TaskService:
         self.views = Views(session, access.organization_id)
         self.now = datetime.now(UTC)
 
-    async def _acts_for(self, task: WorkflowTask) -> uuid.UUID | None:
+    async def _acts_for(self, task: WorkflowTask, instance: WorkflowInstance) -> uuid.UUID | None:
         """The assignee the caller acts for: None for their own task; `404` if they can't act."""
         assignee = task.assignee_user_id
         if assignee == self.user_id:
             return None
         if assignee is not None and await self.repository.acts_for(
-            self.user_id, assignee, self.now
+            self.user_id, assignee, self.now, instance.request_type_id
         ):
             return assignee
         raise AppError(ErrorCode.NOT_FOUND)
@@ -64,7 +64,8 @@ class TaskService:
 
     async def get(self, task_id: uuid.UUID) -> TaskRead:
         task = found(await self.repository.task(task_id))
-        return await self.views.task(task, await self._acts_for(task))
+        instance = found(await self.repository.instance(task.workflow_instance_id))
+        return await self.views.task(task, await self._acts_for(task, instance))
 
     async def _locked(
         self, task_id: uuid.UUID
@@ -83,7 +84,7 @@ class TaskService:
     ) -> TaskRead:
         """Approve, reject, return, delegate, or comment, as the assignee or their delegate."""
         instance, tasks, task = await self._locked(task_id)
-        on_behalf_of = await self._acts_for(task)
+        on_behalf_of = await self._acts_for(task, instance)
         if self.user_id in excluded(instance):
             raise AppError(ErrorCode.SELF_APPROVAL_FORBIDDEN)
         engine = Engine(self.session, self.registry, self.now)

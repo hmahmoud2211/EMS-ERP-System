@@ -197,6 +197,7 @@ async def test_the_people_get_their_roles_access(
     assert not access.mfa_enrollment_required
     # No role of their own: the employee template, over their organization.
     assert access.permissions == {
+        "approvals.requests.create": DataScope.ORGANIZATION,
         "approvals.tasks.act": DataScope.ORGANIZATION,
         "employees.directory.view": DataScope.ORGANIZATION,
         "organizations.view": DataScope.ORGANIZATION,

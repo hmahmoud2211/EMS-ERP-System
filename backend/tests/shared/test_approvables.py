@@ -104,5 +104,5 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
     }
     assert set(registry.scheduled_jobs) == {"approvals.escalate_overdue"}
     assert registry.scheduled_jobs["approvals.escalate_overdue"].every == timedelta(minutes=15)
-    # No module routes records for approval yet: request types come with P2-04.
-    assert registry.approvals.types == {}
+    # `approvals` routes its own generic requests (D-090); other modules' records come later.
+    assert set(registry.approvals.types) == {"approvals.generic_request"}

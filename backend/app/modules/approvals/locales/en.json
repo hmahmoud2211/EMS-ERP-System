@@ -5,14 +5,21 @@
         "act": "Act on approval tasks assigned or delegated to you, and delegate your own tasks"
       },
       "requests": {
-        "view": "View approval requests and their history, within the grant's scope"
+        "view": "View approval requests and their history, within the grant's scope",
+        "create": "Raise your own requests of the organization's request types, and follow them"
       },
       "workflows": {
-        "view": "View approval workflows, with their versions and steps",
+        "view": "View the approval configuration: workflows with their versions and steps, request types, and forms",
         "manage": "Create and change approval workflows, publish their versions, and assign tasks nobody could be given"
       },
       "delegations": {
         "manage": "Manage other users' approval delegations"
+      },
+      "request_types": {
+        "manage": "Create and change request types: their form, workflow, and place in the catalog"
+      },
+      "forms": {
+        "manage": "Create and change request forms, and publish their versions"
       }
     }
   },
@@ -23,8 +30,8 @@
       "already_submitted": "This record already has an approval in progress.",
       "not_submitted": "This record has no approval in progress.",
       "version_not_draft": "Only a draft version can be changed or published.",
-      "draft_exists": "This workflow already has a draft version.",
-      "version_empty": "A version needs at least one step before it can be published.",
+      "draft_exists": "This already has a draft version.",
+      "version_empty": "A version needs at least one step, or a form at least one section, before it can be published.",
       "cancel_in_review_forbidden": "This request can't be withdrawn while it is in review.",
       "ineligible_approver": "This person can't approve this request.",
       "unknown_entity_type": "No installed module offers this kind of record for approval.",
@@ -39,7 +46,15 @@
       "resolver_unknown_user": "This account can't approve requests.",
       "stage_mode_mismatch": "Steps that run together must agree: all need every approval, or all need just one.",
       "escalation_needs_sla": "Escalation needs a deadline in hours.",
-      "delegate_self": "Choose someone other than the person delegating."
+      "delegate_self": "Choose someone other than the person delegating.",
+      "request_type_unavailable": "This request type can't take new requests: it, its form, or its workflow is switched off or unpublished.",
+      "request_not_editable": "Only a draft or a returned request can be changed, and only a draft deleted.",
+      "form_key_reserved": "This key is reserved for the request's amount and currency.",
+      "form_amount": "Only one field can be the request's amount.",
+      "form_bounds": "The maximum can't be less than the minimum.",
+      "form_currency": "This currency isn't active.",
+      "request_type_workflow": "This workflow routes another kind of record.",
+      "request_type_form": "A generic request type needs a form, and other request types can't have one."
     }
   }
 }

@@ -82,3 +82,48 @@ TASK = StateMachine(
     Transition("skip", {TaskStatus.PENDING}, TaskStatus.SKIPPED),
     Transition("cancel", {TaskStatus.PENDING}, TaskStatus.CANCELLED),
 )
+
+
+class RequestStatus(StrEnum):
+    """A generic request's own status (D-090). `in_review` covers its approval, from submission."""
+
+    DRAFT = "draft"
+    IN_REVIEW = "in_review"
+    RETURNED = "returned"
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    CANCELLED = "cancelled"
+
+
+# The engine's outcomes move a generic request; its requester only creates, edits, and submits it.
+REQUEST = StateMachine(
+    Transition("submit", {RequestStatus.DRAFT, RequestStatus.RETURNED}, RequestStatus.IN_REVIEW),
+    Transition("approve", {RequestStatus.IN_REVIEW}, RequestStatus.APPROVED),
+    Transition("reject", {RequestStatus.IN_REVIEW}, RequestStatus.REJECTED),
+    Transition("return", {RequestStatus.IN_REVIEW}, RequestStatus.RETURNED),
+    Transition(
+        "cancel", {RequestStatus.IN_REVIEW, RequestStatus.RETURNED}, RequestStatus.CANCELLED
+    ),
+)
+EDITABLE_STATUSES = (RequestStatus.DRAFT, RequestStatus.RETURNED)
+
+
+class FieldType(StrEnum):
+    """The dynamic-form field types the app renders (Rule §14, D-090). Unknown types are refused
+    when a form is saved, and ignored by the app."""
+
+    TEXT = "text"
+    EMAIL = "email"
+    PHONE = "phone"
+    NUMBER = "number"
+    CURRENCY = "currency"
+    DATE = "date"
+    TIME = "time"
+    DATE_RANGE = "date_range"
+    SELECT = "select"
+    MULTI_SELECT = "multi_select"
+    RADIO = "radio"
+    CHECKBOX = "checkbox"
+    SWITCH = "switch"
+    EMPLOYEE = "employee"
+    DEPARTMENT = "department"

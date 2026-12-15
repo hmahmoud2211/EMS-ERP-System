@@ -11,6 +11,7 @@ from typing import Any
 
 from sqlalchemy import ColumnElement, Select, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import QueryableAttribute
 
 from app.modules.approvals.enums import OPEN_STATUSES, TaskStatus
 from app.modules.approvals.models import (
@@ -29,15 +30,23 @@ def _locked[RowT: Any](statement: Select[RowT], lock: bool) -> Select[RowT]:
 
 
 def delegators_of(
-    organization_id: uuid.UUID, delegate_user_id: uuid.UUID, now: datetime
+    organization_id: uuid.UUID,
+    delegate_user_id: uuid.UUID,
+    now: datetime,
+    request_type_id: QueryableAttribute[uuid.UUID | None] | uuid.UUID | None,
 ) -> Select[uuid.UUID]:
-    """Whose tasks the user may act on now, through a running delegation."""
+    """Whose tasks of a request of `request_type_id` the user may act on now, through a running
+    delegation: one for every request type, or for that one (D-090)."""
     return select(ApprovalDelegation.delegator_user_id).where(
         ApprovalDelegation.organization_id == organization_id,
         ApprovalDelegation.delegate_user_id == delegate_user_id,
         ApprovalDelegation.revoked_at.is_(None),
         ApprovalDelegation.starts_at <= now,
         ApprovalDelegation.ends_at > now,
+        or_(
+            ApprovalDelegation.request_type_id.is_(None),
+            ApprovalDelegation.request_type_id == request_type_id,
+        ),
     )
 
 
@@ -67,6 +76,19 @@ class InstanceRepository:
             WorkflowInstance.status.in_(OPEN_STATUSES),
         )
         return (await self.session.execute(_locked(statement, lock))).scalar_one_or_none()
+
+    async def latest_for(self, entity_type: str, entity_id: uuid.UUID) -> WorkflowInstance | None:
+        """The record's latest approval, whatever its status."""
+        statement = (
+            self._instances()
+            .where(
+                WorkflowInstance.entity_type == entity_type,
+                WorkflowInstance.entity_id == entity_id,
+            )
+            .order_by(WorkflowInstance.submitted_at.desc(), WorkflowInstance.id.desc())
+            .limit(1)
+        )
+        return (await self.session.execute(statement)).scalar_one_or_none()
 
     async def instances_by_id(
         self, instance_ids: Collection[uuid.UUID]
@@ -121,7 +143,9 @@ class InstanceRepository:
                 or_(
                     WorkflowTask.assignee_user_id == user_id,
                     WorkflowTask.assignee_user_id.in_(
-                        delegators_of(self.organization_id, user_id, now)
+                        delegators_of(
+                            self.organization_id, user_id, now, WorkflowInstance.request_type_id
+                        )
                     ),
                 ),
                 WorkflowInstance.requester_user_id != user_id,
@@ -139,9 +163,15 @@ class InstanceRepository:
         )
         return await paginate(self.session, statement, query)
 
-    async def acts_for(self, user_id: uuid.UUID, assignee_id: uuid.UUID, now: datetime) -> bool:
-        """Whether a delegation from the assignee to the user runs now."""
-        delegators = delegators_of(self.organization_id, user_id, now)
+    async def acts_for(
+        self,
+        user_id: uuid.UUID,
+        assignee_id: uuid.UUID,
+        now: datetime,
+        request_type_id: uuid.UUID | None,
+    ) -> bool:
+        """Whether a delegation from the assignee to the user covers a request of this type now."""
+        delegators = delegators_of(self.organization_id, user_id, now, request_type_id)
         statement = select(
             delegators.where(ApprovalDelegation.delegator_user_id == assignee_id).exists()
         )

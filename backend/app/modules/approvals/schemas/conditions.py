@@ -12,9 +12,9 @@ entity type (`services/conditions.py`).
 """
 
 from enum import StrEnum
-from typing import Annotated, Final
+from typing import Annotated, Any, Final
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter
 
 from app.shared.services.approvables import FACT_NAME_PATTERN
 
@@ -71,3 +71,13 @@ type Condition = Comparison | AllOf | AnyOf | NotOf
 
 for _model in (AllOf, AnyOf, NotOf):
     _model.model_rebuild()
+
+_CONDITION: TypeAdapter[Condition] = TypeAdapter(Condition)
+
+
+def stored(condition: Condition) -> dict[str, Any]:
+    """The condition as JSON data, as it is stored and evaluated."""
+    data: dict[str, Any] = _CONDITION.dump_python(
+        condition, mode="json", by_alias=True, exclude_none=True
+    )
+    return data
