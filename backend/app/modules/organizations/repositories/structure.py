@@ -1,4 +1,5 @@
-"""Queries for branches, departments, teams, and positions. Repositories never commit (Rule §11).
+"""Queries for branches, departments, teams, positions, and cost centers. Repositories never commit
+(Rule §11).
 
 Every query starts from `scoped()`, which applies the organization filter from the caller's
 OrgScope, so a record of another organization is never found, and a narrow grant's reach.
@@ -7,7 +8,7 @@ OrgScope, so a record of another organization is never found, and a narrow grant
 import uuid
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, exists, func, or_, select, update
+from sqlalchemy import ColumnElement, Select, exists, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 from sqlalchemy.sql.base import ExecutableOption
@@ -15,6 +16,7 @@ from sqlalchemy.sql.base import ExecutableOption
 from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.models import (
     Branch,
+    CostCenter,
     Department,
     JobPosition,
     Team,
@@ -26,16 +28,23 @@ from app.shared.services.scope import OrgScope, Reach
 # The summaries each record's Read schema embeds, loaded with the record (no N+1).
 _SUMMARIES: dict[type[TenantStructureRecord], tuple[ExecutableOption, ...]] = {
     Branch: (),
-    Department: (selectinload(Department.branch), selectinload(Department.parent)),
+    Department: (
+        selectinload(Department.branch),
+        selectinload(Department.parent),
+        selectinload(Department.cost_center),
+    ),
     Team: (selectinload(Team.department),),
     JobPosition: (selectinload(JobPosition.department),),
+    CostCenter: (selectinload(CostCenter.parent),),
 }
 
 
 def in_reach(model: type[TenantStructureRecord], reach: Reach) -> ColumnElement[bool]:
     """What a narrow grant shows of the structure (D-052, D-072): the branches it reaches, the
-    departments in those branches or under its departments, their teams and positions, and the
-    positions that belong to no department."""
+    departments in those branches or under its departments, their teams and positions, the
+    positions that belong to no department, and every cost center, which belongs to none either."""
+    if model is CostCenter:
+        return true()
     departments = or_(
         reach.in_branches(Department.branch_id), reach.in_departments(Department.path)
     )
@@ -108,23 +117,3 @@ async def department_has_child_outside_branch(
         )
     )
     return bool((await session.execute(statement)).scalar_one())
-
-
-async def move_department_subtree(
-    session: AsyncSession, scope: OrgScope, old_prefix: str, new_prefix: str
-) -> None:
-    """Rewrites the materialized path of every descendant after its ancestor moved.
-
-    Paths contain only UUIDs and slashes, so the LIKE prefix has no wildcard characters.
-    """
-    statement = (
-        update(Department)
-        .where(
-            scope.where(Department.organization_id),
-            Department.path.like(f"{old_prefix}%"),
-            Department.path != old_prefix,
-        )
-        .values(path=new_prefix + func.substr(Department.path, len(old_prefix) + 1))
-        .execution_options(synchronize_session=False)
-    )
-    await session.execute(statement)

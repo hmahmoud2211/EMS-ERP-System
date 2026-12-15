@@ -5,6 +5,7 @@ module's routes exactly, so a new endpoint can't ship without both tests.
 """
 
 import uuid
+from dataclasses import fields
 
 from app.modules.audit import permissions
 from app.modules.audit.tests.factories import AuditRecords
@@ -20,7 +21,7 @@ VERIFY = f"{TRAIL}/actions/verify-chain"
 
 def placeholder_records() -> AuditRecords:
     """Random ids, for requests that are refused before any record is looked up."""
-    return AuditRecords(*(uuid.uuid7() for _ in range(12)))
+    return AuditRecords(*(uuid.uuid7() for _ in fields(AuditRecords)))
 
 
 ENDPOINTS: list[AuditEndpoint] = [

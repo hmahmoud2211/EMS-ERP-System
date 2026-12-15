@@ -24,3 +24,6 @@ CanManageTeams = Annotated[AccessContext, Depends(require_permission(permissions
 CanManagePositions = Annotated[
     AccessContext, Depends(require_permission(permissions.POSITIONS_MANAGE))
 ]
+CanManageCostCenters = Annotated[
+    AccessContext, Depends(require_permission(permissions.COST_CENTERS_MANAGE))
+]

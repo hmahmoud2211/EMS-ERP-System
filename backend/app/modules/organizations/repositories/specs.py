@@ -1,7 +1,14 @@
 """List-endpoint specifications: allowlisted filters, sorts, and search (API_CONVENTIONS §6)."""
 
 from app.modules.organizations.enums import RecordStatus
-from app.modules.organizations.models import Branch, Department, JobPosition, Organization, Team
+from app.modules.organizations.models import (
+    Branch,
+    CostCenter,
+    Department,
+    JobPosition,
+    Organization,
+    Team,
+)
 from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
 
 STATUSES = tuple(RecordStatus)
@@ -107,5 +114,22 @@ JOB_POSITION_SPEC = QuerySpec(
         SortField("created_at", JobPosition.created_at, FieldType.DATETIME),
     ),
     search_columns=(JobPosition.code, JobPosition.title_en, JobPosition.title_ar),
+    allow_total=True,
+)
+
+COST_CENTER_SPEC = QuerySpec(
+    tiebreaker=CostCenter.id,
+    default_sort=("code",),
+    filters=(
+        FilterField("status", CostCenter.status, FieldType.CHOICE, choices=STATUSES),
+        FilterField("parent_id", CostCenter.parent_id, FieldType.UUID, nullable=True),
+    ),
+    sorts=(
+        SortField("code", CostCenter.code, _STRING),
+        SortField("name_en", CostCenter.name_en, _STRING, nullable=True),
+        SortField("name_ar", CostCenter.name_ar, _STRING, nullable=True),
+        SortField("created_at", CostCenter.created_at, FieldType.DATETIME),
+    ),
+    search_columns=(CostCenter.code, CostCenter.name_en, CostCenter.name_ar),
     allow_total=True,
 )

@@ -10,7 +10,7 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.organizations.models import Branch, Department, JobPosition, Team
+from app.modules.organizations.models import Branch, CostCenter, Department, JobPosition, Team
 from app.modules.organizations.routers import ROUTERS
 from app.modules.organizations.tests.conftest import ALL_PERMISSIONS
 from app.modules.organizations.tests.endpoints import (
@@ -27,14 +27,20 @@ from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_wi
 from tests.support.api import declared_routes, endpoint_id, error_code, field_errors, send
 
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
-TENANT_MODELS = {"branch": Branch, "department": Department, "team": Team, "position": JobPosition}
+TENANT_MODELS = {
+    "branch": Branch,
+    "department": Department,
+    "team": Team,
+    "position": JobPosition,
+    "cost_center": CostCenter,
+}
 TENANT_CREATES = [endpoint for endpoint in CREATES if endpoint.resource in TENANT_MODELS]
 NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "all"}]
 
 
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
     assert {(e.method, e.path): e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 34
+    assert len(ENDPOINTS) == 41
 
 
 @each_endpoint
@@ -88,12 +94,13 @@ async def test_a_narrow_grant_reads_only_its_reach_and_changes_nothing(
     scope: DataScope,
 ) -> None:
     """Without a reach (the caller works nowhere) a narrow grant shows only the active
-    organization itself. Changes need an organization-wide grant (D-052, D-072)."""
+    organization itself and its cost centers, which belong to no branch or department. Changes
+    need an organization-wide grant (D-052, D-072)."""
     caller = caller_with(grants, org_a.organization_id, *ALL_PERMISSIONS, scope=scope)
     response = await send(client, endpoint, caller.headers, org_a)
     if endpoint.method != "GET":
         assert error_code(response) == (403, "permission_denied")
-    elif endpoint.resource == "organization":
+    elif endpoint.resource in {"organization", "cost_center"}:
         assert response.status_code == 200
     elif endpoint.kind == "list":
         assert response.status_code == 200
@@ -173,6 +180,8 @@ async def test_creates_place_the_record_in_the_active_organization(
 FOREIGN_REFERENCES = [
     ("/api/v1/departments", "parent_id", "department"),
     ("/api/v1/departments", "branch_id", "branch"),
+    ("/api/v1/departments", "cost_center_id", "cost_center"),
+    ("/api/v1/cost-centers", "parent_id", "cost_center"),
     ("/api/v1/teams", "department_id", "department"),
     ("/api/v1/job-positions", "department_id", "department"),
 ]

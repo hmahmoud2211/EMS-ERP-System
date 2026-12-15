@@ -6,6 +6,7 @@ module's routes exactly, so a new endpoint can't ship without both tests.
 
 import uuid
 from collections.abc import Callable
+from dataclasses import fields
 from typing import Any
 
 from app.modules.organizations import permissions
@@ -18,7 +19,7 @@ type OrgEndpoint = Endpoint[OrgRecords]
 
 def placeholder_records() -> OrgRecords:
     """Random ids, for requests that are refused before any record is looked up."""
-    return OrgRecords(*(uuid.uuid7() for _ in range(5)))
+    return OrgRecords(*(uuid.uuid7() for _ in fields(OrgRecords)))
 
 
 def _version(_: OrgRecords) -> dict[str, Any]:
@@ -116,6 +117,17 @@ ENDPOINTS: list[OrgEndpoint] = [
             "department_id": str(r.department_id),
         },
         lambda _: {"version": 1, "grade": "G5"},
+    ),
+    *_endpoints(
+        "cost_center",
+        "cost-centers",
+        permissions.COST_CENTERS_MANAGE,
+        lambda r: {
+            "code": "CC-NEW",
+            "name_en": "Synthetic Costs",
+            "parent_id": str(r.cost_center_id),
+        },
+        lambda _: {"version": 1, "name_ar": "مركز تجريبي"},
     ),
 ]
 

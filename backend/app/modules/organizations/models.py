@@ -30,7 +30,16 @@ from app.shared.models.columns import any_present, enum_check
 from app.shared.models.reference import Country, Currency
 from app.shared.models.tenant import TenantMixin
 
-__all__ = ["Branch", "Country", "Currency", "Department", "JobPosition", "Organization", "Team"]
+__all__ = [
+    "Branch",
+    "CostCenter",
+    "Country",
+    "Currency",
+    "Department",
+    "JobPosition",
+    "Organization",
+    "Team",
+]
 
 
 class StructureRecord(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin):
@@ -41,7 +50,8 @@ class StructureRecord(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, Versio
 
 
 class TenantStructureRecord(TenantMixin, StructureRecord):
-    """A structure record that belongs to one organization: branch, department, team, position."""
+    """A structure record that belongs to one organization: branch, department, team, position, or
+    cost center."""
 
 
 def _tenant_keys() -> tuple[UniqueConstraint, UniqueConstraint]:
@@ -113,6 +123,37 @@ class Branch(TenantStructureRecord, Base):
     )
 
 
+class CostCenter(TenantStructureRecord, Base):
+    """Where costs are counted, whatever the department (ACCOUNTING_RULES I-9). A tree, for
+    subtotals, like the departments."""
+
+    __tablename__ = "cost_centers"
+    __audit__ = AuditPolicy("organizations.cost_center")
+
+    parent_id: Mapped[uuid.UUID | None]
+    path: Mapped[str] = mapped_column(Text)
+    name_en: Mapped[str | None] = mapped_column(String(200))
+    name_ar: Mapped[str | None] = mapped_column(String(200))
+
+    parent: Mapped[CostCenter | None] = relationship(
+        primaryjoin="remote(CostCenter.id) == foreign(CostCenter.parent_id)",
+        viewonly=True,
+        lazy="raise",
+    )
+
+    __table_args__ = (
+        ForeignKeyConstraint(
+            ["organization_id", "parent_id"], ["cost_centers.organization_id", "cost_centers.id"]
+        ),
+        *_tenant_keys(),
+        Index("ix_cost_centers_path", "path", postgresql_ops={"path": "text_pattern_ops"}),
+        Index(None, "organization_id", "parent_id"),
+        CheckConstraint("parent_id <> id", name="not_own_parent"),
+        enum_check("status", RecordStatus),
+        any_present("name_present", "name_en", "name_ar"),
+    )
+
+
 class Department(TenantStructureRecord, Base):
     """A node of the department tree. `path` lists the ids from the root: `/<id>/<id>/`."""
 
@@ -121,6 +162,8 @@ class Department(TenantStructureRecord, Base):
 
     branch_id: Mapped[uuid.UUID | None]
     parent_id: Mapped[uuid.UUID | None]
+    # Where its costs go, unless a document names another.
+    cost_center_id: Mapped[uuid.UUID | None]
     path: Mapped[str] = mapped_column(Text)
     name_en: Mapped[str | None] = mapped_column(String(200))
     name_ar: Mapped[str | None] = mapped_column(String(200))
@@ -133,6 +176,11 @@ class Department(TenantStructureRecord, Base):
         viewonly=True,
         lazy="raise",
     )
+    cost_center: Mapped[CostCenter | None] = relationship(
+        primaryjoin="CostCenter.id == foreign(Department.cost_center_id)",
+        viewonly=True,
+        lazy="raise",
+    )
 
     __table_args__ = (
         ForeignKeyConstraint(
@@ -141,10 +189,15 @@ class Department(TenantStructureRecord, Base):
         ForeignKeyConstraint(
             ["organization_id", "parent_id"], ["departments.organization_id", "departments.id"]
         ),
+        ForeignKeyConstraint(
+            ["organization_id", "cost_center_id"],
+            ["cost_centers.organization_id", "cost_centers.id"],
+        ),
         *_tenant_keys(),
         Index("ix_departments_path", "path", postgresql_ops={"path": "text_pattern_ops"}),
         Index(None, "organization_id", "parent_id"),
         Index(None, "organization_id", "branch_id"),
+        Index(None, "organization_id", "cost_center_id"),
         CheckConstraint("parent_id <> id", name="not_own_parent"),
         enum_check("status", RecordStatus),
         any_present("name_present", "name_en", "name_ar"),

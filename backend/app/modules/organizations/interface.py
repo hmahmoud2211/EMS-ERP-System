@@ -19,6 +19,7 @@ from app.modules.organizations import usage
 from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.models import (
     Branch,
+    CostCenter,
     Department,
     JobPosition,
     Organization,
@@ -28,6 +29,7 @@ from app.modules.organizations.models import (
 from app.modules.organizations.repositories.structure import StructureRepository, in_reach
 from app.modules.organizations.schemas.common import (
     BranchSummary,
+    CostCenterSummary,
     DepartmentSummary,
     JobPositionSummary,
     OrganizationSummary,
@@ -38,6 +40,8 @@ from app.shared.services.scope import OrgScope
 __all__ = [
     "Branch",
     "BranchSummary",
+    "CostCenter",
+    "CostCenterSummary",
     "Department",
     "DepartmentSummary",
     "JobPosition",
@@ -58,7 +62,7 @@ __all__ = [
 async def find[ModelT: TenantStructureRecord](
     session: AsyncSession, scope: OrgScope, model: type[ModelT], record_id: uuid.UUID
 ) -> ModelT | None:
-    """The branch, department, team, or position of the scope's organization, or None."""
+    """The scope's record of this type: a branch, department, cost center, or the like."""
     return await StructureRepository(session, model).get(scope, record_id)
 
 
@@ -68,7 +72,7 @@ async def find_all[ModelT: TenantStructureRecord](
     model: type[ModelT],
     ids: Collection[uuid.UUID],
 ) -> dict[uuid.UUID, ModelT]:
-    """The organization's branches, departments, teams, or positions among `ids`, by id."""
+    """The organization's records of this type among `ids`, by id."""
     if not ids:
         return {}
     statement = select(model).where(model.organization_id == organization_id, model.id.in_(ids))

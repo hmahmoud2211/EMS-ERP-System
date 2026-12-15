@@ -37,6 +37,13 @@ class DepartmentSummary(ResponseSchema):
     name_ar: str | None
 
 
+class CostCenterSummary(ResponseSchema):
+    id: uuid.UUID
+    code: str
+    name_en: str | None
+    name_ar: str | None
+
+
 class TeamSummary(ResponseSchema):
     id: uuid.UUID
     code: str

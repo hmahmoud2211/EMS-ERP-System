@@ -34,6 +34,7 @@ STRUCTURE_ADMIN: Final = (
     "organizations.teams.manage",
     "organizations.positions.manage",
 )
+COST_CENTERS: Final = "organizations.cost_centers.manage"
 STAFF_ADMIN: Final = (
     "employees.directory.view",
     "employees.view",
@@ -156,6 +157,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.directory.view",
             "audit.view",
             "approvals.workflows.view",
+            COST_CENTERS,
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
         ),

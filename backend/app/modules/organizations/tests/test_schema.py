@@ -7,6 +7,7 @@ import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.organizations.services.branches import BranchService
+from app.modules.organizations.services.cost_centers import CostCenterService
 from app.modules.organizations.services.departments import DepartmentService
 from app.modules.organizations.services.organizations import CONSTRAINTS
 from app.modules.organizations.services.positions import JobPositionService
@@ -22,6 +23,12 @@ CROSS_ORGANIZATION_LINKS: dict[str, Build] = {
     ),
     "fk_departments_organization_id_parent_id_departments": lambda f, a, b: f.departments.build(
         organization_id=a.organization_id, parent_id=b.department_id
+    ),
+    "fk_departments_organization_id_cost_center_id_cost_centers": lambda f, a, b: (
+        f.departments.build(organization_id=a.organization_id, cost_center_id=b.cost_center_id)
+    ),
+    "fk_cost_centers_organization_id_parent_id_cost_centers": lambda f, a, b: f.cost_centers.build(
+        organization_id=a.organization_id, parent_id=b.cost_center_id
     ),
     "fk_teams_organization_id_department_id_departments": lambda f, a, b: f.teams.build(
         organization_id=a.organization_id, department_id=b.department_id
@@ -59,6 +66,12 @@ async def test_check_constraints_back_the_service_rules(
     own_parent.parent_id = own_parent.id
     assert await violated_constraint(db_session, own_parent) == "ck_departments_not_own_parent"
 
+    own_parent_center = factories.cost_centers.build(organization_id=org_a.organization_id)
+    own_parent_center.parent_id = own_parent_center.id
+    assert await violated_constraint(db_session, own_parent_center) == (
+        "ck_cost_centers_not_own_parent"
+    )
+
     status = factories.teams.build(
         organization_id=org_a.organization_id, department_id=org_a.department_id, status="gone"
     )
@@ -73,8 +86,9 @@ async def test_check_constraints_back_the_service_rules(
         DepartmentService.constraints,
         TeamService.constraints,
         JobPositionService.constraints,
+        CostCenterService.constraints,
     ],
-    ids=["organizations", "branches", "departments", "teams", "job_positions"],
+    ids=["organizations", "branches", "departments", "teams", "job_positions", "cost_centers"],
 )
 def test_every_mapped_constraint_exists(constraints: dict[str, str]) -> None:
     """A renamed constraint would otherwise surface as a 500 instead of a field error."""

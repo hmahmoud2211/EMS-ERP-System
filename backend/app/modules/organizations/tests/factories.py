@@ -7,7 +7,16 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.organizations.enums import RecordStatus
-from app.modules.organizations.models import Branch, Department, JobPosition, Organization, Team
+from app.modules.organizations.models import (
+    Branch,
+    CostCenter,
+    Department,
+    JobPosition,
+    Organization,
+    Team,
+    TenantStructureRecord,
+)
+from app.shared.services.tree import path_under
 from tests.support.factories import Factory
 
 ACTIVE = RecordStatus.ACTIVE.value
@@ -45,9 +54,19 @@ class BranchFactory(Factory[Branch]):
         }
 
 
-class DepartmentFactory(Factory[Department]):
-    """Pass `organization_id`, and `parent` for a sub-department; the path is derived from it."""
+class TreeFactory[ModelT: TenantStructureRecord](Factory[ModelT]):
+    """Pass `organization_id`, or `parent` to place the record under another; the path is derived
+    from it."""
 
+    def build(self, **overrides: Any) -> ModelT:
+        parent: Any = overrides.pop("parent", None)
+        record_id = overrides.pop("id", None) or uuid.uuid7()
+        if parent is not None:
+            overrides |= {"parent_id": parent.id, "organization_id": parent.organization_id}
+        return super().build(id=record_id, path=path_under(parent, record_id), **overrides)
+
+
+class DepartmentFactory(TreeFactory[Department]):
     model = Department
 
     def defaults(self, sequence: int) -> dict[str, Any]:
@@ -57,13 +76,16 @@ class DepartmentFactory(Factory[Department]):
             "status": ACTIVE,
         }
 
-    def build(self, **overrides: Any) -> Department:
-        parent: Department | None = overrides.pop("parent", None)
-        department_id = overrides.pop("id", None) or uuid.uuid7()
-        prefix = parent.path if parent is not None else "/"
-        if parent is not None:
-            overrides |= {"parent_id": parent.id, "organization_id": parent.organization_id}
-        return super().build(id=department_id, path=f"{prefix}{department_id}/", **overrides)
+
+class CostCenterFactory(TreeFactory[CostCenter]):
+    model = CostCenter
+
+    def defaults(self, sequence: int) -> dict[str, Any]:
+        return {
+            "code": f"CC{sequence:03d}",
+            "name_en": f"Synthetic Cost Center {sequence}",
+            "status": ACTIVE,
+        }
 
 
 class TeamFactory(Factory[Team]):
@@ -101,6 +123,7 @@ class OrgRecords:
     department_id: uuid.UUID
     team_id: uuid.UUID
     position_id: uuid.UUID
+    cost_center_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -114,9 +137,11 @@ class StructureFactories:
     departments: DepartmentFactory = field(default_factory=DepartmentFactory)
     teams: TeamFactory = field(default_factory=TeamFactory)
     positions: JobPositionFactory = field(default_factory=JobPositionFactory)
+    cost_centers: CostCenterFactory = field(default_factory=CostCenterFactory)
 
     async def organization_with_structure(self, session: AsyncSession) -> OrgRecords:
-        """An organization with a branch, a department in it, and a team and a position there."""
+        """An organization with a cost center, and a branch with a department that has a team and a
+        position. The department names no cost center."""
         organization = await self.organizations.create(session)
         organization_id = organization.id
         branch = await self.branches.create(session, organization_id=organization_id)
@@ -129,6 +154,9 @@ class StructureFactories:
         position = await self.positions.create(
             session, organization_id=organization_id, department_id=department.id
         )
-        records = OrgRecords(organization_id, branch.id, department.id, team.id, position.id)
+        cost_center = await self.cost_centers.create(session, organization_id=organization_id)
+        records = OrgRecords(
+            organization_id, branch.id, department.id, team.id, position.id, cost_center.id
+        )
         await session.commit()
         return records

@@ -5,6 +5,7 @@ module's routes exactly, so a new endpoint can't ship without both tests.
 """
 
 import uuid
+from dataclasses import fields
 from typing import Any
 
 from app.modules.access import permissions
@@ -22,7 +23,7 @@ _ASSIGNMENT = f"{ASSIGNMENTS}/{{id}}"
 
 def placeholder_records() -> AccessRecords:
     """Random ids, for requests that are refused before any record is looked up."""
-    return AccessRecords(*(uuid.uuid7() for _ in range(9)))
+    return AccessRecords(*(uuid.uuid7() for _ in fields(AccessRecords)))
 
 
 def new_role(_: AccessRecords) -> dict[str, Any]:

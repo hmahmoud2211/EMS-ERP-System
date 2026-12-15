@@ -2,8 +2,7 @@
 
 Their descriptions are `permissions.organizations.*` in the module's catalogs.
 
-`organizations.cost_centers.manage` (Phase 2) and `organizations.locations.manage` (Phase 3) are
-registered when their records are built.
+`organizations.locations.manage` (Phase 3) is registered when its records are built.
 """
 
 from typing import Final
@@ -19,6 +18,7 @@ BRANCHES_MANAGE: Final = "organizations.branches.manage"
 DEPARTMENTS_MANAGE: Final = "organizations.departments.manage"
 TEAMS_MANAGE: Final = "organizations.teams.manage"
 POSITIONS_MANAGE: Final = "organizations.positions.manage"
+COST_CENTERS_MANAGE: Final = "organizations.cost_centers.manage"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
@@ -28,4 +28,5 @@ PERMISSIONS: Final = (
     PermissionDefinition(DEPARTMENTS_MANAGE),
     PermissionDefinition(TEAMS_MANAGE),
     PermissionDefinition(POSITIONS_MANAGE),
+    PermissionDefinition(COST_CENTERS_MANAGE),
 )

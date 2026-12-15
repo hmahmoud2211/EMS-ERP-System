@@ -2,7 +2,14 @@
 
 from fastapi import APIRouter
 
-from app.modules.organizations.routers import branches, departments, organizations, positions, teams
+from app.modules.organizations.routers import (
+    branches,
+    cost_centers,
+    departments,
+    organizations,
+    positions,
+    teams,
+)
 
 ROUTERS: tuple[APIRouter, ...] = (
     organizations.router,
@@ -10,4 +17,5 @@ ROUTERS: tuple[APIRouter, ...] = (
     departments.router,
     teams.router,
     positions.router,
+    cost_centers.router,
 )

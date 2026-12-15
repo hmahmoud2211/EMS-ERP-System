@@ -5,6 +5,7 @@ module's routes exactly, so a new endpoint can't ship without both tests.
 """
 
 import uuid
+from dataclasses import fields
 from typing import Any
 
 from app.modules.employees import permissions
@@ -21,7 +22,7 @@ _ENTRY = f"{DIRECTORY}/{{id}}"
 
 def placeholder_records() -> StaffRecords:
     """Random ids, for requests that are refused before any record is looked up."""
-    return StaffRecords(*(uuid.uuid7() for _ in range(6)))
+    return StaffRecords(*(uuid.uuid7() for _ in fields(StaffRecords)))
 
 
 def new_hire(records: StaffRecords) -> dict[str, Any]:
