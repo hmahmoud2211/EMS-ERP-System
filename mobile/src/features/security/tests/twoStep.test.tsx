@@ -215,15 +215,17 @@ describe('two-step verification on', () => {
     expect(await screen.findByRole('button', { name: 'Continue' })).toBeOnTheScreen();
   });
 
-  it('keeps it on when the dialog is cancelled', async () => {
+  it('changes nothing when a dialog is cancelled', async () => {
     answerDialogsWith(0);
     answerApi(mfaApi({ enabled: true }));
     await startApp(URL);
     await fireEvent.press(
       await screen.findByRole('button', { name: 'Turn off two-step verification' }),
     );
+    await fireEvent.press(screen.getByRole('button', { name: 'Replace recovery codes' }));
 
     expect(sent('delete', '/me/mfa')).toHaveLength(0);
+    expect(sent('post', '/me/mfa/recovery-codes')).toHaveLength(0);
     await waitFor(() => expect(screen.getByLabelText('Status: On')).toBeOnTheScreen());
   });
 });

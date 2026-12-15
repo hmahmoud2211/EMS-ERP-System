@@ -3,11 +3,13 @@ import { syntheticBootstrap, syntheticUser } from '@tests/utils/bootstrap';
 import { answerApi, apiRequests } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer } from '@tests/utils/mockTransport';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import * as SystemUI from 'expo-system-ui';
 import { Alert, type AlertButton, DevSettings, I18nManager } from 'react-native';
 
 import { deviceTimeZone, isolateLtr } from '@/localization';
 import { saveSession } from '@/storage/sessionStorage';
 import { usePreferencesStore } from '@/stores/preferencesStore';
+import { createTheme } from '@/theme';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -61,6 +63,17 @@ describe('preferences', () => {
     expect(await screen.findByRole('button', { name: 'Appearance: Dark' })).toBeOnTheScreen();
     expect(sentTo('/me')).toEqual([['patch', { theme_preference: 'dark', version: 1 }]]);
     expect(usePreferencesStore.getState().themePreference).toBe('dark');
+  });
+
+  it('applies the appearance saved on the account over this device’s', async () => {
+    const background = jest.spyOn(SystemUI, 'setBackgroundColorAsync');
+    usePreferencesStore.setState({ themePreference: 'light' });
+    answerApi(apiWith({ '/me/bootstrap': bootstrapOf({ theme_preference: 'dark' }) }));
+    await startApp('/settings/preferences');
+
+    expect(await screen.findByRole('button', { name: 'Appearance: Dark' })).toBeOnTheScreen();
+    const dark = createTheme({ mode: 'dark', direction: 'ltr', script: 'latin' }).theme;
+    expect(background).toHaveBeenLastCalledWith(dark.colors.background);
   });
 
   it('keeps the appearance when saving fails', async () => {
@@ -138,6 +151,10 @@ describe('time zone', () => {
     await waitFor(() => expect(router.getPathname()).toBe('/settings/preferences/time-zone'));
 
     expect(await screen.findByText(isolateLtr('Asia/Tokyo'))).toBeOnTheScreen();
+    // A space finds the underscore in a zone's name.
+    await fireEvent.changeText(screen.getByLabelText('Search time zones'), 'new york');
+    expect(await screen.findByText(isolateLtr('America/New York'))).toBeOnTheScreen();
+    expect(screen.queryByText(isolateLtr('Asia/Tokyo'))).not.toBeOnTheScreen();
     await fireEvent.changeText(screen.getByLabelText('Search time zones'), 'cair');
     expect(screen.queryByText(isolateLtr('Asia/Tokyo'))).not.toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: isolateLtr('Africa/Cairo') }));

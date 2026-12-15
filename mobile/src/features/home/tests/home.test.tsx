@@ -55,7 +55,8 @@ describe('Home', () => {
     expect(await screen.findByText('2')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: On')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: Not verified')).toBeOnTheScreen();
-    // Without the lists' permissions, no organization figures and no requests for them.
+    // Without the lists' permissions, no organization widget and no requests for its figures.
+    expect(screen.queryByRole('header', { name: /Demo Company/ })).not.toBeOnTheScreen();
     expect(screen.queryByText('Active users')).not.toBeOnTheScreen();
     expect(sentTo('/users')).toHaveLength(0);
   });
@@ -84,6 +85,7 @@ describe('Home', () => {
     await startApp('/home');
 
     expect(await screen.findByLabelText('Active users: 12')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: /Demo Company/ })).toBeOnTheScreen();
     expect(screen.getByLabelText('Active employees: 1,204')).toBeOnTheScreen();
     expect(screen.queryByText('Active departments')).not.toBeOnTheScreen();
     expect(sentTo('/departments')).toHaveLength(0);

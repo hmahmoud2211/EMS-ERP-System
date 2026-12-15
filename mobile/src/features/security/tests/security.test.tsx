@@ -120,7 +120,7 @@ describe('signed-in devices', () => {
       'Unknown device, Last active 1 Mar 2026, 07:00',
     ]);
     expect(screen.getByText('iPhone (synthetic)')).toBeOnTheScreen();
-    expect(screen.getByText('This device')).toBeOnTheScreen();
+    expect(screen.getAllByText(/^This device$|^Last active/)[0]).toHaveTextContent('This device');
     expect(screen.queryByRole('button', { name: /This device/ })).not.toBeOnTheScreen();
   });
 
