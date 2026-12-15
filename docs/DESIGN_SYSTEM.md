@@ -1,6 +1,6 @@
 # EMS ERP — Design System
 
-> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Implementation happens in Phase 1 (P1-17).
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). **Built in P1-17** (`mobile/src/theme/`, D-077); three colours were adjusted to meet their contrast targets (§3).
 > **Governing rules:** Rule §17 (design system), §18 (localization), §3 (components), D-007 (raw values only in token files), D-008 (an RTL switch requires a reload), D-027 (five-tab navigation).
 > **Brand colors are placeholders.** The brand primary and secondary colors below stand in until EMS brand guidelines are supplied.
 
@@ -31,7 +31,7 @@ mobile/src/theme/primitives.ts       mobile/src/theme/tokens/*.ts        theme.c
 - **Primitives** hold the raw hex values and numeric scales. They live only in `mobile/src/theme/` (D-007), and components never import them directly.
 - **Semantic tokens** name a purpose, such as `surface`, `textSecondary`, or `danger`. Each theme maps every semantic token to a primitive.
 - **Components** read semantic tokens only, through `useTheme()` or `createStyles()`.
-- ESLint (`react-native/no-color-literals`, `no-inline-styles`) rejects raw values outside `mobile/src/theme/`.
+- ESLint rejects raw values outside `mobile/src/theme/`: colours, spacing and size numbers, physical `left`/`right` properties, and inline style objects. *As built (D-077):* `no-restricted-syntax` rules, tested in `mobile/tests/lint/`, instead of `eslint-plugin-react-native`.
 
 ### Token Groups
 
@@ -113,7 +113,7 @@ const useStyles = createStyles(theme => ({
 - **Body text:** 4.5:1
 - **Large text and essential UI** (icons, borders of inputs, focus rings): 3:1
 
-The ratios noted below are design estimates. **Verify every pair with a contrast checker during implementation**, and adjust the primitive if a pair fails.
+The ratios noted below are design estimates. **Verify every pair with a contrast checker during implementation**, and adjust the primitive if a pair fails. *As built (P1-17):* `mobile/src/theme/tests/contrast.test.ts` checks every pair. Three failed and were adjusted: light `borderStrong` to `#788799`, dark `borderStrong` to `#61789A`, and `green700` to `#147A3A` (D-077).
 
 ### 3.1 Primitive Palette
 
@@ -125,7 +125,7 @@ The ratios noted below are design estimates. **Verify every pair with a contrast
 | `blue50` | `#E6EEF9` | `neutral100` | `#D9E0E8` |
 | `teal700` *(brand secondary placeholder)* | `#0F766E` | `neutral200` | `#B8C2CE` |
 | `teal300` | `#2DD4BF` | `neutral400` | `#94A3B8` |
-| `green700` | `#15803D` | `neutral500` | `#64748B` |
+| `green700` | `#147A3A` *(was `#15803D`)* | `neutral500` | `#64748B` |
 | `amber700` | `#B45309` | `neutral600` | `#475569` |
 | `red700` | `#B91C1C` | `neutral800` | `#1E293B` |
 | `sky700` | `#0369A1` | `neutral900` | `#0F172A` |
@@ -140,7 +140,7 @@ The ratios noted below are design estimates. **Verify every pair with a contrast
 | `surfaceElevated` | `#FFFFFF` + shadow | `#172338` | Sheets, modals, sticky bars |
 | `surfaceMuted` | `#EEF2F6` | `#1C2A40` | Input fills, segmented backgrounds, skeletons |
 | `border` | `#D9E0E8` | `#2A3A52` | Dividers, card outlines |
-| `borderStrong` | `#B8C2CE` | `#3B4E6B` | Input borders (3:1 against surface) |
+| `borderStrong` | `#788799` *(was `#B8C2CE`)* | `#61789A` *(was `#3B4E6B`)* | Input borders (3:1 against every surface) |
 | `textPrimary` | `#0F172A` | `#E8EDF4` | Main text |
 | `textSecondary` | `#475569` | `#A9B6C8` | Supporting text, captions |
 | `textDisabled` | `#94A3B8` | `#5F6F86` | Disabled text. WCAG exempts it, but pair it with a disabled affordance. |
@@ -158,7 +158,7 @@ The ratios noted below are design estimates. **Verify every pair with a contrast
 |---|---|---|
 | `neutral` | `#475569` / `#EEF2F6` | `#A9B6C8` / `#1C2A40` |
 | `info` | `#0369A1` / `#E6F2FA` | `#38BDF8` / `#0E2C40` |
-| `success` | `#15803D` / `#E8F5EC` | `#4ADE80` / `#12301F` |
+| `success` | `#147A3A` / `#E8F5EC` | `#4ADE80` / `#12301F` |
 | `warning` | `#B45309` / `#FDF3E3` | `#FBBF24` / `#3A2A0E` |
 | `danger` | `#B91C1C` / `#FCEBEB` | `#F87171` / `#3B1616` |
 | `accent` | `#0F766E` / `#E3F4F2` | `#2DD4BF` / `#0F2E2B` |
@@ -205,7 +205,7 @@ The status catalogue itself comes from the backend (Rule §4). Each status maps 
 - **IBM Plex Sans** for Latin text and **IBM Plex Sans Arabic** for Arabic.
 - Both are licensed under the SIL Open Font License, so they are free for commercial use.
 - They share a design family, so mixed Arabic and English screens look consistent.
-- They are loaded through `expo-font` using the `@expo-google-fonts/ibm-plex-sans` and `@expo-google-fonts/ibm-plex-sans-arabic` packages. **These are new dependencies, to be justified in DECISIONS.md in Phase 1.**
+- They are loaded through `expo-font` using the `@expo-google-fonts/ibm-plex-sans` and `@expo-google-fonts/ibm-plex-sans-arabic` packages (justified in D-077). Each weight is its own font family.
 - Load only the weights 400, 500, 600, and 700.
 - The active font family follows the UI language. Embedded Latin strings in Arabic text render with Plex Sans through fallback.
 

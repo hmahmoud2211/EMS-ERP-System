@@ -2,6 +2,23 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-17, the theme system
+
+On branch `feature/theme`.
+
+### Added
+
+- **`mobile/src/theme/`** (D-077): the palette, light and dark tokens with status tones and chart series, typography for Latin and Arabic, spacing, radius, elevation, icon sizes, motion, layout, `ThemeProvider`, `useTheme`, `createStyles`, and `useBreakpoint`.
+- IBM Plex Sans and IBM Plex Sans Arabic, weights 400–700. The splash screen stays up until they and the saved preferences are loaded.
+- The theme preference (`light`, `dark`, `system`) in `usePreferencesStore`, kept in AsyncStorage.
+- Organization branding with contrast checks, dark-mode tints, and a fallback to the defaults.
+- ESLint rules against raw colours, raw sizes, physical left and right properties, and inline style objects, with tests that lint sample code.
+- `SystemBars`, `AppProviders`, and `RootStack`.
+
+### Changed
+
+- Three colours now meet their contrast targets: `borderStrong` in both modes and `green700` (DESIGN_SYSTEM §3).
+
 ## 2026-12-15: P1-16, the mobile foundation
 
 On branch `feature/mobile-foundation`.

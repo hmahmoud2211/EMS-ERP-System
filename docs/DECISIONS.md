@@ -1139,6 +1139,50 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 ---
 
+### D-077 · 2026-12-15 · Accepted — The theme system (P1-17)
+
+**Decision:**
+
+- **Files.** `mobile/src/theme/` follows DESIGN_SYSTEM §2.
+  - `primitives.ts` is the only file with hex values, including the dark shades and status tints the design gave as raw values.
+  - `tokens/light.ts` and `tokens/dark.ts` map semantic colours, status tones, and chart series to primitives.
+  - `typography.ts`, `spacing.ts` (spacing, radius, icon sizes, layout), `elevation.ts`, `motion.ts`, `contrast.ts`, `branding.ts`, `createTheme.ts`, `ThemeProvider.tsx`, `useTheme.ts`, `createStyles.ts`, and `useBreakpoint.ts`.
+  - Code outside the folder imports `@/theme` only.
+- **Contrast adjustments.** Every pair DESIGN_SYSTEM §3 requires is tested against WCAG AA. Three failed as designed and were adjusted, as §3 instructs:
+
+  | Token | Designed | Now | Ratio |
+  |---|---|---|---|
+  | `borderStrong` (light) | `#B8C2CE` (1.8:1) | `#788799` | at least 3.3:1 on every light surface |
+  | `borderStrong` (dark) | `#3B4E6B` (2.1:1) | `#61789A` | at least 3.2:1 on every dark surface |
+  | `success` text (light), `green700` | `#15803D` (4.47:1 on its background) | `#147A3A` | 4.8:1 |
+
+- **Fonts.** Each weight is its own family (`IBMPlexSans_600SemiBold`, ...), imported from the per-weight paths of `@expo-google-fonts`, so only weights 400–700 are bundled and no weight is synthesized. The script of the interface language picks the family and the line heights; the language wiring comes with P1-18.
+- **Modes.** The preference (`light`, `dark`, or `system`, the default) lives in `usePreferencesStore` (Zustand). It is persisted in AsyncStorage as a non-sensitive preference. The splash screen stays up until the fonts are loaded and the preferences are read, so the first frame already has the right mode and font. A font that fails to load falls back to the system font instead of blocking the app.
+- **Branding** (`applyBranding`) checks the bootstrap's `#RRGGBB` colours for each mode.
+  - **Primary** must reach 4.5:1 against both `surface` and `background`. In dark mode it is lightened in steps of 10%, up to 60%, until it does.
+  - **On-primary** text is black or white, whichever reads better. `focusRing` follows the primary. A muted tint becomes `primaryMuted` when body text still reads on it.
+  - **Secondary** must reach 3:1, with the same tinting in dark mode.
+  - **Fallback.** A colour that is malformed or never reaches its target is dropped, the default stays, and a development warning names which colour fell back, never its value.
+  - Status tones, typography, and spacing never change with the brand.
+- **Lint.** `no-restricted-syntax` rules apply to every file outside `src/theme/` and the tests:
+  - no hex, `rgb()`, or named colours (except `transparent`);
+  - no positive numbers in spacing, size, radius, or type properties;
+  - no physical `left`/`right` properties and no `textAlign: 'left' | 'right'`;
+  - no inline `style={{ ... }}` objects.
+
+  They replace the `eslint-plugin-react-native` rules DESIGN_SYSTEM §2 named. They are stricter, add no dependency, and a test lints sample code to prove each rule.
+- **Root layout.** The root layout holds the splash screen, then renders `AppProviders`, which holds the `ThemeProvider` and `SystemBars` (the status bar and the root background), then `RootStack` (screens on the theme's background).
+- **New dependencies** (`npx expo install`, versions from SDK 58):
+  - `expo-font` and `expo-splash-screen`, to load the fonts before the first frame;
+  - `expo-system-ui`, for the root background, which `userInterfaceStyle: automatic` needs on Android;
+  - `@expo-google-fonts/ibm-plex-sans` and `@expo-google-fonts/ibm-plex-sans-arabic` (D-041);
+  - `zustand` (Rule §1);
+  - `@react-native-async-storage/async-storage`, for non-sensitive preferences. SecureStore is kept for credentials, and SQLite for approved offline data.
+
+**Why:** Rules §17 and §18 and D-007. Tested contrast keeps the AA promise true as the palette changes. Fallbacks keep the app usable when a brand colour or a font fails.
+
+---
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-16 are done and merged into `main`, the last on the branch `feature/mobile-foundation`. The backend part of Phase 1 is complete, and the mobile app has its foundation. Next is P1-17 (the theme system).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-17 are done and merged into `main`, the last on the branch `feature/theme`. The backend part of Phase 1 is complete; the mobile app has its foundation and theme. Next is P1-18 (localization with RTL).
 
 ## Completed
 
@@ -113,6 +113,14 @@
 | | **First route:** `StartupScreen` (`features/startup`) with its screen hook and a test. The app bundles for iOS (`expo export`) and runs in Expo Go on the iOS 27.2 simulator (iPhone 17); `expo-doctor` passes 20 of 20 checks. |
 | | **CI:** `scripts/ci/mobile-checks.sh` and the `mobile` job; `npm audit` gates high and critical runtime findings; the accepted moderate `minimatch` advisories in Expo's build tooling are recorded in D-076 |
 | | **Docs:** DECISIONS D-076; CLAUDE.md commands; TESTING; README; DEVELOPMENT_ROADMAP |
+| 2026-12-15 | **P1-17 theme system**, on branch `feature/theme`: |
+| | **Tokens:** primitives, light and dark semantic colours, six status tones, chart series, the type scale for Latin and Arabic, spacing, radius, elevation (a border in dark mode), icon sizes, motion, layout and breakpoints (D-077) |
+| | **Runtime:** `ThemeProvider`, `useTheme`, `createStyles`, `useBreakpoint`; light, dark, or system mode from `usePreferencesStore` (AsyncStorage); IBM Plex fonts held behind the splash screen; `SystemBars` for the status bar and root background |
+| | **Branding:** the organization's colours, checked for contrast per mode, tinted in dark mode, and dropped with a value-free warning when they fail |
+| | **Contrast:** every pair DESIGN_SYSTEM §3 requires is tested; three colours were adjusted to pass (light and dark `borderStrong`, `green700`) |
+| | **Lint:** no raw colours or sizes, no physical left/right properties, no inline styles outside `src/theme/`, each proven by a test that lints sample code |
+| | **Tests:** 67 mobile tests (contrast, branding, provider, tokens with snapshots, lint rules, the startup screen). Seen on the iOS simulator in light and dark mode. |
+| | **Docs:** DECISIONS D-077; DESIGN_SYSTEM §2, §3, §4; TESTING; DEVELOPMENT_ROADMAP |
 
 ## Modules
 
@@ -173,9 +181,10 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 
 ## Next Recommended Task
 
-**P1-17 Theme system** (DESIGN_SYSTEM, Rules §17–§18, D-041):
+**P1-18 Localization with RTL** (DESIGN_SYSTEM §7, D-008, Q-010, Rule §18):
 
-1. Semantic tokens in `mobile/src/theme/`: colours for light and dark, typography, spacing, radius, shadows, icon sizes, durations, and breakpoints. Raw values appear only in the token files.
-2. `createStyles` returning a `useStyles()` hook; `ThemeProvider` with light, dark, and system modes; the organization's brand colours applied only when they pass the contrast check.
-3. IBM Plex Sans and IBM Plex Sans Arabic through `@expo-google-fonts`.
-4. An ESLint rule that refuses colour literals outside the token files; snapshot tests of the tokens.
+1. i18next and react-i18next with `expo-localization`; resources per module under `src/localization/locales/{ar,en}/<module>.json`, with a check that both languages have the same keys.
+2. The language preference in `usePreferencesStore`; the theme's script follows the language.
+3. Direction switching with a confirmed reload (D-008), through `I18nManager.forceRTL`.
+4. Number, date, and currency formatting with an explicit digit style and the Gregorian calendar; an `LtrText` element for codes, emails, and numbers in Arabic text.
+5. RTL tests.
