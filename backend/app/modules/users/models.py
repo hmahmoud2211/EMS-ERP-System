@@ -21,7 +21,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.modules.users.enums import Locale, MfaFactorType, UserStatus, UserType
+from app.modules.users.enums import Locale, MfaFactorType, ThemePreference, UserStatus, UserType
 from app.shared.models.audit import ACCOUNT_ENTITY
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
@@ -53,6 +53,8 @@ class User(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Bas
     must_change_password: Mapped[bool] = mapped_column(server_default=false())
     preferred_locale: Mapped[str | None] = mapped_column(String(2))
     timezone: Mapped[str | None] = mapped_column(String(64))
+    # Null until the user chooses; the app then keeps its own choice (D-083).
+    theme_preference: Mapped[str | None] = mapped_column(String(10))
     suspended_reason: Mapped[str | None] = mapped_column(String(500))
     # Lockout state (SECURITY §3.9): consecutive failures and a temporary lock.
     failed_login_count: Mapped[int] = mapped_column(server_default=text("0"))
@@ -71,6 +73,7 @@ class User(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Bas
         CheckConstraint("failed_login_count >= 0", name="failed_login_count_not_negative"),
         enum_check("user_type", UserType),
         enum_check("preferred_locale", Locale),
+        enum_check("theme_preference", ThemePreference),
         enum_check("status", UserStatus),
     )
 

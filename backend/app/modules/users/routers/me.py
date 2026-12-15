@@ -7,8 +7,8 @@ from fastapi import APIRouter, Depends, status
 from app.core.database import DbSession
 from app.core.permissions import require_authenticated
 from app.core.security import CurrentPrincipal, Sessions
-from app.modules.users.routers.common import TAGS, PasswordHasher
-from app.modules.users.schemas.me import MeRead, PasswordChangeRequest
+from app.modules.users.routers.common import CONFLICT_RESPONSES, TAGS, PasswordHasher
+from app.modules.users.schemas.me import MeRead, MeUpdate, PasswordChangeRequest
 from app.modules.users.services.me import MeService
 from app.shared.services.account_policy import AccountPoliciesDependency
 from app.shared.services.email import Emails
@@ -24,6 +24,12 @@ router = APIRouter(prefix="/me", tags=TAGS, dependencies=[Depends(require_authen
 async def get_me(session: DbSession, principal: CurrentPrincipal) -> MeRead:
     """The account of the signed-in user. Allowed while a password change is required."""
     return MeRead.model_validate(await MeService(session, principal).get())
+
+
+@router.patch("", name="users_update_me", responses=CONFLICT_RESPONSES)
+async def update_me(payload: MeUpdate, session: DbSession, principal: CurrentPrincipal) -> MeRead:
+    """The user's phone and preferences: language, time zone, and theme. Null clears one."""
+    return MeRead.model_validate(await MeService(session, principal).update(payload))
 
 
 @router.post("/password", name="users_change_password", status_code=status.HTTP_204_NO_CONTENT)

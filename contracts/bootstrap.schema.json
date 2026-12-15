@@ -116,6 +116,16 @@
           ],
           "title": "Timezone"
         },
+        "theme_preference": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ThemePreference"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
         "must_change_password": {
           "title": "Must Change Password",
           "type": "boolean"
@@ -147,6 +157,10 @@
         "mfa_enabled": {
           "title": "Mfa Enabled",
           "type": "boolean"
+        },
+        "version": {
+          "title": "Version",
+          "type": "integer"
         }
       },
       "required": [
@@ -158,10 +172,12 @@
         "user_type",
         "preferred_locale",
         "timezone",
+        "theme_preference",
         "must_change_password",
         "password_changed_at",
         "last_login_at",
-        "mfa_enabled"
+        "mfa_enabled",
+        "version"
       ],
       "title": "MeRead",
       "type": "object"
@@ -208,6 +224,16 @@
       ],
       "title": "OrganizationSummary",
       "type": "object"
+    },
+    "ThemePreference": {
+      "description": "The app's appearance; `system` follows the device (DESIGN_SYSTEM §2).",
+      "enum": [
+        "light",
+        "dark",
+        "system"
+      ],
+      "title": "ThemePreference",
+      "type": "string"
     },
     "UserType": {
       "enum": [

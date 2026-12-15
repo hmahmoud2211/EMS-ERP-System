@@ -1,4 +1,5 @@
-"""The signed-in user's own account: reading it and changing the password (SECURITY §3.5).
+"""The signed-in user's own account: reading it, updating the contact details and preferences,
+and changing the password (SECURITY §3.5).
 
 Changing the password needs the current one, clears a forced change (D-063), ends every other
 session, and emails the user about it.
@@ -13,7 +14,7 @@ from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.security import Principal, SessionEndReason, SessionRevocation
 from app.modules.users.models import User
 from app.modules.users.repositories.users import UserRepository
-from app.modules.users.schemas.me import PasswordChangeRequest
+from app.modules.users.schemas.me import MeUpdate, PasswordChangeRequest
 from app.modules.users.services.notices import password_changed_email
 from app.modules.users.services.passwords import Passwords
 from app.modules.users.services.policy import check_new_password, remember_password
@@ -22,6 +23,7 @@ from app.shared.services.account_policy import AccountPolicies
 from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue
 from app.shared.services.records import apply, found
+from app.shared.services.versioning import ensure_version
 
 
 def _field_error(field: str, code: FieldErrorCode) -> AppError:
@@ -36,6 +38,14 @@ class MeService:
 
     async def get(self) -> User:
         return found(await self.repository.get(self.principal.user_id))
+
+    async def update(self, payload: MeUpdate) -> User:
+        """Only the fields that were sent; the audit trail records each change."""
+        user = found(await self.repository.get(self.principal.user_id, for_update=True))
+        ensure_version(user.version, payload.version)
+        apply(user, payload.changes())
+        await self.session.commit()
+        return found(await self.repository.get(user.id))
 
     async def change_password(
         self,

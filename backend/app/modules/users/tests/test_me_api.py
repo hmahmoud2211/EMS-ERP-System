@@ -3,12 +3,14 @@
 import uuid
 
 import httpx
+import pytest
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.users.models import PasswordHistory, User
 from app.modules.users.services.passwords import Passwords
 from app.modules.users.tests.factories import PASSWORD, Account
+from app.shared.models.audit import ACCOUNT_ENTITY, AuditEvent
 from app.shared.services.account_policy import DEFAULT_POLICY
 from tests.support.access import TEST_USER_HEADER
 from tests.support.api import error_code, field_errors
@@ -153,3 +155,84 @@ async def test_an_account_without_a_password_cannot_change_it(client: httpx.Asyn
         PASSWORD_URL, headers=caller, json=_change(PASSWORD, "maple-river-stone-2")
     )
     assert field_errors(response) == {("current_password", "incorrect")}
+
+
+# The user's own contact details and preferences: `PATCH /me` (PERMISSIONS §2, D-083).
+
+PREFERENCES = {
+    "phone": "+20 100 000 0000",
+    "preferred_locale": "ar",
+    "timezone": "Africa/Cairo",
+    "theme_preference": "dark",
+}
+
+
+async def test_updates_the_phone_and_preferences(
+    client: httpx.AsyncClient, db_session: AsyncSession, member: Account
+) -> None:
+    before = (await client.get(ME, headers=_as(member))).json()
+
+    response = await client.patch(
+        ME, headers=_as(member), json={"version": before["version"], **PREFERENCES}
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert {key: body[key] for key in PREFERENCES} == PREFERENCES
+    assert body["version"] == before["version"] + 1
+    assert (await client.get(ME, headers=_as(member))).json() == body
+    statement = (
+        select(AuditEvent.action, AuditEvent.changes)
+        .where(AuditEvent.entity_type == ACCOUNT_ENTITY, AuditEvent.entity_id == member.id)
+        .order_by(AuditEvent.chain_seq)
+    )
+    events = [tuple(row) for row in await db_session.execute(statement)]
+    assert events[-1][0] == "users.user.updated"
+    assert events[-1][1]["after"] == PREFERENCES
+
+
+async def test_changes_only_what_was_sent_and_null_clears(
+    client: httpx.AsyncClient, member: Account
+) -> None:
+    first = await client.patch(ME, headers=_as(member), json={"version": 1, **PREFERENCES})
+    assert first.status_code == 200, first.text
+
+    response = await client.patch(
+        ME, headers=_as(member), json={"version": 2, "theme_preference": None}
+    )
+
+    assert response.status_code == 200, response.text
+    body = response.json()
+    assert body["theme_preference"] is None
+    assert (body["phone"], body["timezone"]) == (PREFERENCES["phone"], PREFERENCES["timezone"])
+
+
+@pytest.mark.parametrize(
+    ("changes", "expected"),
+    [
+        ({"timezone": "Mars/Olympus"}, {("timezone", "invalid_format")}),
+        ({"theme_preference": "sepia"}, {("theme_preference", "invalid_choice")}),
+        ({"preferred_locale": "fr"}, {("preferred_locale", "invalid_choice")}),
+        ({"phone": "call me"}, {("phone", "invalid_format")}),
+        ({"display_name": "Someone Else"}, {("display_name", "unknown_field")}),
+        ({"email": "someone.else@example.test"}, {("email", "unknown_field")}),
+        ({"must_change_password": False}, {("must_change_password", "unknown_field")}),
+    ],
+    ids=["timezone", "theme", "locale", "phone", "name", "email", "forced-change"],
+)
+async def test_refuses_invalid_values_and_the_administrators_fields(
+    client: httpx.AsyncClient, member: Account, changes: dict[str, object], expected: set[object]
+) -> None:
+    response = await client.patch(ME, headers=_as(member), json={"version": 1, **changes})
+    assert error_code(response) == (422, "validation_error")
+    assert field_errors(response) == expected
+
+
+async def test_refuses_a_stale_version(client: httpx.AsyncClient, member: Account) -> None:
+    response = await client.patch(ME, headers=_as(member), json={"version": 7, "phone": None})
+    assert error_code(response) == (409, "version_conflict")
+
+
+async def test_updating_needs_a_signed_in_user(client: httpx.AsyncClient) -> None:
+    response = await client.patch(ME, json={"version": 1, "theme_preference": "dark"})
+    assert error_code(response) == (401, "authentication_required")

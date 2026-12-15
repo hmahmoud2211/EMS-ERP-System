@@ -24,3 +24,11 @@ class MfaFactorType(StrEnum):
 class Locale(StrEnum):
     AR = "ar"
     EN = "en"
+
+
+class ThemePreference(StrEnum):
+    """The app's appearance; `system` follows the device (DESIGN_SYSTEM §2)."""
+
+    LIGHT = "light"
+    DARK = "dark"
+    SYSTEM = "system"

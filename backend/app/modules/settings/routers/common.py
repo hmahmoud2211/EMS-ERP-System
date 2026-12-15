@@ -1,6 +1,7 @@
 """Access declarations shared by the module's routers (API_CONVENTIONS §17).
 
 Every settings endpoint needs an organization-wide grant: the settings are the organization's.
+The bootstrap and the reference lists need only a signed-in user.
 """
 
 from typing import Annotated, Any
