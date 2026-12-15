@@ -31,7 +31,9 @@ _CAPS: Final = {
 _ORGANIZATION_WIDE: Final = frozenset({DataScope.ORGANIZATION, DataScope.ALL})
 
 
-class GrantBuilder:
+class Anchors:
+    """The lookups a reach is built from, each made once: several permissions can share them."""
+
     def __init__(
         self,
         session: AsyncSession,
@@ -45,6 +47,27 @@ class GrantBuilder:
         self.user_id = user_id
         self.placement = placement
         self.placements = placements
+        self._paths: dict[uuid.UUID, str | None] = {}
+        self._team: frozenset[uuid.UUID] | None = None
+
+    async def department_path(self, department_id: uuid.UUID) -> str | None:
+        if department_id not in self._paths:
+            path = await department_path(self.session, self.organization_id, department_id)
+            self._paths[department_id] = path
+        return self._paths[department_id]
+
+    async def team(self, placement: Placement, placements: PlacementProvider) -> Reach:
+        if self._team is None:
+            self._team = await placements.team(self.session, placement)
+        return Reach(employee_ids=self._team)
+
+
+class GrantBuilder:
+    def __init__(self, anchors: Anchors) -> None:
+        self.anchors = anchors
+        self.user_id = anchors.user_id
+        self.placement = anchors.placement
+        self.placements = anchors.placements
         self.scopes: list[DataScope] = []
         self.reach = Reach()
 
@@ -73,7 +96,7 @@ class GrantBuilder:
         if cap is DataScope.BRANCH:
             return Reach(branch_ids=frozenset({scope_id}))
         if cap is DataScope.DEPARTMENT:
-            path = await department_path(self.session, self.organization_id, scope_id)
+            path = await self.anchors.department_path(scope_id)
             return Reach(department_paths=frozenset({path})) if path is not None else None
         return None  # `project`: the projects module registers a provider in Phase 5.
 
@@ -91,7 +114,7 @@ class GrantBuilder:
             DataScope.BRANCH: Reach(branch_ids=frozenset({placement.branch_id})),
         }
         if scope is DataScope.TEAM and self.placements is not None:
-            return mine | Reach(employee_ids=await self.placements.team(self.session, placement))
+            return mine | await self.anchors.team(placement, self.placements)
         anchor = anchors.get(scope)
         if anchor is None:
             return None

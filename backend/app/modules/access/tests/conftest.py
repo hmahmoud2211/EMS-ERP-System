@@ -22,6 +22,7 @@ from app.modules.access.tests.factories import (
     assign,
     template_id,
 )
+from app.modules.access.tests.layout import Layout, build_layout
 from app.shared.services.scope import DataScope
 from tests.support.access import Caller, GrantTable, caller_with, ensure_test_user
 from tests.support.http import access_client, module_client
@@ -43,6 +44,13 @@ async def org_a(db_session: AsyncSession, factories: AccessFactories) -> AccessR
 @pytest.fixture
 async def org_b(db_session: AsyncSession, factories: AccessFactories) -> AccessRecords:
     return await factories.organization_with_access(db_session)
+
+
+@pytest.fixture
+async def layout(
+    db_session: AsyncSession, factories: AccessFactories, org_a: AccessRecords
+) -> Layout:
+    return await build_layout(db_session, factories, org_a)
 
 
 @pytest.fixture
