@@ -12,6 +12,7 @@ from typing import TYPE_CHECKING, Any
 from fastapi import APIRouter, FastAPI
 
 from app.shared.services.approvables import ApprovalRegistry
+from app.shared.services.files.registry import FileRegistry
 from app.shared.services.jobs import ScheduledJob
 from app.shared.services.notification_types import (
     NotificationRegistry,
@@ -74,6 +75,8 @@ class ModuleRegistry:
     scheduled_jobs: dict[str, ScheduledJob] = field(default_factory=dict)
     # Each module's notification types, and the sink `notifications` sets (D-091).
     notifications: NotificationRegistry = field(default_factory=NotificationRegistry)
+    # What uploads are for, and who may read each record type's files (D-092).
+    files: FileRegistry = field(default_factory=FileRegistry)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:

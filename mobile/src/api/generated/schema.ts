@@ -29,7 +29,7 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Readiness: PostgreSQL and Redis are reachable
+         * Readiness: PostgreSQL, Redis, and object storage are reachable
          * @description Outside production the body lists each check. In production: only the status.
          */
         get: operations["health_get_ready"];
@@ -5548,7 +5548,7 @@ export interface components {
          * SecurityEventType
          * @enum {string}
          */
-        SecurityEventType: "token_reuse" | "account_locked" | "account_unlocked" | "account_suspended" | "account_reactivated" | "sessions_revoked" | "password_changed" | "password_reset" | "mfa_enabled" | "mfa_disabled" | "mfa_reset" | "mfa_recovery_codes_regenerated" | "mfa_recovery_code_used" | "role_changed" | "role_assigned" | "role_revoked" | "hash_chain_break";
+        SecurityEventType: "token_reuse" | "account_locked" | "account_unlocked" | "account_suspended" | "account_reactivated" | "sessions_revoked" | "password_changed" | "password_reset" | "mfa_enabled" | "mfa_disabled" | "mfa_reset" | "mfa_recovery_codes_regenerated" | "mfa_recovery_code_used" | "role_changed" | "role_assigned" | "role_revoked" | "hash_chain_break" | "file_rejected" | "malware_detected";
         /**
          * SecuritySeverity
          * @enum {string}
@@ -14271,9 +14271,9 @@ export interface operations {
                 /** @description Filter: user_id ne */
                 user_id__ne?: string[];
                 /** @description Filter: event_type eq */
-                event_type?: ("token_reuse" | "account_locked" | "account_unlocked" | "account_suspended" | "account_reactivated" | "sessions_revoked" | "password_changed" | "password_reset" | "mfa_enabled" | "mfa_disabled" | "mfa_reset" | "mfa_recovery_codes_regenerated" | "mfa_recovery_code_used" | "role_changed" | "role_assigned" | "role_revoked" | "hash_chain_break")[];
+                event_type?: ("token_reuse" | "account_locked" | "account_unlocked" | "account_suspended" | "account_reactivated" | "sessions_revoked" | "password_changed" | "password_reset" | "mfa_enabled" | "mfa_disabled" | "mfa_reset" | "mfa_recovery_codes_regenerated" | "mfa_recovery_code_used" | "role_changed" | "role_assigned" | "role_revoked" | "hash_chain_break" | "file_rejected" | "malware_detected")[];
                 /** @description Filter: event_type ne */
-                event_type__ne?: ("token_reuse" | "account_locked" | "account_unlocked" | "account_suspended" | "account_reactivated" | "sessions_revoked" | "password_changed" | "password_reset" | "mfa_enabled" | "mfa_disabled" | "mfa_reset" | "mfa_recovery_codes_regenerated" | "mfa_recovery_code_used" | "role_changed" | "role_assigned" | "role_revoked" | "hash_chain_break")[];
+                event_type__ne?: ("token_reuse" | "account_locked" | "account_unlocked" | "account_suspended" | "account_reactivated" | "sessions_revoked" | "password_changed" | "password_reset" | "mfa_enabled" | "mfa_disabled" | "mfa_reset" | "mfa_recovery_codes_regenerated" | "mfa_recovery_code_used" | "role_changed" | "role_assigned" | "role_revoked" | "hash_chain_break" | "file_rejected" | "malware_detected")[];
                 /** @description Filter: severity eq */
                 severity?: ("info" | "warning" | "high" | "critical")[];
                 /** @description Filter: severity ne */

@@ -31,6 +31,8 @@ PENDING: Final = "audit.pending"
 SEVERITY: Final = {
     SecurityEventType.TOKEN_REUSE: SecuritySeverity.HIGH,
     SecurityEventType.HASH_CHAIN_BREAK: SecuritySeverity.CRITICAL,
+    SecurityEventType.MALWARE_DETECTED: SecuritySeverity.HIGH,
+    SecurityEventType.FILE_REJECTED: SecuritySeverity.WARNING,
     SecurityEventType.ACCOUNT_LOCKED: SecuritySeverity.WARNING,
     SecurityEventType.ACCOUNT_SUSPENDED: SecuritySeverity.WARNING,
     SecurityEventType.MFA_DISABLED: SecuritySeverity.WARNING,

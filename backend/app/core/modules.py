@@ -28,6 +28,7 @@ KERNEL_MODELS = (
     "app.shared.models.audit",
     "app.shared.models.outbox",
     "app.shared.models.idempotency",
+    "app.shared.models.files",
 )
 
 

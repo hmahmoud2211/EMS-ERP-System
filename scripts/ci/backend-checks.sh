@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Backend checks (Rule §25, D-047): lint, format, types, migrations, tests, dependency audit.
-# GitHub Actions runs this same script. Needs uv, plus PostgreSQL and Redis:
-# `docker compose up -d` locally, service containers in CI.
+# GitHub Actions runs this same script. Needs uv, plus PostgreSQL, Redis, Mailpit, and MinIO:
+# `docker compose up -d` locally, containers in CI.
 set -euo pipefail
 cd "$(dirname "$0")/../../backend"
 

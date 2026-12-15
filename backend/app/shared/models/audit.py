@@ -75,6 +75,9 @@ class SecurityEventType(StrEnum):
     ROLE_ASSIGNED = "role_assigned"
     ROLE_REVOKED = "role_revoked"
     HASH_CHAIN_BREAK = "hash_chain_break"
+    # An upload that isn't what it claims, or may not be uploaded (SECURITY §11).
+    FILE_REJECTED = "file_rejected"
+    MALWARE_DETECTED = "malware_detected"
 
 
 def _hash_column(name: str) -> CheckConstraint:

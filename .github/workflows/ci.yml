@@ -72,6 +72,9 @@ jobs:
       SMTP_HOST: localhost
       SMTP_PORT: "1025"
       MAILPIT_API_URL: http://localhost:8025
+      STORAGE_ENDPOINT_URL: http://localhost:9010
+      STORAGE_ACCESS_KEY_ID: ci-only-minio
+      STORAGE_SECRET_ACCESS_KEY: ci-only-minio-password
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -90,6 +93,23 @@ jobs:
           POSTGRES_DB: ems_erp
           POSTGRES_APP_USER: ems_app
           POSTGRES_APP_PASSWORD: ci-only-app-password
+      # Started by hand: MinIO needs a command, which a service container can't be given. The image
+      # is the one docker-compose.yml pins.
+      - name: Start object storage (MinIO)
+        run: |
+          image="$(docker compose config --images | grep /minio:)"
+          docker run --detach --name minio --publish 127.0.0.1:9010:9000 \
+            --env "MINIO_ROOT_USER=$STORAGE_ACCESS_KEY_ID" \
+            --env "MINIO_ROOT_PASSWORD=$STORAGE_SECRET_ACCESS_KEY" \
+            "$image" server /data
+          curl --silent --show-error --fail --retry 30 --retry-delay 1 --retry-all-errors \
+            http://localhost:9010/minio/health/live
+        env:
+          # Only so that Compose can read its file; nothing else is started.
+          POSTGRES_OWNER_PASSWORD: unused
+          POSTGRES_APP_PASSWORD: unused
+          REDIS_PASSWORD: unused
+          MINIO_ROOT_PASSWORD: unused
       - name: Lint, types, migrations, tests, dependency audit
         run: scripts/ci/backend-checks.sh
 

@@ -31,7 +31,7 @@
         "tags": [
           "health"
         ],
-        "summary": "Readiness: PostgreSQL and Redis are reachable",
+        "summary": "Readiness: PostgreSQL, Redis, and object storage are reachable",
         "description": "Outside production the body lists each check. In production: only the status.",
         "operationId": "health_get_ready",
         "responses": {
@@ -12801,7 +12801,9 @@
                   "role_changed",
                   "role_assigned",
                   "role_revoked",
-                  "hash_chain_break"
+                  "hash_chain_break",
+                  "file_rejected",
+                  "malware_detected"
                 ]
               }
             },
@@ -12834,7 +12836,9 @@
                   "role_changed",
                   "role_assigned",
                   "role_revoked",
-                  "hash_chain_break"
+                  "hash_chain_break",
+                  "file_rejected",
+                  "malware_detected"
                 ]
               }
             },
@@ -32666,7 +32670,9 @@
           "role_changed",
           "role_assigned",
           "role_revoked",
-          "hash_chain_break"
+          "hash_chain_break",
+          "file_rejected",
+          "malware_detected"
         ],
         "title": "SecurityEventType"
       },

@@ -33,7 +33,7 @@ async def get_live() -> HealthStatus:
 @router.get(
     "/ready",
     name="health_get_ready",
-    summary="Readiness: PostgreSQL and Redis are reachable",
+    summary="Readiness: PostgreSQL, Redis, and object storage are reachable",
     description="Outside production the body lists each check. In production: only the status.",
     response_model=HealthStatus,
     response_model_exclude_none=True,

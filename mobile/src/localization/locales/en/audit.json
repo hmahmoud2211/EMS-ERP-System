@@ -72,7 +72,9 @@
       "role_changed": "Role changed",
       "role_assigned": "Role assigned",
       "role_revoked": "Role removed",
-      "hash_chain_break": "The audit trail was changed"
+      "hash_chain_break": "The audit trail was changed",
+      "file_rejected": "A file was refused",
+      "malware_detected": "Malware was found in a file"
     },
     "severity": {
       "info": "Info",

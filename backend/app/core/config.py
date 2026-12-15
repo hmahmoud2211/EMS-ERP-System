@@ -15,6 +15,7 @@ from app.core.keys import parse_encryption_keys, parse_signing_keys
 _ROOT_ENV_FILE = Path(__file__).resolve().parents[3] / ".env"
 
 
+_MIB: Final = 1_048_576
 # A semantic version such as 1.4.0 or 1.4.0-beta.2 (X-Client-Version, API_CONVENTIONS §1).
 SEMVER_PATTERN: Final = r"^\d{1,6}\.\d{1,6}\.\d{1,6}(?:[-+][0-9A-Za-z.-]{1,40})?$"
 
@@ -108,6 +109,24 @@ class Settings(BaseSettings):
     # Where links in emails point: the mobile app's URL scheme or a universal-link domain.
     email_link_base_url: str = "emserp://"
 
+    # Private S3-compatible object storage (D-092). Development uses the Docker Compose MinIO. The
+    # app reaches storage at the public endpoint, when it isn't the one the API uses.
+    storage_endpoint_url: str = "http://localhost:9010"
+    storage_public_endpoint_url: str | None = None
+    storage_region: str = "us-east-1"
+    storage_bucket: str = Field(default="ems-erp", pattern=r"^[a-z0-9][a-z0-9.-]{1,61}[a-z0-9]$")
+    storage_access_key_id: str | None = None
+    storage_secret_access_key: SecretStr | None = None
+    storage_timeout_seconds: float = Field(default=10.0, gt=0, le=60)
+    # The largest file of each category (API_CONVENTIONS §11).
+    file_max_image_bytes: int = Field(default=10 * _MIB, ge=_MIB, le=50 * _MIB)
+    file_max_document_bytes: int = Field(default=25 * _MIB, ge=_MIB, le=200 * _MIB)
+    file_max_drawing_bytes: int = Field(default=100 * _MIB, ge=_MIB, le=500 * _MIB)
+    # The ClamAV daemon, for organizations that scan their uploads (`documents.malware_scan`).
+    clamav_host: str | None = None
+    clamav_port: int = Field(default=3310, ge=1, le=65535)
+    clamav_timeout_seconds: float = Field(default=60.0, gt=0, le=600)
+
     @field_validator("database_url", "database_migration_url")
     @classmethod
     def _require_psycopg_driver(cls, value: SecretStr) -> SecretStr:
@@ -167,6 +186,8 @@ class Settings(BaseSettings):
         for setting, value in (
             ("AUTH_JWT_KEYS", self.auth_jwt_keys),
             ("DATA_ENCRYPTION_KEYS", self.data_encryption_keys),
+            ("STORAGE_ACCESS_KEY_ID", self.storage_access_key_id),
+            ("STORAGE_SECRET_ACCESS_KEY", self.storage_secret_access_key),
         ):
             if deployed and value is None:
                 msg = f"{setting} is required in staging and production"
@@ -174,7 +195,21 @@ class Settings(BaseSettings):
         if deployed and self.smtp_security is SmtpSecurity.NONE:
             msg = "SMTP_SECURITY must be starttls or tls in staging and production"
             raise ValueError(msg)
+        # The URLs the app gets: files travel over HTTPS, like everything else (SECURITY §8).
+        if deployed and not self.storage_public_url.startswith("https://"):
+            msg = "The storage endpoint the app uses must be https:// in staging and production"
+            raise ValueError(msg)
         return self
+
+    @property
+    def storage_public_url(self) -> str:
+        return self.storage_public_endpoint_url or self.storage_endpoint_url
+
+    @property
+    def storage_credentials(self) -> tuple[str, str] | None:
+        if self.storage_access_key_id is None or self.storage_secret_access_key is None:
+            return None
+        return self.storage_access_key_id, self.storage_secret_access_key.get_secret_value()
 
     @property
     def is_production(self) -> bool:

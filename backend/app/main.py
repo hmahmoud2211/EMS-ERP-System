@@ -42,10 +42,15 @@ async def _check_redis(resources: AppResources) -> None:
     await check_redis(resources.redis)
 
 
+async def _check_storage(resources: AppResources) -> None:
+    await resources.storage.check()
+
+
 def build_registry(module_ids: tuple[str, ...] = INSTALLED_MODULES) -> ModuleRegistry:
     registry = ModuleRegistry()
     registry.add_readiness_check("database", _check_database)
     registry.add_readiness_check("redis", _check_redis)
+    registry.add_readiness_check("storage", _check_storage)
     register_modules(registry, module_ids)
     return registry
 

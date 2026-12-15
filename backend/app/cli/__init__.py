@@ -2,6 +2,7 @@
 
 - `bootstrap-admin`: the first super admin, and the first organization if there is none.
 - `sync-permissions`: the permission catalogue follows the code.
+- `create-bucket`: the private bucket files are kept in (D-092).
 - `seed`: a labelled synthetic organization for development and demos; refused in production.
 
 The CLI is a composition layer, like the app factory: it calls the modules' services with an

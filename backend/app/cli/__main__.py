@@ -17,6 +17,7 @@ from app.cli.inputs import CliError, Inputs
 from app.cli.permissions import sync
 from app.cli.runtime import Runtime, open_runtime
 from app.cli.seed import seed
+from app.cli.storage import create_bucket
 from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.core.logging import setup_logging
@@ -35,6 +36,7 @@ COMMANDS: Final[dict[str, tuple[str, Command]]] = {
         bootstrap_admin,
     ),
     "sync-permissions": ("Bring the permission catalogue in line with the code.", _sync),
+    "create-bucket": ("Create the private bucket that files are kept in.", create_bucket),
     "seed": (
         "Add the synthetic demo organization (EMS_SEED_PASSWORD). Never in production.",
         seed,

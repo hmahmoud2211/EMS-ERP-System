@@ -13,6 +13,7 @@ from sqlalchemy.orm.exc import StaleDataError
 
 from app.core.config import Settings
 from app.core.exceptions import AppError, ErrorCode
+from app.integrations.object_storage import StorageUnavailableError
 from app.shared.schemas.base import RequestSchema
 from tests.support.http import PUBLIC, app_with_routers, running_client
 
@@ -53,6 +54,11 @@ async def update_stale() -> None:
     raise StaleDataError("UPDATE statement on table 'secret_table' expected to update 1 row")
 
 
+@router.post("/files", name="probes_upload_file")
+async def upload_file() -> None:
+    raise StorageUnavailableError("EndpointConnectionError")
+
+
 @router.get("/crash", name="probes_get_crash")
 async def get_crash() -> None:
     raise RuntimeError("connection to 10.0.0.5 failed: password authentication failed")
@@ -90,6 +96,16 @@ async def test_module_error_codes_keep_their_namespace(client: httpx.AsyncClient
 def test_a_module_error_code_needs_an_explicit_status() -> None:
     with pytest.raises(TypeError):
         AppError("probes.limit_reached")
+
+
+async def test_a_storage_outage_is_service_unavailable(
+    client: httpx.AsyncClient, caplog: pytest.LogCaptureFixture
+) -> None:
+    response = await client.post("/api/v1/probes/files")
+    assert response.status_code == 503
+    assert error_of(response)["code"] == "service_unavailable"
+    [record] = [item for item in caplog.records if item.name == "ems.errors"]
+    assert record.reason == "EndpointConnectionError"  # type: ignore[attr-defined]
 
 
 async def test_body_validation_lists_each_field(client: httpx.AsyncClient) -> None:

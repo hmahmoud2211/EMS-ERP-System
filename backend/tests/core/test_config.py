@@ -10,6 +10,9 @@ VALID = {
     "auth_jwt_keys": "k1:" + "s" * 48,
     "smtp_security": "starttls",
     "data_encryption_keys": "d1:" + "A" * 43,
+    "storage_endpoint_url": "https://storage.example.test",
+    "storage_access_key_id": "test-key-id",
+    "storage_secret_access_key": "synthetic-storage-secret",
 }
 
 
@@ -88,3 +91,31 @@ def test_smtp_must_be_encrypted_outside_development_and_tests() -> None:
 def test_the_smtp_password_never_appears_in_the_settings_repr() -> None:
     settings = make_settings(smtp_username="relay", smtp_password="synthetic-smtp-secret")
     assert "synthetic-smtp-secret" not in repr(settings)
+
+
+@pytest.mark.parametrize("missing", ["storage_access_key_id", "storage_secret_access_key"])
+def test_deployments_need_storage_credentials(missing: str) -> None:
+    for environment in (Environment.STAGING, Environment.PRODUCTION):
+        with pytest.raises(ValidationError, match=missing.upper()):
+            make_settings(app_environment=environment, **{missing: None})
+    assert make_settings(**{missing: None}).storage_credentials is None
+
+
+def test_deployments_hand_out_https_file_urls_only() -> None:
+    inside = {"storage_endpoint_url": "http://minio:9000"}
+    for environment in (Environment.STAGING, Environment.PRODUCTION):
+        with pytest.raises(ValidationError, match="https://"):
+            make_settings(app_environment=environment, **inside)
+        public = make_settings(
+            app_environment=environment,
+            storage_public_endpoint_url="https://files.example.test",
+            **inside,
+        )
+        assert public.storage_public_url == "https://files.example.test"
+    assert make_settings(**inside).storage_public_url == "http://minio:9000"
+
+
+def test_the_storage_secret_never_appears_in_the_settings_repr() -> None:
+    settings = make_settings()
+    assert settings.storage_credentials == ("test-key-id", "synthetic-storage-secret")
+    assert "synthetic-storage-secret" not in repr(settings)

@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from app.core.config import Settings
 from app.core.database import create_engine, create_session_factory
 from app.core.redis import create_redis
+from app.integrations.object_storage import ObjectStorage
 
 
 @dataclass(slots=True, frozen=True)
@@ -18,6 +19,7 @@ class AppResources:
     engine: AsyncEngine
     session_factory: async_sessionmaker[AsyncSession]
     redis: Redis
+    storage: ObjectStorage
 
     async def close(self) -> None:
         await self.redis.aclose()
@@ -32,6 +34,7 @@ def open_resources(settings: Settings) -> AppResources:
         engine=engine,
         session_factory=create_session_factory(engine),
         redis=create_redis(settings),
+        storage=ObjectStorage(settings),
     )
 
 
@@ -44,5 +47,5 @@ def _request_resources(request: Request) -> AppResources:
     return get_resources(request.app)
 
 
-# FastAPI dependency: the settings, Redis client, and session factory of the running app.
+# FastAPI dependency: the settings, clients, and session factory of the running app.
 Resources = Annotated[AppResources, Depends(_request_resources)]

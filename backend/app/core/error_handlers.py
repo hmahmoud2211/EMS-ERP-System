@@ -4,6 +4,7 @@ Unexpected exceptions are handled by RequestContextMiddleware: it logs them and 
 internal_error.
 """
 
+import logging
 from collections.abc import Sequence
 from decimal import Decimal
 from typing import Any
@@ -24,6 +25,9 @@ from app.core.exceptions import (
 )
 from app.core.i18n import translate
 from app.core.request_context import locale_var, request_id_var
+from app.integrations.object_storage import StorageUnavailableError
+
+logger = logging.getLogger("ems.errors")
 
 _PYDANTIC_TO_FIELD_CODE: dict[str, FieldErrorCode] = {
     "missing": FieldErrorCode.REQUIRED,
@@ -142,8 +146,15 @@ async def _handle_stale_data(_: Request, __: Exception) -> JSONResponse:
     return error_response(ErrorCode.VERSION_CONFLICT, 409)
 
 
+async def _handle_storage_outage(_: Request, exc: Exception) -> JSONResponse:
+    """Files can't be uploaded or downloaded for now; everything else works (D-092)."""
+    logger.error("Object storage failed", extra={"reason": str(exc)})
+    return error_response(ErrorCode.SERVICE_UNAVAILABLE, 503)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AppError, _handle_app_error)
     app.add_exception_handler(RequestValidationError, _handle_validation_error)
     app.add_exception_handler(StarletteHTTPException, _handle_http_exception)
     app.add_exception_handler(StaleDataError, _handle_stale_data)
+    app.add_exception_handler(StorageUnavailableError, _handle_storage_outage)

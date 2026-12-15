@@ -126,6 +126,21 @@ async def get_active_organization_id(
 ActiveOrganizationId = Annotated[uuid.UUID, Depends(get_active_organization_id)]
 
 
+def _grant_lookup(
+    request: Request, session: AsyncSession, principal: Principal, organization_id: uuid.UUID
+) -> GrantLookup:
+    """The caller's grants in the organization. Without a resolver there are none."""
+    resolver = get_registry(request.app).permission_resolver
+
+    async def lookup(permission: str) -> Grant | None:
+        if resolver is None:
+            return None
+        grant = await resolver(session, principal, organization_id, permission)
+        return grant if grant is not None and grant.permission == permission else None
+
+    return lookup
+
+
 class AccessRule:
     """Base of the dependencies that declare who may call a route."""
 
@@ -146,14 +161,7 @@ class RequirePermission(AccessRule):
     ) -> AccessContext:
         if principal.password_change_required:
             raise AppError(ErrorCode.PASSWORD_CHANGE_REQUIRED)
-        resolver = get_registry(request.app).permission_resolver
-        if resolver is None:
-            raise AppError(ErrorCode.PERMISSION_DENIED)
-
-        async def lookup(permission: str) -> Grant | None:
-            grant = await resolver(session, principal, organization_id, permission)
-            return grant if grant is not None and grant.permission == permission else None
-
+        lookup = _grant_lookup(request, session, principal, organization_id)
         grant = await lookup(self.permission)
         if grant is None:
             raise AppError(ErrorCode.PERMISSION_DENIED)
@@ -188,6 +196,12 @@ class Member:
 
     principal: Principal
     organization_id: uuid.UUID
+    lookup: GrantLookup = _no_other_grants
+
+    async def grant_for(self, permission: str) -> Grant | None:
+        """The caller's grant of a permission in the organization, for records of other modules
+        whose own rules decide, such as the owner of a file (D-092)."""
+        return await self.lookup(permission)
 
 
 @dataclass(frozen=True)
@@ -216,7 +230,8 @@ class RequireMembership(AccessRule):
             if not current.module_enabled(self.module_id):
                 raise AppError(ErrorCode.MODULE_DISABLED)
         await claim_idempotency_key(request, session, principal.user_id)
-        return Member(principal, organization_id)
+        lookup = _grant_lookup(request, session, principal, organization_id)
+        return Member(principal, organization_id, lookup)
 
     def openapi_extension(self) -> dict[str, Any]:
         return {"x-access": "member", "x-module": self.module_id}

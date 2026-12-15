@@ -12,7 +12,7 @@ SECRET = "short-pw"  # A synthetic value that must never be printed.
 
 
 def test_every_command_is_offered() -> None:
-    for command in ("bootstrap-admin", "sync-permissions", "seed"):
+    for command in ("bootstrap-admin", "sync-permissions", "create-bucket", "seed"):
         assert cli.parse([command]) == command
 
 

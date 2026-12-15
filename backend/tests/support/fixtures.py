@@ -1,7 +1,7 @@
 """Shared fixtures: settings, the PostgreSQL test database, and transactional sessions.
 
 Tests that request `settings`, `db_engine`, or `db_session` need the Docker Compose PostgreSQL
-(`docker compose up -d`). Pure unit tests need nothing.
+(`docker compose up -d`), and `storage` its MinIO. Pure unit tests need nothing.
 """
 
 import uuid
@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
 from app.core.config import Environment, Settings, get_settings
 from app.core.database import create_engine
+from app.integrations.object_storage import ObjectStorage
 from tests.support.database import (
     DatabaseUrls,
     create_tables,
@@ -22,6 +23,7 @@ from tests.support.database import (
     recreate_database,
 )
 from tests.support.factories import QueryItemFactory
+from tests.support.files import temporary_bucket
 from tests.support.models import FixtureBase
 
 
@@ -57,8 +59,16 @@ def settings(test_database: DatabaseUrls) -> Settings:
             "password_hash_parallelism": 1,
             # Fresh rate-limit counters for every run: synthetic identifiers repeat across runs.
             "rate_limit_namespace": f"test-{uuid.uuid7().hex[-12:]}",
+            "storage_bucket": f"ems-erp-test-{uuid.uuid7().hex[-12:]}",
         }
     )
+
+
+@pytest.fixture(scope="session")
+async def storage(settings: Settings) -> AsyncIterator[ObjectStorage]:
+    """The run's own bucket in the Docker Compose MinIO, removed at the end."""
+    async with temporary_bucket(ObjectStorage(settings)) as bucket:
+        yield bucket
 
 
 @pytest.fixture(scope="session")

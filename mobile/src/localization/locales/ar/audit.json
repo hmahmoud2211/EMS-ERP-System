@@ -72,7 +72,9 @@
       "role_changed": "تغيّر دور",
       "role_assigned": "أُسند دور",
       "role_revoked": "أُزيل دور",
-      "hash_chain_break": "تغيّر سجل التدقيق"
+      "hash_chain_break": "تغيّر سجل التدقيق",
+      "file_rejected": "رُفض ملف مرفوع",
+      "malware_detected": "عُثر على برمجية خبيثة في ملف"
     },
     "severity": {
       "info": "معلومة",
