@@ -5,6 +5,7 @@ from fastapi import APIRouter
 from app.modules.settings.routers import (
     bootstrap,
     configuration,
+    currencies,
     organization,
     reference,
     sequences,
@@ -16,4 +17,5 @@ ROUTERS: tuple[APIRouter, ...] = (
     bootstrap.router,
     reference.router,
     sequences.router,
+    currencies.router,
 )

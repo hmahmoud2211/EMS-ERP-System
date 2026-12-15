@@ -28,3 +28,6 @@ CanManageBranding = Annotated[
 CanManageSequences = Annotated[
     AccessContext, Depends(require_permission(permissions.SEQUENCES_MANAGE))
 ]
+CanManageCurrencies = Annotated[
+    AccessContext, Depends(require_permission(permissions.CURRENCIES_MANAGE))
+]

@@ -16,6 +16,8 @@ class SettingsError(StrEnum):
     SEQUENCE_NUMBER_ISSUED = "settings.sequence_number_issued"
     # A gapless sequence can't skip numbers once it has issued one.
     SEQUENCE_GAPLESS = "settings.sequence_gapless"
+    # An organization keeps its accounts in this currency.
+    BASE_CURRENCY = "settings.base_currency"
 
 
 _STATUS: dict[SettingsError, int] = {
@@ -24,6 +26,7 @@ _STATUS: dict[SettingsError, int] = {
     SettingsError.SEQUENCE_RESET_LOCKED: 409,
     SettingsError.SEQUENCE_NUMBER_ISSUED: 409,
     SettingsError.SEQUENCE_GAPLESS: 409,
+    SettingsError.BASE_CURRENCY: 409,
 }
 
 

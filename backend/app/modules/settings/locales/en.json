@@ -16,6 +16,9 @@
       },
       "sequences": {
         "manage": "Change the organization's document number formats and set the next number"
+      },
+      "currencies": {
+        "manage": "Choose the currencies every organization can use"
       }
     }
   },
@@ -26,7 +29,8 @@
       "sequence_reset_locked": "Numbers were already issued under this reset policy, so it can't change: new numbers could repeat them.",
       "sequence_number_issued": "That number was already issued. The next number must come after the last one.",
       "sequence_gapless": "This sequence must not skip numbers: its next number can only follow the last one issued.",
-      "sequence_prefix_needs_period": "The prefix must include {tokens}, so that no two numbers are the same."
+      "sequence_prefix_needs_period": "The prefix must include {tokens}, so that no two numbers are the same.",
+      "base_currency": "An organization keeps its accounts in this currency, so it can't be switched off."
     }
   }
 }

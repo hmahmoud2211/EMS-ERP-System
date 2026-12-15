@@ -2,7 +2,7 @@
 
 The paths name a flag key, a module id, or a document type rather than a record, so the table holds
 concrete URLs next to the declared route. The document type is a synthetic one (`numbering.py`).
-`GET /me/bootstrap` needs only a signed-in user; its own tests cover it.
+`GET /me/bootstrap` and the reference lists need only a signed-in user; their own tests cover them.
 """
 
 from dataclasses import dataclass
@@ -103,5 +103,15 @@ ENDPOINTS: list[SettingsEndpoint] = [
         f"{REQUEST_SEQUENCE}/actions/set-next-number",
         permissions.SEQUENCES_MANAGE,
         {"next_number": 5},
+    ),
+    *(
+        SettingsEndpoint(
+            "POST",
+            f"/api/v1/currencies/{{id}}/actions/{action}",
+            f"/api/v1/currencies/{code}/actions/{action}",
+            permissions.CURRENCIES_MANAGE,
+            needs=DataScope.ALL,
+        )
+        for action, code in (("activate", "AED"), ("deactivate", "OMR"))
     ),
 ]

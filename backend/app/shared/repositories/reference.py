@@ -5,5 +5,5 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.shared.models.reference import Currency
 
 
-async def get_currency(session: AsyncSession, code: str) -> Currency | None:
-    return await session.get(Currency, code)
+async def get_currency(session: AsyncSession, code: str, *, lock: bool = False) -> Currency | None:
+    return await session.get(Currency, code, with_for_update=lock, populate_existing=lock)

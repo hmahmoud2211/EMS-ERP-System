@@ -1,7 +1,7 @@
 """Shared reference data (DATABASE_SCHEMA §2, kernel layer L0): currencies and countries.
 
-Seeded by migration from ISO 4217 and ISO 3166-1, with names from the Unicode CLDR. Currencies are
-managed by finance from P2-09; until then only the seeded currencies exist.
+Seeded by migration from ISO 4217 and ISO 3166-1, with names from the Unicode CLDR. `settings` says
+which currencies are in use (D-095).
 """
 
 from sqlalchemy import CHAR, CheckConstraint, SmallInteger, String, false
