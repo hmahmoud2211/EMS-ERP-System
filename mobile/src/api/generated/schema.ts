@@ -2900,6 +2900,208 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/calendar-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar List Days
+         * @description Every day of the period: worked, half a holiday, a holiday, or off.
+         */
+        get: operations["calendar_list_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Calendar List Events
+         * @description A month is `ends_at__gte=<its start>&starts_at__lt=<its end>`: events that begin before it
+         *     or end after it are in it too.
+         */
+        get: operations["calendar_list_events"];
+        put?: never;
+        /**
+         * Calendar Create Event
+         * @description The caller organizes it. `403` for an audience beyond the scope of their permission.
+         */
+        post: operations["calendar_create_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-events/{event_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar Get Event */
+        get: operations["calendar_get_event"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Calendar Update Event
+         * @description The organizer, or whoever manages the events of its audience.
+         */
+        patch: operations["calendar_update_event"];
+        trace?: never;
+    };
+    "/api/v1/calendar-events/{event_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calendar Cancel Event
+         * @description For good: an event planned again is a new one.
+         */
+        post: operations["calendar_cancel_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/calendar-events/{event_id}/actions/respond": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calendar Respond To Event
+         * @description The caller's own answer, which they may change until the event ends.
+         */
+        post: operations["calendar_respond_to_event"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-calendars": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar List Work Calendars */
+        get: operations["calendar_list_work_calendars"];
+        put?: never;
+        /** Calendar Create Work Calendar */
+        post: operations["calendar_create_work_calendar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-calendars/{work_calendar_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar Get Work Calendar */
+        get: operations["calendar_get_work_calendar"];
+        put?: never;
+        post?: never;
+        /**
+         * Calendar Delete Work Calendar
+         * @description With its holidays. Never the default one: `409 calendar.default_calendar`.
+         */
+        delete: operations["calendar_delete_work_calendar"];
+        options?: never;
+        head?: never;
+        /** Calendar Update Work Calendar */
+        patch: operations["calendar_update_work_calendar"];
+        trace?: never;
+    };
+    "/api/v1/work-calendars/{work_calendar_id}/actions/make-default": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Calendar Make Default Work Calendar
+         * @description In place of the organization's current default.
+         */
+        post: operations["calendar_make_default_work_calendar"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-calendars/{work_calendar_id}/holidays": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Calendar List Holidays */
+        get: operations["calendar_list_holidays"];
+        put?: never;
+        /** Calendar Create Holiday */
+        post: operations["calendar_create_holiday"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-calendars/{work_calendar_id}/holidays/{holiday_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Calendar Delete Holiday */
+        delete: operations["calendar_delete_holiday"];
+        options?: never;
+        head?: never;
+        /** Calendar Update Holiday */
+        patch: operations["calendar_update_holiday"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -3079,6 +3281,19 @@ export interface components {
          * @enum {string}
          */
         AssignmentScope: "organization" | "branch" | "department" | "project";
+        /** AttendeeRead */
+        AttendeeRead: {
+            user: components["schemas"]["UserSummary"] | null;
+            response: components["schemas"]["AttendeeResponse"];
+            /** Responded At */
+            responded_at: string | null;
+        };
+        /**
+         * AttendeeResponse
+         * @enum {string}
+         */
+        AttendeeResponse: "pending" | "accepted" | "declined";
+        Attendees: string[];
         /** AuditEventListItem */
         AuditEventListItem: {
             /**
@@ -3231,6 +3446,7 @@ export interface components {
              */
             is_headquarters: boolean;
         };
+        BranchIds: string[];
         /** BranchListItem */
         BranchListItem: {
             /**
@@ -3354,6 +3570,39 @@ export interface components {
             /** Secondary Color */
             secondary_color: string | null;
         };
+        /** CalendarDay */
+        CalendarDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            kind: components["schemas"]["DayKind"];
+            /** Start Time */
+            start_time: string | null;
+            /** End Time */
+            end_time: string | null;
+            holiday: components["schemas"]["HolidaySummary"] | null;
+        };
+        /**
+         * CalendarDays
+         * @description `calendar` is null, and `days` empty, while the organization has no work calendar.
+         */
+        CalendarDays: {
+            calendar: components["schemas"]["WorkCalendarSummary"] | null;
+            /** Timezone */
+            timezone: string;
+            /** Working Days */
+            working_days: string | null;
+            /** Days */
+            days: components["schemas"]["CalendarDay"][];
+        };
+        /**
+         * CalendarEventType
+         * @description What an event is, for its label and colour. `visibility` says who sees it.
+         * @enum {string}
+         */
+        CalendarEventType: "company" | "department" | "meeting" | "deadline";
         /** @example contracts */
         CatalogCode: string;
         /**
@@ -3561,6 +3810,8 @@ export interface components {
          * @enum {string}
          */
         ClientPlatform: "ios" | "android";
+        /** @example 08:30 */
+        ClockTime: string;
         /** Comparison */
         Comparison: {
             /**
@@ -3691,6 +3942,12 @@ export interface components {
              */
             type: "date_range";
         };
+        /**
+         * DayKind
+         * @description What a date is in a work calendar.
+         * @enum {string}
+         */
+        DayKind: "working" | "half_holiday" | "holiday" | "day_off";
         /**
          * DecisionRequest
          * @description `approve` takes an optional comment.
@@ -3876,6 +4133,8 @@ export interface components {
              * Format: uuid
              */
             id: string;
+            /** User Id */
+            user_id: string | null;
             /** Full Name En */
             full_name_en: string | null;
             /** Full Name Ar */
@@ -4457,6 +4716,189 @@ export interface components {
          * @enum {string}
          */
         EscalationAction: "none" | "notify" | "reassign_to_manager";
+        /** EventAnswer */
+        EventAnswer: {
+            /**
+             * Response
+             * @enum {string}
+             */
+            response: "accepted" | "declined";
+        };
+        /**
+         * EventCreate
+         * @description An all-day event has `starts_on` and `ends_on`, its first and last day; any other has
+         *     `starts_at` and `ends_at`. The caller is its organizer, and is never an attendee: their own id
+         *     in `attendee_user_ids` is left out.
+         */
+        EventCreate: {
+            title: components["schemas"]["Title"];
+            description?: components["schemas"]["app__modules__calendar__schemas__events__Description"] | null;
+            location?: components["schemas"]["Location"] | null;
+            event_type: components["schemas"]["CalendarEventType"];
+            visibility: components["schemas"]["EventVisibility"];
+            /**
+             * Department Id
+             * @description Required for, and only for, a department's event
+             */
+            department_id?: string | null;
+            /**
+             * All Day
+             * @default false
+             */
+            all_day: boolean;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            remind_minutes_before?: components["schemas"]["RemindMinutes"] | null;
+            attendee_user_ids?: components["schemas"]["Attendees"];
+        };
+        /** EventListItem */
+        EventListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Location */
+            location: string | null;
+            event_type: components["schemas"]["CalendarEventType"];
+            visibility: components["schemas"]["EventVisibility"];
+            department: components["schemas"]["DepartmentSummary"] | null;
+            organizer: components["schemas"]["UserSummary"] | null;
+            status: components["schemas"]["EventStatus"];
+            /** All Day */
+            all_day: boolean;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Starts On */
+            starts_on: string | null;
+            /** Ends On */
+            ends_on: string | null;
+            my_response: components["schemas"]["AttendeeResponse"] | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** EventRead */
+        EventRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Title */
+            title: string;
+            /** Location */
+            location: string | null;
+            event_type: components["schemas"]["CalendarEventType"];
+            visibility: components["schemas"]["EventVisibility"];
+            department: components["schemas"]["DepartmentSummary"] | null;
+            organizer: components["schemas"]["UserSummary"] | null;
+            status: components["schemas"]["EventStatus"];
+            /** All Day */
+            all_day: boolean;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Starts On */
+            starts_on: string | null;
+            /** Ends On */
+            ends_on: string | null;
+            my_response: components["schemas"]["AttendeeResponse"] | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Description */
+            description: string | null;
+            /** Remind Minutes Before */
+            remind_minutes_before: number | null;
+            /** Attendees */
+            attendees: components["schemas"]["AttendeeRead"][];
+            /** Can Update */
+            can_update: boolean;
+        };
+        /**
+         * EventStatus
+         * @enum {string}
+         */
+        EventStatus: "scheduled" | "cancelled";
+        /**
+         * EventUpdate
+         * @description `attendee_user_ids` replaces the list; those who stay keep their answers, unless the time
+         *     changes, which asks everyone again.
+         */
+        EventUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            title?: components["schemas"]["Title"] | null;
+            description?: components["schemas"]["app__modules__calendar__schemas__events__Description"] | null;
+            location?: components["schemas"]["Location"] | null;
+            event_type?: components["schemas"]["CalendarEventType"] | null;
+            visibility?: components["schemas"]["EventVisibility"] | null;
+            /** Department Id */
+            department_id?: string | null;
+            /** All Day */
+            all_day?: boolean | null;
+            /** Starts At */
+            starts_at?: string | null;
+            /** Ends At */
+            ends_at?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            remind_minutes_before?: components["schemas"]["RemindMinutes"] | null;
+            attendee_user_ids?: components["schemas"]["Attendees"] | null;
+        };
+        /**
+         * EventVisibility
+         * @description Who sees an event, besides its organizer and the people invited to it.
+         * @enum {string}
+         */
+        EventVisibility: "organization" | "department" | "invitees";
         /**
          * FactKind
          * @enum {string}
@@ -4946,6 +5388,89 @@ export interface components {
             } | null;
         };
         Help: string;
+        /**
+         * HolidayCreate
+         * @description At least one name is required. Without `ends_on` it is one day.
+         */
+        HolidayCreate: {
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Ends On */
+            ends_on?: string | null;
+            /**
+             * Is Half Day
+             * @default false
+             */
+            is_half_day: boolean;
+        };
+        /** HolidayRead */
+        HolidayRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Is Half Day */
+            is_half_day: boolean;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** HolidaySummary */
+        HolidaySummary: {
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+        };
+        /** HolidayUpdate */
+        HolidayUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /** Is Half Day */
+            is_half_day?: boolean | null;
+        };
         /** @example airplane */
         Icon: string;
         /** InstanceRead */
@@ -5189,6 +5714,12 @@ export interface components {
             items: components["schemas"]["EmployeeListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[EventListItem] */
+        ListResponse_EventListItem_: {
+            /** Items */
+            items: components["schemas"]["EventListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[FolderListItem] */
         ListResponse_FolderListItem_: {
             /** Items */
@@ -5205,6 +5736,12 @@ export interface components {
         ListResponse_GenericRequestListItem_: {
             /** Items */
             items: components["schemas"]["GenericRequestListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[HolidayRead] */
+        ListResponse_HolidayRead_: {
+            /** Items */
+            items: components["schemas"]["HolidayRead"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[InstanceSummary] */
@@ -5285,6 +5822,12 @@ export interface components {
             items: components["schemas"]["UserListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[WorkCalendarRead] */
+        ListResponse_WorkCalendarRead_: {
+            /** Items */
+            items: components["schemas"]["WorkCalendarRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[WorkflowDefinitionRead] */
         ListResponse_WorkflowDefinitionRead_: {
             /** Items */
@@ -5296,6 +5839,7 @@ export interface components {
          * @enum {string}
          */
         Locale: "ar" | "en";
+        Location: string;
         /** LoginEventRead */
         LoginEventRead: {
             /**
@@ -6085,6 +6629,8 @@ export interface components {
             refresh_token: string;
         };
         RemindDays: number;
+        /** @example 15 */
+        RemindMinutes: number;
         /**
          * ReportingLine
          * @description `managers` runs up the chain, nearest first, and stops at the first one who isn't active.
@@ -7274,6 +7820,90 @@ export interface components {
          * @enum {string}
          */
         VersionStatus: "draft" | "published" | "retired";
+        /** @description ISO 8601: Monday is 1, Sunday is 7 */
+        Weekday: number;
+        /**
+         * WorkCalendarCreate
+         * @description At least one name is required. A weekday left out of `days` is a day off. The first
+         *     calendar of an organization becomes its default.
+         */
+        WorkCalendarCreate: {
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /**
+             * Timezone
+             * @description Null: the organization's time zone
+             */
+            timezone?: string | null;
+            days: components["schemas"]["WorkingWeek"];
+            /** @description The branches that use it instead of the default one */
+            branch_ids?: components["schemas"]["BranchIds"];
+        };
+        /** WorkCalendarRead */
+        WorkCalendarRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /** Is Default */
+            is_default: boolean;
+            /** Days */
+            days: components["schemas"]["WorkingHours"][];
+            /** Branches */
+            branches: components["schemas"]["BranchSummary"][];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** WorkCalendarSummary */
+        WorkCalendarSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+        };
+        /**
+         * WorkCalendarUpdate
+         * @description `days` and `branch_ids` replace the calendar's lists.
+         */
+        WorkCalendarUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Timezone */
+            timezone?: string | null;
+            days?: components["schemas"]["WorkingWeek"] | null;
+            branch_ids?: components["schemas"]["BranchIds"] | null;
+        };
         /**
          * WorkflowDefinitionCreate
          * @description At least one name is required. Creating a workflow also creates its first draft.
@@ -7399,7 +8029,18 @@ export interface components {
             /** Steps */
             steps: components["schemas"]["StepRead"][];
         };
+        /**
+         * WorkingHours
+         * @description A day that is worked. It ends on the same day: shifts over midnight are attendance's.
+         */
+        WorkingHours: {
+            weekday: components["schemas"]["Weekday"];
+            start_time: components["schemas"]["ClockTime"];
+            end_time: components["schemas"]["ClockTime"];
+        };
+        WorkingWeek: components["schemas"]["WorkingHours"][];
         app__modules__approvals__schemas__request_types__Description: string;
+        app__modules__calendar__schemas__events__Description: string;
         app__modules__documents__schemas__documents__Description: string;
     };
     responses: never;
@@ -24442,6 +25083,1569 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DocumentRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_list_days: {
+        parameters: {
+            query: {
+                /** @description Without one: the calendar the caller's branch uses */
+                work_calendar_id?: string | null;
+                /** @description The first day */
+                start_date: string;
+                /** @description The last day, at most 366 in all */
+                end_date: string;
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CalendarDays"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_list_events: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, starts_at, title */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: starts_at eq */
+                starts_at?: string[];
+                /** @description Filter: starts_at gt */
+                starts_at__gt?: string;
+                /** @description Filter: starts_at gte */
+                starts_at__gte?: string;
+                /** @description Filter: starts_at lt */
+                starts_at__lt?: string;
+                /** @description Filter: starts_at lte */
+                starts_at__lte?: string;
+                /** @description Filter: starts_at ne */
+                starts_at__ne?: string[];
+                /** @description Filter: ends_at eq */
+                ends_at?: string[];
+                /** @description Filter: ends_at gt */
+                ends_at__gt?: string;
+                /** @description Filter: ends_at gte */
+                ends_at__gte?: string;
+                /** @description Filter: ends_at lt */
+                ends_at__lt?: string;
+                /** @description Filter: ends_at lte */
+                ends_at__lte?: string;
+                /** @description Filter: ends_at ne */
+                ends_at__ne?: string[];
+                /** @description Filter: event_type eq */
+                event_type?: ("company" | "department" | "meeting" | "deadline")[];
+                /** @description Filter: event_type ne */
+                event_type__ne?: ("company" | "department" | "meeting" | "deadline")[];
+                /** @description Filter: visibility eq */
+                visibility?: ("organization" | "department" | "invitees")[];
+                /** @description Filter: visibility ne */
+                visibility__ne?: ("organization" | "department" | "invitees")[];
+                /** @description Filter: status eq */
+                status?: ("scheduled" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("scheduled" | "cancelled")[];
+                /** @description Filter: department_id eq */
+                department_id?: string[];
+                /** @description Filter: department_id isnull */
+                department_id__isnull?: boolean;
+                /** @description Filter: department_id ne */
+                department_id__ne?: string[];
+                /** @description Filter: organizer_user_id eq */
+                organizer_user_id?: string[];
+                /** @description Filter: organizer_user_id ne */
+                organizer_user_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_EventListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_create_event: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_get_event: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_update_event: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_cancel_event: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_respond_to_event: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                event_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventAnswer"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EventRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_list_work_calendars: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: is_default eq */
+                is_default?: boolean[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_WorkCalendarRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_create_work_calendar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkCalendarCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkCalendarRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_get_work_calendar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkCalendarRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_delete_work_calendar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_update_work_calendar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkCalendarUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkCalendarRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_make_default_work_calendar: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkCalendarRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_list_holidays: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: starts_on */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: starts_on eq */
+                starts_on?: string[];
+                /** @description Filter: starts_on gt */
+                starts_on__gt?: string;
+                /** @description Filter: starts_on gte */
+                starts_on__gte?: string;
+                /** @description Filter: starts_on lt */
+                starts_on__lt?: string;
+                /** @description Filter: starts_on lte */
+                starts_on__lte?: string;
+                /** @description Filter: starts_on ne */
+                starts_on__ne?: string[];
+                /** @description Filter: ends_on eq */
+                ends_on?: string[];
+                /** @description Filter: ends_on gt */
+                ends_on__gt?: string;
+                /** @description Filter: ends_on gte */
+                ends_on__gte?: string;
+                /** @description Filter: ends_on lt */
+                ends_on__lt?: string;
+                /** @description Filter: ends_on lte */
+                ends_on__lte?: string;
+                /** @description Filter: ends_on ne */
+                ends_on__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_HolidayRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_create_holiday: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_delete_holiday: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+                holiday_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    calendar_update_holiday: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_calendar_id: string;
+                holiday_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HolidayUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HolidayRead"];
                 };
             };
             /** @description Bad Request */
