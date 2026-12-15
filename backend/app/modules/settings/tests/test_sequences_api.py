@@ -9,7 +9,15 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.access.tests.factories import AccessRecords
 from app.modules.settings.interface import allocate_number
 from app.modules.settings.services.numbering import today_in
-from app.modules.settings.tests.numbering import INVOICE, REQUEST, SEQUENCES, audit_trail, url
+from app.modules.settings.tests.numbering import (
+    INVOICE,
+    REQUEST,
+    SEQUENCES,
+    VOUCHER,
+    audit_trail,
+    url,
+)
+from app.shared.services.numbering import DocumentType
 from tests.support.access import Caller, GrantTable
 from tests.support.api import error_code, field_errors
 
@@ -39,6 +47,7 @@ async def test_every_type_is_listed_with_its_default_until_the_organization_sets
             "document_type": "settings.test_invoice",
             "module_id": "settings",
             "gapless": True,
+            "by_series": False,
             "customized": False,
             "prefix": "TI-",
             "padding": 6,
@@ -46,11 +55,13 @@ async def test_every_type_is_listed_with_its_default_until_the_organization_sets
             "period": "all",
             "next_number": 1,
             "preview": "TI-000001",
+            "series": [],
         },
         {
             "document_type": "settings.test_request",
             "module_id": "settings",
             "gapless": False,
+            "by_series": False,
             "customized": False,
             "prefix": "TR-{YYYY}-",
             "padding": 4,
@@ -58,6 +69,21 @@ async def test_every_type_is_listed_with_its_default_until_the_organization_sets
             "period": year,
             "next_number": 1,
             "preview": f"TR-{year}-0001",
+            "series": [],
+        },
+        {
+            "document_type": "settings.test_voucher",
+            "module_id": "settings",
+            "gapless": True,
+            "by_series": True,
+            "customized": False,
+            "prefix": "{SERIES}-{FY}-",
+            "padding": 4,
+            "reset_policy": "fiscal_year",
+            "period": f"FY{year}",
+            "next_number": None,
+            "preview": f"{{SERIES}}-{year}-0001",
+            "series": [],
         },
     ]
 
@@ -79,7 +105,7 @@ async def test_the_next_number_follows_the_numbers_issued_in_the_organization(
     grants.grant(admin.user_id, org_b.organization_id, "settings.view")
     other = Caller(admin.user_id, org_b.organization_id)
     listed = (await client.get(SEQUENCES, headers=other.headers)).json()
-    assert [entry["next_number"] for entry in listed] == [1, 1]
+    assert [entry["next_number"] for entry in listed] == [1, 1, None]
 
 
 async def test_an_unknown_or_malformed_type_is_not_found(
@@ -256,3 +282,70 @@ async def test_a_counter_that_has_issued_nothing_leaves_the_reset_policy_free(
 
     assert response.status_code == 200
     assert response.json()["period"] == "all"
+
+
+async def test_a_type_with_series_lists_the_next_number_of_each(
+    client: httpx.AsyncClient, admin: Caller, org_a: AccessRecords, db_session: AsyncSession
+) -> None:
+    today = today_in(ZONE)
+    for series in ("GEN", "BANK", "GEN"):
+        await allocate_number(db_session, VOUCHER, org_a.organization_id, today, series)
+    await db_session.commit()
+
+    sequence = (await client.get(url(VOUCHER), headers=admin.headers)).json()
+    assert (sequence["next_number"], sequence["preview"]) == (None, f"{{SERIES}}-{today.year}-0001")
+    assert sequence["series"] == [
+        {"series": "BANK", "next_number": 2, "preview": f"BANK-{today.year}-0002"},
+        {"series": "GEN", "next_number": 3, "preview": f"GEN-{today.year}-0003"},
+    ]
+
+
+async def test_the_next_number_is_set_for_one_series(
+    client: httpx.AsyncClient, admin: Caller
+) -> None:
+    action = url(VOUCHER, "/actions/set-next-number")
+    body = {"next_number": 700, "series": "gen"}
+    started = await client.post(action, headers=admin.headers, json=body)
+    assert [(each["series"], each["next_number"]) for each in started.json()["series"]] == [
+        ("GEN", 700)
+    ]
+    unnamed = await client.post(action, headers=admin.headers, json={"next_number": 700})
+    assert field_errors(unnamed) == {("series", "required")}
+    other = url(INVOICE, "/actions/set-next-number")
+    needless = await client.post(other, headers=admin.headers, json=body)
+    assert field_errors(needless) == {("series", "unknown_field")}
+
+
+@pytest.mark.parametrize(
+    ("document_type", "prefix", "tokens"),
+    [
+        (VOUCHER, "{FY}-", {"tokens": "{SERIES}"}),
+        (VOUCHER, "{SERIES}-", {"tokens": "{FY}"}),
+        (REQUEST, "{SERIES}-{FY}-", {}),
+    ],
+)
+async def test_the_prefix_names_the_series_exactly_where_there_are_some(
+    client: httpx.AsyncClient,
+    admin: Caller,
+    document_type: DocumentType,
+    prefix: str,
+    tokens: dict[str, str],
+) -> None:
+    body = {"prefix": prefix, "padding": 4, "reset_policy": "fiscal_year"}
+    response = await client.put(url(document_type), headers=admin.headers, json=body)
+    assert error_code(response) == (422, "validation_error")
+    [detail] = response.json()["error"]["details"]
+    assert (detail["field"], detail["code"], detail["params"]) == (
+        "prefix",
+        "invalid_format",
+        tokens,
+    )
+
+
+async def test_a_type_with_series_may_have_its_own_format(
+    client: httpx.AsyncClient, admin: Caller
+) -> None:
+    body = {"prefix": "{SERIES}/{YY}/", "padding": 3, "reset_policy": "yearly"}
+    response = await client.put(url(VOUCHER), headers=admin.headers, json=body)
+    assert response.status_code == 200
+    assert response.json()["preview"] == f"{{SERIES}}/{today_in(ZONE).year % 100:02d}/001"

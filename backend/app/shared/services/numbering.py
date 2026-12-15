@@ -8,8 +8,11 @@ A number is the prefix, with its date tokens filled in, then the counter, zero-p
 with padding 5 gives `REQ-2026-00042`. The tokens are `{YYYY}` and `{YY}` (the document date's
 year), `{MM}` (its month), and `{FY}` (the year in which its fiscal year starts).
 
+A type numbered `by_series` has a counter for each of its series, such as a journal, and the
+series' code in the number as `{SERIES}`: `{SERIES}-{FY}-` gives `GEN-2026-00042` (D-095).
+
 The counter restarts each period: never, each calendar year, or each fiscal year. A prefix whose
-counter restarts must name the period, or numbers would repeat.
+counter restarts must name the period, or numbers would repeat; so must one with series.
 """
 
 import re
@@ -19,13 +22,19 @@ from enum import StrEnum
 from typing import Final
 
 # Plain groups: in a CHECK constraint, SQLAlchemy would read `(?:YYYY` as a `:YYYY` parameter.
-PLACEHOLDER_PATTERN: Final = r"\{(YYYY|YY|MM|FY)\}"
+PLACEHOLDER_PATTERN: Final = r"\{(YYYY|YY|MM|FY|SERIES)\}"
 PREFIX_PATTERN: Final = rf"^([A-Za-z0-9_./-]|{PLACEHOLDER_PATTERN})*$"
 PREFIX_MAX_LENGTH: Final = 30
 PADDING_RANGE: Final = (1, 12)
 CODE_PATTERN: Final = r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$"
 # The counter of a sequence that never restarts.
 NO_PERIOD: Final = "all"
+SERIES_PLACEHOLDER: Final = "{SERIES}"
+# The series of a type that has none.
+NO_SERIES: Final = ""
+SERIES_MAX_LENGTH: Final = 20
+# As a business code (`app.shared.schemas.fields.Code`), or none.
+SERIES_PATTERN: Final = r"^([A-Z0-9][A-Z0-9._-]*)?$"
 
 
 class ResetPolicy(StrEnum):
@@ -56,12 +65,19 @@ class NumberFormat:
         tokens = PERIOD_TOKENS[self.reset]
         return not tokens or any(token in self.prefix for token in tokens)
 
-    def is_valid(self) -> bool:
+    def missing_tokens(self, *, by_series: bool) -> tuple[str, ...]:
+        """What the prefix must name, any one of them, for no two numbers to be the same."""
+        if by_series and SERIES_PLACEHOLDER not in self.prefix:
+            return (SERIES_PLACEHOLDER,)
+        return () if self.names_its_period() else PERIOD_TOKENS[self.reset]
+
+    def is_valid(self, *, by_series: bool = False) -> bool:
         low, high = PADDING_RANGE
         return (
             len(self.prefix) <= PREFIX_MAX_LENGTH
             and re.fullmatch(PREFIX_PATTERN, self.prefix) is not None
             and low <= self.padding <= high
+            and by_series == (SERIES_PLACEHOLDER in self.prefix)
             and self.names_its_period()
         )
 
@@ -75,6 +91,8 @@ class DocumentType:
     # Legally numbered, such as invoices and journal entries (ACCOUNTING_RULES I-10): no number
     # may be skipped, and a numbered document is voided or reversed, never deleted.
     gapless: bool = False
+    # Each series counts on its own, such as each journal (ACCOUNTING_RULES I-10).
+    by_series: bool = False
 
     @property
     def module_id(self) -> str:
@@ -97,13 +115,20 @@ def period_of(reset: ResetPolicy, on: date, fiscal_start_month: int) -> str:
             return f"FY{fiscal_year_start(on, fiscal_start_month)}"
 
 
-def render(number_format: NumberFormat, value: int, on: date, fiscal_start_month: int) -> str:
+def render(
+    number_format: NumberFormat,
+    value: int,
+    on: date,
+    fiscal_start_month: int,
+    series: str = NO_SERIES,
+) -> str:
     """The number `value` of a document dated `on`, as people see it."""
     values = {
         "{YYYY}": f"{on.year:04d}",
         "{YY}": f"{on.year % 100:02d}",
         "{MM}": f"{on.month:02d}",
         "{FY}": f"{fiscal_year_start(on, fiscal_start_month):04d}",
+        SERIES_PLACEHOLDER: series,
     }
     prefix = re.sub(PLACEHOLDER_PATTERN, lambda match: values[match.group(0)], number_format.prefix)
     return f"{prefix}{value:0{number_format.padding}d}"
@@ -121,7 +146,7 @@ class NumberingRegistry:
             if re.fullmatch(CODE_PATTERN, code) is None or document_type.module_id != module_id:
                 msg = f"Document type {code!r} is outside module {module_id!r}"
                 raise NumberingRegistryError(msg)
-            if not document_type.default.is_valid():
+            if not document_type.default.is_valid(by_series=document_type.by_series):
                 msg = f"Document type {code!r} has an invalid default format"
                 raise NumberingRegistryError(msg)
             if code in self.types:

@@ -57,4 +57,4 @@ async def set_next_document_number(
     """Sets the next number of today's period. `409 settings.sequence_number_issued` for a
     number already issued, `409 settings.sequence_gapless` for a skip in a gapless sequence."""
     service = SequenceService(session, access, get_registry(request.app))
-    return await service.set_next_number(document_type, payload.next_number)
+    return await service.set_next_number(document_type, payload)

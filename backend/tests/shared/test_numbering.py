@@ -96,6 +96,18 @@ def test_a_valid_format_is_accepted(number_format: NumberFormat) -> None:
     assert re.fullmatch(PREFIX_PATTERN, number_format.prefix)
 
 
+def test_a_number_names_its_series_exactly_where_there_are_some() -> None:
+    by_journal = NumberFormat("{SERIES}-{FY}-", 5, ResetPolicy.FISCAL_YEAR)
+    assert render(by_journal, 7, date(2026, 6, 30), 7, "GEN") == "GEN-2025-00007"
+    assert by_journal.is_valid(by_series=True)
+    assert not by_journal.is_valid()
+    assert not YEARLY.is_valid(by_series=True)
+    assert YEARLY.missing_tokens(by_series=True) == ("{SERIES}",)
+    assert by_journal.missing_tokens(by_series=True) == ()
+    without_year = NumberFormat("{SERIES}-", 5, ResetPolicy.YEARLY)
+    assert without_year.missing_tokens(by_series=True) == ("{YYYY}", "{YY}")
+
+
 def test_the_registry_keeps_each_module_in_its_namespace() -> None:
     registry = NumberingRegistry()
     request = DocumentType("approvals.request", YEARLY)
@@ -112,3 +124,5 @@ def test_the_registry_keeps_each_module_in_its_namespace() -> None:
     no_year = NumberFormat("INV-", 6, ResetPolicy.YEARLY)
     with pytest.raises(NumberingRegistryError, match="invalid default"):
         registry.add("finance", DocumentType("finance.invoice", no_year))
+    with pytest.raises(NumberingRegistryError, match="invalid default"):
+        registry.add("finance", DocumentType("finance.entry", YEARLY, by_series=True))

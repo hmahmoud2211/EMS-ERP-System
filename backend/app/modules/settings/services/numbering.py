@@ -15,6 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.settings.models import DocumentSequence
 from app.modules.settings.repositories.sequences import SequenceRepository
 from app.shared.services.numbering import (
+    NO_SERIES,
     DocumentType,
     NumberFormat,
     ResetPolicy,
@@ -35,16 +36,24 @@ def today_in(zone: str) -> date:
 
 
 async def allocate_number(
-    session: AsyncSession, document_type: DocumentType, organization_id: uuid.UUID, on: date
+    session: AsyncSession,
+    document_type: DocumentType,
+    organization_id: uuid.UUID,
+    on: date,
+    series: str = NO_SERIES,
 ) -> str:
     """The next number of a document of `document_type` dated `on`, such as `REQ-2026-00042`.
 
-    It belongs to the caller's transaction: commit the document with it.
+    It belongs to the caller's transaction: commit the document with it. `series` names the counter
+    of a type numbered by series, such as the journal's code.
     """
+    if document_type.by_series != bool(series):
+        msg = f"{document_type.code} needs a series exactly when it is numbered by series"
+        raise ValueError(msg)
     repository = SequenceRepository(session)
     fiscal_month, _ = await repository.calendar(organization_id)
     stored = await repository.format(organization_id, document_type.code)
     number_format = effective_format(document_type, stored)
     period = period_of(number_format.reset, on, fiscal_month)
-    value = await repository.take_next(organization_id, document_type.code, period)
-    return render(number_format, value, on, fiscal_month)
+    value = await repository.take_next(organization_id, document_type.code, series, period)
+    return render(number_format, value, on, fiscal_month, series)

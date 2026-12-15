@@ -18,11 +18,17 @@ REQUEST: Final = DocumentType(
 INVOICE: Final = DocumentType(
     "settings.test_invoice", NumberFormat("TI-", 6, ResetPolicy.NEVER), gapless=True
 )
+VOUCHER: Final = DocumentType(
+    "settings.test_voucher",
+    NumberFormat("{SERIES}-{FY}-", 4, ResetPolicy.FISCAL_YEAR),
+    gapless=True,
+    by_series=True,
+)
 SEQUENCES: Final = "/api/v1/document-sequences"
 
 
 def add_test_types(registry: ModuleRegistry) -> None:
-    registry.numbering.add("settings", REQUEST, INVOICE)
+    registry.numbering.add("settings", REQUEST, INVOICE, VOUCHER)
 
 
 def url(document_type: DocumentType, action: str = "") -> str:

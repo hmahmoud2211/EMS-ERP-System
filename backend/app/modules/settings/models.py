@@ -44,6 +44,8 @@ from app.shared.services.numbering import (
     PADDING_RANGE,
     PREFIX_MAX_LENGTH,
     PREFIX_PATTERN,
+    SERIES_MAX_LENGTH,
+    SERIES_PATTERN,
     ResetPolicy,
 )
 
@@ -165,7 +167,8 @@ class DocumentSequence(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, Timestam
 
 
 class DocumentSequenceCounter(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
-    """The last number issued for a document type in one period (`all`, `2026`, or `FY2026`).
+    """The last number issued for a document type in one period (`all`, `2026`, or `FY2026`), for
+    each of its series if it has them.
 
     Allocation increments it in the document's own transaction, so the row stays locked until that
     commits, and a rollback gives the number back (D-088). It exists whether or not the
@@ -178,13 +181,16 @@ class DocumentSequenceCounter(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, 
     __audit__ = AuditPolicy("settings.document_sequence_counter")
 
     document_type: Mapped[str] = mapped_column(String(100))
+    # Such as a journal's code. Empty for a type without series.
+    series: Mapped[str] = mapped_column(String(SERIES_MAX_LENGTH), server_default="")
     period: Mapped[str] = mapped_column(String(10))
     last_value: Mapped[int] = mapped_column(BigInteger)
 
     __table_args__ = (
-        UniqueConstraint("organization_id", "document_type", "period"),
+        UniqueConstraint("organization_id", "document_type", "series", "period"),
         UniqueConstraint("organization_id", "id"),
         CheckConstraint(f"document_type ~ '{CODE_PATTERN}'", name="document_type_format"),
+        CheckConstraint(f"series ~ '{SERIES_PATTERN}'", name="series_format"),
         CheckConstraint("period ~ '^(all|[0-9]{4}|FY[0-9]{4})$'", name="period_format"),
         CheckConstraint("last_value >= 0", name="last_value_not_negative"),
     )

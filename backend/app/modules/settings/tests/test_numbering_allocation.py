@@ -4,6 +4,7 @@ import asyncio
 import uuid
 from datetime import date
 
+import pytest
 from sqlalchemy import delete, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
@@ -12,8 +13,8 @@ from app.modules.organizations.interface import Organization
 from app.modules.organizations.tests.factories import OrganizationFactory
 from app.modules.settings.interface import allocate_number
 from app.modules.settings.models import DocumentSequence, DocumentSequenceCounter
-from app.modules.settings.tests.numbering import INVOICE, REQUEST
-from app.shared.services.numbering import ResetPolicy
+from app.modules.settings.tests.numbering import INVOICE, REQUEST, VOUCHER
+from app.shared.services.numbering import DocumentType, ResetPolicy
 
 DAY = date(2026, 3, 9)
 
@@ -94,6 +95,28 @@ async def test_a_counter_that_never_restarts_runs_across_years(
     assert await allocate_number(db_session, INVOICE, organization_id, date(2027, 1, 1)) == (
         "TI-000002"
     )
+
+
+async def test_each_series_counts_on_its_own(
+    db_session: AsyncSession, org_a: AccessRecords
+) -> None:
+    async def take(series: str, on: date = DAY) -> str:
+        return await allocate_number(db_session, VOUCHER, org_a.organization_id, on, series)
+
+    assert [await take("GEN"), await take("BANK"), await take("GEN")] == [
+        "GEN-2026-0001",
+        "BANK-2026-0001",
+        "GEN-2026-0002",
+    ]
+    assert await take("GEN", date(2027, 1, 1)) == "GEN-2027-0001"
+
+
+@pytest.mark.parametrize(("document_type", "series"), [(VOUCHER, ""), (INVOICE, "GEN")])
+async def test_a_series_is_named_exactly_where_there_are_some(
+    db_session: AsyncSession, org_a: AccessRecords, document_type: DocumentType, series: str
+) -> None:
+    with pytest.raises(ValueError, match="by series"):
+        await allocate_number(db_session, document_type, org_a.organization_id, DAY, series)
 
 
 async def test_a_rolled_back_document_gives_its_number_back(
