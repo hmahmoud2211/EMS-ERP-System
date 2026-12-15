@@ -1,5 +1,6 @@
 """Request id, standard headers, and the access log (API_CONVENTIONS §8, SECURITY §12)."""
 
+import ipaddress
 import logging
 import uuid
 from collections.abc import AsyncIterator
@@ -110,6 +111,7 @@ async def test_the_client_context_lives_for_one_request(client: httpx.AsyncClien
     agent = "SyntheticAgent/" + "x" * USER_AGENT_MAX
     response = await client.get("/api/v1/echo/client", headers={"user-agent": agent})
     body = response.json()
-    assert body["ip"].startswith("198.18.")
+    # Test clients get their peer address from 198.18.0.0/15 (TESTING §5).
+    assert ipaddress.ip_address(body["ip"]) in ipaddress.ip_network("198.18.0.0/15")
     assert body["user_agent"] == agent[:USER_AGENT_MAX]
     assert (client_ip_var.get(), user_agent_var.get()) == (None, None)
