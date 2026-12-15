@@ -20,6 +20,7 @@ On branch `feature/i18n`.
 - The theme picks the Arabic or Latin fonts from the interface language.
 - The startup screen's loading label is translated.
 - Tests render through `renderWithProviders`, which wraps the language and the theme.
+- D-076 now also records the moderate `glob` advisories in Jest's test tooling, which the runtime audit counts through an optional peer.
 
 ## 2026-12-15: P1-17, the theme system
 

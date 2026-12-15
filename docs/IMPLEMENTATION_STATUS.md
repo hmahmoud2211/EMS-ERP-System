@@ -128,7 +128,7 @@
 | | **Components:** `LtrText`, the first shared component, and `docs/COMPONENT_LIBRARY.md`; `isolateLtr` and `isolateRtl` |
 | | **Lint:** no hardcoded text in JSX or in text props, proven by tests |
 | | **Tests:** 94 mobile tests. On the iOS simulator (iPhone 17, iOS 26.5): Arabic text in IBM Plex Sans Arabic, Arabic-Indic digits and separators, Gregorian Arabic dates in the device's time zone, the right-to-left layout, and the money order were checked with a temporary debug build, then reverted. |
-| | **Docs:** DECISIONS D-078; COMPONENT_LIBRARY (new); DESIGN_SYSTEM §7; TESTING; CLAUDE.md docs table; DEVELOPMENT_ROADMAP |
+| | **Docs:** DECISIONS D-078 (and D-076 amended: the accepted `glob` advisories); COMPONENT_LIBRARY (new); DESIGN_SYSTEM §7; TESTING; CLAUDE.md docs table; DEVELOPMENT_ROADMAP |
 
 ## Modules
 

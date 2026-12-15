@@ -1132,6 +1132,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - **CI.** `scripts/ci/mobile-checks.sh` runs `npm ci`, ESLint, Prettier, TypeScript, Jest, and `npm audit`. The workflow's `mobile` job calls it.
   - **The audit gate is high and critical findings in the runtime dependencies** (`--omit=dev --audit-level=high`).
   - SDK 58 carries moderate advisories in `minimatch`, through Expo's build tooling (`@expo/fingerprint`): GHSA-g3hv-75wg-m249 and GHSA-c859-jr93-m5j4. That tooling matches the project's own patterns at build time. npm's only fix is a downgrade to SDK 52. Revisit with each SDK upgrade.
+  - *Amended 2026-12-15 (P1-18):* the same audit also reports moderate advisories in `glob` 10 inside Jest's test tooling: GHSA-3g3m-2fjr-6pw4, GHSA-qxr8-q827-836c, and GHSA-c6wh-w8c3-cv3g. npm counts Jest as a runtime package because `expo-router` names React Native Testing Library as an optional peer, which names Jest as one in turn. Jest only runs in tests and is not in the app bundle. They are accepted on the same terms: 20 moderate findings in all, none high or critical, the same on `main` before P1-18.
 - **The first route** renders `StartupScreen` (`features/startup`), which shows the app name from the app config while the app gets ready. Session restore and the bootstrap call join it in P1-20.
 - **App config.** The name is `EMS ERP` and the scheme is `emserp` (the links in emails, D-067). `userInterfaceStyle` is `automatic`, so dark mode follows the system until the theme system arrives (P1-17). Typed routes are on.
 
