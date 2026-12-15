@@ -25,6 +25,7 @@ export { FormSection, type FormSectionProps } from './FormSection';
 export { FormSelect, type FormSelectProps } from './FormSelect';
 export { FormSwitch, type FormSwitchProps } from './FormSwitch';
 export { FormTextField, type FormTextFieldProps } from './FormTextField';
+export { type HubSection, HubScreen, type HubScreenProps } from './HubScreen';
 export { IdentityHeader, type IdentityHeaderProps } from './IdentityHeader';
 export { ListGroup, type ListGroupProps } from './ListGroup';
 export { ListItem, type ListItemProps } from './ListItem';

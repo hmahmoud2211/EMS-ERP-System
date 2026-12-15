@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { AccessDeniedScreen, AppText, ListGroup, ListItem, ScreenContainer } from '@/components';
+import { HubScreen } from '@/components';
 
 import { useStructureHubScreen } from '../hooks/useStructureHubScreen';
 
@@ -8,21 +8,12 @@ import { useStructureHubScreen } from '../hooks/useStructureHubScreen';
 export function StructureHubScreen() {
   const { t } = useTranslation();
   const screen = useStructureHubScreen();
-  const title = t('modules.organizations.title');
-  if (!screen.allowed) return <AccessDeniedScreen title={title} />;
   return (
-    <ScreenContainer scroll title={title}>
-      <AppText tone="secondary">{t('organizations.hub.intro')}</AppText>
-      <ListGroup>
-        {screen.sections.map((section) => (
-          <ListItem
-            key={section.key}
-            title={section.title}
-            icon={section.icon}
-            onPress={section.open}
-          />
-        ))}
-      </ListGroup>
-    </ScreenContainer>
+    <HubScreen
+      title={t('modules.organizations.title')}
+      intro={t('organizations.hub.intro')}
+      allowed={screen.allowed}
+      sections={screen.sections}
+    />
   );
 }
