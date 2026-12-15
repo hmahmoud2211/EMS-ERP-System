@@ -56,5 +56,39 @@
       "request_type_workflow": "This workflow routes another kind of record.",
       "request_type_form": "A generic request type needs a form, and other request types can't have one."
     }
+  },
+  "notifications": {
+    "approvals": {
+      "task_assigned": {
+        "title": "Approval needed",
+        "body": "{reference} is waiting for your approval.",
+        "preview": "A request is waiting for your approval"
+      },
+      "task_overdue": {
+        "title": "Approval overdue",
+        "body": "{reference} is past its deadline and still waiting for approval.",
+        "preview": "An approval is overdue"
+      },
+      "task_unassigned": {
+        "title": "Approval without an approver",
+        "body": "{reference} is past its deadline, and nobody could be found to approve it. Assign it to someone.",
+        "preview": "A request has no approver"
+      },
+      "request_approved": {
+        "title": "Request approved",
+        "body": "{reference} was approved.",
+        "preview": "Your request was approved"
+      },
+      "request_rejected": {
+        "title": "Request rejected",
+        "body": "{reference} was rejected.",
+        "preview": "Your request was rejected"
+      },
+      "request_returned": {
+        "title": "Request returned",
+        "body": "{reference} was returned to you for changes.",
+        "preview": "Your request was returned for changes"
+      }
+    }
   }
 }

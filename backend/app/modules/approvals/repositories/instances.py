@@ -9,7 +9,7 @@ from collections.abc import Collection
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, or_, select
+from sqlalchemy import ColumnElement, Select, and_, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import QueryableAttribute
 
@@ -29,17 +29,11 @@ def _locked[RowT: Any](statement: Select[RowT], lock: bool) -> Select[RowT]:
     return statement.with_for_update().execution_options(populate_existing=True)
 
 
-def delegators_of(
-    organization_id: uuid.UUID,
-    delegate_user_id: uuid.UUID,
-    now: datetime,
-    request_type_id: QueryableAttribute[uuid.UUID | None] | uuid.UUID | None,
-) -> Select[uuid.UUID]:
-    """Whose tasks of a request of `request_type_id` the user may act on now, through a running
-    delegation: one for every request type, or for that one (D-090)."""
-    return select(ApprovalDelegation.delegator_user_id).where(
-        ApprovalDelegation.organization_id == organization_id,
-        ApprovalDelegation.delegate_user_id == delegate_user_id,
+def covers(
+    now: datetime, request_type_id: QueryableAttribute[uuid.UUID | None] | uuid.UUID | None
+) -> ColumnElement[bool]:
+    """A delegation running now, for every request type or for this one (D-090)."""
+    return and_(
         ApprovalDelegation.revoked_at.is_(None),
         ApprovalDelegation.starts_at <= now,
         ApprovalDelegation.ends_at > now,
@@ -47,6 +41,20 @@ def delegators_of(
             ApprovalDelegation.request_type_id.is_(None),
             ApprovalDelegation.request_type_id == request_type_id,
         ),
+    )
+
+
+def delegators_of(
+    organization_id: uuid.UUID,
+    delegate_user_id: uuid.UUID,
+    now: datetime,
+    request_type_id: QueryableAttribute[uuid.UUID | None] | uuid.UUID | None,
+) -> Select[uuid.UUID]:
+    """Whose tasks of a request of `request_type_id` the user may act on now."""
+    return select(ApprovalDelegation.delegator_user_id).where(
+        ApprovalDelegation.organization_id == organization_id,
+        ApprovalDelegation.delegate_user_id == delegate_user_id,
+        covers(now, request_type_id),
     )
 
 
@@ -176,6 +184,21 @@ class InstanceRepository:
             delegators.where(ApprovalDelegation.delegator_user_id == assignee_id).exists()
         )
         return bool((await self.session.execute(statement)).scalar_one())
+
+    async def delegates_of(
+        self, assignee_id: uuid.UUID, now: datetime, request_type_id: uuid.UUID | None
+    ) -> list[uuid.UUID]:
+        """Who may act on the assignee's tasks of a request of this type now."""
+        statement = (
+            select(ApprovalDelegation.delegate_user_id)
+            .where(
+                ApprovalDelegation.organization_id == self.organization_id,
+                ApprovalDelegation.delegator_user_id == assignee_id,
+                covers(now, request_type_id),
+            )
+            .distinct()
+        )
+        return list((await self.session.execute(statement)).scalars())
 
     async def actions(self, instance_id: uuid.UUID) -> list[WorkflowAction]:
         statement = (

@@ -43,5 +43,8 @@ async def apply_outcome(session: AsyncSession, outcome: ApprovalOutcome) -> None
 
 
 GENERIC_REQUEST_TYPE: Final = ApprovableType(
-    GENERIC_REQUEST, hook=apply_outcome, facts=(Fact(REQUEST_TYPE_FACT, FactKind.STRING),)
+    GENERIC_REQUEST,
+    hook=apply_outcome,
+    facts=(Fact(REQUEST_TYPE_FACT, FactKind.STRING),),
+    link="/requests/{id}",
 )

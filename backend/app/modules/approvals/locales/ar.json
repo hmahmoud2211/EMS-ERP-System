@@ -56,5 +56,39 @@
       "request_type_workflow": "مسار الاعتماد هذا مخصص لنوع آخر من السجلات.",
       "request_type_form": "يحتاج نوع الطلب العام إلى نموذج، ولا يكون لأنواع الطلبات الأخرى نموذج."
     }
+  },
+  "notifications": {
+    "approvals": {
+      "task_assigned": {
+        "title": "مطلوب اعتمادك",
+        "body": "الطلب {reference} في انتظار اعتمادك.",
+        "preview": "لديك طلب في انتظار اعتمادك"
+      },
+      "task_overdue": {
+        "title": "اعتماد متأخر",
+        "body": "تجاوز الطلب {reference} موعده ولا يزال في انتظار الاعتماد.",
+        "preview": "لديك اعتماد متأخر"
+      },
+      "task_unassigned": {
+        "title": "طلب بلا معتمِد",
+        "body": "تجاوز الطلب {reference} موعده ولم يُعثر على من يعتمده. أسنِده إلى شخص مناسب.",
+        "preview": "يوجد طلب بلا معتمِد"
+      },
+      "request_approved": {
+        "title": "تم اعتماد الطلب",
+        "body": "تم اعتماد الطلب {reference}.",
+        "preview": "تم اعتماد طلبك"
+      },
+      "request_rejected": {
+        "title": "تم رفض الطلب",
+        "body": "تم رفض الطلب {reference}.",
+        "preview": "تم رفض طلبك"
+      },
+      "request_returned": {
+        "title": "أُعيد الطلب",
+        "body": "أُعيد الطلب {reference} إليك لإجراء تعديلات.",
+        "preview": "أُعيد طلبك لإجراء تعديلات"
+      }
+    }
   }
 }

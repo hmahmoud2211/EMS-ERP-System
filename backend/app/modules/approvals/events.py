@@ -1,6 +1,6 @@
 """The module's outbox events (ARCHITECTURE §6.4, D-087, D-089). Ids only, never record content.
 
-`notifications` (P2-05) tells assignees, their delegates, and requesters from these.
+`services/notices.py` says whom each of these tells (D-091).
 """
 
 import uuid
