@@ -1,18 +1,19 @@
 import { useTranslation } from 'react-i18next';
 
-import { DetailRow, StatusBadge } from '@/components';
+import { DetailRow } from './DetailRow';
+import { StatusBadge } from './StatusBadge';
 
 export interface RecordStatusRowProps {
   inactive: boolean;
 }
 
-/** A structure record's status on its detail screen (`RecordStatus`). */
+/** A set-up record's status on its detail screen (`RecordStatus`). */
 export function RecordStatusRow({ inactive }: RecordStatusRowProps) {
   const { t } = useTranslation();
   return (
-    <DetailRow label={t('organizations.fields.status')}>
+    <DetailRow label={t('records.fields.status')}>
       <StatusBadge
-        label={t(inactive ? 'organizations.status.inactive' : 'organizations.status.active')}
+        label={t(inactive ? 'records.status.inactive' : 'records.status.active')}
         tone={inactive ? 'neutral' : 'success'}
       />
     </DetailRow>

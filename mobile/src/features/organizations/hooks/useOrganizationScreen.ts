@@ -5,12 +5,12 @@ import { useTranslation } from 'react-i18next';
 import type { ActionItem } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
+import { useStatusActions } from '@/hooks/useStatusActions';
 import { isolateLtr, timeZoneLabel, useLanguage, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { organizationsApi } from '../api/structureApi';
 import { monthNames } from '../utils/monthNames';
-import { useStatusActions } from './useStatusActions';
 import { organizations } from './useStructureQueries';
 
 /** One organization of the group: its registration and settings (`organizations.view`). */

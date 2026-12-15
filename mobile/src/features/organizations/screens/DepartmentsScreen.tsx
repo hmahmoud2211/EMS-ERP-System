@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { ListScreen } from '@/components';
+import { ListScreen, RecordTreeRow } from '@/components';
 
-import { DepartmentTreeRow } from '../components/DepartmentTreeRow';
 import { useDepartmentsScreen } from '../hooks/useDepartmentsScreen';
 
 /** The departments as an outline: each under its parent, collapsible. */
@@ -16,8 +15,8 @@ export function DepartmentsScreen() {
       query={screen.query}
       search={screen.search}
       searchLabel={t('organizations.departments.search')}
-      keyExtractor={(row) => row.department.id}
-      renderItem={(row) => <DepartmentTreeRow {...screen.row(row)} />}
+      keyExtractor={(row) => row.item.id}
+      renderItem={(row) => <RecordTreeRow {...screen.row(row)} />}
       empty={{ title: t('organizations.departments.empty'), icon: 'sitemap-outline' }}
       create={screen.create}
       twoLine

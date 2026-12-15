@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import type { ActionItem } from '@/components';
 import { ROUTES } from '@/config/routes';
+import { useStatusActions } from '@/hooks/useStatusActions';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { departmentsApi } from '../api/structureApi';
-import { useStatusActions } from './useStatusActions';
 import { departments } from './useStructureQueries';
 
 function backToTree() {

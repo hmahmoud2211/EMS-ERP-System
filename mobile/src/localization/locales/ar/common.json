@@ -53,6 +53,38 @@
     "currency": "{{label}}: العملة",
     "amount": "{{label}}: المبلغ"
   },
+  "records": {
+    "status": {
+      "active": "نشط",
+      "inactive": "غير نشط"
+    },
+    "fields": {
+      "code": "الرمز",
+      "codeHelper": "حروف وأرقام ونقاط وشرطات وشرطات سفلية، مثل CAI-01.",
+      "nameEn": "الاسم بالإنجليزية",
+      "nameAr": "الاسم بالعربية",
+      "status": "الحالة"
+    },
+    "confirm": {
+      "activateTitle": "تنشيط {{name}}؟",
+      "activateMessage": "سيقبل أشخاصًا وسجلات جديدة مرة أخرى.",
+      "deactivateTitle": "إيقاف تنشيط {{name}}؟",
+      "deactivateMessage": "يبقى في السجلات لكنه لا يقبل أشخاصًا أو سجلات جديدة.",
+      "deleteTitle": "حذف {{name}}؟",
+      "deleteMessage": "لا يُحذف إلا سجل لا يشير إليه شيء، وإلا فأوقف تنشيطه. لا يمكن التراجع عن ذلك."
+    },
+    "done": {
+      "created": "تم الإنشاء",
+      "saved": "تم الحفظ",
+      "activated": "تم التنشيط",
+      "deactivated": "تم إيقاف التنشيط",
+      "deleted": "تم الحذف"
+    },
+    "tree": {
+      "expand": "اعرض ما تحت {{name}}",
+      "collapse": "أخفِ ما تحت {{name}}"
+    }
+  },
   "states": {
     "errorTitle": "حدث خطأ ما",
     "offlineTitle": "أنت غير متصل",

@@ -54,8 +54,8 @@ export function useOrganizationFormScreen() {
     titles: {
       create: 'organizations.organizations.new',
       update: 'organizations.organizations.edit',
-      created: 'organizations.done.created',
-      saved: 'organizations.done.saved',
+      created: 'records.done.created',
+      saved: 'records.done.saved',
     },
     onSaved: afterSave,
   });

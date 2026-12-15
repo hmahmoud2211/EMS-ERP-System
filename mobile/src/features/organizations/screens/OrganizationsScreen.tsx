@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { ListScreen } from '@/components';
+import { ListScreen, RecordRow } from '@/components';
 
-import { StructureRow } from '../components/StructureRow';
 import { useOrganizationsScreen } from '../hooks/useOrganizationsScreen';
 
 /** The group's organizations. */
@@ -17,7 +16,7 @@ export function OrganizationsScreen() {
       search={screen.search}
       searchLabel={t('organizations.organizations.search')}
       keyExtractor={(item) => item.id}
-      renderItem={(item) => <StructureRow {...screen.row(item)} />}
+      renderItem={(item) => <RecordRow {...screen.row(item)} />}
       empty={{ title: t('organizations.organizations.empty'), icon: 'domain' }}
       create={screen.create}
       twoLine

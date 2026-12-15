@@ -7,7 +7,7 @@ import { useListSearch } from '@/hooks/useListSearch';
 import type { TranslationKey } from '@/localization';
 import { usePermissions } from '@/permissions';
 
-export interface StructureRowText {
+export interface RecordRowText {
   title: string;
   subtitle: string;
   inactive: boolean;
@@ -19,23 +19,26 @@ interface Link {
   params?: Record<string, string>;
 }
 
-export interface StructureListOptions<Item> {
+export interface RecordListOptions<Item> {
+  /** The grant to see the list. */
+  view: string;
   useList: (term: string, enabled: boolean, filters?: ListFilters) => DataListQuery<Item>;
   filters?: ListFilters;
-  describe: (item: Item) => StructureRowText;
+  describe: (item: Item) => RecordRowText;
   /** Opening a row: its detail or form, with the record's id as `param`. */
   open?: Link & { param: string };
   create?: Link & { label: TranslationKey };
 }
 
 /**
- * A structure list (`organizations.view`, PERMISSIONS §4): searched on the API, each row opening
- * the record for whoever may, and "New …" for whoever may add one.
+ * A list of set-up records, such as branches or cost centers: searched on the API, each row
+ * opening the record for whoever may, and "New …" for whoever may add one. Shown by a
+ * `ListScreen` with `RecordRow`s.
  */
-export function useStructureList<Item extends { id: string }>(options: StructureListOptions<Item>) {
+export function useRecordList<Item extends { id: string }>(options: RecordListOptions<Item>) {
   const { t } = useTranslation();
   const { can } = usePermissions();
-  const allowed = can('organizations.view');
+  const allowed = can(options.view);
   const search = useListSearch();
   const { open, create } = options;
   return {

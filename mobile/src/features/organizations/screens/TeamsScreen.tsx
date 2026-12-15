@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { AppText, ListScreen } from '@/components';
+import { AppText, ListScreen, RecordRow } from '@/components';
 
-import { StructureRow } from '../components/StructureRow';
 import { useTeamsScreen } from '../hooks/useTeamsScreen';
 
 /** One department's teams, under its name. */
@@ -17,7 +16,7 @@ export function TeamsScreen() {
       search={screen.search}
       searchLabel={t('organizations.teams.search')}
       keyExtractor={(item) => item.id}
-      renderItem={(item) => <StructureRow {...screen.row(item)} />}
+      renderItem={(item) => <RecordRow {...screen.row(item)} />}
       empty={{ title: t('organizations.teams.empty'), icon: 'account-group-outline' }}
       create={screen.create}
       header={

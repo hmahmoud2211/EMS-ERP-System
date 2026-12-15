@@ -1,11 +1,11 @@
 import { useLocalSearchParams } from 'expo-router';
 
 import { ROUTES } from '@/config/routes';
+import { useRecordList } from '@/hooks/useRecordList';
 import { useLocalizedName } from '@/localization';
 
 import type { TeamRead } from '../api/structureApi';
 import { departments, teams } from './useStructureQueries';
-import { useStructureList } from './useStructureList';
 
 const MANAGE = 'organizations.teams.manage';
 
@@ -13,7 +13,8 @@ const MANAGE = 'organizations.teams.manage';
 export function useTeamsScreen() {
   const name = useLocalizedName();
   const { departmentId = '' } = useLocalSearchParams<{ departmentId: string }>();
-  const list = useStructureList<TeamRead>({
+  const list = useRecordList<TeamRead>({
+    view: 'organizations.view',
     useList: teams.useList,
     filters: { department_id: departmentId },
     describe: (item) => ({

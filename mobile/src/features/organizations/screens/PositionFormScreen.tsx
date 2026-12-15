@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormRecordPicker, FormScreen, FormTextField } from '@/components';
+import { CodeAndNames, FormRecordPicker, FormScreen, FormTextField } from '@/components';
 
-import { CodeAndNames } from '../components/CodeAndNames';
 import { usePositionFormScreen } from '../hooks/usePositionFormScreen';
 
 /** A new job position, or a position: the route says which (`/new` or `/[positionId]`). */

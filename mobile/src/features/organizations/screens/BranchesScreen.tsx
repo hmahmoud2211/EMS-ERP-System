@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { ListScreen } from '@/components';
+import { ListScreen, RecordRow } from '@/components';
 
-import { StructureRow } from '../components/StructureRow';
 import { useBranchesScreen } from '../hooks/useBranchesScreen';
 
 /** The active organization's branches. */
@@ -17,7 +16,7 @@ export function BranchesScreen() {
       search={screen.search}
       searchLabel={t('organizations.branches.search')}
       keyExtractor={(item) => item.id}
-      renderItem={(item) => <StructureRow {...screen.row(item)} />}
+      renderItem={(item) => <RecordRow {...screen.row(item)} />}
       empty={{ title: t('organizations.branches.empty'), icon: 'office-building-outline' }}
       create={screen.create}
       twoLine

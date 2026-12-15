@@ -1,25 +1,25 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { AppIcon } from '@/components';
 import { createStyles, useTheme } from '@/theme';
 
-import { StructureRow, type StructureRowProps } from './StructureRow';
+import { AppIcon } from './AppIcon';
+import { RecordRow, type RecordRowProps } from './RecordRow';
 
-export interface DepartmentTreeRowProps extends StructureRowProps {
+export interface RecordTreeRowProps extends RecordRowProps {
   /** How deep in the outline: each level indents by one step. */
   depth: number;
-  /** Shows or hides what's under the department; absent when nothing is. */
+  /** Shows or hides what's under the record; absent when nothing is. */
   toggle?: () => void;
   expanded: boolean;
 }
 
-/** A department in the outline: its own toggle beside the row, so each is its own button. */
-export function DepartmentTreeRow({ depth, toggle, expanded, ...row }: DepartmentTreeRowProps) {
+/** A record in an outline (`recordTree`): its toggle beside the row, so each is its own button. */
+export function RecordTreeRow({ depth, toggle, expanded, ...row }: RecordTreeRowProps) {
   const { t } = useTranslation();
   const styles = useStyles();
   const { spacing } = useTheme();
-  const key = expanded ? 'organizations.departments.collapse' : 'organizations.departments.expand';
+  const key = expanded ? 'records.tree.collapse' : 'records.tree.expand';
   return (
     <View style={styles.row}>
       {Array.from({ length: depth }, (_, level) => (
@@ -40,7 +40,7 @@ export function DepartmentTreeRow({ depth, toggle, expanded, ...row }: Departmen
         <View style={styles.toggle} />
       )}
       <View style={styles.item}>
-        <StructureRow {...row} />
+        <RecordRow {...row} />
       </View>
     </View>
   );

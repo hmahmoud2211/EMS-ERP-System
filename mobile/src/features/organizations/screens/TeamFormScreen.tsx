@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormRecordPicker, FormScreen } from '@/components';
+import { CodeAndNames, FormRecordPicker, FormScreen } from '@/components';
 
-import { CodeAndNames } from '../components/CodeAndNames';
 import { useTeamFormScreen } from '../hooks/useTeamFormScreen';
 
 /** A new team, or a team: the route says which (`…/teams/new` or `/admin/teams/[teamId]`). */

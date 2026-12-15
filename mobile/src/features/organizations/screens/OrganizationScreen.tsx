@@ -6,11 +6,11 @@ import {
   AppCard,
   DetailRow,
   QueryState,
+  RecordStatusRow,
   ScreenContainer,
   StatusBadge,
 } from '@/components';
 
-import { RecordStatusRow } from '../components/RecordStatusRow';
 import { useOrganizationScreen } from '../hooks/useOrganizationScreen';
 
 /** An organization: its names, registration, and settings, then what may be done to it. */
@@ -36,7 +36,7 @@ export function OrganizationScreen() {
     <ScreenContainer scroll title={title}>
       {org.current && <StatusBadge label={t('organizations.organizations.current')} tone="info" />}
       <AppCard title={label.names}>
-        <DetailRow label={t('organizations.fields.code')} value={org.code} ltr />
+        <DetailRow label={t('records.fields.code')} value={org.code} ltr />
         <DetailRow
           label={t('organizations.organizations.legalNameEn')}
           value={org.legalNameEn}

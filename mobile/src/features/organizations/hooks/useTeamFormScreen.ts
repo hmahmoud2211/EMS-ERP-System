@@ -2,13 +2,13 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 
 import { useRecordForm } from '@/hooks/useRecordForm';
+import { useStatusActions } from '@/hooks/useStatusActions';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { orNull } from '@/validation/fields';
 
 import { type TeamRead, teamsApi } from '../api/structureApi';
 import { createTeamSchema, type TeamValues } from '../schemas/structureSchemas';
-import { useStatusActions } from './useStatusActions';
 import {
   departments as departmentQueries,
   teams,
@@ -66,8 +66,8 @@ export function useTeamFormScreen() {
     titles: {
       create: 'organizations.teams.new',
       update: 'organizations.teams.edit',
-      created: 'organizations.done.created',
-      saved: 'organizations.done.saved',
+      created: 'records.done.created',
+      saved: 'records.done.saved',
     },
   });
   const { record } = form;

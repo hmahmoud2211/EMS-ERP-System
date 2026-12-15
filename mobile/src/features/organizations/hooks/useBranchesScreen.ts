@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
+import { useRecordList } from '@/hooks/useRecordList';
 import { useLocalizedName } from '@/localization';
 
 import type { BranchListItem } from '../api/structureApi';
 import { branches } from './useStructureQueries';
-import { useStructureList } from './useStructureList';
 
 const MANAGE = 'organizations.branches.manage';
 
@@ -13,7 +13,8 @@ const MANAGE = 'organizations.branches.manage';
 export function useBranchesScreen() {
   const { t } = useTranslation();
   const name = useLocalizedName();
-  return useStructureList<BranchListItem>({
+  return useRecordList<BranchListItem>({
+    view: 'organizations.view',
     useList: branches.useList,
     describe: (item) => ({
       title: name(item.name_en, item.name_ar),

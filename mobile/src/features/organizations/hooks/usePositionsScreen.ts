@@ -1,16 +1,17 @@
 import { ROUTES } from '@/config/routes';
+import { useRecordList } from '@/hooks/useRecordList';
 import { useLocalizedName } from '@/localization';
 
 import type { PositionRead } from '../api/structureApi';
 import { positions } from './useStructureQueries';
-import { useStructureList } from './useStructureList';
 
 const MANAGE = 'organizations.positions.manage';
 
 /** The active organization's job positions; a position opens in its form. */
 export function usePositionsScreen() {
   const name = useLocalizedName();
-  return useStructureList<PositionRead>({
+  return useRecordList<PositionRead>({
+    view: 'organizations.view',
     useList: positions.useList,
     describe: (item) => ({
       title: name(item.title_en, item.title_ar),

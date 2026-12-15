@@ -1,14 +1,15 @@
 import { ROUTES } from '@/config/routes';
+import { useRecordList } from '@/hooks/useRecordList';
 import { useLocalizedName } from '@/localization';
 
 import type { OrganizationListItem } from '../api/structureApi';
 import { organizations } from './useStructureQueries';
-import { useStructureList } from './useStructureList';
 
 /** The group's organizations (D-013): its companies and legal entities. */
 export function useOrganizationsScreen() {
   const name = useLocalizedName();
-  return useStructureList<OrganizationListItem>({
+  return useRecordList<OrganizationListItem>({
+    view: 'organizations.view',
     useList: organizations.useList,
     describe: (item) => ({
       title: name(item.legal_name_en, item.legal_name_ar),

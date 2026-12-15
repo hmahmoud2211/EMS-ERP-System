@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordForm } from '@/hooks/useRecordForm';
+import { useStatusActions } from '@/hooks/useStatusActions';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { orNull } from '@/validation/fields';
 
 import { type PositionRead, positionsApi } from '../api/structureApi';
 import { createPositionSchema, type PositionValues } from '../schemas/structureSchemas';
-import { useStatusActions } from './useStatusActions';
 import { positions, useDepartmentSource } from './useStructureQueries';
 
 const MANAGE = 'organizations.positions.manage';
@@ -65,8 +65,8 @@ export function usePositionFormScreen() {
     titles: {
       create: 'organizations.positions.new',
       update: 'organizations.positions.edit',
-      created: 'organizations.done.created',
-      saved: 'organizations.done.saved',
+      created: 'records.done.created',
+      saved: 'records.done.saved',
     },
     onSaved: backToList,
   });

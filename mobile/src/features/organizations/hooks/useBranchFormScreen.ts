@@ -2,13 +2,13 @@ import { router } from 'expo-router';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordForm } from '@/hooks/useRecordForm';
+import { useStatusActions } from '@/hooks/useStatusActions';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { orNull } from '@/validation/fields';
 
 import { type BranchRead, branchesApi } from '../api/structureApi';
 import { type BranchValues, createBranchSchema } from '../schemas/structureSchemas';
-import { useStatusActions } from './useStatusActions';
 import { branches } from './useStructureQueries';
 
 const MANAGE = 'organizations.branches.manage';
@@ -81,8 +81,8 @@ export function useBranchFormScreen() {
     titles: {
       create: 'organizations.branches.new',
       update: 'organizations.branches.edit',
-      created: 'organizations.done.created',
-      saved: 'organizations.done.saved',
+      created: 'records.done.created',
+      saved: 'records.done.saved',
     },
     onSaved: backToList,
   });

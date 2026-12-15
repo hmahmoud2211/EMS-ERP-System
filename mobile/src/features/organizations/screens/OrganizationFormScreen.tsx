@@ -1,8 +1,14 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormRecordPicker, FormScreen, FormSection, FormSelect, FormTextField } from '@/components';
+import {
+  CodeAndNames,
+  FormRecordPicker,
+  FormScreen,
+  FormSection,
+  FormSelect,
+  FormTextField,
+} from '@/components';
 
-import { CodeAndNames } from '../components/CodeAndNames';
 import { useOrganizationFormScreen } from '../hooks/useOrganizationFormScreen';
 
 /** A new organization, or an organization's details: `/new` or `/[organizationId]/edit`. */

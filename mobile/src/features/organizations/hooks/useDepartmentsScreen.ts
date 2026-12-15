@@ -1,14 +1,13 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { wholeListQuery } from '@/api';
 import { ROUTES } from '@/config/routes';
-import { useListSearch } from '@/hooks/useListSearch';
+import { useRecordTree } from '@/hooks/useRecordTree';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
+import type { TreeRow } from '@/utils/recordTree';
 
-import { departmentTree, matchingDepartments, type TreeRow } from '../utils/departmentTree';
+import type { DepartmentRead } from '../api/structureApi';
 import { useAllDepartments } from './useStructureQueries';
 
 /** The departments as an outline (`organizations.view`), searched on the device. */
@@ -17,32 +16,24 @@ export function useDepartmentsScreen() {
   const name = useLocalizedName();
   const { can } = usePermissions();
   const allowed = can('organizations.view');
-  const search = useListSearch();
-  const query = useAllDepartments(allowed);
-  const [collapsed, setCollapsed] = useState<ReadonlySet<string>>(new Set());
-  const all = query.data ?? [];
-  const rows = search.term ? matchingDepartments(all, search.term) : departmentTree(all, collapsed);
-  const toggle = (id: string) =>
-    setCollapsed((current) => {
-      const next = new Set(current);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
+  const { search, query, toggle } = useRecordTree(
+    useAllDepartments(allowed),
+    (department) => department.parent?.id,
+  );
   return {
     allowed,
     search,
-    query: wholeListQuery(query, rows),
-    row: ({ department, depth, hasChildren, expanded }: TreeRow) => ({
-      title: name(department.name_en, department.name_ar),
-      subtitle: department.branch
-        ? [department.code, name(department.branch.name_en, department.branch.name_ar)].join(' · ')
-        : department.code,
-      inactive: department.status === 'inactive',
+    query,
+    row: ({ item, depth, hasChildren, expanded }: TreeRow<DepartmentRead>) => ({
+      title: name(item.name_en, item.name_ar),
+      subtitle: item.branch
+        ? [item.code, name(item.branch.name_en, item.branch.name_ar)].join(' · ')
+        : item.code,
+      inactive: item.status === 'inactive',
       depth,
       expanded,
-      toggle: hasChildren ? () => toggle(department.id) : undefined,
-      open: () =>
-        router.push({ pathname: ROUTES.department, params: { departmentId: department.id } }),
+      toggle: hasChildren ? () => toggle(item.id) : undefined,
+      open: () => router.push({ pathname: ROUTES.department, params: { departmentId: item.id } }),
     }),
     create: can('organizations.departments.manage')
       ? {

@@ -60,8 +60,8 @@ export function useDepartmentFormScreen() {
     titles: {
       create: 'organizations.departments.new',
       update: 'organizations.departments.edit',
-      created: 'organizations.done.created',
-      saved: 'organizations.done.saved',
+      created: 'records.done.created',
+      saved: 'records.done.saved',
     },
     onSaved: afterSave,
   });

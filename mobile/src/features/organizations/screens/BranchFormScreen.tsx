@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormScreen, FormSwitch, FormTextField } from '@/components';
+import { CodeAndNames, FormScreen, FormSwitch, FormTextField } from '@/components';
 
-import { CodeAndNames } from '../components/CodeAndNames';
 import { useBranchFormScreen } from '../hooks/useBranchFormScreen';
 
 /** A new branch, or a branch: the route says which (`/new` or `/[branchId]`). */

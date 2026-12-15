@@ -3,9 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import { apiErrorMessage, type ResourceApi } from '@/api';
 import { type ActionItem, useToast } from '@/components';
-import { useConfirm } from '@/hooks/useConfirm';
-import { isStepUpCancelled } from '@/hooks/useStepUp';
-import { useStepUpMutation } from '@/hooks/useStepUpMutation';
+
+import { useConfirm } from './useConfirm';
+import { isStepUpCancelled } from './useStepUp';
+import { useStepUpMutation } from './useStepUpMutation';
 
 type StatusApi = Pick<ResourceApi<unknown, unknown, unknown, unknown>, 'act' | 'remove'>;
 
@@ -24,7 +25,7 @@ export interface StatusActionsOptions {
   name: string;
   /** The user's manage grant for this kind of record. */
   allowed: boolean;
-  /** Whether the record may be deleted at all; organizations can't be. */
+  /** Whether the record may be deleted at all; an organization, for one, can't be. */
   deletable: boolean;
   /** Where to go once the record is deleted. */
   onDeleted: () => void;
@@ -35,7 +36,7 @@ type Change = 'activate' | 'deactivate' | 'delete';
 const DONE = { activate: 'activated', deactivate: 'deactivated', delete: 'deleted' } as const;
 
 /**
- * Activate, deactivate, and delete for a structure record (PERMISSIONS §4), each confirmed:
+ * Activate, deactivate, and delete for a set-up record, such as a branch, each confirmed:
  * deactivating keeps the record but stops new people and records; deleting is only for one
  * nothing refers to, and the API says so when it isn't.
  */
@@ -54,15 +55,15 @@ export function useStatusActions(options: StatusActionsOptions): ActionItem[] {
   if (!record || !allowed) return [];
   const run = async (change: Change, label: string) => {
     const confirmed = await confirm({
-      title: t(`organizations.confirm.${change}Title`, { name }),
-      message: t(`organizations.confirm.${change}Message`),
+      title: t(`records.confirm.${change}Title`, { name }),
+      message: t(`records.confirm.${change}Message`),
       confirmLabel: label,
       destructive: change !== 'activate',
     });
     if (!confirmed) return;
     await mutation.mutateAsync({ change, id: record.id, version: record.version }).then(
       () => {
-        toast(t(`organizations.done.${DONE[change]}`));
+        toast(t(`records.done.${DONE[change]}`));
         if (change === 'delete') onDeleted();
       },
       (error: unknown) => {

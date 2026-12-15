@@ -6,10 +6,10 @@ import {
   AppCard,
   DetailRow,
   QueryState,
+  RecordStatusRow,
   ScreenContainer,
 } from '@/components';
 
-import { RecordStatusRow } from '../components/RecordStatusRow';
 import { useDepartmentScreen } from '../hooks/useDepartmentScreen';
 
 /** A department: its names, where it sits, then its teams and what may be done to it. */
@@ -29,9 +29,9 @@ export function DepartmentScreen() {
   return (
     <ScreenContainer scroll title={title}>
       <AppCard>
-        <DetailRow label={t('organizations.fields.code')} value={department.code} ltr />
-        <DetailRow label={t('organizations.fields.nameEn')} value={department.nameEn} ltr />
-        <DetailRow label={t('organizations.fields.nameAr')} value={department.nameAr} />
+        <DetailRow label={t('records.fields.code')} value={department.code} ltr />
+        <DetailRow label={t('records.fields.nameEn')} value={department.nameEn} ltr />
+        <DetailRow label={t('records.fields.nameAr')} value={department.nameAr} />
         <DetailRow label={t('organizations.departments.branch')} value={department.branch} />
         <DetailRow label={t('organizations.departments.parent')} value={department.parent} />
         <RecordStatusRow inactive={department.inactive} />

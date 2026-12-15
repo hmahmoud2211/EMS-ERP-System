@@ -12,6 +12,7 @@ export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
 export { ChoiceButton, type ChoiceButtonProps } from './ChoiceButton';
 export { ChoiceRow, type ChoiceRowProps } from './ChoiceRow';
+export { CodeAndNames, type CodeAndNamesProps } from './CodeAndNames';
 export { DASHBOARD_COLUMNS, DashboardGrid, type DashboardGridProps } from './DashboardGrid';
 export { DashboardWidget, type DashboardWidgetProps } from './DashboardWidget';
 export { DataList, type DataListProps } from './DataList';
@@ -63,6 +64,9 @@ export { MultiSelectField, type MultiSelectFieldProps } from './MultiSelectField
 export { NoticeCard, type NoticeCardProps, type NoticeTone } from './NoticeCard';
 export { OfflineBanner } from './OfflineBanner';
 export { RecordPicker, type RecordPickerProps } from './RecordPicker';
+export { RecordRow, type RecordRowProps } from './RecordRow';
+export { RecordStatusRow, type RecordStatusRowProps } from './RecordStatusRow';
+export { RecordTreeRow, type RecordTreeRowProps } from './RecordTreeRow';
 export { ScreenContainer, type ScreenContainerProps } from './ScreenContainer';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';

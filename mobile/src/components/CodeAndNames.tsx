@@ -1,7 +1,7 @@
 import type { Control, FieldValues, Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormTextField } from '@/components';
+import { FormTextField } from './FormTextField';
 
 export interface CodeAndNamesProps<Values extends FieldValues> {
   control: Control<Values>;
@@ -13,7 +13,7 @@ export interface CodeAndNamesProps<Values extends FieldValues> {
   labels?: { english: string; arabic: string };
 }
 
-/** A structure record's code, then its name in English and in Arabic: one at least. */
+/** A set-up record's code, then its name in English and in Arabic: one at least. */
 export function CodeAndNames<Values extends FieldValues>({
   control,
   code = 'code' as Path<Values>,
@@ -27,8 +27,8 @@ export function CodeAndNames<Values extends FieldValues>({
       <FormTextField
         control={control}
         name={code}
-        label={t('organizations.fields.code')}
-        helper={t('organizations.fields.codeHelper')}
+        label={t('records.fields.code')}
+        helper={t('records.fields.codeHelper')}
         required
         autoCapitalize="characters"
         autoComplete="off"
@@ -37,14 +37,14 @@ export function CodeAndNames<Values extends FieldValues>({
       <FormTextField
         control={control}
         name={english}
-        label={labels?.english ?? t('organizations.fields.nameEn')}
+        label={labels?.english ?? t('records.fields.nameEn')}
         autoComplete="off"
         ltr
       />
       <FormTextField
         control={control}
         name={arabic}
-        label={labels?.arabic ?? t('organizations.fields.nameAr')}
+        label={labels?.arabic ?? t('records.fields.nameAr')}
         autoComplete="off"
       />
     </>

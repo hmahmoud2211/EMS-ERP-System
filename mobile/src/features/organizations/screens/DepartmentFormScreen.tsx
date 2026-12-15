@@ -1,8 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormRecordPicker, FormScreen } from '@/components';
+import { CodeAndNames, FormRecordPicker, FormScreen } from '@/components';
 
-import { CodeAndNames } from '../components/CodeAndNames';
 import { useDepartmentFormScreen } from '../hooks/useDepartmentFormScreen';
 
 /** A new department, or a department: the route says which (`/new` or `/[departmentId]/edit`). */
