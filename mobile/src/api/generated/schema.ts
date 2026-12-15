@@ -4511,6 +4511,38 @@ export interface components {
          * @enum {string}
          */
         FieldErrorCode: "required" | "invalid_format" | "too_short" | "too_long" | "out_of_range" | "invalid_choice" | "not_unique" | "invalid_reference" | "inactive_reference" | "unknown_field" | "incorrect" | "password_reused" | "too_common" | "missing_characters";
+        /**
+         * FileField
+         * @description Files the requester uploaded for `approvals.attachment`, by id: a list, also of one.
+         */
+        FileField: {
+            /**
+             * Key
+             * @example destination
+             */
+            key: string;
+            label_en?: components["schemas"]["Label"] | null;
+            label_ar?: components["schemas"]["Label"] | null;
+            help_en?: components["schemas"]["Help"] | null;
+            help_ar?: components["schemas"]["Help"] | null;
+            /**
+             * Required
+             * @default false
+             */
+            required: boolean;
+            visible_when?: components["schemas"]["Condition-Input"] | null;
+            required_when?: components["schemas"]["Condition-Input"] | null;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            type: "file";
+            /**
+             * Max Files
+             * @default 1
+             */
+            max_files: number;
+        };
         /** FileRead */
         FileRead: {
             /**
@@ -4686,7 +4718,7 @@ export interface components {
             /** Active */
             active?: boolean | null;
         };
-        FormField: components["schemas"]["TextField"] | components["schemas"]["EmailField"] | components["schemas"]["PhoneField"] | components["schemas"]["NumberField"] | components["schemas"]["CurrencyField"] | components["schemas"]["DateField"] | components["schemas"]["TimeField"] | components["schemas"]["DateRangeField"] | components["schemas"]["SelectField"] | components["schemas"]["MultiSelectField"] | components["schemas"]["RadioField"] | components["schemas"]["CheckboxField"] | components["schemas"]["SwitchField"] | components["schemas"]["EmployeeField"] | components["schemas"]["DepartmentField"];
+        FormField: components["schemas"]["TextField"] | components["schemas"]["EmailField"] | components["schemas"]["PhoneField"] | components["schemas"]["NumberField"] | components["schemas"]["CurrencyField"] | components["schemas"]["DateField"] | components["schemas"]["TimeField"] | components["schemas"]["DateRangeField"] | components["schemas"]["SelectField"] | components["schemas"]["MultiSelectField"] | components["schemas"]["RadioField"] | components["schemas"]["CheckboxField"] | components["schemas"]["SwitchField"] | components["schemas"]["EmployeeField"] | components["schemas"]["DepartmentField"] | components["schemas"]["FileField"];
         /**
          * FormSchema
          * @description A draft may have no section yet; a published version has at least one.
@@ -4808,6 +4840,8 @@ export interface components {
                 [key: string]: unknown;
             };
             form: components["schemas"]["RequestForm"];
+            /** Files */
+            files: components["schemas"]["FileRead"][];
         };
         /** GenericRequestListItem */
         GenericRequestListItem: {
@@ -4863,6 +4897,8 @@ export interface components {
                 [key: string]: unknown;
             };
             form: components["schemas"]["RequestForm"];
+            /** Files */
+            files: components["schemas"]["FileRead"][];
             approval: components["schemas"]["ApprovalStateRead"] | null;
             /** Version */
             version: number;

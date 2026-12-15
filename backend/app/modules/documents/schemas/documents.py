@@ -16,10 +16,10 @@ from app.modules.documents.models.documents import (
     TITLE_MAX_LENGTH,
 )
 from app.modules.documents.schemas.catalogs import CatalogSummary, RetentionPolicySummary
-from app.modules.documents.schemas.files import FileRead
 from app.modules.documents.schemas.folders import FolderSummary
 from app.modules.users.interface import UserSummary
 from app.shared.schemas.base import ActionRequest, RequestSchema, ResponseSchema, UpdateSchema
+from app.shared.schemas.files import FileRead
 
 MAX_TAGS = 20
 

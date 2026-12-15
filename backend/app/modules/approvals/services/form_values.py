@@ -8,7 +8,7 @@ The app runs the same checks to guide the requester; these are the ones that cou
 - A draft may leave fields empty; a submission may not leave out a required one. A required
   checkbox or switch must be on.
 - Each value takes its type's form (`field_values.py`), and an employee or department must be
-  active in the organization.
+  active in the organization. `request_files.py` then takes the files.
 """
 
 import uuid
@@ -24,7 +24,7 @@ from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, ErrorDetail, FieldErrorCode
 from app.modules.approvals.enums import FieldType
 from app.modules.approvals.schemas.conditions import Condition, stored
-from app.modules.approvals.schemas.forms import CurrencyField, FormField, FormSchema
+from app.modules.approvals.schemas.forms import CurrencyField, FileField, FormField, FormSchema
 from app.modules.approvals.services.conditions import evaluate
 from app.modules.approvals.services.field_values import (
     BOOLEAN_TYPES,
@@ -42,6 +42,8 @@ from app.shared.services.approvables import FactKind
 @dataclass(frozen=True)
 class CleanValues:
     values: dict[str, Any]
+    # What each of the form's file fields holds, also when that is nothing.
+    files: dict[str, list[uuid.UUID]]
     # The form's amount field, if it has one and it is filled in.
     amount: Decimal | None = None
     currency_code: str | None = None
@@ -89,7 +91,7 @@ class FormValues:
         details += await self._references(fields, values)
         if details:
             raise AppError(ErrorCode.VALIDATION_ERROR, details=details)
-        return self._with_amount(fields, values)
+        return self._result(fields, values)
 
     def _holds(
         self, condition: Condition, values: dict[str, Any], kinds: dict[str, FactKind]
@@ -140,9 +142,14 @@ class FormValues:
             if record_id not in found
         ]
 
-    def _with_amount(self, fields: list[FormField], values: dict[str, Any]) -> CleanValues:
+    def _result(self, fields: list[FormField], values: dict[str, Any]) -> CleanValues:
+        files = {
+            field.key: [uuid.UUID(file_id) for file_id in values.get(field.key, [])]
+            for field in fields
+            if isinstance(field, FileField)
+        }
         for field in fields:
             if isinstance(field, CurrencyField) and field.is_amount and field.key in values:
                 money = values[field.key]
-                return CleanValues(values, Decimal(money["amount"]), money["currency"])
-        return CleanValues(values)
+                return CleanValues(values, files, Decimal(money["amount"]), money["currency"])
+        return CleanValues(values, files)

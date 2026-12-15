@@ -18,6 +18,8 @@ from app.modules.employees.tests.factories import suspend
 
 MINOR_UNITS = {"EGP": 2, "USD": 2, "JPY": 0}
 CHOICES = [{"value": "domestic", "label_en": "Domestic"}, {"value": "abroad", "label_en": "Abroad"}]
+FILE_A = "0190a1b2-0000-7000-8000-00000000000a"
+FILE_B = "0190a1b2-0000-7000-8000-00000000000b"
 _FIELD: TypeAdapter[FormField] = TypeAdapter(FormField)
 
 
@@ -54,6 +56,7 @@ ACCEPTED = [
         "0190A1B2-0000-7000-8000-000000000001",
         "0190a1b2-0000-7000-8000-000000000001",
     ),
+    (_field("file", max_files=2), [FILE_A.upper(), FILE_B], [FILE_A, FILE_B]),
 ]
 
 REFUSED = [
@@ -88,6 +91,10 @@ REFUSED = [
     ),
     (_field("checkbox"), "true", None, "invalid_format"),
     (_field("department"), "not-an-id", None, "invalid_format"),
+    (_field("file"), FILE_A, None, "invalid_format"),  # A list, also of one.
+    (_field("file"), ["not-an-id"], None, "invalid_format"),
+    (_field("file", max_files=2), [FILE_A, FILE_A.upper()], None, "invalid_format"),
+    (_field("file"), [FILE_A, FILE_B], None, "out_of_range"),
 ]
 
 

@@ -148,20 +148,33 @@ class InstanceRepository:
             WorkflowTask.assignee_user_id == user_id, WorkflowTask.assignee_user_id.in_(delegators)
         )
 
-    async def reviews(
+    def _tasks_about(
         self, user_id: uuid.UUID, entity_type: str, entity_id: uuid.UUID, now: datetime
-    ) -> bool:
-        """Whether the user has, or decided, a task of the record's approval in progress."""
-        tasks = (
+    ) -> Select[WorkflowTask]:
+        return (
             self._tasks()
             .join(WorkflowInstance, WorkflowInstance.id == WorkflowTask.workflow_instance_id)
             .where(
                 WorkflowInstance.entity_type == entity_type,
                 WorkflowInstance.entity_id == entity_id,
-                WorkflowInstance.status.in_(OPEN_STATUSES),
-                WorkflowTask.status.not_in((TaskStatus.SKIPPED, TaskStatus.CANCELLED)),
                 self._theirs(user_id, now),
             )
+        )
+
+    async def has_task(
+        self, user_id: uuid.UUID, entity_type: str, entity_id: uuid.UUID, now: datetime
+    ) -> bool:
+        """Whether the user may open any task of the record's approvals, whatever became of it."""
+        tasks = self._tasks_about(user_id, entity_type, entity_id, now)
+        return bool((await self.session.execute(select(tasks.exists()))).scalar_one())
+
+    async def reviews(
+        self, user_id: uuid.UUID, entity_type: str, entity_id: uuid.UUID, now: datetime
+    ) -> bool:
+        """Whether the user has, or decided, a task of the record's approval in progress."""
+        tasks = self._tasks_about(user_id, entity_type, entity_id, now).where(
+            WorkflowInstance.status.in_(OPEN_STATUSES),
+            WorkflowTask.status.not_in((TaskStatus.SKIPPED, TaskStatus.CANCELLED)),
         )
         return bool((await self.session.execute(select(tasks.exists()))).scalar_one())
 

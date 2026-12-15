@@ -10,6 +10,7 @@ How each type's value is sent and stored:
 - select and radio: one option's value. multi_select: a list of distinct option values.
 - checkbox and switch: true or false.
 - employee and department: an id. Whether the record is active is checked by the caller.
+- file: a list of distinct file ids. Whether they may be the request's is for `request_files.py`.
 """
 
 import re
@@ -25,6 +26,7 @@ from app.core.exceptions import FieldErrorCode
 from app.modules.approvals.enums import FieldType
 from app.modules.approvals.schemas.forms import (
     CurrencyField,
+    FileField,
     FormField,
     MultiSelectField,
     NumberField,
@@ -60,21 +62,23 @@ def is_empty(value: Any) -> bool:
 
 def parse(field: FormField, value: Any, minor_units: Mapping[str, int]) -> Any:
     """The value as stored. `minor_units` gives the decimals of the field's currencies."""
+    parsed: Any
     match field:
         case TextField():
-            text = _string(value)
-            if len(text) > field.max_length:
-                raise Invalid(FieldErrorCode.TOO_LONG, max_length=field.max_length)
-            return text
+            parsed = _text(field, value)
         case NumberField():
-            return format(_bounded(_decimal(value, field.decimals), field.min, field.max), "f")
+            parsed = format(_bounded(_decimal(value, field.decimals), field.min, field.max), "f")
         case CurrencyField():
-            return _money(field, value, minor_units)
+            parsed = _money(field, value, minor_units)
         case SelectField() | RadioField():
-            return _option(field, value)
+            parsed = _option(field, value)
         case MultiSelectField():
-            return _options(field, value)
-    return _simple(field.type, value)
+            parsed = _options(field, value)
+        case FileField():
+            parsed = _files(field, value)
+        case _:
+            parsed = _simple(field.type, value)
+    return parsed
 
 
 def _simple(kind: FieldType, value: Any) -> Any:
@@ -83,10 +87,7 @@ def _simple(kind: FieldType, value: Any) -> Any:
             raise Invalid(FieldErrorCode.INVALID_FORMAT)
         return value
     if kind in REFERENCE_TYPES:
-        try:
-            return str(uuid.UUID(_string(value)))
-        except ValueError:
-            raise Invalid(FieldErrorCode.INVALID_FORMAT) from None
+        return _id(value)
     if kind is FieldType.DATE_RANGE:
         if not isinstance(value, dict) or set(value) != {"start", "end"}:
             raise Invalid(FieldErrorCode.INVALID_FORMAT)
@@ -112,6 +113,20 @@ def _string(value: Any) -> str:
     if not isinstance(value, str):
         raise Invalid(FieldErrorCode.INVALID_FORMAT)
     return value.strip()
+
+
+def _text(field: TextField, value: Any) -> str:
+    text = _string(value)
+    if len(text) > field.max_length:
+        raise Invalid(FieldErrorCode.TOO_LONG, max_length=field.max_length)
+    return text
+
+
+def _id(value: Any) -> str:
+    try:
+        return str(uuid.UUID(_string(value)))
+    except ValueError:
+        raise Invalid(FieldErrorCode.INVALID_FORMAT) from None
 
 
 def _date(value: Any, part: str | None = None) -> date:
@@ -173,3 +188,12 @@ def _options(field: MultiSelectField, value: Any) -> list[str]:
     if field.max_items is not None and len(value) > field.max_items:
         raise Invalid(FieldErrorCode.OUT_OF_RANGE, max_items=field.max_items)
     return list(value)
+
+
+def _files(field: FileField, value: Any) -> list[str]:
+    ids = [_id(item) for item in value] if isinstance(value, list) else []
+    if not ids or len(set(ids)) != len(ids):
+        raise Invalid(FieldErrorCode.INVALID_FORMAT)
+    if len(ids) > field.max_files:
+        raise Invalid(FieldErrorCode.OUT_OF_RANGE, max_files=field.max_files)
+    return ids

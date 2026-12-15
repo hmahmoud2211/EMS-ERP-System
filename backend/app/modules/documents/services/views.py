@@ -25,7 +25,6 @@ from app.modules.documents.schemas.documents import (
     DocumentRead,
     VersionRead,
 )
-from app.modules.documents.schemas.files import FileRead
 from app.modules.documents.schemas.folders import FolderSummary
 from app.modules.documents.services.access import Caller
 from app.modules.documents.services.desk import DocumentDesk
@@ -33,6 +32,7 @@ from app.modules.documents.services.retention import retained_until
 from app.modules.users.interface import user_summaries
 from app.shared.models.files import FileDownload, StoredFile
 from app.shared.registries import ModuleRegistry
+from app.shared.schemas.files import FileRead
 from app.shared.services.files.attachments import files_by_id
 
 

@@ -18,11 +18,11 @@ from app.modules.documents.permissions import SCAN_FLAG
 from app.modules.documents.routers.common import CONFLICT_RESPONSES, TAGS, Own
 from app.modules.documents.schemas.files import (
     DownloadUrlRead,
-    FileRead,
     UploadSessionCreate,
     UploadSessionRead,
 )
 from app.shared.registries import get_registry
+from app.shared.schemas.files import FileRead
 from app.shared.services.configuration import ConfigurationDependency
 from app.shared.services.files.downloads import FileDownloads
 from app.shared.services.files.uploads import FileUploads

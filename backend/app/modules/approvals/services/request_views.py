@@ -19,12 +19,16 @@ from app.modules.approvals.schemas.generic_requests import (
 )
 from app.modules.approvals.schemas.request_types import RequestTypeSummary
 from app.modules.approvals.services.forms import schema_of
+from app.modules.approvals.services.request_files import file_owner
+from app.shared.schemas.files import FileRead
 from app.shared.schemas.money import money
+from app.shared.services.files.attachments import files_of
 from app.shared.services.scope import DataScope, OrgScope
 
 
 class RequestViews:
     def __init__(self, session: AsyncSession, organization_id: uuid.UUID) -> None:
+        self.session = session
         self.requests = RequestRepository(session, organization_id)
         self.forms = FormRepository(session, OrgScope(organization_id, DataScope.ORGANIZATION))
         self.instances = InstanceRepository(session, organization_id)
@@ -52,6 +56,10 @@ class RequestViews:
             id=version.id, version_no=version.version_no, sections=schema_of(version).sections
         )
 
+    async def _files(self, record: GenericRequest) -> list[FileRead]:
+        files = await files_of(self.session, file_owner(record))
+        return [FileRead.model_validate(file) for file in files]
+
     async def read(self, record: GenericRequest) -> GenericRequestRead:
         [item] = await self.list_items([record])
         latest = await self.instances.latest_for(GENERIC_REQUEST, record.id)
@@ -59,6 +67,7 @@ class RequestViews:
             **item.model_dump(),
             values=record.values,
             form=await self._form(record),
+            files=await self._files(record),
             approval=_approval(latest) if latest is not None else None,
             version=record.version,
         )
@@ -77,6 +86,7 @@ class RequestViews:
             request_type=item.request_type,
             values=record.values,
             form=await self._form(record),
+            files=await self._files(record),
         )
 
 

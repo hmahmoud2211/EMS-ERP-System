@@ -32846,6 +32846,103 @@
         ],
         "title": "FieldErrorCode"
       },
+      "FileField": {
+        "properties": {
+          "key": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,39}$",
+            "title": "Key",
+            "examples": [
+              "destination"
+            ]
+          },
+          "label_en": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "label_ar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Label"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "help_en": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Help"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "help_ar": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Help"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required": {
+            "type": "boolean",
+            "title": "Required",
+            "default": false
+          },
+          "visible_when": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required_when": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Condition-Input"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": {
+            "type": "string",
+            "const": "file",
+            "title": "Type"
+          },
+          "max_files": {
+            "type": "integer",
+            "maximum": 10.0,
+            "minimum": 1.0,
+            "title": "Max Files",
+            "default": 1
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "key",
+          "type"
+        ],
+        "title": "FileField",
+        "description": "Files the requester uploaded for `approvals.attachment`, by id: a list, also of one."
+      },
       "FileRead": {
         "properties": {
           "id": {
@@ -33327,6 +33424,9 @@
           },
           {
             "$ref": "#/components/schemas/DepartmentField"
+          },
+          {
+            "$ref": "#/components/schemas/FileField"
           }
         ],
         "discriminator": {
@@ -33339,6 +33439,7 @@
             "department": "#/components/schemas/DepartmentField",
             "email": "#/components/schemas/EmailField",
             "employee": "#/components/schemas/EmployeeField",
+            "file": "#/components/schemas/FileField",
             "multi_select": "#/components/schemas/MultiSelectField",
             "number": "#/components/schemas/NumberField",
             "phone": "#/components/schemas/PhoneField",
@@ -33629,6 +33730,13 @@
           },
           "form": {
             "$ref": "#/components/schemas/RequestForm"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileRead"
+            },
+            "type": "array",
+            "title": "Files"
           }
         },
         "type": "object",
@@ -33637,7 +33745,8 @@
           "number",
           "request_type",
           "values",
-          "form"
+          "form",
+          "files"
         ],
         "title": "GenericRequestDetail",
         "description": "What an approver or an overseer sees of a generic request beside its approval."
@@ -33776,6 +33885,13 @@
           "form": {
             "$ref": "#/components/schemas/RequestForm"
           },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileRead"
+            },
+            "type": "array",
+            "title": "Files"
+          },
           "approval": {
             "anyOf": [
               {
@@ -33803,6 +33919,7 @@
           "updated_at",
           "values",
           "form",
+          "files",
           "approval",
           "version"
         ],

@@ -1,14 +1,18 @@
-"""Synthetic files, and a bucket of their own in the real MinIO, for file tests (D-092)."""
+"""Synthetic files, their rows, and a bucket of their own in the real MinIO (D-092)."""
 
 import io
+import uuid
 import zipfile
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
-from typing import Final
+from datetime import UTC, datetime
+from typing import Any, Final
 
 from PIL import Image
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.integrations.object_storage import ObjectStorage, StorageUnavailableError
+from app.shared.models.files import FileStatus, StoredFile
 
 JPEG: Final = "image/jpeg"
 PNG: Final = "image/png"
@@ -59,6 +63,29 @@ def office(content_type: str, *extra: str, main: str | None = None) -> bytes:
         for name in ("[Content_Types].xml", main or _MAIN_PARTS[content_type], *extra):
             archive.writestr(name, "<synthetic/>")
     return content.getvalue()
+
+
+async def stored_file(
+    session: AsyncSession, organization_id: uuid.UUID, uploaded_by_id: uuid.UUID, **values: Any
+) -> uuid.UUID:
+    """The row of an inspected PDF, without bytes, in no record yet. `purpose` is needed."""
+    defaults: dict[str, Any] = {
+        "file_name": "Synthetic.pdf",
+        "content_type": PDF,
+        "size_bytes": 54,
+        "sha256": "0" * 64,
+        "status": FileStatus.AVAILABLE,
+        "completed_at": datetime.now(UTC),
+    }
+    file = StoredFile(
+        id=uuid.uuid7(),
+        organization_id=organization_id,
+        uploaded_by_id=uploaded_by_id,
+        **(defaults | values),
+    )
+    session.add(file)
+    await session.flush()
+    return file.id
 
 
 async def keys_in(storage: ObjectStorage) -> set[str]:

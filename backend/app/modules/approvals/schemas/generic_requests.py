@@ -15,6 +15,7 @@ from app.modules.approvals.models import COMMENT_MAX_LENGTH
 from app.modules.approvals.schemas.forms import MAX_FIELDS, FormSection
 from app.modules.approvals.schemas.request_types import RequestTypeSummary
 from app.shared.schemas.base import ActionRequest, RequestSchema, ResponseSchema, UpdateSchema
+from app.shared.schemas.files import FileRead
 from app.shared.schemas.money import Money
 
 VALUES_EXAMPLE: Final = {"destination": "Alexandria", "trip_type": "domestic"}
@@ -71,11 +72,14 @@ class GenericRequestDetail(ResponseSchema):
     request_type: RequestTypeSummary
     values: Values
     form: RequestForm
+    files: list[FileRead]
 
 
 class GenericRequestRead(GenericRequestListItem):
     values: Values
     form: RequestForm
+    # What its `file` fields hold.
+    files: list[FileRead]
     # Its latest approval: none before the first submission.
     approval: ApprovalStateRead | None
     version: int

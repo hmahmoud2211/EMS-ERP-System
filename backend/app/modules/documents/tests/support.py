@@ -6,7 +6,6 @@ Their files are rows without bytes; `test_files_api.py` uses real storage. Every
 
 import uuid
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
 from typing import Any, Final
 
 from sqlalchemy import select, update
@@ -27,12 +26,12 @@ from app.modules.documents.models import (
 )
 from app.modules.documents.services.files import VERSION_FILE
 from app.modules.organizations.interface import Department
-from app.shared.models.files import FileStatus, StoredFile
+from app.shared.models.files import StoredFile
 from app.shared.registries import ModuleRegistry
 from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import Reach
 from tests.support.access import Caller, GrantTable
-from tests.support.files import PDF
+from tests.support.files import stored_file
 
 MODULES: Final = (
     *("users", "organizations", "employees", "access", "settings"),
@@ -86,22 +85,8 @@ class Library:
 
     async def upload(self, person: Person, **values: Any) -> uuid.UUID:
         """An inspected file the person uploaded for a document version, in no record yet."""
-        defaults: dict[str, Any] = {
-            "uploaded_by_id": person.user_id,
-            "purpose": VERSION_FILE.code,
-            "file_name": "Synthetic.pdf",
-            "content_type": PDF,
-            "size_bytes": 54,
-            "sha256": "0" * 64,
-            "status": FileStatus.AVAILABLE,
-            "completed_at": datetime.now(UTC),
-        }
-        file = StoredFile(
-            id=uuid.uuid7(), organization_id=self.organization_id, **(defaults | values)
-        )
-        self.session.add(file)
-        await self.session.flush()
-        return file.id
+        values = {"purpose": VERSION_FILE.code} | values
+        return await stored_file(self.session, self.organization_id, person.user_id, **values)
 
     async def document(
         self, owner: Person, *, file: dict[str, Any] | None = None, **values: Any

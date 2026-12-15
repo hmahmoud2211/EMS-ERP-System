@@ -48,6 +48,7 @@ async def test_a_form_using_every_allowlisted_type_passes(db_session: AsyncSessi
         _field("visa", "switch", visible_when={"field": "trip", "op": "eq", "value": "abroad"}),
         _field("backup", "employee", required_when={"field": "visa", "op": "eq", "value": True}),
         _field("charged_to", "department"),
+        _field("quotes", "file", max_files=10, required=True),
     )
     await FormChecker(db_session).check(FormSchema.model_validate(schema))
 
@@ -56,7 +57,8 @@ async def test_a_form_using_every_allowlisted_type_passes(db_session: AsyncSessi
     "field",
     [
         _field("secret", "password"),  # Never allowlisted.
-        _field("upload", "file"),  # Not yet: documents come in P2-06.
+        _field("quotes", "file", max_files=0),
+        _field("quotes", "file", max_files=11),
         _field("script", "javascript"),
         _field("title") | {"onChange": "alert(1)"},  # No extra settings.
         _field("Bad Key"),
@@ -136,8 +138,9 @@ async def test_one_amount_field_at_most_in_active_currencies(db_session: AsyncSe
         ({"field": "visa", "op": "eq", "value": True}, "field"),
         ({"field": "later", "op": "eq", "value": "x"}, "field"),
         ({"field": "nowhere", "op": "eq", "value": "x"}, "field"),
-        # A date can't be tested; a choice needs one of its options; a switch needs a boolean.
+        # A date and a file can't be tested; a choice needs one of its options; a switch a boolean.
         ({"field": "leaves_on", "op": "eq", "value": "2026-01-01"}, "field"),
+        ({"field": "quotes", "op": "eq", "value": "x"}, "field"),
         ({"field": "trip", "op": "eq", "value": "space"}, "value"),
         ({"field": "trip", "op": "gt", "value": "abroad"}, "op"),
         ({"field": "insured", "op": "eq", "value": "yes"}, "value"),
@@ -150,13 +153,14 @@ async def test_conditions_test_only_earlier_fields_as_they_fit(
 ) -> None:
     schema = form_schema(
         _field("leaves_on", "date"),
+        _field("quotes", "file"),
         TRIP,
         _field("insured", "checkbox"),
         _field("visa", "switch", visible_when=condition),
         _field("later"),
     )
     (found,) = await _problems(db_session, schema)
-    assert found[0] == f"sections.0.fields.3.visible_when.{problem}"
+    assert found[0] == f"sections.0.fields.4.visible_when.{problem}"
 
 
 async def test_required_when_is_checked_like_visible_when(db_session: AsyncSession) -> None:

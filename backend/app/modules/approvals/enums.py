@@ -127,3 +127,4 @@ class FieldType(StrEnum):
     SWITCH = "switch"
     EMPLOYEE = "employee"
     DEPARTMENT = "department"
+    FILE = "file"

@@ -12,6 +12,9 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.integrations.object_storage import ObjectStorage
+from app.modules.approvals.models import GENERIC_REQUEST
+from app.modules.approvals.tests.requests import form_schema, form_version, request_type
+from app.modules.approvals.tests.support import published_workflow, user_step
 from app.modules.documents.enums import Confidentiality
 from app.modules.documents.permissions import CREATE, SCAN_FLAG, VIEW
 from app.modules.documents.tests.support import DOCUMENTS, Library
@@ -57,8 +60,8 @@ async def complete(
     )
 
 
-async def uploaded(client: httpx.AsyncClient, caller: Caller) -> str:
-    session = await start(client, caller)
+async def uploaded(client: httpx.AsyncClient, caller: Caller, **changes: Any) -> str:
+    session = await start(client, caller, **changes)
     await put(session)
     response = await complete(client, caller, session)
     assert response.status_code == 200, response.text
@@ -91,6 +94,42 @@ async def test_from_upload_to_another_readers_download(
     assert download.headers["content-disposition"].startswith("attachment")
     statement = select(FileDownload.user_id).where(FileDownload.file_id == uuid.UUID(file_id))
     assert list((await db_session.execute(statement)).scalars()) == [reader.user_id]
+
+
+async def test_an_approver_downloads_what_a_request_attaches(
+    client: httpx.AsyncClient, library: Library, db_session: AsyncSession
+) -> None:
+    """A `file` field of a form (D-090), from the requester's upload to the approver's download."""
+    organization_id, approver = library.organization_id, await library.person()
+    field = {"key": "quote", "type": "file", "label_en": "Quotation", "required": True}
+    version = await form_version(db_session, organization_id, form_schema(field))
+    workflow_id = await published_workflow(
+        db_session, organization_id, [user_step(1, approver)], entity_type=GENERIC_REQUEST
+    )
+    kind = await request_type(db_session, organization_id, workflow_id, version.form_definition_id)
+    type_id = str(kind.id)
+    await db_session.commit()
+    requester = library.caller(await library.person(), "approvals.requests.create")
+    file_id = await uploaded(client, requester, purpose="approvals.attachment")
+    created = await client.post(
+        "/api/v1/generic-requests",
+        headers=requester.headers,
+        json={"request_type_id": type_id, "values": {"quote": [file_id]}},
+    )
+    assert created.status_code == 201, created.text
+    reader = library.caller(approver, "approvals.tasks.act")
+    url = f"{FILES}/{file_id}/download-url"
+    assert error_code(await client.get(url, headers=reader.headers)) == (404, "not_found")
+    sent = await client.post(
+        f"/api/v1/generic-requests/{created.json()['id']}/actions/submit",
+        headers=requester.headers,
+        json={"version": created.json()["version"]},
+    )
+    assert sent.status_code == 200, sent.text
+    link = await client.get(url, headers=reader.headers)
+    assert link.status_code == 200, link.text
+    async with httpx.AsyncClient() as browser:
+        assert (await browser.get(link.json()["url"])).content == PDF_BYTES
 
 
 async def test_a_confidential_documents_file_is_closed_with_it(

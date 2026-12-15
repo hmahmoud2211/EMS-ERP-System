@@ -29,6 +29,7 @@ MAX_FIELDS: Final = 50
 MAX_OPTIONS: Final = 50
 MAX_RADIO_OPTIONS: Final = 10
 MAX_CURRENCIES: Final = 10
+MAX_FILES: Final = 10
 TEXT_LENGTH_RANGE: Final = (1, 2000)
 DECIMALS_RANGE: Final = (0, 6)
 OPTION_PATTERN: Final = "^[a-z0-9][a-z0-9_]{0,39}$"
@@ -151,6 +152,13 @@ class DepartmentField(_Field):
     type: Literal[FieldType.DEPARTMENT]
 
 
+class FileField(_Field):
+    """Files the requester uploaded for `approvals.attachment`, by id: a list, also of one."""
+
+    type: Literal[FieldType.FILE]
+    max_files: int = Field(1, ge=1, le=MAX_FILES)
+
+
 type FormField = Annotated[
     TextField
     | EmailField
@@ -166,7 +174,8 @@ type FormField = Annotated[
     | CheckboxField
     | SwitchField
     | EmployeeField
-    | DepartmentField,
+    | DepartmentField
+    | FileField,
     Field(discriminator="type"),
 ]
 type ChoiceField = SelectField | MultiSelectField | RadioField

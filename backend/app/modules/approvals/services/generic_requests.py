@@ -33,10 +33,12 @@ from app.modules.approvals.schemas.generic_requests import (
 from app.modules.approvals.services.form_values import CleanValues, FormValues
 from app.modules.approvals.services.forms import schema_of
 from app.modules.approvals.services.generic_hook import REQUEST_NUMBERS, REQUEST_TYPE_FACT
+from app.modules.approvals.services.request_files import file_owner, take_files
 from app.modules.approvals.services.submissions import Submissions
 from app.modules.settings.interface import allocate_number
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject
+from app.shared.services.files.attachments import release
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import found
 from app.shared.services.scope import DataScope, OrgScope
@@ -79,6 +81,8 @@ class GenericRequestService:
         record.values = clean.values
         record.amount = clean.amount
         record.currency_code = clean.currency_code
+        if clean.files:
+            await take_files(self.session, record, clean.files)
 
     async def create(self, payload: GenericRequestCreate) -> GenericRequest:
         request_type = await self.repository.request_type(payload.request_type_id)
@@ -118,6 +122,7 @@ class GenericRequestService:
         if record.status != RequestStatus.DRAFT:
             raise approvals_error(ApprovalsError.REQUEST_NOT_EDITABLE)
         await self.repository.delete(record)
+        await release(self.session, file_owner(record))
         await self.session.commit()
 
     async def submit(self, request_id: uuid.UUID, version: int) -> GenericRequest:

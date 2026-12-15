@@ -5,7 +5,7 @@ from datetime import datetime
 
 from pydantic import Field
 
-from app.shared.models.files import FILE_NAME_MAX_LENGTH, FileStatus
+from app.shared.models.files import FILE_NAME_MAX_LENGTH
 from app.shared.schemas.base import RequestSchema, ResponseSchema
 
 
@@ -25,16 +25,6 @@ class UploadSessionRead(ResponseSchema):
     upload_url: str
     required_headers: dict[str, str]
     expires_at: datetime
-
-
-class FileRead(ResponseSchema):
-    id: uuid.UUID
-    file_name: str
-    content_type: str
-    size_bytes: int
-    # `pending_scan` files can't be downloaded yet; a `rejected` one never can.
-    status: FileStatus
-    created_at: datetime
 
 
 class DownloadUrlRead(ResponseSchema):
