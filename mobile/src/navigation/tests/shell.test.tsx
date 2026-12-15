@@ -1,21 +1,11 @@
-import { ORG_ID, syntheticBootstrap, syntheticTokens } from '@tests/utils/bootstrap';
+import { apiWith, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { ORG_ID, syntheticBootstrap } from '@tests/utils/bootstrap';
 import { answerApi, apiRequests } from '@tests/utils/mockApi';
-import { envelope, type MockHandler } from '@tests/utils/mockTransport';
+import { envelope } from '@tests/utils/mockTransport';
 import { addNetworkStateListener, getNetworkStateAsync } from 'expo-network';
-import * as SecureStore from 'expo-secure-store';
-import {
-  act,
-  cleanup,
-  fireEvent,
-  renderRouter,
-  screen,
-  waitFor,
-} from 'expo-router/testing-library';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { Alert } from 'react-native';
 
-import { RootStack } from '@/navigation/RootStack';
-import { AppProviders } from '@/providers';
-import { endSession } from '@/providers/session';
 import { loadSession, saveSession } from '@/storage/sessionStorage';
 import { useAuthStore } from '@/stores/authStore';
 
@@ -23,71 +13,26 @@ jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
 );
 
-const saved = { refreshToken: 'refresh-old', sessionId: 'session-1', organizationId: ORG_ID };
-
-/** The API of a signed-in user, with `overrides` by path. */
-function apiWith(overrides: Record<string, ReturnType<MockHandler>> = {}): MockHandler {
-  return (config) =>
-    overrides[config.url ?? ''] ??
-    {
-      '/auth/refresh': { status: 200, data: syntheticTokens('access-2') },
-      '/auth/login': { status: 200, data: syntheticTokens('access-1') },
-      '/auth/mfa/verify': { status: 200, data: syntheticTokens('access-3') },
-      '/auth/logout': { status: 204 },
-      '/me/bootstrap': { status: 200, data: syntheticBootstrap() },
-    }[config.url ?? ''] ?? { status: 404, data: envelope('not_found') };
-}
-
-// The real routes and providers; only the root layout skips the wait for fonts (P1-17's).
-function TestRootLayout() {
-  return (
-    <AppProviders>
-      <RootStack />
-    </AppProviders>
-  );
-}
-
-async function start() {
-  const routes = { appDir: './app', overrides: { _layout: TestRootLayout } };
-  const router = await renderRouter(routes, { initialUrl: '/' });
-  await act(async () => {});
-  return router;
-}
-
 async function signIn(identifier = 'test.user@ems-demo.example', password = 'synthetic-pass') {
   await fireEvent.changeText(screen.getByLabelText('Email or employee code, required'), identifier);
   await fireEvent.changeText(screen.getByLabelText('Password, required'), password);
   await fireEvent.press(screen.getByRole('button', { name: 'Sign in' }));
 }
 
-afterEach(async () => {
-  // renderRouter turns on fake timers: let the test's last timers run, then hand back real ones.
-  await act(async () => {
-    jest.runOnlyPendingTimers();
-  });
-  await cleanup();
-  jest.useRealTimers();
-});
-
-beforeEach(async () => {
-  // Ends the last test's session, so nothing it left running can save it again.
-  await endSession('signed_out');
-  (SecureStore as unknown as { __reset: () => void }).__reset();
-  useAuthStore.setState({ status: 'restoring', lastEnd: null, upgradeRequired: false });
-  answerApi(apiWith());
-});
+afterEach(settleApp);
+beforeEach(resetApp);
 
 describe('the app shell', () => {
   it('opens sign-in when no session is saved', async () => {
-    const router = await start();
+    const router = await startApp();
 
     await waitFor(() => expect(router.getPathname()).toBe('/login'));
     expect(screen.getByRole('header', { name: 'Sign in' })).toBeOnTheScreen();
   });
 
   it('restores a saved session into Home, with no Work tab while no module is open', async () => {
-    await saveSession(saved);
-    const router = await start();
+    await saveSession(SAVED_SESSION);
+    const router = await startApp();
 
     await waitFor(() => expect(router.getPathname()).toBe('/home'));
     expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
@@ -107,8 +52,8 @@ describe('the app shell', () => {
       if (config.url === '/auth/refresh') network()({ isConnected: false });
       return online(config);
     });
-    await saveSession(saved);
-    await start();
+    await saveSession(SAVED_SESSION);
+    await startApp();
 
     expect(await screen.findByRole('header', { name: "You're offline" })).toBeOnTheScreen();
     expect(screen.getByRole('alert')).toHaveAccessibleName(/You're offline/);
@@ -120,8 +65,8 @@ describe('the app shell', () => {
   });
 
   it('shows the offline banner over Home when the network drops, and keeps what it shows', async () => {
-    await saveSession(saved);
-    await start();
+    await saveSession(SAVED_SESSION);
+    await startApp();
     expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
 
     const network = jest.mocked(addNetworkStateListener).mock.calls.at(-1)![0];
@@ -133,8 +78,27 @@ describe('the app shell', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
+  it('tells the user on Home when their role needs two-step sign-in', async () => {
+    answerApi(
+      apiWith({
+        '/me/bootstrap': {
+          status: 200,
+          data: syntheticBootstrap({ mfa_enrollment_required: true }),
+        },
+      }),
+    );
+    await saveSession(SAVED_SESSION);
+    await startApp();
+
+    expect(
+      await screen.findByText(
+        'Your role requires two-step sign-in. Set it up to use the rest of the app.',
+      ),
+    ).toBeOnTheScreen();
+  });
+
   it('signs in with a password', async () => {
-    const router = await start();
+    const router = await startApp();
     await waitFor(() => expect(router.getPathname()).toBe('/login'));
     await signIn();
 
@@ -152,7 +116,7 @@ describe('the app shell', () => {
   it('asks for the second step when the account has MFA', async () => {
     const challenge = { mfa_required: true, challenge_token: 'challenge-1', expires_in: 300 };
     answerApi(apiWith({ '/auth/login': { status: 200, data: challenge } }));
-    const router = await start();
+    const router = await startApp();
     await waitFor(() => expect(router.getPathname()).toBe('/login'));
     await signIn();
 
@@ -177,7 +141,7 @@ describe('the app shell', () => {
         '/auth/mfa/verify': { status: 401, data: invalid },
       }),
     );
-    const router = await start();
+    const router = await startApp();
     await waitFor(() => expect(router.getPathname()).toBe('/login'));
     await signIn();
     await waitFor(() => expect(router.getPathname()).toBe('/mfa'));
@@ -192,7 +156,7 @@ describe('the app shell', () => {
   });
 
   it('falls back to the API’s organization when the saved one is out of reach', async () => {
-    await saveSession({ ...saved, organizationId: 'org-gone' });
+    await saveSession({ ...SAVED_SESSION, organizationId: 'org-gone' });
     answerApi((config) => {
       const gone = config.headers.get('X-Organization-ID') === 'org-gone';
       if (config.url === '/me/bootstrap' && gone) {
@@ -200,7 +164,7 @@ describe('the app shell', () => {
       }
       return apiWith()(config);
     });
-    const router = await start();
+    const router = await startApp();
 
     await waitFor(() => expect(router.getPathname()).toBe('/home'));
     expect(await screen.findByText('Demo Company')).toBeOnTheScreen();
@@ -208,7 +172,7 @@ describe('the app shell', () => {
   });
 
   it('checks the form before calling the API', async () => {
-    const router = await start();
+    const router = await startApp();
     await waitFor(() => expect(router.getPathname()).toBe('/login'));
     await signIn('', '');
 
@@ -220,7 +184,7 @@ describe('the app shell', () => {
   it('shows the API’s message when the password is wrong', async () => {
     const refused = envelope('invalid_credentials', 'The email or password is incorrect.');
     answerApi(apiWith({ '/auth/login': { status: 401, data: refused } }));
-    const router = await start();
+    const router = await startApp();
     await waitFor(() => expect(router.getPathname()).toBe('/login'));
     await signIn();
 
@@ -229,9 +193,9 @@ describe('the app shell', () => {
   });
 
   it('returns to sign-in, saying why, when the API revokes the session', async () => {
-    await saveSession(saved);
+    await saveSession(SAVED_SESSION);
     answerApi(apiWith({ '/me/bootstrap': { status: 401, data: envelope('token_invalid') } }));
-    const router = await start();
+    const router = await startApp();
 
     await waitFor(() => expect(router.getPathname()).toBe('/login'));
     expect(
@@ -240,9 +204,9 @@ describe('the app shell', () => {
   });
 
   it('lets the user try again when the API is out of reach at start', async () => {
-    await saveSession(saved);
+    await saveSession(SAVED_SESSION);
     answerApi(() => 'network-error');
-    const router = await start();
+    const router = await startApp();
 
     expect(await screen.findByText('Try again')).toBeOnTheScreen();
     answerApi(apiWith());
@@ -253,8 +217,8 @@ describe('the app shell', () => {
 
   it('signs out from More after confirming', async () => {
     const alert = jest.spyOn(Alert, 'alert');
-    await saveSession(saved);
-    const router = await start();
+    await saveSession(SAVED_SESSION);
+    const router = await startApp();
     await waitFor(() => expect(router.getPathname()).toBe('/home'));
     await fireEvent.press(await screen.findByRole('button', { name: /More/ }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
@@ -267,10 +231,10 @@ describe('the app shell', () => {
   });
 
   it('stops at the update screen when the API refuses this version', async () => {
-    await saveSession(saved);
+    await saveSession(SAVED_SESSION);
     const upgrade = envelope('client_upgrade_required', 'Update the app.');
     answerApi(apiWith({ '/me/bootstrap': { status: 426, data: upgrade } }));
-    await start();
+    await startApp();
 
     expect(await screen.findByText('Update the app')).toBeOnTheScreen();
   });
