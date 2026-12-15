@@ -1,4 +1,5 @@
-"""Who holds a role where, for approval routing (`role_in_scope`, D-089). Never commits."""
+"""Who holds a role where, for approval routing (`role_in_scope`, D-089), and who holds a permission
+over an organization, for telling its administrators (D-091). Never commits."""
 
 import uuid
 from collections.abc import Collection
@@ -8,8 +9,9 @@ from sqlalchemy import Select, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.access.enums import AssignmentScope
-from app.modules.access.models import Role, RoleAssignment
+from app.modules.access.models import Permission, Role, RoleAssignment, RolePermission
 from app.modules.access.repositories.assignments import active
+from app.shared.services.scope import DataScope
 
 
 @dataclass(frozen=True)
@@ -51,3 +53,29 @@ async def role_holders(
 async def role_exists(session: AsyncSession, organization_id: uuid.UUID, role_code: str) -> bool:
     statement = select(_role_ids(organization_id, role_code).exists())
     return bool((await session.execute(statement)).scalar_one())
+
+
+async def permission_holders(
+    session: AsyncSession, organization_id: uuid.UUID, permission: str
+) -> list[uuid.UUID]:
+    """Who holds the permission over the whole organization through an assignment there.
+
+    It leaves out the `employee` role, which every employee holds without an assignment, and the
+    administrators of other organizations whose grant reaches every one.
+    """
+    statement = (
+        select(RoleAssignment.user_id)
+        .join(RolePermission, RolePermission.role_id == RoleAssignment.role_id)
+        .join(Permission, Permission.id == RolePermission.permission_id)
+        .where(
+            Permission.code == permission,
+            Permission.deprecated_at.is_(None),
+            RolePermission.data_scope.in_((DataScope.ORGANIZATION, DataScope.ALL)),
+            RoleAssignment.organization_id == organization_id,
+            RoleAssignment.scope_type == AssignmentScope.ORGANIZATION,
+            active(),
+        )
+        .distinct()
+        .order_by(RoleAssignment.user_id)
+    )
+    return list((await session.execute(statement)).scalars())

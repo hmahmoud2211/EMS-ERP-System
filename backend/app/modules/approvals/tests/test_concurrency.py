@@ -12,7 +12,7 @@ from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
 import pytest
-from sqlalchemy import delete, select, update
+from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.core.exceptions import AppError
@@ -39,14 +39,10 @@ from app.modules.approvals.tests.support import (
     subject,
     user_step,
 )
-from app.modules.organizations.interface import Organization
-from app.modules.users.interface import User
-from app.shared.models.base import Base
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject, Outcome
 from app.shared.services.scope import DataScope
-
-APPEND_ONLY = frozenset({"audit_events", "security_events"})
+from tests.support.purge import purge
 
 
 @dataclass(frozen=True)
@@ -57,24 +53,6 @@ class Race:
     first: Person
     second: Person
     workflow_id: uuid.UUID
-
-
-async def _purge(
-    sessions: async_sessionmaker[AsyncSession], organization_id: uuid.UUID, users: list[uuid.UUID]
-) -> None:
-    async with sessions() as session:
-        # The org's roles' grants carry no organization_id: the schema, not `access`, finds them.
-        roles, grants = Base.metadata.tables["roles"], Base.metadata.tables["role_permissions"]
-        mine = select(roles.c.id).where(roles.c.organization_id == organization_id)
-        await session.execute(delete(grants).where(grants.c.role_id.in_(mine)))
-        for table in reversed(Base.metadata.sorted_tables):
-            if "organization_id" in table.c and table.name not in APPEND_ONLY:
-                await session.execute(
-                    delete(table).where(table.c.organization_id == organization_id)
-                )
-        await session.execute(delete(Organization).where(Organization.id == organization_id))
-        await session.execute(delete(User).where(User.id.in_(users)))
-        await session.commit()
 
 
 @pytest.fixture
@@ -96,7 +74,7 @@ async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
     try:
         yield Race(sessions, org.organization_id, requester, first, second, workflow_id)
     finally:
-        await _purge(sessions, org.organization_id, people)
+        await purge(sessions, org.organization_id, people)
 
 
 def _access(race: Race, person: Person) -> AccessContext:

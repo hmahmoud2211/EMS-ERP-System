@@ -12,15 +12,19 @@
   email-verification flows of `auth` (SECURITY §3.6). `NewPassword` is the field for a new one.
 - `active_internal_user_ids`: which accounts can act as staff, for approval routing (D-089).
 - `user_summaries`: several accounts' summaries at once, for lists that name people.
+- `contacts`: the active accounts among some, with the address and language to write to them in,
+  for `notifications` (D-091).
 """
 
 import uuid
 from collections.abc import Collection
+from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.i18n import DEFAULT_LOCALE
 from app.modules.users.enums import UserStatus, UserType
 from app.modules.users.models import User
 from app.modules.users.repositories.users import UserRepository
@@ -49,6 +53,7 @@ from app.shared.services.email import EmailQueue
 from app.shared.services.encryption import secret_box_for
 
 __all__ = [
+    "Contact",
     "FailureReason",
     "MeRead",
     "NewPassword",
@@ -62,6 +67,7 @@ __all__ = [
     "UserType",
     "active_internal_user_ids",
     "check_password",
+    "contacts",
     "find_user_id_by_email",
     "get_profile",
     "get_recovery_account",
@@ -86,6 +92,29 @@ async def active_internal_user_ids(
         User.user_type == UserType.INTERNAL,
     )
     return set((await session.execute(statement)).scalars())
+
+
+@dataclass(frozen=True, slots=True)
+class Contact:
+    user_id: uuid.UUID
+    email: str
+    # The account's language, else the default one.
+    locale: str
+
+
+async def contacts(
+    session: AsyncSession, user_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, Contact]:
+    """The active accounts among `user_ids`, of any type."""
+    if not user_ids:
+        return {}
+    statement = select(User.id, User.email, User.preferred_locale).where(
+        User.id.in_(user_ids), User.status == UserStatus.ACTIVE
+    )
+    rows = (await session.execute(statement)).all()
+    return {
+        row.id: Contact(row.id, row.email, row.preferred_locale or DEFAULT_LOCALE) for row in rows
+    }
 
 
 async def user_summaries(

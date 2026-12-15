@@ -6,7 +6,19 @@ from typing import Any
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.shared.models.audit import SecurityEvent
+from app.shared.models.audit import AuditEvent, SecurityEvent
+
+
+async def audited_actions(
+    session: AsyncSession, entity_type: str, entity_id: uuid.UUID
+) -> list[str]:
+    """The record's audited actions, such as `settings.password_policy.updated`, oldest first."""
+    statement = (
+        select(AuditEvent.action)
+        .where(AuditEvent.entity_type == entity_type, AuditEvent.entity_id == entity_id)
+        .order_by(AuditEvent.occurred_at, AuditEvent.id)
+    )
+    return list((await session.execute(statement)).scalars())
 
 
 async def security_events_of(session: AsyncSession, user_id: uuid.UUID) -> list[str]:

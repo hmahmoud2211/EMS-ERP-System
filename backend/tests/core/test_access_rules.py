@@ -7,7 +7,7 @@ from typing import Annotated
 
 import httpx
 import pytest
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, WebSocket
 
 from app.core.config import Settings
 from app.core.permissions import (
@@ -192,3 +192,15 @@ def test_the_authenticator_and_resolver_can_be_set_once() -> None:
     registry = install(ModuleRegistry(), GrantTable())
     with pytest.raises(RegistryError):
         install(registry, GrantTable())
+
+
+def test_a_websocket_route_is_exempt_because_it_authenticates_itself(settings: Settings) -> None:
+    sockets = APIRouter()
+
+    @sockets.websocket("/probe-socket", name="probes_socket")
+    async def socket(websocket: WebSocket) -> None:
+        await websocket.close()
+
+    registry = build_registry(module_ids=())
+    registry.add_router(sockets)
+    create_app(settings, registry, configure_logging=False)

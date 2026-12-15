@@ -13,7 +13,7 @@ from decimal import Decimal
 from typing import Any, Final
 
 from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.access.tests.factories import AccessFactories, AccessRecords
 from app.modules.approvals import permissions
@@ -295,19 +295,6 @@ class Review:
             .order_by(WorkflowAction.id)
         )
         return list((await self.session.execute(statement)).scalars())
-
-
-def job_sessions(session: AsyncSession) -> async_sessionmaker[AsyncSession]:
-    """Sessions for a job, which opens its own: here they share the test's connection, so their
-    commits release savepoints and everything still rolls back."""
-    connection = session.bind
-    assert isinstance(connection, AsyncConnection)
-    return async_sessionmaker(
-        bind=connection,
-        join_transaction_mode="create_savepoint",
-        expire_on_commit=False,
-        autoflush=False,
-    )
 
 
 def caller(grants: GrantTable, organization_id: uuid.UUID, person: Person, *codes: str) -> Caller:

@@ -78,7 +78,8 @@ class Settings(BaseSettings):
     password_hash_parallelism: int = Field(default=4, ge=1, le=16)
     # Redis rate limits (API_CONVENTIONS §18). Only tests that don't exercise them turn them off.
     rate_limits_enabled: bool = True
-    # Prefixes the rate-limit keys when several deployments share one Redis.
+    # Prefixes the Redis keys and channels (rate limits, the configuration cache, live updates)
+    # when several deployments, or test runs, share one Redis.
     rate_limit_namespace: str = Field(default="", pattern=r"^[a-z0-9-]{0,32}$")
 
     # The oldest app versions the API still serves, per platform (API_CONVENTIONS §1, D-074). An

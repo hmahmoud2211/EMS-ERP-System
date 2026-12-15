@@ -24,7 +24,7 @@ from app.modules.approvals.services.engine import Engine
 from app.modules.approvals.services.handover import hand_over
 from app.modules.employees.interface import manager_accounts
 from app.shared.registries import ModuleRegistry
-from app.shared.services.jobs import ScheduledJob
+from app.shared.services.jobs import JobContext, ScheduledJob
 from app.shared.services.outbox import emit
 
 BATCH_SIZE: Final = 100
@@ -130,6 +130,8 @@ async def escalate_overdue(
             return escalated
 
 
-ESCALATION_JOB: Final = ScheduledJob(
-    "approvals.escalate_overdue", timedelta(minutes=15), escalate_overdue
-)
+async def _run(context: JobContext) -> int:
+    return await escalate_overdue(context.sessions, context.registry)
+
+
+ESCALATION_JOB: Final = ScheduledJob("approvals.escalate_overdue", timedelta(minutes=15), _run)

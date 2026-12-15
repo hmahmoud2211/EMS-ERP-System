@@ -17,6 +17,7 @@ from typing import Annotated
 
 from fastapi import Depends, Request
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import HTTPConnection
 
 from app.core.database import DbSession
 from app.core.exceptions import AppError, ErrorCode
@@ -32,16 +33,21 @@ class Principal:
     `password_change_required` is set, only self-service routes are allowed (D-063).
     `authenticated_at` is when the user last proved who they are in this session, by signing in
     or re-authenticating; sensitive actions need it to be recent (step-up, SECURITY §3.7).
+    `expires_at` is when the access token expires, which a long-lived connection must respect.
     """
 
     user_id: uuid.UUID
     session_id: uuid.UUID | None = None
     password_change_required: bool = False
     authenticated_at: datetime | None = None
+    expires_at: datetime | None = None
 
 
 # Returns the principal for valid credentials, or None when the request carries none.
 type Authenticator = Callable[[Request, AsyncSession], Awaitable[Principal | None]]
+# Returns the principal for an access token that arrived some other way than a header, such as a
+# WebSocket's first message (D-091); raises like an authenticator when the token is unusable.
+type TokenVerifier = Callable[[HTTPConnection, AsyncSession, str], Awaitable[Principal]]
 
 
 class SessionEndReason(StrEnum):

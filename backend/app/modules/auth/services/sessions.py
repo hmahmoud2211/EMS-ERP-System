@@ -6,6 +6,7 @@ from datetime import UTC, datetime
 
 from fastapi import Request
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import HTTPConnection
 
 from app.core.exceptions import AppError, ErrorCode
 from app.core.resources import get_resources
@@ -116,21 +117,29 @@ async def authenticate(request: Request, session: AsyncSession) -> Principal | N
     if token is None:
         return None
     try:
-        claims = codec_for(get_resources(request.app).settings).decode(token)
+        return await verify_access_token(request, session, token)
     except AppError as error:
-        error.headers.setdefault("WWW-Authenticate", INVALID_TOKEN_CHALLENGE)
+        if error.code in {ErrorCode.TOKEN_INVALID, ErrorCode.TOKEN_EXPIRED}:
+            error.headers.setdefault("WWW-Authenticate", INVALID_TOKEN_CHALLENGE)
         raise
+
+
+async def verify_access_token(
+    connection: HTTPConnection, session: AsyncSession, token: str
+) -> Principal:
+    """The kernel's token verifier, which `authenticate` uses too: the principal of a valid access
+    token of a live session of an active account (D-091)."""
+    claims = codec_for(get_resources(connection.app).settings).decode(token)
     state = await SessionRepository(session).access_state(claims.user_id, claims.session_id)
     # Suspension ends the sessions too; the client is told why (SECURITY §3.5).
     if state is not None and state.status == UserStatus.SUSPENDED:
         raise AppError(ErrorCode.ACCOUNT_SUSPENDED)
     if state is None or state.revoked_at is not None or state.expires_at <= datetime.now(UTC):
-        raise AppError(
-            ErrorCode.TOKEN_INVALID, headers={"WWW-Authenticate": INVALID_TOKEN_CHALLENGE}
-        )
+        raise AppError(ErrorCode.TOKEN_INVALID)
     return Principal(
         claims.user_id,
         claims.session_id,
         state.must_change_password,
         authenticated_at=state.authenticated_at,
+        expires_at=claims.expires_at,
     )

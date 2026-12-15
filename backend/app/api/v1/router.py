@@ -5,13 +5,16 @@ names must be registered. A route that breaks either rule stops the app at start
 can ship without an authorization decision. The rule is also published in OpenAPI as
 `x-permissions` or `x-access`, a step-up requirement as `x-step-up`, and each POST route's
 `Idempotency-Key` policy as `x-idempotency` (API_CONVENTIONS §9, D-087).
+
+A WebSocket route is the exception: it authenticates with the socket's first message, never with
+a header or the URL, and closes the socket itself (API_CONVENTIONS §14, D-033, D-091).
 """
 
 from collections.abc import Iterator
 
 from fastapi import APIRouter
 from fastapi.dependencies.models import Dependant
-from fastapi.routing import APIRoute
+from fastapi.routing import APIRoute, APIWebSocketRoute
 
 from app.core.exceptions import error_responses
 from app.core.idempotency import (
@@ -79,6 +82,8 @@ def build_api_router(registry: ModuleRegistry) -> APIRouter:
     )
     for module_router in registry.routers:
         for route in module_router.routes:
+            if isinstance(route, APIWebSocketRoute):
+                continue
             if not isinstance(route, APIRoute):
                 msg = "Register each module router separately; nested routers are not checked"
                 raise RegistryError(msg)

@@ -27,12 +27,12 @@ from app.modules.approvals.tests.support import (
     Staff,
     add_version,
     caller,
-    job_sessions,
     published_workflow,
     user_step,
 )
 from app.shared.registries import ModuleRegistry
 from tests.support.access import Caller, GrantTable
+from tests.support.jobs import job_sessions
 
 REQUESTS = "/api/v1/generic-requests"
 TASKS = "/api/v1/approval-tasks"

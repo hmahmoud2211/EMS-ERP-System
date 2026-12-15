@@ -10,6 +10,7 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.config import Settings
 from app.modules.access.tests.factories import AccessRecords
 from app.modules.approvals.enums import EscalationAction
 from app.modules.approvals.events import TASK_ASSIGNED, TASK_OVERDUE
@@ -20,7 +21,6 @@ from app.modules.approvals.tests.support import (
     Person,
     Review,
     Staff,
-    job_sessions,
     published_workflow,
     step,
     subject,
@@ -28,6 +28,8 @@ from app.modules.approvals.tests.support import (
 )
 from app.shared.models.outbox import OutboxEvent
 from app.shared.registries import ModuleRegistry
+from app.shared.services.jobs import JobContext
+from tests.support.jobs import job_sessions
 
 NOTIFY, TO_MANAGER = EscalationAction.NOTIFY, EscalationAction.REASSIGN_TO_MANAGER
 LATER = timedelta(hours=3)
@@ -83,6 +85,7 @@ async def test_an_overdue_task_notifies_once(
 
 
 async def test_an_overdue_task_goes_to_the_approvers_manager(
+    settings: Settings,
     db_session: AsyncSession,
     registry: ModuleRegistry,
     staff: Staff,
@@ -93,7 +96,8 @@ async def test_an_overdue_task_goes_to_the_approvers_manager(
     approver = await staff.person(manager=manager)
     instance = await _overdue_instance(db_session, review, requester, approver, TO_MANAGER)
     now = datetime.now(UTC) + LATER
-    assert await ESCALATION_JOB.run(job_sessions(db_session), registry) == 0
+    context = JobContext(job_sessions(db_session), registry, settings)
+    assert await ESCALATION_JOB.run(context) == 0
     assert await escalate_overdue(job_sessions(db_session), registry, now) == 1
     (task,) = await review.tasks(instance)
     assert (task.assignee_user_id, task.delegated_from_user_id) == (

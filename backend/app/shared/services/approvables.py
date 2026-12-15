@@ -28,6 +28,7 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.shared.services.app_links import check_link
 from app.shared.services.approvers import BUILT_IN_OWNER, ApproverResolver
 
 ENTITY_TYPE_PATTERN: Final = r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$"
@@ -126,11 +127,14 @@ class ApprovableType:
     entity_type: str
     hook: ApprovalHook
     facts: tuple[Fact, ...] = ()
+    # The app route of a record, which its requester's notifications open (`app_links.py`).
+    link: str | None = None
 
     def __post_init__(self) -> None:
         if not re.fullmatch(ENTITY_TYPE_PATTERN, self.entity_type):
             msg = f"Entity type {self.entity_type!r} must be `<module>.<entity>`"
             raise ValueError(msg)
+        check_link(self.link, f"Entity type {self.entity_type!r}")
         names = [fact.name for fact in (*BUILT_IN_FACTS, *self.facts)]
         if len(names) != len(set(names)):
             msg = f"Entity type {self.entity_type!r} declares a fact twice"

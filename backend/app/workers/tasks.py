@@ -8,7 +8,10 @@ import logging
 from collections import Counter
 from datetime import timedelta
 
+from app.core.redis import create_redis
 from app.shared.services import idempotency
+from app.shared.services.jobs import JobContext
+from app.shared.services.live import LivePublisher, RedisLivePublisher
 from app.shared.services.outbox_dispatcher import OutboxDispatcher, Outcome
 from app.workers import runtime
 from app.workers.celery_app import celery_app
@@ -17,20 +20,31 @@ from app.workers.runtime import SessionFactory
 logger = logging.getLogger("ems.worker")
 
 
-def _dispatcher(session_factory: SessionFactory) -> OutboxDispatcher:
+def _dispatcher(
+    session_factory: SessionFactory, publisher: LivePublisher | None = None
+) -> OutboxDispatcher:
     settings = runtime.worker_settings()
     return OutboxDispatcher(
-        session_factory, runtime.worker_registry().events, max_attempts=settings.outbox_max_attempts
+        session_factory,
+        runtime.worker_registry().events,
+        max_attempts=settings.outbox_max_attempts,
+        publisher=publisher,
     )
 
 
 @celery_app.task(name="outbox.dispatch")
 def dispatch_outbox() -> None:
     """Dispatches the due events, one batch per run, and starts another run while a batch fills."""
-    batch_size = runtime.worker_settings().outbox_batch_size
+    settings = runtime.worker_settings()
+    batch_size = settings.outbox_batch_size
 
     async def work(session_factory: SessionFactory) -> Counter[Outcome]:
-        return await _dispatcher(session_factory).dispatch_due(batch_size)
+        redis = create_redis(settings)  # Live updates the handlers leave (D-091).
+        try:
+            publisher = RedisLivePublisher(redis, settings.rate_limit_namespace)
+            return await _dispatcher(session_factory, publisher).dispatch_due(batch_size)
+        finally:
+            await redis.aclose()
 
     outcomes = runtime.run_with_database(work)
     if outcomes:
@@ -73,7 +87,7 @@ def run_scheduled_job(name: str) -> None:
         return
 
     async def work(session_factory: SessionFactory) -> int:
-        return await job.run(session_factory, registry)
+        return await job.run(JobContext(session_factory, registry, runtime.worker_settings()))
 
     handled = runtime.run_with_database(work)
     logger.info("scheduled job ran", extra={"job": name, "handled": handled})

@@ -2,22 +2,28 @@
 
 import uuid
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, cast
 
 import httpx
 import jwt
 import pytest
+from fastapi import FastAPI
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
+from starlette.requests import HTTPConnection
 
 from app.core.config import Settings
 from app.core.exceptions import AppError
+from app.core.security import Principal
 from app.modules.auth.models import AuthSession
 from app.modules.auth.services.tokens import codec_for
 from app.modules.auth.tests.api import ME, Tokens, sign_in
+from app.modules.users.interface import User, UserStatus
 from app.modules.users.tests.factories import Account
+from app.shared.registries import get_registry
 from tests.support.api import error_code
 from tests.support.fixtures import TEST_JWT_KEYS
+from tests.support.http import app_of
 
 KEYS = dict(pair.split(":", 1) for pair in TEST_JWT_KEYS.split(","))
 INVALID_TOKEN = 'Bearer error="invalid_token"'
@@ -144,3 +150,52 @@ def test_without_configured_keys_a_random_key_is_used(settings: Settings) -> Non
     with pytest.raises(AppError) as raised:
         codec_for(settings).decode(token)
     assert raised.value.code == "token_invalid"
+
+
+class _Connection:
+    """What the kernel's token verifier needs of a WebSocket: its app."""
+
+    def __init__(self, app: FastAPI) -> None:
+        self.app = app
+
+
+async def _verify(client: httpx.AsyncClient, session: AsyncSession, token: str) -> Principal:
+    app = app_of(client)
+    verifier = get_registry(app).token_verifier
+    assert verifier is not None
+    return await verifier(cast(HTTPConnection, _Connection(app)), session, token)
+
+
+async def test_the_token_verifier_names_the_session_and_the_tokens_expiry(
+    client: httpx.AsyncClient, settings: Settings, db_session: AsyncSession, member: Account
+) -> None:
+    """For tokens that arrive in a message, as on the live socket (D-091)."""
+    tokens = await sign_in(client, member)
+    principal = await _verify(client, db_session, tokens.access_token)
+    assert (principal.user_id, principal.session_id) == (member.id, tokens.session_id)
+    expires = jwt.decode(tokens.access_token, options={"verify_signature": False})["exp"]
+    assert principal.expires_at == datetime.fromtimestamp(expires, UTC)
+
+
+async def test_the_token_verifier_refuses_ended_sessions_and_suspended_accounts(
+    client: httpx.AsyncClient, settings: Settings, db_session: AsyncSession, member: Account
+) -> None:
+    tokens = await sign_in(client, member)
+    past = _token(_claims(tokens, settings, exp=datetime.now(UTC) - timedelta(minutes=1)))
+    with pytest.raises(AppError) as expired:
+        await _verify(client, db_session, past)
+    assert expired.value.code == "token_expired"
+    await db_session.execute(
+        update(AuthSession)
+        .where(AuthSession.id == tokens.session_id)
+        .values(revoked_at=datetime.now(UTC), revoked_reason="admin")
+    )
+    with pytest.raises(AppError) as ended:
+        await _verify(client, db_session, tokens.access_token)
+    assert ended.value.code == "token_invalid"
+    await db_session.execute(
+        update(User).where(User.id == member.id).values(status=UserStatus.SUSPENDED)
+    )
+    with pytest.raises(AppError) as suspended:
+        await _verify(client, db_session, tokens.access_token)
+    assert suspended.value.code == "account_suspended"

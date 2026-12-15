@@ -9,12 +9,14 @@ from typing import Any
 import pytest
 from pydantic import BaseModel
 from sqlalchemy import delete, select, update
-from sqlalchemy.ext.asyncio import AsyncConnection, AsyncEngine, AsyncSession, async_sessionmaker
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 
 from app.shared.models.outbox import OutboxEvent, OutboxStatus
 from app.shared.repositories import outbox as repository
+from app.shared.services.live import LiveMessage, publish_after_commit
 from app.shared.services.outbox import Event, EventRegistry, EventType, emit
 from app.shared.services.outbox_dispatcher import OutboxDispatcher, Outcome, retry_delay
+from tests.support.jobs import job_sessions
 from tests.support.models import FixtureParent
 
 
@@ -61,13 +63,7 @@ def _events(*handlers: Handler) -> EventRegistry:
 @pytest.fixture
 def session_factory(db_session: AsyncSession) -> async_sessionmaker[AsyncSession]:
     """Sessions on the test's connection, so everything the dispatcher commits is rolled back."""
-    assert isinstance(db_session.bind, AsyncConnection)
-    return async_sessionmaker(
-        bind=db_session.bind,
-        join_transaction_mode="create_savepoint",
-        expire_on_commit=False,
-        autoflush=False,
-    )
+    return job_sessions(db_session)
 
 
 async def _emit(
@@ -236,6 +232,61 @@ async def test_old_dispatched_events_are_deleted(
     assert await dispatcher.delete_dispatched(timedelta(days=7)) == 1
     remaining = set(await db_session.scalars(select(OutboxEvent.id)))
     assert remaining == {recent, pending}
+
+
+class Publisher:
+    """Records what is published, and which codes are visible on another session by then."""
+
+    def __init__(self, factory: async_sessionmaker[AsyncSession]) -> None:
+        self.factory = factory
+        self.published: list[tuple[list[LiveMessage], set[str]]] = []
+
+    async def publish(self, messages: list[LiveMessage]) -> None:
+        async with self.factory() as session:
+            self.published.append((messages, await _codes(session)))
+
+
+def _announcing(message: LiveMessage) -> Handler:
+    async def handle(session: AsyncSession, _: Event[WidgetCreated]) -> None:
+        publish_after_commit(session, message)
+
+    return handle
+
+
+async def test_live_messages_go_out_after_the_commit(
+    db_session: AsyncSession, session_factory: async_sessionmaker[AsyncSession]
+) -> None:
+    recorder, publisher = Recorder(), Publisher(session_factory)
+    message = LiveMessage(uuid.uuid7(), None, "tests.changed")
+    await _emit(db_session, "W-20")
+    await _emit(db_session, "W-21", QUIET)
+    dispatcher = OutboxDispatcher(
+        session_factory,
+        _events(_announcing(message), recorder.writer("a")),
+        max_attempts=3,
+        publisher=publisher,
+    )
+
+    assert await dispatcher.dispatch_due(limit=10) == Counter({Outcome.DISPATCHED: 2})
+    # The later handler's row is there too, and an event that left no message publishes nothing.
+    assert publisher.published == [([message], {"W-20-a"})]
+
+
+async def test_a_failed_delivery_publishes_nothing(
+    db_session: AsyncSession, session_factory: async_sessionmaker[AsyncSession]
+) -> None:
+    recorder, publisher = Recorder(), Publisher(session_factory)
+    message = LiveMessage(uuid.uuid7(), None, "tests.changed")
+    await _emit(db_session, "W-22")
+    dispatcher = OutboxDispatcher(
+        session_factory,
+        _events(_announcing(message), recorder.failing()),
+        max_attempts=3,
+        publisher=publisher,
+    )
+
+    assert await dispatcher.dispatch_due(limit=10) == Counter({Outcome.RETRIED: 1})
+    assert publisher.published == []
 
 
 def test_the_retry_delay_doubles_up_to_an_hour() -> None:

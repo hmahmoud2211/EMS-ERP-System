@@ -5,6 +5,8 @@ Every route under /api/v1 declares exactly one access rule as a dependency:
 - `require_permission("module.resource.action")`: a permission in the active organization
   (`X-Organization-ID`). The route receives an AccessContext with the grant's data scope.
 - `require_authenticated`: any signed-in user, for self-service routes such as /me.
+- `require_membership("module")`: any member of the active organization, on their own records in
+  a module that is on there, such as their notifications (D-091).
 - `public_access`: no authentication, for routes such as /auth/login.
 
 Sensitive actions add `require_recent_authentication` beside their rule (step-up, SECURITY §3.7).
@@ -16,7 +18,7 @@ outright, for example `403 mfa_enrollment_required` while a role's MFA requireme
 A permission of a module that can be switched off (a `module.<id>` flag) also needs the module to be
 on in the organization; otherwise `403 module_disabled` (MODULE_REGISTRY §1, D-074).
 
-Once the caller passes, the two authenticated rules claim the request's `Idempotency-Key`, which
+Once the caller passes, the authenticated rules claim the request's `Idempotency-Key`, which
 may answer with a stored response instead (API_CONVENTIONS §9, D-087).
 """
 
@@ -38,6 +40,7 @@ from app.core.security import CurrentPrincipal, Principal
 from app.shared.registries import get_registry
 from app.shared.services.configuration import get_configuration
 from app.shared.services.idempotency import claim_idempotency_key
+from app.shared.services.membership import get_memberships
 from app.shared.services.scope import DataScope, OrgScope, Reach
 
 _PERMISSION_CODE = re.compile(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}")
@@ -179,6 +182,46 @@ class RequireAuthenticated(AccessRule):
         return {"x-access": "authenticated"}
 
 
+@dataclass(frozen=True)
+class Member:
+    """A caller who belongs to the active organization, acting on their own records."""
+
+    principal: Principal
+    organization_id: uuid.UUID
+
+
+@dataclass(frozen=True)
+class RequireMembership(AccessRule):
+    """A user's own records in a module, such as their notifications (D-091): any member of the
+    active organization may call it, with no permission, while the module is on there. They are
+    organization data, so a required password change comes first, as for a permission."""
+
+    module_id: str
+
+    async def __call__(
+        self,
+        request: Request,
+        session: DbSession,
+        principal: CurrentPrincipal,
+        organization_id: ActiveOrganizationId,
+    ) -> Member:
+        if principal.password_change_required:
+            raise AppError(ErrorCode.PASSWORD_CHANGE_REQUIRED)
+        memberships = get_memberships(request)
+        if not await memberships.members_among(session, organization_id, [principal.user_id]):
+            raise AppError(ErrorCode.PERMISSION_DENIED)
+        configuration = get_configuration(request)
+        if configuration.gates(self.module_id):
+            current = await configuration.for_organization(session, organization_id)
+            if not current.module_enabled(self.module_id):
+                raise AppError(ErrorCode.MODULE_DISABLED)
+        await claim_idempotency_key(request, session, principal.user_id)
+        return Member(principal, organization_id)
+
+    def openapi_extension(self) -> dict[str, Any]:
+        return {"x-access": "member", "x-module": self.module_id}
+
+
 class PublicAccess(AccessRule):
     async def __call__(self) -> None:
         return None
@@ -203,6 +246,10 @@ class RequireRecentAuthentication:
 
 def require_permission(permission: str) -> RequirePermission:
     return RequirePermission(permission)
+
+
+def require_membership(module_id: str) -> RequireMembership:
+    return RequireMembership(module_id)
 
 
 require_authenticated = RequireAuthenticated()

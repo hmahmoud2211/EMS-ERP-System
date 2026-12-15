@@ -7,7 +7,8 @@ event waits out an exponential backoff before the next attempt. After the last a
 `failed` for an operator. Delivery is at least once and in no guaranteed order.
 
 An event type that no installed module declares fails at once. A declared type with no handlers is
-simply marked dispatched.
+simply marked dispatched. Live messages that the handlers left (`live.publish_after_commit`) go out
+after the commit, and are dropped with the savepoint when a handler fails (D-091).
 """
 
 import logging
@@ -21,6 +22,7 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.shared.models.outbox import OutboxEvent, OutboxStatus
 from app.shared.repositories import outbox as repository
+from app.shared.services import live
 from app.shared.services.outbox import Event, EventRegistry
 
 logger = logging.getLogger("ems.outbox")
@@ -45,6 +47,7 @@ class OutboxDispatcher:
     session_factory: async_sessionmaker[AsyncSession]
     events: EventRegistry
     max_attempts: int
+    publisher: live.LivePublisher | None = None
 
     async def dispatch_due(self, limit: int) -> Counter[Outcome]:
         """Dispatches up to `limit` due events, one transaction each, and counts the outcomes."""
@@ -56,6 +59,9 @@ class OutboxDispatcher:
                     break
                 outcome = await self._dispatch(session, event)
                 await session.commit()
+                messages = live.take(session)
+            if messages and self.publisher is not None:
+                await self.publisher.publish(messages)
             outcomes[outcome] += 1
         return outcomes
 
@@ -85,6 +91,7 @@ class OutboxDispatcher:
                 for handler in self.events.handlers.get(event.event_type, ()):
                     await handler(session, delivered)
         except Exception as error:  # Any handler failure is retried, then reported.
+            live.take(session)  # Rolled back with the savepoint.
             return self._retry(event, type(error).__name__)
         event.status = OutboxStatus.DISPATCHED
         event.dispatched_at = _now()

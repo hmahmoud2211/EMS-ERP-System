@@ -5,8 +5,8 @@
     ))
 
 Beat runs each job on its interval through the one worker task `jobs.run`, so a module never imports
-the workers. A job opens its own sessions and commits its own work, must be safe to run twice or
-side by side, and returns how many records it handled, for the log.
+the workers. A job gets a `JobContext`: it opens its own sessions from it and commits its own work.
+It must be safe to run twice or side by side, and returns how many records it handled, for the log.
 """
 
 import re
@@ -18,11 +18,22 @@ from typing import TYPE_CHECKING, Final
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 if TYPE_CHECKING:
+    from app.core.config import Settings
     from app.shared.registries import ModuleRegistry
 
 JOB_NAME: Final = re.compile(r"[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*")
 
-type JobWork = Callable[[async_sessionmaker[AsyncSession], ModuleRegistry], Awaitable[int]]
+
+@dataclass(frozen=True, slots=True)
+class JobContext:
+    """What a job runs with: its own sessions, the installed modules, and the settings (D-091)."""
+
+    sessions: async_sessionmaker[AsyncSession]
+    registry: ModuleRegistry
+    settings: Settings
+
+
+type JobWork = Callable[[JobContext], Awaitable[int]]
 
 
 @dataclass(frozen=True, slots=True)

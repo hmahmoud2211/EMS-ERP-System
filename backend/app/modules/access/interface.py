@@ -4,12 +4,18 @@
   whether MFA must be turned on first. For the bootstrap (`settings`).
 - `acting_organization_ids`: the organizations a user can act in.
 - `role_holders` and `role_exists`: who holds a role where, for approval routing (D-089).
+- `permission_holders`: who holds a permission over the whole organization, to notify them (D-091).
 
 Permission checks themselves go through the kernel (`require_permission`), never through here.
 """
 
 from app.modules.access.enums import AssignmentScope
-from app.modules.access.repositories.holders import RoleHolder, role_exists, role_holders
+from app.modules.access.repositories.holders import (
+    RoleHolder,
+    permission_holders,
+    role_exists,
+    role_holders,
+)
 from app.modules.access.services.effective import (
     EffectiveAccess,
     acting_organization_ids,
@@ -22,6 +28,7 @@ __all__ = [
     "RoleHolder",
     "acting_organization_ids",
     "effective_access",
+    "permission_holders",
     "role_exists",
     "role_holders",
 ]

@@ -7,19 +7,24 @@ behaviour. Further registries (dashboard widgets, ...) come with their consumers
 
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, FastAPI
 
 from app.shared.services.approvables import ApprovalRegistry
 from app.shared.services.jobs import ScheduledJob
+from app.shared.services.notification_types import (
+    NotificationRegistry,
+    NotificationSink,
+    NotificationType,
+)
 from app.shared.services.numbering import NumberingRegistry
 from app.shared.services.outbox import EventRegistry
 
 if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
     from app.core.resources import AppResources
-    from app.core.security import Authenticator, SessionRevoker
+    from app.core.security import Authenticator, SessionRevoker, TokenVerifier
     from app.shared.services.account_policy import SecurityPolicies
     from app.shared.services.configuration import ConfigurationReader, FeatureFlagDefinition
     from app.shared.services.membership import MembershipQuery
@@ -43,6 +48,8 @@ class ModuleRegistry:
     # Set by `auth` and `access`. While unset, protected routes fail closed.
     authenticator: Authenticator | None = None
     permission_resolver: PermissionResolver | None = None
+    # Set by `auth`: checks an access token that arrives in a message, as on a WebSocket (D-091).
+    token_verifier: TokenVerifier | None = None
     # Set by `auth`: ends a user's sessions on suspension or a password change.
     session_revoker: SessionRevoker | None = None
     # `<module>.<resource>` -> checks that records of higher modules still depend on a record.
@@ -65,6 +72,8 @@ class ModuleRegistry:
     approvals: ApprovalRegistry = field(default_factory=ApprovalRegistry)
     # Each module's beat jobs, by name (D-089).
     scheduled_jobs: dict[str, ScheduledJob] = field(default_factory=dict)
+    # Each module's notification types, and the sink `notifications` sets (D-091).
+    notifications: NotificationRegistry = field(default_factory=NotificationRegistry)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
@@ -112,6 +121,17 @@ class ModuleRegistry:
             raise RegistryError(msg)
         self.scheduled_jobs[job.name] = job
 
+    def add_notification_types(self, module_id: str, *types: NotificationType[Any]) -> None:
+        """Declares a module's notification types, and subscribes to the events that raise them."""
+        for event_type in self.notifications.add_types(module_id, *types):
+            self.events.add_handler(event_type, self.notifications.handle)
+
+    def set_notification_sink(self, sink: NotificationSink) -> None:
+        if self.notifications.sink is not None:
+            msg = "A notification sink is already registered"
+            raise RegistryError(msg)
+        self.notifications.sink = sink
+
     def add_usage_check(self, target: str, check: UsageCheck) -> None:
         """Registers a check that `target` records (`<module>.<resource>`) are still in use."""
         checks = self.usage_checks.setdefault(target, [])
@@ -155,6 +175,12 @@ class ModuleRegistry:
             msg = "An authenticator is already registered"
             raise RegistryError(msg)
         self.authenticator = authenticator
+
+    def set_token_verifier(self, verifier: TokenVerifier) -> None:
+        if self.token_verifier is not None:
+            msg = "A token verifier is already registered"
+            raise RegistryError(msg)
+        self.token_verifier = verifier
 
     def set_permission_resolver(self, resolver: PermissionResolver) -> None:
         if self.permission_resolver is not None:

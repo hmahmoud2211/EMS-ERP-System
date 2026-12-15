@@ -8,6 +8,7 @@ import itertools
 import secrets
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from typing import cast
 
 import httpx
 from fastapi import APIRouter, Depends, FastAPI
@@ -53,6 +54,13 @@ async def running_client(app: FastAPI) -> AsyncIterator[httpx.AsyncClient]:
             yield client
 
 
+def app_of(client: httpx.AsyncClient) -> FastAPI:
+    """The app a test client calls, for what HTTP can't reach: its registry, or its socket."""
+    transport = client._transport
+    assert isinstance(transport, httpx.ASGITransport)
+    return cast(FastAPI, transport.app)
+
+
 def _use_session(app: FastAPI, session: AsyncSession) -> None:
     async def use_test_session() -> AsyncIterator[AsyncSession]:
         try:
@@ -65,15 +73,21 @@ def _use_session(app: FastAPI, session: AsyncSession) -> None:
 
 @asynccontextmanager
 async def signed_in_client(
-    settings: Settings, session: AsyncSession, grants: GrantTable
+    settings: Settings,
+    session: AsyncSession,
+    grants: GrantTable,
+    extend: Callable[[ModuleRegistry], None] | None = None,
 ) -> AsyncIterator[httpx.AsyncClient]:
     """The real app with every installed module and real sign-in (`auth`), on the test's session.
 
     Permissions come from the grant table, which replaces the `access` resolver, so a test grants
-    exactly what it needs. `access_client` keeps the real resolver.
+    exactly what it needs. `access_client` keeps the real resolver. `extend` adds test-only
+    registrations, as for `module_client`.
     """
     registry = build_registry()
     registry.permission_resolver = grants.resolve  # In place of the `access` resolver.
+    if extend is not None:
+        extend(registry)
     app = create_app(settings, registry, configure_logging=False)
     _use_session(app, session)
     async with running_client(app) as client:

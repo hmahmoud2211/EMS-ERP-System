@@ -31,6 +31,7 @@ EPHEMERAL_KEY_ID: Final = "ephemeral"
 class AccessClaims:
     user_id: uuid.UUID
     session_id: uuid.UUID
+    expires_at: datetime
 
 
 @dataclass(frozen=True)
@@ -83,7 +84,8 @@ class AccessTokenCodec:
                 issuer=self._issuer,
                 options={"require": REQUIRED_CLAIMS},
             )
-            return AccessClaims(uuid.UUID(claims["sub"]), uuid.UUID(claims["sid"]))
+            expires_at = datetime.fromtimestamp(claims["exp"], UTC)
+            return AccessClaims(uuid.UUID(claims["sub"]), uuid.UUID(claims["sid"]), expires_at)
         except jwt.ExpiredSignatureError as error:
             raise AppError(ErrorCode.TOKEN_EXPIRED) from error
         except (jwt.InvalidTokenError, ValueError, TypeError) as error:

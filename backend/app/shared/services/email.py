@@ -8,8 +8,9 @@
 - Messages carry no sensitive data apart from a link (SECURITY §3.6). Failures are logged without
   the recipient's address.
 
-Development and tests send to Mailpit, which keeps every message. The notifications module
-(Phase 2) replaces the background tasks with the outbox and a worker.
+Account emails stay on background tasks: their links carry one-time tokens, which must never be
+stored, not even in the outbox (D-091). The `notifications` module's emails carry no token; its
+delivery job sends them through the same `Mailer`. Development and tests send to Mailpit.
 """
 
 import asyncio
