@@ -890,6 +890,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - These values reached the committed history in P1-10, so the history keeps them. It is not rewritten, because the values were never credentials.
 - Published test vectors are derived in the test rather than written out, so nothing needs an allowlist. For example, the RFC 6238 secret's base32 form comes from `b32encode(RFC_SECRET)`.
 - New synthetic secrets in tests reuse the existing constants (`PASSWORD`, `NEW_PASSWORD`) where they can. A new value that a scanner flags gets its own narrow allowlist entry and a reason, never a file or folder allowlist.
+- *P1-15 (D-075):* the seed password in `backend/tests/cli/test_seed.py`, `pewter-orchard-73-kite`, has its own entry, limited to `backend/tests/cli/*.py`. It reached the history before the entry was added, and that history is not rewritten either.
 
 **Why:** The default `generic-api-key` rule reads a password-shaped string next to the word "password" or "token" as a secret. Combining the exact value with the path keeps the scan strict for real code, configuration, and documentation.
 

@@ -21,3 +21,13 @@ paths = [
 regexes = [
   '''^(maple-river-stone|cedar-valley-brook)-[0-9]$''',
 ]
+
+[[allowlists]]
+description = "The synthetic seed password in the command-line tools' tests (D-071, D-075); never a valid credential anywhere"
+condition = "AND"
+paths = [
+  '''(^|/)backend/tests/cli/[a-z_]+\.py$''',
+]
+regexes = [
+  '''^pewter-orchard-73-kite$''',
+]
