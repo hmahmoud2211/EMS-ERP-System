@@ -66,11 +66,26 @@ class ChainCheck:
 
 
 async def verify_chain(session: AsyncSession, chain_id: uuid.UUID) -> ChainCheck:
-    """Recomputes every link of a chain, in order, and compares the end with its head."""
-    head = await session.get(AuditChainHead, chain_id, populate_existing=True)
+    """Recomputes every link of a chain, in order, and compares the end with its head.
+
+    The head is read with the events, in one statement: read before them, an event committed in
+    between would look like tampering.
+    """
+    head = select(AuditChainHead.last_seq, AuditChainHead.last_hash).where(
+        AuditChainHead.chain_id == chain_id
+    )
+    # For a chain without events, which then has no row to carry its head.
+    last = (await session.execute(head)).one_or_none()
+    last_seq, last_hash = last if last else (0, GENESIS)
     columns = [getattr(AuditEvent, name) for name in HASHED_FIELDS]
     statement = (
-        select(*columns, AuditEvent.prev_hash, AuditEvent.hash)
+        select(
+            *columns,
+            AuditEvent.prev_hash,
+            AuditEvent.hash,
+            head.with_only_columns(AuditChainHead.last_seq).scalar_subquery().label("last_seq"),
+            head.with_only_columns(AuditChainHead.last_hash).scalar_subquery().label("last_hash"),
+        )
         .where(AuditEvent.chain_id == chain_id)
         .order_by(AuditEvent.chain_seq)
         .execution_options(yield_per=_BATCH)
@@ -83,7 +98,7 @@ async def verify_chain(session: AsyncSession, chain_id: uuid.UUID) -> ChainCheck
             await rows.close()
             return ChainCheck(chain_id, expected_seq - 1, expected_seq)
         expected_seq, prev_hash = expected_seq + 1, row["hash"]
-    last_seq, last_hash = (head.last_seq, head.last_hash) if head else (0, GENESIS)
+        last_seq, last_hash = row["last_seq"], row["last_hash"]
     if (last_seq, last_hash) != (expected_seq - 1, prev_hash):
         return ChainCheck(chain_id, expected_seq - 1, expected_seq)
     return ChainCheck(chain_id, expected_seq - 1, None)

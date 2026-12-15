@@ -116,6 +116,38 @@ async def test_verification_finds_the_first_broken_link(
     assert check.events == broken_at - 1
 
 
+async def test_an_event_written_meanwhile_is_no_break(
+    owner_session: AsyncSession, organization_id: uuid.UUID, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    owner_session.add(new_item(organization_id, name="First"))
+    await owner_session.commit()
+    stream = owner_session.stream
+
+    async def after_another_event(statement: Any) -> Any:
+        owner_session.add(new_item(organization_id, name="Second"))
+        await owner_session.commit()
+        return await stream(statement)
+
+    monkeypatch.setattr(owner_session, "stream", after_another_event)
+    check = await verify_chain(owner_session, organization_id)
+    assert (check.intact, check.events) == (True, 2)
+
+
+async def test_a_chain_emptied_of_its_events_is_broken(
+    owner_session: AsyncSession, organization_id: uuid.UUID
+) -> None:
+    owner_session.add(new_item(organization_id, name="First"))
+    await owner_session.commit()
+    await owner_session.execute(
+        text("ALTER TABLE audit_events DISABLE TRIGGER audit_events_append_only")
+    )
+    await owner_session.execute(
+        text("DELETE FROM audit_events WHERE chain_id = :chain"), {"chain": organization_id}
+    )
+    check = await verify_chain(owner_session, organization_id)
+    assert (check.intact, check.broken_at) == (False, 1)
+
+
 async def test_an_empty_chain_is_intact(owner_session: AsyncSession) -> None:
     check = await verify_chain(owner_session, uuid.uuid7())
     assert (check.intact, check.events) == (True, 0)
