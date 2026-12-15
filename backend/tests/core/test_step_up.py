@@ -53,4 +53,5 @@ def test_step_up_routes_are_marked_in_openapi(settings: Settings) -> None:
         "auth_end_other_sessions",
         "access_create_role_assignment",
         "access_revoke_role_assignment",
+        "settings_update_password_policy",
     }

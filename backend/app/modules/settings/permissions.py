@@ -1,0 +1,25 @@
+"""Permissions of the `settings` module (PERMISSIONS §4.1).
+
+Their descriptions are `permissions.settings.*` in the module's catalogs. Sequences and notification
+types come with Phase 2.
+"""
+
+from typing import Final
+
+from app.core.permissions import PermissionDefinition
+
+MODULE_ID: Final = "settings"
+
+VIEW: Final = "settings.view"
+MODULES_MANAGE: Final = "settings.modules.manage"
+FEATURE_FLAGS_MANAGE: Final = "settings.feature_flags.manage"
+PASSWORD_POLICY_MANAGE: Final = "settings.password_policy.manage"  # noqa: S105  # A code.
+BRANDING_MANAGE: Final = "settings.branding.manage"
+
+PERMISSIONS: Final = (
+    PermissionDefinition(VIEW),
+    PermissionDefinition(MODULES_MANAGE),
+    PermissionDefinition(FEATURE_FLAGS_MANAGE),
+    PermissionDefinition(PASSWORD_POLICY_MANAGE, sensitive=True),
+    PermissionDefinition(BRANDING_MANAGE),
+)

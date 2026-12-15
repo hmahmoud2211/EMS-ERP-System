@@ -1,0 +1,300 @@
+{
+  "$defs": {
+    "BrandingRead": {
+      "properties": {
+        "primary_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Primary Color"
+        },
+        "secondary_color": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Secondary Color"
+        }
+      },
+      "required": [
+        "primary_color",
+        "secondary_color"
+      ],
+      "title": "BrandingRead",
+      "type": "object"
+    },
+    "DataScope": {
+      "description": "How far a permission reaches (PERMISSIONS §3). `all` spans every organization.",
+      "enum": [
+        "own",
+        "team",
+        "project",
+        "department",
+        "branch",
+        "organization",
+        "all"
+      ],
+      "title": "DataScope",
+      "type": "string"
+    },
+    "Locale": {
+      "enum": [
+        "ar",
+        "en"
+      ],
+      "title": "Locale",
+      "type": "string"
+    },
+    "MeRead": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "email": {
+          "title": "Email",
+          "type": "string"
+        },
+        "email_verified_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Email Verified At"
+        },
+        "display_name": {
+          "title": "Display Name",
+          "type": "string"
+        },
+        "phone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Phone"
+        },
+        "user_type": {
+          "$ref": "#/$defs/UserType"
+        },
+        "preferred_locale": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Locale"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "timezone": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Timezone"
+        },
+        "must_change_password": {
+          "title": "Must Change Password",
+          "type": "boolean"
+        },
+        "password_changed_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Password Changed At"
+        },
+        "last_login_at": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Last Login At"
+        },
+        "mfa_enabled": {
+          "title": "Mfa Enabled",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "email",
+        "email_verified_at",
+        "display_name",
+        "phone",
+        "user_type",
+        "preferred_locale",
+        "timezone",
+        "must_change_password",
+        "password_changed_at",
+        "last_login_at",
+        "mfa_enabled"
+      ],
+      "title": "MeRead",
+      "type": "object"
+    },
+    "OrganizationSummary": {
+      "properties": {
+        "id": {
+          "format": "uuid",
+          "title": "Id",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "legal_name_en": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Legal Name En"
+        },
+        "legal_name_ar": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Legal Name Ar"
+        }
+      },
+      "required": [
+        "id",
+        "code",
+        "legal_name_en",
+        "legal_name_ar"
+      ],
+      "title": "OrganizationSummary",
+      "type": "object"
+    },
+    "UserType": {
+      "enum": [
+        "internal",
+        "external_customer",
+        "external_supplier",
+        "service"
+      ],
+      "title": "UserType",
+      "type": "string"
+    }
+  },
+  "properties": {
+    "user": {
+      "$ref": "#/$defs/MeRead"
+    },
+    "organizations": {
+      "description": "The organizations the user can act in, by code",
+      "items": {
+        "$ref": "#/$defs/OrganizationSummary"
+      },
+      "title": "Organizations",
+      "type": "array"
+    },
+    "active_organization_id": {
+      "anyOf": [
+        {
+          "format": "uuid",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "`X-Organization-ID` if sent, else the first organization; null if none",
+      "title": "Active Organization Id"
+    },
+    "permissions": {
+      "additionalProperties": {
+        "$ref": "#/$defs/DataScope"
+      },
+      "description": "Each permission held in the active organization, with its data scope",
+      "title": "Permissions",
+      "type": "object"
+    },
+    "password_change_required": {
+      "description": "Nothing is permitted until the user changes their password (D-063)",
+      "title": "Password Change Required",
+      "type": "boolean"
+    },
+    "mfa_enrollment_required": {
+      "description": "Nothing is permitted until the user turns MFA on (SECURITY §3.7)",
+      "title": "Mfa Enrollment Required",
+      "type": "boolean"
+    },
+    "modules": {
+      "description": "The modules available in the active organization",
+      "items": {
+        "type": "string"
+      },
+      "title": "Modules",
+      "type": "array"
+    },
+    "feature_flags": {
+      "additionalProperties": {
+        "type": "boolean"
+      },
+      "description": "Every flag, as it applies",
+      "title": "Feature Flags",
+      "type": "object"
+    },
+    "branding": {
+      "$ref": "#/$defs/BrandingRead"
+    }
+  },
+  "required": [
+    "user",
+    "organizations",
+    "active_organization_id",
+    "permissions",
+    "password_change_required",
+    "mfa_enrollment_required",
+    "modules",
+    "feature_flags",
+    "branding"
+  ],
+  "title": "BootstrapRead",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

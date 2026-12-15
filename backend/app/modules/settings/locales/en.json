@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "settings": {
+      "view": "View the organization's settings: modules, feature flags, password policy, and branding",
+      "modules": {
+        "manage": "Switch optional modules on or off for the organization"
+      },
+      "feature_flags": {
+        "manage": "Turn feature flags on or off for the organization, or for every organization with a group-wide grant"
+      },
+      "password_policy": {
+        "manage": "Change the organization's password, lockout, and two-step verification policy"
+      },
+      "branding": {
+        "manage": "Change the organization's brand colours"
+      }
+    }
+  },
+  "errors": {
+    "settings": {
+      "module_not_switchable": "This module is part of the platform and can't be switched off.",
+      "group_scope_required": "This needs a group-wide grant: it affects every organization."
+    }
+  }
+}

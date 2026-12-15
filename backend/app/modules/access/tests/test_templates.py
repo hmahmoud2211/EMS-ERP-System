@@ -41,6 +41,13 @@ STAFF_ADMIN: Final = (
     "employees.update",
 )
 AUDIT_VIEWS: Final = ("audit.view", "audit.security_events.view", "audit.login_history.view")
+SETTINGS_ADMIN: Final = (
+    "settings.view",
+    "settings.modules.manage",
+    "settings.feature_flags.manage",
+    "settings.password_policy.manage",
+    "settings.branding.manage",
+)
 
 
 def at(scope: str, *codes: str) -> dict[str, str]:
@@ -74,6 +81,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.directory.view",
             "employees.view",
             "audit.view",
+            "settings.view",
         ),
     ),
     "department_manager": (
@@ -126,6 +134,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.directory.view",
             "audit.security_events.view",
             "audit.login_history.view",
+            *SETTINGS_ADMIN,
         ),
     ),
     "employee": (False, "internal", at(ORG, "organizations.view", "employees.directory.view")),
@@ -140,6 +149,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.directory.view",
             "employees.view",
             *AUDIT_VIEWS,
+            "settings.view",
         ),
     ),
     "external_customer": (False, "external_customer", {}),
