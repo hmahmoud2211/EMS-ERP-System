@@ -1,0 +1,5 @@
+{
+  "ios": {
+    "NSFaceIDUsageDescription": "Face ID unlocks your saved session, once you turn on biometric unlock in Security."
+  }
+}

@@ -29,10 +29,25 @@
           "supportedLocales": ["en", "ar"]
         }
       ],
-      "expo-secure-store",
+      [
+        "expo-secure-store",
+        {
+          "faceIDPermission": "Face ID unlocks your saved session, once you turn on biometric unlock in Security."
+        }
+      ],
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Face ID unlocks your saved session, once you turn on biometric unlock in Security."
+        }
+      ],
       "expo-asset",
       "@react-native-community/datetimepicker"
     ],
-    "scheme": "emserp"
+    "scheme": "emserp",
+    "locales": {
+      "en": "./src/localization/native/en.json",
+      "ar": "./src/localization/native/ar.json"
+    }
   }
 }
