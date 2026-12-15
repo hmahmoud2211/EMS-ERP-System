@@ -14,7 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.modules.access.tests.factories import assign
 from app.modules.audit import permissions
-from app.modules.audit.services import viewers
+from app.modules.audit.services import verification
 from app.modules.audit.tests.endpoints import SECURITY_EVENTS, TRAIL, VERIFY
 from app.modules.audit.tests.factories import AuditRecords
 from app.modules.users.tests.factories import UserFactory, passwords_for
@@ -141,7 +141,7 @@ async def test_a_broken_chain_is_a_critical_security_event(
     async def broken(_: AsyncSession, chain_id: uuid.UUID) -> ChainCheck:
         return ChainCheck(chain_id, 2, 3)
 
-    monkeypatch.setattr(viewers, "verify_chain", broken)
+    monkeypatch.setattr(verification, "verify_chain", broken)
     response = await client.post(VERIFY, headers=admin.headers)
     assert response.json()["intact"] is False
     assert response.json()["chains"][0]["broken_at"] == 3

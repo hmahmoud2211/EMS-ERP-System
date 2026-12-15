@@ -11,16 +11,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import AccessContext
 from app.modules.audit.repositories.records import RecordRepository, Viewed
+from app.modules.audit.services.verification import check_chain
 from app.modules.audit.services.visibility import login_filter, security_filter, trail_filter
 from app.modules.auth.interface import LoginEvent
-from app.shared.models.audit import (
-    DEPLOYMENT_CHAIN,
-    AuditEvent,
-    SecurityEvent,
-    SecurityEventType,
-)
-from app.shared.services.audit import record_security_event
-from app.shared.services.audit.chain import ChainCheck, chain_ids, verify_chain
+from app.shared.models.audit import AuditEvent, SecurityEvent
+from app.shared.services.audit.chain import ChainCheck, chain_ids
 from app.shared.services.membership import Memberships
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import found, organization_wide_scope, record_scope
@@ -79,20 +74,7 @@ class AuditTrail(Viewer[AuditEvent]):
             chains = await chain_ids(self.session)
         else:
             chains = [scope.organization_id]
-        checks = [await verify_chain(self.session, chain_id) for chain_id in chains]
-        broken = [check for check in checks if not check.intact]
-        for check in broken:
-            record_security_event(
-                self.session,
-                SecurityEventType.HASH_CHAIN_BREAK,
-                user_id=None,
-                organization_id=organization_of(check.chain_id),
-                details={"chain_id": check.chain_id, "broken_at": check.broken_at},
-            )
-        if broken:
+        checks = [await check_chain(self.session, chain_id) for chain_id in chains]
+        if not all(check.intact for check in checks):
             await self.session.commit()
         return checks
-
-
-def organization_of(chain_id: uuid.UUID) -> uuid.UUID | None:
-    return None if chain_id == DEPLOYMENT_CHAIN else chain_id

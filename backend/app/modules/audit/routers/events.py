@@ -14,7 +14,8 @@ from app.modules.audit.schemas.events import (
     ChainCheckRead,
     ChainVerification,
 )
-from app.modules.audit.services.viewers import AuditTrail, organization_of
+from app.modules.audit.services.verification import organization_of
+from app.modules.audit.services.viewers import AuditTrail
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.membership import MembershipsDependency
 from app.shared.services.query import ListQuery, ListQueryDependency
