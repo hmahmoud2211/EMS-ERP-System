@@ -17,7 +17,6 @@ from app.modules.approvals.routers.common import (
     TAGS,
     CanAct,
     CanManageWorkflows,
-    listed,
 )
 from app.modules.approvals.schemas.instances import (
     DecisionRequest,
@@ -28,7 +27,7 @@ from app.modules.approvals.schemas.instances import (
 )
 from app.modules.approvals.services.tasks import TaskService
 from app.shared.registries import get_registry
-from app.shared.schemas.pagination import ListResponse
+from app.shared.schemas.pagination import ListResponse, listed
 from app.shared.services.query import ListQuery, ListQueryDependency
 
 router = APIRouter(prefix="/approval-tasks", tags=TAGS)

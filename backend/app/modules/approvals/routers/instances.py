@@ -7,11 +7,11 @@ from fastapi import APIRouter, Depends, Request
 
 from app.core.database import DbSession
 from app.modules.approvals.repositories.specs import INSTANCE_SPEC
-from app.modules.approvals.routers.common import TAGS, CanViewRequests, listed
+from app.modules.approvals.routers.common import TAGS, CanViewRequests
 from app.modules.approvals.schemas.instances import InstanceRead, InstanceSummary
 from app.modules.approvals.services.instances import InstanceService
 from app.shared.registries import get_registry
-from app.shared.schemas.pagination import ListResponse
+from app.shared.schemas.pagination import ListResponse, listed
 from app.shared.services.query import ListQuery, ListQueryDependency
 
 router = APIRouter(prefix="/workflow-instances", tags=TAGS)

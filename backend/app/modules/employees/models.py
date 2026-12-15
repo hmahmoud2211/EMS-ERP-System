@@ -11,7 +11,6 @@ from datetime import date
 from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
-    ForeignKeyConstraint,
     Index,
     String,
     UniqueConstraint,
@@ -25,14 +24,8 @@ from app.modules.organizations.interface import Branch, Department, JobPosition,
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
-from app.shared.models.columns import any_present, enum_check
+from app.shared.models.columns import any_present, enum_check, same_organization
 from app.shared.models.tenant import TenantMixin
-
-
-def _same_organization(column: str, table: str) -> ForeignKeyConstraint:
-    return ForeignKeyConstraint(
-        ["organization_id", column], [f"{table}.organization_id", f"{table}.id"]
-    )
 
 
 class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin, Base):
@@ -82,11 +75,11 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, 
     )
 
     __table_args__ = (
-        _same_organization("branch_id", "branches"),
-        _same_organization("department_id", "departments"),
-        _same_organization("team_id", "teams"),
-        _same_organization("job_position_id", "job_positions"),
-        _same_organization("manager_employee_id", "employees"),
+        same_organization("branch_id", "branches"),
+        same_organization("department_id", "departments"),
+        same_organization("team_id", "teams"),
+        same_organization("job_position_id", "job_positions"),
+        same_organization("manager_employee_id", "employees"),
         # Employee codes are unique across the deployment (A-010, Q-011).
         UniqueConstraint("employee_code"),
         UniqueConstraint("organization_id", "id"),

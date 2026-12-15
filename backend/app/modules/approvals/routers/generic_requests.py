@@ -16,7 +16,6 @@ from app.modules.approvals.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
     CanCreateRequests,
-    listed,
 )
 from app.modules.approvals.schemas.generic_requests import (
     GenericRequestCancel,
@@ -29,7 +28,7 @@ from app.modules.approvals.services.generic_requests import GenericRequestServic
 from app.modules.approvals.services.request_views import RequestViews
 from app.shared.registries import get_registry
 from app.shared.schemas.base import ActionRequest
-from app.shared.schemas.pagination import ListResponse
+from app.shared.schemas.pagination import ListResponse, listed
 from app.shared.services.query import ListQuery, ListQueryDependency
 
 router = APIRouter(prefix="/generic-requests", tags=TAGS)

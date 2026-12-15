@@ -31,12 +31,12 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.modules.approvals.enums import RequestStatus, VersionStatus
-from app.modules.approvals.models.columns import CODE_PATTERN, between, same_organization
+from app.modules.approvals.models.columns import CODE_PATTERN
 from app.modules.users.interface import User
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
-from app.shared.models.columns import any_present, enum_check
+from app.shared.models.columns import any_present, between, enum_check, same_organization
 from app.shared.models.reference import Currency
 from app.shared.models.tenant import TenantMixin
 from app.shared.services.approvables import ENTITY_TYPE_PATTERN

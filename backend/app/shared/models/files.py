@@ -15,7 +15,6 @@ from sqlalchemy import (
     BigInteger,
     CheckConstraint,
     ForeignKey,
-    ForeignKeyConstraint,
     Index,
     String,
     UniqueConstraint,
@@ -25,7 +24,7 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.shared.models.base import Base, UuidPrimaryKeyMixin
-from app.shared.models.columns import enum_check
+from app.shared.models.columns import enum_check, same_organization
 from app.shared.models.tenant import TenantMixin
 
 FILE_NAME_MAX_LENGTH: Final = 200
@@ -112,11 +111,7 @@ class FileDownload(UuidPrimaryKeyMixin, TenantMixin, Base):
     occurred_at: Mapped[datetime] = mapped_column(server_default=func.now())
 
     __table_args__ = (
-        ForeignKeyConstraint(
-            ["organization_id", "file_id"],
-            ["stored_files.organization_id", "stored_files.id"],
-            ondelete="CASCADE",
-        ),
+        same_organization("file_id", "stored_files", ondelete="CASCADE"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "file_id", "occurred_at"),
     )
