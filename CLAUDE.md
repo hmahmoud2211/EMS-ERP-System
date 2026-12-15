@@ -413,6 +413,6 @@ Docs are created when they first have real content. There are no empty placehold
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Decision log (D-001 onward) and open technical decisions | exists |
 | [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) | Phase, progress, known issues, next task. Update every session. | exists |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Change history | exists |
-| docs/COMPONENT_LIBRARY.md | Shared components, props, usage | with the first shared component (Phase 1) |
+| [docs/COMPONENT_LIBRARY.md](docs/COMPONENT_LIBRARY.md) | Shared components, props, usage | exists |
 | [docs/TESTING.md](docs/TESTING.md) | Test strategy, commands, test-database lifecycle | exists |
 | docs/DEPLOYMENT.md | Deployment, backup and restore runbooks | Phase 11 |

@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-17 are done and merged into `main`, the last on the branch `feature/theme`. The backend part of Phase 1 is complete; the mobile app has its foundation and theme. Next is P1-18 (localization with RTL).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-18 are done and merged into `main`, the last on the branch `feature/i18n`. The backend part of Phase 1 is complete; the mobile app has its foundation, theme, and localization. Next is P1-19 (the API layer).
 
 ## Completed
 
@@ -121,6 +121,14 @@
 | | **Lint:** no raw colours or sizes, no physical left/right properties, no inline styles outside `src/theme/`, each proven by a test that lints sample code |
 | | **Tests:** 67 mobile tests (contrast, branding, provider, tokens with snapshots, lint rules, the startup screen). Seen on the iOS simulator in light and dark mode. |
 | | **Docs:** DECISIONS D-077; DESIGN_SYSTEM §2, §3, §4; TESTING; DEVELOPMENT_ROADMAP |
+| 2026-12-15 | **P1-18 localization and RTL**, on branch `feature/i18n`: |
+| | **i18n:** i18next with bundled English and Arabic resources, typed keys, and a test that keeps the languages in step; the language is a device preference, the device's language until the user chooses; the theme's fonts follow it (D-078) |
+| | **Direction:** a switch of direction is confirmed, saved, and reloads in development; a release build asks the user to reopen the app. The `expo-localization` plugin declares RTL support and the locales. |
+| | **Formatting:** numbers, decimal strings, money with its ISO code, dates, and date-times, in the user's digit style (Western by default, Q-010) and time zone; money is never a float; Arabic money sits in a right-to-left isolate |
+| | **Components:** `LtrText`, the first shared component, and `docs/COMPONENT_LIBRARY.md`; `isolateLtr` and `isolateRtl` |
+| | **Lint:** no hardcoded text in JSX or in text props, proven by tests |
+| | **Tests:** 94 mobile tests. On the iOS simulator (iPhone 17, iOS 26.5): Arabic text in IBM Plex Sans Arabic, Arabic-Indic digits and separators, Gregorian Arabic dates in the device's time zone, the right-to-left layout, and the money order were checked with a temporary debug build, then reverted. |
+| | **Docs:** DECISIONS D-078; COMPONENT_LIBRARY (new); DESIGN_SYSTEM §7; TESTING; CLAUDE.md docs table; DEVELOPMENT_ROADMAP |
 
 ## Modules
 
@@ -128,7 +136,7 @@
 |---|---|
 | Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09 to P1-11), access (P1-12), audit (P1-13), settings (P1-14, flags, module switches, policies, branding, bootstrap), and the command-line tools (P1-15); backend only, the mobile screens follow the mobile foundation (P1-16) |
 | In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09, data scopes, memberships, field masking, and the body size limit in P1-12, the audit writer in P1-13, flags, the module check, the account policy, and the app-version check in P1-14) |
-| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 is the mobile app (P1-17 to P1-25) and the phase gate (P1-26). |
+| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 is the mobile app (P1-19 to P1-25) and the phase gate (P1-26). |
 
 ## Known Issues and Blockers
 
@@ -147,6 +155,9 @@
 | Not yet in `employees` | `employees.export` (with the shared export service) (D-062). Structure changes (moving a team, limiting a department to a branch) don't move employees; HR updates the placement, and the next placement change is checked again (D-059). |
 | No GitHub repository and no `gh` CLI | CI passes locally with the same scripts. Running it on GitHub needs a repository that the owner creates or authorizes. |
 | The folder name still contains a space (R-013) | The backend is unaffected, and the app runs in Expo Go, which needs no native build. **Rename the folder to `ems-erp` before the first native (development) build.** Afterwards run `uv sync` in `backend/` and `npm ci` in `mobile/`. |
+| Direction switch in release builds (D-078) | A release build can't reload itself without an update server, so switching between Arabic and English asks the user to reopen the app. It becomes an automatic reload when an update server exists (Phase 11). In Expo Go the direction resets each time a project opens; a development build keeps it. |
+| Arabic text needs a native review | The Arabic strings were drafted by the developer. A native Arabic speaker at EMS should review them before the first release (D-078). |
+| Time zone | Dates use the device's time zone until the user's profile has one (P1-23). |
 | App icon and splash image | `mobile/assets/` holds Expo's template images until EMS supplies its brand assets (DESIGN_SYSTEM: the brand colours are placeholders too). |
 | Object storage server for staging and production (R-019) | The MinIO community edition is archived. Development uses the Chainguard build. Choose the production server before P2-06. |
 | Deferred from P1-05 | The request-body size limit was built in P1-12 and the `426` app-version check in P1-14. Rate limiting exists since P1-09 for the auth routes. The storage readiness check comes with P2-06. (The check that every route declares a permission or an explicit marker was built in P1-08, as a startup check.) |
@@ -176,15 +187,16 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 | Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
 | Mutation check (P1-08b) | 21 deliberate bugs, one at a time, were each caught. The organization filter, the branch and team fit rules, the changed-only reference check, the manager cycle and active checks, the direct-reports rule, the reinstatement placement check, the transition table, the `left_on` check, the team-lead rule, the directory's active-only filter, the reporting-line stop, the interface's current-only placement, suspended employees counting as users, organizations asking the usage checks, delete of a referenced record, and each of the four locks were removed or broken. |
 | Mutation check (P1-09) | 25 deliberate security bugs, one at a time, were each caught. Mutations covered: accepting revoked sessions, suspended accounts, or another user's session id; no reuse detection, revoked tokens rotating, no reuse window; idle sessions and expired refresh tokens accepted; the audience check removed; backoff, lock, or lock-at-ten removed; suspended accounts signing in; organization-wide grants managing accounts; self-suspension; suspension keeping sessions; password reuse, the current-password check, the forced-change gate, and the session handling of a password change removed or broken; external accounts linked to employees; former employees signing in by code; the sign-in limit removed; the history never pruned. |
+| `scripts/ci/mobile-checks.sh` | Passes: ESLint (no warnings), Prettier, TypeScript strict, 94 Jest tests in 10 suites, and `npm audit` with no high or critical runtime findings |
 | actionlint, shellcheck | No findings on the workflow and the shell scripts |
 | API smoke run | `uvicorn` started; `/health/live` and `/health/ready` return 200 with the database and Redis checks ok; Swagger UI at `/api/v1/docs`. P1-12: the access paths are in OpenAPI, `/api/v1/roles` answers `401` without a token, and a 2 MB body gets `413 payload_too_large`. P1-14: the settings and bootstrap paths are in OpenAPI, `/api/v1/me/bootstrap` answers `401` without a token, and a malformed `X-Client-Version` gets `400 malformed_request`. |
 
 ## Next Recommended Task
 
-**P1-18 Localization with RTL** (DESIGN_SYSTEM §7, D-008, Q-010, Rule §18):
+**P1-19 The API layer** (ARCHITECTURE §5, API_CONVENTIONS, Rules §9 and §16):
 
-1. i18next and react-i18next with `expo-localization`; resources per module under `src/localization/locales/{ar,en}/<module>.json`, with a check that both languages have the same keys.
-2. The language preference in `usePreferencesStore`; the theme's script follows the language.
-3. Direction switching with a confirmed reload (D-008), through `I18nManager.forceRTL`.
-4. Number, date, and currency formatting with an explicit digit style and the Gregorian calendar; an `LtrText` element for codes, emails, and numbers in Arabic text.
-5. RTL tests.
+1. The central Axios client in `src/api/`, with the base URL from the app config, the `X-Organization-ID`, `X-Client-Version`, `Accept-Language`, and `Idempotency-Key` headers, and the access token held in memory.
+2. Refresh on `401` that runs once for every request failing at the same time, then retries them; a failed refresh ends the session.
+3. `ApiError` from the AR/EN error envelope: the code, the message, field errors, and the request id; network errors and `426 client_upgrade_required` told apart.
+4. Types generated from the OpenAPI document, checked in CI, and query-key factories; TanStack Query with no automatic retry for writes without an idempotency key.
+5. Tests with a mocked transport, including concurrent refreshes.

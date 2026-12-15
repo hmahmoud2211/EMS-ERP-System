@@ -1,0 +1,98 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { act, renderHook } from '@testing-library/react-native';
+import type { ReactNode } from 'react';
+import { Alert, type AlertButton, DevSettings, I18nManager } from 'react-native';
+
+import {
+  applyDirection,
+  directionMatches,
+  I18nProvider,
+  type LanguageSwitch,
+  useLanguageSwitch,
+} from '@/localization';
+import { usePreferencesStore } from '@/stores/preferencesStore';
+
+function wrapper({ children }: { children: ReactNode }) {
+  return <I18nProvider language="en">{children}</I18nProvider>;
+}
+
+/** Answers the confirmation dialog with the button at `index` (0 cancel, 1 confirm). */
+function answerWith(index: number) {
+  return jest.spyOn(Alert, 'alert').mockImplementation((_title, _message, buttons) => {
+    (buttons as AlertButton[] | undefined)?.[index]?.onPress?.();
+  });
+}
+
+async function switchTo(language: 'en' | 'ar'): Promise<LanguageSwitch> {
+  const { result } = await renderHook(() => useLanguageSwitch(), { wrapper });
+  let outcome: LanguageSwitch | undefined;
+  await act(async () => {
+    outcome = await result.current(language);
+  });
+  return outcome as LanguageSwitch;
+}
+
+beforeEach(async () => {
+  jest.replaceProperty(I18nManager, 'isRTL', false);
+  jest.spyOn(I18nManager, 'forceRTL').mockImplementation(() => undefined);
+  jest.spyOn(I18nManager, 'allowRTL').mockImplementation(() => undefined);
+  jest.spyOn(DevSettings, 'reload').mockImplementation(() => undefined);
+  usePreferencesStore.setState({ language: 'en' });
+  await AsyncStorage.clear();
+});
+
+afterEach(() => jest.restoreAllMocks());
+
+describe('direction', () => {
+  it('knows when the running direction is the language’s', () => {
+    expect(directionMatches('en')).toBe(true);
+    expect(directionMatches('ar')).toBe(false);
+    jest.replaceProperty(I18nManager, 'isRTL', true);
+    expect(directionMatches('ar')).toBe(true);
+  });
+
+  it('allows and forces RTL for Arabic, and turns both off for English', () => {
+    applyDirection('ar');
+    expect(I18nManager.allowRTL).toHaveBeenLastCalledWith(true);
+    expect(I18nManager.forceRTL).toHaveBeenLastCalledWith(true);
+    applyDirection('en');
+    expect(I18nManager.allowRTL).toHaveBeenLastCalledWith(false);
+    expect(I18nManager.forceRTL).toHaveBeenLastCalledWith(false);
+  });
+});
+
+describe('useLanguageSwitch', () => {
+  it('switches at once when the direction stays the same', async () => {
+    const alert = jest.spyOn(Alert, 'alert');
+
+    expect(await switchTo('en')).toBe('switched');
+    expect(alert).not.toHaveBeenCalled();
+    expect(DevSettings.reload).not.toHaveBeenCalled();
+  });
+
+  it('asks before a change of direction, and changes nothing when cancelled', async () => {
+    const alert = answerWith(0);
+
+    expect(await switchTo('ar')).toBe('cancelled');
+    expect(alert).toHaveBeenCalledWith(
+      'Change the language?',
+      'The app restarts to switch to العربية. Unsaved changes on this screen are lost.',
+      expect.any(Array),
+      expect.objectContaining({ cancelable: true }),
+    );
+    expect(usePreferencesStore.getState().language).toBe('en');
+    expect(I18nManager.forceRTL).not.toHaveBeenCalled();
+    expect(DevSettings.reload).not.toHaveBeenCalled();
+  });
+
+  it('saves the choice, sets RTL, and reloads once confirmed', async () => {
+    answerWith(1);
+
+    expect(await switchTo('ar')).toBe('restarting');
+    expect(usePreferencesStore.getState().language).toBe('ar');
+    const saved = JSON.parse((await AsyncStorage.getItem('ems.preferences')) ?? '{}');
+    expect(saved.state.language).toBe('ar');
+    expect(I18nManager.forceRTL).toHaveBeenCalledWith(true);
+    expect(DevSettings.reload).toHaveBeenCalledTimes(1);
+  });
+});

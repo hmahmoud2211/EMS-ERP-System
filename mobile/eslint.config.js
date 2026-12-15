@@ -64,6 +64,15 @@ const PHYSICAL = [
   'borderBottomRightRadius',
 ].join('|');
 
+// Props that people read or hear: they take translated text only.
+const TEXT_PROPS = [
+  'accessibilityLabel',
+  'accessibilityHint',
+  'placeholder',
+  'title',
+  'label',
+].join('|');
+
 const DESIGN_RULES = [
   {
     selector: 'Literal[value=/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/]',
@@ -85,6 +94,18 @@ const DESIGN_RULES = [
   {
     selector: "Property[key.name='textAlign'] > Literal[value=/^(?:left|right)$/]",
     message: "Use textAlign 'auto' (or start-relative layout), so text follows the language.",
+  },
+  {
+    selector: 'JSXText[value=/[A-Za-z\\u0600-\\u06FF]/]',
+    message: "Use a translation key, t('module.key'): no hardcoded text (Rule §18).",
+  },
+  {
+    selector: `JSXAttribute[name.name=/^(?:${TEXT_PROPS})$/] > Literal`,
+    message: "Use a translation key, t('module.key'): no hardcoded text (Rule §18).",
+  },
+  {
+    selector: `JSXAttribute[name.name=/^(?:${TEXT_PROPS})$/] > JSXExpressionContainer > :matches(Literal, TemplateLiteral)`,
+    message: "Use a translation key, t('module.key'): no hardcoded text (Rule §18).",
   },
   {
     selector: "JSXAttribute[name.name='style'] ObjectExpression",

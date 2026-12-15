@@ -362,17 +362,18 @@ Layout code reads breakpoints only through a `useBreakpoint()` hook. Width numbe
 - **Direction switch:** changing between RTL and LTR follows D-008: the user confirms, then the app reloads. Text-only changes apply immediately.
 - **Mirroring:** mirror navigation and directional icons, progress bars (they fill from the start edge), sliders, swipe actions, and back gestures. Do not mirror the items in the "never mirrored" list (§5).
 - **Number and date formatting:**
-  - **Numbers:** `Intl.NumberFormat` with an explicit numbering system: `ar-EG-u-nu-latn` for Western digits or `ar-EG-u-nu-arab` for Arabic-Indic digits. This makes iOS and Android behave the same.
-  - **Digit style:** a **configurable setting pending owner decision**. The proposed default is Western digits (0–9).
+  - **Numbers:** formatted with Western digits, then mapped by the app to the chosen digit style, with the Arabic separators `٬` and `٫` for Arabic-Indic digits. Engines differ in their `Intl` numbering-system support, so the app does the mapping and iOS and Android match (D-078).
+  - **Digit style:** a per-user setting (Q-010). The default is Western digits (0–9).
   - **Calendar:** force the Gregorian calendar (`-u-ca-gregory`), because some Arabic locales default to the Hijri calendar. Supporting Hijri would be an explicit future option.
   - **Dates:** shown in the user's timezone (stored in UTC). Use short formats in lists and long formats in detail views.
 - **Currency:**
   - Formatted through a `CurrencyDisplay` component, from a decimal string (D-004) and an ISO code.
   - Shows the **ISO code** (EGP, SAR, OMR, USD, EUR) by default, which avoids ambiguous symbols like `$`.
-  - The code sits on the side the locale's convention dictates.
+  - The code sits on the side the locale's convention dictates: `EGP 1,234.50` in English. In Arabic the amount is read first, in a right-to-left isolate, so the code shows on its left (D-078).
+  - **As built (P1-18):** the `money` formatter of `useFormatters()`. `CurrencyDisplay` wraps it when the first screen shows money.
 - **Mixed-direction text:**
   - Applies to part, serial, and model numbers, emails, URLs, phone numbers, IBANs, document numbers, and request IDs.
-  - Render these through an `LtrText` (bidi-isolated) element, which sets `writingDirection: 'ltr'` and wraps the text in Unicode isolates (U+2066 … U+2069) when it is concatenated into an Arabic sentence.
+  - Render these through `LtrText` (COMPONENT_LIBRARY), which sets `writingDirection: 'ltr'` and wraps the text in Unicode isolates (U+2066 … U+2069). Inside a longer translated string, use `isolateLtr` from `@/localization`.
   - Phone numbers and codes always read left to right.
 - **Input:**
   - Text inputs auto-detect direction (`textAlign: 'auto'`).

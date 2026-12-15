@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Text, View } from 'react-native';
 
 import { createStyles, useTheme } from '@/theme';
@@ -6,14 +7,15 @@ import { useStartupScreen } from '../hooks/useStartupScreen';
 
 export function StartupScreen() {
   const { appName } = useStartupScreen();
+  const { t } = useTranslation();
   const styles = useStyles();
   const { colors } = useTheme();
   return (
-    <View style={styles.container} accessibilityRole="progressbar" accessibilityLabel={appName}>
+    <View style={styles.container}>
       <Text style={styles.title} accessibilityRole="header">
         {appName}
       </Text>
-      <ActivityIndicator color={colors.primary} />
+      <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
     </View>
   );
 }

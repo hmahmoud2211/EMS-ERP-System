@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-18, localization and RTL
+
+On branch `feature/i18n`.
+
+### Added
+
+- **`mobile/src/localization/`** (D-078): i18next with bundled, typed English and Arabic resources, `I18nProvider`, `useLanguage`, and `useLanguageSwitch`. A switch of direction is confirmed, saved, and then reloads the app, or asks the user to reopen it where it can't reload.
+- The language and digit style (Western by default, Q-010) in `usePreferencesStore`.
+- Formatters for numbers, decimal strings, money with its ISO code, dates, and date-times, in the user's digit style and time zone. Money is never turned into a float.
+- `isolateLtr` and `isolateRtl`, and **`LtrText`**, the first shared component, documented in the new `docs/COMPONENT_LIBRARY.md`.
+- ESLint rules against hardcoded text in JSX and in text props, with tests.
+- The `expo-localization` plugin declares RTL support and the app's locales.
+
+### Changed
+
+- The theme picks the Arabic or Latin fonts from the interface language.
+- The startup screen's loading label is translated.
+- Tests render through `renderWithProviders`, which wraps the language and the theme.
+
 ## 2026-12-15: P1-17, the theme system
 
 On branch `feature/theme`.

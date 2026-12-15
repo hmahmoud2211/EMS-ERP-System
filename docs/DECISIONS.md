@@ -1183,6 +1183,36 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 ---
 
+### D-078 · 2026-12-15 · Accepted — Localization and RTL (P1-18)
+
+**Decision:**
+
+- **Files.** `mobile/src/localization/` holds the i18next set-up, the English and Arabic resources (`locales/<language>/<namespace>.json`), the direction helpers, the bidi isolates, and the formatters. Code outside it imports `@/localization` only.
+  - Resources are bundled and typed: `i18next.d.ts` types every key from the English files, so `t('a.missing.key')` fails the type check.
+  - A test keeps the two languages in step: the same keys, no empty text, and the same interpolation variables.
+  - New modules add a namespace when their first screen needs one.
+- **Language.** The interface language is a device preference in `usePreferencesStore` (persisted with the theme). Until the user chooses, the device's language applies when it is Arabic or English, otherwise English.
+- **Direction switch** (D-008).
+  - Text changes at once. A change of direction asks the user first, saves the choice, sets `I18nManager.allowRTL` and `forceRTL`, then reloads with `DevSettings.reload()`.
+  - A release build cannot reload itself: `expo-updates`' `reloadAsync` refuses in Expo Go, in development, and without an update server, and no update server exists. The user is asked to reopen the app instead. This becomes a reload when an update server exists (Phase 11).
+  - On every start, `AppProviders` sets the direction flags to the language's for the next start. It never reloads by itself, so the app can't loop.
+  - The `expo-localization` plugin declares `supportsRTL` and the supported locales (`en`, `ar`), which iOS needs before it will lay out an Arabic device right to left.
+  - Expo Go resets the direction flags each time it opens a project, so a switch made inside Expo Go does not survive a reopen. RTL layout was checked in Expo Go with the plugin's `forcesRTL` set temporarily; development builds keep the switch.
+- **Digits.** A per-user setting (Q-010), Western by default. The formatters map Arabic-Indic digits and separators (`٬`, `٫`) themselves instead of asking `Intl` for `nu-arab`, because engines differ in their numbering-system support. This replaces DESIGN_SYSTEM §7's `ar-EG-u-nu-…` proposal.
+- **Formatters.**
+  - Money and other decimals are formatted from the API's decimal strings as text, never as floats (Rule §13).
+  - The ISO code goes before the amount in English (`EGP 1,234.50`). In Arabic the amount is read first, inside a right-to-left isolate (U+2067 … U+2069), so the code shows on its left even when the line starts with digits.
+  - Dates use `en-GB` and `ar-EG` with the Gregorian calendar and Western digits forced, then the chosen digit style. They are shown in the device's time zone until the user's profile sets one (P1-23).
+  - A missing or invalid value shows `—`, never a false zero or an invented date.
+- **Lint.** Two `no-restricted-syntax` rules refuse hardcoded text in JSX: letters (Latin or Arabic) between tags, and string or template literals in `accessibilityLabel`, `accessibilityHint`, `placeholder`, `title`, and `label`. A test lints sample code to prove both.
+- **New dependencies** (`npx expo install`, versions from SDK 58):
+  - `i18next` and `react-i18next`, the localization library: typed keys, interpolation, and Arabic's six plural forms;
+  - `expo-localization`, for the device's language, time zone, and the RTL plugin.
+
+**Why:** Rule §18 and D-008. Bundled resources keep the app working offline and avoid a loading state for text. Mapping digits in the app keeps iOS and Android identical.
+
+---
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

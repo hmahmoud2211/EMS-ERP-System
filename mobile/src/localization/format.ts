@@ -1,0 +1,96 @@
+import { isolateRtl } from './bidi';
+import type { DigitStyle, Language } from './languages';
+
+/** What every formatter needs: the language, the digit style (Q-010), and the user's time zone. */
+export interface FormatContext {
+  language: Language;
+  digits: DigitStyle;
+  timeZone: string;
+}
+
+/** Shown where a value isn't available: never a false zero or an invented date (Rule §19). */
+export const NOT_AVAILABLE = '—';
+
+const ARABIC_INDIC = '٠١٢٣٤٥٦٧٨٩';
+const DECIMAL_STRING = /^(-)?(\d+)(?:\.(\d+))?$/;
+// The Gregorian calendar always: some Arabic locales default to Hijri (DESIGN_SYSTEM §7).
+const DATE_LOCALES: Record<Language, string> = {
+  en: 'en-GB-u-ca-gregory-nu-latn',
+  ar: 'ar-EG-u-ca-gregory-nu-latn',
+};
+
+function toWesternDigits(text: string): string {
+  return text.replace(/[٠-٩]/g, (digit) => String(ARABIC_INDIC.indexOf(digit)));
+}
+
+/** Digits in the chosen style. Engines differ in Arabic digit support, so the app maps them. */
+export function localizeDigits(text: string, digits: DigitStyle): string {
+  const western = toWesternDigits(text);
+  return digits === 'arab'
+    ? western.replace(/[0-9]/g, (digit) => ARABIC_INDIC[Number(digit)] ?? digit)
+    : western;
+}
+
+/** A Western-formatted numeral ("1,234.5") in the chosen style, with Arabic separators. */
+function localizeNumeral(text: string, digits: DigitStyle): string {
+  if (digits === 'latn') return text;
+  return localizeDigits(text, 'arab').replace(/,/g, '٬').replace(/\./g, '٫');
+}
+
+export function formatNumber(
+  value: number,
+  context: FormatContext,
+  options?: Intl.NumberFormatOptions,
+): string {
+  if (!Number.isFinite(value)) return NOT_AVAILABLE;
+  return localizeNumeral(new Intl.NumberFormat('en-US', options).format(value), context.digits);
+}
+
+/**
+ * A decimal string from the API ("1234.50"), grouped and localized as text: money is never
+ * turned into a float (Rule §13). A value that isn't a decimal string is shown unchanged.
+ */
+export function formatDecimal(value: string, context: FormatContext): string {
+  const match = DECIMAL_STRING.exec(value.trim());
+  if (!match) return value;
+  const [, sign = '', whole = '', fraction] = match;
+  const grouped = whole.replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  const text = `${sign}${grouped}${fraction === undefined ? '' : `.${fraction}`}`;
+  return localizeNumeral(text, context.digits);
+}
+
+/**
+ * The ISO code on the side the language puts it: "EGP 1,234.50"; in Arabic the amount is read
+ * first, so the code shows on its left in a right-to-left isolate.
+ */
+export function formatMoney(amount: string, currency: string, context: FormatContext): string {
+  const number = formatDecimal(amount, context);
+  return context.language === 'ar' ? isolateRtl(`${number} ${currency}`) : `${currency} ${number}`;
+}
+
+function formatInstant(
+  value: string | Date,
+  context: FormatContext,
+  options: Intl.DateTimeFormatOptions,
+): string {
+  const date = typeof value === 'string' ? new Date(value) : value;
+  if (Number.isNaN(date.getTime())) return NOT_AVAILABLE;
+  const formatter = new Intl.DateTimeFormat(DATE_LOCALES[context.language], {
+    ...options,
+    timeZone: context.timeZone,
+  });
+  return localizeDigits(formatter.format(date), context.digits);
+}
+
+/** A UTC timestamp as a date in the user's time zone: short in lists, long in details. */
+export function formatDate(
+  value: string | Date,
+  context: FormatContext,
+  length: 'short' | 'long' = 'short',
+): string {
+  return formatInstant(value, context, { dateStyle: length === 'long' ? 'long' : 'medium' });
+}
+
+export function formatDateTime(value: string | Date, context: FormatContext): string {
+  return formatInstant(value, context, { dateStyle: 'medium', timeStyle: 'short' });
+}

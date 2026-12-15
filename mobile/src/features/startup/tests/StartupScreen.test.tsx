@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 
 import { StartupScreen } from '@/features/startup';
 import { createTheme } from '@/theme';
-import { renderWithTheme } from '@tests/utils/renderWithTheme';
+import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 jest.mock('expo-constants', () => ({
   __esModule: true,
@@ -11,18 +11,26 @@ jest.mock('expo-constants', () => ({
 }));
 
 describe('StartupScreen', () => {
-  it('shows the app name from the app config while it gets ready', async () => {
-    await renderWithTheme(<StartupScreen />);
+  it('shows the app name and a labelled progress indicator', async () => {
+    await renderWithProviders(<StartupScreen />);
 
     expect(screen.getByRole('header')).toHaveTextContent('Synthetic App');
-    expect(screen.getByLabelText('Synthetic App')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Loading')).toBeOnTheScreen();
+  });
+
+  it('labels the indicator in Arabic and uses the Arabic font', async () => {
+    await renderWithProviders(<StartupScreen />, { language: 'ar' });
+
+    expect(screen.getByLabelText('جارٍ التحميل')).toBeOnTheScreen();
+    const title = StyleSheet.flatten(screen.getByRole('header').props.style);
+    expect(title.fontFamily).toBe('IBMPlexSansArabic_600SemiBold');
   });
 
   it('takes its colours from the theme', async () => {
-    await renderWithTheme(<StartupScreen />, { preference: 'dark' });
+    await renderWithProviders(<StartupScreen />, { preference: 'dark' });
 
     const { colors } = createTheme({ mode: 'dark', direction: 'ltr', script: 'latin' }).theme;
-    const style = StyleSheet.flatten(screen.getByLabelText('Synthetic App').props.style);
-    expect(style.backgroundColor).toBe(colors.background);
+    const title = StyleSheet.flatten(screen.getByRole('header').props.style);
+    expect(title.color).toBe(colors.textPrimary);
   });
 });

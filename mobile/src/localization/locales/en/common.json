@@ -1,0 +1,24 @@
+{
+  "app": {
+    "loading": "Loading"
+  },
+  "actions": {
+    "cancel": "Cancel",
+    "ok": "OK"
+  },
+  "language": {
+    "names": {
+      "en": "English",
+      "ar": "العربية"
+    },
+    "switchTitle": "Change the language?",
+    "switchMessage": "The app restarts to switch to {{language}}. Unsaved changes on this screen are lost.",
+    "switchConfirm": "Restart and switch",
+    "reopenTitle": "Reopen the app",
+    "reopenMessage": "Close and reopen the app to finish switching to {{language}}."
+  },
+  "digits": {
+    "latn": "Western digits (0–9)",
+    "arab": "Arabic-Indic digits (٠–٩)"
+  }
+}

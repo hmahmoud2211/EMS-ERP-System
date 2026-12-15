@@ -1,0 +1,77 @@
+import {
+  type FormatContext,
+  formatDate,
+  formatDateTime,
+  formatDecimal,
+  formatMoney,
+  formatNumber,
+  localizeDigits,
+  NOT_AVAILABLE,
+} from '@/localization';
+
+const english: FormatContext = { language: 'en', digits: 'latn', timeZone: 'Africa/Cairo' };
+const arabic: FormatContext = { language: 'ar', digits: 'latn', timeZone: 'Africa/Cairo' };
+const arabicDigits: FormatContext = { ...arabic, digits: 'arab' };
+
+describe('numbers', () => {
+  it('formats with Western or Arabic-Indic digits and separators', () => {
+    expect(formatNumber(1234567.5, english)).toBe('1,234,567.5');
+    expect(formatNumber(1234567.5, arabic)).toBe('1,234,567.5');
+    expect(formatNumber(1234567.5, arabicDigits)).toBe('١٬٢٣٤٬٥٦٧٫٥');
+    expect(formatNumber(0.256, english, { style: 'percent' })).toBe('26%');
+    expect(formatNumber(Number.NaN, english)).toBe(NOT_AVAILABLE);
+  });
+
+  it('maps digits both ways', () => {
+    expect(localizeDigits('2026-12-15', 'arab')).toBe('٢٠٢٦-١٢-١٥');
+    expect(localizeDigits('٢٠٢٦', 'latn')).toBe('2026');
+  });
+});
+
+describe('decimal strings and money', () => {
+  it('groups decimal strings without turning them into floats', () => {
+    expect(formatDecimal('1234.50', english)).toBe('1,234.50');
+    expect(formatDecimal('-1000000', english)).toBe('-1,000,000');
+    expect(formatDecimal('0.10', english)).toBe('0.10');
+    // Beyond a float's precision: every digit is kept.
+    expect(formatDecimal('12345678901234567890.123456789', english)).toBe(
+      '12,345,678,901,234,567,890.123456789',
+    );
+    expect(formatDecimal('1234.50', arabicDigits)).toBe('١٬٢٣٤٫٥٠');
+  });
+
+  it('shows a value that is not a decimal string unchanged', () => {
+    expect(formatDecimal('n/a', english)).toBe('n/a');
+    expect(formatDecimal('1e5', english)).toBe('1e5');
+  });
+
+  it('puts the ISO code on the side the language uses', () => {
+    expect(formatMoney('1234.50', 'EGP', english)).toBe('EGP 1,234.50');
+    expect(formatMoney('1234.50', 'EGP', arabic)).toBe('\u20671,234.50 EGP\u2069');
+    expect(formatMoney('1234.50', 'SAR', arabicDigits)).toBe('\u2067١٬٢٣٤٫٥٠ SAR\u2069');
+  });
+});
+
+describe('dates', () => {
+  // 22:30 UTC is 00:30 the next day in Cairo (UTC+2).
+  const instant = '2026-12-15T22:30:00Z';
+
+  it('shows the date in the user’s time zone', () => {
+    expect(formatDate(instant, english)).toBe('16 Dec 2026');
+    expect(formatDate(instant, { ...english, timeZone: 'UTC' })).toBe('15 Dec 2026');
+    expect(formatDate(instant, english, 'long')).toBe('16 December 2026');
+  });
+
+  it('uses the Gregorian calendar and the chosen digits in Arabic', () => {
+    expect(formatDate(instant, arabic, 'long')).toMatch(/^16 ديسمبر 2026$/);
+    expect(formatDate(instant, arabicDigits, 'long')).toMatch(/^١٦ ديسمبر ٢٠٢٦$/);
+  });
+
+  it('includes the local time', () => {
+    expect(formatDateTime(instant, english)).toMatch(/^16 Dec 2026, 00:30$/);
+  });
+
+  it('never invents a date', () => {
+    expect(formatDate('not a date', english)).toBe(NOT_AVAILABLE);
+  });
+});

@@ -60,6 +60,24 @@ export function SampleScreen() { return <View style={{ flex: 1 }} />; }`;
     expect(await refusals(styles(body))).toEqual([]);
   });
 
+  it.each([
+    ['<Text>Submit</Text>', 'text'],
+    ['<Text>إرسال</Text>', 'Arabic text'],
+    ['<Text accessibilityLabel="Close" />', 'a literal label'],
+    ["<TextInput placeholder={'Search'} />", 'a literal placeholder'],
+    ['<Button title={`Save`} />', 'a template title'],
+  ])('refuses %s (%s)', async (jsx) => {
+    const code = `export function SampleScreen() { return ${jsx}; }`;
+    expect(await refusals(code)).toEqual([expect.stringContaining('translation key')]);
+  });
+
+  it('allows translated text, values, and punctuation', async () => {
+    const code = `export function SampleScreen({ t, name }) {
+  return <Text accessibilityLabel={t('common:app.loading')}>{name} — {t('app.loading')}</Text>;
+}`;
+    expect(await refusals(code)).toEqual([]);
+  });
+
   it('allows raw values in the theme folder and in tests', async () => {
     const code = "export const palette = { white: '#FFFFFF', gutter: 16 };";
     expect(await refusals(code, 'src/theme/primitives.ts')).toEqual([]);

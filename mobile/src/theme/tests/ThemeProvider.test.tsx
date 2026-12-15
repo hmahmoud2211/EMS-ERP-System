@@ -3,7 +3,7 @@ import { Text } from 'react-native';
 import * as ReactNative from 'react-native';
 
 import { breakpointFor, createStyles, resolveMode, ThemeProvider, useTheme } from '@/theme';
-import { renderWithTheme } from '@tests/utils/renderWithTheme';
+import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 function Probe() {
   const theme = useTheme();
@@ -27,13 +27,19 @@ describe('ThemeProvider', () => {
 
   it('follows the system colour scheme under `system`', async () => {
     jest.spyOn(ReactNative, 'useColorScheme').mockReturnValue('dark');
-    await renderWithTheme(<Probe />, { preference: 'system' });
+    await renderWithProviders(<Probe />, { preference: 'system' });
     expect(screen.getByTestId('probe')).toHaveTextContent(/^dark ltr/);
+  });
+
+  it('lays out right to left when the app runs in RTL', async () => {
+    jest.replaceProperty(ReactNative.I18nManager, 'isRTL', true);
+    await renderWithProviders(<Probe />, { language: 'ar' });
+    expect(screen.getByTestId('probe')).toHaveTextContent(/^light rtl/);
   });
 
   it('applies the organization brand and logs a rejected one without its value', async () => {
     const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
-    await renderWithTheme(<Probe />, {
+    await renderWithProviders(<Probe />, {
       branding: { primaryColor: '#7A1F5C', secondaryColor: '#F5F5F5' },
     });
 
