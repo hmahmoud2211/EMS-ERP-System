@@ -1,26 +1,22 @@
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import {
   ActionBar,
-  AppAvatar,
   AppButton,
   AppCard,
   AppText,
   DetailRow,
+  IdentityHeader,
   FormErrorMessage,
   LoadingState,
-  LtrText,
   ScreenContainer,
   StatusBadge,
 } from '@/components';
-import { createStyles } from '@/theme';
 
 import { useProfileScreen } from '../hooks/useProfileScreen';
 
 export function ProfileScreen() {
   const { t } = useTranslation();
-  const styles = useStyles();
   const profile = useProfileScreen();
   if (!profile) return <LoadingState />;
   return (
@@ -38,15 +34,7 @@ export function ProfileScreen() {
         </ActionBar>
       }
     >
-      <View style={styles.identity}>
-        <AppAvatar name={profile.name} size="md" />
-        <View style={styles.names}>
-          <AppText variant="title" accessibilityRole="header">
-            {profile.name}
-          </AppText>
-          <LtrText tone="secondary">{profile.email}</LtrText>
-        </View>
-      </View>
+      <IdentityHeader name={profile.name} detail={profile.email} />
       <AppCard title={t('profile.contact')}>
         <DetailRow label={t('profile.email')} value={profile.email} ltr />
         <DetailRow label={t('profile.emailStatus')}>
@@ -79,8 +67,3 @@ export function ProfileScreen() {
     </ScreenContainer>
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
-  names: { flex: 1, gap: spacing.xxs },
-}));

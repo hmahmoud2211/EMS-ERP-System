@@ -1,7 +1,14 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 
 import { ApiError } from '@/api';
-import { AppCard, AppText, ErrorState, StateMessage } from '@/components';
+import {
+  AppCard,
+  AppText,
+  ErrorState,
+  QueryState,
+  type QueryStateProps,
+  StateMessage,
+} from '@/components';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 describe('ErrorState', () => {
@@ -56,5 +63,40 @@ describe('StateMessage and AppCard', () => {
     expect(screen.getByText('Ask an admin.')).toBeOnTheScreen();
     expect(screen.getByRole('header', { name: 'Account' })).toBeOnTheScreen();
     expect(screen.getByText('Body')).toBeOnTheScreen();
+  });
+});
+
+describe('QueryState', () => {
+  const query = (state: Partial<QueryStateProps['query']>): QueryStateProps['query'] => ({
+    isPending: true,
+    fetchStatus: 'fetching',
+    error: null,
+    refetch: jest.fn(),
+    ...state,
+  });
+
+  it('waits while the record loads', async () => {
+    await renderWithProviders(<QueryState query={query({})} />);
+    expect(screen.getByLabelText('Loading')).toBeOnTheScreen();
+  });
+
+  it('says when the device is offline', async () => {
+    await renderWithProviders(<QueryState query={query({ fetchStatus: 'paused' })} />);
+    expect(screen.getByText("You're offline")).toBeOnTheScreen();
+  });
+
+  it('shows a failure with Retry', async () => {
+    const error = new ApiError({
+      kind: 'response',
+      status: 404,
+      code: 'not_found',
+      serverMessage: 'Not found.',
+    });
+    const failed = query({ isPending: false, fetchStatus: 'idle', error });
+    await renderWithProviders(<QueryState query={failed} />);
+
+    expect(screen.getByText('Not found.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(failed.refetch).toHaveBeenCalled();
   });
 });

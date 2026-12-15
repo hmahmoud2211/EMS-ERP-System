@@ -12,13 +12,12 @@ import {
   isolateLtr,
   type Language,
   LANGUAGES,
+  timeZoneLabel,
   useLanguage,
   useLanguageSwitch,
 } from '@/localization';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import type { ThemePreference } from '@/theme';
-
-import { timeZoneLabel } from '../utils/timeZoneLabel';
 
 const THEMES: readonly ThemePreference[] = ['system', 'light', 'dark'];
 const DIGITS: readonly DigitStyle[] = ['latn', 'arab'];

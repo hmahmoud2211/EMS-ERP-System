@@ -1,12 +1,8 @@
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
-import { createStyles } from '@/theme';
-
-import { AppText } from './AppText';
 import { AppTextInput, type AppTextInputProps } from './AppTextInput';
-import { FormErrorMessage } from './FormErrorMessage';
+import { FormFieldFrame } from './FormFieldFrame';
 
 export interface FormTextFieldProps<Values extends FieldValues> extends Omit<
   AppTextInputProps,
@@ -32,22 +28,13 @@ export function FormTextField<Values extends FieldValues>({
   required = false,
   ...inputProps
 }: FormTextFieldProps<Values>) {
-  const styles = useStyles();
   const { t } = useTranslation();
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <View style={styles.field}>
-          {/* The input reads out the label itself, so it isn't heard twice. */}
-          <AppText
-            variant="label"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {required ? `${label} *` : label}
-          </AppText>
+        <FormFieldFrame label={label} required={required} error={error?.message} helper={helper}>
           <AppTextInput
             {...inputProps}
             ref={field.ref}
@@ -57,21 +44,8 @@ export function FormTextField<Values extends FieldValues>({
             invalid={error !== undefined}
             accessibilityLabel={required ? t('forms.requiredLabel', { label }) : label}
           />
-          {error?.message ? (
-            <FormErrorMessage message={error.message} />
-          ) : (
-            helper && (
-              <AppText variant="caption" tone="secondary">
-                {helper}
-              </AppText>
-            )
-          )}
-        </View>
+        </FormFieldFrame>
       )}
     />
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  field: { gap: spacing.xs },
-}));

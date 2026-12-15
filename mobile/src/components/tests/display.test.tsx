@@ -2,16 +2,19 @@ import { fireEvent, screen } from '@testing-library/react-native';
 import { StyleSheet } from 'react-native';
 
 import {
+  ActionList,
   AppAvatar,
   AppCard,
   AppText,
   DetailRow,
   FormSection,
+  IdentityHeader,
   initialsOf,
   ListItem,
   SectionHeader,
   StatusBadge,
 } from '@/components';
+import { isolateLtr } from '@/localization';
 import { darkTokens } from '@/theme/tokens/dark';
 import { glyphOf } from '@tests/utils/icons';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
@@ -158,5 +161,36 @@ describe('SectionHeader and FormSection', () => {
     expect(screen.getByText('Fields')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'See all' }));
     expect(onPress).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('IdentityHeader', () => {
+  it('heads a person’s details with the name, a left-to-right detail, and badges', async () => {
+    await renderWithProviders(
+      <IdentityHeader name="Dana (synthetic)" detail="dana@example.test">
+        <StatusBadge label="Suspended" tone="danger" />
+      </IdentityHeader>,
+    );
+    expect(screen.getByRole('header', { name: 'Dana (synthetic)' })).toBeOnTheScreen();
+    expect(screen.getByText(isolateLtr('dana@example.test'))).toBeOnTheScreen();
+    expect(screen.getByLabelText('Status: Suspended')).toBeOnTheScreen();
+  });
+});
+
+describe('ActionList', () => {
+  it('lists a record’s actions as buttons, and nothing when there are none', async () => {
+    const onPress = jest.fn();
+    const view = await renderWithProviders(
+      <ActionList
+        title="Actions"
+        items={[{ key: 'edit', label: 'Edit', icon: 'pencil-outline', onPress }]}
+      />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Edit' }));
+    expect(onPress).toHaveBeenCalled();
+    expect(screen.getByText('Actions')).toBeOnTheScreen();
+
+    await view.rerender(<ActionList title="Actions" items={[]} />);
+    expect(screen.queryByText('Actions')).not.toBeOnTheScreen();
   });
 });

@@ -6,6 +6,11 @@ const transport = mockTransport((config) => current(config));
 /** Every request the mocked API has seen since the last `answerApi`. */
 export const apiRequests = transport.requests;
 
+/** The requests to one method and path, such as `requestsTo('post', '/users')`. */
+export function requestsTo(method: string, url: string) {
+  return transport.requests.filter((request) => request.method === method && request.url === url);
+}
+
 /** Sets how the mocked API answers, and forgets the requests seen so far. */
 export function answerApi(handler: MockHandler): void {
   current = handler;

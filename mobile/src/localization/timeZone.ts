@@ -9,3 +9,8 @@ export const TimeZoneContext = createContext<string | null>(null);
 export function useTimeZone(): string {
   return useContext(TimeZoneContext) ?? deviceTimeZone();
 }
+
+/** An IANA name as people read it: "America/New_York" becomes "America/New York". */
+export function timeZoneLabel(zone: string): string {
+  return zone.replaceAll('_', ' ');
+}

@@ -11,7 +11,11 @@
     "clearSearch": "Clear search",
     "clearFilters": "Clear filters",
     "close": "Close",
-    "save": "Save"
+    "save": "Save",
+    "edit": "Edit",
+    "delete": "Delete",
+    "activate": "Activate",
+    "deactivate": "Deactivate"
   },
   "language": {
     "names": {
@@ -37,7 +41,10 @@
   "forms": {
     "requiredLabel": "{{label}}, required",
     "selectLabel": "{{label}}: {{value}}",
-    "nothingChosen": "Not chosen"
+    "nothingChosen": "Not chosen",
+    "search": "Search",
+    "none": "None",
+    "chosen": "Chosen"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -142,7 +149,13 @@
     }
   },
   "validation": {
-    "tooLong": "Use at most {{max}} characters."
+    "tooLong": "Use at most {{max}} characters.",
+    "required": "Fill in this field.",
+    "code": "Use letters, digits, dots, dashes, and underscores, starting with a letter or digit.",
+    "email": "Enter an email address, such as name@example.com.",
+    "phone": "Enter a phone number: digits, spaces, brackets, and dashes, with an optional + at the start.",
+    "oneName": "Give a name in English, Arabic, or both.",
+    "tooShort": "Use at least {{min}} characters."
   },
   "home": {
     "greeting": "Welcome, {{name}}",
@@ -201,7 +214,6 @@
     "notVerified": "Not verified",
     "phone": "Phone",
     "phoneHelper": "Include the country code, such as +20.",
-    "phoneInvalid": "Enter a phone number: digits, spaces, brackets, and dashes, with an optional + at the start.",
     "verifyTitle": "Verify your email",
     "verifyMessage": "We'll send a link to your email. Open it on this device to confirm the address is yours.",
     "sendLink": "Send link",
@@ -311,5 +323,25 @@
   "dashboard": {
     "statLabel": "{{label}}: {{value}}",
     "noValue": "—"
+  },
+  "modules": {
+    "users": {
+      "title": "Users"
+    },
+    "access": {
+      "title": "Roles and permissions"
+    },
+    "organizations": {
+      "title": "Organization structure"
+    },
+    "audit": {
+      "title": "Audit"
+    },
+    "settings": {
+      "title": "Organization settings"
+    },
+    "employees": {
+      "title": "Employees"
+    }
   }
 }

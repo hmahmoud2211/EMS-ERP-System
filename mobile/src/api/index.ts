@@ -19,3 +19,4 @@ export {
   useInfiniteListQuery,
 } from './useInfiniteListQuery';
 export { type DataListQuery, wholeListQuery } from './listQuery';
+export { listRequest, PAGE_SIZE } from './listRequest';

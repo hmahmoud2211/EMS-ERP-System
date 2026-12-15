@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 
 import type { DataListQuery } from '@/api';
+import type { ListSearch } from '@/hooks/useListSearch';
 import { createStyles, useTheme } from '@/theme';
 
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
 import { ListSeparator } from './ListSeparator';
+import { SearchBar } from './SearchBar';
 import { EmptyState, type EmptyStateProps } from './states/EmptyState';
 import { ErrorState } from './states/ErrorState';
 import { ListSkeleton } from './states/ListSkeleton';
@@ -17,8 +19,12 @@ export interface DataListProps<Item> {
   query: DataListQuery<Item>;
   renderItem: (item: Item) => ReactElement;
   keyExtractor: (item: Item) => string;
-  /** Stays above every state, such as a SearchBar. */
+  /** Stays above every state, under the search box. */
   header?: ReactElement;
+  /** A search box above the list (`useListSearch`); a search turns "empty" into "no results". */
+  search?: ListSearch;
+  /** The search box's placeholder and accessible name, such as "Search users". */
+  searchLabel?: string;
   /** What an empty list says; `filtered` switches to "no results" with a Clear action. */
   empty?: EmptyStateProps;
   filtered?: boolean;
@@ -37,9 +43,11 @@ export function DataList<Item>({
   renderItem,
   keyExtractor,
   header,
+  search,
+  searchLabel,
   empty,
-  filtered = false,
-  onClearFilters,
+  filtered = search?.filtered ?? false,
+  onClearFilters = search?.clear,
   twoLine,
   testID,
 }: DataListProps<Item>) {
@@ -85,7 +93,20 @@ export function DataList<Item>({
       data={query.items}
       renderItem={({ item }) => renderItem(item)}
       keyExtractor={keyExtractor}
-      ListHeaderComponent={header}
+      ListHeaderComponent={
+        search ? (
+          <View style={styles.header}>
+            <SearchBar
+              value={search.search}
+              onChangeText={search.setSearch}
+              placeholder={searchLabel ?? t('forms.search')}
+            />
+            {header}
+          </View>
+        ) : (
+          header
+        )
+      }
       ListEmptyComponent={placeholder}
       ListFooterComponent={footer}
       ItemSeparatorComponent={ListSeparator}
@@ -108,4 +129,5 @@ export function DataList<Item>({
 const useStyles = createStyles(({ spacing }) => ({
   content: { flexGrow: 1, paddingBottom: spacing.xxl },
   footer: { alignItems: 'center', padding: spacing.md, gap: spacing.xs },
+  header: { gap: spacing.md, paddingBottom: spacing.md },
 }));

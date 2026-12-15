@@ -6,14 +6,8 @@ import { useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useRequestEmailVerificationMutation } from '@/features/auth';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
-import { type TranslationKey, useFormatters } from '@/localization';
-
-const ACCOUNT_TYPES: Record<string, TranslationKey> = {
-  internal: 'profile.types.internal',
-  external_customer: 'profile.types.external_customer',
-  external_supplier: 'profile.types.external_supplier',
-  service: 'profile.types.service',
-};
+import { accountTypeKey } from '@/constants/accountTypes';
+import { useFormatters } from '@/localization';
 
 /**
  * The signed-in user's own account (SCREEN_INVENTORY §2), from the bootstrap. The name and the
@@ -26,7 +20,7 @@ export function useProfileScreen() {
   const user = useBootstrapQuery().data?.user;
   const resend = useRequestEmailVerificationMutation();
   if (!user) return null;
-  const typeKey = ACCOUNT_TYPES[user.user_type];
+  const typeKey = accountTypeKey(user.user_type);
   return {
     name: user.display_name,
     email: user.email,

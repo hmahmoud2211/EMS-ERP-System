@@ -1,10 +1,6 @@
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
-import { View } from 'react-native';
 
-import { createStyles } from '@/theme';
-
-import { AppText } from './AppText';
-import { FormErrorMessage } from './FormErrorMessage';
+import { FormFieldFrame } from './FormFieldFrame';
 import { SelectField, type SelectFieldProps } from './SelectField';
 
 export interface FormSelectProps<Values extends FieldValues, Value extends string> extends Omit<
@@ -24,20 +20,12 @@ export function FormSelect<Values extends FieldValues, Value extends string>({
   required = false,
   ...props
 }: FormSelectProps<Values, Value>) {
-  const styles = useStyles();
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <View style={styles.field}>
-          <AppText
-            variant="label"
-            accessibilityElementsHidden
-            importantForAccessibility="no-hide-descendants"
-          >
-            {required ? `${label} *` : label}
-          </AppText>
+        <FormFieldFrame label={label} required={required} error={error?.message}>
           <SelectField
             {...props}
             label={label}
@@ -46,13 +34,8 @@ export function FormSelect<Values extends FieldValues, Value extends string>({
             onChange={field.onChange}
             invalid={error !== undefined}
           />
-          {error?.message && <FormErrorMessage message={error.message} />}
-        </View>
+        </FormFieldFrame>
       )}
     />
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  field: { gap: spacing.xs },
-}));

@@ -13,6 +13,11 @@ export interface ApiFormOptions<Values extends FieldValues> {
   /** Builds the form's Zod schema with messages in the interface language. */
   schema: (t: TFunction) => z.ZodType<Values, Values>;
   defaultValues: DefaultValues<Values>;
+  /**
+   * An edited record's values once it loads. A later refresh, such as after a version conflict,
+   * updates the fields the user hasn't touched and keeps what they typed.
+   */
+  values?: Values;
   /** The fields the API may name in its field errors (API_CONVENTIONS §7). */
   apiFields: readonly Path<Values>[];
 }
@@ -25,6 +30,7 @@ export interface ApiFormOptions<Values extends FieldValues> {
 export function useApiForm<Values extends FieldValues>({
   schema,
   defaultValues,
+  values,
   apiFields,
 }: ApiFormOptions<Values>) {
   const { t } = useTranslation();
@@ -32,6 +38,8 @@ export function useApiForm<Values extends FieldValues>({
   const form = useForm<Values>({
     resolver,
     defaultValues,
+    values,
+    resetOptions: { keepDirtyValues: true },
     mode: 'onBlur',
     reValidateMode: 'onChange',
   });

@@ -204,3 +204,22 @@ describe('useInfiniteListQuery', () => {
     expect(result.current.hasNextPage).toBe(false);
   });
 });
+
+describe('DataList with a search box', () => {
+  it('searches, says when nothing matches, and clears the search', async () => {
+    const search = {
+      search: 'zz',
+      setSearch: jest.fn(),
+      term: 'zz',
+      filtered: true,
+      clear: jest.fn(),
+    };
+    await renderList(queryIn({}), { search, searchLabel: 'Search rows' });
+
+    await fireEvent.changeText(screen.getByLabelText('Search rows'), 'zzz');
+    expect(search.setSearch).toHaveBeenCalledWith('zzz');
+    expect(screen.getByText('No results')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear filters' }));
+    expect(search.clear).toHaveBeenCalled();
+  });
+});

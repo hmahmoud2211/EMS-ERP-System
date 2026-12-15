@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { FlatList, Pressable } from 'react-native';
+import { FlatList } from 'react-native';
 
-import { createStyles } from '@/theme';
-
-import { AppIcon, type AppIconName } from './AppIcon';
-import { AppText } from './AppText';
-import { ListSeparator } from './ListSeparator';
+import type { AppIconName } from './AppIcon';
 import { BottomSheet } from './BottomSheet';
+import { ChoiceButton } from './ChoiceButton';
 import { ListItem } from './ListItem';
+import { ListSeparator } from './ListSeparator';
 
 export interface SelectOption<Value extends string = string> {
   value: Value;
@@ -51,7 +49,6 @@ export function SelectField<Value extends string>({
   icon,
 }: SelectFieldProps<Value>) {
   const { t } = useTranslation();
-  const styles = useStyles();
   const [open, setOpen] = useState(false);
   const chosen = options.find((option) => option.value === value);
   const shown = chosen?.label ?? placeholder ?? t('forms.nothingChosen');
@@ -68,19 +65,15 @@ export function SelectField<Value extends string>({
           accessibilityLabel={accessibilityLabel}
         />
       ) : (
-        <Pressable
-          onPress={() => setOpen(true)}
-          disabled={disabled}
-          accessibilityRole="button"
+        <ChoiceButton
+          shown={shown}
+          chosen={chosen !== undefined}
           accessibilityLabel={accessibilityLabel}
-          accessibilityState={{ disabled, expanded: open }}
-          style={[styles.field, invalid && styles.invalid, disabled && styles.disabled]}
-        >
-          <AppText tone={chosen ? 'primary' : 'secondary'} style={styles.value}>
-            {shown}
-          </AppText>
-          <AppIcon name="chevron-down" />
-        </Pressable>
+          onPress={() => setOpen(true)}
+          expanded={open}
+          invalid={invalid}
+          disabled={disabled}
+        />
       )}
       <BottomSheet visible={open} onClose={() => setOpen(false)} title={label}>
         <FlatList
@@ -103,20 +96,3 @@ export function SelectField<Value extends string>({
     </>
   );
 }
-
-const useStyles = createStyles(({ colors, status, spacing, radius, layout }) => ({
-  field: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.sm,
-    minHeight: layout.minTouchTarget,
-    paddingHorizontal: spacing.md,
-    borderWidth: layout.borderWidth.thin,
-    borderColor: colors.borderStrong,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-  },
-  invalid: { borderColor: status.danger.fg, borderWidth: layout.borderWidth.focus },
-  disabled: { backgroundColor: colors.surfaceMuted, opacity: layout.opacity.disabled },
-  value: { flex: 1 },
-}));

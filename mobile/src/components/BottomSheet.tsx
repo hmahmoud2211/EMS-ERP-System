@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { createStyles } from '@/theme';
@@ -25,7 +25,11 @@ export function BottomSheet({ visible, onClose, title, children }: BottomSheetPr
   const styles = useStyles();
   return (
     <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
-      <View style={styles.backdrop}>
+      {/* A field in the sheet stays above the keyboard. */}
+      <KeyboardAvoidingView
+        style={styles.backdrop}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      >
         <Pressable style={styles.dismiss} onPress={onClose} accessible={false} />
         <SafeAreaView
           edges={['bottom']}
@@ -41,7 +45,7 @@ export function BottomSheet({ visible, onClose, title, children }: BottomSheetPr
           </View>
           {children}
         </SafeAreaView>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

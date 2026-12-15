@@ -7,9 +7,9 @@ import { useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useUpdateMeMutation } from '@/hooks/useUpdateMeMutation';
-import { deviceTimeZone, isolateLtr } from '@/localization';
+import { deviceTimeZone, isolateLtr, timeZoneLabel } from '@/localization';
 
-import { filterTimeZones, timeZoneLabel } from '../utils/timeZoneLabel';
+import { filterTimeZones } from '../utils/filterTimeZones';
 import { useTimeZonesQuery } from './useTimeZonesQuery';
 
 /**

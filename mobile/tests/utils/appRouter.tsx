@@ -34,6 +34,22 @@ export function apiWith(overrides: Record<string, MockAnswer> = {}): MockHandler
     }[config.url ?? ''] ?? { status: 404, data: envelope('not_found') };
 }
 
+/**
+ * The API of a signed-in user with `routes` by method and path, such as `'post /users'`, each an
+ * answer or a handler; anything else as `apiWith(overrides)`.
+ */
+export function apiRoutes(
+  routes: Record<string, MockAnswer | MockHandler>,
+  overrides: Record<string, MockAnswer> = {},
+): MockHandler {
+  const fallback = apiWith(overrides);
+  return (config) => {
+    const route = routes[`${config.method ?? 'get'} ${config.url ?? ''}`];
+    if (route === undefined) return fallback(config);
+    return typeof route === 'function' ? route(config) : route;
+  };
+}
+
 // The real providers and navigator; only the root layout skips the wait for fonts (P1-17's).
 function TestRootLayout() {
   return (
