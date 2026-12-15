@@ -83,6 +83,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
   | `users` | The accounts of the employees in reach, and the caller's own account |
   | `access` | The role assignments of those accounts. The catalogue and the roles have no data scope. |
   | `documents` | The documents whose owner is in reach, and the caller's own. Here a narrow grant also allows changes (`update`, `delete`) to the documents it reaches, because a document is its owner's, not the organization's setup (D-092). Folders have no data scope: whoever holds a level's permission sees its folders. |
+  | `calendar` | For `calendar.events.create`, the audience one may address: `own` means only people one invites, `department` also one's department, `organization` everyone. For `calendar.events.manage`, the departments whose events one sees and changes (D-093). Nobody's grant opens a meeting that only its invitees see. `calendar.view` has no data scope: each event has its own audience. |
 
 ## 4. Permission Catalogue
 
@@ -193,7 +194,7 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), and the documents migration the `documents` grants (P2-06). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), the documents migration the `documents` grants (P2-06), and the calendar migration the `calendar` grants (P2-07). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
@@ -228,6 +229,17 @@ The three `access` views are `access.permissions.view`, `access.roles.view`, and
 | all, including folders and retention | `super_admin` |
 
 The project roles reach their own documents until projects exist (Phase 5). Only `super_admin` manages folders, categories, and retention by default; an organization that wants someone else to do it makes a role for it.
+
+**Calendar (P2-07, D-093)**
+
+| Grants | Templates |
+|---|---|
+| `calendar.view` | Every internal template |
+| `calendar.events.create` | `department_manager` (`department`), `hr_manager` (`organization`), `project_manager` (`own`, until projects exist) |
+| `calendar.events.manage`, `calendar.holidays.manage` | `hr_manager` (`organization`) |
+| all, including work calendars | `super_admin` |
+
+Only `super_admin` manages work calendars by default, because they change how leave and attendance are counted.
 
 ## 6. Role × Module Matrix (defaults)
 

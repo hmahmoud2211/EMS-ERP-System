@@ -133,7 +133,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Document preview | `/documents/[documentId]/preview` | S | Short-lived URL. Access is logged. |
 | Global search | `/search` | S | Results filtered by permission |
 | Calendar (month and agenda) | `/calendar` | S | `calendar.view` |
-| Event detail and form | `/calendar/[eventId]`, `/calendar/new` | D, F | `calendar.events.create` |
+| Event detail and form | `/calendar/[eventId]`, `/calendar/new` | D, F | `calendar.view` for the detail, and to answer an invitation; `calendar.events.create` or `calendar.events.manage` to plan and change |
 
 ### Administration Additions
 

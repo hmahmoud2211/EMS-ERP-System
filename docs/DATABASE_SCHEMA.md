@@ -1026,57 +1026,89 @@ erDiagram
 - Who downloaded a document is in `file_downloads` (§8).
 - `document_links`, which attaches a library document to another module's record, comes with the first module that needs it.
 
-## 12. Calendar (module `calendar`, Phase 2)
+## 12. Calendar (module `calendar`, Phase 2, built in P2-07)
 
 ```mermaid
 erDiagram
   organizations ||--o{ work_calendars : defines
-  work_calendars ||--o{ work_calendar_days : "weekly pattern"
+  work_calendars ||--o{ work_calendar_days : "working week"
+  work_calendars ||--o{ work_calendar_branches : "is used by"
+  branches ||--o| work_calendar_branches : uses
   work_calendars ||--o{ public_holidays : observes
+  departments ||--o{ calendar_events : "is for"
+  users ||--o{ calendar_events : organizes
   calendar_events ||--o{ event_attendees : invites
+  users ||--o{ event_attendees : answers
 
   work_calendars {
     uuid id PK
     uuid organization_id FK
-    uuid branch_id FK "nullable"
     string name_en
     string name_ar
+    string timezone "null: the organization's"
     bool is_default
+    int version
   }
   work_calendar_days {
     uuid work_calendar_id PK
     int weekday PK "ISO 1-7"
-    bool is_working
-    string start_time "time"
-    string end_time "time"
+    uuid organization_id FK
+    time start_time
+    time end_time
+  }
+  work_calendar_branches {
+    uuid branch_id PK
+    uuid organization_id FK
+    uuid work_calendar_id FK
   }
   public_holidays {
     uuid id PK
+    uuid organization_id FK
     uuid work_calendar_id FK
-    date holiday_date
     string name_en
     string name_ar
+    date starts_on
+    date ends_on
     bool is_half_day
+    int version
   }
   calendar_events {
     uuid id PK
     uuid organization_id FK
     string title
-    timestamptz starts_at
-    timestamptz ends_at
-    bool all_day
+    string description
+    string location
     string event_type "company, department, meeting, deadline"
     string visibility "organization, department, invitees"
+    uuid department_id FK "only for a department's"
     uuid organizer_user_id FK
-    string entity_type
-    uuid entity_id
+    string status "scheduled, cancelled"
+    timestamptz starts_at
+    timestamptz ends_at
+    date starts_on "all-day events only"
+    date ends_on "all-day events only"
+    int remind_minutes_before
+    timestamptz reminded_for
+    int version
   }
   event_attendees {
     uuid calendar_event_id PK
     uuid user_id PK
+    uuid organization_id FK
     string response "pending, accepted, declined"
+    timestamptz responded_at
   }
 ```
+
+**As built (P2-07, D-093; migration `21ca0019b658`):**
+
+- A weekday without a row in `work_calendar_days` is a day off.
+- Every reference between these tables, and to branches and departments, includes `organization_id`.
+- Unique: one default calendar in each organization (a partial index), one calendar for each branch, and one holiday starting on each day of a calendar.
+- Checks: hours, dates, and times in order; a holiday of 31 days at most; a half day of one day; a department exactly when the event is for one.
+- An all-day event has both its dates and the midnights around them (`starts_at`, `ends_at`), so an index on `(organization_id, starts_at)` serves every range.
+- A partial index serves the reminder job. `reminded_for` is the job's bookkeeping and is not audited.
+- `entity_type` and `entity_id`, which link an event to another module's record, come with the first module that needs them.
 
 ## 13. Search (module `search`, Phase 2)
 

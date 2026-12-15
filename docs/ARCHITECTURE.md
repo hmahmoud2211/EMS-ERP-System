@@ -249,6 +249,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Notifications (in-app, email; push without a gateway)         | `shared/services/notification_types.py` (types), `app_links.py` (routes), `modules/notifications` (recording, API, delivery) (D-091) | 2 (built) |
 | Live updates (WebSocket)                                       | `shared/services/live.py` (messages after the commit, Redis), `modules/notifications` (the socket) (D-091) | 2 (built) |
 | Files (presigned URLs, inspection, scanning, download history)  | `shared/services/files/` (D-092), `integrations/object_storage.py`, `integrations/clamav.py`, `modules/documents` (the `/files` API) | 2 (built) |
+| Working days, hours, and holidays                              | `modules/calendar/interface.py` (`work_schedule`, D-093)          | 2 (built) |
 | Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087), `shared/services/jobs.py` (module jobs, D-089) | 2 (built) |
 | Accounting posting interface                                   | `modules/finance/interface.py`                                  | 2     |
 
@@ -537,6 +538,7 @@ Beat schedules include approval escalation, document-expiry reminders, leave acc
 | `documents.delete_files` | `jobs.run`: files their records gave up, and uploads no record took within a day (D-092) | daily |
 | `documents.apply_retention` | `jobs.run`: retention policies that are due (D-092) | daily |
 | `documents.remind_of_expiry` | `jobs.run`: reminders before a document expires (D-092) | daily |
+| `calendar.remind_of_events` | `jobs.run`: reminders before an event starts, once per start (D-093) | every minute; a run left waiting longer is dropped |
 
 A module adds a beat entry by registering a `ScheduledJob` (`registry.scheduled_jobs`). Beat runs every one through the generic task `jobs.run`, named after the job, so modules never import the workers. A job must be safe to run twice or side by side.
 

@@ -302,6 +302,7 @@ Idempotency keys work alongside database unique constraints; they do not replace
 | Timestamp | ISO 8601 UTC with `Z` | `"2026-12-14T09:30:00Z"` |
 | Calendar date | `YYYY-MM-DD`, no timezone | `"2027-03-31"` |
 | Time of day | `HH:MM` in 24-hour format, interpreted in the referenced calendar's timezone | `"08:30"` |
+| Range of days | `start_date` and `end_date`, both included (`GET /calendar-days`, D-093) | `start_date=2027-03-01&end_date=2027-03-31` |
 | Timezone | IANA name | `"Africa/Cairo"` |
 | Duration | Integer minutes, with the unit in the name | `"labor_minutes": 450` |
 | Enums | Lowercase snake_case strings | `"pending_approval"` |

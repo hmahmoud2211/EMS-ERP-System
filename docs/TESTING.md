@@ -165,7 +165,12 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
   - `tests/support/clamav.py` is a fake scanner that speaks ClamAV's protocol over a real socket.
   - `tests/shared/files/` tests the inspection, the uploads, the downloads, and the jobs with a synthetic module that owns files. `app/modules/documents/tests/support.py` (`Library`) makes an organization's folders, documents, versions, and policies directly.
   - Time is never waited for: the jobs take `now` or `today`.
+- **Calendar** (from P2-07, D-093):
+  - `app/modules/calendar/tests/support.py` (`Agenda`) makes an organization's people, work calendars, holidays, and events directly. `ahead(days, hour)` gives a time relative to today, and the reminder job takes `now`, so no test waits or depends on the date it runs.
+  - `test_working_time.py` tests the working-day arithmetic as plain functions, one rule per case. `test_visibility.py` checks that an event's page, its place in the list, and `can_update` always agree.
+  - Endpoints under another record's path, such as a calendar's holidays, name it as `parent` in the access-matrix table (`tests/support/api.py`).
 - **Never run pytest beside another pytest run:** every session drops and recreates the same `<database>_test`, so a second run breaks the first one's database partway through.
+- **Keep the machine awake during a full run** (on macOS, `caffeinate -is scripts/ci/backend-checks.sh`). If it sleeps for longer than an access token lasts (15 minutes), the test that was running gets a correct `401` and fails.
 - **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.
 
 ## 6. Continuous Integration

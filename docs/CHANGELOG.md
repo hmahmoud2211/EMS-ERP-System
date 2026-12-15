@@ -2,6 +2,28 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-07, the calendar
+
+On branch `feature/calendar` (D-093).
+
+### Added
+
+- **Work calendars:** the working week with its hours, the branches that use it, and its public holidays, each organization's own. The first calendar is the default for every branch without another.
+- **Working days:** one calculation for every module, and `GET /calendar-days` for a range of days: the hours, the holidays, and how much of each day is worked.
+- **Events:** company, department, meeting, and deadline, timed or all day, for everyone, for a department, or only for the people invited. Invitees accept or decline.
+- **Reminders** up to two weeks before an event starts.
+- **API:** `/work-calendars`, their holidays, `/calendar-days`, and `/calendar-events` (17 endpoints).
+- **Permissions:** five `calendar` permissions, granted to the role templates (PERMISSIONS §5.1).
+- **Flag:** `module.calendar` (off until the Phase 2 gate).
+- **Notification types:** invited, no longer invited, moved, cancelled, and coming up.
+- **Job:** event reminders, every minute.
+- **Tables:** `work_calendars`, `work_calendar_days`, `work_calendar_branches`, `public_holidays`, `calendar_events`, and `event_attendees` (migration `21ca0019b658`).
+
+### Changed
+
+- The employee directory's entries include `user_id`, so that somebody can be invited from it. It is null for people without an account.
+- The synthetic seed adds a working week, Sunday to Thursday.
+
 ## 2026-12-15: P2-06, files and documents
 
 On branch `feature/documents` (D-092).

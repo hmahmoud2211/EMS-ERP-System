@@ -616,7 +616,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Decision:**
 
-- Links between records of the same organization are **composite foreign keys** on `(organization_id, <id>)`, which reference a `UNIQUE (organization_id, id)` on the target table. PostgreSQL then rejects a link into another organization, even if a service check were missed.
+- Links between records of the same organization are **composite foreign keys** on `(organization_id, <id>)`, which reference a `UNIQUE (organization_id, id)` on the target table. PostgreSQL then rejects a link into another organization, even if a service check were missed. A table whose primary key is itself composite, with no `id`, has nothing to link to and needs no such key (P2-07).
 - The foreign-key naming convention covers every column, `fk_<table>_<col_1>_…_<col_n>_<referred_table>`. The previous form used only the first column, so composite keys would collide.
 - Columns are ordered in the DDL with `id` first, then `organization_id`, `code`, and the business columns, and the status, timestamps, and `version` last (`sort_order` on the mixins).
 - The department tree uses a materialized path, `/<root id>/…/<own id>/`, with a `text_pattern_ops` index, so the `department` scope can select a subtree with one `LIKE` prefix query.
@@ -1700,6 +1700,34 @@ This file records technical decisions, interpretations of the rules, and owner-a
 **Extra dependencies:** `boto3` (the S3 API, with `types-boto3-s3` for type checking), and `Pillow` (decoding and encoding images).
 
 **Why:** SECURITY §11, requirements §19, Rule §12 (one upload service for every module), and Rule §16 (private buckets, safe uploads). Writing the inspected bytes ourselves closes the gap between checking a file and keeping it. Failing closed is the only safe answer when a scan was asked for.
+
+### D-093 · 2026-12-15 · Accepted — The calendar as built (P2-07)
+
+*Work calendars:*
+
+- **A work calendar** says which weekdays an organization works, and from when to when. A weekday without hours is a day off. Nothing is built in: each organization enters its own week and holidays (A-003).
+- **The first calendar is the default,** and applies to every branch without one of its own. Another can be made the default. The default can't be deleted (`409 calendar.default_calendar`).
+- **A branch uses one calendar at most.** `work_calendar_branches` links them, in place of the sketch's `branch_id`, so one calendar can serve several branches.
+- **Time zone:** a calendar can have its own. Without one, the organization's applies.
+- **Holidays** belong to a calendar, run up to 31 days, and may overlap. A half day is a single day. Two can't start on the same day in one calendar.
+- **Changes** to calendars and holidays need an organization-wide grant, and run one at a time in each organization, under an advisory lock.
+- **Working time** is one calculation for every module: `calendar.interface.work_schedule` for a branch and a range of days, and `GET /calendar-days` (up to 366 days). It gives each day's hours, holidays, and how much of it is worked (1, a half, or 0). A day covered by several holidays is off once. Without a calendar there is no answer, rather than a guess.
+
+*Events:*
+
+- **Types:** `company`, `department`, `meeting`, `deadline`. **Audience** (`visibility`): the organization, one department with those under it, or only the people invited.
+- **Who sees an event:** its audience, its organizer, and whoever is invited, also after declining. A holder of `calendar.events.manage` also sees the departments' events in reach. A meeting that only its invitees see stays theirs: no permission opens it.
+- **Who changes one:** its organizer, while they hold `calendar.events.create`, and holders of `calendar.events.manage` for the audience in reach. A manager never changes a private meeting.
+- **The scope of `calendar.events.create` is the audience somebody may address.** With `own`, they can invite people, but not post to a department or to everyone.
+- **All-day events are dates.** Their `starts_at` and `ends_at` are midnights in the organization's time zone, worked out when the event is saved, so one query finds both kinds. If the organization changes its time zone later, the dates stay and the midnights don't move.
+- **Invitations:** up to 200 active members. A new time asks everyone again. A new place is announced but keeps the answers. An answer doesn't change the event's version.
+- **Events are cancelled, never deleted,** so whoever planned for one still finds it. A past event can't be cancelled or answered (`409 calendar.event_over`).
+- **Notifications:** invited, no longer invited, moved, cancelled, and coming up. Only people who haven't declined hear of changes. Email and push name no event. The reminder sends no email by default, because it is due within minutes.
+- **The reminder job** runs every minute and reminds once per start, so an event that moves is reminded of again.
+
+**Deferred:** linking an event to another module's record (`entity_type`, `entity_id`: Phase 4, with tender deadlines), repeating events, rooms, outside calendars (Q-032), and the module's screens (P2-10).
+
+**Why:** attendance, leave, and service levels all need the same working-day arithmetic, so it lives below them. Requirements §22 ask for company events, meetings, and reminders.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 
