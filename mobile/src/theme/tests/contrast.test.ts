@@ -1,0 +1,64 @@
+import { contrastRatio, isHexColor, mix } from '../contrast';
+import { darkTokens } from '../tokens/dark';
+import { lightTokens } from '../tokens/light';
+import type { ColorTokens, ModeTokens } from '../types';
+
+describe('contrast arithmetic', () => {
+  it('matches the WCAG reference values', () => {
+    expect(contrastRatio('#000000', '#FFFFFF')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#FFFFFF', '#000000')).toBeCloseTo(21, 5);
+    expect(contrastRatio('#777777', '#777777')).toBe(1);
+    expect(contrastRatio('#777777', '#FFFFFF')).toBeCloseTo(4.48, 2);
+  });
+
+  it('mixes and validates colours', () => {
+    expect(mix('#000000', '#FFFFFF', 0)).toBe('#000000');
+    expect(mix('#000000', '#FFFFFF', 1)).toBe('#FFFFFF');
+    expect(mix('#000000', '#FFFFFF', 0.5)).toBe('#808080');
+    expect(isHexColor('#1E5AA8')).toBe(true);
+    for (const bad of ['1E5AA8', '#1E5AA', '#1E5AA8FF', 'blue', null, 42]) {
+      expect(isHexColor(bad)).toBe(false);
+    }
+  });
+});
+
+const TEXT = 4.5;
+const UI = 3;
+const SURFACES: (keyof ColorTokens)[] = [
+  'background',
+  'surface',
+  'surfaceElevated',
+  'surfaceMuted',
+  'primaryMuted',
+];
+
+// Every pair DESIGN_SYSTEM §3 requires, checked against WCAG AA.
+describe.each([
+  ['light', lightTokens],
+  ['dark', darkTokens],
+] as [string, ModeTokens][])('the %s theme', (_, { colors, status }) => {
+  it.each(SURFACES)('reads body text on %s', (surface) => {
+    expect(contrastRatio(colors.textPrimary, colors[surface])).toBeGreaterThanOrEqual(TEXT);
+    expect(contrastRatio(colors.textSecondary, colors[surface])).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  it('reads the primary colour as text and behind its own text', () => {
+    expect(contrastRatio(colors.onPrimary, colors.primary)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrastRatio(colors.primary, colors.surface)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrastRatio(colors.primary, colors.background)).toBeGreaterThanOrEqual(TEXT);
+  });
+
+  it('shows input borders, the focus ring, and the secondary colour at 3:1', () => {
+    for (const surface of ['background', 'surface', 'surfaceMuted'] as const) {
+      expect(contrastRatio(colors.borderStrong, colors[surface])).toBeGreaterThanOrEqual(UI);
+      expect(contrastRatio(colors.focusRing, colors[surface])).toBeGreaterThanOrEqual(UI);
+    }
+    expect(contrastRatio(colors.secondary, colors.surface)).toBeGreaterThanOrEqual(UI);
+  });
+
+  it.each(Object.keys(status))('reads the %s tone on its own background and on surface', (tone) => {
+    const { fg, bg } = status[tone as keyof typeof status];
+    expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrastRatio(fg, colors.surface)).toBeGreaterThanOrEqual(TEXT);
+  });
+});

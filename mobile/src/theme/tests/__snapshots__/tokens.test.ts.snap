@@ -1,0 +1,377 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`design tokens keeps the light and dark colours 1`] = `
+{
+  "chart": [
+    "#1E5AA8",
+    "#0F766E",
+    "#B45309",
+    "#7C3AED",
+    "#BE185D",
+    "#4D7C0F",
+  ],
+  "colors": {
+    "background": "#F5F7FA",
+    "border": "#D9E0E8",
+    "borderStrong": "#788799",
+    "focusRing": "#1E5AA8",
+    "onPrimary": "#FFFFFF",
+    "overlay": "rgba(15,23,42,0.48)",
+    "primary": "#1E5AA8",
+    "primaryMuted": "#E6EEF9",
+    "secondary": "#0F766E",
+    "surface": "#FFFFFF",
+    "surfaceElevated": "#FFFFFF",
+    "surfaceMuted": "#EEF2F6",
+    "textDisabled": "#94A3B8",
+    "textInverse": "#FFFFFF",
+    "textPrimary": "#0F172A",
+    "textSecondary": "#475569",
+  },
+  "status": {
+    "accent": {
+      "bg": "#E3F4F2",
+      "border": "#0F766E",
+      "fg": "#0F766E",
+    },
+    "danger": {
+      "bg": "#FCEBEB",
+      "border": "#B91C1C",
+      "fg": "#B91C1C",
+    },
+    "info": {
+      "bg": "#E6F2FA",
+      "border": "#0369A1",
+      "fg": "#0369A1",
+    },
+    "neutral": {
+      "bg": "#EEF2F6",
+      "border": "#475569",
+      "fg": "#475569",
+    },
+    "success": {
+      "bg": "#E8F5EC",
+      "border": "#147A3A",
+      "fg": "#147A3A",
+    },
+    "warning": {
+      "bg": "#FDF3E3",
+      "border": "#B45309",
+      "fg": "#B45309",
+    },
+  },
+}
+`;
+
+exports[`design tokens keeps the light and dark colours 2`] = `
+{
+  "chart": [
+    "#6EA8F5",
+    "#2DD4BF",
+    "#FBBF24",
+    "#A78BFA",
+    "#F472B6",
+    "#A3E635",
+  ],
+  "colors": {
+    "background": "#0B1220",
+    "border": "#2A3A52",
+    "borderStrong": "#61789A",
+    "focusRing": "#6EA8F5",
+    "onPrimary": "#0B1220",
+    "overlay": "rgba(0,0,0,0.6)",
+    "primary": "#6EA8F5",
+    "primaryMuted": "#16304F",
+    "secondary": "#2DD4BF",
+    "surface": "#111A2B",
+    "surfaceElevated": "#172338",
+    "surfaceMuted": "#1C2A40",
+    "textDisabled": "#5F6F86",
+    "textInverse": "#0B1220",
+    "textPrimary": "#E8EDF4",
+    "textSecondary": "#A9B6C8",
+  },
+  "status": {
+    "accent": {
+      "bg": "#0F2E2B",
+      "border": "#2DD4BF",
+      "fg": "#2DD4BF",
+    },
+    "danger": {
+      "bg": "#3B1616",
+      "border": "#F87171",
+      "fg": "#F87171",
+    },
+    "info": {
+      "bg": "#0E2C40",
+      "border": "#38BDF8",
+      "fg": "#38BDF8",
+    },
+    "neutral": {
+      "bg": "#1C2A40",
+      "border": "#A9B6C8",
+      "fg": "#A9B6C8",
+    },
+    "success": {
+      "bg": "#12301F",
+      "border": "#4ADE80",
+      "fg": "#4ADE80",
+    },
+    "warning": {
+      "bg": "#3A2A0E",
+      "border": "#FBBF24",
+      "fg": "#FBBF24",
+    },
+  },
+}
+`;
+
+exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and layout scales 1`] = `
+{
+  "elevation": {
+    "level0": {
+      "elevation": 0,
+      "shadowColor": "#0F172A",
+      "shadowOffset": {
+        "height": 0,
+        "width": 0,
+      },
+      "shadowOpacity": 0,
+      "shadowRadius": 0,
+    },
+    "level1": {
+      "elevation": 1,
+      "shadowColor": "#0F172A",
+      "shadowOffset": {
+        "height": 1,
+        "width": 0,
+      },
+      "shadowOpacity": 0.06,
+      "shadowRadius": 3,
+    },
+    "level2": {
+      "elevation": 3,
+      "shadowColor": "#0F172A",
+      "shadowOffset": {
+        "height": 2,
+        "width": 0,
+      },
+      "shadowOpacity": 0.08,
+      "shadowRadius": 8,
+    },
+    "level3": {
+      "elevation": 8,
+      "shadowColor": "#0F172A",
+      "shadowOffset": {
+        "height": 6,
+        "width": 0,
+      },
+      "shadowOpacity": 0.12,
+      "shadowRadius": 16,
+    },
+    "level4": {
+      "elevation": 12,
+      "shadowColor": "#0F172A",
+      "shadowOffset": {
+        "height": 8,
+        "width": 0,
+      },
+      "shadowOpacity": 0.16,
+      "shadowRadius": 24,
+    },
+  },
+  "iconSize": {
+    "emptyState": 64,
+    "lg": 24,
+    "md": 20,
+    "sm": 16,
+    "xl": 32,
+    "xs": 14,
+    "xxl": 48,
+  },
+  "layout": {
+    "breakpoints": {
+      "largeTablet": 900,
+      "tablet": 600,
+    },
+    "maxFontScale": {
+      "default": 1.6,
+      "dense": 1.3,
+    },
+    "maxFormWidth": 640,
+    "minTouchTarget": 44,
+    "screenGutter": 16,
+  },
+  "motion": {
+    "duration": {
+      "deliberate": 400,
+      "fast": 120,
+      "instant": 0,
+      "normal": 200,
+      "slow": 300,
+    },
+    "easing": {
+      "accelerate": [
+        0.3,
+        0,
+        1,
+        1,
+      ],
+      "decelerate": [
+        0,
+        0,
+        0,
+        1,
+      ],
+      "standard": [
+        0.2,
+        0,
+        0,
+        1,
+      ],
+    },
+  },
+  "radius": {
+    "lg": 12,
+    "md": 8,
+    "none": 0,
+    "pill": 999,
+    "sm": 4,
+    "xl": 16,
+  },
+  "spacing": {
+    "huge": 48,
+    "lg": 16,
+    "md": 12,
+    "none": 0,
+    "sm": 8,
+    "xl": 20,
+    "xs": 4,
+    "xxl": 24,
+    "xxs": 2,
+    "xxxl": 32,
+  },
+}
+`;
+
+exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and layout scales 2`] = `
+{
+  "level0": {},
+  "level1": {
+    "borderColor": "#2A3A52",
+    "borderWidth": 1,
+  },
+  "level2": {
+    "borderColor": "#2A3A52",
+    "borderWidth": 1,
+  },
+  "level3": {
+    "borderColor": "#2A3A52",
+    "borderWidth": 1,
+  },
+  "level4": {
+    "borderColor": "#2A3A52",
+    "borderWidth": 1,
+  },
+}
+`;
+
+exports[`design tokens keeps the type scale for both scripts 1`] = `
+{
+  "body": {
+    "fontFamily": "IBMPlexSans_400Regular",
+    "fontSize": 15,
+    "lineHeight": 22,
+  },
+  "bodyStrong": {
+    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontSize": 15,
+    "lineHeight": 22,
+  },
+  "caption": {
+    "fontFamily": "IBMPlexSans_400Regular",
+    "fontSize": 12,
+    "lineHeight": 16,
+  },
+  "display": {
+    "fontFamily": "IBMPlexSans_700Bold",
+    "fontSize": 32,
+    "lineHeight": 40,
+  },
+  "headline": {
+    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontSize": 24,
+    "lineHeight": 32,
+  },
+  "label": {
+    "fontFamily": "IBMPlexSans_500Medium",
+    "fontSize": 14,
+    "lineHeight": 20,
+  },
+  "micro": {
+    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontSize": 11,
+    "lineHeight": 16,
+  },
+  "subtitle": {
+    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontSize": 17,
+    "lineHeight": 24,
+  },
+  "title": {
+    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontSize": 20,
+    "lineHeight": 28,
+  },
+}
+`;
+
+exports[`design tokens keeps the type scale for both scripts 2`] = `
+{
+  "body": {
+    "fontFamily": "IBMPlexSansArabic_400Regular",
+    "fontSize": 15,
+    "lineHeight": 26,
+  },
+  "bodyStrong": {
+    "fontFamily": "IBMPlexSansArabic_600SemiBold",
+    "fontSize": 15,
+    "lineHeight": 26,
+  },
+  "caption": {
+    "fontFamily": "IBMPlexSansArabic_400Regular",
+    "fontSize": 12,
+    "lineHeight": 20,
+  },
+  "display": {
+    "fontFamily": "IBMPlexSansArabic_700Bold",
+    "fontSize": 32,
+    "lineHeight": 48,
+  },
+  "headline": {
+    "fontFamily": "IBMPlexSansArabic_600SemiBold",
+    "fontSize": 24,
+    "lineHeight": 38,
+  },
+  "label": {
+    "fontFamily": "IBMPlexSansArabic_500Medium",
+    "fontSize": 14,
+    "lineHeight": 24,
+  },
+  "micro": {
+    "fontFamily": "IBMPlexSansArabic_600SemiBold",
+    "fontSize": 11,
+    "lineHeight": 18,
+  },
+  "subtitle": {
+    "fontFamily": "IBMPlexSansArabic_600SemiBold",
+    "fontSize": 17,
+    "lineHeight": 28,
+  },
+  "title": {
+    "fontFamily": "IBMPlexSansArabic_600SemiBold",
+    "fontSize": 20,
+    "lineHeight": 32,
+  },
+}
+`;
