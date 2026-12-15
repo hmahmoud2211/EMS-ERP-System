@@ -2,7 +2,7 @@
 
 Each module adds its extensions in `register(registry)`, so lower layers never import higher ones.
 Registries hold code only. Database configuration may select registered entries but never adds
-behaviour. Further registries (approver resolvers, ...) come with their consumers.
+behaviour. Further registries (dashboard widgets, ...) come with their consumers.
 """
 
 from collections.abc import Awaitable, Callable
@@ -11,6 +11,8 @@ from typing import TYPE_CHECKING
 
 from fastapi import APIRouter, FastAPI
 
+from app.shared.services.approvables import ApprovalRegistry
+from app.shared.services.jobs import ScheduledJob
 from app.shared.services.numbering import NumberingRegistry
 from app.shared.services.outbox import EventRegistry
 
@@ -59,6 +61,10 @@ class ModuleRegistry:
     events: EventRegistry = field(default_factory=EventRegistry)
     # Each module's numbered document types, with their default formats (D-088).
     numbering: NumberingRegistry = field(default_factory=NumberingRegistry)
+    # Each module's approvable entity types and approver resolvers (D-089).
+    approvals: ApprovalRegistry = field(default_factory=ApprovalRegistry)
+    # Each module's beat jobs, by name (D-089).
+    scheduled_jobs: dict[str, ScheduledJob] = field(default_factory=dict)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
@@ -96,6 +102,15 @@ class ModuleRegistry:
                 msg = f"Feature flag {key!r} is already registered"
                 raise RegistryError(msg)
             self.feature_flags[key] = definition
+
+    def add_scheduled_job(self, module_id: str, job: ScheduledJob) -> None:
+        if job.module_id != module_id:
+            msg = f"Job {job.name!r} is outside module {module_id!r}"
+            raise RegistryError(msg)
+        if job.name in self.scheduled_jobs:
+            msg = f"Job {job.name!r} is already registered"
+            raise RegistryError(msg)
+        self.scheduled_jobs[job.name] = job
 
     def add_usage_check(self, target: str, check: UsageCheck) -> None:
         """Registers a check that `target` records (`<module>.<resource>`) are still in use."""

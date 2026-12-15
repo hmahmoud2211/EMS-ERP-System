@@ -60,3 +60,20 @@ def delete_expired_idempotency_keys() -> None:
 
     deleted = runtime.run_with_database(work)
     logger.info("idempotency keys cleaned", extra={"deleted": deleted})
+
+
+@celery_app.task(name="jobs.run")
+def run_scheduled_job(name: str) -> None:
+    """Runs a job a module registered (`registry.scheduled_jobs`). An unknown name is logged: the
+    module that scheduled it is no longer installed."""
+    registry = runtime.worker_registry()
+    job = registry.scheduled_jobs.get(name)
+    if job is None:
+        logger.warning("unknown scheduled job", extra={"job": name})
+        return
+
+    async def work(session_factory: SessionFactory) -> int:
+        return await job.run(session_factory, registry)
+
+    handled = runtime.run_with_database(work)
+    logger.info("scheduled job ran", extra={"job": name, "handled": handled})
