@@ -4,6 +4,7 @@ import {
   dynamicFormSchema,
   initialValues,
   parseFormDefinition,
+  toRequestValues,
 } from '@/components/dynamic-form';
 import { createI18n } from '@/localization/i18n';
 
@@ -48,6 +49,42 @@ const problems = (values: Record<string, unknown>, complete: boolean) => {
     (result.error?.issues ?? []).map((issue) => [issue.path.join('.'), issue.message]),
   );
 };
+
+const FILE_FORM = parseFormDefinition({
+  sections: [
+    {
+      key: 's',
+      fields: [{ key: 'quotes', type: 'file', label_en: 'Quotes', required: true, max_files: 2 }],
+    },
+  ],
+}) as DynamicFormDefinition;
+
+describe('a file field', () => {
+  const stored = [
+    { id: 'f-1', file_name: 'one.pdf', size_bytes: 10 },
+    { id: 'f-2', file_name: 'two.pdf', size_bytes: 20 },
+  ];
+  const sending = { key: 'k', fileId: null, name: 'new.pdf', size: 5, state: 'uploading' } as const;
+  const message = (quotes: unknown, complete = false) =>
+    dynamicFormSchema(t, FILE_FORM, { complete }).safeParse({ values: { quotes } }).error?.issues[0]
+      ?.message;
+
+  it('starts from the files the request has, and sends their ids', () => {
+    const values = initialValues(FILE_FORM, { quotes: ['f-2'] }, stored);
+    expect(values.quotes).toMatchObject([{ fileId: 'f-2', name: 'two.pdf', state: 'done' }]);
+    expect(toRequestValues(FILE_FORM, values)).toEqual({ quotes: ['f-2'] });
+    expect(toRequestValues(FILE_FORM, { quotes: [] })).toEqual({});
+  });
+
+  it('waits for its uploads, even for a draft', () => {
+    expect(message([])).toBeUndefined();
+    expect(message([], true)).toBe(t('validation.required'));
+    expect(message([sending])).toBe(t('validation.uploading'));
+    expect(message([{ ...sending, state: 'failed' }])).toBe(t('validation.uploadFailed'));
+    const three = ['a', 'b', 'c'].map((id) => ({ ...sending, fileId: id, state: 'done' }));
+    expect(message(three)).toBe(t('validation.tooManyFiles', { max: 2 }));
+  });
+});
 
 describe('a form definition from the server', () => {
   it('keeps the allowlisted fields and leaves out unknown types', () => {

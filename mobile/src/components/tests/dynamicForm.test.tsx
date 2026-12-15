@@ -84,7 +84,7 @@ function Host({ onValues }: { onValues: (values: Record<string, unknown>) => voi
     <DynamicForm
       definition={FORM}
       control={control}
-      sources={{ employee: source, department: source }}
+      sources={{ employee: source, department: source, filePurpose: 'approvals.attachment' }}
     />
   );
 }

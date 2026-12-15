@@ -21,6 +21,7 @@ export interface RequestDraft {
   stored: DynamicFormValues['values'];
   saved: Pick<RequestRead, 'id' | 'version'> | null;
   names: RequestRead['names'];
+  files: RequestRead['files'];
 }
 
 /** A new request of a type, under its form's published version; or one to change. */
@@ -45,6 +46,7 @@ export function useRequestFormScreen() {
       stored: request.data?.values ?? {},
       saved: request.data ? { id: request.data.id, version: request.data.version } : null,
       names: request.data?.names ?? {},
+      files: request.data?.files ?? [],
     };
   }, [editing, request.data, type.data, requestTypeId]);
   const titled = request.data?.request_type ?? type.data;

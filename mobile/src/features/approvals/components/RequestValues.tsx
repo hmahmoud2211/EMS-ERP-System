@@ -1,6 +1,13 @@
 import { useMemo } from 'react';
 
-import { AppCard, DetailRow, parseFormDefinition, walkFields } from '@/components';
+import {
+  AppCard,
+  DetailRow,
+  type DynamicField,
+  FileRow,
+  parseFormDefinition,
+  walkFields,
+} from '@/components';
 import { useLocalizedName } from '@/localization';
 
 import type { RequestRead } from '../api/approvalsApi';
@@ -8,7 +15,7 @@ import { useFieldValue } from '../hooks/useFieldValue';
 
 export interface RequestValuesProps {
   /** The request, or the one an approval carries: its values under the form they were given in. */
-  request: Pick<RequestRead, 'form' | 'values' | 'names'>;
+  request: Pick<RequestRead, 'form' | 'values' | 'names' | 'files'>;
 }
 
 const LTR_TYPES: ReadonlySet<string> = new Set(['email', 'phone']);
@@ -19,6 +26,10 @@ export function RequestValues({ request }: RequestValuesProps) {
   const shownValue = useFieldValue();
   const definition = useMemo(() => parseFormDefinition(request.form), [request.form]);
   if (definition === null) return null;
+  const filesOf = (field: DynamicField) => {
+    const ids: unknown = request.values[field.key];
+    return request.files.filter((file) => Array.isArray(ids) && ids.includes(file.id));
+  };
   const visible = new Set(
     walkFields(definition, request.values)
       .filter((state) => state.visible)
@@ -39,7 +50,11 @@ export function RequestValues({ request }: RequestValuesProps) {
             label={name(field.label_en ?? field.key, field.label_ar)}
             value={shownValue(field, request.values[field.key], request.names)}
             ltr={LTR_TYPES.has(field.type)}
-          />
+          >
+            {filesOf(field).length > 0
+              ? filesOf(field).map((file) => <FileRow key={file.id} file={file} />)
+              : undefined}
+          </DetailRow>
         ))}
       </AppCard>
     );

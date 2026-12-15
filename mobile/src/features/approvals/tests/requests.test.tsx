@@ -1,4 +1,6 @@
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { previewed } from '@tests/utils/fakeFileSystem';
+import { syntheticFile } from '@tests/utils/files';
 import { adminBootstrap, page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
@@ -7,6 +9,7 @@ import { Alert, type AlertButton } from 'react-native';
 
 import { saveSession } from '@/storage/sessionStorage';
 
+import type { RequestRead } from '../api/approvalsApi';
 import {
   APPROVAL,
   CATALOG,
@@ -97,6 +100,26 @@ describe('one request', () => {
     // In review it can't be changed, only withdrawn where the workflow allows it.
     expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Withdraw' })).toBeOnTheScreen();
+  });
+
+  it('opens the files attached to it', async () => {
+    const quotes = { key: 'quotes', type: 'file', label_en: 'Quotes', max_files: 3 };
+    const form = { id: 'form-1', version_no: 1, sections: [{ key: 's', fields: [quotes] }] };
+    const request = syntheticRequest({
+      form: form as unknown as RequestRead['form'],
+      values: { quotes: ['quote'] },
+      files: [syntheticFile('quote'), syntheticFile('other')],
+    });
+    answerApi(
+      requestsApi({
+        'get /generic-requests/req-1': ok(request),
+        'get /files/quote/download-url': ok({ url: 'https://storage.example.test/quote' }),
+      }),
+    );
+    await startApp('/requests/req-1');
+    await fireEvent.press(await screen.findByRole('button', { name: 'quote.pdf, 2.4 MB' }));
+    await waitFor(() => expect(previewed).toEqual(['file:///cache/opened-files/quote.pdf']));
+    expect(screen.queryByText('other.pdf')).toBeNull();
   });
 
   it('is withdrawn with a comment, at the version shown', async () => {

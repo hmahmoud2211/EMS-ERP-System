@@ -19,6 +19,7 @@ export {
   type FormValues,
   initialValues,
   isEmpty,
+  type StoredFile,
   toRequestValues,
   walkFields,
 } from './state';

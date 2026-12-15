@@ -7,6 +7,7 @@ import { FormCheckbox } from '../FormCheckbox';
 import { FormCurrencyField } from '../FormCurrencyField';
 import { FormDateField } from '../FormDateField';
 import { FormDateRangeField } from '../FormDateRangeField';
+import { FormFileUpload } from '../FormFileUpload';
 import { FormMultiSelect } from '../FormMultiSelect';
 import { FormRadioGroup } from '../FormRadioGroup';
 import { FormRecordPicker } from '../FormRecordPicker';
@@ -17,10 +18,13 @@ import { compareDecimals } from './decimals';
 import type { DynamicField } from './definition';
 import type { DynamicFormValues } from './schema';
 
-/** Where the people and departments a form may name are found: the caller's feature queries. */
+/** Where the people and departments a form may name are found, from the caller's feature queries,
+ * and where its files go. */
 export interface DynamicFormSources<Employee, Department> {
   employee: RecordSource<Employee>;
   department: RecordSource<Department>;
+  /** What its files are uploaded for, such as `approvals.attachment`. */
+  filePurpose: string;
 }
 
 export interface DynamicFieldInputProps<Employee, Department> {
@@ -109,6 +113,10 @@ export function DynamicFieldInput<Employee, Department>({
       return <FormCheckbox {...common} description={helper} />;
     case 'switch':
       return <FormSwitch {...common} description={helper} />;
+    case 'file':
+      return (
+        <FormFileUpload {...common} purpose={sources.filePurpose} maxFiles={field.max_files ?? 1} />
+      );
     case 'employee':
       return (
         <FormRecordPicker

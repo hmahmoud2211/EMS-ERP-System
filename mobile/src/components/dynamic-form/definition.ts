@@ -22,6 +22,7 @@ export const FIELD_TYPES = [
   'switch',
   'employee',
   'department',
+  'file',
 ] as const;
 export type FieldType = (typeof FIELD_TYPES)[number];
 
@@ -76,6 +77,7 @@ const field = z.object({
   options: z.array(option).nullish(),
   searchable: z.boolean().nullish(),
   max_items: z.number().int().positive().nullish(),
+  max_files: z.number().int().min(1).max(10).nullish(),
 });
 
 export type DynamicField = z.infer<typeof field>;

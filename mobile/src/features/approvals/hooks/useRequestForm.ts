@@ -17,12 +17,12 @@ import { useEmployeeSource } from '@/features/employees';
 import { useDepartmentSource } from '@/features/organizations';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { useStepUpMutation } from '@/hooks/useStepUpMutation';
-import { useLocalizedName } from '@/localization';
 import { useApiForm } from '@/validation/useApiForm';
 
 import { type RequestRead, requestsApi } from '../api/approvalsApi';
 import { AFTER_APPROVAL_ACTION } from './useApprovalQueries';
 import type { RequestDraft } from './useRequestFormScreen';
+import { useValueLabels } from './useValueLabels';
 
 /** Back to the request's page, which was open when editing; a new one takes the form's place. */
 function leave(requestId: string, editing: boolean) {
@@ -38,7 +38,6 @@ function leave(requestId: string, editing: boolean) {
 export function useRequestForm(draft: RequestDraft) {
   const { t } = useTranslation();
   const toast = useToast();
-  const name = useLocalizedName();
   const { definition } = draft;
   const [saved, setSaved] = useState(draft.saved);
   const create = useStepUpMutation(requestsApi.create, AFTER_APPROVAL_ACTION);
@@ -56,7 +55,9 @@ export function useRequestForm(draft: RequestDraft) {
     (translate: TFunction) => dynamicFormSchema(translate, definition, { complete: false }),
     [definition],
   );
-  const [defaultValues] = useState(() => ({ values: initialValues(definition, draft.stored) }));
+  const [defaultValues] = useState(() => ({
+    values: initialValues(definition, draft.stored, draft.files),
+  }));
   const { form, formError, submitWith } = useApiForm<DynamicFormValues>({
     schema,
     defaultValues,
@@ -94,20 +95,14 @@ export function useRequestForm(draft: RequestDraft) {
     toast(t('approvals.done.submit'));
     leave(id, draft.saved !== null);
   }, isStepUpCancelled);
-  const labels = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries(draft.stored).flatMap(([key, value]) => {
-          const named = typeof value === 'string' ? draft.names[value] : undefined;
-          return named ? [[key, name(named.name_en, named.name_ar)]] : [];
-        }),
-      ),
-    [draft, name],
-  );
   return {
     control: form.control,
-    sources: { employee: useEmployeeSource(), department: useDepartmentSource() },
-    valueLabels: labels,
+    sources: {
+      employee: useEmployeeSource(),
+      department: useDepartmentSource(),
+      filePurpose: 'approvals.attachment',
+    },
+    valueLabels: useValueLabels(draft),
     formError,
     save: () => void save(),
     submit: () => void submit(),

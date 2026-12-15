@@ -1,5 +1,7 @@
 import type { TFunction } from 'i18next';
 
+import { isUploadList, uploadProblem } from '@/utils/uploads';
+
 import { compareDecimals, normalDecimal } from './decimals';
 import type { DynamicField } from './definition';
 import type { MoneyValue, RangeValue } from './state';
@@ -57,9 +59,19 @@ export function checkValue(field: DynamicField, value: unknown, t: TFunction): F
       const chosen = Array.isArray(value) ? value.length : 0;
       return max && chosen > max ? { message: t('validation.tooManyChoices', { max }) } : null;
     }
+    case 'file':
+      return checkFiles(value, field.max_files ?? 1, t);
     default:
       return null;
   }
+}
+
+function checkFiles(value: unknown, max: number, t: TFunction): FieldProblem | null {
+  if (!isUploadList(value)) return null;
+  if (value.length > max) return { message: t('validation.tooManyFiles', { max }) };
+  const problem = uploadProblem(value);
+  if (problem === null) return null;
+  return { message: t(`validation.${problem === 'failed' ? 'uploadFailed' : 'uploading'}`) };
 }
 
 function checkMoney(field: DynamicField, money: MoneyValue, t: TFunction): FieldProblem | null {

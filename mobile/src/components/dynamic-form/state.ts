@@ -1,3 +1,5 @@
+import { isUploadList, storedUploads, uploadedIds } from '@/utils/uploads';
+
 import { evaluate, type Facts, factKindOf } from './conditions';
 import { normalDecimal } from './decimals';
 import { allFields, type DynamicField, type DynamicFormDefinition } from './definition';
@@ -5,7 +7,8 @@ import { allFields, type DynamicField, type DynamicFormDefinition } from './defi
 /**
  * A dynamic form's values as the form holds them, by field key: text, numbers, and amounts as
  * typed strings; `{ amount, currency }`; `{ start, end }` calendar dates; option values; booleans;
- * and record ids. `toRequestValues` turns them into what the API stores (D-090).
+ * record ids; and files as `UploadItem`s. `toRequestValues` turns them into what the API stores
+ * (D-090).
  */
 export type FormValues = Record<string, unknown>;
 export interface MoneyValue {
@@ -61,15 +64,25 @@ export function walkFields(form: DynamicFormDefinition, values: FormValues): Fie
   });
 }
 
-/** The form's starting values: a stored request's, else each type's empty value. */
-export function initialValues(form: DynamicFormDefinition, stored: FormValues = {}): FormValues {
+export type StoredFile = Parameters<typeof storedUploads>[0][number];
+
+/** The form's starting values: a stored request's, with its files, else each type's empty value. */
+export function initialValues(
+  form: DynamicFormDefinition,
+  stored: FormValues = {},
+  files: readonly StoredFile[] = [],
+): FormValues {
   return Object.fromEntries(
-    allFields(form).map((field) => [field.key, initialValue(field, stored[field.key])]),
+    allFields(form).map((field) => [field.key, initialValue(field, stored[field.key], files)]),
   );
 }
 
-function initialValue(field: DynamicField, value: unknown): unknown {
+function initialValue(field: DynamicField, value: unknown, files: readonly StoredFile[]): unknown {
   switch (field.type) {
+    case 'file': {
+      const ids: unknown[] = Array.isArray(value) ? value : [];
+      return storedUploads(files.filter((file) => ids.includes(file.id)));
+    }
     case 'currency': {
       const money = isRecord(value) ? value : {};
       const currency = typeof money.currency === 'string' ? money.currency : field.currencies?.[0];
@@ -110,6 +123,7 @@ export function toRequestValues(form: DynamicFormDefinition, values: FormValues)
 }
 
 function sendable(field: DynamicField, value: unknown): unknown {
+  if (field.type === 'file') return isUploadList(value) ? uploadedIds(value) : [];
   if (field.type === 'number' && typeof value === 'string') return normalDecimal(value);
   if (typeof value === 'string') return value.trim();
   if (field.type === 'currency' && isRecord(value)) {
