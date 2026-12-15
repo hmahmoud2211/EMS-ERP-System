@@ -77,14 +77,18 @@ function currencyDigits(currency: string): number {
   return digits;
 }
 
-/** "1500.5000" as "1500.50": the API stores four decimals, and only zeros are left out. */
+/**
+ * "1500.5000" and "1500.5" as "1500.50": at least the currency's own decimals, so that an amount
+ * reads the same wherever it is shown. Only zeros are added or left out.
+ */
 function trimAmount(amount: string, currency: string): string {
-  const [whole = '', fraction] = amount.trim().split('.');
-  if (fraction === undefined) return amount;
+  if (!DECIMAL_STRING.test(amount.trim())) return amount;
+  const [whole = '', fraction = ''] = amount.trim().split('.');
   const least = currencyDigits(currency);
   let end = fraction.length;
   while (end > least && fraction[end - 1] === '0') end -= 1;
-  return end === 0 ? whole : `${whole}.${fraction.slice(0, end)}`;
+  const shown = fraction.slice(0, end).padEnd(least, '0');
+  return shown ? `${whole}.${shown}` : whole;
 }
 
 /**

@@ -63,7 +63,9 @@ describe('decimal strings and money', () => {
     expect(formatMoney('1500.0000', 'JPY', english)).toBe('JPY 1,500');
     expect(formatMoney('1500.1250', 'KWD', english)).toBe('KWD 1,500.125');
     expect(formatMoney('0.1234', 'EGP', english)).toBe('EGP 0.1234');
-    expect(formatMoney('1500', 'EGP', english)).toBe('EGP 1,500');
+    expect(formatMoney('1500', 'EGP', english)).toBe('EGP 1,500.00');
+    expect(formatMoney('-1500.5', 'EGP', english)).toBe('EGP -1,500.50');
+    expect(formatMoney('1500', 'JPY', english)).toBe('JPY 1,500');
     expect(formatMoney('n/a', 'not a code', english)).toBe('not a code n/a');
   });
 
