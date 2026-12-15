@@ -2,7 +2,8 @@
   "hub": {
     "intro": "How this organization works, and how its documents are numbered and kept.",
     "general": "General",
-    "documents": "Numbering and documents"
+    "documents": "Numbering and documents",
+    "requests": "Requests and approvals"
   },
   "modules": {
     "title": "Modules",
@@ -92,17 +93,6 @@
     "intro": "How each kind of document is numbered in this organization.",
     "empty": "Nothing is numbered yet",
     "next": "Next: {{number}}",
-    "types": {
-      "approvals": {
-        "generic_request": "Requests"
-      },
-      "documents": {
-        "document": "Documents"
-      },
-      "finance": {
-        "journal_entry": "Journal entries"
-      }
-    },
     "format": "Format",
     "prefix": "Prefix",
     "prefixHelper": "Letters, digits, and - / _ . Use {YYYY} or {YY} for the year, {MM} for the month, and {FY} for the fiscal year.",

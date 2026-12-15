@@ -1,7 +1,7 @@
 import type { QueryKey } from '@tanstack/react-query';
 import { useTranslation } from 'react-i18next';
 
-import { apiErrorMessage } from '@/api';
+import { apiProblemMessage } from '@/api';
 import { useToast } from '@/components';
 
 import type { ActionHeaders } from './useActionKey';
@@ -35,7 +35,7 @@ export function useRecordAction<Variables>(
     try {
       await mutation.mutateAsync(action.send);
     } catch (error) {
-      if (!isStepUpCancelled(error)) toast(apiErrorMessage(error, t));
+      if (!isStepUpCancelled(error)) toast(apiProblemMessage(error, t));
       return false;
     }
     toast(action.done);

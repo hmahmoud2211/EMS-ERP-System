@@ -16,6 +16,7 @@ export interface SelectOption<Value extends string = string> {
   /** Translated. */
   label: string;
   description?: string;
+  icon?: AppIconName;
 }
 
 export interface SelectFieldProps<Value extends string> {
@@ -106,6 +107,7 @@ export function SelectField<Value extends string>({
             <ListItem
               title={item.label}
               subtitle={item.description}
+              icon={item.icon}
               selected={item.value === value}
               onPress={() => {
                 close();

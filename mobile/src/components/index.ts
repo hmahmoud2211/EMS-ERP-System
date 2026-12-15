@@ -16,12 +16,25 @@ export { ChoiceButton, type ChoiceButtonProps } from './ChoiceButton';
 export { ChoiceRow, type ChoiceRowProps } from './ChoiceRow';
 export { ChoiceSheet, type ChoiceSheetProps, type SheetChoice } from './ChoiceSheet';
 export { CodeAndNames, type CodeAndNamesProps } from './CodeAndNames';
+export {
+  type ConditionFact,
+  conditionField,
+  type ConditionValues,
+  FormCondition,
+  type FormConditionProps,
+  NO_CONDITION,
+  toCondition,
+  toConditionValues,
+  useConditionText,
+} from './condition-editor';
 export { DASHBOARD_COLUMNS, DashboardGrid, type DashboardGridProps } from './DashboardGrid';
 export { DashboardWidget, type DashboardWidgetProps } from './DashboardWidget';
 export { DataList, type DataListProps } from './DataList';
 export { DateField, type DateFieldProps } from './DateField';
 export { DetailRow, type DetailRowProps } from './DetailRow';
 export {
+  compareDecimals,
+  type Condition,
   dynamicApiFields,
   type DynamicField,
   DynamicForm,
@@ -30,7 +43,11 @@ export {
   dynamicFormSchema,
   type DynamicFormSources,
   type DynamicFormValues,
+  factKindOf,
+  FIELD_TYPES,
+  type FieldType,
   initialValues,
+  normalDecimal,
   parseFormDefinition,
   toRequestValues,
   walkFields,
@@ -95,4 +112,5 @@ export { StateMessage, type StateMessageProps } from './states/StateMessage';
 export { UpgradeRequiredState } from './states/UpgradeRequiredState';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 export { StepUpSheet, type StepUpSecret, type StepUpSheetProps } from './StepUpSheet';
+export { VersionList, type VersionListProps } from './VersionList';
 export { UploadRow, type UploadRowProps } from './UploadRow';

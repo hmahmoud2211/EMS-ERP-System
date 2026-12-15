@@ -10,6 +10,8 @@ export interface CodeAndNamesProps<Values extends FieldValues> {
   code?: Path<Values> | null;
   /** The code can't change once the record exists. */
   codeLocked?: boolean;
+  /** A lower-case code (`systemCodeField`), such as a workflow's. */
+  systemCode?: boolean;
   english?: Path<Values>;
   arabic?: Path<Values>;
   /** Translated labels for the names, such as "Title in English". */
@@ -21,11 +23,17 @@ export function CodeAndNames<Values extends FieldValues>({
   control,
   code = 'code' as Path<Values>,
   codeLocked = false,
+  systemCode = false,
   english = 'name_en' as Path<Values>,
   arabic = 'name_ar' as Path<Values>,
   labels,
 }: CodeAndNamesProps<Values>) {
   const { t } = useTranslation();
+  const codeHelper = codeLocked
+    ? 'records.fields.codeLocked'
+    : systemCode
+      ? 'records.fields.systemCodeHelper'
+      : 'records.fields.codeHelper';
   return (
     <>
       {code && (
@@ -33,10 +41,10 @@ export function CodeAndNames<Values extends FieldValues>({
           control={control}
           name={code}
           label={t('records.fields.code')}
-          helper={t(codeLocked ? 'records.fields.codeLocked' : 'records.fields.codeHelper')}
+          helper={t(codeHelper)}
           editable={!codeLocked}
           required
-          autoCapitalize="characters"
+          autoCapitalize={systemCode ? 'none' : 'characters'}
           autoComplete="off"
           ltr
         />

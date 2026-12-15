@@ -8,7 +8,7 @@ import { usePermissions } from '@/permissions';
 import type { TreeRow } from '@/utils/recordTree';
 
 import type { DepartmentRead } from '../api/structureApi';
-import { useAllDepartments } from './useStructureQueries';
+import { departments } from './useStructureQueries';
 
 /** The departments as an outline (`organizations.view`), searched on the device. */
 export function useDepartmentsScreen() {
@@ -17,7 +17,7 @@ export function useDepartmentsScreen() {
   const { can } = usePermissions();
   const allowed = can('organizations.view');
   const { search, query, toggle } = useRecordTree(
-    useAllDepartments(allowed),
+    departments.useAll(allowed),
     (department) => department.parent?.id,
   );
   return {

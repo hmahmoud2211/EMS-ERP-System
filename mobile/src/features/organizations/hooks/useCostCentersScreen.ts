@@ -8,7 +8,7 @@ import { usePermissions } from '@/permissions';
 import type { TreeRow } from '@/utils/recordTree';
 
 import type { CostCenterRead } from '../api/structureApi';
-import { useAllCostCenters } from './useStructureQueries';
+import { costCenters } from './useStructureQueries';
 
 /** The cost centers as an outline, searched on the device; changing one needs its own grant. */
 export function useCostCentersScreen() {
@@ -18,7 +18,7 @@ export function useCostCentersScreen() {
   const allowed = can('organizations.view');
   const manages = can('organizations.cost_centers.manage');
   const { search, query, toggle } = useRecordTree(
-    useAllCostCenters(allowed),
+    costCenters.useAll(allowed),
     (center) => center.parent?.id,
   );
   return {

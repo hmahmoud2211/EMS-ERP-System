@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { fetchAllPages } from './fetchAllPages';
 import { createQueryKeys } from './queryKeys';
 import type { RecordOption, RecordSource } from './recordSource';
 import type { ListFilters, ResourceApi } from './resourceApi';
@@ -21,6 +22,16 @@ export function resourceQueries<ListItem, Read>(
       return useInfiniteListQuery({
         queryKey: keys.list({ term, ...filters }),
         fetchPage: (request) => api.list(term, request, filters),
+        enabled,
+      });
+    },
+    /** Every record matching `filters`, for a short list shown or searched whole, such as a tree
+     * of departments. */
+    useAll(enabled = true, filters: ListFilters = {}) {
+      return useQuery({
+        queryKey: [...keys.lists(), 'all', filters],
+        queryFn: ({ signal }) =>
+          fetchAllPages((request) => api.list('', request, { limit: 100, ...filters }), signal),
         enabled,
       });
     },

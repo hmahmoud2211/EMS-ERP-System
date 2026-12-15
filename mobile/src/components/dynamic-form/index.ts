@@ -1,5 +1,5 @@
 export { checkValue, type FieldProblem } from './checks';
-export { evaluate, type FactKind, type Truth } from './conditions';
+export { evaluate, type FactKind, factKindOf, type Truth } from './conditions';
 export { compareDecimals, normalDecimal } from './decimals';
 export {
   allFields,

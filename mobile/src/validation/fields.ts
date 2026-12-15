@@ -5,6 +5,7 @@ import { toWesternDigits } from '@/localization';
 
 // The API's own formats (`app.shared.schemas.fields`), so most mistakes show before sending.
 const CODE = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
+const SYSTEM_CODE = /^[a-z][a-z0-9_]{1,59}$/;
 const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 const PHONE = /^\+?[0-9 ()-]{5,30}$/;
 
@@ -25,6 +26,11 @@ export function optionalText(t: TFunction, max: number) {
 /** A record's code, such as a branch's or a department's: `^[A-Za-z0-9][A-Za-z0-9._-]*$`. */
 export function codeField(t: TFunction, max = 20) {
   return requiredText(t, max).regex(CODE, t('validation.code'));
+}
+
+/** A code the system itself goes by, such as a workflow's: `^[a-z][a-z0-9_]{1,59}$`. */
+export function systemCodeField(t: TFunction) {
+  return requiredText(t, 60).regex(SYSTEM_CODE, t('validation.systemCode'));
 }
 
 /** An email address; `required: false` lets it stay empty. */

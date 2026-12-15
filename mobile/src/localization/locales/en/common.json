@@ -66,7 +66,8 @@
       "nameEn": "Name in English",
       "nameAr": "Name in Arabic",
       "status": "Status",
-      "codeLocked": "The code can't be changed."
+      "codeLocked": "The code can't be changed.",
+      "systemCodeHelper": "Lower-case letters, digits, and _ . It can’t change later."
     },
     "confirm": {
       "activateTitle": "Activate {{name}}?",
@@ -87,7 +88,18 @@
       "expand": "Show what's under {{name}}",
       "collapse": "Hide what's under {{name}}"
     },
-    "activeHelper": "Switched off, it stays on the records that use it but can't be chosen for new ones."
+    "activeHelper": "Switched off, it stays on the records that use it but can't be chosen for new ones.",
+    "kinds": {
+      "approvals": {
+        "generic_request": "Requests"
+      },
+      "documents": {
+        "document": "Documents"
+      },
+      "finance": {
+        "journal_entry": "Journal entries"
+      }
+    }
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -222,7 +234,8 @@
     "uploading": "Wait until the files are uploaded.",
     "uploadFailed": "A file wasn't uploaded. Try it again or remove it.",
     "tooManyFiles": "Attach up to {{max}} files.",
-    "range": "Enter a whole number from {{min}} to {{max}}."
+    "range": "Enter a whole number from {{min}} to {{max}}.",
+    "systemCode": "Use lower-case letters, digits, and _ only, starting with a letter."
   },
   "home": {
     "greeting": "Welcome, {{name}}",
@@ -482,5 +495,57 @@
     "cameraRefused": "The app can't use the camera. Allow it in the device's settings.",
     "waiting": "The file is being checked. Try again in a few minutes.",
     "openHint": "Opens the file"
+  },
+  "conditions": {
+    "match": {
+      "all": "When all of these are true",
+      "any": "When any of these is true",
+      "other": "As set elsewhere"
+    },
+    "elsewhere": "A condition set elsewhere",
+    "elsewhereHelper": "This condition has parts that can’t be shown here. It is kept as it is unless you choose another.",
+    "fact": "What to check",
+    "op": "Comparison",
+    "value": "Value",
+    "values": "Values",
+    "currency": "In currency",
+    "add": "Add a condition",
+    "remove": "Remove this condition",
+    "and": " and ",
+    "or": " or ",
+    "ops": {
+      "gte": "Is at least",
+      "gt": "Is more than",
+      "lte": "Is at most",
+      "lt": "Is less than",
+      "eq": "Is",
+      "ne": "Is not",
+      "in": "Is one of",
+      "not_in": "Is none of",
+      "on": "Is on",
+      "off": "Is off"
+    },
+    "sentences": {
+      "gte": "{{fact}} is at least {{value}}",
+      "gt": "{{fact}} is more than {{value}}",
+      "lte": "{{fact}} is at most {{value}}",
+      "lt": "{{fact}} is less than {{value}}",
+      "eq": "{{fact}} is {{value}}",
+      "ne": "{{fact}} is not {{value}}",
+      "in": "{{fact}} is one of: {{value}}",
+      "not_in": "{{fact}} is none of: {{value}}",
+      "on": "{{fact}} is on",
+      "off": "{{fact}} is off"
+    }
+  },
+  "versions": {
+    "title": "Versions",
+    "number": "Version {{number}}",
+    "published": "Published {{date}}",
+    "openDraft": "Edit the draft",
+    "newDraft": "Change it in a new draft",
+    "publish": "Publish",
+    "publishTitle": "Publish this version?",
+    "publishedNow": "Published"
   }
 }

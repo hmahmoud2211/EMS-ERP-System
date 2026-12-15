@@ -4,16 +4,16 @@ import { useTranslation } from 'react-i18next';
 import type { ActionItem } from '@/components';
 import { type AppRoute, ROUTES } from '@/config/routes';
 import { useFormatters } from '@/localization';
+import { useRecordKindTitle } from '@/hooks/useRecordKindTitle';
 import { usePermissions } from '@/permissions';
 
-import { useDocumentTypeTitle } from './useDocumentTypeTitle';
 import { useSequenceQuery } from './useSettingsQueries';
 
 /** One kind of document's numbers: their format, and the next one of each series. */
 export function useSequenceScreen() {
   const { t } = useTranslation();
   const format = useFormatters();
-  const typeTitle = useDocumentTypeTitle();
+  const typeTitle = useRecordKindTitle();
   const { can } = usePermissions();
   const { documentType = '' } = useLocalSearchParams<{ documentType: string }>();
   const allowed = can('settings.view');

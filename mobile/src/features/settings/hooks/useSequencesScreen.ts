@@ -3,16 +3,16 @@ import { useTranslation } from 'react-i18next';
 
 import { wholeListQuery } from '@/api';
 import { ROUTES } from '@/config/routes';
+import { useRecordKindTitle } from '@/hooks/useRecordKindTitle';
 import { usePermissions } from '@/permissions';
 
 import type { SequenceRead } from '../api/sequencesApi';
-import { useDocumentTypeTitle } from './useDocumentTypeTitle';
 import { useSequencesQuery } from './useSettingsQueries';
 
 /** Every kind of document the organization numbers, with what its next number looks like. */
 export function useSequencesScreen() {
   const { t } = useTranslation();
-  const title = useDocumentTypeTitle();
+  const title = useRecordKindTitle();
   const { can } = usePermissions();
   const allowed = can('settings.view');
   const query = useSequencesQuery(allowed);

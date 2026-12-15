@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useToast } from '@/components';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { useStepUpMutation } from '@/hooks/useStepUpMutation';
+import { useRecordKindTitle } from '@/hooks/useRecordKindTitle';
 import { usePermissions } from '@/permissions';
 import { useApiForm } from '@/validation/useApiForm';
 
@@ -15,7 +16,6 @@ import {
   toFormatBody,
   toFormatValues,
 } from '../schemas/sequenceSchemas';
-import { useDocumentTypeTitle } from './useDocumentTypeTitle';
 import { settingsKeys, useSequenceQuery } from './useSettingsQueries';
 
 const RESETS: readonly ResetPolicy[] = ['never', 'yearly', 'fiscal_year'];
@@ -24,7 +24,7 @@ const RESETS: readonly ResetPolicy[] = ['never', 'yearly', 'fiscal_year'];
 export function useSequenceFormatScreen() {
   const { t } = useTranslation();
   const toast = useToast();
-  const typeTitle = useDocumentTypeTitle();
+  const typeTitle = useRecordKindTitle();
   const { can } = usePermissions();
   const { documentType = '' } = useLocalSearchParams<{ documentType: string }>();
   const allowed = can('settings.sequences.manage');

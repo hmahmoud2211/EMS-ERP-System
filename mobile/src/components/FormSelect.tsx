@@ -10,6 +10,8 @@ export interface FormSelectProps<Values extends FieldValues, Value extends strin
   control: Control<Values>;
   name: Path<Values>;
   required?: boolean;
+  /** Told once the user has chosen, such as to clear what another choice led to. */
+  onChosen?: (value: Value) => void;
 }
 
 /** A React Hook Form choice from a short list, with its label and error (DESIGN_SYSTEM §9). */
@@ -18,6 +20,7 @@ export function FormSelect<Values extends FieldValues, Value extends string>({
   name,
   label,
   required = false,
+  onChosen,
   ...props
 }: FormSelectProps<Values, Value>) {
   return (
@@ -31,7 +34,10 @@ export function FormSelect<Values extends FieldValues, Value extends string>({
             label={label}
             required={required}
             value={(field.value as Value | null | undefined) ?? null}
-            onChange={field.onChange}
+            onChange={(value) => {
+              field.onChange(value);
+              onChosen?.(value);
+            }}
             invalid={error !== undefined}
           />
         </FormFieldFrame>

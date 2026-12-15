@@ -5,7 +5,7 @@ import { type DefaultValues, type FieldValues, type Path, useForm } from 'react-
 import { useTranslation } from 'react-i18next';
 import type { z } from 'zod';
 
-import { apiErrorMessage } from '@/api';
+import { apiProblemMessage } from '@/api';
 
 import { applyApiFieldErrors } from './applyApiFieldErrors';
 
@@ -60,7 +60,7 @@ export function useApiForm<Values extends FieldValues>({
       } catch (error) {
         if (handled?.(error)) return;
         if (!applyApiFieldErrors(error, form.setError, apiFields)) {
-          setFormError(apiErrorMessage(error, t));
+          setFormError(apiProblemMessage(error, t));
         }
       }
     });

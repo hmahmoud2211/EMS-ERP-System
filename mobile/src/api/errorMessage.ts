@@ -15,3 +15,10 @@ export function apiErrorMessage(error: unknown, t: TFunction): string {
   if (error.status !== null && error.status >= 500) return t('errors.server');
   return t('errors.unexpected');
 }
+
+/** The same, with the first problem the API names, for where no field of a form shows it. */
+export function apiProblemMessage(error: unknown, t: TFunction): string {
+  const [problem] = isApiError(error) ? error.details : [];
+  const message = apiErrorMessage(error, t);
+  return problem ? `${message} ${problem.message}` : message;
+}

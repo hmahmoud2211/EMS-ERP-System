@@ -1,3 +1,4 @@
+export { useCurrencyOptions } from './hooks/useCurrencyOptions';
 export { BrandingScreen } from './screens/BrandingScreen';
 export { CurrenciesScreen } from './screens/CurrenciesScreen';
 export { FeatureFlagsScreen } from './screens/FeatureFlagsScreen';

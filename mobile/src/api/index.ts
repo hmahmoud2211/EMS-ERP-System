@@ -1,7 +1,7 @@
 export { type Bootstrap, bootstrapSchema, fetchBootstrap } from './bootstrap';
 export { api, apiClient, type ApiClient, createApiClient } from './client';
 export { liveUrl, serverHost } from './config';
-export { apiErrorMessage } from './errorMessage';
+export { apiErrorMessage, apiProblemMessage } from './errorMessage';
 export { ApiError, type ApiErrorKind, type ApiFieldError, isApiError, toApiError } from './errors';
 export { IDEMPOTENCY_HEADER, idempotencyHeaders, newIdempotencyKey } from './idempotency';
 export { type FileRead, filesApi, type LocalFile, type UploadOptions } from './files';

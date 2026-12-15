@@ -23,8 +23,9 @@ import type { DynamicFormValues } from './schema';
 export interface DynamicFormSources<Employee, Department> {
   employee: RecordSource<Employee>;
   department: RecordSource<Department>;
-  /** What its files are uploaded for, such as `approvals.attachment`. */
-  filePurpose: string;
+  /** What its files are uploaded for, such as `approvals.attachment`; null where none may be
+   * added, as in a preview. */
+  filePurpose: string | null;
 }
 
 export interface DynamicFieldInputProps<Employee, Department> {
@@ -115,7 +116,12 @@ export function DynamicFieldInput<Employee, Department>({
       return <FormSwitch {...common} description={helper} />;
     case 'file':
       return (
-        <FormFileUpload {...common} purpose={sources.filePurpose} maxFiles={field.max_files ?? 1} />
+        <FormFileUpload
+          {...common}
+          purpose={sources.filePurpose ?? ''}
+          maxFiles={field.max_files ?? 1}
+          disabled={disabled || sources.filePurpose === null}
+        />
       );
     case 'employee':
       return (
