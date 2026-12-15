@@ -79,6 +79,17 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'more',
   },
   {
+    id: 'calendar',
+    titleKey: 'modules.calendar.title',
+    icon: 'calendar-month-outline',
+    route: ROUTES.calendar,
+    entryPermissions: ['calendar.view'],
+    featureFlag: 'module.calendar',
+    category: 'workspace',
+    order: 40,
+    placement: 'more',
+  },
+  {
     id: 'employees',
     titleKey: 'modules.employees.title',
     icon: 'badge-account-horizontal-outline',

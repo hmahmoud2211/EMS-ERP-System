@@ -47,6 +47,14 @@ const LINKS: readonly HubLink[] = [
     permissions: ['documents.retention.manage'],
     module: 'documents',
   },
+  {
+    key: 'calendars',
+    title: 'calendar.workCalendars.title',
+    route: ROUTES.workCalendars,
+    icon: 'calendar-week-outline',
+    permissions: ['calendar.work_calendars.manage', 'calendar.holidays.manage'],
+    module: 'calendar',
+  },
 ];
 
 /** The organization's settings, for a user who may read them. */

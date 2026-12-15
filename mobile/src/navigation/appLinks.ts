@@ -21,7 +21,12 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/documents/${ID}$`),
     route: (documentId) => ({ pathname: ROUTES.document, params: { documentId } }),
   },
+  {
+    pattern: new RegExp(`^/calendar/${ID}$`),
+    route: (eventId) => ({ pathname: ROUTES.calendarEvent, params: { eventId } }),
+  },
   { pattern: /^\/requests\/unassigned$/, route: () => ROUTES.unassignedTasks },
+  { pattern: /^\/calendar$/, route: () => ROUTES.calendar },
 ];
 
 /** Where an API link leads in this app, or null for one it doesn't know. */

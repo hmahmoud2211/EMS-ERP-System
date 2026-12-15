@@ -55,6 +55,11 @@ export const ROUTES = {
   newDocumentVersion: '/documents/[documentId]/versions/new',
   documentDownloads: '/documents/[documentId]/downloads',
   documentRetention: '/documents/[documentId]/retention',
+  // The calendar (SCREEN_INVENTORY §3): from More, and from notifications and searches.
+  calendar: '/calendar',
+  newCalendarEvent: '/calendar/new',
+  calendarEvent: '/calendar/[eventId]',
+  editCalendarEvent: '/calendar/[eventId]/edit',
   // Administration (SCREEN_INVENTORY §2): opened from More, each behind its permissions.
   users: '/admin/users',
   newUser: '/admin/users/new',
@@ -103,6 +108,13 @@ export const ROUTES = {
   retentionPolicies: '/admin/settings/retention-policies',
   newRetentionPolicy: '/admin/settings/retention-policies/new',
   retentionPolicy: '/admin/settings/retention-policies/[retentionPolicyId]',
+  // Work calendars and their holidays, which attendance and leave count by.
+  workCalendars: '/admin/calendars',
+  newWorkCalendar: '/admin/calendars/new',
+  workCalendar: '/admin/calendars/[workCalendarId]',
+  editWorkCalendar: '/admin/calendars/[workCalendarId]/edit',
+  newHoliday: '/admin/calendars/[workCalendarId]/holidays/new',
+  holiday: '/admin/calendars/[workCalendarId]/holidays/[holidayId]',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

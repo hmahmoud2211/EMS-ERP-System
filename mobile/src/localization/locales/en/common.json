@@ -429,6 +429,9 @@
     },
     "documents": {
       "title": "Documents"
+    },
+    "calendar": {
+      "title": "Calendar"
     }
   },
   "values": {
