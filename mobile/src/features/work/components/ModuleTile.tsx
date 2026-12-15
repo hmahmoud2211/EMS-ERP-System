@@ -14,15 +14,18 @@ interface ModuleTileProps {
 export function ModuleTile({ entry, onPress }: ModuleTileProps) {
   const { t } = useTranslation();
   const styles = useStyles();
+  const title = t(entry.titleKey);
   return (
+    // Named explicitly: iOS would otherwise read the icons' glyphs into the button's name.
     <Pressable
       onPress={() => onPress(entry)}
       accessibilityRole="button"
+      accessibilityLabel={title}
       style={({ pressed }) => [styles.tile, pressed && styles.pressed]}
     >
       <AppIcon name={entry.icon} size="lg" />
       <AppText variant="label" style={styles.label}>
-        {t(entry.titleKey)}
+        {title}
       </AppText>
       <AppIcon name="chevron-right" />
     </Pressable>

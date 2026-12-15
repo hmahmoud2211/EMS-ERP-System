@@ -1,6 +1,7 @@
 import { ORG_ID, syntheticBootstrap, syntheticTokens } from '@tests/utils/bootstrap';
 import { answerApi, apiRequests } from '@tests/utils/mockApi';
 import { envelope, type MockHandler } from '@tests/utils/mockTransport';
+import { addNetworkStateListener, getNetworkStateAsync } from 'expo-network';
 import * as SecureStore from 'expo-secure-store';
 import {
   act,
@@ -95,6 +96,41 @@ describe('the app shell', () => {
     expect(screen.queryByRole('button', { name: /Work/ })).toBeNull();
     const bootstrap = apiRequests.find((request) => request.url === '/me/bootstrap');
     expect(bootstrap?.headers.get('X-Organization-ID')).toBe(ORG_ID);
+  });
+
+  it('says it is offline when the network drops before the bootstrap, and loads on return', async () => {
+    // The network drops just as the refresh answers, before the bootstrap is asked for.
+    const network = () => jest.mocked(addNetworkStateListener).mock.calls.at(-1)![0];
+    jest.mocked(getNetworkStateAsync).mockReturnValueOnce(new Promise(() => undefined));
+    const online = apiWith();
+    answerApi((config) => {
+      if (config.url === '/auth/refresh') network()({ isConnected: false });
+      return online(config);
+    });
+    await saveSession(saved);
+    await start();
+
+    expect(await screen.findByRole('header', { name: "You're offline" })).toBeOnTheScreen();
+    expect(screen.getByRole('alert')).toHaveAccessibleName(/You're offline/);
+    expect(apiRequests.some((request) => request.url === '/me/bootstrap')).toBe(false);
+
+    await act(async () => network()({ isConnected: true, isInternetReachable: true }));
+    expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
+  it('shows the offline banner over Home when the network drops, and keeps what it shows', async () => {
+    await saveSession(saved);
+    await start();
+    expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
+
+    const network = jest.mocked(addNetworkStateListener).mock.calls.at(-1)![0];
+    await act(async () => network({ isConnected: false }));
+    expect(screen.getByRole('alert')).toHaveAccessibleName(/You're offline/);
+    expect(screen.getByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
+
+    await act(async () => network({ isConnected: true, isInternetReachable: true }));
+    expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('signs in with a password', async () => {

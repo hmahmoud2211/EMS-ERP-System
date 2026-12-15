@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import { Alert } from 'react-native';
 
+import { useConfirm } from '@/hooks/useConfirm';
 import { useSessionSummary } from '@/hooks/useSessionSummary';
 import { signOut } from '@/providers/session';
 
@@ -8,11 +8,15 @@ import { signOut } from '@/providers/session';
 export function useMoreScreen() {
   const { t } = useTranslation();
   const summary = useSessionSummary();
-  const confirmSignOut = () => {
-    Alert.alert(t('more.signOut.title'), t('more.signOut.message'), [
-      { text: t('actions.cancel'), style: 'cancel' },
-      { text: t('actions.signOut'), style: 'destructive', onPress: () => void signOut() },
-    ]);
+  const confirm = useConfirm();
+  const confirmSignOut = async () => {
+    const confirmed = await confirm({
+      title: t('more.signOut.title'),
+      message: t('more.signOut.message'),
+      confirmLabel: t('actions.signOut'),
+      destructive: true,
+    });
+    if (confirmed) await signOut();
   };
-  return { summary, confirmSignOut };
+  return { summary, confirmSignOut: () => void confirmSignOut() };
 }

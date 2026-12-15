@@ -1,6 +1,12 @@
 import { Redirect, Stack } from 'expo-router';
 
-import { ErrorState, LoadingState, ScreenContainer, UpgradeRequiredState } from '@/components';
+import {
+  ErrorState,
+  LoadingState,
+  OfflineState,
+  ScreenContainer,
+  UpgradeRequiredState,
+} from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useAuthStore } from '@/stores/authStore';
@@ -38,6 +44,13 @@ export function ProtectedRoute() {
     return (
       <ScreenContainer>
         <ErrorState error={bootstrap.error} onRetry={() => void bootstrap.refetch()} />
+      </ScreenContainer>
+    );
+  }
+  if (bootstrap.fetchStatus === 'paused') {
+    return (
+      <ScreenContainer centered>
+        <OfflineState />
       </ScreenContainer>
     );
   }

@@ -1,7 +1,7 @@
 import { ORG_ID, syntheticBootstrap } from '@tests/utils/bootstrap';
 import { createTestQueryClient, renderWithProviders } from '@tests/utils/renderWithProviders';
 import { renderHook, screen } from '@testing-library/react-native';
-import { QueryClientProvider } from '@tanstack/react-query';
+import { onlineManager, QueryClientProvider } from '@tanstack/react-query';
 import { Text } from 'react-native';
 
 import type { Bootstrap } from '@/api';
@@ -77,6 +77,24 @@ describe('PermissionGuard', () => {
 
     expect(screen.queryByText('Screen')).toBeNull();
     expect(screen.getByLabelText('Loading')).toBeOnTheScreen();
+  });
+
+  it('says it is offline when the bootstrap waits for the network', async () => {
+    const queryClient = signedInWith();
+    onlineManager.setOnline(false);
+    try {
+      await renderWithProviders(
+        <PermissionGuard permission="users.view">
+          <AppText>Screen</AppText>
+        </PermissionGuard>,
+        { queryClient },
+      );
+
+      expect(screen.queryByText('Screen')).toBeNull();
+      expect(screen.getByRole('header')).toHaveTextContent("You're offline");
+    } finally {
+      onlineManager.setOnline(true);
+    }
   });
 });
 

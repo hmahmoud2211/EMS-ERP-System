@@ -56,7 +56,7 @@ describe('WorkScreen', () => {
 
   it('opens a module’s route', async () => {
     await renderWork(['people_a']);
-    await fireEvent.press(screen.getByRole('button', { name: /Home/ }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Home' }));
 
     expect(router.push).toHaveBeenCalledWith('/people_a');
   });
