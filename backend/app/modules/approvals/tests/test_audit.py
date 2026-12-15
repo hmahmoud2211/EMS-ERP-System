@@ -1,4 +1,4 @@
-"""Every approval action is audited, whoever or whatever took it (the Phase 2 gate; SECURITY §9).
+"""Every approval action is audited, whoever or whatever took it (the Phase 2 gate; SECURITY §13).
 
 Requests are sent, commented on, handed over, escalated, decided, and cancelled as people and the
 escalation job do it. The audit trail, which nobody can change, then has one event for each action,
