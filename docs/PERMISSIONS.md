@@ -194,7 +194,7 @@ The migration that creates the roles seeds these grants (P1-12); the audit migra
 
 | Template | Grants (scope) |
 |---|---|
-| `super_admin` | Every permission at `all`. The permission sync keeps this complete. |
+| `super_admin` | Every permission at `all`. The permission sync (`python -m app.cli sync-permissions`) keeps this complete. The first holder is made by `python -m app.cli bootstrap-admin`, the only way to assign it outside the app (D-075). |
 | `ceo` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view` (`all`) |
 | `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view`, `settings.view` (`organization`) |
 | `department_manager` | `users.view`, `organizations.view`, `employees.view` (`department`) |

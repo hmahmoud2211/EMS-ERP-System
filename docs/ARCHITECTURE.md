@@ -101,8 +101,9 @@ ems-erp/                         # repository root (the owner renames the folder
       shared/                    # cross-module primitives: models, schemas, services, utilities, registries
       integrations/              # adapter implementations (SMTP, push, storage, AI, e-invoicing, …)
       workers/                   # Celery app, queues, beat schedule
+      cli/                       # `python -m app.cli`: bootstrap super admin, permission sync, synthetic seed (D-075)
     migrations/                  # Alembic
-    scripts/                     # CLIs: bootstrap super admin, synthetic seed, permission sync
+    scripts/                     # dev-time tooling, e.g. generate_reference_data.py (D-055)
     tests/                       # cross-module and end-to-end API tests
     Dockerfile  pyproject.toml  uv.lock
   infrastructure/
@@ -302,6 +303,7 @@ flowchart TB
 - `employees` sits in L1 and its basic record ships in Phase 1. Approvals (L2, Phase 2) can therefore import `employees.interface` to resolve `direct_manager`, `manager_level(n)`, and `department_head`.
 - Inside L1 the order is `users → organizations → access → employees`. `access` needs placement data for the `team` and `department` scopes, so `employees` registers a **placement provider** in the kernel registry (§6.3). This avoids an `access ↔ employees` import cycle.
 - `settings` comes last in L1: it reads `users`, `organizations`, and `access` through their interfaces for the bootstrap. Lower modules reach its flags and security policies only through the kernel registry (the configuration reader and `SecurityPolicies`), never by importing it (D-074).
+- `app/cli` sits above every module, like the app factory: the command-line tools call the modules' services directly, and no module imports them (D-075, checked by `tests/core/test_module_boundaries.py`).
 - The full HR profile (contracts, qualifications, restricted personal details, bank accounts) is added to the same module in Phase 3.
 
 See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §3.

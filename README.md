@@ -46,7 +46,25 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    uv run alembic upgrade head
    ```
 
-4. Run the API on <http://localhost:8000> (Swagger UI at `/api/v1/docs` outside production):
+4. Create the first super admin. Run it in a terminal to be asked for each value, or set the
+   `EMS_ADMIN_*` and `EMS_ORGANIZATION_*` variables (see `.env.example`). The password is never
+   passed as an argument. Then sign in and turn on MFA: until then the account is refused every
+   permission.
+
+   ```sh
+   uv run python -m app.cli bootstrap-admin
+   ```
+
+   Optionally add the synthetic demo organization (`SYN-DEMO`, never in production):
+
+   ```sh
+   uv run python -m app.cli seed
+   ```
+
+   After every migration, run `uv run python -m app.cli sync-permissions`. Each command is safe to
+   run again.
+
+5. Run the API on <http://localhost:8000> (Swagger UI at `/api/v1/docs` outside production):
 
    ```sh
    uv run uvicorn app.main:create_app --factory --reload --no-access-log

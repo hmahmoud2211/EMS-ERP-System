@@ -6,7 +6,7 @@
 
 **Phase 0 (Architecture and Planning) was signed off by the owner on 2026-12-14.**
 
-**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-14 are done and merged into `main`, the last on the branch `feature/settings`. Next is P1-15 (the CLIs: super-admin bootstrap, permission sync, and the synthetic seed).
+**Phase 1 (Core Foundation) is in progress.** P1-01 to P1-15 are done and merged into `main`, the last on the branch `feature/cli`. The backend part of Phase 1 is complete. Next is P1-16 (the Expo foundation of the mobile app).
 
 ## Completed
 
@@ -101,20 +101,26 @@
 | | **Module `settings`:** 5 permissions and 10 endpoints; migration `ed8691d0f36f`, with the template grants |
 | | **Tests:** 144 `settings` tests, 7 parity tests in `access`, 3 in `auth`, 61 more kernel tests. 1726 in total. Mutation check: 22 of 22 caught, after one added test. |
 | | **Docs:** DECISIONS D-074; DATABASE_SCHEMA §2, §3, §4, §7; MODULE_REGISTRY §1, §5, §6; PERMISSIONS §4.1, §5.1, §9; SECURITY §3.1, §3.7, §3.9, §15; API_CONVENTIONS §1; ARCHITECTURE §6, §7, §9; TESTING; DEVELOPMENT_ROADMAP; `.env.example` |
+| 2026-12-15 | **P1-15 command-line tools**, on branch `feature/cli`: |
+| | **`python -m app.cli bootstrap-admin`:** the first super admin (and the first organization if there is none), from environment variables or prompts; the `super_admin` role through `access/services/provisioning.py` with a `role_assigned` security event; refused once a live super admin exists, except for the same email, which is reported (D-075) |
+| | **`sync-permissions`:** the catalogue follows the code; `super_admin` stays complete |
+| | **`seed`:** the synthetic `SYN-DEMO` organization: 2 branches, 6 departments, 2 teams, 7 positions, 8 people with accounts and employee records, and 5 role assignments. Every code starts with `SYN-` and every name says "Synthetic"; accounts are at `@ems-demo.example`. Refused in production and without a super admin; a second run adds only what is missing. |
+| | **Tests:** 34 in `tests/cli`, plus a boundary test (no module imports `app.cli`). Mutation check: 22 of 22 caught, after one added test. A smoke run on a throwaway database ran every command and every refusal, and the database was then dropped. |
+| | **Docs:** DECISIONS D-075; ARCHITECTURE §4, §6; PERMISSIONS §5.1; SECURITY §3.1, §9; DATABASE_SCHEMA §5; TESTING; README; CLAUDE.md commands; `.env.example`; DEVELOPMENT_ROADMAP |
 
 ## Modules
 
 | Status | Modules |
 |---|---|
-| Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09 to P1-11), access (P1-12), audit (P1-13), settings (P1-14, flags, module switches, policies, branding, bootstrap); backend only, the mobile screens follow the mobile foundation (P1-16) |
+| Completed | organizations (P1-08), employees (P1-08b, the basic HR record), users and auth (P1-09 to P1-11), access (P1-12), audit (P1-13), settings (P1-14, flags, module switches, policies, branding, bootstrap), and the command-line tools (P1-15); backend only, the mobile screens follow the mobile foundation (P1-16) |
 | In progress | core (backend foundation; P1-01 to P1-07 done, the authorization contract added in P1-08, usage checks and advisory locks in P1-08b, session revocation, rate limits, and authorship in P1-09, data scopes, memberships, field masking, and the body size limit in P1-12, the audit writer in P1-13, flags, the module check, the account policy, and the app-version check in P1-14) |
-| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 covers the CLIs and the mobile foundation. |
+| Pending | Every other module in MODULE_REGISTRY §4. The rest of Phase 1 is the mobile app (P1-16 to P1-25) and the phase gate (P1-26). |
 
 ## Known Issues and Blockers
 
 | Item | Status / action |
 |---|---|
-| No account to sign in with yet | Roles and the resolver work in the running API (P1-12), but there is no account or role assignment yet: the super-admin bootstrap and the permission-sync command come with P1-15. The migration already seeds the catalogue and the templates. |
+| ~~No account to sign in with yet~~ | Resolved in P1-15: `python -m app.cli bootstrap-admin` creates the first super admin, and `seed` adds synthetic accounts (README, D-075). |
 | Deferred from P1-12 (D-072) | `project` assignments and the `project` data scope (Phase 5); a cache for resolved grants, if measurements ask for it; the MFA rule for custom roles with payroll or payment permissions (Phase 6); restricted fields for `FieldMask` (with the first such field) |
 | Deferred from P1-09 (D-063) | Notifications for locks and token reuse (Phase 2; the security events are recorded since P1-13); the `read`/`write`/`export` rate-limit classes; a Redis cache for the per-request session check, if profiling asks for it |
 | Deferred from P1-10 (D-067, D-068) | Emails go through request background tasks, with no retry, until the notifications outbox and worker (Phase 2). Verify-before-change for a new email address waits for self-service email change. Whether an organization requires verification becomes a setting with the first self-service email change (D-074). The links open the app (`emserp://`); a web fallback page is a deployment choice (Phase 11). |
@@ -147,6 +153,7 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 | `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check (431 files) with 0 errors and 0 warnings; gitleaks finds no leaks in the history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
 | pytest | 1726 passed (377 kernel, 403 `organizations`, 211 `employees`, 202 `users`, 104 `auth`, 199 `access`, 86 `audit`, 144 `settings`), against PostgreSQL 18.7, Redis 8.12, and Mailpit 1.35 |
+| Mutation check (P1-15) | 22 deliberate bugs, one at a time; all were caught after one test was added. The refusals in production, without a super admin, once a super admin exists, and for an existing account; the same-email check; the organization code not upper-cased or several organizations accepted; the email not lower-cased; revoked super admins counting; the security event not recorded; revoked assignments counting as live; each of the idempotency lookups (structure, accounts, employees, assignments); the password asked eagerly; the secret confirmation, the non-interactive refusal; a refusal printing a field's message, exiting 0, or not caught. The miss, the password asked for each account, is now caught by a test that counts the prompts. |
 | Mutation check (P1-14) | 22 deliberate bugs, one at a time; all were caught after one test was added. Kernel: the module check removed; the minimum version off by one; the platform case-sensitive; unversioned clients served in staging; the docs paths not exempt; the stricter lockout threshold or expiry reversed. Settings: an organization without a policy not counting with the defaults; the cache not cleared after a flag or module change; the deployment choice without `all`; platform modules switchable; branding not upper-cased; the bootstrap listing a switched-off module's permissions or accepting another organization. Enforcement: the lockout threshold, expiry, composition, and the organization's MFA rule ignored; the employee-code flag ignored; `effective_access` granting in a missing organization. The first miss, the cache bypassed on reads, is now caught by a test that changes the database behind the service's back. |
 | Mutation check (P1-13) | 22 deliberate bugs, one at a time; 21 were caught. Writer: a savepoint release writing, a rolled-back savepoint or an ended session keeping its events, an event recorded outside a transaction, the chain head not locked, orphans not captured, redaction off, `*_hash` columns not redacted, ignored columns recorded, role grants in the deployment chain. Verification: hashes not recomputed, the head not compared, a break not recorded, verification with a narrow grant. Viewers: every account's events or security events shown, a narrow trail seeing the organization, the login history unfiltered. Call sites: lockout, token reuse, and revocation not recorded. The miss, equal values recorded, changed a branch that could never run (SQLAlchemy reports an equal value as unchanged); it was removed. |
 | Mutation check (P1-12) | 25 deliberate bugs, one at a time, were each caught. Resolver: other organizations' assignments counting, a branch-scoped `all` grant crossing organizations, required MFA not enforced, the `employee` template without employment, a missing organization reached, revoked or expired assignments live, the assignment cap ignored, deprecated permissions granting, `team` widened. Services: narrow writes allowed, assignments not filtered by reach, self-assignment, administration roles or `all`-scope roles without the needed grant, revoking twice, the place check skipped, holders widening their role, custom roles granting `all`, templates editable without `all`, other organizations' roles visible. Users: shared accounts changeable by one organization, organization-wide grants seeing every account. Body limit: the declared-length and the streaming checks. |
@@ -159,9 +166,11 @@ Last run 2026-12-15, all locally (CI has not run on GitHub yet):
 
 ## Next Recommended Task
 
-**P1-15 CLIs** (DEVELOPMENT_ROADMAP §4, ARCHITECTURE §5, PERMISSIONS §5, SECURITY §3.1, Rule §24):
+**P1-16 Expo foundation** (DEVELOPMENT_ROADMAP §4, ARCHITECTURE §5, DEVELOPMENT_RULES §5–§9, D-020):
 
-1. **Super-admin bootstrap:** creates the first internal account and assigns it the `super_admin` system role in a chosen organization (creating that organization if the deployment has none). Credentials come from environment variables or an interactive prompt, never from arguments or logs. The password meets the policy. A re-run changes nothing and says so.
-2. **Permission sync:** writes the code-declared catalogue to the database (`sync_permissions`), deprecates removed permissions, and keeps `super_admin` complete. Idempotent.
-3. **Synthetic seed (development and demo only):** a labelled synthetic organization with branches, departments, teams, positions, employees, accounts, and role assignments. It refuses to run in production, marks every record as synthetic, and is idempotent.
-4. Tests for each command, including the idempotent re-run and the refusal in production.
+1. Create `mobile/` with Expo (SDK of the current stable release), TypeScript strict, and Expo Router, following the Rule §5 layout and the `@/` alias for `src/`.
+2. ESLint, Prettier, and type checking; Jest with React Native Testing Library; the `npm run lint`, `format:check`, `typecheck`, and `test` scripts.
+3. Add the mobile checks to `scripts/ci/` and the CI workflow, and include `mobile/` in the file-length check.
+4. Update the CLAUDE.md commands, TESTING, and README.
+
+Before the first native iOS build, rename the folder to `ems-erp` (R-013).

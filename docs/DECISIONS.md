@@ -950,7 +950,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
   | Caching resolved grants | When measurements show the need. The resolver runs a few indexed queries per check. |
   | The organization's stricter MFA policy | Settings (P1-14). Done: D-074. |
   | Security events for role changes | `audit` (P1-13). Done: D-073. |
-  | The bootstrap super admin and the sync command | P1-15 |
+  | The bootstrap super admin and the sync command | P1-15. Done: D-075. |
   | Field-level permissions on real fields | The first restricted fields. `FieldMask` is ready and tested. |
 
 **Why:**
@@ -1075,6 +1075,42 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - Checking the module in `RequirePermission` means no route can forget it.
 - The strictest-policy rule is the only one that is safe for an account shared by several organizations: an account has one password.
 - One query plan for the bootstrap keeps it to a few round trips. Sharing the resolver's rules, and the parity test, keep the navigation from offering what the API refuses.
+
+---
+
+### D-075 · 2026-12-15 · Accepted — The command-line tools: bootstrap, permission sync, synthetic seed (P1-15)
+
+**Decision:**
+
+- **Where they live.** `backend/app/cli/` is a composition layer, like the app factory: it calls the modules' services and schemas, and no module imports it (a boundary test checks this). ARCHITECTURE §4 had planned `backend/scripts/`; that folder keeps the dev-time tooling (D-055). Run them with `uv run python -m app.cli <command>`; `argparse` needs no new dependency.
+- **Exit codes:** `0` done, including "nothing to do"; `1` refused or invalid input; `2` a usage error. The result goes to stdout. The security events a command records are logged as JSON on stderr, like the API's.
+- **Inputs.** Values come from environment variables, else from a prompt when the command runs in a terminal. Without a terminal, a missing value is refused with the variable's name.
+  - Secrets (`EMS_ADMIN_PASSWORD`, `EMS_SEED_PASSWORD`) come from the environment or a hidden prompt, typed twice. They are never accepted as arguments, so they stay out of the shell history and the process list.
+  - Refusals show error codes and field names, never the values given.
+- **Acting without a signed-in user.** A command calls the services with a group-wide grant for every permission, so each record still goes through its module's rules: validation, the password policy, the place checks, and the audit trail. The trail records these changes as made by the system, since no one signed in.
+- **`sync-permissions`** runs `sync_permissions`: it adds, refreshes, and deprecates catalogue rows, and keeps `super_admin` complete. Run it after every migration. A second run reports "up to date".
+- **`bootstrap-admin`** makes the deployment's first super admin.
+  - It syncs the permissions first, so the system role is complete.
+  - **Organization.** With no organization yet, it creates the first one from `EMS_ORGANIZATION_*`. Otherwise it uses the one whose code is in `EMS_ORGANIZATION_CODE`, or the only one.
+  - **Account and role.** It creates the account (`EMS_ADMIN_EMAIL`, `EMS_ADMIN_NAME`, `EMS_ADMIN_PASSWORD`; the password must meet the policy) and assigns `super_admin` over that organization.
+    - The role is granted through `access/services/provisioning.py`, because SoD-06 lets only a super admin assign an administration role, and none exists yet.
+    - The assignment records a `role_assigned` security event.
+  - **MFA.** The super admin must turn MFA on before any permission is granted (the role requires MFA, D-072).
+  - **Re-runs.** Once a live super admin exists, a run with the same email reports "Nothing else changed". A run with another email is refused; further super admins are made in the app. An existing account is never taken over.
+  - **Recovery.** If every super admin's assignment has been revoked, the command can make a new one: someone with access to the server and the database can do that anyway.
+- **`seed`** adds the synthetic demo organization `SYN-DEMO` for development and demos (Rule §24). It contains:
+  - 2 branches, 6 departments, 2 teams, and 7 positions;
+  - 8 people, each with an account at `@ems-demo.example` and an employee record;
+  - role assignments for 5 of them: `general_manager`, `department_manager` over Engineering, `hr_manager`, `hr_officer`, and `finance_manager`. The others hold only the `employee` template.
+  - **Labelled.** Every code starts with `SYN-`, and every name says "Synthetic". The data is in `app/cli/seed/data.py`.
+  - **Refusals.** It refuses in production, and refuses without a super admin. It acts with the super admin's authority, so the SoD rules for assignments hold.
+  - **Re-runs.** Each record is looked up by its code first (accounts by email, assignments by role and place), so a second run adds only what is missing, such as a revoked assignment. The shared password is asked for only when an account must be created, and it is never printed.
+
+**Why:**
+
+- Going through the services keeps one set of rules for every write. A command can't create a record the API would refuse.
+- A single bootstrap path, refused once it has done its job, means a super admin is never made silently. The recovery case needs the same access that could change the database directly.
+- Environment variables suit automated deployments, and prompts suit an operator at a terminal. Neither leaves a secret where it could leak.
 
 ---
 

@@ -38,6 +38,7 @@
 - Users log in with a single `identifier` field, which accepts either an **email** or an **employee ID**. It is normalized (trimmed, emails lowercased).
 - An organization can turn employee-ID sign-in off with the `auth.employee_id_login` flag. A code from such an organization then fails like an unknown account, for sign-in and password reset alike; the email always works (P1-14, D-074).
 - Users are global. Organization membership is resolved after login.
+- **The first super admin (P1-15, D-075)** is made by `python -m app.cli bootstrap-admin`, from environment variables or prompts. Its password must meet the policy and is never accepted as an argument. The account must turn on MFA before any permission is granted. Once a live super admin exists, the command changes nothing, and further super admins are assigned in the app by a super admin (SoD-06).
 
 **Password hashing**
 
@@ -276,6 +277,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 - Secrets come from environment variables at runtime. In staging and production they are injected by a secret manager. Which product (Docker secrets, Vault, or a cloud secret manager) is an **open decision** that depends on the deployment target.
 - `.env` is **never committed**. `.env.example` holds placeholders only. CI scans every commit for secrets (§18).
+- The command-line tools read passwords from the environment or a hidden prompt, never from arguments, and never print them (D-075).
 - The mobile app bundle contains **no secrets**. Anything shipped in the app is treated as public.
 - **Rotation:**
   - JWT signing keys by `kid`

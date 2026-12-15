@@ -2,6 +2,24 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-15, the command-line tools
+
+On branch `feature/cli`.
+
+### Added
+
+- **`uv run python -m app.cli <command>`** (`backend/app/cli/`, D-075). Values come from environment variables or prompts, and passwords never come from arguments. Exit codes: 0 done, 1 refused, 2 usage error.
+  - `bootstrap-admin`: syncs the permissions, creates the first organization if there is none, and creates the first super admin with the `super_admin` role and a `role_assigned` security event. After that it changes nothing: the same email is reported, and another email is refused.
+  - `sync-permissions`: brings the catalogue in line with the code and keeps `super_admin` complete.
+  - `seed`: the synthetic demo organization `SYN-DEMO`. It holds 2 branches, 6 departments, 2 teams, 7 positions, and 8 people, each with an account and an employee record; 5 of them have roles. It refuses in production and without a super admin, and a second run adds only what is missing.
+- `access/services/provisioning.py`: the system-role grant for the bootstrap, and lookups for the seed.
+- A boundary test: no module imports `app.cli`.
+
+### Changed
+
+- `setup_logging` takes an optional stream. The command-line tools log to stderr and keep stdout for their result.
+- ARCHITECTURE §4: the tools live in `backend/app/cli/`, and `backend/scripts/` keeps the dev-time tooling.
+
 ## 2026-12-15: P1-14, settings, flags, policies, and the bootstrap (`settings`)
 
 On branch `feature/settings`.

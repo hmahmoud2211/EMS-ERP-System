@@ -25,6 +25,7 @@ Run these from the repository root. Docker Desktop must be running, with `docker
 | One test file or test | `cd backend && uv run pytest tests/shared/query/test_pagination.py -k walking` |
 | One module's tests | `cd backend && uv run pytest app/modules/organizations` |
 | Lint, format, and types | `cd backend && uv run ruff check . && uv run ruff format --check . && uv run mypy app tests migrations` |
+| The command-line tools' tests | `cd backend && uv run pytest tests/cli` |
 | File-length check | `node scripts/check-file-lengths.mjs` |
 | File-length self-tests | `node --test 'scripts/**/*.test.mjs'` |
 
@@ -45,6 +46,7 @@ The mobile commands (`npm test`, lint, typecheck) are added with the mobile foun
 | Folder | What it covers |
 |---|---|
 | `backend/tests/core/` | Configuration, localization and module catalogs, logging and redaction, the error envelope, the request-context middleware, the app-version check (`426`), the authorization contract, the module check (`module_disabled`), and startup route checks, health endpoints, the app factory, and module boundaries (imports between modules go through `interface.py`, D-061) |
+| `backend/tests/cli/` | The command-line tools (D-075): the bootstrap (organization, account, system role, security event, every refusal, recovery after revocation), the permission sync, and the synthetic seed (counts, labels, the refusal in production, re-runs that change nothing, a revoked role given back, the password asked once). They run on the test session, so their commits are savepoints. |
 | `backend/tests/db/` | Migrations (upgrade, drift check, downgrade, upgrade again on a scratch database), database roles and privileges, savepoint isolation, the base model mixins |
 | `backend/tests/shared/` | Shared services and schemas: the query helpers (parsing, cursors, keyset pagination against PostgreSQL, an end-to-end list endpoint), constraint-to-error mapping, optimistic locking, PATCH semantics, the shared field types, the usage-check registry, advisory locks, feature-flag declarations and the account security policy, and the audit writer (`shared/audit/`: capture, redaction, savepoints, chains, tampering, append-only privileges and triggers, concurrent commits) |
 | `backend/tests/support/` | Helpers only, not tests: the shared fixtures (`fixtures.py`, loaded by `backend/conftest.py`), test-database lifecycle, fixture models, factories, HTTP clients (`http.py`, including `module_client`), the authentication and authorization doubles (`access.py`), the endpoint table and request helpers (`api.py`), schema-test helpers (`constraints.py`), advisory-lock inspection (`locks.py`), and security-event queries (`audit.py`) |
