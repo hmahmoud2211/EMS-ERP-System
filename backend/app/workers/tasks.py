@@ -8,6 +8,7 @@ import logging
 from collections import Counter
 from datetime import timedelta
 
+from app.shared.services import idempotency
 from app.shared.services.outbox_dispatcher import OutboxDispatcher, Outcome
 from app.workers import runtime
 from app.workers.celery_app import celery_app
@@ -47,3 +48,15 @@ def delete_dispatched_events() -> None:
 
     deleted = runtime.run_with_database(work)
     logger.info("outbox cleaned", extra={"deleted": deleted})
+
+
+@celery_app.task(name="idempotency.delete_expired")
+def delete_expired_idempotency_keys() -> None:
+    async def work(session_factory: SessionFactory) -> int:
+        async with session_factory() as session:
+            deleted = await idempotency.delete_expired(session)
+            await session.commit()
+        return deleted
+
+    deleted = runtime.run_with_database(work)
+    logger.info("idempotency keys cleaned", extra={"deleted": deleted})

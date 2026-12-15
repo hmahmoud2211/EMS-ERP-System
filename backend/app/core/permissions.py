@@ -15,6 +15,9 @@ outright, for example `403 mfa_enrollment_required` while a role's MFA requireme
 
 A permission of a module that can be switched off (a `module.<id>` flag) also needs the module to be
 on in the organization; otherwise `403 module_disabled` (MODULE_REGISTRY §1, D-074).
+
+Once the caller passes, the two authenticated rules claim the request's `Idempotency-Key`, which
+may answer with a stored response instead (API_CONVENTIONS §9, D-087).
 """
 
 import re
@@ -34,6 +37,7 @@ from app.core.resources import Resources
 from app.core.security import CurrentPrincipal, Principal
 from app.shared.registries import get_registry
 from app.shared.services.configuration import get_configuration
+from app.shared.services.idempotency import claim_idempotency_key
 from app.shared.services.scope import DataScope, OrgScope, Reach
 
 _PERMISSION_CODE = re.compile(r"[a-z][a-z0-9_]*(\.[a-z][a-z0-9_]*){1,2}")
@@ -156,6 +160,8 @@ class RequirePermission(AccessRule):
             current = await configuration.for_organization(session, organization_id)
             if not current.module_enabled(module_id):
                 raise AppError(ErrorCode.MODULE_DISABLED)
+        # Only an authorized caller learns whether the request already ran.
+        await claim_idempotency_key(request, session, principal.user_id)
         return AccessContext(principal, organization_id, grant, lookup)
 
     def openapi_extension(self) -> dict[str, Any]:
@@ -163,7 +169,10 @@ class RequirePermission(AccessRule):
 
 
 class RequireAuthenticated(AccessRule):
-    async def __call__(self, principal: CurrentPrincipal) -> Principal:
+    async def __call__(
+        self, request: Request, session: DbSession, principal: CurrentPrincipal
+    ) -> Principal:
+        await claim_idempotency_key(request, session, principal.user_id)
         return principal
 
     def openapi_extension(self) -> dict[str, Any]:

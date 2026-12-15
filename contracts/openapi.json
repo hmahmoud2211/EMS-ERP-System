@@ -506,7 +506,8 @@
         },
         "x-permissions": [
           "users.create"
-        ]
+        ],
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/users/{user_id}": {
@@ -890,7 +891,8 @@
         },
         "x-permissions": [
           "users.suspend"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/users/{user_id}/actions/reactivate": {
@@ -1026,7 +1028,8 @@
         },
         "x-permissions": [
           "users.suspend"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/users/{user_id}/actions/unlock": {
@@ -1162,7 +1165,8 @@
         },
         "x-permissions": [
           "users.unlock"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/users/{user_id}/actions/revoke-sessions": {
@@ -1271,7 +1275,8 @@
         },
         "x-permissions": [
           "users.sessions.revoke"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/users/{user_id}/actions/reset-mfa": {
@@ -1408,7 +1413,8 @@
         "x-permissions": [
           "users.reset_mfa"
         ],
-        "x-step-up": true
+        "x-step-up": true,
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/me": {
@@ -1678,7 +1684,8 @@
             }
           }
         },
-        "x-access": "authenticated"
+        "x-access": "authenticated",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/me/mfa": {
@@ -1958,7 +1965,8 @@
             }
           }
         },
-        "x-access": "authenticated"
+        "x-access": "authenticated",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/me/mfa/totp/confirm": {
@@ -2061,7 +2069,8 @@
             }
           }
         },
-        "x-access": "authenticated"
+        "x-access": "authenticated",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/me/mfa/recovery-codes": {
@@ -2155,7 +2164,8 @@
           }
         },
         "x-access": "authenticated",
-        "x-step-up": true
+        "x-step-up": true,
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/organizations": {
@@ -2542,7 +2552,8 @@
         },
         "x-permissions": [
           "organizations.create"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/organizations/{organization_id}": {
@@ -2927,7 +2938,8 @@
         },
         "x-permissions": [
           "organizations.update"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/organizations/{organization_id}/actions/deactivate": {
@@ -3063,7 +3075,8 @@
         },
         "x-permissions": [
           "organizations.update"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/branches": {
@@ -3462,7 +3475,8 @@
         },
         "x-permissions": [
           "organizations.branches.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/branches/{branch_id}": {
@@ -3962,7 +3976,8 @@
         },
         "x-permissions": [
           "organizations.branches.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/branches/{branch_id}/actions/deactivate": {
@@ -4098,7 +4113,8 @@
         },
         "x-permissions": [
           "organizations.branches.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/departments": {
@@ -4493,7 +4509,8 @@
         },
         "x-permissions": [
           "organizations.departments.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/departments/{department_id}": {
@@ -4995,7 +5012,8 @@
         },
         "x-permissions": [
           "organizations.departments.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/departments/{department_id}/actions/deactivate": {
@@ -5131,7 +5149,8 @@
         },
         "x-permissions": [
           "organizations.departments.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/teams": {
@@ -5477,7 +5496,8 @@
         },
         "x-permissions": [
           "organizations.teams.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/teams/{team_id}": {
@@ -5978,7 +5998,8 @@
         },
         "x-permissions": [
           "organizations.teams.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/teams/{team_id}/actions/deactivate": {
@@ -6113,7 +6134,8 @@
         },
         "x-permissions": [
           "organizations.teams.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/job-positions": {
@@ -6507,7 +6529,8 @@
         },
         "x-permissions": [
           "organizations.positions.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/job-positions/{position_id}": {
@@ -7008,7 +7031,8 @@
         },
         "x-permissions": [
           "organizations.positions.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/job-positions/{position_id}/actions/deactivate": {
@@ -7143,7 +7167,8 @@
         },
         "x-permissions": [
           "organizations.positions.manage"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/permissions": {
@@ -7739,7 +7764,8 @@
         },
         "x-permissions": [
           "access.roles.create"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/roles/{role_id}": {
@@ -8546,7 +8572,8 @@
         "x-permissions": [
           "access.assignments.manage"
         ],
-        "x-step-up": true
+        "x-step-up": true,
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/role-assignments/{assignment_id}": {
@@ -8788,7 +8815,8 @@
         "x-permissions": [
           "access.assignments.manage"
         ],
-        "x-step-up": true
+        "x-step-up": true,
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/employees": {
@@ -9383,7 +9411,8 @@
         },
         "x-permissions": [
           "employees.create"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/employees/{employee_id}": {
@@ -9885,7 +9914,8 @@
         },
         "x-permissions": [
           "employees.update"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/employees/{employee_id}/actions/reinstate": {
@@ -10021,7 +10051,8 @@
         },
         "x-permissions": [
           "employees.update"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/employees/{employee_id}/actions/end-employment": {
@@ -10157,7 +10188,8 @@
         },
         "x-permissions": [
           "employees.update"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/employee-directory": {
@@ -10725,7 +10757,8 @@
             }
           }
         },
-        "x-access": "public"
+        "x-access": "public",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/auth/refresh": {
@@ -10838,7 +10871,8 @@
             }
           }
         },
-        "x-access": "public"
+        "x-access": "public",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/auth/logout": {
@@ -10934,7 +10968,8 @@
             }
           }
         },
-        "x-access": "authenticated"
+        "x-access": "authenticated",
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/auth/mfa/verify": {
@@ -11047,7 +11082,8 @@
             }
           }
         },
-        "x-access": "public"
+        "x-access": "public",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/auth/reauthenticate": {
@@ -11160,7 +11196,8 @@
             }
           }
         },
-        "x-access": "authenticated"
+        "x-access": "authenticated",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/auth/password-reset/request": {
@@ -11266,7 +11303,8 @@
             }
           }
         },
-        "x-access": "public"
+        "x-access": "public",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/auth/password-reset/confirm": {
@@ -11372,7 +11410,8 @@
             }
           }
         },
-        "x-access": "public"
+        "x-access": "public",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/me/email-verification": {
@@ -11478,7 +11517,8 @@
             }
           }
         },
-        "x-access": "authenticated"
+        "x-access": "authenticated",
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/auth/email-verification/confirm": {
@@ -11584,7 +11624,8 @@
             }
           }
         },
-        "x-access": "public"
+        "x-access": "public",
+        "x-idempotency": "unsupported"
       }
     },
     "/api/v1/me/sessions": {
@@ -11744,7 +11785,8 @@
           }
         },
         "x-access": "authenticated",
-        "x-step-up": true
+        "x-step-up": true,
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/me/sessions/{session_id}": {
@@ -12408,7 +12450,8 @@
         },
         "x-permissions": [
           "audit.view"
-        ]
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/audit-events/{event_id}": {

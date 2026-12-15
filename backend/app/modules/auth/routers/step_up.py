@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends
 
 from app.core.database import DbSession
 from app.core.exceptions import error_responses
+from app.core.idempotency import idempotency_unsupported
 from app.core.permissions import public_access, require_authenticated
 from app.core.resources import Resources
 from app.core.security import CurrentPrincipal
@@ -48,7 +49,8 @@ async def verify_mfa(
 @router.post(
     "/reauthenticate",
     name="auth_confirm_identity",
-    dependencies=[Depends(require_authenticated)],
+    # The body carries a password or a code (D-087).
+    dependencies=[Depends(require_authenticated), Depends(idempotency_unsupported)],
 )
 async def reauthenticate(
     payload: ReauthenticateRequest,

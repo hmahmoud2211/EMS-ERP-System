@@ -3,7 +3,7 @@
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, Response
 from fastapi.routing import APIRoute
 
 from app import __version__
@@ -13,6 +13,7 @@ from app.core.body_limit import BodySizeLimitMiddleware
 from app.core.config import Settings, get_settings
 from app.core.database import check_database
 from app.core.error_handlers import register_exception_handlers
+from app.core.idempotency_middleware import IdempotencyMiddleware
 from app.core.logging import setup_logging
 from app.core.middleware import RequestContextMiddleware
 from app.core.modules import register_modules
@@ -20,11 +21,17 @@ from app.core.redis import check_redis
 from app.core.resources import AppResources, open_resources
 from app.modules import INSTALLED_MODULES
 from app.shared.registries import ModuleRegistry
+from app.shared.services.idempotency import IdempotentReplay, replay_response
 
 
 def _operation_id(route: APIRoute) -> str:
     """operationId is the route name, `<module>_<verb>_<resource>` (API_CONVENTIONS §16)."""
     return route.name
+
+
+async def _replay(_: Request, exc: Exception) -> Response:
+    assert isinstance(exc, IdempotentReplay)  # noqa: S101  # Registered for IdempotentReplay only.
+    return replay_response(exc)
 
 
 async def _check_database(resources: AppResources) -> None:
@@ -77,7 +84,10 @@ def create_app(
     app.state.settings = settings
     app.state.registry = registry
     register_exception_handlers(app)
-    # The last one added runs first: the request context wraps the size limit's responses too.
+    app.add_exception_handler(IdempotentReplay, _replay)
+    # The last one added runs first: the request context wraps the size limit's responses too, and
+    # a keyed request's transaction (D-087) opens only for a body within the limit.
+    app.add_middleware(IdempotencyMiddleware)
     app.add_middleware(BodySizeLimitMiddleware, max_bytes=settings.request_body_max_bytes)
     app.add_middleware(RequestContextMiddleware)
     app.include_router(health_router)

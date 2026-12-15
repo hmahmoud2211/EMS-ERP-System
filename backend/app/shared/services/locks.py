@@ -13,9 +13,9 @@ from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 
-def lock_key(name: str, organization_id: uuid.UUID) -> int:
-    """A stable signed 64-bit key for the lock `name` in one organization."""
-    digest = hashlib.blake2b(f"{name}:{organization_id}".encode(), digest_size=8).digest()
+def lock_key(name: str, scope_id: uuid.UUID) -> int:
+    """A stable signed 64-bit key for the lock `name` on one id, such as an organization's."""
+    digest = hashlib.blake2b(f"{name}:{scope_id}".encode(), digest_size=8).digest()
     return int.from_bytes(digest, "big", signed=True)
 
 

@@ -17,6 +17,7 @@ from sqlalchemy.ext.asyncio import (
 )
 
 from app.core.config import Settings
+from app.core.idempotency import idempotency_context
 from app.shared.services import audit
 
 
@@ -40,7 +41,21 @@ def create_session_factory(engine: AsyncEngine) -> async_sessionmaker[AsyncSessi
 
 
 async def get_db_session(request: Request) -> AsyncIterator[AsyncSession]:
-    """FastAPI dependency: one session per request, closed (and rolled back if uncommitted)."""
+    """FastAPI dependency: one session per request, closed (and rolled back if uncommitted).
+
+    A request with an `Idempotency-Key` runs in the transaction its middleware opened (D-087): the
+    session joins it, and a service's commit releases a savepoint. The middleware commits.
+    """
+    context = idempotency_context(request)
+    if context is not None:
+        async with AsyncSession(
+            bind=context.connection,
+            join_transaction_mode="create_savepoint",
+            expire_on_commit=False,
+            autoflush=False,
+        ) as session:
+            yield session
+        return
     session_factory: async_sessionmaker[AsyncSession] = request.app.state.resources.session_factory
     async with session_factory() as session:
         yield session

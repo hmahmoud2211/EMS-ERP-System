@@ -6,6 +6,7 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
+from app.core.idempotency import idempotency_unsupported
 from app.modules.users.repositories.specs import USER_SPEC
 from app.modules.users.routers.common import (
     CONFLICT_RESPONSES,
@@ -52,6 +53,8 @@ async def get_user(
     name="users_create_user",
     status_code=status.HTTP_201_CREATED,
     responses=CONFLICT_RESPONSES,
+    # The body may carry an initial password (D-087).
+    dependencies=[Depends(idempotency_unsupported)],
 )
 async def create_user(
     payload: UserCreate,

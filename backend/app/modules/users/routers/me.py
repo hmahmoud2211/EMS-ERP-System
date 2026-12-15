@@ -5,6 +5,7 @@ from typing import Final
 from fastapi import APIRouter, Depends, status
 
 from app.core.database import DbSession
+from app.core.idempotency import idempotency_unsupported
 from app.core.permissions import require_authenticated
 from app.core.security import CurrentPrincipal, Sessions
 from app.modules.users.routers.common import CONFLICT_RESPONSES, TAGS, PasswordHasher
@@ -32,7 +33,12 @@ async def update_me(payload: MeUpdate, session: DbSession, principal: CurrentPri
     return MeRead.model_validate(await MeService(session, principal).update(payload))
 
 
-@router.post("/password", name="users_change_password", status_code=status.HTTP_204_NO_CONTENT)
+@router.post(
+    "/password",
+    name="users_change_password",
+    status_code=status.HTTP_204_NO_CONTENT,
+    dependencies=[Depends(idempotency_unsupported)],
+)
 async def change_password(
     payload: PasswordChangeRequest,
     session: DbSession,

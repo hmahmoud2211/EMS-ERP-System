@@ -36,6 +36,11 @@ def beat_schedule(settings: Settings) -> dict[str, dict[str, Any]]:
             "task": "outbox.delete_dispatched",
             "schedule": timedelta(hours=24),
         },
+        # Expired keys are already ignored; this only keeps the table small.
+        "idempotency-delete-expired": {
+            "task": "idempotency.delete_expired",
+            "schedule": timedelta(hours=1),
+        },
     }
 
 

@@ -13,6 +13,7 @@ from pydantic import BaseModel
 from sqlalchemy import delete, select, update
 
 from app.core.config import Settings
+from app.shared.models.idempotency import IdempotencyKey
 from app.shared.models.outbox import OutboxEvent, OutboxStatus
 from app.shared.registries import ModuleRegistry
 from app.shared.services.outbox import EventType, emit
@@ -129,6 +130,41 @@ def test_the_cleanup_task_deletes_old_dispatched_events(worker: list[uuid.UUID])
     statuses = _query(_statuses)
     assert old not in statuses
     assert statuses[recent] == OutboxStatus.DISPATCHED
+
+
+def test_the_cleanup_task_deletes_expired_idempotency_keys(worker: list[uuid.UUID]) -> None:
+    user_id, long_ago = uuid.uuid7(), datetime.now(UTC) - timedelta(days=2)
+
+    def key(created_at: datetime) -> IdempotencyKey:
+        return IdempotencyKey(
+            user_id=user_id,
+            endpoint="POST /api/v1/widgets",
+            key=uuid.uuid4(),
+            request_hash=bytes(32),
+            response_status=204,
+            response_body=None,
+            created_at=created_at,
+            expires_at=created_at + timedelta(hours=24),
+        )
+
+    async def add(session_factory: runtime.SessionFactory) -> uuid.UUID:
+        async with session_factory() as session:
+            live = key(datetime.now(UTC))
+            session.add_all([key(long_ago), live])
+            await session.commit()
+            return live.id
+
+    async def remaining(session_factory: runtime.SessionFactory) -> list[uuid.UUID]:
+        async with session_factory() as session:
+            statement = select(IdempotencyKey.id).where(IdempotencyKey.user_id == user_id)
+            ids = list(await session.scalars(statement))
+            await session.execute(delete(IdempotencyKey).where(IdempotencyKey.user_id == user_id))
+            await session.commit()
+            return ids
+
+    live_id = runtime.run_with_database(add)
+    tasks.delete_expired_idempotency_keys()
+    assert runtime.run_with_database(remaining) == [live_id]
 
 
 def test_the_celery_app_keeps_no_results_and_speaks_json() -> None:
