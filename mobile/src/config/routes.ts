@@ -34,6 +34,25 @@ export const ROUTES = {
   role: '/admin/roles/[roleId]',
   editRole: '/admin/roles/[roleId]/edit',
   rolePermissions: '/admin/roles/[roleId]/permissions',
+  // The organization structure: a hub, then each kind of record (D-084).
+  structure: '/admin/structure',
+  organizations: '/admin/organizations',
+  newOrganization: '/admin/organizations/new',
+  organization: '/admin/organizations/[organizationId]',
+  editOrganization: '/admin/organizations/[organizationId]/edit',
+  branches: '/admin/branches',
+  newBranch: '/admin/branches/new',
+  branch: '/admin/branches/[branchId]',
+  departments: '/admin/departments',
+  newDepartment: '/admin/departments/new',
+  department: '/admin/departments/[departmentId]',
+  editDepartment: '/admin/departments/[departmentId]/edit',
+  teams: '/admin/departments/[departmentId]/teams',
+  newTeam: '/admin/departments/[departmentId]/teams/new',
+  team: '/admin/teams/[teamId]',
+  positions: '/admin/positions',
+  newPosition: '/admin/positions/new',
+  position: '/admin/positions/[positionId]',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

@@ -1,6 +1,7 @@
+import { useQuery } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { resourceQueries } from '@/api';
+import { fetchAllPages, resourceQueries } from '@/api';
 import { useLocalizedName } from '@/localization';
 
 import {
@@ -17,8 +18,35 @@ export const departments = resourceQueries('departments', departmentsApi);
 export const teams = resourceQueries('teams', teamsApi);
 export const positions = resourceQueries('job-positions', positionsApi);
 
+/** Every department, active or not, for the tree: an organization has tens, not thousands. */
+export function useAllDepartments(enabled: boolean) {
+  return useQuery({
+    queryKey: [...departments.keys.lists(), 'all'],
+    queryFn: ({ signal }) =>
+      fetchAllPages((request) => departmentsApi.list('', request, { limit: 100 }), signal),
+    enabled,
+  });
+}
+
 // Pickers list active records only: an inactive one can't take new people (PERMISSIONS §4).
 const ACTIVE = { status: 'active' } as const;
+
+/** The group's organizations to pick from, such as a parent organization. */
+export function useOrganizationSource() {
+  const name = useLocalizedName();
+  return useMemo(
+    () =>
+      organizations.source(
+        (item) => ({
+          id: item.id,
+          label: name(item.legal_name_en, item.legal_name_ar),
+          description: item.code,
+        }),
+        ACTIVE,
+      ),
+    [name],
+  );
+}
 
 /** Branches to pick from, by name in the interface language, with their code. */
 export function useBranchSource() {

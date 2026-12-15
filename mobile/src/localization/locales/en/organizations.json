@@ -1,0 +1,109 @@
+{
+  "hub": {
+    "intro": "The group's organizations, and this organization's branches, departments, teams, and job positions."
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive"
+  },
+  "fields": {
+    "code": "Code",
+    "codeHelper": "Letters, digits, dots, dashes, and underscores, such as CAI-01.",
+    "nameEn": "Name in English",
+    "nameAr": "Name in Arabic",
+    "status": "Status",
+    "phone": "Phone",
+    "email": "Email"
+  },
+  "confirm": {
+    "activateTitle": "Activate {{name}}?",
+    "activateMessage": "It can take new people and records again.",
+    "deactivateTitle": "Deactivate {{name}}?",
+    "deactivateMessage": "It stays in the records but can't take new people or records.",
+    "deleteTitle": "Delete {{name}}?",
+    "deleteMessage": "Only a record that nothing refers to can be deleted; otherwise deactivate it. This can't be undone."
+  },
+  "done": {
+    "created": "Created",
+    "saved": "Saved",
+    "activated": "Activated",
+    "deactivated": "Deactivated",
+    "deleted": "Deleted"
+  },
+  "organizations": {
+    "title": "Organizations",
+    "search": "Search organizations",
+    "empty": "No organizations",
+    "new": "New organization",
+    "edit": "Edit organization",
+    "legalNameEn": "Legal name in English",
+    "legalNameAr": "Legal name in Arabic",
+    "tradeNameEn": "Trade name in English",
+    "tradeNameAr": "Trade name in Arabic",
+    "taxNo": "Tax registration number",
+    "commercialNo": "Commercial registration number",
+    "country": "Country code",
+    "countryHelper": "Two letters (ISO 3166-1), such as EG.",
+    "countryInvalid": "Use the two-letter code, such as EG.",
+    "currency": "Base currency",
+    "currencyHelper": "Three letters (ISO 4217), such as EGP. It can't change later.",
+    "currencyInvalid": "Use the three-letter code, such as EGP.",
+    "timeZone": "Time zone",
+    "timeZoneHelper": "Its IANA name, such as Africa/Cairo.",
+    "language": "Default language",
+    "fiscalStart": "Financial year starts in",
+    "parent": "Parent organization",
+    "names": "Names",
+    "registration": "Registration",
+    "settings": "Settings",
+    "current": "You're working here"
+  },
+  "branches": {
+    "title": "Branches",
+    "search": "Search branches",
+    "empty": "No branches",
+    "new": "New branch",
+    "edit": "Edit branch",
+    "address": "Address",
+    "city": "City",
+    "region": "Region",
+    "country": "Country code",
+    "headquarters": "Headquarters",
+    "headquartersHelper": "The organization's main branch. Only one branch can be it."
+  },
+  "departments": {
+    "title": "Departments",
+    "search": "Search departments",
+    "empty": "No departments",
+    "new": "New department",
+    "edit": "Edit department",
+    "branch": "Branch",
+    "branchHelper": "Leave empty for a department of the whole organization.",
+    "parent": "Parent department",
+    "parentHelper": "Leave empty for a top-level department.",
+    "expand": "Show what's under {{name}}",
+    "collapse": "Hide what's under {{name}}",
+    "teams": "Teams",
+    "wholeOrganization": "Whole organization"
+  },
+  "teams": {
+    "title": "Teams",
+    "search": "Search teams",
+    "empty": "No teams",
+    "new": "New team",
+    "edit": "Edit team",
+    "department": "Department"
+  },
+  "positions": {
+    "title": "Job positions",
+    "search": "Search job positions",
+    "empty": "No job positions",
+    "new": "New job position",
+    "edit": "Edit job position",
+    "titleEn": "Title in English",
+    "titleAr": "Title in Arabic",
+    "grade": "Grade",
+    "department": "Department",
+    "departmentHelper": "Leave empty for a position used across departments."
+  }
+}

@@ -60,4 +60,14 @@ export const MODULES: readonly ModuleEntry[] = [
     order: 20,
     placement: 'admin',
   },
+  {
+    id: 'organizations',
+    titleKey: 'modules.organizations.title',
+    icon: 'domain',
+    route: ROUTES.structure,
+    entryPermissions: ['organizations.view'],
+    category: 'administration',
+    order: 30,
+    placement: 'admin',
+  },
 ];
