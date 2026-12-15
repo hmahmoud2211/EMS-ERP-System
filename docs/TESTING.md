@@ -63,6 +63,9 @@ Mobile (needs Node.js 24; run from `mobile/`):
   - TanStack Query retries a failed read after a 5xx with a delay that fake timers don't reach. Test a read's error state with an answer it doesn't retry, such as `429`.
   - Step-up: answer the protected route with `403 reauthentication_required` until `/auth/reauthenticate` has been called, then type the password into the sheet ("Confirm it's you").
   - The window size: mock `Dimensions.get` (`src/components/tests/dashboard.test.tsx`); `useWindowDimensions` reads it.
+  - `apiRoutes(routes, overrides)` answers by method and URL (`'put /branding'`); a route may be a handler, such as one that echoes the body it was sent. Read what a screen sent with `requestsTo('put', url)[0]?.data` (P1-24).
+  - Date fields use `@react-native-community/datetimepicker`. To pick a day on iOS, fire `change` on `date-field-picker` with `{ nativeEvent: { timestamp, utcOffset: 0 } }` (`src/components/tests/dateField.test.tsx`).
+- A component that sets its screen's title (`ScreenContainer`'s `title`, and so `ListScreen`, `FormScreen`, and `HubScreen`) needs a navigator: render it as the `index` route of a small `renderRouter` with a `Stack` layout inside the providers (`src/components/tests/screenShells.test.tsx`).
 - On the simulator: after changing code while Expo runs, Expo Go may keep running the bundle it has cached even when relaunched. Restart Expo with `--clear` before checking a change (P1-23).
 
 `mobile-checks.sh` runs `npm ci`, ESLint (warnings fail), the Prettier check, TypeScript, the API-types check (D-079), Jest (`--ci`), and `npm audit` on the runtime dependencies at the `high` level (D-076).

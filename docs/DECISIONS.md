@@ -1396,6 +1396,78 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 ---
 
+### D-084 · 2026-12-15 · Accepted — The administration screens (P1-24)
+
+**Decision:**
+
+- **Where administration lives.**
+  - More's Administration group is the administration home. It lists the modules the user may open, in registry order: users, access, organizations, audit, settings. There is no separate `/admin` screen.
+  - Employees sit on Work (placement `work`, behind the `module.employees` flag): HR's record is everyday work, not administration.
+- **Screen gating.**
+  - Each screen hook works out `allowed` from the user's grant, and its queries run only when allowed (`enabled: allowed`).
+  - A screen without the grant shows `AccessDeniedScreen` and sends nothing.
+  - Actions appear only with their own grant. The API still decides every request (Rule §16).
+- **Hubs and routes.**
+  - The organization structure (`/admin/structure`), the audit trail (`/admin/audit`), and the organization's settings (`/admin/settings`) open on a hub (`HubScreen` with `useHubSections`) that lists only the sections the user may open.
+  - Audit events are at `/admin/audit/events`.
+  - Branches are at `/admin/branches`, not under an organization, because the API scopes them to the active organization.
+  - Teams are under their department.
+- **Members have no screen of their own.** Membership is derived (D-064): an account belongs to an organization through an employee record or a live role assignment. The users list shows the organization's members; a user's Roles screen and the employee form create memberships.
+- **Shared layers, built once:**
+  - **Data:** `resourceApi`, `resourceQueries`, `fetchAllPages`, and `RecordSource`.
+  - **Screen shells:** `ListScreen`; `FormScreen`, whose `readOnly` option shows fields without Save; and `HubScreen`.
+  - **Hooks:**
+    - `useRecordForm`: a record's create-or-edit form, sent with its `version`;
+    - `useStepUpMutation`: every administrator change goes through step-up, then refreshes the queries it touches;
+    - `useLocalizedName`;
+    - `useModuleTitle`, now in the shared hooks;
+    - `useHubSections`.
+  - **Theme:** `ThemePreview`.
+- **Translations.** Each administration module keeps its own file (`locales/<lang>/<module>.json`), merged under the module's key in the one `common` namespace. A test keeps Arabic and English in step.
+- **Access.**
+  - **The permission editor:** permissions are grouped by module, with search. A newly granted permission starts at the narrowest reach, `own`. Saving sends the whole set with the role's version.
+  - **Assignments:** granted at the organization, a branch, or a department; the project scope stays hidden until Phase 4.
+  - **No validity dates yet.** The mobile app doesn't offer an assignment's `valid_from` or `valid_until`: assignments start now and last until revoked. The API accepts the dates, so a later screen can add them.
+  - **Place names:** each assignment row looks up its place's name. The lists are short and cached.
+- **Organization structure.**
+  - Organizations are activated and deactivated, never deleted. Branches, departments, teams, and positions are also deleted; the API refuses a record still in use (409).
+  - **Codes typed by hand:** an organization's country, currency, and time zone are typed as codes. The form checks their length and the API checks their values, because the API offers no list of countries or currencies yet. A picker comes with such a list (see IMPLEMENTATION_STATUS, Known Issues).
+- **Employees.**
+  - **Who sees what:** the directory needs `employees.directory.view`, the HR list `employees.view`.
+  - **Actions:** suspend, reinstate, end employment (a date sheet), and delete (`employees.delete`).
+  - **The form:** changing the department clears the team. The account link shows only with `users.view`.
+- **Dates: `@react-native-community/datetimepicker` 9.2.1**, installed with `npx expo install`, the version SDK 58 pins.
+  - **What it gives:** native date picking, with Android's dialog and iOS's inline calendar in a sheet (`DateField`, `FormDateField`).
+  - **Why not build one:** a custom calendar would be a large widget, and hard to make accessible.
+  - **Format:** calendar dates are `YYYY-MM-DD` and formatted in UTC, so they never shift by a day.
+- **Audit (read-only).**
+  - Lists run newest first.
+  - **An event:** its changes appear field by field as before → after, and `[REDACTED]` stays as recorded.
+  - **Verifying the chains** is offered only with an organization-wide or `all` grant, as the API requires. The result appears as a notice: intact, or where a chain breaks.
+  - Security events carry a severity badge.
+- **Settings.**
+  - **Reading and changing:** `settings.view` reads each setting. Without the setting's own `manage` grant its fields are read-only and there is no Save.
+  - **Effect:** every change refreshes the bootstrap, so navigation, flags, and colours follow at once.
+  - **Modules:**
+    - platform modules are always on;
+    - a module whose flag is off is unavailable;
+    - switching a module off is confirmed first.
+  - **Feature flags:**
+    - **Choices:** each flag has three for the organization: follow every organization's, on, or off. An `all` grant also sets the deployment's choice, or restores the built-in default.
+    - **Names:** a flag is named by `settings.flags.names.<key>`. A module's flag is named after the module; an unknown flag shows its key.
+  - **The password policy:**
+    - it is saved whole, with step-up;
+    - the form checks the API's ranges, copied from `account_policy`, so mistakes show sooner; the API checks them again;
+    - Arabic-Indic digits are accepted.
+  - **Branding:**
+    - each colour is `#RRGGBB`, or empty for the app's own;
+    - the preview draws samples in both appearances through `ThemePreview`, the theme the app itself would build;
+    - the screen says which colour the theme would drop for low contrast, and in which appearance.
+
+**Why:** SCREEN_INVENTORY §2, PERMISSIONS §4, MODULE_REGISTRY §3 and §4, and DESIGN_SYSTEM §6, together with Rules §3, §4, §5, §14, and §16. Some screens repeat a shape: lists, record forms, and hubs. Shared shells and a shared data layer keep those screens under the line limit and consistent. Gating queries on the grant means a user never triggers a request the API would refuse. The bootstrap stays the one source of what the app shows. The datetime picker is the one new dependency; Expo maintains it and pins its version.
+
+---
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

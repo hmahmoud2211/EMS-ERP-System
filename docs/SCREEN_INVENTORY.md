@@ -58,31 +58,36 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 
 ### Administration (`/admin/…`)
 
+As built in P1-24 (D-084). More's Administration group is the administration home: it lists the modules the user may open, so there is no `/admin` screen. The structure, the audit trail, and the settings each open on a hub of the sections the user may open. Every screen shows Access denied without its grant, and its actions appear only with theirs.
+
 | Screen | Route | Type | Permission |
 |---|---|---|---|
-| Administration home | `/admin` | S | Any admin permission. Lists the admin sections the user may open. |
-| Users | `/admin/users` | L | `users.view` |
-| User detail | `/admin/users/[userId]` | D | `users.view`. Actions: suspend, unlock, reset MFA, revoke sessions. |
+| Users | `/admin/users` | L | `users.view`. Search and status filter. An organization's users are its members (D-064). |
+| User detail | `/admin/users/[userId]` | D | `users.view`. Actions: suspend, reactivate, unlock, sign out everywhere, reset MFA (step-up where the API asks), roles. |
 | Create or edit user | `/admin/users/new`, `/admin/users/[userId]/edit` | F | `users.create` / `users.update` |
-| User role assignments | `/admin/users/[userId]/roles` | S | `access.assignments.manage` (step-up) |
+| User role assignments | `/admin/users/[userId]/roles` | S | `access.assignments.view`; grant and revoke with `access.assignments.manage` |
 | Roles | `/admin/roles` | L | `access.roles.view` |
-| Role detail | `/admin/roles/[roleId]` | D | `access.roles.view` |
-| Role permission editor | `/admin/roles/[roleId]/permissions` | S | `access.roles.update`. Grouped by module, with a data-scope picker for each permission. |
+| Role detail | `/admin/roles/[roleId]` | D | `access.roles.view`; delete with `access.roles.delete` |
+| Role permission editor | `/admin/roles/[roleId]/permissions` | S | `access.roles.update`. Grouped by module, with search and a reach for each permission. |
 | Create or edit role | `/admin/roles/new`, `/admin/roles/[roleId]/edit` | F | `access.roles.create` / `access.roles.update` |
-| Organizations | `/admin/organizations` | L | `organizations.view` |
-| Organization detail and edit | `/admin/organizations/[organizationId]` (`/edit`) | D, F | `organizations.view` / `organizations.update` |
-| Branches | `/admin/organizations/[organizationId]/branches` (`/new`, `/[branchId]`) | L, F | `organizations.branches.manage` |
-| Departments tree | `/admin/departments` | S | `organizations.view`. A collapsible tree. |
-| Department detail and edit | `/admin/departments/[departmentId]` (`/edit`) | D, F | `organizations.departments.manage` |
-| Teams | `/admin/departments/[departmentId]/teams` | L, F | `organizations.teams.manage` |
-| Job positions | `/admin/positions` (`/new`, `/[positionId]`) | L, F | `organizations.positions.manage` |
-| Audit log | `/admin/audit` | L | `audit.view` |
-| Audit event detail | `/admin/audit/[eventId]` | D | `audit.view` (redacted values) |
+| Organization structure (hub) | `/admin/structure` | S | Any of the structure grants |
+| Organizations | `/admin/organizations` (`/new`) | L, F | `organizations.view` / `organizations.create` |
+| Organization detail and edit | `/admin/organizations/[organizationId]` (`/edit`) | D, F | `organizations.view` / `organizations.update`; activate and deactivate |
+| Branches | `/admin/branches` (`/new`, `/[branchId]`) | L, F | `organizations.view`; changes with `organizations.branches.manage`. The active organization's. |
+| Departments tree | `/admin/departments` (`/new`) | S | `organizations.view`. A collapsible tree with search. |
+| Department detail and edit | `/admin/departments/[departmentId]` (`/edit`) | D, F | `organizations.view` / `organizations.departments.manage` |
+| Teams | `/admin/departments/[departmentId]/teams` (`/new`), `/admin/teams/[teamId]` | L, F | `organizations.view` / `organizations.teams.manage` |
+| Job positions | `/admin/positions` (`/new`, `/[positionId]`) | L, F | `organizations.view` / `organizations.positions.manage` |
+| Audit (hub) | `/admin/audit` | S | Any of the three audit grants |
+| Audit log | `/admin/audit/events` | L | `audit.view`. Verifying the chains needs an organization-wide or `all` grant. |
+| Audit event detail | `/admin/audit/events/[eventId]` | D | `audit.view` (redacted values) |
 | Login history | `/admin/audit/logins` | L | `audit.login_history.view` |
 | Security events | `/admin/audit/security` | L | `audit.security_events.view` |
-| Modules and feature flags | `/admin/settings/modules` | S | `settings.modules.manage`, `settings.feature_flags.manage` |
-| Password policy | `/admin/settings/password-policy` | F | `settings.password_policy.manage` |
-| Branding | `/admin/settings/branding` | F | `settings.branding.manage`. Previews the contrast check. |
+| Organization settings (hub) | `/admin/settings` | S | `settings.view` |
+| Modules | `/admin/settings/modules` | S | `settings.view`; switching with `settings.modules.manage` |
+| Feature flags | `/admin/settings/feature-flags` | S | `settings.view`; choices with `settings.feature_flags.manage` (the deployment's with an `all` grant) |
+| Password policy | `/admin/settings/password-policy` | F | `settings.view`; saving with `settings.password_policy.manage` (step-up) |
+| Branding | `/admin/settings/branding` | F | `settings.view`; saving with `settings.branding.manage`. Previews both appearances and the contrast check. |
 
 ### Employees (HR, `/employees/…`)
 
@@ -95,7 +100,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Create or edit employee (placement, manager, head/lead flags, login link) | `/employees/new`, `/employees/[employeeId]/edit` | F | `employees.create` / `employees.update` |
 | Reporting line | `/employees/[employeeId]/reporting-line` | S | `employees.directory.view`. The manager chain up and the direct reports down. |
 
-**Phase 1 total:** about 48 route files. Most are thin wrappers over shared L, D, and F patterns.
+**Phase 1 total:** planned at about 48 route files; built through P1-24, 62 route files and 4 layouts. Each route file only renders its screen, and most screens are thin over the shared list, form, and hub shells.
 
 ## 3. Phase 2: Shared Business Infrastructure
 
@@ -192,7 +197,7 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 Each component is created when it is first needed and documented in COMPONENT_LIBRARY.md (D-002).
 
-As built through P1-23 (D-080, D-081, D-083), some names differ from the plan above:
+As built through P1-24 (D-080, D-081, D-083, D-084), some names differ from the plan above:
 
 - `AppInput` and `FormInput` are `AppTextInput` and `FormTextField`; `AppBadge` is `StatusBadge`; `AppDivider` is `ListSeparator`; `AppSkeleton` is `ListSkeleton`; `AppSpinner` is `LoadingState`.
 - `DataList` also covers `InfiniteList` and pages itself.
@@ -200,7 +205,8 @@ As built through P1-23 (D-080, D-081, D-083), some names differ from the plan ab
 - `ConfirmationDialog` is `useConfirm()`.
 - `BottomSheet` came early, with `SelectField`.
 - `DashboardGrid`, `DashboardWidget`, and `StatCard` are built (P1-23), with `ListGroup` and `NoticeCard`. Pushed screens use the native stack header instead of a `ScreenHeader`.
-- Still to come with their first screens: `AppModal`, `AppTabs`, `FormCheckbox`, `FilterBar`, `FilterSheet`, `KPICard`, and the employee components.
+- P1-24 added the shells `ListScreen`, `FormScreen`, and `HubScreen`; the record pickers `RecordPicker` and `FormRecordPicker` (the employee and organization selectors' job); `DateField` and `FormDateField` (the planned `FormDatePicker`); and `ChoiceButton`, `FormFieldFrame`, `ActionList`, `IdentityHeader`, `QueryState`, and `AccessDeniedScreen`.
+- Still to come with their first screens: `AppModal`, `AppTabs`, `FormCheckbox`, `FilterBar`, `FilterSheet`, `KPICard`, `FormTimePicker`, and `FormFileUpload`.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)
 

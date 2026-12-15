@@ -207,6 +207,25 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 | `ltr` | `boolean` | For emails, codes, and numbers |
 | `children` | `ReactNode` | Instead of `value`, such as a `StatusBadge` |
 
+### IdentityHeader
+
+**Purpose:** the top of a person's or an account's details: the avatar, the name as the heading, a second line read left to right (such as an email), and badges.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `name` | `string` | Also the avatar's initials |
+| `detail` | `string \| null` | Optional; shown left to right |
+| `children` | `ReactNode` | Badges under the name, such as a `StatusBadge` |
+
+### ActionList
+
+**Purpose:** a record's actions as a group of rows under its details, such as Suspend or Deactivate. Each action opens its own confirmation; an empty list draws nothing, so a screen passes only the actions the user may take.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Translated, such as "Actions" |
+| `items` | `readonly ActionItem[]` | `{ key, label, icon, onPress }`; the label is a translated verb |
+
 ## Forms
 
 ### AppTextInput
@@ -296,6 +315,57 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 |---|---|---|
 | `message` | `string` | Already translated |
 
+### FormFieldFrame
+
+**Purpose:** a form control's frame: the label above it, and the error, or else the helper, below. `FormTextField`, `FormSelect`, `FormRecordPicker`, and `FormDateField` use it; build a new form control on it rather than repeating the layout.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Translated. The control reads it out, so screen readers skip it here |
+| `required` | `boolean` | Marks the label |
+| `error`, `helper` | `string` | Translated; the error replaces the helper |
+| `children` | `ReactNode` | The control |
+
+### ChoiceButton
+
+**Purpose:** the closed field of a picker: the choice, or a placeholder in the secondary tone, and a chevron. `SelectField`, `RecordPicker`, and `DateField` use it, so every picker looks and reads out the same: "Label: value", or "Label, required: value".
+
+| Prop | Type | Notes |
+|---|---|---|
+| `shown`, `chosen` | `string`, `boolean` | What the field shows, and whether it is a choice or a placeholder |
+| `accessibilityLabel` | `string` | Translated, such as "Department, required: Sales" |
+| `onPress`, `expanded` | `() => void`, `boolean` | Opens its sheet; whether the sheet is open |
+| `invalid`, `disabled` | `boolean` | |
+
+### RecordPicker and FormRecordPicker
+
+**Purpose:** picks one record from an API list too long for `SelectField`, such as a department, a manager, or an account. A sheet with search and paging opens on press, and loads only while it is open. `FormRecordPicker` binds it to React Hook Form and shows its label and error.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Also the sheet's title |
+| `value` | `string \| null` | The chosen record's id (`FormRecordPicker`: `control` and `name` instead) |
+| `valueLabel` | `string \| null` | The chosen record's name when the form opens |
+| `source` | `RecordSource<Item>` | From the feature's queries: how to list, search, and name the records (`@/api`) |
+| `onChange` | `(option: RecordOption \| null) => void` | |
+| `clearable` | `boolean` | Offers "None", for an optional choice |
+| `placeholder`, `invalid`, `disabled`, `required` | | |
+
+```tsx
+<FormRecordPicker control={control} name="department_id" label={t('employees.form.department')} source={sources.departments} clearable />
+```
+
+### DateField and FormDateField
+
+**Purpose:** a field for one day, such as a joining date: the system's own date picker, a dialog on Android and a calendar in a sheet on iOS, in the interface language (`@react-native-community/datetimepicker`, D-084). Values are calendar dates, `YYYY-MM-DD`, shown with `useFormatters().calendarDate` so they never shift by a day.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Also the sheet's title |
+| `value`, `onChange` | `string \| null`, `(value: string) => void` | `FormDateField`: `control` and `name` instead |
+| `minimumDate`, `maximumDate` | `string` | Calendar dates |
+| `invalid`, `disabled`, `required` | `boolean` | |
+
 ## Layout
 
 ### ScreenContainer
@@ -327,6 +397,48 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `visible`, `onClose` | `boolean`, `() => void` | |
 | `title` | `string` | Translated; read out as a heading |
 | `children` | `ReactNode` | |
+
+## Screen Shells (D-084)
+
+Most administration screens are one of three shapes. Each shell shows `AccessDeniedScreen` without the grant and sends nothing; its screen hook passes `allowed` and runs its queries only when allowed.
+
+### ListScreen
+
+**Purpose:** a screen that is one server-paged list: the `DataList` with its search and every state, and "New …" in the footer for a user who may add one.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Translated |
+| `allowed` | `boolean` | The grant to see the list |
+| `create` | `{ label: string; onPress: () => void } \| null` | Shown only when given |
+| …`DataList`'s props | | `query`, `renderItem`, `keyExtractor`, `search`, `empty`, … |
+
+### FormScreen
+
+**Purpose:** a screen that creates or edits one record: access denied; the record loading or failed (`QueryState`); then the fields, Save in the footer, the API's form error, and the record's other actions (`ActionList`) below.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Translated, such as "Edit branch" |
+| `allowed` | `boolean` | The grant to create or edit |
+| `loading` | query \| `null` | An edited record still loading or failed; the fields wait for it |
+| `onSave`, `saving` | `() => void`, `boolean` | |
+| `readOnly` | `boolean` | No Save, for a user who may read but not change; the fields take `editable={false}` or `disabled` |
+| `formError` | `string \| null` | The error that names no field |
+| `actions` | `readonly ActionItem[]` | Such as Deactivate |
+| `children` | `ReactNode` | The fields |
+
+`useRecordForm` (`@/hooks/useRecordForm`) gives a record's form its `screen` props: the route's id, the grant, the record loaded into the fields, and saving with the record's `version` through step-up.
+
+### HubScreen
+
+**Purpose:** a module's home that lists its sections, such as the audit trail's or the organization's settings. `useHubSections(links)` (`@/hooks/useHubSections`) keeps the links the user may open, each with the permissions that open it, and says whether there is any.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title`, `intro` | `string` | Translated |
+| `allowed` | `boolean` | Whether any section is open to the user |
+| `sections` | `readonly HubSection[]` | `{ key, title, icon, onPress }` |
 
 ## Feedback
 
@@ -461,13 +573,29 @@ A widget is added to Home's registry (`features/home/constants/homeWidgets.ts`) 
 
 **Purpose:** the user lacks the permission for this screen. No action: asking for access is a request. `PermissionGuard` shows it.
 
+### QueryState
+
+**Purpose:** what a screen shows until its record arrives: offline, the API's error with Retry, or loading. A detail or form screen renders it while its query has no data.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `query` | `UseQueryResult` (its `isPending`, `fetchStatus`, `error`, `refetch`) | |
+
+### AccessDeniedScreen
+
+**Purpose:** a pushed screen the user may not open, such as one reached from a link: `AccessDeniedState` under the screen's title. The shells use it; a screen built by hand returns it when its hook says `allowed` is false.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | The screen's title, translated |
+
 ### UpgradeRequiredState
 
 **Purpose:** the API refused this app version (`426`); nothing works until the app is updated.
 
 ## Not Built Yet
 
-These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `ScreenHeader` (pushed screens use the native header, D-083), `KPICard`, `QuickActionCard`, and `SummaryCard`, the employee and organization selectors, the date and file fields, the charts, and the approval components.
+These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `ScreenHeader` (pushed screens use the native header, D-083), `KPICard`, `QuickActionCard`, and `SummaryCard`, the time and file fields, the charts, and the approval components. The employee and organization selectors are `RecordPicker` with a feature's `RecordSource` (D-084).
 
 ## Related: Permission Components
 
@@ -476,3 +604,12 @@ These live in `@/permissions`, not here, because they read the session (D-080):
 - `CanAccess` shows its children only with the permissions (`permission`, `anyOf`, `allOf`), else its `fallback`.
 - `PermissionGuard` puts a whole screen behind permissions, with the loading, offline, error, and access-denied states.
 - `usePermissions()` gives `can`, `meets`, and `scopeOf` for logic in hooks.
+
+## Related: Data and Theme Helpers (D-084)
+
+- **`resourceApi(path, sort)`** (`@/api`) gives a resource's `list`, `get`, `create`, `update`, `remove`, and `act` (`POST /{id}/actions/{action}` with the version).
+- **`resourceQueries(name, api)`** gives its query keys, `useList`, `useOne`, and a `RecordSource` for `RecordPicker`.
+- **`fetchAllPages`** follows the cursor for a list wanted whole, such as the permission catalogue.
+- **`useStepUpMutation(send, refreshKeys)`** (`@/hooks/useStepUpMutation`) runs an administrator's change through step-up, then refreshes the queries it touches, whether it worked or failed.
+- **`useModuleTitle()`** (`@/hooks/useModuleTitle`) names a module from `modules.<id>.title`, or shows its id.
+- **`ThemePreview`** (`@/theme`) draws its children in a given appearance and brand, such as the branding screen's preview, without logging rejected colours.

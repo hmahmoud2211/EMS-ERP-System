@@ -2,6 +2,32 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-24, the administration screens
+
+On branch `feature/admin-screens` (D-084).
+
+### Added
+
+- **More → Administration** lists the modules the user may open: users, roles and permissions, organization structure, audit, and organization settings. **Work** opens Employees.
+- **Users:** the list with search and a status filter; an account's details with suspend, reactivate, unlock, sign out everywhere, and reset two-step verification; create and edit.
+- **Roles and permissions:** the roles; a role's details; the permission editor, grouped by module with search and a reach for each permission; create, edit, and delete. A user's roles: grant at the organization, a branch, or a department, and revoke.
+- **Organization structure:** a hub for organizations, branches, the department tree, teams, and job positions, each with create, edit, activate, deactivate, and delete where the API allows.
+- **Employees:** the directory and the HR list; a record with suspend, reinstate, end employment, and delete; create and edit (placement, manager, head and lead flags, the account link); the reporting line.
+- **Audit:** the audit log, newest first, with an event's redacted changes and the hash-chain check; login history; security events with their severity.
+- **Organization settings:** module switches; feature flags (this organization's choice, and every organization's for an `all` grant); the password policy (saved with step-up); branding, with a preview in both appearances and the contrast check. Readers see each setting without changing it.
+- **Shared:**
+  - the screen shells `ListScreen`, `FormScreen` (with `readOnly`), and `HubScreen`;
+  - `RecordPicker` and `FormRecordPicker`; `DateField` and `FormDateField`; `ChoiceButton`, `FormFieldFrame`, `ActionList`, `IdentityHeader`, `QueryState`, and `AccessDeniedScreen`;
+  - the resource layer (`resourceApi`, `resourceQueries`, `fetchAllPages`); the hooks `useRecordForm`, `useStepUpMutation`, `useHubSections`, `useModuleTitle`, and `useLocalizedName`;
+  - `ThemePreview`.
+- **Dependency:** `@react-native-community/datetimepicker` 9.2.1, for native date picking (D-084).
+- **Translations:** each administration module has its own file in Arabic and English.
+
+### Changed
+
+- `useModuleTitle` moved from the access feature to the shared hooks.
+- `toWesternDigits` is exported, for numbers typed on an Arabic keyboard.
+
 ## 2026-12-15: P1-23, Home, More, and the account screens
 
 On branch `feature/home-account`.
