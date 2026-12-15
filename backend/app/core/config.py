@@ -86,6 +86,15 @@ class Settings(BaseSettings):
     client_min_version_ios: str | None = Field(default=None, pattern=SEMVER_PATTERN)
     client_min_version_android: str | None = Field(default=None, pattern=SEMVER_PATTERN)
 
+    # The worker (D-087). Beat polls the outbox every `outbox_poll_seconds`, and each poll hands at
+    # most `outbox_batch_size` events to their handlers. A failing event is retried with backoff
+    # and left `failed` after `outbox_max_attempts`. Dispatched events are deleted after
+    # `outbox_retention_days`.
+    outbox_poll_seconds: float = Field(default=5.0, ge=1, le=300)
+    outbox_batch_size: int = Field(default=100, ge=1, le=1000)
+    outbox_max_attempts: int = Field(default=10, ge=1, le=50)
+    outbox_retention_days: int = Field(default=7, ge=1, le=365)
+
     # Outgoing email (D-067). Development and tests use Mailpit, which keeps every message.
     smtp_host: str = "localhost"
     smtp_port: int = Field(default=1025, ge=1, le=65535)

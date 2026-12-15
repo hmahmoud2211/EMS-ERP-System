@@ -35,3 +35,6 @@ mobile/android/
 
 # Local Claude Code settings
 .claude/settings.local.json
+
+# Celery beat state (D-087)
+celerybeat-schedule*

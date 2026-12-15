@@ -20,8 +20,10 @@ from app.core.config import Settings
 from app.shared.services import audit
 
 
-def create_engine(settings: Settings, url: str | None = None) -> AsyncEngine:
-    # Every session the API opens records its changes in the audit log (D-073).
+def create_engine(
+    settings: Settings, url: str | None = None, *, application_name: str = "ems-erp-api"
+) -> AsyncEngine:
+    # Every session the API or the worker opens records its changes in the audit log (D-073).
     audit.install()
     return create_async_engine(
         url or settings.database_url.get_secret_value(),
@@ -29,7 +31,7 @@ def create_engine(settings: Settings, url: str | None = None) -> AsyncEngine:
         max_overflow=settings.database_max_overflow,
         pool_pre_ping=True,
         # Every session works in UTC; timestamps are converted for display on the client (Rule §18).
-        connect_args={"options": "-c timezone=UTC", "application_name": "ems-erp-api"},
+        connect_args={"options": "-c timezone=UTC", "application_name": application_name},
     )
 
 
