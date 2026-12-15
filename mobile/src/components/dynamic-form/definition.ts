@@ -29,6 +29,7 @@ export type FieldType = (typeof FIELD_TYPES)[number];
 const KEY = /^[a-z][a-z0-9_]{0,39}$/;
 const DECIMAL = /^-?\d+(\.\d+)?$/;
 const label = z.string().min(1).max(200).nullish();
+const help = z.string().min(1).max(500).nullish();
 const decimal = z.union([z.string().regex(DECIMAL), z.number().int()]).transform(String);
 
 type Scalar = string | boolean | string[];
@@ -61,8 +62,8 @@ const field = z.object({
   type: z.enum(FIELD_TYPES),
   label_en: label,
   label_ar: label,
-  help_en: label,
-  help_ar: label,
+  help_en: help,
+  help_ar: help,
   required: z.boolean().default(false),
   visible_when: condition.nullish(),
   required_when: condition.nullish(),

@@ -110,6 +110,15 @@ describe('a form definition from the server', () => {
     const field = { key: 'x', type: 'text', label_en: 'X', visible_when: badCondition };
     expect(parseFormDefinition({ sections: [{ key: 's', fields: [field] }] })).toBeNull();
   });
+
+  it('takes a help text as long as the API does', () => {
+    const helped = (help_en: string) =>
+      parseFormDefinition({
+        sections: [{ key: 's', fields: [{ key: 'a', type: 'date', help_en }] }],
+      });
+    expect(helped('x'.repeat(500))).not.toBeNull();
+    expect(helped('x'.repeat(501))).toBeNull();
+  });
 });
 
 describe('the dynamic form schema', () => {
