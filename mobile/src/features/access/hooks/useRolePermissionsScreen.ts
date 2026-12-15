@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { apiErrorMessage } from '@/api';
 import { useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
+import { useModuleTitle } from '@/hooks/useModuleTitle';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
@@ -21,7 +22,6 @@ import {
 } from '../utils/roles';
 import { usePermissionCatalogue, roles } from './useAccessQueries';
 import { useUpdateRoleMutation } from './useAccessMutations';
-import { useModuleTitle } from './useModuleTitle';
 
 type Grants = Readonly<Record<string, DataScope>>;
 

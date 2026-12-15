@@ -6,6 +6,7 @@ import { type ActionItem, useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { accountTypeKey } from '@/constants/accountTypes';
 import { useConfirm } from '@/hooks/useConfirm';
+import { useModuleTitle } from '@/hooks/useModuleTitle';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
@@ -13,7 +14,6 @@ import { usePermissions } from '@/permissions';
 import { byModule, canChangeRole, roleKind, roleName } from '../utils/roles';
 import { usePermissionCatalogue, roles } from './useAccessQueries';
 import { useDeleteRoleMutation } from './useAccessMutations';
-import { useModuleTitle } from './useModuleTitle';
 
 /** One role: what it is and every permission it grants, by module (`access.roles.view`). */
 export function useRoleScreen() {

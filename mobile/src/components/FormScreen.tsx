@@ -17,6 +17,8 @@ export interface FormScreenProps {
   /** An edited record still loading, or failed; the fields wait for it. */
   loading?: QueryStateProps['query'] | null;
   onSave: () => void;
+  /** Shows the fields without Save, for a user who may read but not change them. */
+  readOnly?: boolean;
   saving: boolean;
   /** The API's error that names no field (API_CONVENTIONS §7). */
   formError?: string | null;
@@ -35,6 +37,7 @@ export function FormScreen({
   allowed,
   loading,
   onSave,
+  readOnly = false,
   saving,
   formError,
   actions = [],
@@ -54,9 +57,11 @@ export function FormScreen({
       scroll
       title={title}
       footer={
-        <ActionBar>
-          <AppButton label={t('actions.save')} onPress={onSave} loading={saving} />
-        </ActionBar>
+        readOnly ? undefined : (
+          <ActionBar>
+            <AppButton label={t('actions.save')} onPress={onSave} loading={saving} />
+          </ActionBar>
+        )
       }
     >
       {children}

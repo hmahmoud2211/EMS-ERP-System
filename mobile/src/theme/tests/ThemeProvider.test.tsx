@@ -2,7 +2,14 @@ import { act, render, screen } from '@testing-library/react-native';
 import { Text } from 'react-native';
 import * as ReactNative from 'react-native';
 
-import { breakpointFor, createStyles, resolveMode, ThemeProvider, useTheme } from '@/theme';
+import {
+  breakpointFor,
+  createStyles,
+  resolveMode,
+  ThemePreview,
+  ThemeProvider,
+  useTheme,
+} from '@/theme';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 function Probe() {
@@ -49,6 +56,18 @@ describe('ThemeProvider', () => {
       mode: 'light',
     });
     expect(JSON.stringify(warn.mock.calls)).not.toContain('#F5F5F5');
+  });
+
+  it('draws a preview in the given mode and colours, without logging a rejection', async () => {
+    const warn = jest.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await renderWithProviders(
+      <ThemePreview mode="dark" branding={{ primaryColor: '#FFEB3B', secondaryColor: '#000000' }}>
+        <Probe />
+      </ThemePreview>,
+    );
+
+    expect(screen.getByTestId('probe')).toHaveTextContent('dark ltr #FFEB3B');
+    expect(warn).not.toHaveBeenCalled();
   });
 
   it('re-renders styles from createStyles when the mode changes', async () => {

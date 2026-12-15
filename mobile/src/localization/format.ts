@@ -19,7 +19,8 @@ const DATE_LOCALES: Record<Language, string> = {
   ar: 'ar-EG-u-ca-gregory-nu-latn',
 };
 
-function toWesternDigits(text: string): string {
+/** Western digits for Arabic-Indic ones, as typed on an Arabic keyboard. */
+export function toWesternDigits(text: string): string {
   return text.replace(/[٠-٩]/g, (digit) => String(ARABIC_INDIC.indexOf(digit)));
 }
 

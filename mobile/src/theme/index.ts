@@ -3,6 +3,7 @@ export { contrastRatio, isHexColor } from './contrast';
 export { createStyles } from './createStyles';
 export { createTheme, resolveMode } from './createTheme';
 export { FONT_ASSETS } from './fonts';
+export { ThemePreview } from './ThemePreview';
 export { ThemeProvider } from './ThemeProvider';
 export type * from './types';
 export { breakpointFor, useBreakpoint } from './useBreakpoint';
