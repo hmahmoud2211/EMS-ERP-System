@@ -1,5 +1,7 @@
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 
+import type { RecordOption } from '@/api';
+
 import { FormFieldFrame } from './FormFieldFrame';
 import { RecordPicker, type RecordPickerProps } from './RecordPicker';
 
@@ -11,6 +13,8 @@ export interface FormRecordPickerProps<Values extends FieldValues, Item> extends
   /** A field holding the chosen record's id, or null. */
   name: Path<Values>;
   helper?: string;
+  /** Told once the user has chosen, such as to keep the record's name beside its id. */
+  onChosen?: (option: RecordOption | null) => void;
 }
 
 /** A React Hook Form record choice (`RecordPicker`), with its label and error. */
@@ -20,6 +24,7 @@ export function FormRecordPicker<Values extends FieldValues, Item>({
   label,
   required = false,
   helper,
+  onChosen,
   ...props
 }: FormRecordPickerProps<Values, Item>) {
   return (
@@ -36,6 +41,7 @@ export function FormRecordPicker<Values extends FieldValues, Item>({
             onChange={(option) => {
               field.onChange(option?.id ?? null);
               field.onBlur();
+              onChosen?.(option);
             }}
             invalid={error !== undefined}
           />

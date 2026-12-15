@@ -1,10 +1,7 @@
 import { apiClient } from './client';
-import { listRequest } from './listRequest';
+import { type ListFilters, listRequest } from './listRequest';
 import type { ListResponse } from './types';
 import type { PageRequest } from './useInfiniteListQuery';
-
-/** Allowlisted list filters (API_CONVENTIONS §6), such as `{ department_id }`. */
-export type ListFilters = Record<string, string | number | boolean | null | undefined>;
 
 export interface ResourceApi<ListItem, Read, Create, Update> {
   list: (

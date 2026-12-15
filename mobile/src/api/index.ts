@@ -27,7 +27,7 @@ export {
   useInfiniteListQuery,
 } from './useInfiniteListQuery';
 export { type DataListQuery, wholeListQuery } from './listQuery';
-export { listRequest, PAGE_SIZE } from './listRequest';
+export { type ListFilters, listRequest, PAGE_SIZE } from './listRequest';
 export type { RecordOption, RecordSource } from './recordSource';
-export { type ListFilters, type ResourceApi, resourceApi } from './resourceApi';
+export { type ResourceApi, resourceApi } from './resourceApi';
 export { resourceQueries } from './resourceQueries';

@@ -3,7 +3,8 @@ import { useQuery } from '@tanstack/react-query';
 import { fetchAllPages } from './fetchAllPages';
 import { createQueryKeys } from './queryKeys';
 import type { RecordOption, RecordSource } from './recordSource';
-import type { ListFilters, ResourceApi } from './resourceApi';
+import type { ListFilters } from './listRequest';
+import type { ResourceApi } from './resourceApi';
 import { useInfiniteListQuery } from './useInfiniteListQuery';
 
 /**

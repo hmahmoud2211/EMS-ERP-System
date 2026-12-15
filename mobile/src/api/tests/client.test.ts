@@ -71,6 +71,14 @@ describe('the API client', () => {
     expect(requests[0]!.headers.get('X-Organization-ID')).toBe('org-2');
   });
 
+  it('repeats a filter’s name for each of its values', () => {
+    const { client } = setUp(() => ({ status: 200, data: {} }));
+    const params = { account_type: ['income', 'expense'], status: 'active', q: undefined };
+    expect(client.http.getUri({ url: '/accounts', params })).toBe(
+      `${BASE}/accounts?account_type=income&account_type=expense&status=active`,
+    );
+  });
+
   it('refreshes once for every request that fails together, then retries them', async () => {
     const { client, session, requests, refreshes } = setUp(api);
     const answers = await Promise.all([

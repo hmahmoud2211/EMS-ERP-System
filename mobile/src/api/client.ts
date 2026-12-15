@@ -52,6 +52,8 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
     timeout: options.timeout ?? API_TIMEOUT_MS,
     adapter: options.adapter,
     headers: { Accept: 'application/json', ...clientHeaders() },
+    // Several values of one filter repeat its name (API_CONVENTIONS §6).
+    paramsSerializer: { indexes: null },
   };
   const http = create(base);
   // The refresh goes around the interceptors, so it can't trigger itself.
