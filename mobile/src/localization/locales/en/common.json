@@ -20,5 +20,11 @@
   "digits": {
     "latn": "Western digits (0–9)",
     "arab": "Arabic-Indic digits (٠–٩)"
+  },
+  "errors": {
+    "network": "Can't reach the server. Check your connection and try again.",
+    "timeout": "The server took too long to answer. Try again.",
+    "server": "Something went wrong on the server. Try again later.",
+    "unexpected": "Something went wrong. Try again."
   }
 }

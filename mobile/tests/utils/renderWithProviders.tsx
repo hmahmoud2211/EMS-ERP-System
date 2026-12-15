@@ -1,3 +1,4 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render } from '@testing-library/react-native';
 import type { ReactElement } from 'react';
 
@@ -8,15 +9,27 @@ export interface ProviderOptions {
   language?: Language;
   preference?: ThemePreference;
   branding?: Branding | null;
+  queryClient?: QueryClient;
 }
 
-/** Renders `ui` inside the app's language and theme providers: English and light by default. */
+/** A query client for one test: no retries, and no garbage-collection timers left running. */
+export function createTestQueryClient(): QueryClient {
+  return new QueryClient({
+    defaultOptions: {
+      queries: { retry: false, gcTime: Infinity },
+      mutations: { retry: false, gcTime: Infinity },
+    },
+  });
+}
+
+/** Renders `ui` inside the app's providers: English, light, and a fresh query client by default. */
 export function renderWithProviders(ui: ReactElement, options: ProviderOptions = {}) {
   const { language = 'en', preference = 'light', branding } = options;
+  const queryClient = options.queryClient ?? createTestQueryClient();
   return render(
     <I18nProvider language={language}>
       <ThemeProvider preference={preference} script={scriptOf(language)} branding={branding}>
-        {ui}
+        <QueryClientProvider client={queryClient}>{ui}</QueryClientProvider>
       </ThemeProvider>
     </I18nProvider>,
   );

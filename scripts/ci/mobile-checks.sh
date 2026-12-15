@@ -16,6 +16,10 @@ npm run format:check
 echo "==> TypeScript (strict)"
 npm run typecheck
 
+# The API types are generated from contracts/openapi.json, which a backend test keeps current.
+echo "==> API types match the contract"
+npm run api:types:check
+
 echo "==> Jest"
 npm test -- --ci
 

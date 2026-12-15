@@ -9,3 +9,8 @@ export function useLanguage(): Language {
   const chosen = usePreferencesStore((state) => state.language);
   return useMemo(() => chosen ?? deviceLanguage(), [chosen]);
 }
+
+/** The interface language outside React, such as for the API's `Accept-Language`. */
+export function currentLanguage(): Language {
+  return usePreferencesStore.getState().language ?? deviceLanguage();
+}
