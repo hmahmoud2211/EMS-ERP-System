@@ -4,7 +4,6 @@ import {
   AppAvatar,
   AppButton,
   AppText,
-  DetailRow,
   ListGroup,
   ListItem,
   LoadingState,
@@ -41,19 +40,24 @@ export function MoreScreen() {
           accessibilityLabel={t('more.profileLabel', { name: more.summary.displayName })}
         />
       </ListGroup>
-      {more.organizations.length > 1 ? (
-        <SelectField
-          label={t('more.organization')}
-          value={more.activeOrganizationId}
-          options={more.organizations}
-          onChange={more.switchOrganization}
-        />
-      ) : (
-        <DetailRow
-          label={t('more.organization')}
-          value={more.summary.organizationName ?? t('home.noOrganization')}
-        />
-      )}
+      <ListGroup>
+        {more.organizations.length > 1 ? (
+          <SelectField
+            variant="row"
+            icon="office-building-outline"
+            label={t('more.organization')}
+            value={more.activeOrganizationId}
+            options={more.organizations}
+            onChange={more.switchOrganization}
+          />
+        ) : (
+          <ListItem
+            title={t('more.organization')}
+            value={more.summary.organizationName ?? t('home.noOrganization')}
+            icon="office-building-outline"
+          />
+        )}
+      </ListGroup>
       <ListGroup title={t('more.settings')}>
         <ListItem
           title={t('preferences.title')}

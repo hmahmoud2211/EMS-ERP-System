@@ -24,6 +24,7 @@ export const APP_ICONS = [
   'logout',
   'magnify',
   'monitor',
+  'numeric',
   'office-building-outline',
   'open-in-new',
   'pencil-outline',

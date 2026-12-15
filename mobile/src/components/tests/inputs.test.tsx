@@ -138,6 +138,41 @@ describe('SelectField', () => {
     expect(onChange).not.toHaveBeenCalled();
   });
 
+  it('shows its label and choice as a settings row', async () => {
+    const onChange = jest.fn();
+    await renderWithProviders(
+      <SelectField
+        variant="row"
+        icon="translate"
+        label="Status"
+        value="active"
+        options={STATUSES}
+        onChange={onChange}
+      />,
+    );
+
+    expect(screen.getByText('Status')).toBeOnTheScreen();
+    expect(screen.getByText('Active')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Status: Active' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Suspended, Cannot sign in' }));
+    expect(onChange).toHaveBeenCalledWith('suspended');
+  });
+
+  it('is a plain row while disabled', async () => {
+    await renderWithProviders(
+      <SelectField
+        variant="row"
+        label="Status"
+        value="active"
+        options={STATUSES}
+        disabled
+        onChange={jest.fn()}
+      />,
+    );
+    expect(screen.queryByRole('button')).not.toBeOnTheScreen();
+    expect(screen.getByText('Active')).toBeOnTheScreen();
+  });
+
   it('does not open while disabled', async () => {
     await renderWithProviders(
       <SelectField label="Status" value={null} options={STATUSES} onChange={jest.fn()} disabled />,

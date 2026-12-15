@@ -4,7 +4,7 @@ import { FlatList, Pressable } from 'react-native';
 
 import { createStyles } from '@/theme';
 
-import { AppIcon } from './AppIcon';
+import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
 import { ListSeparator } from './ListSeparator';
 import { BottomSheet } from './BottomSheet';
@@ -28,6 +28,13 @@ export interface SelectFieldProps<Value extends string> {
   disabled?: boolean;
   /** Read out as "Label, required". */
   required?: boolean;
+  /**
+   * `field`: the bare control, labelled by its form (`FormSelect`). `row`: a settings row that
+   * shows the label and the choice, for a `ListGroup`.
+   */
+  variant?: 'field' | 'row';
+  /** The row's leading icon. */
+  icon?: AppIconName;
 }
 
 /** A field that opens a sheet of options; for preferences and short lists of choices. */
@@ -40,6 +47,8 @@ export function SelectField<Value extends string>({
   invalid = false,
   disabled = false,
   required = false,
+  variant = 'field',
+  icon,
 }: SelectFieldProps<Value>) {
   const { t } = useTranslation();
   const styles = useStyles();
@@ -47,21 +56,32 @@ export function SelectField<Value extends string>({
   const chosen = options.find((option) => option.value === value);
   const shown = chosen?.label ?? placeholder ?? t('forms.nothingChosen');
   const name = required ? t('forms.requiredLabel', { label }) : label;
+  const accessibilityLabel = t('forms.selectLabel', { label: name, value: shown });
   return (
     <>
-      <Pressable
-        onPress={() => setOpen(true)}
-        disabled={disabled}
-        accessibilityRole="button"
-        accessibilityLabel={t('forms.selectLabel', { label: name, value: shown })}
-        accessibilityState={{ disabled, expanded: open }}
-        style={[styles.field, invalid && styles.invalid, disabled && styles.disabled]}
-      >
-        <AppText tone={chosen ? 'primary' : 'secondary'} style={styles.value}>
-          {shown}
-        </AppText>
-        <AppIcon name="chevron-down" />
-      </Pressable>
+      {variant === 'row' ? (
+        <ListItem
+          title={label}
+          value={shown}
+          icon={icon}
+          onPress={disabled ? undefined : () => setOpen(true)}
+          accessibilityLabel={accessibilityLabel}
+        />
+      ) : (
+        <Pressable
+          onPress={() => setOpen(true)}
+          disabled={disabled}
+          accessibilityRole="button"
+          accessibilityLabel={accessibilityLabel}
+          accessibilityState={{ disabled, expanded: open }}
+          style={[styles.field, invalid && styles.invalid, disabled && styles.disabled]}
+        >
+          <AppText tone={chosen ? 'primary' : 'secondary'} style={styles.value}>
+            {shown}
+          </AppText>
+          <AppIcon name="chevron-down" />
+        </Pressable>
+      )}
       <BottomSheet visible={open} onClose={() => setOpen(false)} title={label}>
         <FlatList
           data={options}
