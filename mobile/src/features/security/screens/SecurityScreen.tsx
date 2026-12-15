@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { ListGroup, ListItem, LoadingState, ScreenContainer } from '@/components';
+import { AppSwitch, ListGroup, ListItem, LoadingState, ScreenContainer } from '@/components';
 
 import { useSecurityScreen } from '../hooks/useSecurityScreen';
 
@@ -29,6 +29,15 @@ export function SecurityScreen() {
           onPress={security.openSessions}
         />
       </ListGroup>
+      {security.biometric && (
+        <AppSwitch
+          label={t('security.biometric.title')}
+          description={t('security.biometric.description')}
+          value={security.biometric.value}
+          disabled={security.biometric.saving}
+          onValueChange={security.biometric.onValueChange}
+        />
+      )}
     </ScreenContainer>
   );
 }
