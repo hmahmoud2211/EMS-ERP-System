@@ -78,7 +78,7 @@ describe('the app shell', () => {
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
-  it('tells the user on Home when their role needs two-step sign-in', async () => {
+  it('tells the user on Home when their role needs two-step verification', async () => {
     answerApi(
       apiWith({
         '/me/bootstrap': {
@@ -91,9 +91,7 @@ describe('the app shell', () => {
     await startApp();
 
     expect(
-      await screen.findByText(
-        'Your role requires two-step sign-in. Set it up to use the rest of the app.',
-      ),
+      await screen.findByRole('header', { name: 'Set up two-step verification' }),
     ).toBeOnTheScreen();
   });
 

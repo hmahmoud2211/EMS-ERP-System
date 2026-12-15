@@ -1,30 +1,28 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { ROUTES } from '@/config/routes';
+import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useSessionSummary } from '@/hooks/useSessionSummary';
 
-export interface HomeScreenState {
-  greeting: string;
-  organizationName: string | null;
-  /**
-   * What the account must do before the API opens the rest of the app (D-063). A required
-   * password change never reaches Home: the protected layout holds the user on its screen.
-   */
-  notices: string[];
-}
+import { HOME_WIDGETS } from '../constants/homeWidgets';
+import { canShowWidget } from '../utils/widgetAccess';
 
 /**
- * Home before the dashboard system (P1-23): who is signed in, where, and what the account still
- * needs. The protected layout only shows it once the bootstrap has arrived.
+ * Home (SCREEN_INVENTORY §2): the dashboard system's widgets the user may see (Rule §4), and
+ * what the account must do before the API opens the rest of the app (D-063). A required
+ * password change never reaches Home: the protected layout holds the user on its screen.
  */
-export function useHomeScreen(): HomeScreenState | null {
+export function useHomeScreen() {
   const { t } = useTranslation();
   const summary = useSessionSummary();
-  if (!summary) return null;
-  const notices: string[] = [];
-  if (summary.mfaEnrollmentRequired) notices.push(t('home.notices.mfaEnrollment'));
+  const bootstrap = useBootstrapQuery().data;
+  if (!summary || !bootstrap) return null;
   return {
     greeting: t('home.greeting', { name: summary.displayName }),
     organizationName: summary.organizationName,
-    notices,
+    mfaRequired: summary.mfaEnrollmentRequired,
+    setUpMfa: () => router.push(ROUTES.twoStep),
+    widgets: HOME_WIDGETS.filter((widget) => canShowWidget(widget.requires, bootstrap)),
   };
 }

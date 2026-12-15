@@ -148,8 +148,18 @@
     "greeting": "Welcome, {{name}}",
     "noOrganization": "No organization assigned yet",
     "notices": {
-      "title": "Action needed",
-      "mfaEnrollment": "Your role requires two-step sign-in. Set it up to use the rest of the app."
+      "mfaEnrollment": "Your role requires it. Until it is on, most of the app stays closed to you.",
+      "mfaAction": "Set up now"
+    },
+    "widgets": {
+      "profile": "My profile",
+      "security": "Security",
+      "organization": "Organization"
+    },
+    "stats": {
+      "users": "Active users",
+      "departments": "Active departments",
+      "employees": "Active employees"
     }
   },
   "more": {
@@ -297,5 +307,9 @@
       "endOthersMessage": "Every other device will need to sign in again. This one stays signed in.",
       "othersEnded": "All other devices were signed out."
     }
+  },
+  "dashboard": {
+    "statLabel": "{{label}}: {{value}}",
+    "noValue": "—"
   }
 }

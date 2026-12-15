@@ -1,0 +1,154 @@
+import { apiWith, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { syntheticBootstrap, syntheticUser } from '@tests/utils/bootstrap';
+import { answerApi, apiRequests } from '@tests/utils/mockApi';
+import { envelope, type MockAnswer } from '@tests/utils/mockTransport';
+import { router as appRouter } from 'expo-router';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
+
+import { saveSession } from '@/storage/sessionStorage';
+
+import { canShowWidget } from '../utils/widgetAccess';
+
+jest.mock('@/api/client', () =>
+  jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
+);
+
+afterEach(settleApp);
+beforeEach(async () => {
+  await resetApp();
+  await saveSession(SAVED_SESSION);
+});
+
+const session = (id: string, current = false) => ({
+  id,
+  device_name: null,
+  platform: 'ios',
+  app_version: '1.0.0',
+  ip_network: null,
+  created_at: '2026-02-01T12:00:00Z',
+  last_seen_at: '2026-03-01T12:00:00Z',
+  expires_at: '2026-04-01T12:00:00Z',
+  current,
+});
+const SESSIONS: MockAnswer = {
+  status: 200,
+  data: { items: [session('session-1', true), session('session-2')] },
+};
+const counted = (total: number): MockAnswer => ({
+  status: 200,
+  data: { items: [], page: { limit: 1, next_cursor: null, has_more: total > 1, total } },
+});
+const bootstrapWith = (overrides: Parameters<typeof syntheticBootstrap>[0]): MockAnswer => ({
+  status: 200,
+  data: syntheticBootstrap(overrides),
+});
+const sentTo = (url: string) => apiRequests.filter((request) => request.url === url);
+
+describe('Home', () => {
+  it('shows the profile and the security status to every account', async () => {
+    const user = syntheticUser({ mfa_enabled: true, email_verified_at: null });
+    answerApi(apiWith({ '/me/bootstrap': bootstrapWith({ user }), '/me/sessions': SESSIONS }));
+    await startApp('/home');
+
+    expect(await screen.findByRole('button', { name: 'My profile' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Security' })).toBeOnTheScreen();
+    expect(await screen.findByText('2')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Status: On')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Status: Not verified')).toBeOnTheScreen();
+    // Without the lists' permissions, no organization figures and no requests for them.
+    expect(screen.queryByText('Active users')).not.toBeOnTheScreen();
+    expect(sentTo('/users')).toHaveLength(0);
+  });
+
+  it('opens the profile and security from their widgets', async () => {
+    answerApi(apiWith({ '/me/sessions': SESSIONS }));
+    const router = await startApp('/home');
+    await fireEvent.press(await screen.findByRole('button', { name: 'My profile' }));
+    await waitFor(() => expect(router.getPathname()).toBe('/profile'));
+
+    await act(() => appRouter.back());
+    await fireEvent.press(await screen.findByRole('button', { name: 'Security' }));
+    await waitFor(() => expect(router.getPathname()).toBe('/settings/security'));
+  });
+
+  it('counts the active records of each list the user may see', async () => {
+    const permissions = { 'users.view': 'organization', 'employees.view': 'organization' };
+    answerApi(
+      apiWith({
+        '/me/bootstrap': bootstrapWith({ permissions }),
+        '/me/sessions': SESSIONS,
+        '/users': counted(12),
+        '/employees': counted(1204),
+      }),
+    );
+    await startApp('/home');
+
+    expect(await screen.findByLabelText('Active users: 12')).toBeOnTheScreen();
+    expect(screen.getByLabelText('Active employees: 1,204')).toBeOnTheScreen();
+    expect(screen.queryByText('Active departments')).not.toBeOnTheScreen();
+    expect(sentTo('/departments')).toHaveLength(0);
+    expect(sentTo('/users')[0]?.params).toEqual({
+      status: 'active',
+      limit: 1,
+      include_total: true,
+    });
+  });
+
+  it('shows a failed count in its widget, with Retry', async () => {
+    const permissions = { 'organizations.view': 'organization' };
+    const limited = envelope('rate_limited', 'Too many requests. Try again in a minute.');
+    answerApi(
+      apiWith({
+        '/me/bootstrap': bootstrapWith({ permissions }),
+        '/me/sessions': SESSIONS,
+        '/departments': { status: 429, data: limited },
+      }),
+    );
+    await startApp('/home');
+
+    expect(await screen.findByText('Too many requests. Try again in a minute.')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'My profile' })).toBeOnTheScreen();
+    answerApi(
+      apiWith({
+        '/me/bootstrap': bootstrapWith({ permissions }),
+        '/me/sessions': SESSIONS,
+        '/departments': counted(5),
+      }),
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(await screen.findByLabelText('Active departments: 5')).toBeOnTheScreen();
+  });
+
+  it('asks an account whose role needs MFA to set it up, and takes it there', async () => {
+    answerApi(
+      apiWith({
+        '/me/bootstrap': bootstrapWith({ mfa_enrollment_required: true }),
+        '/me/sessions': SESSIONS,
+      }),
+    );
+    const router = await startApp('/home');
+
+    expect(
+      await screen.findByRole('header', { name: 'Set up two-step verification' }),
+    ).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Set up now' }));
+    await waitFor(() => expect(router.getPathname()).toBe('/settings/security/two-step'));
+  });
+});
+
+describe('canShowWidget', () => {
+  const access = {
+    modules: ['users'],
+    feature_flags: { 'beta.widgets': true },
+    permissions: { 'users.view': 'organization' },
+  };
+
+  it('needs every part of the requirement', () => {
+    expect(canShowWidget(undefined, access)).toBe(true);
+    expect(canShowWidget({ module: 'users', flag: 'beta.widgets' }, access)).toBe(true);
+    expect(canShowWidget({ module: 'payroll' }, access)).toBe(false);
+    expect(canShowWidget({ flag: 'off.flag' }, access)).toBe(false);
+    expect(canShowWidget({ permissions: { anyOf: ['users.view', 'x.view'] } }, access)).toBe(true);
+    expect(canShowWidget({ permissions: { permission: 'employees.view' } }, access)).toBe(false);
+  });
+});
