@@ -52,7 +52,7 @@ erDiagram
 
 **Built in P1-08** (migration `3d226268a17e`).
 
-- The seed loads the 249 ISO 3166-1 countries and five active currencies: EGP, SAR, OMR, USD, and EUR. Administrators can activate more currencies once the `settings` module ships (P1-14).
+- The seed loads the 249 ISO 3166-1 countries and five active currencies: EGP, SAR, OMR, USD, and EUR. Activating more currencies comes with the first screen that needs them (D-074).
 - Codes come from `pycountry`. English and Arabic names, symbols, and minor units come from Unicode CLDR through `babel`. Both are used **only** by `backend/scripts/generate_reference_data.py` at development time, not at runtime. The generated `migrations/data/reference_data.json` is committed with the CLDR license notice (D-055).
 - Checks: `ck_currencies_code_format` (`^[A-Z]{3}$`), `ck_currencies_minor_units_range`, `ck_countries_code_format` (`^[A-Z]{2}$`).
 - Reference tables are not tenant data, so they have no `organization_id`. They have no `version` column, because only migrations and (later) administrators change them.
@@ -100,8 +100,6 @@ erDiagram
     string default_locale "ar or en"
     int fiscal_year_start_month "1-12"
     uuid parent_organization_id FK
-    string brand_primary_color "P1-14, validated token override"
-    string brand_secondary_color "P1-14"
     uuid logo_document_id "Phase 2"
     string status "active, inactive"
     int version
@@ -200,7 +198,7 @@ Every structure table has `id`, `code`, `status`, `created_at`, `updated_at`, an
 
 | Column | Arrives with |
 |---|---|
-| `organizations.brand_primary_color`, `brand_secondary_color` | P1-14, with branding settings (`settings.branding.manage`) |
+| Brand colours | Built in P1-14 as the settings-owned table `organization_brandings` (§7, D-074), not as columns here |
 | `organizations.logo_document_id` | Phase 2, with the `documents` module |
 | `departments.cost_center_id` | Phase 2, with cost centers |
 
@@ -362,6 +360,7 @@ erDiagram
     int history_count
     int lockout_threshold
     int lockout_minutes
+    bool mfa_required "P1-14"
   }
 ```
 
@@ -379,10 +378,10 @@ erDiagram
 | `mfa_factors` | `users` | As above, plus `created_at`; `status` is `confirmed_at` (null while pending). Unique per user and type. | Factor types other than `totp` |
 | `mfa_recovery_codes` | `users` | As above, plus `created_at`; unique per user and hash | |
 | `auth_mfa_challenges` | `auth` | `user_id`, `token_hash` (unique, 32 bytes), `device_id`, `device_name`, `password_change_required`, `attempts` (0–5), `created_at`, `expires_at`, `used_at` (P1-11) | |
-| `password_policies` | | | P1-14 |
+| `password_policies` | `settings` | As above, plus `created_by_id`, `updated_by_id`, `created_at`, `updated_at` (P1-14, migration `ed8691d0f36f`). See §7. | |
 
 - **Users:** `uq_users_email` is a unique index on `lower(email)`, and `ck_users_email_lower_case` keeps emails stored in lower case. `ck_users_status` allows `active` and `suspended`; a temporary lock is `locked_until`, never a status. `ck_users_user_type`, `ck_users_preferred_locale`, and `ck_users_failed_login_count_not_negative` complete it.
-- **Password history:** the last five hashes per user, the current one included (`ix_password_history_user_id_created_at`). Older rows are deleted when a new password is set.
+- **Password history:** the last `history_count` hashes per user (five by default; the strictest of the account's organizations' policies, D-074), the current one included (`ix_password_history_user_id_created_at`). Older rows are deleted when a new password is set.
 - **Sessions:** `ck_auth_sessions_revocation_has_reason` requires `revoked_reason` exactly when `revoked_at` is set. `ck_auth_sessions_revoked_reason` allows `logout`, `user`, `admin`, `suspension`, `password_change`, and `reuse_detected`. `ck_auth_sessions_platform` allows `ios` and `android`. `ip_address` is `inet`.
 - **Email tokens:** `uq_password_reset_tokens_token_hash` and `uq_email_verification_tokens_token_hash`; `ck_*_token_hash_sha256` requires 32 bytes. A new link deletes the user's earlier tokens of its kind, and using one deletes them all, so the tables stay small (D-068). MFA challenges work the same way: a new sign-in replaces the user's earlier challenge (D-070).
 - **Second factors:** `uq_mfa_factors_user_id_factor_type`, `ck_mfa_factors_factor_type` (`totp`); `secret_encrypted` is sealed with AES-256-GCM (D-069). `uq_mfa_recovery_codes_user_id_code_hash` and `ck_mfa_recovery_codes_code_hash_sha256`. `ck_auth_mfa_challenges_attempts_range` keeps `attempts` between 0 and 5.
@@ -550,23 +549,27 @@ erDiagram
 erDiagram
   organizations ||--o{ module_settings : enables
   organizations ||--o{ feature_flags : configures
+  organizations ||--o| organization_brandings : "brands (P1-14)"
   organizations ||--o{ document_sequences : "numbers (Phase 2)"
   users ||--o{ dashboard_widget_placements : "arranges (module dashboard)"
 
   module_settings {
-    uuid organization_id PK
-    string module_id PK
+    uuid id PK
+    uuid organization_id FK
+    string module_id "uq with organization_id"
     bool enabled
-    timestamptz changed_at
-    uuid changed_by_id FK
   }
   feature_flags {
     uuid id PK
     uuid organization_id FK "nullable = deployment default"
-    string key "uq with organization_id"
+    string key "uq with organization_id, nulls not distinct"
     bool enabled
-    timestamptz changed_at
-    uuid changed_by_id FK
+  }
+  organization_brandings {
+    uuid id PK
+    uuid organization_id FK "uq"
+    string primary_color "#RRGGBB, nullable"
+    string secondary_color "#RRGGBB, nullable"
   }
   document_sequences {
     uuid id PK
@@ -589,6 +592,19 @@ erDiagram
     jsonb settings "validated against the widget schema"
   }
 ```
+
+**Tables as built in P1-14** (migration `ed8691d0f36f`, D-074)
+
+| Table | Built now | Not yet |
+|---|---|---|
+| `feature_flags` | As above, plus `created_by_id`, `updated_by_id`, `created_at`, `updated_at`. Only choices that differ from a flag's default are stored; the flags and their defaults are declared in code. | |
+| `module_settings` | As above, plus the authorship and timestamp columns | |
+| `organization_brandings` | As above, plus the authorship and timestamp columns | The logo (`documents`, Phase 2) |
+| `password_policies` | §4, plus `mfa_required` and the authorship and timestamp columns | |
+| `document_sequences`, `dashboard_widget_placements` | | Phase 2 |
+
+- **Constraints:** `uq_feature_flags_organization_id_key` (`NULLS NOT DISTINCT`, so one deployment row per key) and `ck_feature_flags_key_format`; `uq_module_settings_organization_id_module_id`; `uq_password_policies_organization_id` with a range check per rule (`ck_password_policies_<rule>_range`, the limits in D-074); `uq_organization_brandings_organization_id` and `ck_organization_brandings_*_color_format` (`^#[0-9A-F]{6}$`). The three tenant tables also have the `(organization_id, id)` key (D-054).
+- **Audit:** every change is in the trail (`settings.feature_flag`, `settings.module_setting`, `settings.password_policy`, `settings.branding`). Deployment-wide flag choices are in the deployment chain.
 
 **Rules**
 

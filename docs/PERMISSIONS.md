@@ -110,9 +110,9 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `audit` | `audit.view` | **Sensitive**. The audit trail, and verifying the hash chains (organization-wide grants only; `all` verifies every chain). An organization-wide grant shows the organization's events and the account events of its members; a narrower one, what the accounts in its reach did (D-073). **Built (P1-13).** |
 | | `audit.export` | Requires step-up. Arrives with the shared export service. |
 | | `audit.login_history.view`, `audit.security_events.view` | The members' sign-ins and security events. Sign-in attempts that matched no account need `all`. **Built (P1-13).** |
-| `settings` | `settings.view` | |
-| | `settings.modules.manage`, `settings.feature_flags.manage` | |
-| | `settings.password_policy.manage`, `settings.branding.manage` | |
+| `settings` | `settings.view` | The organization's flags, module switches, security policy, and branding. **Built (P1-14).** |
+| | `settings.modules.manage`, `settings.feature_flags.manage` | Organization-wide grants only. A flag's deployment-wide choice needs `all` (D-074). **Built (P1-14).** |
+| | `settings.password_policy.manage`, `settings.branding.manage` | `settings.password_policy.manage` is **sensitive** and requires step-up (§9). **Built (P1-14).** |
 | | `settings.sequences.manage` (Phase 2), `settings.notification_types.manage` (Phase 2) | |
 | `dashboard` | `dashboard.executive.view` | **Sensitive**. Executive KPI widgets. Other widgets require the permissions of the module they come from. |
 
@@ -190,13 +190,13 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), and the settings migration the `settings` grants (P1-14). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
 | `super_admin` | Every permission at `all`. The permission sync keeps this complete. |
 | `ceo` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view` (`all`) |
-| `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view` (`organization`) |
+| `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view`, `settings.view` (`organization`) |
 | `department_manager` | `users.view`, `organizations.view`, `employees.view` (`department`) |
 | `hr_manager` | `users.view`, `users.create`, `users.update`; the three `access` views; `organizations.view`, `organizations.update`, and the four structure `manage` permissions; `employees.directory.view`, `employees.view`, `employees.create`, `employees.update`, `employees.delete`; `audit.view` (`organization`) |
 | `hr_officer` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `employees.create`, `employees.update` (`organization`) |
@@ -204,9 +204,9 @@ The migration that creates the roles seeds these grants (P1-12); the audit migra
 | `sales_manager` | `users.view`, `organizations.view` (`organization`) |
 | `accountant`, `sales_engineer`, `project_manager`, `project_engineer`, `site_engineer`, `procurement_manager`, `purchasing_officer`, `maintenance_engineer` | `organizations.view` (`organization`) |
 | `warehouse_manager`, `warehouse_keeper` | `organizations.view` (`branch`) |
-| `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view`; `audit.security_events.view`, `audit.login_history.view` (`organization`) |
+| `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view`; `audit.security_events.view`, `audit.login_history.view`; every `settings` permission (`organization`) |
 | `employee` | `organizations.view`, `employees.directory.view` (`organization`) |
-| `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, and the three `audit` views (`all`) |
+| `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, the three `audit` views, and `settings.view` (`all`) |
 | `external_customer`, `external_supplier` | None until the portals (Phase 9). Only accounts of the matching type can hold them. |
 
 The three `access` views are `access.permissions.view`, `access.roles.view`, and `access.assignments.view`.
@@ -379,12 +379,12 @@ These actions require a password or TOTP confirmation from the last 5 minutes. W
 
 - `payroll.runs.approve` and `payroll.payments.authorize`
 - `finance.payments.authorize` and `finance.periods.lock`
-- `access.assignments.manage`, `users.reset_mfa`, and `integrations.manage`
+- `access.assignments.manage`, `users.reset_mfa`, `settings.password_policy.manage`, and `integrations.manage`
 - `ai_assistant.manage` (and enabling external providers in particular)
 - Exports of restricted data (for example `payroll.export` and `audit.export`)
 - Disabling your own MFA, new recovery codes, or revoking all your other sessions
 
-*As built (P1-11, D-070):* routes add `require_recent_authentication` beside their access rule, and OpenAPI marks them `x-step-up: true`. Signing in counts as authentication; `POST /auth/reauthenticate` renews it with the password, or a TOTP code when MFA is on. The window is `AUTH_STEP_UP_MINUTES` (default 5). Built so far: `users.reset_mfa`, `access.assignments.manage` (granting and revoking roles, P1-12), `DELETE /me/mfa`, `POST /me/mfa/recovery-codes`, and `POST /me/sessions/actions/end-others`. The other permissions in this list get the dependency with their routes.
+*As built (P1-11, D-070):* routes add `require_recent_authentication` beside their access rule, and OpenAPI marks them `x-step-up: true`. Signing in counts as authentication; `POST /auth/reauthenticate` renews it with the password, or a TOTP code when MFA is on. The window is `AUTH_STEP_UP_MINUTES` (default 5). Built so far: `users.reset_mfa`, `access.assignments.manage` (granting and revoking roles, P1-12), `settings.password_policy.manage` (changing the policy, P1-14), `DELETE /me/mfa`, `POST /me/mfa/recovery-codes`, and `POST /me/sessions/actions/end-others`. The other permissions in this list get the dependency with their routes.
 
 ## 10. Maintenance of this Document
 

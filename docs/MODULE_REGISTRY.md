@@ -14,7 +14,7 @@ There are two halves, a frontend half and a backend half.
 | Half | Where | Owns |
 |---|---|---|
 | **Mobile route registry** | `mobile/src/config/modules.ts` (typed, local) | Icon, route, title translation key, category, display order. This is presentation only. |
-| **Backend module settings** | `settings` module: the `module_settings` and `feature_flags` tables | Whether the module is enabled for each organization, feature flags, and the permissions each module declares |
+| **Backend module settings** | Each module's `register()` (permissions, flags and their defaults) and the `settings` module (`module_settings`, `feature_flags`) | Whether the module is enabled for each organization, feature flags, and the permissions each module declares |
 
 At login, `GET /api/v1/me/bootstrap` returns the user's effective permissions, the modules enabled for their organization, and the active feature flags. The app shows a module only when **all** of these are true:
 
@@ -23,7 +23,9 @@ At login, `GET /api/v1/me/bootstrap` returns the user's effective permissions, t
 3. The module's feature flag, if it has one, is on.
 4. The user holds at least one of the module's entry permissions.
 
-Hiding a module in the app is for usability only. The backend still checks permissions on every endpoint and rejects calls to a disabled module with `403 module_disabled`.
+A module is enabled in an organization while its `module.<id>` flag is on and the organization hasn't switched it off (`PUT /api/v1/module-settings/{id}`). Platform modules have no module flag, so they are always on (D-074).
+
+Hiding a module in the app is for usability only. The backend still checks permissions on every endpoint and rejects calls to a disabled module with `403 module_disabled`. `RequirePermission` makes that check after the grant, so every route has it (D-074).
 
 ### Registry Entry Shape (TypeScript sketch)
 
@@ -160,7 +162,9 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 
 ## 5. Feature Flag Catalogue
 
-Flags are stored per organization in `feature_flags`, cached in Redis, and delivered in the bootstrap response. Flag keys are typed constants on both ends.
+Each module declares its flags in code with their defaults (`registry.add_feature_flags`). `feature_flags` stores only the choices that differ: the deployment's and each organization's. The organization's choice wins, then the deployment's, then the default. The result is cached in Redis for 60 seconds and delivered in the bootstrap response. Flag keys are typed constants on both ends (D-074).
+
+Declared so far (P1-14): `module.employees`, `auth.employee_id_login`, and `auth.biometric_unlock`. The rest of this catalogue is declared by each module when it is built.
 
 ### Module Flags (`module.<id>`)
 
@@ -192,7 +196,7 @@ There is one flag per module with a "Flag" value in §4.
 
 1. Add the id to the backend `ModuleId` enum and create `backend/app/modules/<id>/module.py` with its `register()` hook (see ARCHITECTURE §6.3).
 2. Declare the module's permissions in `modules/<id>/permissions.py` and document them in PERMISSIONS.md.
-3. Add a `module.<id>` flag (off by default) through a data migration.
+3. Declare a `module.<id>` flag, off by default, in `register()` with `registry.add_feature_flags` (D-074). No data migration is needed.
 4. Add the registry entry in `mobile/src/config/modules.ts` and add the translation keys for both AR and EN.
 5. Add a row to §4 of this file and the module's screens to SCREEN_INVENTORY.md.
 

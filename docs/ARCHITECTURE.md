@@ -229,7 +229,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Usage checks across modules                                    | `shared/services/usage.py`, `registries.usage_checks` (D-058)   | 1     |
 | Advisory locks for rules that span records                     | `shared/services/locks.py` (D-060)                              | 1     |
 | Audit logging, hash chains, security events                    | `shared/services/audit/` (writer, D-073), `modules/audit` (reader) | 1     |
-| Feature flags and module enablement                            | `modules/settings`                                              | 1     |
+| Feature flags, module enablement, account security policy     | `shared/services/configuration.py`, `shared/services/account_policy.py` (kernel), `modules/settings` (storage, cache, API; D-074) | 1     |
 | Idempotency keys                                               | `shared/services/idempotency.py`                                | 2     |
 | Transactional outbox and domain events                         | `shared/services/outbox.py`, `workers/`                       | 2     |
 | Document numbering                                             | `modules/settings` (sequences)                                  | 2     |
@@ -301,6 +301,7 @@ flowchart TB
 - The employee record holds each person's branch, department, team, position, direct manager, and whether they head a department or lead a team. **HR maintains it directly.**
 - `employees` sits in L1 and its basic record ships in Phase 1. Approvals (L2, Phase 2) can therefore import `employees.interface` to resolve `direct_manager`, `manager_level(n)`, and `department_head`.
 - Inside L1 the order is `users → organizations → access → employees`. `access` needs placement data for the `team` and `department` scopes, so `employees` registers a **placement provider** in the kernel registry (§6.3). This avoids an `access ↔ employees` import cycle.
+- `settings` comes last in L1: it reads `users`, `organizations`, and `access` through their interfaces for the bootstrap. Lower modules reach its flags and security policies only through the kernel registry (the configuration reader and `SecurityPolicies`), never by importing it (D-074).
 - The full HR profile (contracts, qualifications, restricted personal details, bank accounts) is added to the same module in Phase 3.
 
 See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §3.
@@ -347,6 +348,7 @@ users ─┬─ employees            (internal staff with a login)
 
   Details: [PERMISSIONS.md](PERMISSIONS.md).
 - **Bootstrap:** `GET /api/v1/me/bootstrap` returns everything the app needs to build its navigation.
+  - *As built (P1-14, D-074):* it lives in `settings` and returns the profile, the organizations the user can act in, the active one (`X-Organization-ID`, else the first by code), its permissions with their data scopes, its modules, the flags, and the branding. The permissions come from `access`'s `effective_access`, which applies the resolver's rules to every permission at once; a test keeps the two equal. The shape is the contract `contracts/bootstrap.schema.json`.
 - **As built in P1-09 (D-063):**
   - `users` owns accounts, passwords, and the lockout state.
   - `auth` owns sessions, refresh tokens, the login history, and the authenticator, which reads the session and account on every request.

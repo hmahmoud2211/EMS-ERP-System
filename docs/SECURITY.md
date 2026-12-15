@@ -36,6 +36,7 @@
 **Login identifier**
 
 - Users log in with a single `identifier` field, which accepts either an **email** or an **employee ID**. It is normalized (trimmed, emails lowercased).
+- An organization can turn employee-ID sign-in off with the `auth.employee_id_login` flag. A code from such an organization then fails like an unknown account, for sign-in and password reset alike; the email always works (P1-14, D-074).
 - Users are global. Organization membership is resolved after login.
 
 **Password hashing**
@@ -53,6 +54,12 @@
 | Reuse | The last 5 passwords cannot be reused. |
 | Forced composition rules | None |
 | Periodic expiry | Off, unless the organization enables it |
+
+*As built (P1-14, D-074):*
+
+- An organization saves its own policy with `PUT /api/v1/password-policy` (`settings.password_policy.manage`, step-up). The hard limits: minimum length 10–128, history 1–24, expiry 30–730 days, lockout after 3–10 failures for 15–1440 minutes. It can also require upper-case letters, lower-case letters, digits, or symbols.
+- An account belongs to every organization it works in, but has one password. Its password rules, history, expiry, and lockout follow the **strictest** policy among those organizations, rule by rule. An organization without its own policy counts with these defaults.
+- An expired password must be changed after the next sign-in (`password_change_required`, D-063).
 
 ### 3.2 Login Flow
 
@@ -150,7 +157,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - **Email notices:** turning MFA on or off, new recovery codes, using a recovery code, and an administrator's reset each email the user.
   - **Administrator reset:** `users.reset_mfa` also ends every session.
   - **Required by role (P1-12, D-072):** each role has `requires_mfa`, seeded as above. A user who holds any such role without MFA turned on is refused every permission check with `403 mfa_enrollment_required`. Self-service routes, enrollment included, keep working.
-  - **Not built yet:** the organization's stricter policy, which comes with settings (P1-14), and the rule for custom roles holding payroll or payment permissions, which comes with those permissions (Phase 6).
+  - **Required by the organization (P1-14, D-074):** an organization's policy can require MFA. Everyone acting in that organization is then refused every permission check with `403 mfa_enrollment_required` until they turn MFA on. It applies only while acting there, not in the user's other organizations.
+  - **Not built yet:** the rule for custom roles holding payroll or payment permissions, which comes with those permissions (Phase 6).
 - **Step-up for sensitive actions:** these require a password or TOTP confirmation within the last 5 minutes, and return `403 reauthentication_required` otherwise:
   - payroll approval
   - payment authorization
@@ -175,6 +183,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | 10 | **Temporary lock for 15 minutes** |
 
 - A temporary lock raises a security event, notifies the user, and can be cleared early by an admin (`users.unlock`).
+- *As built (P1-14, D-074):* the number of failures that locks (3–10) and the lock's length (15–1440 minutes) come from the strictest policy among the account's organizations (§3.1). The backoff stays as described.
 - *As built (P1-09, D-063):* from the 5th consecutive failure the wait is `2^(n−5)` seconds, at most 60. The 10th failure locks for 15 minutes and resets the count. Attempts during a wait or a lock are not counted and still verify a dummy hash. The lock is recorded in the login history; the security event and the notification arrive with P1-13 and Phase 2.
 - Per-IP limits see the address of the peer. Behind a reverse proxy, the API must be started with trusted proxy headers (`uvicorn --proxy-headers --forwarded-allow-ips=<proxy>`), or every client shares the proxy's limit (DEPLOYMENT, Phase 11).
 - Locks are never permanent. This limits the damage an attacker can do by deliberately locking accounts.
@@ -404,7 +413,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Sensitive screens | Payslip, salary, and bank screens can optionally block screenshots (an organization setting) and blur the app-switcher snapshot. |
 | Deep links | Validated against the typed route registry (Rule §15). Parameters are parsed and type-checked. Permissions are checked on arrival. |
 | App bundle | No secrets. Environment URLs only. Production builds have debugging disabled. |
-| Minimum version | The server returns `426 client_upgrade_required` to clients below the minimum version (API_CONVENTIONS §1). |
+| Minimum version | The server returns `426 client_upgrade_required` to clients below the minimum version (API_CONVENTIONS §1). *As built (P1-14, D-074):* minimums per platform from `CLIENT_MIN_VERSION_IOS` and `CLIENT_MIN_VERSION_ANDROID`; requests without the version headers are refused the same way in staging and production. |
 | Certificate pinning | **Open decision.** It adds operational risk around certificate rotation. |
 | Jailbreak and root detection | **Open decision.** It can be bypassed, and is useful only as a risk signal. |
 

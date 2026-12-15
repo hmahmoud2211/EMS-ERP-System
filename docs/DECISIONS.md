@@ -763,7 +763,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
   | Password-change notification email | P1-10 |
   | MFA, step-up, and the `mfa_required` sign-in branch | P1-11 |
   | Security events and notification on token reuse or lock | P1-13 (the login history already records them) |
-  | Per-organization password policy | P1-14 |
+  | Per-organization password policy | P1-14. Done: D-074. |
   | `theme_preference`, `email_verified_at`, `mfa_enabled` columns | Their features |
 
 **Why:** The design follows SECURITY §3 with the smallest set of moving parts. Each deferral is to the roadmap item that owns the feature.
@@ -874,7 +874,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
   | Item | Arrives with |
   |---|---|
-  | Required MFA by role and the organization's stricter policy | `access` (P1-12) and settings (P1-14). Until then MFA is optional for everyone. |
+  | Required MFA by role and the organization's stricter policy | `access` (P1-12) and settings (P1-14). Done: D-072, D-074. |
   | Security events for MFA changes | `audit` (P1-13). The emails and the login history cover them until then. |
   | Step-up on the other sensitive permissions (PERMISSIONS §9) | Their routes |
 
@@ -948,7 +948,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
   |---|---|
   | `project` assignment scopes and the `project` data scope | The projects module (Phase 5). Until then they are refused (`422 access.scope_not_supported`). |
   | Caching resolved grants | When measurements show the need. The resolver runs a few indexed queries per check. |
-  | The organization's stricter MFA policy | Settings (P1-14) |
+  | The organization's stricter MFA policy | Settings (P1-14). Done: D-074. |
   | Security events for role changes | `audit` (P1-13). Done: D-073. |
   | The bootstrap super admin and the sync command | P1-15 |
   | Field-level permissions on real fields | The first restricted fields. `FieldMask` is ready and tested. |
@@ -1006,6 +1006,75 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - Capturing in the ORM means no service can forget to audit a change, and the event can't outlive a change that rolled back.
 - One chain per organization keeps lock contention inside one organization (D-024).
 - The chains reveal any change by someone who can't rewrite the whole chain. An attacker with the owner role could recompute every hash; anchoring the heads outside the database (Phase 11) closes that gap.
+
+---
+
+### D-074 · 2026-12-15 · Accepted — Settings: flags, module switches, policies, branding, and the bootstrap (P1-14)
+
+**Decision:**
+
+- **Flags are declared in code.** Each module declares its flags in `register()` with a default (`registry.add_feature_flags`). This replaces MODULE_REGISTRY §6 step 3, which seeded flags by data migration.
+  - A key is `module.<id>`, which gates a whole module, or `<module>.<name>`. The registry refuses keys outside the declaring module and duplicates.
+  - Declared so far: `module.employees` (on), `auth.employee_id_login` (on), and `auth.biometric_unlock` (on, read by the app in P1-25).
+  - `feature_flags` stores only choices that differ from the default: the deployment's (no organization) and each organization's. The value in effect is the organization's choice, else the deployment's, else the default. Choosing `null` withdraws a choice. The deployment's choice needs a group-wide grant (`403 settings.group_scope_required`).
+- **Module switches.** `module_settings` holds an organization's choice to switch a module off or on again.
+  - A module is available while its `module.<id>` flag is on and the organization hasn't switched it off.
+  - Platform modules have no module flag, so they are always on. Switching one is `422 settings.module_not_switchable`; an uninstalled module is `404`.
+  - **The module check is in the kernel.** `RequirePermission` checks the permission's module after the grant is found: a switched-off module answers `403 module_disabled`. A caller without the grant gets `permission_denied`, so a refusal reveals nothing about the module's state.
+- **Cache.** The kernel reads each organization's configuration through a reader that `settings` registers. It is cached in Redis for 60 seconds under `{namespace}:settings:configuration:{organization id | deployment}`.
+  - A change clears the organization's key after its commit. A deployment-wide change clears every key.
+  - If Redis is unreachable, the database answers and the problem is logged. A key that couldn't be cleared expires within a minute.
+  - Without `settings`, every flag has its default and every module is on.
+- **Security policy (`password_policies`).** One row per organization, with SECURITY's defaults until it saves its own:
+
+  | Rule | Default | Allowed |
+  |---|---|---|
+  | `min_length` | 12 | 10–128 |
+  | `require_upper`, `require_lower`, `require_digit`, `require_symbol` | off | — |
+  | `max_age_days` | none | 30–730 |
+  | `history_count` | 5 | 1–24 |
+  | `lockout_threshold` | 10 | 3–10 |
+  | `lockout_minutes` | 15 | 15–1440 |
+  | `mfa_required` | off | — |
+
+  - The kernel's `AccountPolicy` holds the rules. `settings` registers the provider (`registry.security_policies`).
+  - **The strictest policy wins.** Password length, composition, history, expiry, and lockout follow the strictest policy among the account's organizations, rule by rule. An organization without its own row counts with the defaults, so a member of several organizations can't weaken its rules by joining one with a lax policy.
+  - **MFA follows the organization being acted in.** A user acting in an organization whose policy requires MFA is refused every permission with `403 mfa_enrollment_required` until they turn it on, as a role that requires MFA does (D-072). Self-service routes keep working.
+  - An expired password sets `must_change_password` at the next successful sign-in, through the ORM so the trail records it.
+  - A composition failure is the field error `missing_characters` with `params.missing`. `too_short` carries `params.min_length`.
+  - Changing the policy needs step-up (PERMISSIONS §9). Accounts created by an administrator get the defaults until their memberships exist.
+  - The request schema's floor (`PASSWORD_MIN_LENGTH`) drops from 12 to 10, the lowest a policy may set. The policy's own minimum still applies.
+- **Branding.** `organization_brandings` is a settings-owned table, not columns on `organizations` (DATABASE_SCHEMA §3 had planned columns). The module that changes the colours owns them, and `organizations` stays free of presentation.
+  - Colours are `#RRGGBB`, stored in upper case; null keeps the app's default.
+  - **The server checks only the format.** The app checks contrast against each theme's surfaces and falls back to its default. Every colour reaches at least 4.58:1 against black or white, so a server-side contrast rule would accept everything.
+- **App version (`426`).** The middleware reads `X-Client-Version` (semver) and `X-Client-Platform` (`ios`, `android`, case-insensitive) on every `/api/` request.
+  - The minimums come from `CLIENT_MIN_VERSION_IOS` and `CLIENT_MIN_VERSION_ANDROID`. Unset means no minimum. A pre-release counts as its release.
+  - A version below the minimum: `426 client_upgrade_required`. A malformed version or an unknown platform: `400 malformed_request`.
+  - Without both headers: served in development and tests, `426` in staging and production.
+  - `/api/v1/docs` and `/api/v1/openapi.json` are exempt, so Swagger stays usable where it is served (D-049).
+- **`auth.employee_id_login`.** Sign-in and password reset by employee code check the flag for the employee's organization. Where it is off, a code fails like an unknown account. The email always works.
+- **`GET /me/bootstrap` (module `settings`).** It returns the profile, the organizations the user can act in, the active one, its permissions with their data scopes, its modules, the flags, and the branding.
+  - The organizations are the user's memberships, or every active organization for the holder of a live organization-wide assignment that grants anything at `all`.
+  - The active organization is `X-Organization-ID` when sent, which must be one of them (`403 permission_denied`), else the first by code.
+  - The permissions come from `access`'s `effective_access`. It applies the resolver's own rules (`add_grants`, `GrantBuilder`) to every permission at once, and a test compares the two over the whole catalogue. While a password change or MFA enrollment is due, no permission is listed. A switched-off module's permissions are left out.
+  - The shape is a contract with the app: `contracts/bootstrap.schema.json`, generated from the schema and checked by a test. Fields may be added, never removed or changed.
+- **Layering.** `settings` reads `users`, `organizations`, and `access` through their interfaces, and no module imports `settings`: the kernel's configuration reader and security policies (`ModuleRegistry`) let `auth`, `users`, `access`, and `RequirePermission` use it without importing it. It is the last module of L1.
+- **Templates.** `super_admin` gets every settings permission at `all`, `it_admin` every one at `organization`, `general_manager` `settings.view` (organization), and `auditor` `settings.view` (`all`).
+- **Deferred:**
+
+  | Item | Arrives with |
+  |---|---|
+  | Whether an organization requires a verified email (D-067) | The first self-service email change |
+  | Activating more currencies | The first screen that needs them |
+  | Logo | `documents` (Phase 2) |
+  | Typed per-module settings tables (attendance, leave, ...) | Their modules (D-034) |
+
+**Why:**
+
+- Flags in code keep the set of flags, its keys, and its defaults reviewable, and a deployment never runs with a flag missing.
+- Checking the module in `RequirePermission` means no route can forget it.
+- The strictest-policy rule is the only one that is safe for an account shared by several organizations: an account has one password.
+- One query plan for the bootstrap keeps it to a few round trips. Sharing the resolver's rules, and the parity test, keep the navigation from offering what the API refuses.
 
 ---
 

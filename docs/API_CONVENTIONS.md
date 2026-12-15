@@ -30,6 +30,9 @@
   Every deprecation is also recorded in [CHANGELOG.md](CHANGELOG.md).
 - Installed mobile apps cannot be updated instantly. The mobile app sends `X-Client-Version` (semver) and `X-Client-Platform` (`ios` or `android`). When a client is below the minimum supported version, the server returns `426 client_upgrade_required`. Clients without the header are allowed during development only.
 
+  *As built (P1-14, D-074):* the minimums are `CLIENT_MIN_VERSION_IOS` and `CLIENT_MIN_VERSION_ANDROID` (unset: no minimum). Every `/api/` request is checked except `/api/v1/docs` and `/api/v1/openapi.json`. The platform is case-insensitive, and a pre-release counts as its release. A malformed version or an unknown platform is `400 malformed_request`. A request without both headers is served in development and tests and gets `426` in staging and production.
+- The bootstrap response (`GET /api/v1/me/bootstrap`) is a contract with the app, kept in `contracts/bootstrap.schema.json`. Fields may be added, never removed or changed; a test fails when the schema and the file differ (D-074).
+
 ## 2. Resource Naming
 
 | Rule | Example |

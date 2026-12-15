@@ -2,6 +2,44 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-14, settings, flags, policies, and the bootstrap (`settings`)
+
+On branch `feature/settings`.
+
+### Added
+
+- **Feature flags declared in code** (`app/shared/services/configuration.py`, D-074). Each module declares its flags with a default; `module.<id>` gates a whole module. Declared: `module.employees`, `auth.employee_id_login`, `auth.biometric_unlock`.
+- **The module check in `RequirePermission`:** a permission of a module that is off in the organization answers `403 module_disabled`, after the grant is found.
+- **The `settings` module:**
+  - `GET /feature-flags`, `PUT /feature-flags/{key}` (the organization's choice), and `PUT /feature-flags/{key}/deployment-default` (needs `all`).
+  - `GET /module-settings` and `PUT /module-settings/{id}`. Platform modules can't be switched off.
+  - `GET` and `PUT /password-policy` (step-up) and `GET` and `PUT /branding`.
+  - `GET /me/bootstrap`: the profile, the organizations, the active one's permissions with their scopes, its modules, the flags, and the branding.
+  - 5 permissions and 10 endpoints. Each organization's configuration is cached in Redis for a minute and cleared after a change.
+  - Tables `feature_flags`, `module_settings`, `password_policies`, and `organization_brandings`, all audited. Migration `ed8691d0f36f`, which also seeds the template grants.
+- **Per-organization security policies** (`app/shared/services/account_policy.py`): minimum length, composition, history, expiry, lockout, and required MFA. Password rules follow the strictest policy among the account's organizations; MFA follows the organization being acted in.
+- **The app-version check** in the middleware: `426 client_upgrade_required` below `CLIENT_MIN_VERSION_IOS` or `CLIENT_MIN_VERSION_ANDROID`, and without the version headers in staging and production.
+- **`effective_access`** in `access`: every permission a user holds in an organization, by the resolver's own rules, for the bootstrap.
+- **The bootstrap contract** `contracts/bootstrap.schema.json`.
+
+### Changed
+
+- Password rules, history, expiry, and lockout come from the account's policy instead of constants. A new field error, `missing_characters`, reports missing kinds of characters. The request schemas' minimum length is now 10, the lowest a policy may set.
+- `employees.interface.login_account` replaces `login_user_id` and also returns the employee's organization, for the `auth.employee_id_login` check.
+- The resolver's MFA rule also asks the organization's policy.
+
+### Fixed
+
+- A middleware test assumed every test peer address starts with `198.18.`; peers come from all of 198.18.0.0/15.
+
+### Tests
+
+- 144 `settings` tests: the endpoint matrix, flags (organization and deployment choices, the cache), module switches, the password policy, branding, the bootstrap, its contract, and the policies through real sign-in and the real resolver.
+- `access`: `effective_access` matches the resolver over the whole catalogue in 7 layouts.
+- `auth`: sign-in and reset by employee code with `auth.employee_id_login` off.
+- Kernel: flag declarations, the configuration source, the account policy, the module check, and the app-version check. 1726 tests in total.
+- Mutation check: 22 of 22 deliberate bugs caught, after adding a test for the one first missed (the cache being bypassed).
+
 ## 2026-12-15: P1-13, the audit trail and security events (`audit`)
 
 On branch `feature/audit`.
