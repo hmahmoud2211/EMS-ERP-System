@@ -315,6 +315,7 @@ Run from the repository root unless a `cd` is shown. Details are in [docs/TESTIN
 | Run the API | `cd backend && uv run uvicorn app.main:create_app --factory --reload --no-access-log` |
 | Run the worker and beat (outbox dispatch, cleanups; D-087) | `cd backend && uv run celery -A app.workers.celery_app worker --queues default` and `uv run celery -A app.workers.celery_app beat --schedule /tmp/ems-erp-beat` |
 | First super admin, permission sync, synthetic seed (D-075) | `cd backend && uv run python -m app.cli bootstrap-admin` (or `sync-permissions`, `seed`) |
+| The private bucket for files (D-092) | `cd backend && uv run python -m app.cli create-bucket` (needs `STORAGE_*` in `.env`) |
 | All mobile checks, as in CI | `scripts/ci/mobile-checks.sh` |
 | Mobile lint, format, and types | `cd mobile && npm run lint && npm run format:check && npm run typecheck` |
 | Mobile tests | `cd mobile && npm test` |

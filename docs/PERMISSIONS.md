@@ -82,6 +82,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
   | `employees` | The employees in reach |
   | `users` | The accounts of the employees in reach, and the caller's own account |
   | `access` | The role assignments of those accounts. The catalogue and the roles have no data scope. |
+  | `documents` | The documents whose owner is in reach, and the caller's own. Here a narrow grant also allows changes (`update`, `delete`) to the documents it reaches, because a document is its owner's, not the organization's setup (D-092). Folders have no data scope: whoever holds a level's permission sees its folders. |
 
 ## 4. Permission Catalogue
 
@@ -122,7 +123,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | Module | Permissions |
 |---|---|
 | `approvals` | `approvals.tasks.act`: the inbox, and deciding, delegating, or commenting on one's own tasks and those delegated to one. The routing decides which tasks are whose, not a scope; every employee holds it through the `employee` template. Delegating one's own tasks needs only this. **Built (P2-03).** · `approvals.requests.view` (scoped by the requester): oversight of every request. **Built (P2-03).** · `approvals.workflows.view`: the approval configuration, that is workflows with their versions and steps, request types, and forms (widened in P2-04) · `approvals.workflows.manage` (changes and the unassigned queue need organization-wide grants). **Built (P2-03).** · `approvals.delegations.manage`: other people's delegations. **Built (P2-03).** · `approvals.requests.create`: raising one's own generic requests and following them; every employee holds it through the `employee` template, and a request is its requester's alone. **Built (P2-04).** · `approvals.request_types.manage`, `approvals.forms.manage`: changes need organization-wide grants. **Built (P2-04).** · `approvals.requests.export`: registered with the shared export service, which doesn't exist yet |
-| `documents` | `documents.view`, `documents.create`, `documents.update`, `documents.delete`, `documents.approve`, `documents.export` · `documents.confidential.view` and `documents.restricted.view` (**sensitive**) · `documents.folders.manage` · `documents.retention.manage` |
+| `documents` | `documents.view`, `documents.create`, `documents.update` (also versions, archiving, submitting, and the download history), `documents.delete`. All but `create` are scoped by the document's owner. · `documents.confidential.view` and `documents.restricted.view` (**sensitive**, scoped the same way) open those levels, besides `documents.view`; `restricted` opens both. · `documents.folders.manage`: folders, organization-wide grants only. · `documents.retention.manage`: categories and retention policies (changes need organization-wide grants), and the policy of a document in reach. **Built (P2-06, D-092).** · There is no `documents.approve`: the workflow decides who approves. · `documents.export`: registered with the shared export service, which doesn't exist yet |
 | `calendar` | `calendar.view`, `calendar.events.create`, `calendar.events.manage` · `calendar.work_calendars.manage`, `calendar.holidays.manage` |
 | `finance` (structures) | `finance.view` · `finance.accounts.view`, `finance.accounts.manage` · `finance.fiscal_years.manage` · `finance.periods.lock` (step-up) · `finance.journal_entries.view`, `finance.journal_entries.create`, `finance.journal_entries.post`, `finance.journal_entries.reverse` · `finance.exchange_rates.manage` · `finance.tax_codes.manage` · `finance.analytic_accounts.view` |
 | `integrations` | `integrations.view` · `integrations.manage` (step-up) |
@@ -192,7 +193,7 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), and the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), and the documents migration the `documents` grants (P2-06). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
@@ -212,6 +213,21 @@ The migration that creates the roles seeds these grants (P1-12); the audit migra
 | `external_customer`, `external_supplier` | None until the portals (Phase 9). Only accounts of the matching type can hold them. |
 
 The three `access` views are `access.permissions.view`, `access.roles.view`, and `access.assignments.view`.
+
+**Documents (P2-06, D-092).** Every grant has the scope the role has in §6.1's documents column.
+
+| Grants | Templates |
+|---|---|
+| view | `it_admin`, `employee` |
+| view, create | `site_engineer`, `warehouse_keeper`, `maintenance_engineer` |
+| view, create, update | `hr_officer`, `accountant`, `sales_manager`, `sales_engineer`, `project_manager`, `project_engineer`, `procurement_manager`, `purchasing_officer`, `warehouse_manager` |
+| view, create, update, confidential | `general_manager`, `department_manager`, `finance_manager` |
+| view, create, update, delete, confidential, restricted | `hr_manager` |
+| view, confidential | `ceo` |
+| view, confidential, restricted | `auditor` |
+| all, including folders and retention | `super_admin` |
+
+The project roles reach their own documents until projects exist (Phase 5). Only `super_admin` manages folders, categories, and retention by default; an organization that wants someone else to do it makes a role for it.
 
 ## 6. Role × Module Matrix (defaults)
 

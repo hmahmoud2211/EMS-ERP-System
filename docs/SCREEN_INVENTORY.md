@@ -128,7 +128,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Screen | Route | Type | Permission |
 |---|---|---|---|
 | Documents browser | `/documents` | S | `documents.view`. Folders and a breadcrumb. |
-| Document detail and versions | `/documents/[documentId]` | D | `documents.view`, plus confidentiality permissions |
+| Document detail and versions | `/documents/[documentId]` | D | `documents.view`, plus confidentiality permissions; also the approvers of a document in approval, without any documents permission (D-092) |
 | Upload or new version | `/documents/upload` | F | `documents.create` (presigned upload flow) |
 | Document preview | `/documents/[documentId]/preview` | S | Short-lived URL. Access is logged. |
 | Global search | `/search` | S | Results filtered by permission |

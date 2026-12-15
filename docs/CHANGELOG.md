@@ -2,6 +2,41 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-06, files and documents
+
+On branch `feature/documents` (D-092).
+
+### Added
+
+- **Files for every module:** uploads and downloads through URLs that last 5 minutes. An upload waits in a quarantine until its content has been checked; then the checked bytes are kept. Images lose their metadata, such as where a photo was taken. A refused file answers `422 file_rejected` with the reason.
+- **Download history:** every download URL handed out is recorded with who asked for it.
+- **Malware scan** with ClamAV, optional per organization. While the scanner doesn't work, files wait and can't be downloaded.
+- **Documents:** a number each (`DOC-2026-00001`), versions, folders, categories, tags, an owner, and three levels of confidentiality. A folder's level applies to everything inside it.
+- **Approval of documents** through the approval engine, with conditions on the level and category. Approvers can read the document while they decide.
+- **Retention policies,** each organization's own: when the period ends, tell the owner, archive, or archive and delete 30 days later. A document can't be deleted before.
+- **Expiry reminders** to a document's owner.
+- **`file` fields in request forms:** a requester attaches up to 10 files, and the approvers see and download them.
+- **API:** `/files`, `/documents`, `/document-folders`, `/document-categories`, and `/retention-policies` (30 endpoints). Requests and approval tasks list their files.
+- **Permissions:** eight `documents` permissions, granted to the role templates (PERMISSIONS §5.1).
+- **Flags:** `module.documents` (off until the Phase 2 gate) and `documents.malware_scan` (off).
+- **Notification types:** a document expiring, and what retention did: review, archived, or to be deleted.
+- **Jobs:** the scan (every minute), and daily the cleanup of files, retention, and expiry reminders.
+- **Command:** `python -m app.cli create-bucket` creates the private bucket.
+- **Tables:** `stored_files` and `file_downloads` (migration `b49902b0040a`), and `document_folders`, `document_categories`, `retention_policies`, `documents`, and `document_versions` (migration `38991f04d1f6`).
+
+### Changed
+
+- `/health/ready` also checks object storage.
+- List endpoints can filter by the values of a list field, such as `tag=hvac&tag=bms`.
+- The employee template can view internal documents.
+- `STORAGE_*` variables are needed in `.env` (see `.env.example`).
+
+### Fixed (before release, found while building it)
+
+- A crash at the wrong moment could leave an infected file that stopped the malware scan for every later file.
+- Someone whose role covers one department could have changed every folder, category, and retention policy of the organization.
+- Documents could have been deleted on a notice given under a policy's old terms. Changing a policy now starts over.
+
 ## 2026-12-15: P2-05, notifications and live updates
 
 On branch `feature/notifications` (D-091).

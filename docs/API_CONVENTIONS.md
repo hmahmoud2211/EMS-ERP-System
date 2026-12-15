@@ -1,7 +1,7 @@
 # API Conventions
 
 > **Status:** **Approved** (Phase 0 signed off 2026-12-14). These conventions are binding for every endpoint from Phase 1 onward.
-> **Built at the Phase 1 gate (P1-26):** §1–§8; optimistic locking (§9); §10; §15–§17; §19; and the authentication rate-limit classes (§18). **Built in P2-01:** `Idempotency-Key` (§9, D-087). **Still to come:** files (§11, P2-06), WebSockets (§14, P2-05), bulk operations (§12) and asynchronous jobs (§13) with their first endpoints, and the `read`, `write`, `export`, and `ai` rate-limit classes.
+> **Built at the Phase 1 gate (P1-26):** §1–§8; optimistic locking (§9); §10; §15–§17; §19; and the authentication rate-limit classes (§18). **Built in Phase 2:** `Idempotency-Key` (§9, D-087), WebSockets (§14, D-091), and files (§11, D-092). **Still to come:** bulk operations (§12) and asynchronous jobs (§13) with their first endpoints, and the `read`, `write`, `export`, and `ai` rate-limit classes.
 > **Applies to:** the FastAPI backend (`backend/app/`) and every client that calls it. The first client is the mobile app; a future web app will follow.
 > **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §9–§12 and Appendix A, [DECISIONS.md](DECISIONS.md) (D-004, D-017, D-030, D-033), [SECURITY.md](SECURITY.md), [PERMISSIONS.md](PERMISSIONS.md).
 
@@ -131,6 +131,7 @@ A status field is **never** changed through `PATCH`. Status changes only happen 
 | `field__ne=` | Not equal | `status__ne=cancelled` |
 | `field__gt=` `__gte=` `__lt=` `__lte=` | Range (dates, numbers, decimal strings) | `created_at__gte=2026-12-01T00:00:00Z` |
 | `field__isnull=true/false` | Null check | `closed_at__isnull=true` |
+| `tag=a&tag=b` (a list field) | The list holds any of the values | `tag=hvac&tag=bms` |
 | `q=` | Free-text search across the endpoint's documented search fields | `q=chiller` |
 
 **Search (`q`)**
@@ -334,18 +335,26 @@ Files never pass through the API as base64 or multipart in normal flows. The API
 
 ```text
 1. POST /api/v1/files/upload-sessions
-     { "filename": "site-photo.jpg", "content_type": "image/jpeg", "size_bytes": 2483021, "purpose": "site_report_photo" }
+     { "purpose": "documents.version", "file_name": "site-photo.jpg", "content_type": "image/jpeg", "size_bytes": 2483021 }
    → 201 { "upload_session_id": "…", "upload_url": "…", "required_headers": {…}, "expires_at": "…" }
-2. Client PUTs the bytes directly to upload_url (valid 5 minutes; exact size and content type enforced).
+2. Client PUTs the bytes directly to upload_url, with exactly required_headers (valid 5 minutes; exact size and content type enforced).
 3. POST /api/v1/files/upload-sessions/{upload_session_id}/actions/complete
-   → 200 { "file_id": "…", "status": "available" | "pending_scan" | "rejected" }
-4. The file_id is attached through the owning resource (e.g. a document version or a site report).
+   → 200 { "id": "…", "file_name": "…", "content_type": "…", "size_bytes": …, "status": "available" | "pending_scan", … }
+   → 409 conflict while the bytes have not arrived
+   → 422 file_rejected, with the reason in details[0].params.reason: size, type, macros, image, or malware
+4. The file's id, the same as the upload session's, is given to the owning resource (a document version, a form's `file` field).
 ```
+
+- Completing twice is harmless: the second call gives the first one's answer.
+- Upload sessions refuse an `Idempotency-Key`, because the stored response would hold the signed URL.
+- A file nobody attaches is deleted after a day.
 
 **Downloads**
 
 - `GET /api/v1/files/{file_id}/download-url` returns `{"url": "…", "expires_at": "…"}`. The URL is valid for 5 minutes.
-- The URL is issued only after the permission check on the owning record.
+- The URL is issued only after the permission check on the owning record. A file that belongs to no record yet is its uploader's only. Anyone else gets `404`.
+- `GET /api/v1/files/{file_id}` describes the file. A `pending_scan` file can't be downloaded yet (`409 conflict`).
+- Every URL handed out is recorded in the download history.
 
 **Validation**
 
@@ -483,7 +492,7 @@ These are the defaults. They are configurable, and Redis counts them using a sli
 | `GET /health/live` | None | The process is up. No dependencies are checked. |
 | `GET /health/ready` | None | PostgreSQL, Redis, and object storage are reachable. Returns `200` or `503`. In production the body contains only `{"status": "ok"}` or `{"status": "unavailable"}`. |
 
-Health endpoints are not under `/api/v1`, are excluded from rate limiting, and are not logged at info level. Outside production, the readiness body also lists each check (`"checks": {"database": "ok", …}`). The object-storage check is added with the documents module (P2-06).
+Health endpoints are not under `/api/v1`, are excluded from rate limiting, and are not logged at info level. Outside production, the readiness body also lists each check (`"checks": {"database": "ok", …}`). Object storage is checked since P2-06.
 
 ---
 

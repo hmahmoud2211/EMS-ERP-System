@@ -159,9 +159,15 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
   - The delivery tests send real email to Mailpit and check that only the preview is in it. The push tests use a fake gateway, because none is built in (Q-018).
   - The socket has two kinds of test. `test_live_socket.py` drives `LiveSocket` with a fake socket and short intervals, one rule per case, without sleeping for real time. `test_live_api.py` connects to the app over ASGI with real tokens and Redis (`tests/support/websocket.py`).
   - `test_messages.py` checks every installed type: its texts exist in both languages, and its preview uses no value.
+- **Files and documents** (from P2-06, D-092):
+  - File tests use the real MinIO of the Compose stack, never a fake. The `storage` fixture gives each test a bucket of its own and removes it with everything in it. They need `STORAGE_*` in `.env`, and fail with a message that says so.
+  - `tests/support/files.py` makes synthetic files: PDFs, images with camera and GPS metadata, Office files, and drawings. `stored_file` writes the row of an inspected file without bytes, for tests that don't read them.
+  - `tests/support/clamav.py` is a fake scanner that speaks ClamAV's protocol over a real socket.
+  - `tests/shared/files/` tests the inspection, the uploads, the downloads, and the jobs with a synthetic module that owns files. `app/modules/documents/tests/support.py` (`Library`) makes an organization's folders, documents, versions, and policies directly.
+  - Time is never waited for: the jobs take `now` or `today`.
 - **Never run pytest beside another pytest run:** every session drops and recreates the same `<database>_test`, so a second run breaks the first one's database partway through.
 - **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.
 
 ## 6. Continuous Integration
 
-`.github/workflows/ci.yml` runs the same two scripts on every push to `main` and every pull request (D-047). The backend job uses PostgreSQL 18.7, Redis 8.12.2, and Mailpit 1.35.1 service containers. A one-off step creates `ems_app` with the same script Docker Compose uses. There is no GitHub repository yet, so CI has only run locally so far.
+`.github/workflows/ci.yml` runs the same two scripts on every push to `main` and every pull request (D-047). The backend job uses PostgreSQL 18.7, Redis 8.12.2, and Mailpit 1.35.1 service containers, and starts the MinIO image of `docker-compose.yml` in a step. A one-off step creates `ems_app` with the same script Docker Compose uses. There is no GitHub repository yet, so CI has only run locally so far.

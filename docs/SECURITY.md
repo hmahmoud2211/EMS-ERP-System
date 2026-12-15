@@ -325,6 +325,17 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 6. **Downloads.** A 5-minute presigned URL is issued only after the permission check on the owning record. It always uses `Content-Disposition: attachment`, so nothing is served inline. Downloads of confidential and restricted files are recorded in the download history.
 7. The original file name is stored sanitized, as metadata only.
 
+**As built (P2-06, D-092)**
+
+- **Inspected bytes are the kept bytes.** The API reads the upload back from the quarantine and writes what it inspected to the permanent key, so a later `PUT` on a URL that is still valid changes nothing. Storage clears the quarantine after a day.
+- **Allowed types:** JPEG, PNG, WebP, PDF, DOCX, XLSX, PPTX, plain text, CSV, DWG, and DXF. Each purpose allows some of them. The old Office formats are refused, because their macros can't be told apart safely. So are Office files with macros, text that a browser would run (HTML, SVG, scripts), and images over 50 megapixels.
+- **The type comes from the content.** Text and CSV have no signature: they must hold no control characters and not start like a page or a script.
+- **PDFs are not cleaned.** A PDF can carry scripts. Downloads are always attachments, and an organization that receives files from outside should turn the malware scan on.
+- **The scan fails closed** (`documents.malware_scan`, off by default): while the scanner is missing or can't be reached, files stay `pending_scan` and nobody can download them. `CLAMAV_HOST` names the scanner, which the deployment provides.
+- **Who may download** is decided by the record the file belongs to, at each request. A file in no record is its uploader's only. Every URL handed out is recorded, for every file.
+- **A URL works for whoever holds it**, for 5 minutes. It is never logged, and a storage error names only its kind.
+- **Credentials:** the API needs a key limited to its bucket. The bucket is private, and `create-bucket` makes it.
+
 ## 12. Logging and Redaction
 
 - Logs are structured JSON on stdout. Each entry carries: timestamp, level, `request_id`, `user_id`, `organization_id`, the endpoint's operationId (instead of the route template, D-049), status, latency, and client version.
@@ -414,7 +425,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 **As built (P1-13, D-073)**
 
 - `security_events` rows are written with their audit event (`security.<type>`) in the same commit. Only `alerted_at` may change afterwards.
-- **Recorded:** temporary locks, refresh-token reuse (high), password changes and resets, MFA turned on, off, or reset, recovery codes regenerated or used, suspension and reactivation, unlocking, sessions ended by an administrator, role changes, role assignments and revocations, and hash-chain breaks (critical).
+- **Recorded:** temporary locks, refresh-token reuse (high), password changes and resets, MFA turned on, off, or reset, recovery codes regenerated or used, suspension and reactivation, unlocking, sessions ended by an administrator, role changes, role assignments and revocations, hash-chain breaks (critical), and, since P2-06, refused files and malware found in one (high).
 - Each event is logged to `ems.security` after the commit, at a level that follows its severity, without its details.
 - **Reading:** `audit.security_events.view` (`it_admin` for the organization; `auditor` with `all`) and `audit.login_history.view` (the same roles). Organization-wide readers see the organization's events and those about its members' accounts. Sign-in attempts that matched no account need `all`.
 - **Deferred:** in-app and email alerts, which need notifications that don't belong to an organization (D-091), and detecting bursts of permission denials.

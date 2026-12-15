@@ -483,7 +483,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 **Why:**
 
 - PostgreSQL 18 is the newest major line with a full history of minor releases. 19.0 is the first release of its line. An upgrade is considered at a phase gate (R-010).
-- The MinIO community edition is archived upstream and its Docker Hub image has been removed. The Chainguard build is used **for development only**. The S3-compatible server for staging and production is chosen before the documents module (P2-06). See R-019.
+- The MinIO community edition is archived upstream and its Docker Hub image has been removed. The Chainguard build is used **for development only**. The S3-compatible server for staging and production is a deployment choice: the documents module uses only the S3 API (D-092). See R-019.
 
 ### D-045 · 2026-12-14 · Accepted — Two database roles
 
@@ -1606,7 +1606,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 **Decision:**
 
 - **Forms** are `form_definitions` with `form_versions`, versioned like workflows: at most one draft and one published version; publishing retires the published one. A version's `schema` (JSONB) holds `{"sections": [...]}`: up to 10 sections of up to 50 fields. A published version has at least one section.
-- **Allowlisted field types:** `text` (`max_length`, `multiline`), `email`, `phone`, `number` (`min`, `max`, `decimals`), `currency` (`currencies`, `min`, `max`, `is_amount`), `date`, `time`, `date_range`, `select` (`searchable`), `multi_select` (`max_items`), `radio` (up to 10 options), `checkbox`, `switch`, `employee`, and `department`. Every field has a key and an English or Arabic label. Any other type or setting is refused when saved. `file` comes with documents (P2-06) and `project` with projects (Phase 5). There is never a password field.
+- **Allowlisted field types:** `text` (`max_length`, `multiline`), `email`, `phone`, `number` (`min`, `max`, `decimals`), `currency` (`currencies`, `min`, `max`, `is_amount`), `date`, `time`, `date_range`, `select` (`searchable`), `multi_select` (`max_items`), `radio` (up to 10 options), `checkbox`, `switch`, `employee`, and `department`. Every field has a key and an English or Arabic label. Any other type or setting is refused when saved. `file` came with documents (P2-06, D-092); `project` comes with projects (Phase 5). There is never a password field.
 - **Form rules:** `visible_when` and `required_when` use the step-condition language (D-089) over **earlier** fields only. Text, email and phone are tested as strings, numbers as decimals, select and radio as choices, checkboxes and switches as booleans, and people and departments as ids. Other types can't be tested. Unlike a step, a form treats **unknown** as no: an unknown condition neither shows nor requires a field. A hidden field's value is dropped, never stored. The keys `amount` and `currency_code` are reserved, and one field at most may be the request's amount.
 - **Values** are checked by the server on every save (`422` at `values.<key>[.part]`): a draft may be partial, and a submission must be complete. A required checkbox or switch must be on. Decimals travel as strings, and floats are refused. An amount is never negative and has at most its currency's minor units. People and departments must be active in the organization.
 - **Request types** (`request_types`) name the entity type they raise, the workflow that routes it, and, for the generic request `approvals.generic_request`, the form. A module's own record type has no form here. The workflow must route the same entity type. The **catalog** (`/request-catalog`) lists the active types whose workflow is active and published and, for a generic type, whose form is active and published.
@@ -1656,6 +1656,50 @@ This file records technical decisions, interpretations of the rules, and owner-a
   - the screens, the app's live client, and its push token (P2-10)
 
 **Why:** Requirements §22 (de-duplication, preferences, no confidential previews), Rule §12 (one notification system for every module), D-033, and Q-018. Keeping the type and values instead of rendered text lets one notification be read in either language. Recording inside the outbox's transaction means a notification exists exactly when its event was handled.
+
+### D-092 · 2026-12-15 · Accepted — Files and documents as built (P2-06)
+
+**Decision:**
+
+*Files (kernel, for every module):*
+
+- **The API never carries a file's bytes to or from the app.** It signs URLs that last 5 minutes. An upload URL takes exactly one type and size. A download is always an attachment.
+- **Quarantine, inspect, keep.** Completing an upload reads the bytes back from the quarantine, inspects them, and writes the inspected bytes to their permanent key. So a later `PUT` on a URL that is still valid changes nothing. Storage itself clears the quarantine after a day.
+- **The content decides the type**, not the name or the declared type. An Office file must be what it says and carry no macros. An image is decoded and encoded again, which drops its metadata, such as where a photo was taken. The answer to a refused file is `422 file_rejected` with the reason, and it is a security event.
+- **A module declares what uploads are for** (`registry.files.add_purposes`, with the allowed types) and **who may read its records' files** (`add_owner`, with a `MayRead`). A file belongs to at most one record. Only the person who uploaded it can give it to one. Until then only they can read it.
+- **Every download URL handed out is recorded** in `file_downloads`, for every file, not only confidential ones.
+- **The malware scan** is optional per organization (`documents.malware_scan`, off) and **fails closed**: without a working scanner, files stay `pending_scan` and can't be downloaded. An infected file is refused first and its bytes deleted then, so a storage failure can't stop the scan for everyone else.
+- **Cleanup:** a file its record gives up, and an upload no record took within a day, are deleted by a daily job: the bytes first, then the row.
+- **Storage** is reached only through the S3 API, with `boto3` in threads. The production server stays an open deployment choice (R-019). When storage is down, the answer is `503 service_unavailable`.
+
+*Documents:*
+
+- **Numbers:** every document gets one when it is created (`DOC-{YYYY}-00001`, yearly). Approvals and notifications show the number, never a title, which may be confidential.
+- **Levels:** `internal`, `confidential`, `restricted`. A document is as strict as the stricter of its own level and its folder's. A folder is never less strict than its parent. Raising a folder raises those inside it; lowering one opens only itself.
+- **Who reads a document:** its owner, always. Anyone else needs its owner in reach of their `documents.view` and of the permission for its level (`documents.confidential.view`, or `documents.restricted.view`, which covers both). Whoever is asked to approve it may read it while the approval is in progress, whatever its level and without any documents permission: the routing chose them.
+- **Folders, categories, and retention policies are the organization's setup,** so changing them needs an organization-wide grant. A narrow grant of `documents.update` or `documents.delete` does allow changes, to the documents it reaches.
+- **Owner:** whoever creates the document. It can be changed only to an active member whom the caller's `documents.update` covers.
+- **Versions** are only added. A new version of an approved or rejected document makes it a draft again, because the decision was about the version before.
+- **Approval** uses the one engine. The organization sets up a request type for documents. Steps can test `confidentiality` and `category`. Neither the person who submits a document nor the one who uploaded the current version can approve it.
+- **Retention:** each organization writes its own policies; none is built in (Q-007). The period counts from the upload of the current version, and until it ends the document can't be deleted. Then, once: `review` tells the owner, `archive` archives it, and `delete` archives it and deletes it for good 30 days later. Restoring it, giving it a new version, or changing its policy in between stops the deletion. Changing a policy's period or action starts over for its documents, so nothing is deleted on an old notice. Documents in approval wait.
+- **Expiry:** the owner is reminded `remind_days_before` the date, once per date.
+- **Notices** go to the owner, or, once the owner has left, to whoever manages retention in the whole organization.
+- **No `Idempotency-Key` on upload sessions:** the stored response would hold the signed URL.
+
+*Forms (D-090):*
+
+- **`file` is an allowlisted field type**, with `max_files` (1 to 10, by default 1). Its value is a list of file ids, uploaded for `approvals.attachment`. Conditions can't test it.
+- Saving a request makes the named files its files, and gives up those it no longer names. Deleting a draft gives them all up.
+- A request's files can be read by its requester, by whoever has a task of its approval (also after deciding), and by those who oversee the requester's approvals once it is sent.
+- The request's detail lists its files with their names, so an approver sees what is attached.
+
+**Deviations from the Phase 0 plan:** `document_links` waits for the first module that attaches library documents to its records (Phase 3). Folders have no type or owner, and tags are an array on the document. `documents.approve` is not a permission, because the workflow decides who approves. `documents.export` waits for the shared export service.
+
+**Deferred:** the organization's logo (P1-14's branding), HEIC photos (the app converts them), searching inside a folder and its subfolders, previews (P2-10), and the module's screens (P2-10).
+
+**Extra dependencies:** `boto3` (the S3 API, with `types-boto3-s3` for type checking), and `Pillow` (decoding and encoding images).
+
+**Why:** SECURITY §11, requirements §19, Rule §12 (one upload service for every module), and Rule §16 (private buckets, safe uploads). Writing the inspected bytes ourselves closes the gap between checking a file and keeping it. Failing closed is the only safe answer when a scan was asked for.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 

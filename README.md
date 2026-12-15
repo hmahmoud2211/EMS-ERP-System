@@ -47,6 +47,13 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    uv run alembic upgrade head
    ```
 
+   Then create the private bucket for files (D-092). Set `STORAGE_ACCESS_KEY_ID` and
+   `STORAGE_SECRET_ACCESS_KEY` in `.env` first; in development they are the MinIO root user's.
+
+   ```sh
+   uv run python -m app.cli create-bucket
+   ```
+
 4. Create the first super admin. Run it in a terminal to be asked for each value, or set the
    `EMS_ADMIN_*` and `EMS_ORGANIZATION_*` variables (see `.env.example`). The password is never
    passed as an argument. Then sign in and turn on MFA: until then the account is refused every

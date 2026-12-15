@@ -620,9 +620,9 @@ erDiagram
 - **Uniqueness:** `uq_document_sequences_organization_id_document_type` and `uq_document_sequence_counters_organization_id_document_type_period`. Checks: the type's format (`<module>.<name>`), the prefix's characters and tokens, padding 1–12, the reset policy, the period's format, and `last_value >= 0`. The document tables themselves keep a unique number per organization.
 - **Audit:** format changes (`settings.document_sequence`) and an administrator's change of the next number (`settings.document_sequence_counter`). Taking a number is not audited: the numbered document is.
 
-## 8. Platform Infrastructure Tables (Phase 2, built in P2-01)
+## 8. Platform Infrastructure Tables (Phase 2, built in P2-01 and P2-06)
 
-Both are kernel tables (`app/shared/models/outbox.py`, `app/shared/models/idempotency.py`; migration `86ebabd59924`, D-087). Like the audit trail, their ids carry no foreign keys: neither table blocks or follows changes to the rows it names. The application role reads and writes both through the default privileges (D-045), because the worker updates events and deletes old events and expired keys.
+`outbox_events` and `idempotency_keys` are kernel tables (`app/shared/models/outbox.py`, `app/shared/models/idempotency.py`; migration `86ebabd59924`, D-087). Like the audit trail, their ids carry no foreign keys: neither table blocks or follows changes to the rows it names. The application role reads and writes both through the default privileges (D-045), because the worker updates events and deletes old events and expired keys.
 
 ```mermaid
 erDiagram
@@ -663,6 +663,45 @@ erDiagram
 - `ix_outbox_events_available_at`, partial (`WHERE status = 'pending'`): the dispatcher's queue.
 - `ix_outbox_events_dispatched_at`, partial (`WHERE status = 'dispatched'`): the cleanup of dispatched events.
 - `ck_outbox_events_event_type_format`, `ck_outbox_events_status`, `ck_outbox_events_attempts_not_negative`, and `ck_outbox_events_dispatched_at_status` (`dispatched_at` is set exactly when the status is `dispatched`).
+
+### Files (P2-06, D-092)
+
+Two more kernel tables (`app/shared/models/files.py`) hold the metadata of every module's files. The bytes are in private object storage.
+
+```mermaid
+erDiagram
+  stored_files ||--o{ file_downloads : "downloaded"
+  users ||--o{ stored_files : uploads
+
+  stored_files {
+    uuid id PK "also the upload session's id, and the storage key"
+    uuid organization_id FK
+    uuid uploaded_by_id FK
+    string purpose "module.name, e.g. documents.version"
+    string file_name "sanitized, for display only"
+    string content_type "declared, then confirmed from the content"
+    bigint size_bytes
+    string sha256 "of the stored bytes"
+    string status "uploading, pending_scan, available, rejected, released"
+    string rejection "size, type, macros, image, malware"
+    string entity_type "the record it belongs to"
+    uuid entity_id
+    timestamptz created_at
+    timestamptz completed_at
+  }
+  file_downloads {
+    uuid id PK
+    uuid organization_id FK
+    uuid file_id FK
+    uuid user_id FK
+    timestamptz occurred_at
+  }
+```
+
+- A file belongs to at most one record. `entity_type` and `entity_id` are set together.
+- A file has a `rejection` exactly when it is `rejected`, and a `sha256` before it can be downloaded.
+- Partial indexes serve the scan (`status = 'pending_scan'`) and the cleanup (`entity_id IS NULL`).
+- Deleting a file deletes its download history. The audit trail keeps the record's own changes.
 
 ## 9. Approvals and Requests (module `approvals`, Phase 2)
 
@@ -910,75 +949,82 @@ erDiagram
 
 ```mermaid
 erDiagram
-  folders ||--o{ folders : contains
-  folders ||--o{ documents : holds
-  documents ||--o{ document_versions : versions
-  documents ||--o{ document_links : "attached to"
-  documents }o--o{ tags : "tagged (document_tags)"
-  documents ||--o{ document_access_logs : "accessed"
-  documents }o--o| document_categories : "categorized"
-  documents }o--o| retention_policies : "retained by"
+  document_folders ||--o{ document_folders : contains
+  document_folders |o--o{ documents : holds
+  document_categories |o--o{ documents : categorizes
+  retention_policies |o--o{ documents : "keeps"
+  retention_policies |o--o{ document_categories : "default for"
+  documents ||--|{ document_versions : versions
+  document_versions ||--|| stored_files : "is (§8)"
 
-  folders {
+  document_folders {
     uuid id PK
     uuid organization_id FK
-    uuid parent_id FK
+    uuid parent_id FK "null at the top"
     string name
-    string folder_type "general, department, project, employee, customer, supplier, policy"
-    string owner_entity_type
-    uuid owner_entity_id
     string confidentiality "internal, confidential, restricted"
-  }
-  documents {
-    uuid id PK
-    uuid organization_id FK
-    uuid folder_id FK
-    string title
-    uuid category_id FK
-    string confidentiality
-    uuid current_version_id FK
-    string status "draft, pending_approval, approved, archived"
-    date expires_on
-    uuid retention_policy_id FK
-    uuid owner_user_id FK
     int version
   }
-  document_versions {
+  document_categories {
     uuid id PK
-    uuid document_id FK
-    int version_no
-    string object_key UK "random, private bucket"
-    string file_name
-    string mime_type "sniffed"
-    bigint size_bytes
-    bytea sha256
-    string scan_status "pending, clean, infected, skipped"
-    uuid uploaded_by_id FK
-    timestamptz uploaded_at
-  }
-  document_links {
-    uuid id PK
-    uuid document_id FK
-    string entity_type
-    uuid entity_id
-    string link_role "attachment, receipt, drawing, contract, report, photo, signature"
-  }
-  document_access_logs {
-    uuid id PK
-    uuid document_id FK
-    uuid document_version_id FK
-    uuid user_id FK
-    string action "view, download"
-    timestamptz occurred_at
+    uuid organization_id FK
+    string code
+    string name_en
+    string name_ar
+    uuid retention_policy_id FK "for its new documents"
+    bool active
+    int version
   }
   retention_policies {
     uuid id PK
     uuid organization_id FK
     string code
-    int retain_days
-    string expiry_action "review, archive, delete"
+    string name_en
+    string name_ar
+    int retain_days "from the upload of the current version"
+    string action "review, archive, delete"
+    bool active
+    int version
+  }
+  documents {
+    uuid id PK
+    uuid organization_id FK
+    string number "DOC-2026-00001"
+    string title
+    string description
+    uuid folder_id FK
+    uuid category_id FK
+    string confidentiality
+    string status "draft, in_review, returned, approved, rejected, archived"
+    string[] tags
+    uuid owner_user_id FK
+    int current_version_no
+    date expires_on
+    smallint remind_days_before "default 30"
+    date reminded_for "the expiry date last reminded of"
+    uuid retention_policy_id FK
+    timestamptz retention_applied_at
+    int version
+  }
+  document_versions {
+    uuid id PK
+    uuid organization_id FK
+    uuid document_id FK
+    int version_no
+    uuid file_id FK
+    string change_note
+    timestamptz approved_at
   }
 ```
+
+**As built (P2-06, D-092; migration `38991f04d1f6`):**
+
+- Every reference between these tables includes `organization_id`, so a document can't point into another organization.
+- Unique: a folder's name in its place, whatever its case; a category's and a policy's code; a document's number; a document's version number; and a version's file.
+- A tag filter uses a GIN index on `tags`. Partial indexes serve the expiry and retention jobs.
+- `reminded_for` and `retention_applied_at` are the jobs' bookkeeping and are not audited.
+- Who downloaded a document is in `file_downloads` (§8).
+- `document_links`, which attaches a library document to another module's record, comes with the first module that needs it.
 
 ## 12. Calendar (module `calendar`, Phase 2)
 
@@ -1460,6 +1506,7 @@ Each can link to a project, work order, employee, or installed equipment through
 |---|---|
 | Users | `active`, `suspended`, `locked`, `deactivated` |
 | Approvable documents (generic) | `draft`, `submitted`, `in_review`, `approved`, `rejected`, `returned`, `cancelled` |
+| Documents | `draft`, `in_review`, `returned`, `approved`, `rejected`, `archived` |
 | Journal entries | `draft`, `posted`, `reversed` |
 | Accounting periods | `open`, `locked`, `closed` |
 | Purchase orders | `draft`, `submitted`, `approved`, `sent`, `partially_received`, `received`, `billed`, `closed`, `cancelled` |
@@ -1480,7 +1527,8 @@ Transitions are declared as state machines in each module's service layer and ar
 | Notifications | 1 year after being read, with their deliveries; unread ones stay. **Built (P2-05).** |
 | Outbox events | Proposed: 30 days after dispatch |
 | Idempotency keys | Proposed: 24 hours by default; 7 days for offline-sync endpoints |
-| Documents | Per `retention_policies`, with expiry actions `review`, `archive`, or `delete`. Deletion is audited and requires a permission. |
+| Documents | Per `retention_policies`, with the actions `review`, `archive`, or `delete`. The organization sets every period (Q-007). `delete` archives first, and deletes for good 30 days later. Deleting by hand needs `documents.delete` and the period to have ended. Deletions are audited. **Built (P2-06, D-092).** |
+| Files no record needs | Files a record gave up, and uploads no record took within a day: at the daily cleanup. **Built (P2-06).** |
 | Master data (customers, suppliers, products) | Soft delete, blocked while referenced by open documents |
 
 ## 28. Index Strategy (summary)

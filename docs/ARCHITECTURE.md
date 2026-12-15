@@ -197,6 +197,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `ai_tools`            | read-only, permission-aware query tools                                                                           | `ai_assistant`     |
 | `posting_providers`   | builders that turn source documents into accounting postings                                                      | `finance`          |
 | `notifications`       | its notification types: the event, who hears of it, the app route, and the default channels; `notifications` sets the sink that records them (D-091) | outbox dispatcher, `notifications` |
+| `files`               | what uploads are for, each purpose with its allowed file types, and who may read the files of its records (D-092) | the upload service, `/files` downloads |
 | `token_verifier`      | the function that checks an access token that arrives in a message (registered by `auth`, D-091) | the WebSocket |
 | `scheduled_jobs`      | its beat jobs: a name, an interval, and the async work, which beat runs through the one task `jobs.run` (D-089) | `workers`          |
 
@@ -247,7 +248,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Approval workflows                                             | `shared/services/approvables.py` (types), `approvers.py` (resolvers), `modules/approvals` (engine, API, `interface`; request types, forms, and generic requests) (D-089, D-090) | 2 (built) |
 | Notifications (in-app, email; push without a gateway)         | `shared/services/notification_types.py` (types), `app_links.py` (routes), `modules/notifications` (recording, API, delivery) (D-091) | 2 (built) |
 | Live updates (WebSocket)                                       | `shared/services/live.py` (messages after the commit, Redis), `modules/notifications` (the socket) (D-091) | 2 (built) |
-| File uploads (presigned URLs, validation, scanning)            | `modules/documents`, `integrations/storage`                   | 2     |
+| Files (presigned URLs, inspection, scanning, download history)  | `shared/services/files/` (D-092), `integrations/object_storage.py`, `integrations/clamav.py`, `modules/documents` (the `/files` API) | 2 (built) |
 | Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087), `shared/services/jobs.py` (module jobs, D-089) | 2 (built) |
 | Accounting posting interface                                   | `modules/finance/interface.py`                                  | 2     |
 
@@ -532,6 +533,10 @@ Beat schedules include approval escalation, document-expiry reminders, leave acc
 | `approvals.escalate_overdue` | `jobs.run`: overdue approval tasks escalate once, by their step's rule (D-089) | every 15 minutes; a run left waiting longer is dropped |
 | `notifications.deliver` | `jobs.run`: up to 100 due email and push deliveries, one transaction each (D-091) | every minute; a run left waiting longer is dropped |
 | `notifications.delete_read` | `jobs.run`: notifications read more than a year ago (D-091) | daily |
+| `documents.scan_files` | `jobs.run`: up to 100 files waiting for the malware scan (D-092) | every minute; a run left waiting longer is dropped |
+| `documents.delete_files` | `jobs.run`: files their records gave up, and uploads no record took within a day (D-092) | daily |
+| `documents.apply_retention` | `jobs.run`: retention policies that are due (D-092) | daily |
+| `documents.remind_of_expiry` | `jobs.run`: reminders before a document expires (D-092) | daily |
 
 A module adds a beat entry by registering a `ScheduledJob` (`registry.scheduled_jobs`). Beat runs every one through the generic task `jobs.run`, named after the job, so modules never import the workers. A job must be safe to run twice or side by side.
 
@@ -544,7 +549,7 @@ Run the worker with `uv run celery -A app.workers.celery_app worker --queues def
 | Global search       | A `search_index` table built on PostgreSQL full-text search plus `pg_trgm`, fed by outbox events through registered `search_indexers`. Permission filters are applied when the query runs.                                                       |
 | Reporting           | Reports declared in code through `report_definitions`, each with KPI definitions documented next to it. Heavy reports run on the `reports` queue. Exports to PDF, Excel, and CSV. Results are always filtered by the user's permissions.           |
 | PDF                 | HTML templates rendered on the server. The engine must shape Arabic correctly, so **WeasyPrint** is proposed (it uses HarfBuzz and Pango); it will be verified in Phase 4 before adoption. Documents are bilingual and branded per organization. |
-| Documents           | Versioned files in a private bucket, with metadata in PostgreSQL. Uploads and downloads use presigned URLs. Polymorphic attachments are allowed only through `document_links`.                                                                       |
+| Documents           | Versioned files in a private bucket, with metadata in PostgreSQL. Uploads and downloads use presigned URLs (D-092). A file belongs to at most one record, whose module decides who may read it. Linking library documents to other modules' records (`document_links`) comes with the first module that needs it.                                                                       |
 | Server localization | Message catalogs for emails, notifications, and PDFs in AR and EN. Errors return stable codes. Timestamps are stored in UTC and rendered in the recipient's timezone.                                                                                  |
 
 ## 18. Observability
