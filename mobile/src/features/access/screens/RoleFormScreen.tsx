@@ -1,16 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import {
-  AccessDeniedScreen,
-  ActionBar,
-  AppButton,
-  FormErrorMessage,
-  FormSelect,
-  FormSwitch,
-  FormTextField,
-  QueryState,
-  ScreenContainer,
-} from '@/components';
+import { FormScreen, FormSelect, FormSwitch, FormTextField } from '@/components';
 
 import { useRoleFormScreen } from '../hooks/useRoleFormScreen';
 
@@ -19,23 +9,14 @@ export function RoleFormScreen() {
   const { t } = useTranslation();
   const screen = useRoleFormScreen();
   const { control } = screen;
-  if (!screen.allowed) return <AccessDeniedScreen title={screen.title} />;
-  if (screen.loading) {
-    return (
-      <ScreenContainer title={screen.title}>
-        <QueryState query={screen.loading} />
-      </ScreenContainer>
-    );
-  }
   return (
-    <ScreenContainer
-      scroll
+    <FormScreen
       title={screen.title}
-      footer={
-        <ActionBar>
-          <AppButton label={t('actions.save')} onPress={screen.save} loading={screen.saving} />
-        </ActionBar>
-      }
+      allowed={screen.allowed}
+      loading={screen.loading}
+      onSave={screen.save}
+      saving={screen.saving}
+      formError={screen.formError}
     >
       {!screen.editing && (
         <FormTextField
@@ -65,7 +46,6 @@ export function RoleFormScreen() {
         label={t('access.role.requiresMfa')}
         description={t('access.role.requiresMfaHelper')}
       />
-      {screen.formError ? <FormErrorMessage message={screen.formError} /> : null}
-    </ScreenContainer>
+    </FormScreen>
   );
 }

@@ -1,5 +1,6 @@
 import {
   apiClient,
+  fetchAllPages,
   listRequest,
   type ListResponse,
   type PageRequest,
@@ -29,20 +30,16 @@ export const rolesApi = resourceApi<
  * role need a recent sign-in; the feature's hooks run them through step-up (Rule §8).
  */
 export const accessApi = {
-  /** The whole catalogue, page by page: the permission editor shows all of it. */
-  async permissions(signal?: AbortSignal): Promise<PermissionRead[]> {
-    const all: PermissionRead[] = [];
-    let cursor: string | undefined;
-    do {
+  /** The whole catalogue: the permission editor shows all of it. */
+  permissions(signal: AbortSignal): Promise<PermissionRead[]> {
+    return fetchAllPages(async ({ cursor }) => {
       const params = { limit: 100, sort: 'code', cursor };
       const { data } = await apiClient.get<ListResponse<PermissionRead>>('/permissions', {
         params,
         signal,
       });
-      all.push(...data.items);
-      cursor = data.page.has_more ? (data.page.next_cursor ?? undefined) : undefined;
-    } while (cursor);
-    return all;
+      return data;
+    }, signal);
   },
   /** One account's live assignments here, newest first. */
   async assignments(userId: string, request: PageRequest): Promise<ListResponse<AssignmentRead>> {

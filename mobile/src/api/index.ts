@@ -7,6 +7,7 @@ export { IDEMPOTENCY_HEADER, idempotencyHeaders, newIdempotencyKey } from './ide
 export { meApi, type MeRead, type MeUpdate } from './me';
 export { type ReauthenticateRequest, stepUpApi } from './stepUp';
 export { createQueryClient, queryClient, shouldRetryQuery } from './queryClient';
+export { fetchAllPages } from './fetchAllPages';
 export { createQueryKeys } from './queryKeys';
 export type { ApiBinding, ApiSession, SessionEndReason } from './session';
 export type * from './types';
