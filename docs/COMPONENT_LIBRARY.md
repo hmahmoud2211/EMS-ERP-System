@@ -112,6 +112,24 @@ An icon draws a character from the icon font, and iOS reads every character insi
 | `tone` | `StatusTone` | `neutral` | `neutral`, `info`, `success`, `warning`, `danger`, `accent` |
 | `icon` | `AppIconName` | — | |
 
+### LifecycleBadge
+
+**Purpose:** where a record stands, from the status as the API sends it (`in_review`, `approved`, `locked`, …): its name, tone, and icon come from `constants/lifecycle.ts` (DESIGN_SYSTEM §3.4). A status this app doesn't know yet is shown as it came, in the neutral tone. `useLifecycleLabel()` (`@/hooks`) gives the same name for a row's accessible label or a filter. Added in P2-10, like everything on this page marked so.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `status` | `string` | The API's value |
+
+### IconButton
+
+**Purpose:** a button that is only an icon, where the icon is a familiar one, such as an arrow or a magnifier (P2-10). Its 44-point target is named by `label`, as nothing else says what it does.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `icon` | `AppIconName` | |
+| `label` | `string` | Translated |
+| `onPress` | `() => void` | |
+
 ## Lists
 
 ### DataList
@@ -153,6 +171,7 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 | `subtitle` | `string` | A second line |
 | `icon` or `leading` | `AppIconName` or `ReactNode` | `leading` for an `AppAvatar` |
 | `value` | `string` | A trailing value, already formatted |
+| `meta` | `string` | A short third line, such as when it happened (P2-10) |
 | `trailing` | `ReactNode` | Such as a `StatusBadge` |
 | `onPress` | `() => void` | |
 | `selected` | `boolean` | For option lists; replaces the chevron |
@@ -193,6 +212,56 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 |---|---|---|
 | `value`, `onChangeText` | `string`, `(text) => void` | |
 | `placeholder` | `string` | Translated, such as "Search users"; also the field's accessible name |
+| `autoFocus` | `boolean` | For a screen that is only a search (P2-10) |
+
+### AppTabs
+
+**Purpose:** two to four views of one screen, side by side, such as "Unread" and "All" (P2-10). Each is read out as a tab, with its badge.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `tabs` | `readonly AppTab[]` | `{ value, label, badge? }`; short, as they share one row |
+| `value`, `onChange` | `Value`, `(value) => void` | |
+
+### FilterBar
+
+**Purpose:** a scrollable row of chips that narrows a list to one option, "All" first (P2-10). The choice belongs in the list's query, so the API filters. `useStatusFilter(statuses, initial?)` (`@/hooks`) gives the chips for a list's statuses, the filter for its query, and `clear`.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | What the chips narrow, such as "Status"; read out with each chip |
+| `options` | `readonly SelectOption[]` | |
+| `value`, `onChange` | `Value \| null`, `(value \| null) => void` | `null` is all of them |
+
+### RecordRow and RecordTreeRow
+
+**Purpose:** a set-up record in a list or an outline: its name, its code and details, and an "Inactive" badge (P2-10). `useRecordList` gives a searched, paged list of them, and `useRecordTree` a whole list as an outline that collapses and is searched on the device; both open a record for whoever may, and offer "New …" for whoever may add one. Shown in a `ListScreen`.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title`, `subtitle` | `string` | The name; the code and details, joined with " · " |
+| `inactive` | `boolean` | |
+| `open` | `() => void` | Absent for whoever may only look |
+| `depth`, `toggle`, `expanded` | `number`, `() => void`, `boolean` | `RecordTreeRow` only: the indent, and showing or hiding what is under it |
+
+```tsx
+const list = useRecordList({ view: 'finance.view', useList: journals.useList, describe: (journal) => ({ title: name(journal.name_en, journal.name_ar), subtitle: journal.code, inactive: journal.status !== 'active' }), open: { permission: 'finance.accounts.manage', route: ROUTES.journal, param: 'journalId' }, create: { … } });
+<ListScreen title={t('finance.journals.title')} {...list} renderItem={(journal) => <RecordRow {...list.row(journal)} />} keyExtractor={(journal) => journal.id} />
+```
+
+### FileRow and UploadRow
+
+**Purpose:** a file (P2-10). `FileRow` is a stored one: its name and size, and why it can't be opened yet while it is being checked. Pressing it opens it in the system's viewer (`useOpenFile`, D-096). `UploadRow` is one being sent, with its progress, its problem, Retry, and Remove; `FormFileUpload` draws it.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `file` | part of `FileRead` | `FileRow` |
+| `caption`, `note` | `string` | `FileRow`: instead of the size, such as "Version 2 · Dana"; a short third line |
+| `item`, `progress`, `onRetry`, `onRemove`, `disabled` | | `UploadRow` |
+
+### VersionList
+
+**Purpose:** the versions of something that is drafted and then published for good, such as a workflow or a form (P2-10). `useRecordVersions` gives its rows and the one way to change the record: opening its draft, or starting one.
 
 ## Details
 
@@ -217,6 +286,10 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 | `detail` | `string \| null` | Optional; shown left to right |
 | `children` | `ReactNode` | Badges under the name, such as a `StatusBadge` |
 
+### RecordStatusRow
+
+**Purpose:** a set-up record's status on its detail screen: a `DetailRow` with "Active" or "Inactive" (P2-10).
+
 ### ActionList
 
 **Purpose:** a record's actions as a group of rows under its details, such as Suspend or Deactivate. Each action opens its own confirmation; an empty list draws nothing, so a screen passes only the actions the user may take.
@@ -225,6 +298,8 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 |---|---|---|
 | `title` | `string` | Translated, such as "Actions" |
 | `items` | `readonly ActionItem[]` | `{ key, label, icon, onPress }`; the label is a translated verb |
+
+`useStatusActions` (`@/hooks`) gives Activate, Deactivate, and Delete for a set-up record, each confirmed (P2-10).
 
 ## Forms
 
@@ -276,13 +351,14 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 |---|---|---|
 | `label` | `string` | Translated; also the sheet's title |
 | `value`, `onChange` | `Value \| null`, `(value) => void` | `SelectField` only; `FormSelect` takes `control` and `name` |
-| `options` | `SelectOption[]` | `{ value, label, description? }`, labels translated; from the backend's configuration where admins edit them (Rule §4) |
+| `options` | `SelectOption[]` | `{ value, label, description?, icon? }`, labels translated; from the backend's configuration where admins edit them (Rule §4) |
 | `placeholder` | `string` | Shown while nothing is chosen; else "Not chosen" |
 | `required` | `boolean` | |
 | `invalid`, `disabled` | `boolean` | `SelectField` only; `FormSelect` sets `invalid` from the form's error, which it shows as a `FormErrorMessage` |
 | `variant` | `'field' \| 'row'` | `SelectField` only. `field` (default) is the bare control, labelled by its form. `row` is a settings row in a `ListGroup` that shows the label and the choice; a disabled row doesn't open |
 | `icon` | `AppIconName` | The row's leading icon |
 | `searchable` | `boolean` | Puts a `SearchBar` over the options, which filters them as typed, for a longer list that is all on the device (P2-04) |
+| `onChosen` | `(value) => void` | `FormSelect` only: told once the user has chosen, such as to clear what another choice led to (P2-10) |
 
 ```tsx
 <ListGroup><SelectField variant="row" icon="translate" label={t('preferences.language')} value={language} options={languages} onChange={changeLanguage} /></ListGroup>
@@ -299,7 +375,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `value`, `onValueChange` | `boolean`, `(value) => void` | `AppSwitch` only; `FormSwitch` takes `control` and `name` |
 | `disabled` | `boolean` | |
 
-`FormSwitch` shows its field's error under the switch, such as a required switch left off.
+`FormSwitch` shows its field's error under the switch, such as a required switch left off. Its `onSwitched(value)` is told once the user has switched it, such as to fill in what it opens (P2-10).
 
 ### ChoiceRow, FormCheckbox, and FormRadioGroup
 
@@ -400,6 +476,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `source` | `RecordSource<Item>` | From the feature's queries: how to list, search, and name the records (`@/api`) |
 | `onChange` | `(option: RecordOption \| null) => void` | |
 | `clearable` | `boolean` | Offers "None", for an optional choice |
+| `onChosen` | `(option: RecordOption \| null) => void` | `FormRecordPicker` only: told once the user has chosen, such as to keep the record's name beside its id (P2-10) |
 | `placeholder`, `invalid`, `disabled`, `required` | | |
 
 ```tsx
@@ -416,7 +493,55 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `value`, `onChange` | `string \| null`, `(value: string) => void` | `FormDateField`: `control` and `name` instead |
 | `mode` | `'date' \| 'time'` | Default `date` (P2-04) |
 | `minimumDate`, `maximumDate` | `string` | Calendar dates |
+| `onClear` | `() => void` | `DateField`: offers to take the value out again. `FormDateField` takes `clearable` instead (P2-10) |
 | `invalid`, `disabled`, `required` | `boolean` | |
+
+### RecordsPicker and FormRecordsPicker
+
+**Purpose:** picks several records from an API list, such as a meeting's people (P2-10). A sheet with search and paging; what was chosen already is at its top, to take out again.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Also the sheet's title |
+| `value`, `onChange` | `readonly RecordOption[]`, `(value) => void` | With their names; `FormRecordsPicker`: `control` and `name` instead |
+| `source` | `RecordSource<Item>` | As for `RecordPicker` |
+| `placeholder`, `invalid`, `disabled`, `required`, `helper` | | `helper`: `FormRecordsPicker` only |
+
+### FormFileUpload and AddFileSheet
+
+**Purpose:** a form's files (P2-10, D-092, D-096). "Add a file" opens a sheet with the device's files, its photos, and the camera. Each file is uploaded as soon as it is chosen, on its own, with its progress (`useUploads`); the form then sends only their ids. The field holds `UploadItem`s: `uploadedIds(items)` gives what the API takes, and `uploadProblem(items)` says whether one is still on its way or failed, for the schema. Leaving the form stops what is being sent.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `control`, `name` | from `useForm` | A field of `UploadItem[]` |
+| `label`, `helper`, `required`, `disabled` | | |
+| `purpose` | `string` | What the files are for, such as `documents.version`: it decides the types allowed |
+| `maxFiles` | `number` | Default 1 |
+
+### CodeAndNames
+
+**Purpose:** a set-up record's code, then its name in English and in Arabic, one of them at least (P2-10).
+
+| Prop | Type | Default | Notes |
+|---|---|---|---|
+| `control` | from `useForm` | — | |
+| `code` | `Path \| null` | `code` | `null` for a record without one |
+| `codeLocked` | `boolean` | `false` | The code can't change once the record exists |
+| `systemCode` | `boolean` | `false` | A lower-case code, such as a workflow's |
+| `english`, `arabic` | `Path` | `name_en`, `name_ar` | |
+| `labels` | `{ english, arabic }` | "Name in …" | Translated |
+
+### FormCondition
+
+**Purpose:** when something applies: always, or when all or any of a few comparisons are true (P2-10, D-089). It is data, never code (Rule §4). Each row takes a fact, a comparison that fits it, and a value. A stored condition that its rows can't show is kept as it is until another is chosen. It draws nothing when there is nothing to compare.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `control`, `name` | from `useForm` | A `ConditionValues` field, checked by `conditionField(t, facts)` |
+| `label`, `noneLabel` | `string` | What it decides ("Applies"), and what having none means ("Always") |
+| `facts` | `readonly ConditionFact[]` | `{ name, label, kind, options?, currencies? }` |
+
+`toConditionValues(condition, facts)` and `toCondition(values, facts)` turn the API's condition into the field's values and back; `useConditionText()` says one in words for a detail screen.
 
 ### DynamicForm
 
@@ -426,14 +551,14 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 |---|---|---|
 | `definition` | `DynamicFormDefinition` | From `parseFormDefinition(version.form_schema)`, which returns `null` for a definition it can't use; field types it doesn't know are left out |
 | `control` | `Control<DynamicFormValues>` | The values are under `values`, keyed by field |
-| `sources` | `DynamicFormSources` | `employee` and `department` `RecordSource`s, from the features' queries |
+| `sources` | `DynamicFormSources` | `employee` and `department` `RecordSource`s, from the features' queries, and `filePurpose`, what the form's files are uploaded for; `null` where none may be added, as in a preview (P2-10) |
 | `valueLabels` | `Record<string, string>` | The chosen people's and departments' names, by field key, for a draft being edited |
 | `disabled` | `boolean` | |
 
 Its logic is exported beside it and has no React in it:
 
 - `dynamicFormSchema(t, definition, { complete })` is the Zod schema for `useApiForm`: a draft (`complete: false`) may leave required fields empty, a submission may not. It checks each value as the server does: numbers and amounts as decimal strings with their decimals and bounds (Arabic-Indic digits accepted), choices among the options, a date range in order, a required checkbox ticked. `dynamicApiFields(definition)` lists the paths for the API's field errors.
-- `initialValues(definition, stored?)` gives the starting values; `toRequestValues(definition, values)` gives the values to send: visible fields only, trimmed, empty ones left out, an off switch or checkbox kept.
+- `initialValues(definition, stored?, files?)` gives the starting values, with the stored request's files; `toRequestValues(definition, values)` gives the values to send: visible fields only, trimmed, empty ones left out, an off switch or checkbox kept.
 - `walkFields`, `evaluate`, `checkValue`, `normalDecimal`, and `compareDecimals` are the steps the above are built from.
 
 ```tsx
@@ -474,6 +599,28 @@ const { form, submitWith } = useApiForm({ schema: dynamicFormSchema(t, definitio
 | `title` | `string` | Translated; read out as a heading |
 | `children` | `ReactNode` | |
 
+### ChoiceSheet
+
+**Purpose:** a short list of ways to go on, such as where to take a file from; one tap chooses (P2-10).
+
+| Prop | Type | Notes |
+|---|---|---|
+| `visible`, `onClose`, `title`, `message` | | As `BottomSheet`, with an optional message |
+| `choices` | `readonly SheetChoice[]` | `{ key, title, subtitle?, icon? }` |
+| `onChoose` | `(key) => void` | |
+
+### ReasonSheet
+
+**Purpose:** an action that takes a reason or a comment, such as rejecting a request (P2-10). What the API refuses stays on the sheet.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `visible`, `onClose` | | |
+| `title`, `message` | `string` | A question, and what happens and who reads the reason |
+| `label`, `required` | `string`, `boolean` | The field's label, and whether it must be filled in |
+| `confirmLabel`, `destructive` | `string`, `boolean` | A verb for the action |
+| `onSubmit` | `(text: string \| null) => Promise<void>` | The trimmed text; the caller closes the sheet once it worked |
+
 ## Screen Shells (D-084)
 
 Most administration screens are one of three shapes. Each shell shows `AccessDeniedScreen` without the grant and sends nothing; its screen hook passes `allowed` and runs its queries only when allowed.
@@ -508,13 +655,13 @@ Most administration screens are one of three shapes. Each shell shows `AccessDen
 
 ### HubScreen
 
-**Purpose:** a module's home that lists its sections, such as the audit trail's or the organization's settings. `useHubSections(links)` (`@/hooks/useHubSections`) keeps the links the user may open, each with the permissions that open it, and says whether there is any.
+**Purpose:** a module's home that lists its sections, such as the audit trail's or the organization's settings. `useHubSections(links)` (`@/hooks/useHubSections`) keeps the links the user may open, each with the permissions that open it and, if it has one, its `module`, and says whether there is any.
 
 | Prop | Type | Notes |
 |---|---|---|
 | `title`, `intro` | `string` | Translated |
 | `allowed` | `boolean` | Whether any section is open to the user |
-| `sections` | `readonly HubSection[]` | `{ key, title, icon, onPress }` |
+| `sections` | `readonly HubSection[]` | `{ key, title, icon, onPress, group? }`; sections with the same `group` stand under its heading (P2-10) |
 
 ## Feedback
 
@@ -671,7 +818,7 @@ A widget is added to Home's registry (`features/home/constants/homeWidgets.ts`) 
 
 ## Not Built Yet
 
-These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `ScreenHeader` (pushed screens use the native header, D-083), `KPICard`, `QuickActionCard`, and `SummaryCard`, the time and file fields, the charts, and the approval components. The employee and organization selectors are `RecordPicker` with a feature's `RecordSource` (D-084).
+These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `ScreenHeader` (pushed screens use the native header, D-083), `AppModal`, `FilterSheet`, `KPICard`, `QuickActionCard`, and `SummaryCard`, and the charts. The employee and organization selectors are `RecordPicker` with a feature's `RecordSource` (D-084).
 
 ## Related: Permission Components
 
@@ -689,3 +836,13 @@ These live in `@/permissions`, not here, because they read the session (D-080):
 - **`useStepUpMutation(send, refreshKeys)`** (`@/hooks/useStepUpMutation`) runs an administrator's change through step-up, then refreshes the queries it touches, whether it worked or failed.
 - **`useModuleTitle()`** (`@/hooks/useModuleTitle`) names a module from `modules.<id>.title`, or shows its id.
 - **`ThemePreview`** (`@/theme`) draws its children in a given appearance and brand, such as the branding screen's preview, without logging rejected colours.
+
+## Related: Actions and Navigation (P2-10, D-096)
+
+- **`useRecordAction(send, refreshKeys)`** (`@/hooks/useRecordAction`) is the way to act on a record: `run({ send, confirm?, done })` asks first when told to, sends it once, refreshes the queries, and says in a toast that it worked or why it didn't. It resolves `true` only when it worked. `send` is plain data: a repeat of the same carries the same `Idempotency-Key` (`useActionKey`).
+- **`apiProblemMessage(error, t)`** (`@/api`) is the API's message with its first detail.
+- **`filesApi`** (`@/api`) uploads a file for a purpose and gives its short-lived download URL.
+- **`TabHeader`** (`@/navigation/TabHeader`) is the top of a tab's screen: its title, and the search through everything where it is on.
+- **`appLinkRoute(link)`** (`@/navigation/appLinks`) turns a link from the API into a route, or `null` for one that isn't allowlisted; **`recordRoute(type, id)`** does the same for a record named by its type.
+- **`useRecordOption()`** and **`useRecordKindTitle()`** (`@/hooks`) name a record in a picker, and a kind of record.
+- **`wallTimeOf`, `instantOf`, and `addDays`** (`@/utils/zonedTime`) turn instants into the user's clock and back.

@@ -127,7 +127,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P2-07 | Must | Calendar: work calendars, holidays, company events. **Done** (D-093) |
 | P2-08 | Should | Global search across modules, showing only what the caller may open, with Arabic-aware matching that list searches share. **Done** (D-094) |
 | P2-09 | Must | Finance structures: currencies, exchange rates, fiscal years and periods (locking), chart of accounts and control-account roles, journals, manual journal entries, `finance.interface.post` with I-1 to I-10 tests, analytic accounts, finance partners, cost centers. **Done** (D-095) |
-| P2-10 | Must | Mobile: Requests tab, Notifications tab, documents, calendar, search; admin screens for workflows, request types, forms, sequences, notification types, calendars, cost centers, and finance setup |
+| P2-10 | Must | Mobile: Requests tab, Notifications tab, documents, calendar, search; admin screens for workflows, request types, forms, sequences, notification types, calendars, cost centers, and finance setup, with journal entries. **Done** (D-096) |
 | P2-11 | Must | Phase gate: all workflow-engine tests, posting invariant tests, screenshots, docs |
 
 **Phase 2 acceptance criteria**

@@ -519,7 +519,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
   - Actions are pinned by commit SHA.
   - gitleaks and actionlint run from container images pinned by version and digest.
   - The workflow token is read-only (`permissions: contents: read`).
-- **gitleaks** (MIT) scans the whole git history. `.gitleaks.toml` extends the default rules. Each allowlist entry must be narrow and give its reason. The first entry covers the example `Idempotency-Key` UUIDs in API_CONVENTIONS.
+- **gitleaks** (MIT) scans the whole git history. `.gitleaks.toml` extends the default rules. Each allowlist entry must be narrow and give its reason. The first entry covers the example `Idempotency-Key` UUIDs in API_CONVENTIONS. The check fails when no commit was read (P2-10): gitleaks says "no leaks found" then too.
 - **mypy** (strict) also checks the tests and the migrations.
 - The mobile job is added with P1-16. *Done: `scripts/ci/mobile-checks.sh` (D-076).*
 
@@ -1796,14 +1796,74 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - *A deferred constraint trigger for the balance* (the Phase 0 sketch). An ordinary trigger at the moment of posting is enough, since no line can change after it. It also reports the fault where it happens.
 - *Keeping the currency and the rate on the entry.* One entry can then hold only one currency, and a transfer between two bank accounts needs two.
 
+### D-096 · 2026-12-15 · Accepted — The Phase 2 screens as built (P2-10)
+
+**Decision:** every Phase 2 module has its screens, over the shared shells (D-084), and the API tells them what they need to show.
+
+*What the API adds:*
+
+- **People in an approval read it** with its whole history: the requester, whoever prepared the record, and its approvers, past ones included. Before, `GET /workflow-instances/{id}` needed `approvals.requests.view`, so a requester couldn't see why a request was returned. The list stays for oversight.
+- **Names beside ids:** actions, tasks, delegations, and a workflow's `specific_user` steps name their people (`actor`, `on_behalf_of`, `target`, `delegated_from`, `delegator`, `delegate`, `approver`) instead of giving ids. A request has `names` for the people and departments its values choose. An approver who can't open those records still reads who and what was chosen.
+- **`cancellable_in_review`** on an approval, so the app offers Withdraw only where the workflow allows it.
+- **`GET /approval-tasks/pending-count`** for the Requests tab's badge.
+- **The approval catalogue lists the organization's roles,** for a `role_in_scope` step. Whoever sets up workflows needn't hold `access.roles.view`.
+- **The staff directory** can be filtered to people with an account, because only they can be given a task or a delegation.
+
+*The app, in general:*
+
+- **An action keeps its `Idempotency-Key` until it works** (`useActionKey`). Sending the same thing again after a timeout carries the same key, so the API runs it once; anything else gets a new one.
+- **The API's first detail is shown** in toasts and form errors (`apiProblemMessage`), not only its general message: "Debits are 10 EGP and credits are 9 EGP" says more than "The entry doesn't balance".
+- **Links from the API open only allowlisted screens** (`appLinks.ts`), with a record's id and nothing else. A notification or search result whose link the app doesn't know is shown, but opens nothing.
+- **The live connection** runs while the app is in the foreground, online, and signed in. A message only refetches the lists it may have changed. A lost connection returns by itself after growing, randomized waits, and one that was closed, such as in the background, refetches those lists once it is back; a revoked session or a refused message ends it.
+- **Tabs:** Requests and Notifications show while their module is on and the user may open it, with the number waiting. Notifications and search need no permission.
+- **Lists of set-up records** (branches, cost centers, categories, accounts, …) share one list, one outline, one row, and one set of status actions.
+
+*Files:*
+
+- **Three Expo packages,** each the platform's own way: `expo-document-picker` (the device's files), `expo-image-picker` (photos and the camera), and `expo-file-system` (uploads with progress, and the copy that is opened). React Native has none of these built in.
+- **Files upload when they are chosen,** straight to storage, and the form sends their ids. One still on its way or failed stops the form.
+- **A file opens in the system's own viewer.** There is no preview screen: it would need a renderer for each type. The app keeps one opened file at a time, in its cache, and wipes it at sign-out and at the next file (SECURITY §15).
+
+*Module by module:*
+
+- **Requests:** saving a draft always comes before submitting it, so a refused submission leaves the draft. Delegations are for whole days in the user's time zone.
+- **Documents:** the browser shows one folder at a time. A search or a status looks through every document the user may read, wherever it is.
+- **Calendar:** weeks start on Sunday. The audiences offered follow the reach of the user's grant. An event's empty end date means the same day. A new work calendar has no working days, hours, or holidays filled in, because they are the organization's to give (A-003); switching a day on copies the hours of the one before.
+- **Search:** from two characters, as the API asks.
+- **Settings** is one hub in groups, and opens for whoever may open any of its sections.
+
+*Workflows and forms* (constrained on the phone, SCREEN_INVENTORY §6):
+
+- **A step's place is chosen by its neighbours** ("after Finance", "beside Finance"). The app numbers the stages itself.
+- **Conditions are rows** of a fact, a comparison, and a value, joined by all or any. A stored condition the rows can't show, such as a nested one, is kept as it is and said to be there.
+- **Keys of fields, sections, and options come from their English label,** and never change afterwards, because stored values use them. A field's type is fixed too.
+- **Move earlier and Move later,** instead of dragging, which screen readers and long lists make hard.
+- **A form's preview** uses the real `DynamicForm`, without sending files or anything else.
+- **The last save wins on a draft,** as in the API (D-089).
+
+*Finance:*
+
+- **An entry's lines are edited one at a time;** the others are rows, marked when something is missing. A new line takes the last one's currency.
+- **Totals are added up exactly** (`BigInt` in ten-thousandths), never as floats. A difference shows only when all lines share one currency: in several, only their worth in the base currency must agree, and the API works that out when the entry is posted.
+- **Saving makes a draft; posting is a separate, confirmed action** on the entry. While the organization has no dual-control amount, the preparer sees that somebody else must post it, instead of a button that would fail.
+- **Analytic accounts and partners** on a line are kept but not offered, because no module records any yet.
+- **Nothing is filled in on a finance record** but today's date on an entry or a rate, and the base currency on a first line.
+
+**Considered:**
+
+- *A preview screen for documents* (planned in Phase 0). The system's viewer opens PDFs, images, and Office files already, with zoom and sharing.
+- *Dragging steps and fields into order.* It needs a gesture library and a second way for screen readers; the two buttons serve both.
+- *A typed stage number for a workflow's step.* Two steps on one number run side by side, which nothing on a form would say.
+
+**Deferred:** integrations have no API yet, so no screen; tax codes come with their records (Phase 7); registering the device for push waits for a gateway (Q-018); choosing analytic accounts and partners comes with the first module that records them.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
 |---|---|---|
 | Mobile end-to-end tests | Maestro with a development build, in CI (D-086) | When CI runs on GitHub |
 | Offline SQLite encryption | `expo-sqlite` with SQLCipher enabled (needs development builds) | Phase 3 (first offline feature) |
-| Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 2 / 10 |
-| Date/time picker, document/image picker | Prefer Expo or built-in options before adding third-party libraries. The bottom sheet and list virtualization are settled (D-081). | When first needed |
+| Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 10 |
 | Database-level tenant isolation (PostgreSQL RLS) | Evaluate as defence in depth. The application-level filter is mandatory either way. | Phase 2 |
 | Layer contracts between modules | An AST test already enforces interface-only imports (D-061). `import-linter` could add layer-direction contracts (ARCHITECTURE §7). | When the module count makes it worthwhile |
 | Semantic search for the AI assistant | The `pgvector` extension | Phase 10 |

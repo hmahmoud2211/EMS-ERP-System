@@ -181,11 +181,13 @@ The status catalogue itself comes from the backend (Rule §4). Each status maps 
 | `in_progress` | info | `progress-clock` |
 | `on_hold` | warning | `pause-circle-outline` |
 | `completed` | success | `check-all` |
-| `closed` | neutral | `lock-outline` |
+| `closed` | neutral | `archive-outline` |
+| `open`, `locked` | success, neutral | `lock-open-outline`, `lock-outline` |
 | `overdue` | danger | `alert-circle-outline` |
 | `posted` | accent | `book-check-outline` |
 | `reversed` | neutral | `backup-restore` |
 
+- **As built (P2-10):** `LifecycleBadge` shows every status in `constants/lifecycle.ts`, which also has the engine's and the documents' (`in_review`, `published`, `archived`, …). Labels are under `lifecycle.<status>`.
 - **Statuses not in this table:** a module-specific status maps to one of the six tones in that module's constants.
 - **Unknown statuses** fall back to `neutral` with a `help-circle-outline` icon (Rule §4: safe fallback).
 
@@ -518,7 +520,7 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 ### Search, Filter, Sort
 
 - **SearchBar:** debounced at 300 ms, searching on the server, with a clear button.
-- **FilterBar:** a scrollable row of chips for the active filters, plus a "Filters" button showing a count badge that opens a `FilterSheet`.
+- **FilterBar:** a scrollable row of chips. *As built (P2-10):* one filter with "All" first, such as a status. The "Filters" button with a count badge that opens a `FilterSheet` comes with the first list that has several.
 - **SortSelector:** opens in a sheet. The current sort is shown in the bar.
 - Filters and sorting are reflected in the query key (TanStack Query) and run on the server.
 
@@ -556,7 +558,7 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 | Notifications | `bell-outline` | Notification history with deep links | Unread count |
 | More | `dots-horizontal` | Profile, employee services, documents, settings (language, theme, security, sessions), Administration (permission-gated), help and about, logout | — |
 
-- **Feature flags:** a tab whose module is not enabled yet is hidden by feature flag (for example, Requests and Notifications until Phase 2). There are never placeholder screens. Home and More are always shown.
+- **Feature flags:** a tab whose module is off is hidden (Requests and Notifications). There are never placeholder screens. Home and More are always shown.
 - **Badges:**
   - Show localized digits.
   - Cap at "99+".

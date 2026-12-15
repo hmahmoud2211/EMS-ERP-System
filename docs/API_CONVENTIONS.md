@@ -127,7 +127,7 @@ A status field is **never** changed through `PATCH`. Status changes only happen 
 | Syntax | Meaning | Example |
 |---|---|---|
 | `field=value` | Equals | `status=approved` |
-| `field=a&field=b` | Any of (IN) | `status=approved&status=pending_approval` |
+| `field=a&field=b` | Any of (IN). The app's client repeats a filter's name for each value of a list. | `status=approved&status=pending_approval` |
 | `field__ne=` | Not equal | `status__ne=cancelled` |
 | `field__gt=` `__gte=` `__lt=` `__lte=` | Range (dates, numbers, decimal strings) | `created_at__gte=2026-12-01T00:00:00Z` |
 | `field__isnull=true/false` | Null check | `closed_at__isnull=true` |
@@ -410,6 +410,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 - **Client to server:** only `auth` and `ping`. A `ping` keeps the connection open and gets no answer. Anything else closes the socket (`1008`).
 - Each user has one channel, worked out from the principal. Clients cannot subscribe to other channels. Messages from every organization the user belongs to arrive on it, so the client checks `organization_id`.
 - **Payloads are minimal:** IDs, entity type, `version`, and a non-confidential title key. Clients invalidate the affected TanStack Query keys and refetch over REST.
+- **The app** (P2-10, D-096) keeps one connection while it is in the foreground, online, and signed in, and pings every 30 seconds. After `1008` or `4403` it stays closed. After `4401` it renews the token first. Otherwise it tries again after 1 second, then longer each time, up to a minute, at a random point in the second half of the wait.
 
 **Reliability**
 
@@ -458,7 +459,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
 
 - Every route declares its permission through `Depends(require_permission("<permission_id>"))`.
 - Routes that have no permission (`/auth/*`, `/me/*`) are explicitly marked with `Depends(public_access)` or `Depends(require_authenticated)`. Health endpoints sit outside `/api/v1`.
-- A user's own records inside a module, such as their notifications, use `Depends(require_membership("<module>"))`: any member of the active organization, while the module is on there (D-091). The WebSocket declares no rule, because it authenticates with its first message (§14).
+- A user's own records inside a module, such as their notifications, use `Depends(require_membership("<module>"))`: any member of the active organization, while the module is on there (D-091). The same rule serves a record read by the people in it, such as one approval, where the service decides who they are and anyone else gets `404` (D-096). The WebSocket declares no rule, because it authenticates with its first message (§14).
 - **The app refuses to start** if a route under `/api/v1` declares no access rule, more than one, or a permission that no module registered (D-051). Each module also has a test matrix that calls every one of its endpoints without the permission and from another organization.
 - Without an authenticator the API answers `401` on every protected route, and without a permission resolver it answers `403`. Nothing is open by default (D-051).
 - Permission IDs follow [PERMISSIONS.md](PERMISSIONS.md): `<module>.<action>` or `<module>.<resource>.<action>`.

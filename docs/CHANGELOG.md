@@ -2,6 +2,35 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-10, the Phase 2 screens
+
+On branch `feature/shared-screens` (D-096).
+
+### Added
+
+- **Requests tab:** raising a request from a published form, with files; drafts, submitting, and withdrawing; the approvals inbox with approve, reject, send back, comment, and hand over; delegations; every approval for oversight; and tasks without an approver.
+- **Notifications tab:** unread and all, with links to what they are about, and each person's choices by email and push.
+- **Live updates:** while the app is open, new notifications and decisions show at once, and the tabs count what waits.
+- **Documents:** folders, uploading from the device's files, its photos, or the camera, versions, approval, archiving, retention, and the download history. Files open in the system's viewer.
+- **Calendar:** a month and its days, events with invitations and reminders, work calendars, and public holidays.
+- **Search** through everything the user may open, from every tab.
+- **Administration:** workflows with their versions and steps, request types, forms with a field editor and a preview, document numbering, notification types, document categories, retention policies, currencies, and cost centers.
+- **Finance:** the chart of accounts, account roles, journals, fiscal years and locking their periods, exchange rates, the settings, and journal entries: written line by line with exact totals, posted, and reversed.
+- **API:** `GET /approval-tasks/pending-count`; `cancellable_in_review` on approvals; `names` on requests; the roles in `GET /approval-catalog`; `user_id__isnull` in the staff directory (`GET /employee-directory`).
+- **Packages:** `expo-document-picker`, `expo-image-picker`, and `expo-file-system`.
+
+### Changed
+
+- **The people in an approval read it** without `approvals.requests.view`.
+- **Approvals name people** (`actor`, `on_behalf_of`, `target`, `delegated_from`, `delegator`, `delegate`, a step's `approver`) where they gave ids.
+- **Actions carry an `Idempotency-Key`,** and messages show the API's first detail.
+- The settings hub is grouped, and opens for whoever may open any of its sections.
+
+### Fixed
+
+- Deleting a record that was opened by a link no longer tries to go back from the first screen.
+- The secret scan also reads the history when it runs in a linked Git worktree, and fails when it reads no commits. It reported "no leaks" after scanning nothing.
+
 ## 2026-12-15: P2-09, finance structures and the ledger
 
 On branch `feature/finance` (D-095).

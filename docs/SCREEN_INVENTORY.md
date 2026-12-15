@@ -38,8 +38,8 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 |---|---|---|---|
 | Home | `/home` | S | Dashboard grid showing the permitted widgets: my profile summary, security status (MFA, email, signed-in devices), and the organization's active users, departments, and employees, each for whoever may see that list. Phase 1 has no invitations, so no pending-invite count. A notice while the role needs MFA (D-083). |
 | Work | `/work` | S | Module grid from the registry, grouped by category. In Phase 1 only the Administration entries exist. |
-| Requests | `/requests` | — | **Hidden** until Phase 2 (`module.approvals`) |
-| Notifications | `/notifications` | — | **Hidden** until Phase 2 (`module.notifications`) |
+| Requests | `/requests` | S | Joined in Phase 2 (§3). Shown while `module.approvals` is on and the user may open it. |
+| Notifications | `/notifications` | L | Joined in Phase 2 (§3). Shown while `module.notifications` is on. |
 | More | `/more` | S | Profile, the organization (a switcher when there are several), Settings (preferences, security), the workspace and administration modules (when permitted), about, sign out |
 
 ### Account and Preferences (More)
@@ -104,60 +104,79 @@ HR maintains these records directly: placement, direct manager, and department-h
 
 ## 3. Phase 2: Shared Business Infrastructure
 
+As built in P2-10 (D-096). Every screen shows Access denied without its grant, and its actions appear only with theirs. Each module's screens show only while its flag is on.
+
 ### Requests Tab (`approvals`)
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
-| Requests home (segments: My requests, Approvals inbox) | `/requests` | S | Self; the inbox shows assigned and delegated tasks |
-| New request catalogue | `/requests/new` | G | `approvals.requests.create`, filtered to the request types the user may raise |
-| Request form | `/requests/new/[requestTypeCode]` | G | A `DynamicForm` driven by the published form version. Typed request types route to their own module's form. |
-| Request detail | `/requests/[requestId]` | G | Requester, approver, or scoped viewer. `ApprovalTimeline` and permitted actions. |
-| Approval task | `/requests/tasks/[taskId]` | G | Assignee: approve, reject, request changes, or return, with a comment. SoD rules are enforced. |
-| My delegations | `/requests/delegations` (`/new`) | L, F | Self |
+| Requests home (My requests, Approvals, and All for oversight) | `/requests` | S | Any of the module's entry permissions. The inbox shows assigned and delegated tasks, those waiting first. |
+| New request catalogue | `/requests/new` | G | `approvals.requests.create`. The request types that are filled in with a form. |
+| Request form | `/requests/new/[requestTypeId]`, `/requests/[requestId]/edit` | G | `approvals.requests.create`. A `DynamicForm` driven by the published form version, saved as a draft or submitted. |
+| Request detail | `/requests/[requestId]` | G | The requester. The values, the files, the approval's steps and history, and the permitted actions. |
+| Approval task | `/requests/tasks/[taskId]` | G | Its assignee or their delegate: approve, reject, send back, comment, or hand over |
+| Approval detail | `/requests/approvals/[instanceId]` | G | The people in the approval, or `approvals.requests.view` (D-096) |
+| Delegations | `/requests/delegations` (`/new`) | L, F | One's own with `approvals.tasks.act`; other people's with `approvals.delegations.manage` |
 | Unassigned tasks | `/requests/unassigned` | L | `approvals.workflows.manage` for the whole organization. Assign each to someone. The "Approval without an approver" notification opens it (D-091). |
 
 ### Notifications Tab
 
 | Screen | Route | Type | Notes |
 |---|---|---|---|
-| Notifications | `/notifications` | L | Unread and all, mark read, deep links (allowlisted routes only) |
-| Notification preferences | `/settings/notifications` | F | Per type and channel |
+| Notifications | `/notifications` | L | Unread and all, mark read, and links to allowlisted screens only |
+| Notification preferences | `/settings/notifications` | F | Email and push, per type. The kinds the organization made mandatory are locked. |
 
-### Workspace (More)
+### Workspace (More) and Search
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
-| Documents browser | `/documents` | S | `documents.view`. Folders and a breadcrumb. |
-| Document detail and versions | `/documents/[documentId]` | D | `documents.view`, plus confidentiality permissions; also the approvers of a document in approval, without any documents permission (D-092) |
-| Upload or new version | `/documents/upload` | F | `documents.create` (presigned upload flow) |
-| Document preview | `/documents/[documentId]/preview` | S | Short-lived URL. Access is logged. |
-| Global search | `/search` | S | None of its own: each module finds only what the caller may open (D-094). A result opens its record's `link`. |
+| Documents browser | `/documents`, `/documents/folders/[folderId]` | S | `documents.view`. One folder at a time; a search or a status looks through all of them. |
+| New or edited folder | `/documents/folders/new`, `/documents/folders/[folderId]/edit` | F | `documents.folders.manage` |
+| Upload a document | `/documents/upload` | F | `documents.create` |
+| Document detail and versions | `/documents/[documentId]` | D | `documents.view`, plus the confidentiality permissions; also the approvers of a document in approval, without any documents permission (D-092). A file opens in the system's viewer, so there is no preview screen. |
+| Edit details, new version | `/documents/[documentId]/edit`, `/documents/[documentId]/versions/new` | F | `documents.update` |
+| Download history | `/documents/[documentId]/downloads` | L | Whoever may change the document |
+| Retention of a document | `/documents/[documentId]/retention` | F | `documents.retention.manage` |
+| Global search | `/search` | S | None of its own: each module finds only what the caller may open (D-094). Opened from the header of each tab; a result opens its record's `link`. |
 | Calendar (month and agenda) | `/calendar` | S | `calendar.view` |
-| Event detail and form | `/calendar/[eventId]`, `/calendar/new` | D, F | `calendar.view` for the detail, and to answer an invitation; `calendar.events.create` or `calendar.events.manage` to plan and change |
+| Event detail and form | `/calendar/[eventId]` (`/edit`), `/calendar/new` | D, F | `calendar.view` for the detail, and to answer an invitation; `calendar.events.create` or `calendar.events.manage` to plan and change |
 
 ### Administration Additions
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
-| Workflow definitions | `/admin/workflows` | L | `approvals.workflows.view` |
-| Workflow version editor (ordered steps, parallel groups) | `/admin/workflows/[definitionId]/versions/[versionId]` | S | `approvals.workflows.manage` |
-| Step editor (resolver, condition builder, SLA) | `/admin/workflows/…/steps/[stepId]` | S | `approvals.workflows.manage`. **Constrained on mobile:** see §6. |
-| Request types | `/admin/request-types` | L, F | `approvals.request_types.manage` |
-| Form definitions and field editor | `/admin/forms` (`/[formId]`) | S | `approvals.forms.manage`. **Constrained on mobile:** see §6. |
-| Document sequences | `/admin/settings/sequences` | L, F | `settings.sequences.manage` |
-| Notification types | `/admin/settings/notifications` | L, F | `notifications.types.manage` |
-| Cost centers | `/admin/cost-centers` | L, F | `organizations.cost_centers.manage` |
-| Work calendars and holidays | `/admin/calendars` | L, F | `calendar.work_calendars.manage`, `calendar.holidays.manage` |
-| Integrations | `/admin/integrations` | L, D | `integrations.view` / `integrations.manage` |
+| Workflows | `/admin/workflows` (`/new`) | L, F | `approvals.workflows.view` / `approvals.workflows.manage` |
+| Workflow and its versions | `/admin/workflows/[workflowId]` (`/edit`) | D, F | As above. A published version is changed by starting a draft. |
+| Workflow version (steps by stage, publishing) | `/admin/workflows/[workflowId]/versions/[versionId]` | S | As above |
+| Step editor (who decides, the condition, the place, the time limit) | `/admin/workflows/…/steps/new`, `/admin/workflows/…/steps/[stepId]` | S | `approvals.workflows.manage`. **Constrained on mobile:** see §6. |
+| Request types | `/admin/request-types` (`/new`, `/[requestTypeId]`) | L, F | `approvals.workflows.view` / `approvals.request_types.manage` |
+| Forms and their versions | `/admin/forms` (`/new`, `/[formId]`, `/[formId]/edit`) | L, D, F | `approvals.workflows.view` / `approvals.forms.manage` |
+| Form version, its preview, and its field and section editors | `/admin/forms/[formId]/versions/[versionId]` (`/preview`, `/fields/new`, `/fields/[fieldKey]`, `/sections/[sectionKey]`) | S | As above. **Constrained on mobile:** see §6. |
+| Document numbering | `/admin/settings/sequences` (`/[documentType]`, `/edit`, `/next-number`) | L, D, F | `settings.view` / `settings.sequences.manage` |
+| Notification types | `/admin/settings/notifications` | S | `notifications.types.manage` |
+| Document categories, retention policies | `/admin/settings/document-categories`, `/admin/settings/retention-policies` (each with `/new` and a record) | L, F | `documents.retention.manage` |
 | Currencies | `/admin/settings/currencies` | L | `settings.currencies.manage` |
-| Chart of accounts (tree) | `/finance/accounts` | S | `finance.accounts.view` / `finance.accounts.manage` |
-| Account roles | `/finance/account-roles` | L, F | `finance.accounts.view` / `finance.accounts.manage` |
-| Journals | `/finance/journals` | L, F | `finance.view` / `finance.accounts.manage` |
-| Fiscal years and periods (lock) | `/finance/periods` | L, S | `finance.fiscal_years.manage`, `finance.periods.lock` |
-| Journal entries | `/finance/journal-entries` (`/[entryId]`, `/new`) | L, D, F | `finance.journal_entries.*`. SoD-02 applies to posting. |
-| Exchange rates | `/finance/exchange-rates` | L, F | `finance.exchange_rates.manage` |
-| Finance settings (the dual-control amount) | `/finance/settings` | F | `finance.view` / `finance.settings.manage` |
-| Tax codes (with their records, Phase 7) | `/finance/tax-codes` | L, F | `finance.tax_codes.manage` |
+| Cost centers | `/admin/cost-centers` (`/new`, `/[costCenterId]`) | S, F | `organizations.view` / `organizations.cost_centers.manage` |
+| Work calendars and holidays | `/admin/calendars` (`/new`, `/[workCalendarId]`, `/edit`, `/holidays/…`) | L, D, F | `calendar.view` / `calendar.work_calendars.manage`, `calendar.holidays.manage` |
+
+### Finance (Work)
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Finance (hub) | `/finance` | S | Any of the three views below |
+| Journal entries | `/finance/journal-entries` | L | `finance.journal_entries.view` |
+| Journal entry | `/finance/journal-entries/[entryId]` | D | The same. Post, edit, delete, and reverse with their own grants. SoD-02 applies to posting. |
+| New or edited draft, reversal | `/finance/journal-entries/new`, `/[entryId]/edit`, `/[entryId]/reverse` | S, F | `finance.journal_entries.create`, `finance.journal_entries.reverse` |
+| Chart of accounts (tree) | `/finance/accounts` (`/new`, `/[accountId]`) | S, F | `finance.accounts.view` / `finance.accounts.manage` |
+| Account roles | `/finance/account-roles` (`/[role]`) | L, F | `finance.accounts.view` / `finance.accounts.manage` |
+| Journals | `/finance/journals` (`/new`, `/[journalId]`) | L, F | `finance.view` / `finance.accounts.manage` |
+| Fiscal years and their periods | `/finance/periods` (`/new`, `/[fiscalYearId]`) | L, D, F | `finance.view` / `finance.fiscal_years.manage`; locking and unlocking with `finance.periods.lock` (step-up) |
+| Exchange rates | `/finance/exchange-rates` (`/new`, `/[exchangeRateId]`) | L, F | `finance.view` / `finance.exchange_rates.manage` |
+| Finance settings (the dual-control amount) | `/finance/settings` | F | `finance.view` / `finance.settings.manage` (step-up) |
+
+**Not built:** integrations (`/admin/integrations`), which have no API yet, and tax codes (`/finance/tax-codes`), which come with their records in Phase 7.
+
+**Phase 2 total:** 88 new route files, for 151 in all, with 4 layouts.
 
 ## 4. Later Phases (per module)
 
@@ -212,7 +231,8 @@ As built through P1-24 (D-080, D-081, D-083, D-084), some names differ from the 
 - `DashboardGrid`, `DashboardWidget`, and `StatCard` are built (P1-23), with `ListGroup` and `NoticeCard`. Pushed screens use the native stack header instead of a `ScreenHeader`.
 - P1-24 added the shells `ListScreen`, `FormScreen`, and `HubScreen`; the record pickers `RecordPicker` and `FormRecordPicker` (the employee and organization selectors' job); `DateField` and `FormDateField` (the planned `FormDatePicker`); and `ChoiceButton`, `FormFieldFrame`, `ActionList`, `IdentityHeader`, `QueryState`, and `AccessDeniedScreen`.
 - P2-04 added `DynamicForm`, `FormCheckbox` with `FormRadioGroup` (on `ChoiceRow`), `MultiSelectField` and `FormMultiSelect`, `FormCurrencyField` (the planned `FormCurrencyInput`, early), and `FormDateRangeField`. `FormDateField`'s `mode="time"` is the planned `FormTimePicker`; `SelectField`'s `searchable` is `FormSearchableDropdown`; `FormRecordPicker` is the user and department selectors; and `FormTextField`'s `multiline` is `FormTextArea`.
-- Still to come with their first screens: `AppModal`, `AppTabs`, `FilterBar`, `FilterSheet`, `KPICard`, and `FormFileUpload`.
+- P2-10 added `AppTabs`, `FilterBar` (one row of chips, without a sheet), `FormFileUpload` with `AddFileSheet`, `UploadRow`, and `FileRow` (the planned `DocumentCard`), `FormRecordsPicker`, `LifecycleBadge`, `ReasonSheet`, `ChoiceSheet`, `IconButton`, `CodeAndNames`, the rows for set-up records (`RecordRow`, `RecordTreeRow`, `RecordStatusRow`), `VersionList`, and `FormCondition`. Requests, tasks, and notifications are `ListItem`s, so `RequestCard`, `ApprovalCard`, and `NotificationCard` aren't needed; the approval's steps and history belong to the `approvals` feature.
+- Still to come with their first screens: `AppModal`, `FilterSheet`, `SortSelector`, `FloatingActionButton`, and `KPICard`.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)
 
@@ -220,8 +240,8 @@ The web app is deferred (D-012), so the screens below get **simplified, function
 
 | Screen | Mobile approach |
 |---|---|
-| Workflow step and condition editor | Ordered step list. The condition builder supports a fixed set of field, operator, and value rows. |
-| Form definition editor | A list of fields with a type picker from the allowlist. Drag to reorder. |
+| Workflow step and condition editor | Steps by stage; a step's place is chosen by its neighbours. Conditions are rows of a fact, a comparison, and a value, joined by all or any. A condition the rows can't show is kept as it is (D-096). |
+| Form definition editor | A list of fields by section, with a type picker from the allowlist. Move earlier and Move later instead of dragging, and a preview (D-096). |
 | Role permission editor | One module at a time, with a scope picker for each permission |
 | Gantt charts | A read-only horizontal timeline per WBS level. Editing is done on the task form. |
 | Bank reconciliation | Statement lines on one side, with a suggested match on a sheet |

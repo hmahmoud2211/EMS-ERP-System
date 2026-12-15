@@ -21,7 +21,7 @@ At login, `GET /api/v1/me/bootstrap` returns the user's effective permissions, t
 1. The module exists in the local route registry (the allowlist).
 2. The module is enabled for the active organization.
 3. The module's feature flag, if it has one, is on.
-4. The user holds at least one of the module's entry permissions.
+4. The user holds at least one of the module's entry permissions, if it has any. Notifications and search have none: every member has their own (D-096).
 
 A module is enabled in an organization while its `module.<id>` flag is on and the organization hasn't switched it off (`PUT /api/v1/module-settings/{id}`). Platform modules have no module flag, so they are always on (D-074).
 
@@ -41,7 +41,7 @@ interface ModuleRegistryEntry {
   featureFlag?: string;               // e.g. 'module.projects'
   category: NavigationCategory;       // §2
   order: number;                      // ascending within its category
-  placement: 'work' | 'more' | 'admin';
+  placement: 'tab' | 'work' | 'more' | 'admin'; // 'tab': a tab of its own (navigation/tabs.ts)
 }
 ```
 
@@ -65,8 +65,8 @@ interface ModuleRegistryEntry {
 |---|---|---|---|
 | Home | `/home` | `dashboard`: permission-aware widgets (Rule §4) | Never |
 | Work | `/work` | Every registry entry with `placement: 'work'` the user can access, grouped by category | The user can access no Work module |
-| Requests | `/requests` | `approvals`: my requests, the new-request catalogue, the approval inbox | `module.approvals` is off (until Phase 2) |
-| Notifications | `/notifications` | `notifications` | `module.notifications` is off (until Phase 2) |
+| Requests | `/requests` | `approvals`: my requests, the new-request catalogue, the approval inbox | `module.approvals` is off, or the user holds none of its entry permissions |
+| Notifications | `/notifications` | `notifications` | `module.notifications` is off |
 | More | `/more` | Profile, self-service, workspace, settings, Administration | Never |
 
 Route groups:
@@ -97,8 +97,8 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 | `access` | `modules.access.title` | `shield-key-outline` | `/admin/roles` | `access.roles.view` | — | administration / admin | 1 |
 | `organizations` | `modules.organizations.title` | `domain` | `/admin/organization` | `organizations.view` | — | administration / admin | 1 |
 | `audit` | `modules.audit.title` | `clipboard-text-clock-outline` | `/admin/audit` | `audit.view` | — | administration / admin | 1 |
-| `settings` | `modules.settings.title` | `cog-outline` | `/admin/settings` | `settings.view` | — | administration / admin | 1 (flags and modules), 2 (rest) |
-| `integrations` | `modules.integrations.title` | `connection` | `/admin/integrations` | `integrations.view` | — | administration / admin | 2 (infrastructure), later (adapters) |
+| `settings` | `modules.settings.title` | `cog-outline` | `/admin/settings` | `settings.view`, or the grant of any other section of its hub (`SETTINGS_LINKS`, D-096) | — | administration / admin | 1 (flags and modules), 2 (rest) |
+| `integrations` | `modules.integrations.title` | `connection` | `/admin/integrations` | `integrations.view` | — | administration / admin | With its first adapter: it has no API or screen yet (D-096) |
 | `dashboard` | `modules.dashboard.title` | `view-dashboard-outline` | `/home` | — (widgets are checked one by one) | — | Home tab | 1 (system), 10 (executive KPIs) |
 
 ### Shared Business Services
@@ -150,7 +150,7 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 
 | id | Title key | Icon | Route | Entry permission | Flag | Category / placement | Phase |
 |---|---|---|---|---|---|---|---|
-| `finance` | `modules.finance.title` | `bank-outline` | `/finance` | `finance.view` | `module.finance` | finance / work | 2 (structures and posting interfaces), 7 (full) |
+| `finance` | `modules.finance.title` | `bank-outline` | `/finance` | any of `finance.journal_entries.view`, `finance.accounts.view`, or `finance.view` (D-096) | `module.finance` | finance / work | 2 (structures and posting interfaces), 7 (full) |
 | `reporting` | `modules.reporting.title` | `chart-box-outline` | `/reports` | `reporting.view` | `module.reporting` | insights / work | 10 (module reports ship with each module) |
 | `ai_assistant` | `modules.aiAssistant.title` | `robot-outline` | `/assistant` | `ai_assistant.use` | `module.ai_assistant` | insights / work | 10 (optional) |
 
