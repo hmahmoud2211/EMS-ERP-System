@@ -91,4 +91,14 @@ export const MODULES: readonly ModuleEntry[] = [
     order: 40,
     placement: 'admin',
   },
+  {
+    id: 'settings',
+    titleKey: 'modules.settings.title',
+    icon: 'cog-outline',
+    route: ROUTES.organizationSettings,
+    entryPermissions: ['settings.view'],
+    category: 'administration',
+    order: 50,
+    placement: 'admin',
+  },
 ];

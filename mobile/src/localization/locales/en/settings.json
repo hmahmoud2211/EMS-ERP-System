@@ -1,0 +1,77 @@
+{
+  "hub": {
+    "intro": "How this organization works: its modules and features, its password and sign-in rules, and its colours."
+  },
+  "modules": {
+    "title": "Modules",
+    "intro": "Switch off the modules this organization doesn't use. While a module is off nobody can open it, and its records are kept.",
+    "empty": "No modules are installed",
+    "alwaysOn": "Always on: the platform needs it.",
+    "flagOff": "Unavailable while its feature flag is off.",
+    "switchOffTitle": "Switch off {{module}}?",
+    "switchOffMessage": "Nobody in this organization can open it until it is switched back on. Its records are kept.",
+    "switchOff": "Switch off",
+    "switchedOn": "{{module}} is on",
+    "switchedOff": "{{module}} is off"
+  },
+  "flags": {
+    "title": "Feature flags",
+    "intro": "A feature follows the choice for every organization unless this organization makes its own.",
+    "empty": "No feature flags",
+    "organization": "This organization",
+    "deployment": "Every organization",
+    "inEffect": "In effect",
+    "inherit": "Like every organization ({{value}})",
+    "builtIn": "The built-in default ({{value}})",
+    "saved": "Saved",
+    "module": "The {{module}} module",
+    "names": {
+      "auth": {
+        "employee_id_login": "Sign-in with an employee ID",
+        "biometric_unlock": "Biometric unlock"
+      }
+    }
+  },
+  "policy": {
+    "title": "Password policy",
+    "defaults": "This organization uses the default policy",
+    "defaultsMessage": "Saving makes these values its own.",
+    "passwords": "Passwords",
+    "minLength": "Shortest password",
+    "minLengthHelper": "In characters.",
+    "requireUpper": "Must contain an upper-case letter",
+    "requireLower": "Must contain a lower-case letter",
+    "requireDigit": "Must contain a digit",
+    "requireSymbol": "Must contain a symbol",
+    "historyCount": "Earlier passwords that can't be reused",
+    "maxAgeDays": "Days before a password expires",
+    "maxAgeDaysHelper": "Leave empty and passwords never expire.",
+    "signIn": "Sign-in",
+    "lockoutThreshold": "Failed sign-ins before the account locks",
+    "lockoutMinutes": "Minutes the account stays locked",
+    "mfaRequired": "Two-step verification for everyone",
+    "mfaRequiredHelper": "Everyone acting in this organization must turn it on.",
+    "range": "Enter a whole number from {{min}} to {{max}}.",
+    "saved": "Password policy saved"
+  },
+  "branding": {
+    "title": "Branding",
+    "intro": "The organization's colours in the app. Leave a colour empty to keep the app's own.",
+    "primary": "Main colour",
+    "primaryHelper": "Buttons, links, and selected items. Such as #0B5FFF.",
+    "secondary": "Accent colour",
+    "secondaryHelper": "Secondary highlights. Such as #00897B.",
+    "invalid": "Enter a colour as # and six hexadecimal digits, such as #0B5FFF.",
+    "preview": "Preview",
+    "light": "Light appearance",
+    "dark": "Dark appearance",
+    "sampleLink": "Links and buttons",
+    "sampleAccent": "Accents",
+    "unreadableTitle": "Some colours won't be used",
+    "unreadable": "{{color}} is too hard to read in {{where}}, so the app keeps its own colour there.",
+    "saved": "Branding saved",
+    "inLight": "the light appearance",
+    "inDark": "the dark appearance",
+    "inBoth": "either appearance"
+  }
+}

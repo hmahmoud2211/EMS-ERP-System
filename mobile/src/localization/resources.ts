@@ -3,12 +3,14 @@ import arAudit from './locales/ar/audit.json';
 import arCommon from './locales/ar/common.json';
 import arEmployees from './locales/ar/employees.json';
 import arOrganizations from './locales/ar/organizations.json';
+import arSettings from './locales/ar/settings.json';
 import arUsers from './locales/ar/users.json';
 import enAccess from './locales/en/access.json';
 import enAudit from './locales/en/audit.json';
 import enCommon from './locales/en/common.json';
 import enEmployees from './locales/en/employees.json';
 import enOrganizations from './locales/en/organizations.json';
+import enSettings from './locales/en/settings.json';
 import enUsers from './locales/en/users.json';
 
 /**
@@ -27,6 +29,7 @@ export const resources = {
       audit: enAudit,
       employees: enEmployees,
       organizations: enOrganizations,
+      settings: enSettings,
       users: enUsers,
     },
   },
@@ -37,6 +40,7 @@ export const resources = {
       audit: arAudit,
       employees: arEmployees,
       organizations: arOrganizations,
+      settings: arSettings,
       users: arUsers,
     },
   },

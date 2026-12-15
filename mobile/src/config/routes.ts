@@ -65,6 +65,12 @@ export const ROUTES = {
   auditEvent: '/admin/audit/events/[eventId]',
   loginHistory: '/admin/audit/logins',
   securityEvents: '/admin/audit/security',
+  // The organization's settings: a hub, then each setting (D-084).
+  organizationSettings: '/admin/settings',
+  moduleSettings: '/admin/settings/modules',
+  featureFlags: '/admin/settings/feature-flags',
+  passwordPolicy: '/admin/settings/password-policy',
+  branding: '/admin/settings/branding',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
