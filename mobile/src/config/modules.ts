@@ -1,7 +1,7 @@
 import type { AppIconName } from '@/components/AppIcon';
 import type { TranslationKey } from '@/localization';
 
-import type { AppRoute } from './routes';
+import { type AppRoute, ROUTES } from './routes';
 
 /** MODULE_REGISTRY §2: where a module appears and in what order. */
 export const NAVIGATION_CATEGORIES = {
@@ -39,4 +39,15 @@ export interface ModuleEntry {
  * The allowlist of modules the app can show. An entry is added with the module's first screen
  * (MODULE_REGISTRY §6), so no entry ever leads to a missing screen.
  */
-export const MODULES: readonly ModuleEntry[] = [];
+export const MODULES: readonly ModuleEntry[] = [
+  {
+    id: 'users',
+    titleKey: 'modules.users.title',
+    icon: 'account-multiple-outline',
+    route: ROUTES.users,
+    entryPermissions: ['users.view'],
+    category: 'administration',
+    order: 10,
+    placement: 'admin',
+  },
+];

@@ -23,6 +23,11 @@ export const ROUTES = {
   changePassword: '/settings/security/password',
   twoStep: '/settings/security/two-step',
   sessions: '/settings/security/sessions',
+  // Administration (SCREEN_INVENTORY §2): opened from More, each behind its permissions.
+  users: '/admin/users',
+  newUser: '/admin/users/new',
+  user: '/admin/users/[userId]',
+  editUser: '/admin/users/[userId]/edit',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

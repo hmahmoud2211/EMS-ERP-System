@@ -1,0 +1,75 @@
+{
+  "title": "Users",
+  "search": "Search by name or email",
+  "empty": "No users yet",
+  "new": "New user",
+  "edit": "Edit user",
+  "created": "User created",
+  "saved": "Saved",
+  "status": {
+    "active": "Active",
+    "suspended": "Suspended",
+    "locked": "Locked"
+  },
+  "fields": {
+    "email": "Email",
+    "displayName": "Name",
+    "phone": "Phone",
+    "language": "Language",
+    "languageDefault": "The organization's default",
+    "password": "Temporary password",
+    "passwordHelper": "Share it with the user privately. It must meet the password policy.",
+    "mustChange": "Change it at first sign-in"
+  },
+  "detail": {
+    "status": "Status",
+    "account": "Account",
+    "type": "Account type",
+    "twoStep": "Two-step verification",
+    "on": "On",
+    "off": "Off",
+    "emailStatus": "Email address",
+    "verified": "Verified",
+    "notVerified": "Not verified",
+    "lockedUntil": "Sign-in locked until {{time}}",
+    "mustChange": "Must change password at next sign-in",
+    "lastSignIn": "Last sign-in",
+    "never": "Never",
+    "passwordChanged": "Password changed",
+    "timeZone": "Time zone",
+    "created": "Created",
+    "suspendedReason": "Reason for suspension"
+  },
+  "actions": {
+    "title": "Actions",
+    "roles": "Roles",
+    "suspend": "Suspend",
+    "reactivate": "Reactivate",
+    "unlock": "Unlock sign-in",
+    "signOut": "Sign out everywhere",
+    "resetMfa": "Reset two-step verification"
+  },
+  "confirm": {
+    "reactivateTitle": "Reactivate {{name}}?",
+    "reactivateMessage": "They can sign in again.",
+    "unlockTitle": "Unlock sign-in for {{name}}?",
+    "unlockMessage": "They can try to sign in again at once.",
+    "signOutTitle": "Sign {{name}} out everywhere?",
+    "signOutMessage": "Every device signed in to this account is signed out.",
+    "resetMfaTitle": "Reset two-step verification for {{name}}?",
+    "resetMfaMessage": "Their authenticator app and recovery codes stop working, and they are signed out everywhere. They get an email about it."
+  },
+  "suspend": {
+    "title": "Suspend {{name}}",
+    "message": "They are signed out everywhere and can't sign in until someone reactivates the account.",
+    "reason": "Reason",
+    "reasonHelper": "Kept with the account and in the audit log."
+  },
+  "done": {
+    "suspended": "User suspended",
+    "reactivated": "User reactivated",
+    "unlocked": "Sign-in unlocked",
+    "signedOut": "Signed out everywhere",
+    "mfaReset": "Two-step verification reset"
+  }
+}
