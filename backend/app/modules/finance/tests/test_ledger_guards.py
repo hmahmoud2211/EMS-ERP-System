@@ -9,12 +9,14 @@ from decimal import Decimal
 from typing import Any
 
 import pytest
-from sqlalchemy import delete, insert, select, text, update
+from sqlalchemy import create_engine, delete, insert, select, text, update
 from sqlalchemy.exc import DBAPIError
+from sqlalchemy.pool import NullPool
 
 from app.modules.finance.models import JournalEntry, JournalLine
 from app.modules.finance.services.reversal import ReversalService
 from app.modules.finance.tests.support import DAY, Books, Ledger, Line
+from tests.support.database import DatabaseUrls
 
 NEVER_CHANGES = "42501"  # insufficient_privilege
 BROKEN_RULE = "23514"  # check_violation
@@ -229,6 +231,16 @@ async def test_the_lines_of_a_reversed_entry_never_change(
 async def test_the_ledger_is_never_emptied(ledger: Ledger, table: str) -> None:
     state, _ = await _refused(ledger.books, text(f"TRUNCATE {table} CASCADE"))
     assert state == NEVER_CHANGES
+
+
+@pytest.mark.parametrize("table", ["journal_entries", "journal_lines"])
+def test_not_even_the_owner_empties_the_ledger(test_database: DatabaseUrls, table: str) -> None:
+    """The application's role may not empty any table. The trigger stops the role that owns them."""
+    engine = create_engine(test_database.owner_url, poolclass=NullPool)
+    with engine.connect() as connection, pytest.raises(DBAPIError) as caught:
+        connection.execute(text(f"TRUNCATE {table} CASCADE"))
+    error: Any = caught.value.orig
+    assert error.diag.message_primary == f"{table} is append-only"
 
 
 async def test_a_draft_goes_with_its_lines(ledger: Ledger, ready: uuid.UUID) -> None:

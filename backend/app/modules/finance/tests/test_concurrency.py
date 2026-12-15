@@ -28,6 +28,7 @@ from app.modules.finance.services.accounts import AccountService
 from app.modules.finance.services.fiscal_years import FiscalYearService
 from app.modules.finance.services.journals import JournalService
 from app.modules.finance.services.ledger import LedgerService
+from app.modules.finance.services.posting import PostingService
 from app.modules.finance.tests.support import DAY, Books, Ledger, open_ledger
 from app.modules.organizations.tests.factories import StructureFactories
 from app.shared.services.postings import JournalType, PostingKind
@@ -232,10 +233,15 @@ async def test_a_period_is_read_anew_when_posting(race: Race) -> None:
 
 
 async def test_an_account_stays_usable_until_the_entry_using_it_is_posted(race: Race) -> None:
-    """The check at posting still holds when the entry is committed."""
+    """The check at posting still holds when the entry is committed. Here its lines were saved
+    before, so no foreign key holds their accounts."""
     account_id = race.ledger.bank_id
+    entry_id = await race.ledger.books.draft(race.ledger.journal_id, race.ledger.sale())
     async with race.sessions() as posting:
-        await race.post_in(posting, SourceRef("crm.deal", uuid.uuid7()))
+        entry = await posting.get_one(JournalEntry, entry_id)
+        written = select(JournalLine).where(JournalLine.journal_entry_id == entry_id)
+        lines = (await posting.execute(written)).scalars().all()
+        await PostingService(posting, race.organization_id).post(entry, lines, race.user_id)
         switching = asyncio.create_task(outcomes(race.deactivate(account_id)))
         await until_someone_waits(posting)
         assert await race.values(Account.status, where=Account.id == account_id) == [("active",)]
