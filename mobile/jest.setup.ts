@@ -8,3 +8,21 @@ jest.mock('expo-crypto', () => ({
   ...jest.requireActual<object>('expo-crypto'),
   randomUUID: () => globalThis.crypto.randomUUID(),
 }));
+
+// SecureStore lives in the device keychain; tests keep it in memory, reset by `__reset`.
+jest.mock('expo-secure-store', () => {
+  const items = new Map<string, string>();
+  return {
+    WHEN_UNLOCKED_THIS_DEVICE_ONLY: 'WHEN_UNLOCKED_THIS_DEVICE_ONLY',
+    getItemAsync: jest.fn((key: string) => Promise.resolve(items.get(key) ?? null)),
+    setItemAsync: jest.fn((key: string, value: string) => {
+      items.set(key, value);
+      return Promise.resolve();
+    }),
+    deleteItemAsync: jest.fn((key: string) => {
+      items.delete(key);
+      return Promise.resolve();
+    }),
+    __reset: () => items.clear(),
+  };
+});

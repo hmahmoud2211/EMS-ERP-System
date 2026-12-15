@@ -60,7 +60,7 @@ describe('ThemeProvider', () => {
     const lightColor = screen.getByTestId('styled').props.style.color;
 
     await act(async () => {
-      view.rerender(
+      await view.rerender(
         <ThemeProvider preference="dark">
           <Styled />
         </ThemeProvider>,

@@ -9,14 +9,23 @@ import { ESLint } from 'eslint';
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const config = require('../../eslint.config.js');
 // Paths resolve from the working directory, mobile/, where Jest runs.
+// The samples aren't files of the TypeScript project, so they are linted without types.
+const UNTYPED = {
+  files: ['**/*.{ts,tsx}'],
+  languageOptions: { parserOptions: { projectService: false } },
+  rules: { '@typescript-eslint/no-floating-promises': 'off' },
+};
 const eslint = new ESLint({
   overrideConfigFile: true,
-  overrideConfig: config,
+  overrideConfig: [...config, UNTYPED],
 });
 const SCREEN = 'src/features/sample/screens/SampleScreen.tsx';
 
 async function refusals(code: string, filePath = SCREEN): Promise<string[]> {
   const [result] = await eslint.lintText(code, { filePath });
+  const fatal = result?.messages.find((message) => message.fatal);
+  // A sample that can't be parsed would refuse nothing, and pass for the wrong reason.
+  if (fatal) throw new Error(fatal.message);
   return (result?.messages ?? [])
     .filter((message) => message.ruleId === 'no-restricted-syntax')
     .map((message) => message.message);

@@ -28,11 +28,10 @@
           "supportsRTL": true,
           "supportedLocales": ["en", "ar"]
         }
-      ]
+      ],
+      "expo-secure-store",
+      "expo-asset"
     ],
-    "scheme": "emserp",
-    "experiments": {
-      "typedRoutes": true
-    }
+    "scheme": "emserp"
   }
 }

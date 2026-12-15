@@ -128,6 +128,12 @@ module.exports = defineConfig([
     ],
   },
   {
+    // A promise nobody awaits hides its failure, and in tests it overlaps act() (D-080).
+    files: ['**/*.{ts,tsx}'],
+    languageOptions: { parserOptions: { projectService: true } },
+    rules: { '@typescript-eslint/no-floating-promises': 'error' },
+  },
+  {
     rules: {
       'import/no-cycle': 'error',
       'no-restricted-imports': ['error', { patterns: [FEATURE_INDEX_ONLY] }],
