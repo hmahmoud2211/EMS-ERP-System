@@ -1,40 +1,36 @@
 import { Tabs } from 'expo-router';
-import { useTranslation } from 'react-i18next';
 
 import { AppIcon } from '@/components';
-import { useAccessibleModules } from '@/permissions';
 import { useTheme } from '@/theme';
 
-import { TABS, type TabName } from './tabs';
+import { useTabs } from './useTabs';
 
-/** The tab bar (D-027): Home and More always; Work when the user can open a Work module. */
+/** The tab bar (D-027, DESIGN_SYSTEM §10): the tabs the user can open, with their badges. */
 export function TabsLayout() {
-  const { t } = useTranslation();
-  const theme = useTheme();
-  const workModules = useAccessibleModules('work');
-  const hidden: ReadonlySet<TabName> = new Set(workModules.length === 0 ? ['work'] : []);
+  const { colors, typography, status } = useTheme();
+  const tabs = useTabs();
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.primary,
-        tabBarInactiveTintColor: theme.colors.textSecondary,
-        tabBarLabelStyle: theme.typography.micro,
-        tabBarStyle: { backgroundColor: theme.colors.surface, borderTopColor: theme.colors.border },
+        tabBarActiveTintColor: colors.primary,
+        tabBarInactiveTintColor: colors.textSecondary,
+        tabBarLabelStyle: typography.micro,
+        tabBarStyle: { backgroundColor: colors.surface, borderTopColor: colors.border },
+        tabBarBadgeStyle: { backgroundColor: status.danger.fg, color: colors.surface },
       }}
     >
-      {TABS.map((tab) => (
+      {tabs.map((tab) => (
         <Tabs.Screen
           key={tab.name}
           name={tab.name}
           options={{
-            title: t(tab.titleKey),
-            href: hidden.has(tab.name) ? null : undefined,
+            title: tab.title,
+            href: tab.hidden ? null : undefined,
+            tabBarBadge: tab.badge,
+            tabBarAccessibilityLabel: tab.label,
             tabBarIcon: ({ focused }) => (
-              <AppIcon
-                name={tab.icon}
-                color={focused ? theme.colors.primary : theme.colors.textSecondary}
-              />
+              <AppIcon name={tab.icon} color={focused ? colors.primary : colors.textSecondary} />
             ),
           }}
         />

@@ -1,0 +1,141 @@
+{
+  "request": "Request",
+  "task": "Approval",
+  "approval": "Approval",
+  "mine": "My requests",
+  "inbox": "To approve",
+  "all": "All",
+  "new": "New request",
+  "manage": "While you are away",
+  "due": "Due {{time}}",
+  "onBehalfOf": "for {{name}}",
+  "noNumber": "Given when you submit",
+  "searchMine": "Search by number",
+  "searchAll": "Search by reference",
+  "searchCatalog": "Search request types",
+  "emptyMine": "No requests yet",
+  "emptyMineMessage": "Choose New request to ask for something.",
+  "emptyInbox": "Nothing waits for you",
+  "emptyInboxMessage": "Requests that need your decision appear here.",
+  "emptyAll": "No approvals yet",
+  "emptyCatalog": "Nothing to ask for yet",
+  "emptyCatalogMessage": "Your administrator sets up the kinds of requests.",
+  "formUnknown": "This form can't be shown in this version of the app.",
+  "notEditable": "This request can't be changed now.",
+  "fields": {
+    "reference": "Number",
+    "requester": "Requested by",
+    "amount": "Amount",
+    "created": "Created",
+    "submitted": "Submitted",
+    "completed": "Completed",
+    "due": "Decision due",
+    "onBehalfOf": "You decide for",
+    "comment": "Comment",
+    "person": "Person",
+    "delegator": "Whose approvals",
+    "delegate": "Who decides",
+    "days": "Days",
+    "requestType": "Which requests"
+  },
+  "actions": {
+    "saveDraft": "Save draft",
+    "submit": "Submit",
+    "withdraw": "Withdraw",
+    "approve": "Approve",
+    "reject": "Reject",
+    "return": "Return for changes",
+    "comment": "Add a comment",
+    "delegate": "Hand over",
+    "assign": "Assign"
+  },
+  "confirm": {
+    "submitTitle": "Submit this request?",
+    "submitMessage": "It goes to the people who approve it. You can't change it unless they return it.",
+    "deleteTitle": "Delete this draft?",
+    "deleteMessage": "This can't be undone."
+  },
+  "withdraw": {
+    "title": "Withdraw this request?",
+    "message": "Nobody will decide on it any more. The people in the approval can read your comment."
+  },
+  "decide": {
+    "approve": {
+      "title": "Approve this?",
+      "message": "The requester can read your comment."
+    },
+    "reject": {
+      "title": "Reject this?",
+      "message": "It ends here. Say why: the requester can read it."
+    },
+    "return": {
+      "title": "Return this for changes?",
+      "message": "The requester can change it and submit it again. Say what to change."
+    },
+    "comment": {
+      "title": "Add a comment",
+      "message": "The requester and the other approvers can read it. It decides nothing."
+    }
+  },
+  "handOver": {
+    "title": "Hand over this decision",
+    "message": "The person you choose decides instead of you."
+  },
+  "steps": {
+    "title": "Steps",
+    "number": "Step {{number}}"
+  },
+  "history": {
+    "title": "History",
+    "system": "The system",
+    "submit": "{{actor}} submitted it",
+    "resubmit": "{{actor}} submitted it again",
+    "approve": "{{actor}} approved",
+    "reject": "{{actor}} rejected it",
+    "return": "{{actor}} returned it for changes",
+    "cancel": "{{actor}} withdrew it",
+    "delegate": "{{actor}} handed it over to {{target}}",
+    "reassign": "{{actor}} assigned it to {{target}}",
+    "escalate": "The decision was late: {{target}} was told",
+    "comment": "{{actor}} commented",
+    "onBehalfOf": "On behalf of {{name}}"
+  },
+  "unassigned": {
+    "title": "Approvals without an approver",
+    "nobody": "Nobody yet",
+    "empty": "Every approval has an approver",
+    "emptyMessage": "When a step finds nobody to decide, it appears here.",
+    "assignTitle": "Who decides this?",
+    "assignMessage": "The person you choose gets this approval and is told about it."
+  },
+  "delegations": {
+    "title": "Delegations",
+    "new": "New delegation",
+    "intro": "While a delegation runs, the other person can decide your approvals. You still can too.",
+    "empty": "No delegations yet",
+    "row": "{{delegate}} decides for {{delegator}}",
+    "only": "Only {{type}}",
+    "end": "End delegation",
+    "endHint": "Ends this delegation",
+    "endTitle": "End this delegation?",
+    "endMessage": "{{name}} can no longer decide these approvals.",
+    "ended": "Delegation ended",
+    "created": "Delegation saved",
+    "myself": "Mine",
+    "delegatorHelper": "Choose someone only if you set it up for them.",
+    "daysHelper": "Whole days, the last one included.",
+    "everyType": "All requests"
+  },
+  "done": {
+    "saved": "Draft saved",
+    "submit": "Submitted",
+    "cancel": "Withdrawn",
+    "delete": "Deleted",
+    "approve": "Approved",
+    "reject": "Rejected",
+    "return": "Returned for changes",
+    "comment": "Comment added",
+    "delegate": "Handed over",
+    "reassign": "Assigned"
+  }
+}

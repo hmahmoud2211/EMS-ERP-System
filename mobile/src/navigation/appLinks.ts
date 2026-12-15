@@ -1,0 +1,31 @@
+import type { Href } from 'expo-router';
+
+import { ROUTES } from '@/config/routes';
+
+const ID = '([0-9a-f-]{36})';
+
+/**
+ * The app's routes that the API may link to, from a notification or a search result (D-091): an
+ * allowlist, so a link can only open one of these screens, with a record's id and nothing else.
+ */
+const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
+  {
+    pattern: new RegExp(`^/requests/${ID}$`),
+    route: (requestId) => ({ pathname: ROUTES.request, params: { requestId } }),
+  },
+  {
+    pattern: new RegExp(`^/requests/tasks/${ID}$`),
+    route: (taskId) => ({ pathname: ROUTES.approvalTask, params: { taskId } }),
+  },
+  { pattern: /^\/requests\/unassigned$/, route: () => ROUTES.unassignedTasks },
+];
+
+/** Where an API link leads in this app, or null for one it doesn't know. */
+export function appLinkRoute(link: string | null | undefined): Href | null {
+  if (!link) return null;
+  for (const { pattern, route } of LINKS) {
+    const match = pattern.exec(link);
+    if (match) return route(match[1] ?? '');
+  }
+  return null;
+}

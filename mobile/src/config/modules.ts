@@ -17,7 +17,8 @@ export const NAVIGATION_CATEGORIES = {
 } as const;
 
 export type NavigationCategory = keyof typeof NAVIGATION_CATEGORIES;
-export type ModulePlacement = 'work' | 'more' | 'admin';
+/** `tab`: the module is a tab of its own (`navigation/tabs.ts`). */
+export type ModulePlacement = 'tab' | 'work' | 'more' | 'admin';
 
 /** One module's presentation (MODULE_REGISTRY §1). Whether it shows is the API's to say. */
 export interface ModuleEntry {
@@ -40,6 +41,21 @@ export interface ModuleEntry {
  * (MODULE_REGISTRY §6), so no entry ever leads to a missing screen.
  */
 export const MODULES: readonly ModuleEntry[] = [
+  {
+    id: 'approvals',
+    titleKey: 'modules.approvals.title',
+    icon: 'check-decagram-outline',
+    route: ROUTES.requests,
+    entryPermissions: [
+      'approvals.requests.create',
+      'approvals.tasks.act',
+      'approvals.requests.view',
+    ],
+    featureFlag: 'module.approvals',
+    category: 'workspace',
+    order: 10,
+    placement: 'tab',
+  },
   {
     id: 'employees',
     titleKey: 'modules.employees.title',
