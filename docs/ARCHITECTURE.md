@@ -184,8 +184,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `routers`             | its API router                                                                                                    | `api/v1/router.py` |
 | `events`              | its event types with their payload models, and handlers for other modules' types (D-087)                          | outbox dispatcher    |
 | `numbering`           | its numbered document types, each with a default number format and whether it is gapless (D-088)                 | `settings` (sequences) |
-| `approvable_handlers` | `on_submitted`, `on_approved`, `on_rejected`, `on_returned`, `on_cancelled` for its approvable entities | `approvals`        |
-| `approver_resolvers`  | resolvers such as `project_manager` (registered by `projects`)                                                | `approvals`        |
+| `approvals`           | its approvable entity types, each with the hook that hears every outcome and the facts conditions may test, and its approver resolvers, such as `projects.project_manager` (D-089) | `approvals`        |
 | `usage_checks`        | checks that a lower module's record is still in use, under targets such as `organizations.department` (registered by `employees`, D-058) | the owning module, before it deactivates a record |
 | `authenticator`       | the function that turns a bearer token into a principal (registered by `auth`, D-063) | every protected route |
 | `session_revoker`     | the function that ends a user's sessions (registered by `auth`, D-063) | `users`: suspension and password change |
@@ -197,7 +196,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |
 | `ai_tools`            | read-only, permission-aware query tools                                                                           | `ai_assistant`     |
 | `posting_providers`   | builders that turn source documents into accounting postings                                                      | `finance`          |
-| `scheduled_jobs`      | Celery beat entries                                                                                               | `workers`          |
+| `scheduled_jobs`      | its beat jobs: a name, an interval, and the async work, which beat runs through the one task `jobs.run` (D-089) | `workers`          |
 
 Registries hold **code** that the module registered. Configuration stored in the database can only *select* entries that already exist in a registry. It never adds new behaviour (Rule §4).
 
@@ -243,10 +242,10 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Transactional outbox and domain events                         | `shared/services/outbox.py`, `shared/services/outbox_dispatcher.py`, `workers/` (D-087) | 2 (built) |
 | Document numbering                                             | `shared/services/numbering.py` (types), `modules/settings` (formats, counters, `interface.allocate_number`) (D-088) | 2 (built) |
 | Status transitions (state machines declared in code)           | `shared/services/state_machine.py` (D-087)                      | 2 (built) |
-| Approval workflows                                             | `modules/approvals`                                             | 2     |
+| Approval workflows                                             | `shared/services/approvables.py` (types), `approvers.py` (resolvers), `modules/approvals` (engine, API, `interface`) (D-089) | 2 (built) |
 | Notifications (in-app, push, email)                            | `modules/notifications`                                         | 2     |
 | File uploads (presigned URLs, validation, scanning)            | `modules/documents`, `integrations/storage`                   | 2     |
-| Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087)                             | 2 (built) |
+| Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087), `shared/services/jobs.py` (module jobs, D-089) | 2 (built) |
 | Accounting posting interface                                   | `modules/finance/interface.py`                                  | 2     |
 
 ## 7. Module Dependency Graph
@@ -401,6 +400,16 @@ stateDiagram-v2
 | Entity hook          | The owning module's registered `approvable_handlers` apply the business effect inside the same transaction as the final approval, for example reserving the leave balance or releasing a purchase order.                                                                                                |
 | Inbox                | `GET /api/v1/approval-tasks?status=pending` lists the open tasks assigned to the user or delegated to them, across all request types. This feeds the Requests tab. Decisions are made only through `POST /api/v1/approval-tasks/{id}/actions/{action}` ([API_CONVENTIONS.md](API_CONVENTIONS.md) §2). |
 
+**As built (P2-03, D-089):**
+
+- The instance's statuses are `in_review`, `approved`, `rejected`, `returned`, and `cancelled`. `draft` and `submitted` belong to the record, in its own module. An instance starts in review, or is approved at once when no step applies.
+- A parallel group is the steps that share an order: a **stage**. Each applicable step gets one task per eligible approver, and one approval settles the step. An `all` stage needs every step; an `any` stage its first approval.
+- A condition that can't be decided, because a fact is missing or the amount is in another currency, applies the step.
+- A step that finds no eligible approver gets an unassigned task, which a workflow administrator assigns.
+- The owning module calls `approvals.interface.submit`, `resubmit`, and `cancel` in its own transaction, and its registered hook hears every outcome in the same one.
+- Every transition locks the instance, then its tasks. Submissions are serialized per record.
+- Request types and dynamic forms come with P2-04.
+
 Workflow configuration screens are in the mobile Administration area (SCREEN_INVENTORY). Simple configurable request types store their dynamic-form values as JSONB, validated against the versioned form definition (D-026). Business-critical requests (leave, expense, purchase, payment, and so on) use typed tables.
 
 ## 11. Financial Core (Summary)
@@ -495,6 +504,9 @@ Beat schedules include approval escalation, document-expiry reminders, leave acc
 | `outbox-dispatch` | `outbox.dispatch`: up to `OUTBOX_BATCH_SIZE` due events. While batches come back full, it starts another run at once. | every `OUTBOX_POLL_SECONDS` (5 s); a poll left waiting longer is dropped |
 | `outbox-delete-dispatched` | `outbox.delete_dispatched`: dispatched events older than `OUTBOX_RETENTION_DAYS` (7) | daily |
 | `idempotency-delete-expired` | `idempotency.delete_expired` | hourly |
+| `approvals.escalate_overdue` | `jobs.run`: overdue approval tasks escalate once, by their step's rule (D-089) | every 15 minutes; a run left waiting longer is dropped |
+
+A module adds a beat entry by registering a `ScheduledJob` (`registry.scheduled_jobs`). Beat runs every one through the generic task `jobs.run`, named after the job, so modules never import the workers. A job must be safe to run twice or side by side.
 
 Run the worker with `uv run celery -A app.workers.celery_app worker --queues default`, and beat with `uv run celery -A app.workers.celery_app beat`. Their container services come with the API's Dockerfile (Phase 11).
 

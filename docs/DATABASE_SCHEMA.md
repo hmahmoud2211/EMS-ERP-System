@@ -727,8 +727,10 @@ erDiagram
     string code
     string name_en
     string name_ar
-    string entity_type
+    string entity_type "a type registered on registry.approvals"
     bool active
+    bool cancellable_in_review
+    int version
   }
   workflow_versions {
     uuid id PK
@@ -741,12 +743,11 @@ erDiagram
   workflow_steps {
     uuid id PK
     uuid workflow_version_id FK
-    int step_order
-    string parallel_group
-    string parallel_mode "all, any"
+    int step_order "steps sharing it form a stage"
+    string parallel_mode "all, any; one per stage"
     string name_en
     string name_ar
-    string resolver_type "direct_manager, department_head, role_in_scope, specific_user, registered"
+    string resolver_type "direct_manager, manager_level, department_head, role_in_scope, specific_user, module.registered"
     jsonb resolver_config "validated per resolver"
     jsonb condition "declarative predicate, validated"
     int sla_hours
@@ -758,32 +759,39 @@ erDiagram
     uuid workflow_version_id FK
     string entity_type
     uuid entity_id
+    string reference "the record's number, for lists"
     uuid requester_user_id FK
-    string status "submitted, in_review, approved, rejected, returned, cancelled"
-    int current_step_order
+    uuid prepared_by_user_id FK "nullable; excluded from approving"
+    string status "in_review, approved, rejected, returned, cancelled"
+    int current_step_order "null unless in review"
     numeric amount "19,4 snapshot used by conditions"
-    string currency_code
+    string currency_code FK
+    jsonb facts "snapshot of the type's facts and the requester's branch and department"
     timestamptz submitted_at
-    timestamptz completed_at
+    timestamptz completed_at "null while in review or returned"
+    int version
   }
   workflow_tasks {
     uuid id PK
     uuid workflow_instance_id FK
     uuid workflow_step_id FK
-    uuid assignee_user_id FK
-    uuid delegated_from_user_id FK
-    string status "pending, approved, rejected, returned, skipped, cancelled, expired"
+    uuid assignee_user_id FK "null = unassigned, for an administrator"
+    uuid delegated_from_user_id FK "the previous assignee after a hand-over"
+    string status "pending, approved, rejected, returned, skipped, cancelled"
     timestamptz due_at
     timestamptz acted_at
+    timestamptz escalated_at "set once"
   }
   workflow_actions {
     uuid id PK
     uuid workflow_instance_id FK
     uuid workflow_task_id FK
     uuid actor_user_id FK
+    uuid actor_user_id FK "null for the escalation job"
     uuid on_behalf_of_user_id FK
-    string action "submit, approve, reject, request_changes, return, resubmit, cancel, delegate, comment, escalate"
-    string comment
+    uuid target_user_id FK "the new assignee of delegate, reassign, escalate"
+    string action "submit, resubmit, approve, reject, return, cancel, delegate, reassign, escalate, comment"
+    string comment "at most 2000 characters"
     timestamptz occurred_at
   }
   approval_delegations {
@@ -793,17 +801,22 @@ erDiagram
     uuid delegate_user_id FK
     timestamptz starts_at
     timestamptz ends_at
-    uuid request_type_id FK "nullable = all types"
     timestamptz revoked_at
   }
 ```
 
 **Constraints**
 
-- Only one non-final instance may exist per entity: `uq_workflow_instances_active` on `(entity_type, entity_id)` where the status is not final.
-- `ck_approval_delegations_not_self`: the delegator and the delegate must differ.
+- Only one review at a time per record: `uq_workflow_instances_active` on `(entity_type, entity_id)` where the status is `in_review` or `returned`.
+- At most one draft and one published version per workflow: `uq_workflow_versions_draft` and `uq_workflow_versions_published`.
+- `ck_workflow_instances_amount_has_currency`, `ck_workflow_instances_completed_at_matches`, `ck_workflow_instances_step_only_in_review`, `ck_workflow_tasks_acted_at_matches`, and `ck_workflow_steps_escalation_needs_sla` keep each row's columns consistent with its status.
+- `ck_approval_delegations_not_self`, and `ck_approval_delegations_ends_after_start`.
+- Every reference between the tables is a composite foreign key with `organization_id`, so no row points into another organization.
+- `ix_workflow_tasks_overdue` (pending tasks with a deadline, not yet escalated) serves the escalation job.
 
-**Self-approval** is prevented in the service: the requester, and anyone named in the entity's `prepared_by` field, can never be the approver.
+**Self-approval** is prevented in the engine: the requester, and the record's preparer (`prepared_by_user_id`), never get a task, and are refused even as delegates (D-089).
+
+**As built (P2-03, D-089):** `parallel_group` was dropped, because a stage is the steps that share `step_order`. `request_type_id` on delegations arrives with request types in P2-04. `workflow_actions` is append-only by convention: the engine never updates or deletes a row, and every row is also in the audit trail.
 
 ## 10. Notifications (module `notifications`, Phase 2)
 

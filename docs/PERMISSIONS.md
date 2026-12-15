@@ -121,7 +121,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 
 | Module | Permissions |
 |---|---|
-| `approvals` | `approvals.requests.view` (scoped), `approvals.requests.create`, `approvals.requests.export` · `approvals.workflows.view`, `approvals.workflows.manage` · `approvals.request_types.manage` · `approvals.forms.manage` · `approvals.delegations.manage` (for other users; managing your own needs no permission) |
+| `approvals` | `approvals.tasks.act`: the inbox, and deciding, delegating, or commenting on one's own tasks and those delegated to one. The routing decides which tasks are whose, not a scope; every employee holds it through the `employee` template. Delegating one's own tasks needs only this. **Built (P2-03).** · `approvals.requests.view` (scoped by the requester): oversight of every request. **Built (P2-03).** · `approvals.workflows.view`, `approvals.workflows.manage` (changes and the unassigned queue need organization-wide grants). **Built (P2-03).** · `approvals.delegations.manage`: other people's delegations. **Built (P2-03).** · `approvals.requests.create`, `approvals.requests.export`, `approvals.request_types.manage`, `approvals.forms.manage` (P2-04) |
 | `documents` | `documents.view`, `documents.create`, `documents.update`, `documents.delete`, `documents.approve`, `documents.export` · `documents.confidential.view` and `documents.restricted.view` (**sensitive**) · `documents.folders.manage` · `documents.retention.manage` |
 | `calendar` | `calendar.view`, `calendar.events.create`, `calendar.events.manage` · `calendar.work_calendars.manage`, `calendar.holidays.manage` |
 | `finance` (structures) | `finance.view` · `finance.accounts.view`, `finance.accounts.manage` · `finance.fiscal_years.manage` · `finance.periods.lock` (step-up) · `finance.journal_entries.view`, `finance.journal_entries.create`, `finance.journal_entries.post`, `finance.journal_entries.reverse` · `finance.exchange_rates.manage` · `finance.tax_codes.manage` · `finance.analytic_accounts.view` |
@@ -191,23 +191,23 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), and the sequences migration `settings.sequences.manage` (P2-02). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), and the approval-engine migration the `approvals` grants (P2-03). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
 | `super_admin` | Every permission at `all`. The permission sync (`python -m app.cli sync-permissions`) keeps this complete. The first holder is made by `python -m app.cli bootstrap-admin`, the only way to assign it outside the app (D-075). |
-| `ceo` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view` (`all`) |
-| `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view`, `settings.view` (`organization`) |
-| `department_manager` | `users.view`, `organizations.view`, `employees.view` (`department`) |
-| `hr_manager` | `users.view`, `users.create`, `users.update`; the three `access` views; `organizations.view`, `organizations.update`, and the four structure `manage` permissions; `employees.directory.view`, `employees.view`, `employees.create`, `employees.update`, `employees.delete`; `audit.view` (`organization`) |
+| `ceo` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view`, `approvals.requests.view`, `approvals.workflows.view` (`all`) |
+| `general_manager` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, `audit.view`, `settings.view`, `approvals.requests.view`, `approvals.workflows.view` (`organization`) |
+| `department_manager` | `users.view`, `organizations.view`, `employees.view`, `approvals.requests.view` (`department`) |
+| `hr_manager` | `users.view`, `users.create`, `users.update`; the three `access` views; `organizations.view`, `organizations.update`, and the four structure `manage` permissions; `employees.directory.view`, `employees.view`, `employees.create`, `employees.update`, `employees.delete`; `audit.view`; `approvals.workflows.view`, `approvals.delegations.manage` (`organization`) |
 | `hr_officer` | `users.view`, `organizations.view`, `employees.directory.view`, `employees.view`, `employees.create`, `employees.update` (`organization`) |
-| `finance_manager` | `users.view`, `organizations.view`, `employees.directory.view`, `audit.view` (`organization`) |
+| `finance_manager` | `users.view`, `organizations.view`, `employees.directory.view`, `audit.view`, `approvals.workflows.view` (`organization`) |
 | `sales_manager` | `users.view`, `organizations.view` (`organization`) |
 | `accountant`, `sales_engineer`, `project_manager`, `project_engineer`, `site_engineer`, `procurement_manager`, `purchasing_officer`, `maintenance_engineer` | `organizations.view` (`organization`) |
 | `warehouse_manager`, `warehouse_keeper` | `organizations.view` (`branch`) |
 | `it_admin` | Every `users` permission; the three `access` views, `access.roles.update`, `access.assignments.manage`; `organizations.view`, `employees.directory.view`; `audit.security_events.view`, `audit.login_history.view`; every `settings` permission (`organization`) |
-| `employee` | `organizations.view`, `employees.directory.view` (`organization`) |
-| `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, the three `audit` views, and `settings.view` (`all`) |
+| `employee` | `organizations.view`, `employees.directory.view`, `approvals.tasks.act` (`organization`) |
+| `auditor` | `users.view`, the three `access` views, `organizations.view`, `employees.directory.view`, `employees.view`, the three `audit` views, `settings.view`, `approvals.requests.view`, and `approvals.workflows.view` (`all`) |
 | `external_customer`, `external_supplier` | None until the portals (Phase 9). Only accounts of the matching type can hold them. |
 
 The three `access` views are `access.permissions.view`, `access.roles.view`, and `access.assignments.view`.

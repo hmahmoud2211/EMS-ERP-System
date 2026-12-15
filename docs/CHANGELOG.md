@@ -2,6 +2,41 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-03, the approval engine
+
+On branch `feature/approvals` (D-089).
+
+### Added
+
+- **The `approvals` module:** one engine for every record that needs approval. A module registers its entity type, the facts that conditions may test, and a hook on `registry.approvals`, then calls `approvals.interface.submit`.
+- **Workflows:**
+  - A workflow has at most one draft and one published version. A request stays on the version it was submitted under.
+  - Steps that share an order form a stage, `all` or `any`. Each step finds its approvers through a resolver: `direct_manager`, `manager_level`, `department_head`, `role_in_scope`, or `specific_user`.
+  - Steps may carry a condition, stored as JSON data with limits on depth and size. A condition that can't be decided, such as one on a missing fact or on an amount in another currency, still applies the step.
+- **Separation of duties:** the requester and the preparer never approve, including as a delegate. A step that finds no eligible approver gets an unassigned task for an administrator to assign. No one holds two open tasks of one request.
+- **Delegation:** standing delegations for a period, and handing over a single task.
+- **Escalation:**
+  - Overdue tasks escalate once: a notification event, or reassignment to the approver's line manager.
+  - Beat runs the escalation every 15 minutes through the new kernel registry `registry.scheduled_jobs` and the generic worker task `jobs.run`.
+- **Locking:** every transition locks the request, then its tasks. Each record has one review at a time.
+- **API:**
+  - `/approval-tasks`: the inbox, the unassigned queue, and the actions `approve`, `reject`, `return`, `delegate`, `comment`, and `reassign`.
+  - `/workflow-instances`: oversight.
+  - `/workflow-definitions`, `/workflow-versions` (steps, publish), and `/approval-catalog`.
+  - `/approval-delegations`, with `revoke`.
+- **Permissions:** `approvals.tasks.act` (every employee, through the `employee` template), `approvals.requests.view`, `approvals.workflows.view`, `approvals.workflows.manage`, and `approvals.delegations.manage`, seeded per PERMISSIONS §5.1.
+- **Events:** `approvals.task.assigned`, `approvals.task.overdue`, and `approvals.instance.{approved,rejected,returned,cancelled}`.
+- **Tables:** `workflow_definitions`, `workflow_versions`, `workflow_steps`, `workflow_instances`, `workflow_tasks`, `workflow_actions`, and `approval_delegations` (migration `ae26094b66ff`).
+- **Shared `Money` schema:** `{"amount": "<decimal string>", "currency": "<ISO 4217>"}`, for money in responses.
+- **Feature flag:** `module.approvals`, off until the Phase 2 gate.
+
+### Changed
+
+- The settings bootstrap lists only the permissions of installed and enabled modules.
+- The `users`, `employees`, and `access` interfaces, and the shared membership service, gain the lookups the resolvers need.
+- The OpenAPI contract and the app's generated types gain the approval endpoints. Nothing existing changed.
+- Docs: DECISIONS D-089 (and D-021's "as built" note); ARCHITECTURE §6.3, §6.6, §10, §16; DATABASE_SCHEMA §9; PERMISSIONS §4.2, §5.1; API_CONVENTIONS §9, §10; MODULE_REGISTRY §5; TESTING.
+
 ## 2026-12-15: P2-02, document sequences
 
 On branch `feature/document-sequences` (D-088).

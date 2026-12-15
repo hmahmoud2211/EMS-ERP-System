@@ -289,12 +289,13 @@ Idempotency keys work alongside database unique constraints; they do not replace
 - The server updates `… WHERE id = :id AND version = :version`, which SQLAlchemy does through `version_id_col`.
 - A mismatch returns `409 version_conflict`. The `details` include the current version, as `{"field": "version", "code": "out_of_range", "params": {"current_version": 4}}`, and the client refetches and shows the conflict to the user.
 - A version conflict is never resolved by silently retrying with the newer version.
+- **Exception, approval tasks (D-089):** `/approval-tasks/{id}/actions/*` take no `version`. A task is decided once, and its state machine refuses a second decision (`409 invalid_state_transition`). A version would only make two approvers of one stage race over the request, which the engine already serializes.
 
 ## 10. Data Formats (D-004)
 
 | Type | Wire format | Example |
 |---|---|---|
-| Money | Object holding a decimal string and an ISO 4217 code | `{"amount": "1250.50", "currency": "EGP"}` |
+| Money | Object holding a decimal string and an ISO 4217 code (`app/shared/schemas/money.py`, built in P2-03) | `{"amount": "1250.50", "currency": "EGP"}` |
 | Decimal / quantity / percentage / rate | Plain decimal string: no exponent, no thousands separators | `"12.500"`, `"42.50"` (percent), `"48.25000000"` (exchange rate) |
 | Integer counts | JSON number | `"quantity_lines": 3` |
 | Timestamp | ISO 8601 UTC with `Z` | `"2026-12-14T09:30:00Z"` |

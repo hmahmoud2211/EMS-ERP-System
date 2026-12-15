@@ -120,7 +120,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 |---|---|---|
 | P2-01 | Must | Transactional outbox, the event dispatcher worker, the idempotency-key service, the state-machine helper. **Done** (D-087). |
 | P2-02 | Must | Document sequences (gapless allocation). **Done** (D-088). |
-| P2-03 | Must | Approval engine: definitions, versions, steps, resolvers (`direct_manager`, `department_head`, `role_in_scope`, `specific_user`, registered), conditions, parallel groups, delegation, escalation (beat), SoD-01, the inbox |
+| P2-03 | Must | Approval engine: definitions, versions, steps, resolvers (`direct_manager`, `department_head`, `role_in_scope`, `specific_user`, registered), conditions, parallel groups, delegation, escalation (beat), SoD-01, the inbox. **Done** (D-089). |
 | P2-04 | Must | Request types and dynamic forms (`form_versions`, `generic_requests`), with `DynamicForm` on mobile |
 | P2-05 | Must | Notifications: in-app, push (Q-018), email (SMTP adapter), preferences, de-duplication, WebSocket push |
 | P2-06 | Must | Documents: folders, versions, presigned upload and download, MIME sniffing, size limits, optional ClamAV, access logs, retention policies |

@@ -227,6 +227,8 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Requirements §20, and Rule §12, which forbids a separate approval engine in each module.
 
+**As built:** D-089 (P2-03). Parallel groups are the steps that share an order.
+
 ### D-022 · 2026-12-14 · Accepted (Phase 0 sign-off) — Accounting ledger
 
 **Decision:** The ledger works as follows (ACCOUNTING_RULES):
@@ -1569,6 +1571,33 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - Journal entries are numbered per journal (ACCOUNTING_RULES I-10), and journals are data, not code. P2-09 adds a series key under the type for that, such as the journal's code.
 
 **Why:** One shared, gapless way to number documents, as Requirements §6 and ACCOUNTING_RULES I-10 ask. Allocating in the document's own transaction is what makes numbers gapless. A separate, already-committed counter would skip a number whenever a document failed. The cost is that documents of one type are created one at a time, which suits EMS's volumes.
+
+### D-089 · 2026-12-15 · Accepted — The approval engine as built (P2-03)
+
+**Decision:**
+
+- **Registrations in code:** a module declares the records it sends for approval on `registry.approvals`: an entity type such as `procurement.purchase_request`, the hook that hears every outcome, and the **facts** that conditions may test (decimal, string, choice, id, or boolean). Every type also has the built-in facts `amount` (with `currency_code`), `requester_branch_id`, and `requester_department_id`. Resolvers are registered the same way. The engine's own have no prefix: `direct_manager`, `manager_level`, `department_head`, `role_in_scope`, and `specific_user`. Other modules prefix theirs, as in `projects.project_manager`.
+- **Versions:** a workflow has at most one draft and one published version. Publishing freezes the draft and retires the published one. A request stays on the version it was submitted under, through returns and resubmissions.
+- **Stages:** steps that share `step_order` form a stage and run side by side, all `all` or all `any`. Phase 0's `parallel_group` column is not used. Each applicable step gets one task per eligible approver, and one approval settles the step. An `all` stage moves on when every step is settled. An `any` stage moves on at its first approval. A rejection or a return ends the review, and the other open tasks are cancelled.
+- **Conditions** are JSON data, never code: a comparison of one fact with a constant, or `all`, `any`, or `not` of conditions. They are limited to 4 levels, 20 comparisons, 10 branches, and 50 list values, and checked against the entity type's facts when saved. Evaluation uses three-valued logic. A missing fact, or an amount in another currency than the condition's, is **unknown**, and a step whose condition is unknown still applies: missing data never skips an approval.
+- **Eligibility (SoD-01):** an approver is an active internal account that belongs to the organization and is neither the requester nor the preparer. This holds for every task, delegation, reassignment, and escalation, and the requester is refused even when acting as a delegate (`403 self_approval_forbidden`). A step that finds nobody gets one **unassigned task**, which a workflow administrator assigns (`reassign`). No one holds two open tasks of one request.
+- **Delegation:** a standing delegation (`approval_delegations`) lets the delegate act on the delegator's tasks while it runs. Both people are recorded, and a delegation is not passed on to the delegate's own delegate. A single task can also be handed over with `delegate`. Anyone may delegate their own tasks, and `approvals.delegations.manage` covers other people's.
+- **Escalation:** beat runs `approvals.escalate_overdue` every 15 minutes. It uses a new kernel registry, `registry.scheduled_jobs`, through one generic worker task, `jobs.run`. An overdue task escalates once: `notify` emits `approvals.task.overdue`, and `reassign_to_manager` hands the task to the approver's line manager with a new deadline, or notifies when there is no eligible manager. The job skips requests that an approver holds at that moment (`SKIP LOCKED`), and commits in batches of 100.
+- **Atomicity:** every transition locks the instance row, then its tasks, so two approvers never both decide a stage. Submissions take an advisory lock per record, and a partial unique index allows one review at a time per record. The owning module's hook runs in the same transaction.
+- **API:**
+  - Decisions are made only at `/approval-tasks/{id}/actions/{approve|reject|return|delegate|comment}` (`approvals.tasks.act`, which the `employee` template grants). Reject and return need a reason.
+  - Task actions take no `version`: the task's own state machine refuses a second decision (`409`). An `Idempotency-Key` stays optional.
+  - Someone else's task looks missing (`404`).
+  - Oversight is `/workflow-instances` (`approvals.requests.view`, scoped by the requester's reach).
+  - Administration is `/workflow-definitions`, `/workflow-versions`, and `/approval-catalog` (`approvals.workflows.view` and `.manage`). Changes need organization-wide grants.
+  - Delegations are `/approval-delegations`.
+  - A request's amount is sent as the new shared `Money` object, `{"amount": "1250.5000", "currency": "EGP"}` (API_CONVENTIONS §10), which later money fields reuse.
+- **Events** carry ids only: `approvals.task.assigned`, `approvals.task.overdue`, and `approvals.instance.{approved,rejected,returned,cancelled}`. Every table is audited.
+- **Module flag:** `module.approvals` is off until the Phase 2 gate, like every Phase 1–2 module flag (MODULE_REGISTRY §5).
+- **Deferred to P2-04:** request types, dynamic forms, generic requests, and `approval_delegations.request_type_id`. Until then, the owning module names the workflow when it submits.
+- **Bootstrap** now lists only the permissions of installed modules, as well as leaving out those of switched-off ones.
+
+**Why:** Requirements §20, D-021, PERMISSIONS SoD-01, and Rule §12. Data-only conditions and code-registered resolvers keep administrators from running code (Rule §4). Treating unknown as "applies" fails safe. Locking the instance makes every decision atomic, as CLAUDE.md requires for approval transitions.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 
