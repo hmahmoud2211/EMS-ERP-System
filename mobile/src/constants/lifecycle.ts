@@ -30,6 +30,7 @@ export const LIFECYCLE = {
   ended: { tone: 'neutral', icon: 'history' },
   open: { tone: 'success', icon: 'lock-open-outline' },
   locked: { tone: 'neutral', icon: 'lock-outline' },
+  closed: { tone: 'neutral', icon: 'archive-outline' },
 } as const satisfies Record<string, LifecycleLook>;
 
 export type LifecycleStatus = keyof typeof LIFECYCLE;

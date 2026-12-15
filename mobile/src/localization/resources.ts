@@ -5,6 +5,7 @@ import arCalendar from './locales/ar/calendar.json';
 import arCommon from './locales/ar/common.json';
 import arDocuments from './locales/ar/documents.json';
 import arEmployees from './locales/ar/employees.json';
+import arFinance from './locales/ar/finance.json';
 import arFormBuilder from './locales/ar/form-builder.json';
 import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
@@ -19,6 +20,7 @@ import enCalendar from './locales/en/calendar.json';
 import enCommon from './locales/en/common.json';
 import enDocuments from './locales/en/documents.json';
 import enEmployees from './locales/en/employees.json';
+import enFinance from './locales/en/finance.json';
 import enFormBuilder from './locales/en/form-builder.json';
 import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
@@ -45,6 +47,7 @@ export const resources = {
       calendar: enCalendar,
       documents: enDocuments,
       employees: enEmployees,
+      finance: enFinance,
       formBuilder: enFormBuilder,
       notifications: enNotifications,
       organizations: enOrganizations,
@@ -63,6 +66,7 @@ export const resources = {
       calendar: arCalendar,
       documents: arDocuments,
       employees: arEmployees,
+      finance: arFinance,
       formBuilder: arFormBuilder,
       notifications: arNotifications,
       organizations: arOrganizations,

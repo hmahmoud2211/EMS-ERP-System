@@ -90,6 +90,18 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'more',
   },
   {
+    id: 'finance',
+    titleKey: 'modules.finance.title',
+    icon: 'bank-outline',
+    route: ROUTES.finance,
+    // Any section of its hub (`FINANCE_LINKS`; a test keeps the two in step).
+    entryPermissions: ['finance.journal_entries.view', 'finance.accounts.view', 'finance.view'],
+    featureFlag: 'module.finance',
+    category: 'finance',
+    order: 10,
+    placement: 'work',
+  },
+  {
     id: 'employees',
     titleKey: 'modules.employees.title',
     icon: 'badge-account-horizontal-outline',

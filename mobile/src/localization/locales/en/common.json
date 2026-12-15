@@ -448,6 +448,9 @@
     },
     "search": {
       "title": "Search"
+    },
+    "finance": {
+      "title": "Finance"
     }
   },
   "values": {
@@ -476,7 +479,8 @@
     "upcoming": "Upcoming",
     "ended": "Ended",
     "open": "Open",
-    "locked": "Locked"
+    "locked": "Locked",
+    "closed": "Closed"
   },
   "files": {
     "add": "Add a file",

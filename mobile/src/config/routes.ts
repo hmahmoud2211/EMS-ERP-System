@@ -146,6 +146,28 @@ export const ROUTES = {
   formSection: '/admin/forms/[formId]/versions/[versionId]/sections/[sectionKey]',
   newFormField: '/admin/forms/[formId]/versions/[versionId]/fields/new',
   formField: '/admin/forms/[formId]/versions/[versionId]/fields/[fieldKey]',
+  // The ledger and what it is built on (D-095).
+  finance: '/finance',
+  accounts: '/finance/accounts',
+  newAccount: '/finance/accounts/new',
+  account: '/finance/accounts/[accountId]',
+  accountRoles: '/finance/account-roles',
+  accountRole: '/finance/account-roles/[role]',
+  journals: '/finance/journals',
+  newJournal: '/finance/journals/new',
+  journal: '/finance/journals/[journalId]',
+  fiscalYears: '/finance/periods',
+  newFiscalYear: '/finance/periods/new',
+  fiscalYear: '/finance/periods/[fiscalYearId]',
+  exchangeRates: '/finance/exchange-rates',
+  newExchangeRate: '/finance/exchange-rates/new',
+  exchangeRate: '/finance/exchange-rates/[exchangeRateId]',
+  financeSettings: '/finance/settings',
+  journalEntries: '/finance/journal-entries',
+  newJournalEntry: '/finance/journal-entries/new',
+  journalEntry: '/finance/journal-entries/[entryId]',
+  editJournalEntry: '/finance/journal-entries/[entryId]/edit',
+  reverseJournalEntry: '/finance/journal-entries/[entryId]/reverse',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];
