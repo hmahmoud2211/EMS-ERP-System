@@ -5,10 +5,13 @@ from app.modules.employees.placement import EmployeePlacements, memberships
 from app.modules.employees.repositories.usage import USAGE_CHECKS
 from app.modules.employees.routers import ROUTERS
 from app.shared.registries import ModuleRegistry
+from app.shared.services.configuration import FeatureFlagDefinition
 
 
 def register(registry: ModuleRegistry) -> None:
     registry.add_permissions(MODULE_ID, *PERMISSIONS)
+    # Phase 1 ships the basic employee record, so the module starts on (MODULE_REGISTRY §5).
+    registry.add_feature_flags(MODULE_ID, FeatureFlagDefinition("module.employees", default=True))
     for router in ROUTERS:
         registry.add_router(router)
     # Structure records stay active while anyone still employed is placed in them.

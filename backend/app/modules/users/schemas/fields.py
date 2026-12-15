@@ -4,10 +4,11 @@ from typing import Annotated, Final
 
 from pydantic import Field, StringConstraints
 
-PASSWORD_MIN_LENGTH: Final = 12
+# No policy may allow less (SECURITY §3.1); the account's own minimum is checked by the service.
+PASSWORD_MIN_LENGTH: Final = 10
 PASSWORD_MAX_LENGTH: Final = 128
 
-# A password being set: the policy's length rules (SECURITY §3.1).
+# A password being set: the absolute length limits. The account's policy may ask for more.
 NewPassword = Annotated[
     str,
     StringConstraints(min_length=PASSWORD_MIN_LENGTH, max_length=PASSWORD_MAX_LENGTH),

@@ -6,7 +6,7 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.employees.interface import login_user_id
+from app.modules.employees.interface import EmployeeLogin, login_account
 from app.modules.employees.models import Employee
 from app.modules.employees.tests.api import edit, set_status
 from app.modules.employees.tests.endpoints import EMPLOYEES, new_hire
@@ -76,9 +76,10 @@ async def test_finds_the_account_of_a_current_employee_by_code(
     code = employee.employee_code
     await db_session.commit()
 
-    assert await login_user_id(db_session, f" {code.lower()} ") == account_id
-    assert await login_user_id(db_session, "SYN-NOBODY") is None
+    found = EmployeeLogin(account_id, org_a.organization_id)
+    assert await login_account(db_session, f" {code.lower()} ") == found
+    assert await login_account(db_session, "SYN-NOBODY") is None
     await set_status(db_session, org_a.employee_id, "suspended")
-    assert await login_user_id(db_session, code) == account_id
+    assert await login_account(db_session, code) == found
     await set_status(db_session, org_a.employee_id, "left", left_on=employee.joined_on)
-    assert await login_user_id(db_session, code) is None
+    assert await login_account(db_session, code) is None

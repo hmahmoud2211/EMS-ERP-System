@@ -19,6 +19,8 @@ from app.modules.auth.schemas.recovery import (
 )
 from app.modules.auth.services.recovery import PasswordResetService
 from app.modules.auth.services.verification import EmailVerificationService
+from app.shared.services.account_policy import AccountPoliciesDependency
+from app.shared.services.configuration import ConfigurationDependency
 from app.shared.services.email import Emails
 from app.shared.services.rate_limit import Limiter
 
@@ -41,12 +43,15 @@ async def request_password_reset(
     limiter: Limiter,
     emails: Emails,
     client: Client,
+    configuration: ConfigurationDependency,
 ) -> Response:
     """Emails a reset link to the account, if it exists and is active.
 
     The answer is the same either way, so it reveals nothing about the account.
     """
-    service = PasswordResetService(session, resources.settings, limiter, emails)
+    service = PasswordResetService(
+        session, resources.settings, limiter, emails, configuration=configuration
+    )
     await service.request(payload.identifier, client)
     return Response(status_code=status.HTTP_202_ACCEPTED)
 
@@ -66,9 +71,10 @@ async def confirm_password_reset(
     limiter: Limiter,
     emails: Emails,
     client: Client,
+    policies: AccountPoliciesDependency,
 ) -> None:
     """Sets the new password and signs out every device. The user then signs in again."""
-    service = PasswordResetService(session, resources.settings, limiter, emails)
+    service = PasswordResetService(session, resources.settings, limiter, emails, policies=policies)
     await service.confirm(payload.token, payload.new_password, client)
 
 

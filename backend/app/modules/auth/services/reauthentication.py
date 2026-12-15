@@ -16,16 +16,25 @@ from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.security import Principal
 from app.modules.auth.repositories.sessions import SessionRepository
 from app.modules.users.interface import SignInOutcome, check_password, verify_second_factor
+from app.shared.services.account_policy import AccountPolicies
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
 PER_USER: Final = RateLimit("auth_reauthenticate.user", limit=10, window_seconds=900)
 
 
 class ReauthenticationService:
-    def __init__(self, session: AsyncSession, settings: Settings, limiter: RateLimiter) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        settings: Settings,
+        limiter: RateLimiter,
+        *,
+        policies: AccountPolicies | None = None,
+    ) -> None:
         self.session = session
         self.settings = settings
         self.limiter = limiter
+        self.policies = policies or AccountPolicies()
 
     async def reauthenticate(
         self, principal: Principal, password: str | None, code: str | None
@@ -36,7 +45,10 @@ class ReauthenticationService:
         await self.limiter.enforce(PER_USER, subject(principal.user_id))
         user_id = principal.user_id
         if password is not None:
-            result = await check_password(self.session, self.settings, user_id, password)
+            policy = await self.policies.for_user(self.session, user_id)
+            result = await check_password(
+                self.session, self.settings, user_id, password, policy=policy
+            )
             accepted, field = result.outcome is SignInOutcome.OK, "password"
         else:
             check = await verify_second_factor(

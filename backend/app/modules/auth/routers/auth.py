@@ -15,6 +15,8 @@ from app.modules.auth.services.issuing import SignedIn
 from app.modules.auth.services.login import LoginService
 from app.modules.auth.services.refresh import RefreshService
 from app.modules.auth.services.sessions import SessionService
+from app.shared.services.account_policy import AccountPoliciesDependency
+from app.shared.services.configuration import ConfigurationDependency
 from app.shared.services.rate_limit import Limiter
 
 router = APIRouter(prefix="/auth", tags=TAGS, responses=error_responses(429, 503))
@@ -25,9 +27,12 @@ PUBLIC = [Depends(public_access)]
 async def login(
     payload: LoginRequest,
     session: DbSession,
+    *,
     resources: Resources,
     limiter: Limiter,
     client: Client,
+    policies: AccountPoliciesDependency,
+    configuration: ConfigurationDependency,
 ) -> LoginResponse | MfaChallengeResponse:
     """`identifier` is an email address or an employee code.
 
@@ -35,7 +40,10 @@ async def login(
     and only after the right password. With MFA on, the answer is a challenge
     (`mfa_required: true`) for `POST /auth/mfa/verify` instead of tokens.
     """
-    outcome = await LoginService(session, resources.settings, limiter).login(payload, client)
+    service = LoginService(
+        session, resources.settings, limiter, policies=policies, configuration=configuration
+    )
+    outcome = await service.login(payload, client)
     if isinstance(outcome, ChallengeIssued):
         return MfaChallengeResponse(
             challenge_token=outcome.challenge_token, expires_in=outcome.expires_in

@@ -16,12 +16,9 @@ from app.modules.users.repositories.users import UserRepository
 from app.modules.users.schemas.me import PasswordChangeRequest
 from app.modules.users.services.notices import password_changed_email
 from app.modules.users.services.passwords import Passwords
-from app.modules.users.services.policy import (
-    ensure_not_guessable,
-    ensure_not_reused,
-    remember_password,
-)
+from app.modules.users.services.policy import check_new_password, remember_password
 from app.shared.models.audit import SecurityEventType
+from app.shared.services.account_policy import AccountPolicies
 from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue
 from app.shared.services.records import apply, found
@@ -46,15 +43,16 @@ class MeService:
         passwords: Passwords,
         sessions: SessionRevocation,
         emails: EmailQueue,
+        policies: AccountPolicies,
     ) -> None:
         user = found(await self.repository.get(self.principal.user_id, for_update=True))
         if not await passwords.verify(user.password_hash, payload.current_password):
             raise _field_error("current_password", FieldErrorCode.INCORRECT)
         if payload.new_password == payload.current_password:
             raise _field_error("new_password", FieldErrorCode.PASSWORD_REUSED)
-        ensure_not_guessable(payload.new_password, "new_password", user.email, user.display_name)
-        await ensure_not_reused(
-            self.session, passwords, user.id, payload.new_password, "new_password"
+        policy = await policies.for_user(self.session, user.id)
+        await check_new_password(
+            self.session, passwords, user, payload.new_password, "new_password", policy=policy
         )
         now = datetime.now(UTC)
         password_hash = await passwords.hash(payload.new_password)
@@ -65,7 +63,7 @@ class MeService:
         }
         apply(user, changes)
         await self.session.flush()
-        await remember_password(self.session, user.id, password_hash, now)
+        await remember_password(self.session, user.id, password_hash, now, policy=policy)
         await sessions.revoke(
             self.session,
             user.id,

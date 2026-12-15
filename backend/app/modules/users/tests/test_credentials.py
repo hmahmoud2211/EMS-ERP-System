@@ -5,6 +5,7 @@ The service is called directly, so time can be moved by editing the account's ti
 
 import uuid
 from datetime import UTC, datetime, timedelta
+from functools import partial
 
 import pytest
 from sqlalchemy import update
@@ -12,8 +13,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.users.models import User
 from app.modules.users.services.credentials import (
-    LOCK_AFTER,
-    LOCK_DURATION,
     FailureReason,
     SignInOutcome,
     backoff,
@@ -21,6 +20,11 @@ from app.modules.users.services.credentials import (
 )
 from app.modules.users.services.passwords import Passwords
 from app.modules.users.tests.factories import PASSWORD, Account, UserFactory
+from app.shared.services.account_policy import DEFAULT_POLICY
+
+LOCK_AFTER = DEFAULT_POLICY.lockout_threshold
+LOCK_DURATION = DEFAULT_POLICY.lockout_duration
+_check = partial(check_password, policy=DEFAULT_POLICY)
 
 WRONG = "wrong-pass-phrase"
 
@@ -52,8 +56,8 @@ def test_backoff_doubles_from_the_fifth_failure_up_to_a_minute(failures: int, wa
 async def test_the_right_password_signs_in_and_clears_failures(
     db_session: AsyncSession, passwords: Passwords, member: Account
 ) -> None:
-    await check_password(db_session, passwords, member.id, WRONG)
-    result = await check_password(db_session, passwords, member.id, PASSWORD)
+    await _check(db_session, passwords, member.id, WRONG)
+    result = await _check(db_session, passwords, member.id, PASSWORD)
     assert (result.outcome, result.user_id) == (SignInOutcome.OK, member.id)
     user = await _user(db_session, member.id)
     assert (user.failed_login_count, user.last_failed_login_at) == (0, None)
@@ -64,7 +68,7 @@ async def test_the_right_password_signs_in_and_clears_failures(
 async def test_unknown_accounts_fail_like_wrong_passwords(
     db_session: AsyncSession, passwords: Passwords
 ) -> None:
-    result = await check_password(db_session, passwords, None, PASSWORD)
+    result = await _check(db_session, passwords, None, PASSWORD)
     assert (result.outcome, result.user_id) == (SignInOutcome.INVALID, None)
     assert result.failure_reason is FailureReason.UNKNOWN_ACCOUNT
 
@@ -72,7 +76,7 @@ async def test_unknown_accounts_fail_like_wrong_passwords(
 async def test_a_wrong_password_is_counted(
     db_session: AsyncSession, passwords: Passwords, member: Account
 ) -> None:
-    result = await check_password(db_session, passwords, member.id, WRONG)
+    result = await _check(db_session, passwords, member.id, WRONG)
     assert (result.outcome, result.failure_reason) == (
         SignInOutcome.INVALID,
         FailureReason.WRONG_PASSWORD,
@@ -84,8 +88,8 @@ async def test_backoff_refuses_even_the_right_password_without_counting(
     db_session: AsyncSession, passwords: Passwords, member: Account
 ) -> None:
     for _ in range(5):
-        await check_password(db_session, passwords, member.id, WRONG)
-    waiting = await check_password(db_session, passwords, member.id, PASSWORD)
+        await _check(db_session, passwords, member.id, WRONG)
+    waiting = await _check(db_session, passwords, member.id, PASSWORD, policy=DEFAULT_POLICY)
     assert (waiting.outcome, waiting.failure_reason) == (
         SignInOutcome.INVALID,
         FailureReason.BACKOFF,
@@ -93,16 +97,14 @@ async def test_backoff_refuses_even_the_right_password_without_counting(
     assert (await _user(db_session, member.id)).failed_login_count == 5
 
     await _rewind(db_session, member.id, timedelta(seconds=2))
-    assert (await check_password(db_session, passwords, member.id, PASSWORD)).outcome is (
-        SignInOutcome.OK
-    )
+    assert (await _check(db_session, passwords, member.id, PASSWORD)).outcome is (SignInOutcome.OK)
 
 
 async def test_the_tenth_failure_locks_for_fifteen_minutes(
     db_session: AsyncSession, passwords: Passwords, member: Account
 ) -> None:
     for attempt in range(1, LOCK_AFTER + 1):
-        result = await check_password(db_session, passwords, member.id, WRONG)
+        result = await _check(db_session, passwords, member.id, WRONG, policy=DEFAULT_POLICY)
         assert result.failure_reason is FailureReason.WRONG_PASSWORD
         assert result.locked_now is (attempt == LOCK_AFTER)
         await _rewind(db_session, member.id, timedelta(minutes=2))
@@ -112,25 +114,23 @@ async def test_the_tenth_failure_locks_for_fifteen_minutes(
     remaining = user.locked_until - datetime.now(UTC)
     assert LOCK_DURATION - timedelta(minutes=3) < remaining <= LOCK_DURATION
 
-    locked = await check_password(db_session, passwords, member.id, PASSWORD)
+    locked = await _check(db_session, passwords, member.id, PASSWORD)
     assert (locked.outcome, locked.failure_reason) == (SignInOutcome.INVALID, FailureReason.LOCKED)
 
     await _rewind(db_session, member.id, LOCK_DURATION)
-    assert (await check_password(db_session, passwords, member.id, PASSWORD)).outcome is (
-        SignInOutcome.OK
-    )
+    assert (await _check(db_session, passwords, member.id, PASSWORD)).outcome is (SignInOutcome.OK)
 
 
 async def test_a_suspended_account_is_reported_only_with_the_right_password(
     db_session: AsyncSession, passwords: Passwords, member: Account
 ) -> None:
     await db_session.execute(update(User).where(User.id == member.id).values(status="suspended"))
-    wrong = await check_password(db_session, passwords, member.id, WRONG)
+    wrong = await _check(db_session, passwords, member.id, WRONG)
     assert (wrong.outcome, wrong.failure_reason) == (
         SignInOutcome.INVALID,
         FailureReason.WRONG_PASSWORD,
     )
-    right = await check_password(db_session, passwords, member.id, PASSWORD)
+    right = await _check(db_session, passwords, member.id, PASSWORD)
     assert (right.outcome, right.failure_reason) == (
         SignInOutcome.SUSPENDED,
         FailureReason.SUSPENDED,
@@ -141,7 +141,7 @@ async def test_an_account_without_a_password_never_signs_in(
     db_session: AsyncSession, passwords: Passwords, users: UserFactory
 ) -> None:
     user = await users.create(db_session)
-    result = await check_password(db_session, passwords, user.id, "")
+    result = await _check(db_session, passwords, user.id, "")
     assert (result.outcome, result.failure_reason) == (
         SignInOutcome.INVALID,
         FailureReason.NO_PASSWORD,
@@ -152,7 +152,7 @@ async def test_reports_a_forced_password_change(
     db_session: AsyncSession, passwords: Passwords, users: UserFactory
 ) -> None:
     user = await users.with_password(db_session, passwords, must_change_password=True)
-    result = await check_password(db_session, passwords, user.id, PASSWORD)
+    result = await _check(db_session, passwords, user.id, PASSWORD)
     assert (result.outcome, result.password_change_required) == (SignInOutcome.OK, True)
 
 
@@ -165,9 +165,7 @@ async def test_rehashes_a_password_made_with_other_parameters(
     assert old_hash is not None
     assert passwords.needs_rehash(old_hash)
 
-    assert (await check_password(db_session, passwords, user.id, PASSWORD)).outcome is (
-        SignInOutcome.OK
-    )
+    assert (await _check(db_session, passwords, user.id, PASSWORD)).outcome is (SignInOutcome.OK)
     new_hash = (await _user(db_session, user.id)).password_hash
     assert new_hash is not None
     assert new_hash != old_hash

@@ -6,6 +6,7 @@
   `auth` owns the session that a successful check opens.
 - `get_user_summary` and `get_user_type`: for responses, and for `employees` to check that the
   account it links to an employee is an internal one.
+- `get_profile`: the signed-in user's own account, as `GET /me` shows it, for the bootstrap.
 - `verify_second_factor`: a TOTP or recovery code, for MFA at sign-in and for step-up (§3.7).
 - `get_recovery_account`, `reset_password`, and `mark_email_verified`: for the password-reset and
   email-verification flows of `auth` (SECURITY §3.6). `NewPassword` is the field for a new one.
@@ -20,6 +21,7 @@ from app.modules.users.enums import UserStatus, UserType
 from app.modules.users.models import User
 from app.modules.users.repositories.users import UserRepository
 from app.modules.users.schemas.fields import NewPassword
+from app.modules.users.schemas.me import MeRead
 from app.modules.users.schemas.users import UserSummary
 from app.modules.users.services.credentials import (
     FailureReason,
@@ -38,11 +40,13 @@ from app.modules.users.services.second_factor import SecondFactorCheck
 from app.modules.users.services.second_factor import (
     verify_second_factor as _verify_second_factor,
 )
+from app.shared.services.account_policy import AccountPolicy
 from app.shared.services.email import EmailQueue
 from app.shared.services.encryption import secret_box_for
 
 __all__ = [
     "FailureReason",
+    "MeRead",
     "NewPassword",
     "RecoveryAccount",
     "SecondFactorCheck",
@@ -54,6 +58,7 @@ __all__ = [
     "UserType",
     "check_password",
     "find_user_id_by_email",
+    "get_profile",
     "get_recovery_account",
     "get_user_summary",
     "get_user_type",
@@ -68,19 +73,31 @@ async def find_user_id_by_email(session: AsyncSession, email: str) -> uuid.UUID 
 
 
 async def check_password(
-    session: AsyncSession, settings: Settings, user_id: uuid.UUID | None, password: str
+    session: AsyncSession,
+    settings: Settings,
+    user_id: uuid.UUID | None,
+    password: str,
+    *,
+    policy: AccountPolicy,
 ) -> SignInResult:
-    """Checks a sign-in password and keeps the failure count. The caller commits.
+    """Checks a sign-in password and keeps the failure count, under the account's policy (its
+    lockout and maximum age). The caller commits.
 
     Pass `user_id=None` for an unknown identifier: a dummy hash is still verified, so the answer
     takes as long as for a real account.
     """
-    return await _check_password(session, passwords_for(settings), user_id, password)
+    passwords = passwords_for(settings)
+    return await _check_password(session, passwords, user_id, password, policy=policy)
 
 
 async def get_user_summary(session: AsyncSession, user_id: uuid.UUID) -> UserSummary | None:
     user = await UserRepository(session).get(user_id)
     return UserSummary.model_validate(user) if user is not None else None
+
+
+async def get_profile(session: AsyncSession, user_id: uuid.UUID) -> MeRead | None:
+    user = await UserRepository(session).get(user_id)
+    return MeRead.model_validate(user) if user is not None else None
 
 
 async def get_user_type(session: AsyncSession, user_id: uuid.UUID) -> UserType | None:
@@ -95,9 +112,13 @@ async def reset_password(
     user_id: uuid.UUID,
     password: str,
     emails: EmailQueue,
+    *,
+    policy: AccountPolicy,
 ) -> None:
-    """Applies the password policy and sets the password; the caller commits and ends sessions."""
-    await _reset_password(session, passwords_for(settings), user_id, password, emails)
+    """Applies the account's password policy and sets the password; the caller commits and ends
+    sessions."""
+    passwords = passwords_for(settings)
+    await _reset_password(session, passwords, user_id, password, emails, policy=policy)
 
 
 async def verify_second_factor(

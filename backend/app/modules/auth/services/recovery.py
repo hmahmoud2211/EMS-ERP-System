@@ -18,17 +18,17 @@ from app.modules.auth.exceptions import AuthError, auth_error
 from app.modules.auth.models import PasswordResetToken
 from app.modules.auth.repositories.tokens import OneTimeTokenRepository
 from app.modules.auth.services.events import ClientInfo, record_event
-from app.modules.auth.services.login import normalize_identifier
+from app.modules.auth.services.identifiers import account_id_for, normalize_identifier
 from app.modules.auth.services.sessions import revoke_user_sessions
 from app.modules.auth.services.tokens import hash_token, new_opaque_token
-from app.modules.employees.interface import login_user_id
 from app.modules.users.interface import (
-    find_user_id_by_email,
     get_recovery_account,
     reset_password,
 )
 from app.shared.models.audit import SecurityEventType
+from app.shared.services.account_policy import AccountPolicies
 from app.shared.services.audit import record_security_event
+from app.shared.services.configuration import ConfigurationSource
 from app.shared.services.email import EmailQueue, compose
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
@@ -47,10 +47,15 @@ class PasswordResetService:
         settings: Settings,
         limiter: RateLimiter,
         emails: EmailQueue,
+        *,
+        policies: AccountPolicies | None = None,
+        configuration: ConfigurationSource | None = None,
     ) -> None:
         self.session = session
         self.settings = settings
         self.limiter = limiter
+        self.policies = policies or AccountPolicies()
+        self.configuration = configuration
         self.emails = emails
         self.tokens = OneTimeTokenRepository(session, PasswordResetToken)
 
@@ -58,10 +63,7 @@ class PasswordResetService:
         identifier = normalize_identifier(raw_identifier)
         await self.limiter.enforce(REQUEST_PER_IP, subject(client.ip_address))
         await self.limiter.enforce(REQUEST_PER_IDENTIFIER, subject(identifier))
-        if "@" in identifier:
-            user_id = await find_user_id_by_email(self.session, identifier)
-        else:
-            user_id = await login_user_id(self.session, identifier)
+        user_id = await account_id_for(self.session, identifier, self.configuration)
         account = await get_recovery_account(self.session, user_id) if user_id else None
         record_event(
             self.session,
@@ -100,7 +102,10 @@ class PasswordResetService:
         if reset is None or account is None or not account.is_active:
             raise auth_error(AuthError.RESET_TOKEN_INVALID)
         # A refused password leaves the token unused, so the user can try another.
-        await reset_password(self.session, self.settings, account.id, new_password, self.emails)
+        policy = await self.policies.for_user(self.session, account.id)
+        await reset_password(
+            self.session, self.settings, account.id, new_password, self.emails, policy=policy
+        )
         await self.tokens.discard(account.id)
         await revoke_user_sessions(self.session, account.id, SessionEndReason.PASSWORD_CHANGE, None)
         record_event(self.session, LoginEventType.PASSWORD_RESET, client, user_id=account.id)

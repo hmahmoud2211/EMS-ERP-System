@@ -2,7 +2,10 @@
 
 - From the 5th consecutive failure, the account waits `2^(n-5)` seconds (at most 60) between
   attempts.
-- The 10th consecutive failure locks it for 15 minutes and starts the count again.
+- The policy's lockout threshold (10 by default) locks it for the policy's duration (15 minutes by
+  default) and starts the count again (D-074).
+- A password older than the policy's maximum age must be changed: the sign-in succeeds, and the
+  forced change of D-063 applies.
 - Attempts during a wait or a lock fail without being counted, and still verify a dummy hash, so
   their timing matches a real check. Locks are never permanent; `users.unlock` clears them early.
 
@@ -22,10 +25,9 @@ from app.modules.users.enums import UserStatus
 from app.modules.users.models import User
 from app.modules.users.repositories.users import UserRepository
 from app.modules.users.services.passwords import Passwords
+from app.shared.services.account_policy import AccountPolicy
 
 BACKOFF_AFTER: Final = 5
-LOCK_AFTER: Final = 10
-LOCK_DURATION: Final = timedelta(minutes=15)
 MAX_BACKOFF: Final = timedelta(seconds=60)
 
 
@@ -74,8 +76,19 @@ def _waiting_reason(user: User, now: datetime) -> FailureReason | None:
     return None
 
 
+def _expired(user: User, policy: AccountPolicy, now: datetime) -> bool:
+    max_age = policy.max_age
+    changed_at = user.password_changed_at
+    return max_age is not None and changed_at is not None and changed_at + max_age <= now
+
+
 async def check_password(
-    session: AsyncSession, passwords: Passwords, user_id: uuid.UUID | None, password: str
+    session: AsyncSession,
+    passwords: Passwords,
+    user_id: uuid.UUID | None,
+    password: str,
+    *,
+    policy: AccountPolicy,
 ) -> SignInResult:
     """Checks the password and updates the account's failure count. The caller commits."""
     repository = UserRepository(session)
@@ -89,13 +102,16 @@ async def check_password(
         await passwords.verify(None, password)
         return SignInResult(SignInOutcome.INVALID, user.id, waiting)
     if not await passwords.verify(user.password_hash, password):
-        return await _failed(repository, user, now)
+        return await _failed(repository, user, now, policy)
     if user.status == UserStatus.SUSPENDED:
         return SignInResult(SignInOutcome.SUSPENDED, user.id, FailureReason.SUSPENDED)
     rehash = {}
     if user.password_hash is not None and passwords.needs_rehash(user.password_hash):
         rehash["password_hash"] = await passwords.hash(password)
     await repository.record_sign_in(user.id, now, **rehash)
+    if not user.must_change_password and _expired(user, policy, now):
+        user.must_change_password = True  # Through the ORM, so the audit trail records it.
+        await session.flush()
     return SignInResult(
         SignInOutcome.OK,
         user.id,
@@ -104,13 +120,16 @@ async def check_password(
     )
 
 
-async def _failed(repository: UserRepository, user: User, now: datetime) -> SignInResult:
+async def _failed(
+    repository: UserRepository, user: User, now: datetime, policy: AccountPolicy
+) -> SignInResult:
     reason = FailureReason.WRONG_PASSWORD
     if user.password_hash is None:
         reason = FailureReason.NO_PASSWORD
     failures = user.failed_login_count + 1
-    if failures >= LOCK_AFTER:
-        await repository.record_failure(user.id, 0, now, locked_until=now + LOCK_DURATION)
+    if failures >= policy.lockout_threshold:
+        locked_until = now + policy.lockout_duration
+        await repository.record_failure(user.id, 0, now, locked_until=locked_until)
         return SignInResult(SignInOutcome.INVALID, user.id, reason, locked_now=True)
     await repository.record_failure(user.id, failures, now, locked_until=None)
     return SignInResult(SignInOutcome.INVALID, user.id, reason)

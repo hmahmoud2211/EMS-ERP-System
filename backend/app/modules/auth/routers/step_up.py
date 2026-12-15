@@ -17,6 +17,7 @@ from app.modules.auth.schemas.mfa import (
 )
 from app.modules.auth.services.challenges import MfaVerifyService
 from app.modules.auth.services.reauthentication import ReauthenticationService
+from app.shared.services.account_policy import AccountPoliciesDependency
 from app.shared.services.email import Emails
 from app.shared.services.rate_limit import Limiter
 from app.shared.services.records import ensure_named
@@ -52,12 +53,14 @@ async def verify_mfa(
 async def reauthenticate(
     payload: ReauthenticateRequest,
     session: DbSession,
+    *,
     resources: Resources,
     limiter: Limiter,
     principal: CurrentPrincipal,
+    policies: AccountPoliciesDependency,
 ) -> ReauthenticationResponse:
     """Step-up: the password or a TOTP code allows sensitive actions for a few minutes."""
     ensure_named(payload.model_dump(), "password", "code")
-    service = ReauthenticationService(session, resources.settings, limiter)
+    service = ReauthenticationService(session, resources.settings, limiter, policies=policies)
     valid_for = await service.reauthenticate(principal, payload.password, payload.code)
     return ReauthenticationResponse(valid_for=valid_for)

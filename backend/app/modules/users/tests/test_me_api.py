@@ -8,8 +8,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.users.models import PasswordHistory, User
 from app.modules.users.services.passwords import Passwords
-from app.modules.users.services.policy import REMEMBERED_PASSWORDS
 from app.modules.users.tests.factories import PASSWORD, Account
+from app.shared.services.account_policy import DEFAULT_POLICY
 from tests.support.access import TEST_USER_HEADER
 from tests.support.api import error_code, field_errors
 from tests.support.audit import security_events_of
@@ -121,7 +121,7 @@ async def test_refuses_the_last_five_passwords(
     )
     assert field_errors(recent) == {("new_password", "password_reused")}
     count = select(func.count()).where(PasswordHistory.user_id == member.id)
-    assert (await db_session.execute(count)).scalar_one() == REMEMBERED_PASSWORDS
+    assert (await db_session.execute(count)).scalar_one() == DEFAULT_POLICY.history_count
 
 
 async def test_new_passwords_follow_the_length_policy(

@@ -31,8 +31,13 @@ from app.modules.users.schemas.users import SuspendUserRequest, UserCreate, User
 from app.modules.users.services.credentials import BACKOFF_AFTER
 from app.modules.users.services.notices import account_email
 from app.modules.users.services.passwords import Passwords
-from app.modules.users.services.policy import ensure_not_guessable, remember_password
+from app.modules.users.services.policy import (
+    ensure_meets_policy,
+    ensure_not_guessable,
+    remember_password,
+)
 from app.shared.models.audit import SecurityEventType
+from app.shared.services.account_policy import DEFAULT_POLICY
 from app.shared.services.audit import record_security_event
 from app.shared.services.email import EmailQueue
 from app.shared.services.integrity import guarded_write
@@ -72,6 +77,8 @@ class UserAdminService:
 
     async def create(self, payload: UserCreate, passwords: Passwords) -> User:
         """An internal account. External and service accounts come with their modules."""
+        # A new account belongs to no organization yet, so the defaults apply.
+        ensure_meets_policy(payload.password, DEFAULT_POLICY, "password")
         ensure_not_guessable(payload.password, "password", payload.email, payload.display_name)
         now = datetime.now(UTC)
         password_hash = await passwords.hash(payload.password)
@@ -85,7 +92,7 @@ class UserAdminService:
         )
         async with guarded_write(self.session, CONSTRAINTS):
             self.session.add(user)
-        await remember_password(self.session, user.id, password_hash, now)
+        await remember_password(self.session, user.id, password_hash, now, policy=DEFAULT_POLICY)
         return await self._committed(user.id)
 
     async def update(self, user_id: uuid.UUID, payload: UserUpdate) -> User:

@@ -18,44 +18,49 @@ from app.modules.auth.enums import LoginEventType
 from app.modules.auth.schemas.auth import LoginRequest
 from app.modules.auth.services.challenges import LOGIN_PER_IP, ChallengeIssued, issue_challenge
 from app.modules.auth.services.events import ClientInfo, record_event
+from app.modules.auth.services.identifiers import account_id_for, normalize_identifier
 from app.modules.auth.services.issuing import SignedIn, issue_tokens, open_session
-from app.modules.employees.interface import login_user_id
 from app.modules.users.interface import (
     SignInOutcome,
     SignInResult,
     check_password,
-    find_user_id_by_email,
     get_user_summary,
 )
 from app.shared.models.audit import SecurityEventType
+from app.shared.services.account_policy import AccountPolicies
 from app.shared.services.audit import record_security_event
+from app.shared.services.configuration import ConfigurationSource
 from app.shared.services.rate_limit import RateLimit, RateLimiter, subject
 
 PER_IDENTIFIER: Final = RateLimit("auth_login.identifier", limit=5, window_seconds=60)
 PER_IP: Final = LOGIN_PER_IP
 
 
-def normalize_identifier(identifier: str) -> str:
-    """Emails in lower case, employee codes in upper case (A-010)."""
-    value = identifier.strip()
-    return value.lower() if "@" in value else value.upper()
-
-
 class LoginService:
-    def __init__(self, session: AsyncSession, settings: Settings, limiter: RateLimiter) -> None:
+    def __init__(
+        self,
+        session: AsyncSession,
+        settings: Settings,
+        limiter: RateLimiter,
+        *,
+        policies: AccountPolicies | None = None,
+        configuration: ConfigurationSource | None = None,
+    ) -> None:
         self.session = session
         self.settings = settings
         self.limiter = limiter
+        self.policies = policies or AccountPolicies()
+        self.configuration = configuration
 
     async def login(self, payload: LoginRequest, client: ClientInfo) -> SignedIn | ChallengeIssued:
         identifier = normalize_identifier(payload.identifier)
         await self.limiter.enforce(PER_IP, subject(client.ip_address))
         await self.limiter.enforce(PER_IDENTIFIER, subject(identifier))
-        if "@" in identifier:
-            user_id = await find_user_id_by_email(self.session, identifier)
-        else:
-            user_id = await login_user_id(self.session, identifier)
-        result = await check_password(self.session, self.settings, user_id, payload.password)
+        user_id = await account_id_for(self.session, identifier, self.configuration)
+        policy = await self.policies.for_user(self.session, user_id)
+        result = await check_password(
+            self.session, self.settings, user_id, payload.password, policy=policy
+        )
         signed_in_id = result.user_id
         if result.outcome is not SignInOutcome.OK or signed_in_id is None:
             await self._refuse(result, identifier, client, payload)

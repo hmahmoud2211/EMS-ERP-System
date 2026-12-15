@@ -10,6 +10,7 @@ from app.core.security import CurrentPrincipal, Sessions
 from app.modules.users.routers.common import TAGS, PasswordHasher
 from app.modules.users.schemas.me import MeRead, PasswordChangeRequest
 from app.modules.users.services.me import MeService
+from app.shared.services.account_policy import AccountPoliciesDependency
 from app.shared.services.email import Emails
 from app.shared.services.rate_limit import Limiter, RateLimit, subject
 
@@ -35,7 +36,10 @@ async def change_password(
     sessions: Sessions,
     limiter: Limiter,
     emails: Emails,
+    policies: AccountPoliciesDependency,
 ) -> None:
     """Needs the current password. Ends every other session and emails the user (SECURITY §3.5)."""
     await limiter.enforce(PASSWORD_CHANGE_LIMIT, subject(principal.user_id))
-    await MeService(session, principal).change_password(payload, passwords, sessions, emails)
+    await MeService(session, principal).change_password(
+        payload, passwords, sessions, emails, policies
+    )

@@ -15,10 +15,10 @@ from app.modules.users.repositories.users import UserRepository
 from app.modules.users.services.notices import password_changed_email, recipient_locale
 from app.modules.users.services.passwords import Passwords
 from app.modules.users.services.policy import (
-    ensure_not_guessable,
-    ensure_not_reused,
+    check_new_password,
     remember_password,
 )
+from app.shared.services.account_policy import AccountPolicy
 from app.shared.services.email import EmailQueue
 from app.shared.services.records import apply, found
 
@@ -53,6 +53,8 @@ async def reset_password(
     user_id: uuid.UUID,
     password: str,
     emails: EmailQueue,
+    *,
+    policy: AccountPolicy,
 ) -> None:
     """Sets a new password after a reset. The caller commits and ends the sessions.
 
@@ -60,8 +62,7 @@ async def reset_password(
     and clears any sign-in lock or forced change.
     """
     user = found(await UserRepository(session).get(user_id, for_update=True))
-    ensure_not_guessable(password, "new_password", user.email, user.display_name)
-    await ensure_not_reused(session, passwords, user.id, password, "new_password")
+    await check_new_password(session, passwords, user, password, "new_password", policy=policy)
     now = datetime.now(UTC)
     password_hash = await passwords.hash(password)
     apply(
@@ -77,7 +78,7 @@ async def reset_password(
         },
     )
     await session.flush()
-    await remember_password(session, user.id, password_hash, now)
+    await remember_password(session, user.id, password_hash, now, policy=policy)
     emails.queue(password_changed_email(user))
 
 

@@ -5,6 +5,7 @@ It provides the authenticator that every protected route uses, and the session r
 """
 
 from app.modules.auth.routers import ROUTERS
+from app.modules.auth.services.identifiers import FLAGS
 from app.modules.auth.services.sessions import authenticate, revoke_user_sessions
 from app.shared.registries import ModuleRegistry
 
@@ -12,5 +13,6 @@ from app.shared.registries import ModuleRegistry
 def register(registry: ModuleRegistry) -> None:
     for router in ROUTERS:
         registry.add_router(router)
+    registry.add_feature_flags("auth", *FLAGS)
     registry.set_authenticator(authenticate)
     registry.set_session_revoker(revoke_user_sessions)
