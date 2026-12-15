@@ -137,6 +137,15 @@ async def test_a_restored_document_is_archived_again_and_not_deleted_on_the_old_
     assert (document.status, document.retention_applied_at) == ("archived", last_day)
 
 
+async def test_never_deletes_a_document_that_is_not_archived(
+    library: Library, jobs: JobContext
+) -> None:
+    """Whatever the job's own bookkeeping says."""
+    document_id = await under(library, DELETE, retention_applied_at=NOW - 2 * NOTICE)
+    assert await apply_retention(jobs, NOW) == 0
+    assert await library.exists(document_id)
+
+
 async def test_handles_every_organization_and_leaves_the_rest(
     library: Library, elsewhere: Library, jobs: JobContext
 ) -> None:

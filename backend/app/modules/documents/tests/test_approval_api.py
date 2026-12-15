@@ -11,9 +11,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.approvals.models import WorkflowInstance
 from app.modules.approvals.permissions import TASKS_ACT
-from app.modules.approvals.tests.support import Person
+from app.modules.approvals.tests.requests import request_type
+from app.modules.approvals.tests.support import Person, published_workflow, user_step
 from app.modules.documents.enums import Confidentiality, DocumentStatus
-from app.modules.documents.models import DocumentVersion
+from app.modules.documents.models import DOCUMENT_TYPE, DocumentVersion
 from app.modules.documents.permissions import UPDATE, VIEW
 from app.modules.documents.tests.support import DOCUMENTS, Library, switched_on
 from app.shared.models.files import FileStatus
@@ -169,6 +170,58 @@ async def test_a_returned_document_goes_back_to_the_same_approval(
     assert await desk.status() == "approved"
 
 
+async def test_whoever_uploads_the_correction_cannot_approve_it(
+    desk: Desk, db_session: AsyncSession
+) -> None:
+    """The approval stays the owner's, and now the corrected version is somebody else's work."""
+    editor = await desk.library.person()
+    await desk.library.approved_by(desk.approver)
+    await desk.act("submit")
+    await desk.decide("return")
+    await desk.library.version(desk.document_id, editor)
+    response = await desk.act("submit", desk.library.caller(editor, VIEW, UPDATE))
+    assert response.status_code == 200, response.text
+    instance = await instance_of(db_session, desk.document_id)
+    assert instance.requester_user_id == desk.owner.user_id
+    assert instance.prepared_by_user_id == editor.user_id
+
+
+async def only_restricted_ones_need_a_decision(desk: Desk) -> None:
+    session, organization_id = desk.library.session, desk.library.organization_id
+    condition = {"field": "confidentiality", "op": "eq", "value": "restricted"}
+    steps = [user_step(1, desk.approver, condition=condition)]
+    workflow_id = await published_workflow(
+        session, organization_id, steps, entity_type=DOCUMENT_TYPE
+    )
+    await request_type(session, organization_id, workflow_id, None, entity_type=DOCUMENT_TYPE)
+    await session.commit()
+
+
+async def test_a_document_no_step_applies_to_is_approved_at_once(
+    desk: Desk, db_session: AsyncSession
+) -> None:
+    await only_restricted_ones_need_a_decision(desk)
+    response = await desk.act("submit")
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "approved"
+    assert await approved_at(db_session, desk.document_id) == [True]
+
+
+async def test_a_correction_no_step_applies_to_any_more_is_approved_at_once(desk: Desk) -> None:
+    await only_restricted_ones_need_a_decision(desk)
+    document = await desk.library.reload(desk.document_id)
+    document.confidentiality = Confidentiality.RESTRICTED
+    await desk.library.session.commit()
+    await desk.act("submit")
+    assert (await desk.decide("return")).status_code == 200
+    document = await desk.library.reload(desk.document_id)
+    document.confidentiality = Confidentiality.INTERNAL
+    await desk.library.session.commit()
+    response = await desk.act("submit")
+    assert response.status_code == 200, response.text
+    assert response.json()["status"] == "approved"
+
+
 async def test_several_request_types_need_a_choice(desk: Desk, db_session: AsyncSession) -> None:
     kinds = [await desk.library.approved_by(desk.approver) for _ in range(2)]
     chosen = kinds[1].id
@@ -237,25 +290,27 @@ async def test_an_approver_reads_the_document_only_while_it_is_in_approval(desk:
     later, stranger = await desk.library.person(), await desk.library.person()
     await desk.library.approved_by(desk.approver, later)
     url = f"{DOCUMENTS}/{desk.document_id}"
+    file_id = await desk.library.version(desk.document_id, desk.owner)
+    await desk.library.session.commit()
 
-    async def seen_by(person: Person) -> tuple[int, int]:
+    async def seen_by(person: Person) -> set[int]:
+        """The document, its versions, and the file of one: open or closed together."""
         caller = desk.library.caller(person)
-        page = await desk.client.get(url, headers=caller.headers)
-        versions = await desk.client.get(f"{url}/versions", headers=caller.headers)
-        return page.status_code, versions.status_code
+        pages = (url, f"{url}/versions", f"/api/v1/files/{file_id}")
+        return {(await desk.client.get(page, headers=caller.headers)).status_code for page in pages}
 
-    assert await seen_by(desk.approver) == (404, 404)
+    assert await seen_by(desk.approver) == {404}
     await desk.act("submit")
-    assert await seen_by(desk.approver) == (200, 200)
-    assert await seen_by(later) == (404, 404)  # Not their turn yet.
-    assert await seen_by(stranger) == (404, 404)
+    assert await seen_by(desk.approver) == {200}
+    assert await seen_by(later) == {404}  # Not their turn yet.
+    assert await seen_by(stranger) == {404}
     await desk.decide("approve")
-    assert await seen_by(desk.approver) == (200, 200)
-    assert await seen_by(later) == (200, 200)
+    assert await seen_by(desk.approver) == {200}
+    assert await seen_by(later) == {200}
     await desk.decide("approve", later)
     assert await desk.status() == "approved"
-    assert await seen_by(desk.approver) == (404, 404)
-    assert await seen_by(later) == (404, 404)
+    assert await seen_by(desk.approver) == {404}
+    assert await seen_by(later) == {404}
 
 
 async def test_an_approver_reads_but_changes_nothing(desk: Desk) -> None:

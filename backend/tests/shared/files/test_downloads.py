@@ -62,6 +62,7 @@ async def test_a_released_file_is_gone_for_everyone(desk: FileDesk) -> None:
     owner = FileOwner(desk.organization_id, file.entity_type, file.entity_id)
     await release(desk.session, owner)
     await desk.session.commit()
+    desk.session.expunge_all()  # As a later request would find it.
     assert await _refused(desk, file.id) == ErrorCode.NOT_FOUND
     with pytest.raises(AppError):
         await desk.uploads().complete(file.id)
