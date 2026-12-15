@@ -687,37 +687,46 @@ erDiagram
     string code "uq per organization"
     string name_en
     string name_ar
-    string module_id
-    string entity_type "typed entity or generic_request"
-    uuid form_definition_id FK
-    uuid workflow_definition_id FK
+    text description_en
+    text description_ar
+    string entity_type "approvals.generic_request or a module's registered type"
+    uuid form_definition_id FK "set exactly for generic requests"
+    uuid workflow_definition_id FK "routes the same entity type"
     string icon
-    int display_order
+    smallint display_order "0-999"
     bool active
+    int version
   }
   form_definitions {
     uuid id PK
     uuid organization_id FK
-    string code
+    string code "uq per organization"
     string name_en
     string name_ar
+    bool active
+    int version
   }
   form_versions {
     uuid id PK
+    uuid organization_id FK
     uuid form_definition_id FK
     int version_no "uq per definition"
-    jsonb schema "allowlisted field types only"
+    string status "draft, published, retired"
+    jsonb schema "sections of allowlisted fields (D-090)"
     timestamptz published_at
+    uuid published_by_id FK
   }
   generic_requests {
     uuid id PK
     uuid organization_id FK
     uuid request_type_id FK
-    uuid form_version_id FK
-    string number UK
+    uuid form_version_id FK "the version it was drafted under"
+    string number "uq per organization; set at the first submission"
     uuid requester_user_id FK
     jsonb values "validated against form_versions.schema"
-    string status
+    numeric amount "19,4, from the form's amount field"
+    string currency_code FK
+    string status "draft, in_review, returned, approved, rejected, cancelled"
     timestamptz submitted_at
     int version
   }
@@ -757,6 +766,7 @@ erDiagram
     uuid id PK
     uuid organization_id FK
     uuid workflow_version_id FK
+    uuid request_type_id FK "the request's type, for delegations limited to it"
     string entity_type
     uuid entity_id
     string reference "the record's number, for lists"
@@ -799,6 +809,7 @@ erDiagram
     uuid organization_id FK
     uuid delegator_user_id FK
     uuid delegate_user_id FK
+    uuid request_type_id FK "null = every request type"
     timestamptz starts_at
     timestamptz ends_at
     timestamptz revoked_at
@@ -813,10 +824,15 @@ erDiagram
 - `ck_approval_delegations_not_self`, and `ck_approval_delegations_ends_after_start`.
 - Every reference between the tables is a composite foreign key with `organization_id`, so no row points into another organization.
 - `ix_workflow_tasks_overdue` (pending tasks with a deadline, not yet escalated) serves the escalation job.
+- Forms are versioned like workflows: `uq_form_versions_draft` and `uq_form_versions_published`, and `ck_form_versions_published_at_matches`.
+- `ck_request_types_form_for_generic_requests`: a generic request type has a form, and any other type has none. `ck_request_types_code_format`, `ck_request_types_entity_type_format`, `ck_request_types_icon_format`, and `ck_request_types_description_length`.
+- `ck_generic_requests_number_once_submitted` and `ck_generic_requests_submitted_at_matches`: a draft has neither a number nor a submission time, and every other status has both. `ck_generic_requests_amount_has_currency`.
 
 **Self-approval** is prevented in the engine: the requester, and the record's preparer (`prepared_by_user_id`), never get a task, and are refused even as delegates (D-089).
 
 **As built (P2-03, D-089):** `parallel_group` was dropped, because a stage is the steps that share `step_order`. `request_type_id` on delegations arrives with request types in P2-04. `workflow_actions` is append-only by convention: the engine never updates or deletes a row, and every row is also in the audit trail.
+
+**As built (P2-04, D-090):** `request_types.module_id` was dropped, because the entity type names its module. `request_types` gained descriptions, and forms gained `active` and a version status. A generic request keeps its own `amount` and `currency_code`, taken from the form's amount field, and its number is unique per organization (`REQ-{YYYY}-00001`). `request_type_id` on instances and delegations lets a delegation cover one request type.
 
 ## 10. Notifications (module `notifications`, Phase 2)
 

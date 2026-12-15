@@ -169,7 +169,7 @@ sequenceDiagram
 | Service          | `service.py` (split into `services/` when large) | Holds the business rules, state machines, calculations, and cross-module calls through public interfaces. **Owns the transaction** (unit of work). |
 | Repository       | `repository.py`                                    | Holds queries, filters, sorting, and keyset pagination. Takes an `OrgScope` built from the principal. **Never commits.**                         |
 | Schemas          | `schemas.py`                                       | `XCreate`, `XUpdate`, `XRead`, `XListItem`. Masks fields by permission.                                                                          |
-| Models           | `models.py`                                        | SQLAlchemy models with constraints and indexes. No HTTP logic.                                                                                           |
+| Models           | `models.py` (a `models/` package when large)      | SQLAlchemy models with constraints and indexes. No HTTP logic.                                                                                           |
 | Policies         | `permissions.py`                                   | Declares the module's permissions and its record-level policy functions                                                                                  |
 | Public interface | `interface.py`                                     | **The only thing other modules may import:** service functions and DTOs                                                                            |
 | Registration     | `module.py`                                        | `register(registry)`, described in §6.3                                                                                                               |
@@ -242,7 +242,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Transactional outbox and domain events                         | `shared/services/outbox.py`, `shared/services/outbox_dispatcher.py`, `workers/` (D-087) | 2 (built) |
 | Document numbering                                             | `shared/services/numbering.py` (types), `modules/settings` (formats, counters, `interface.allocate_number`) (D-088) | 2 (built) |
 | Status transitions (state machines declared in code)           | `shared/services/state_machine.py` (D-087)                      | 2 (built) |
-| Approval workflows                                             | `shared/services/approvables.py` (types), `approvers.py` (resolvers), `modules/approvals` (engine, API, `interface`) (D-089) | 2 (built) |
+| Approval workflows                                             | `shared/services/approvables.py` (types), `approvers.py` (resolvers), `modules/approvals` (engine, API, `interface`; request types, forms, and generic requests) (D-089, D-090) | 2 (built) |
 | Notifications (in-app, push, email)                            | `modules/notifications`                                         | 2     |
 | File uploads (presigned URLs, validation, scanning)            | `modules/documents`, `integrations/storage`                   | 2     |
 | Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087), `shared/services/jobs.py` (module jobs, D-089) | 2 (built) |
@@ -408,7 +408,15 @@ stateDiagram-v2
 - A step that finds no eligible approver gets an unassigned task, which a workflow administrator assigns.
 - The owning module calls `approvals.interface.submit`, `resubmit`, and `cancel` in its own transaction, and its registered hook hears every outcome in the same one.
 - Every transition locks the instance, then its tasks. Submissions are serialized per record.
-- Request types and dynamic forms come with P2-04.
+
+**As built (P2-04, D-090):**
+
+- A **request type** names the workflow that routes it and, for a generic request, the form it collects. The workflow must route the same entity type. The catalog offers the active types whose workflow, and form if any, is active and published.
+- A **form** is a definition with immutable published versions, like a workflow. A version's schema is sections of fields of 15 allowlisted types. `visible_when` and `required_when` are declarative conditions over earlier fields, never code; one that can't be decided neither shows nor requires a field.
+- The server checks every value against the version: a draft may be partial, a submission must be complete. Hidden values are dropped, floats are refused, and people and departments must be active in the organization. The amount field supplies the `amount` and `currency_code` facts that steps test.
+- A **generic request** (`generic_requests`) keeps the form version it was drafted under and is numbered `REQ-{YYYY}-00001` at its first submission. It is its requester's alone. Approvals routes it through its own hook; the `request_type` fact lets one workflow route several types, and a delegation may be limited to one request type.
+- On mobile, `DynamicForm` renders a version with the shared `Form*` controls and checks it with the same rules (COMPONENT_LIBRARY).
+- Typed module requests (leave, expenses, and so on) register their request types when their modules arrive.
 
 Workflow configuration screens are in the mobile Administration area (SCREEN_INVENTORY). Simple configurable request types store their dynamic-form values as JSONB, validated against the versioned form definition (D-026). Business-critical requests (leave, expense, purchase, payment, and so on) use typed tables.
 

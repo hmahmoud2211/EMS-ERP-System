@@ -270,7 +270,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 ### SelectField and FormSelect
 
-**Purpose:** a choice from a short list (preferences, statuses, types). The field opens a `BottomSheet` of options; the chosen one has a check. It is read out as "Label: value", or "Label, required: value" (`forms.selectLabel`). Long or searchable lists (users, projects) get dedicated selectors when their features arrive.
+**Purpose:** a choice from a short list (preferences, statuses, types). The field opens a `BottomSheet` of options; the chosen one has a check. It is read out as "Label: value", or "Label, required: value" (`forms.selectLabel`). Lists from the API, such as users or projects, use `RecordPicker`.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -282,6 +282,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `invalid`, `disabled` | `boolean` | `SelectField` only; `FormSelect` sets `invalid` from the form's error, which it shows as a `FormErrorMessage` |
 | `variant` | `'field' \| 'row'` | `SelectField` only. `field` (default) is the bare control, labelled by its form. `row` is a settings row in a `ListGroup` that shows the label and the choice; a disabled row doesn't open |
 | `icon` | `AppIconName` | The row's leading icon |
+| `searchable` | `boolean` | Puts a `SearchBar` over the options, which filters them as typed, for a longer list that is all on the device (P2-04) |
 
 ```tsx
 <ListGroup><SelectField variant="row" icon="translate" label={t('preferences.language')} value={language} options={languages} onChange={changeLanguage} /></ListGroup>
@@ -298,13 +299,63 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `value`, `onValueChange` | `boolean`, `(value) => void` | `AppSwitch` only; `FormSwitch` takes `control` and `name` |
 | `disabled` | `boolean` | |
 
-### FormSection
+`FormSwitch` shows its field's error under the switch, such as a required switch left off.
 
-**Purpose:** a titled group of fields in a longer form: a `SectionHeader` over its children.
+### ChoiceRow, FormCheckbox, and FormRadioGroup
+
+**Purpose:** a box to tick, or one choice among a handful that are all in view. `ChoiceRow` is the row they share: the mark (`checkbox-*` or `radiobox-*`), then the label and an optional description, at least 44 points high, with the `checkbox` or `radio` role and its checked state. `FormCheckbox` binds one to a true-or-false field, such as an acknowledgement; `FormRadioGroup` lists its options as radios under its label and binds the chosen value. A longer list belongs in `FormSelect`.
 
 | Prop | Type | Notes |
 |---|---|---|
-| `title` | `string` | Translated |
+| `control`, `name` | from `useForm` | `FormCheckbox`: a boolean field; `FormRadioGroup`: the chosen value, or `null` |
+| `label` | `string` | Translated |
+| `description` | `string` | `FormCheckbox`: a line under the label |
+| `options` | `readonly SelectOption[]` | `FormRadioGroup` only |
+| `required` | `boolean` | A required checkbox must be ticked |
+| `helper`, `disabled` | | `helper`: `FormRadioGroup` only |
+
+`ChoiceRow` itself takes `kind` (`'checkbox' \| 'radio'`), `selected`, `onPress`, `label`, `description`, `accessibilityLabel`, `invalid`, and `disabled`.
+
+### MultiSelectField and FormMultiSelect
+
+**Purpose:** several choices from a short list. The field shows the choices, or their count past a few (`forms.chosenCount`), and opens a sheet of options to tick; the values keep the options' order. `FormMultiSelect` adds the label and the error.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `label` | `string` | Also the sheet's title |
+| `value`, `onChange` | `readonly Value[]`, `(value: Value[]) => void` | `MultiSelectField` only; `FormMultiSelect` takes `control` and `name` |
+| `options` | `readonly SelectOption<Value>[]` | |
+| `required`, `invalid`, `disabled` | `boolean` | `invalid`: `MultiSelectField` only |
+| `helper` | `string` | `FormMultiSelect` only |
+
+### FormCurrencyField
+
+**Purpose:** an amount of money: the amount as a decimal string, never a float (Rule §13), and its ISO 4217 currency, side by side. The field holds a `MoneyInput` (`{ amount, currency }`). With one currency it is shown rather than chosen. An error on either part shows under the field; the currency's picker is read out as "Label: currency" (`forms.currency`).
+
+| Prop | Type | Notes |
+|---|---|---|
+| `control`, `name` | from `useForm` | A `MoneyInput` field |
+| `label` | `string` | Translated |
+| `currencies` | `readonly string[]` | The codes that may be chosen, from the organization's settings |
+| `required`, `helper`, `disabled` | | |
+
+### FormDateRangeField
+
+**Purpose:** a range of days, such as a trip: two `DateField`s under one label, read out with "from" and "to" (`forms.rangeStart`, `forms.rangeEnd`). The end can't be picked before the start. The field holds a `DateRangeInput` (`{ start, end }`, calendar dates or `null`).
+
+| Prop | Type | Notes |
+|---|---|---|
+| `control`, `name` | from `useForm` | A `DateRangeInput` field |
+| `label` | `string` | Translated |
+| `required`, `helper`, `disabled` | | |
+
+### FormSection
+
+**Purpose:** a group of fields in a longer form: a `SectionHeader`, when it has a title, over its children.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | Translated; optional |
 | `children` | `ReactNode` | |
 
 ### FormErrorMessage
@@ -317,7 +368,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 ### FormFieldFrame
 
-**Purpose:** a form control's frame: the label above it, and the error, or else the helper, below. `FormTextField`, `FormSelect`, `FormRecordPicker`, and `FormDateField` use it; build a new form control on it rather than repeating the layout.
+**Purpose:** a form control's frame: the label above it, and the error, or else the helper, below. `FormTextField`, `FormSelect`, `FormRecordPicker`, `FormDateField`, and the P2-04 controls use it; build a new form control on it rather than repeating the layout.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -357,14 +408,39 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 ### DateField and FormDateField
 
-**Purpose:** a field for one day, such as a joining date: the system's own date picker, a dialog on Android and a calendar in a sheet on iOS, in the interface language (`@react-native-community/datetimepicker`, D-084). Values are calendar dates, `YYYY-MM-DD`, shown with `useFormatters().calendarDate` so they never shift by a day.
+**Purpose:** a field for one day, such as a joining date, or a time of day: the system's own picker, a dialog on Android and a sheet on iOS, in the interface language (`@react-native-community/datetimepicker`, D-084). Dates are calendar dates, `YYYY-MM-DD`, shown with `useFormatters().calendarDate` so they never shift by a day. Times are clock times, `HH:MM`, shown with `useFormatters().clockTime` and never moved between time zones.
 
 | Prop | Type | Notes |
 |---|---|---|
 | `label` | `string` | Also the sheet's title |
 | `value`, `onChange` | `string \| null`, `(value: string) => void` | `FormDateField`: `control` and `name` instead |
+| `mode` | `'date' \| 'time'` | Default `date` (P2-04) |
 | `minimumDate`, `maximumDate` | `string` | Calendar dates |
 | `invalid`, `disabled`, `required` | `boolean` | |
+
+### DynamicForm
+
+**Purpose:** a form the backend defines (Rule §4, D-090): a published form version's sections, each with the fields that show for the values so far. Every field type maps to a control on this page; there is no other kind. A field shows and is required as its `visible_when` and `required_when` conditions say, decided as on the server, so a condition that can't be decided neither shows nor requires it. A hidden field keeps its value while the user edits, but it is never sent.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `definition` | `DynamicFormDefinition` | From `parseFormDefinition(version.form_schema)`, which returns `null` for a definition it can't use; field types it doesn't know are left out |
+| `control` | `Control<DynamicFormValues>` | The values are under `values`, keyed by field |
+| `sources` | `DynamicFormSources` | `employee` and `department` `RecordSource`s, from the features' queries |
+| `valueLabels` | `Record<string, string>` | The chosen people's and departments' names, by field key, for a draft being edited |
+| `disabled` | `boolean` | |
+
+Its logic is exported beside it and has no React in it:
+
+- `dynamicFormSchema(t, definition, { complete })` is the Zod schema for `useApiForm`: a draft (`complete: false`) may leave required fields empty, a submission may not. It checks each value as the server does: numbers and amounts as decimal strings with their decimals and bounds (Arabic-Indic digits accepted), choices among the options, a date range in order, a required checkbox ticked. `dynamicApiFields(definition)` lists the paths for the API's field errors.
+- `initialValues(definition, stored?)` gives the starting values; `toRequestValues(definition, values)` gives the values to send: visible fields only, trimmed, empty ones left out, an off switch or checkbox kept.
+- `walkFields`, `evaluate`, `checkValue`, `normalDecimal`, and `compareDecimals` are the steps the above are built from.
+
+```tsx
+const definition = parseFormDefinition(version.form_schema);
+const { form, submitWith } = useApiForm({ schema: dynamicFormSchema(t, definition, { complete: true }), defaultValues: { values: initialValues(definition) }, apiFields: dynamicApiFields(definition) });
+<DynamicForm definition={definition} control={form.control} sources={sources} />
+```
 
 ## Layout
 

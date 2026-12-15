@@ -105,7 +105,7 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 
 | id | Title key | Icon | Route | Entry permission | Flag | Category / placement | Phase |
 |---|---|---|---|---|---|---|---|
-| `approvals` | `modules.approvals.title` | `check-decagram-outline` | `/requests` | `approvals.requests.view` | `module.approvals` | Requests tab | 2 |
+| `approvals` | `modules.approvals.title` | `check-decagram-outline` | `/requests` | any of `approvals.requests.create`, `approvals.tasks.act` (every employee holds both), or `approvals.requests.view` (D-090) | `module.approvals` | Requests tab | 2 |
 | `notifications` | `modules.notifications.title` | `bell-outline` | `/notifications` | — (every user has their own) | `module.notifications` | Notifications tab | 2 |
 | `documents` | `modules.documents.title` | `folder-outline` | `/documents` | `documents.view` | `module.documents` | workspace / more | 2 |
 | `search` | `modules.search.title` | `magnify` | `/search` | — (results are filtered by permission) | `module.search` | Header action | 2 |

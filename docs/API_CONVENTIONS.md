@@ -318,6 +318,11 @@ Idempotency keys work alongside database unique constraints; they do not replace
 - Clients show the user's language and fall back to the other field if it is empty.
 - Which language fields are required is defined for each entity in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md).
 
+**Dynamic form values (D-090)**
+
+- A generic request's `values` is an object keyed by the form's field keys. Each value uses the format above for its type: a decimal string for a number (an integer is accepted too, a float never), the money object for an amount, `{"start": "<date>", "end": "<date>"}` for a date range, an option's value or a list of them for choices, `true` or `false` for a checkbox or switch, and an id for a person or a department.
+- An error on a value names its path, such as `values.trip.end` or `values.budget.amount`, so the app can put it on the field.
+
 **Enums**
 
 - Built-in enum labels are translated in the client with the key `enums.<enum_name>.<value>`.

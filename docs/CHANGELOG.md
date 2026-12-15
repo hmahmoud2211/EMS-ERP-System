@@ -2,6 +2,29 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-04, request types and dynamic forms
+
+On branch `feature/request-types` (D-090).
+
+### Added
+
+- **Forms:** form definitions with versioned schemas, a draft and a published version at most, like workflows. A schema is sections of fields of 15 allowlisted types: text, email, phone, number, currency, date, time, date range, select, multi-select, radio, checkbox, switch, employee, and department. Fields may show (`visible_when`) or be required (`required_when`) under declarative conditions over earlier fields; a condition that can't be decided neither shows nor requires a field.
+- **Values:** checked on the server against the version on every save. A draft may be partial; a submission must be complete. Hidden values are dropped, floats are refused, amounts keep their currency's minor units, and chosen people and departments must be active in the organization. The amount field gives the steps their `amount` and `currency_code` facts.
+- **Request types:** a type names its workflow, which must route the same entity type, and, for a generic request, its form. The catalog offers the active types whose workflow, and form, is published.
+- **Generic requests:** drafts keep their form version; the first submission numbers them `REQ-{YYYY}-00001` (a yearly series) and starts the type's workflow, with a `request_type` fact so one workflow can route several types. Returned requests are edited and resubmitted on the same workflow version. Requests are their requester's alone; approvers and overseers see them with the approval.
+- **Delegations** can be limited to one request type.
+- **API:** `/form-definitions`, `/form-versions` (sections, publish), `/request-types`, `/request-catalog`, and `/generic-requests` (draft, edit, delete a draft, submit, cancel): 14 paths.
+- **Permissions:** `approvals.requests.create` (every employee, through the `employee` template), `approvals.request_types.manage`, and `approvals.forms.manage`. `approvals.workflows.view` now covers request types and forms.
+- **Tables:** `form_definitions`, `form_versions`, `request_types`, `generic_requests`, and `request_type_id` on `workflow_instances` and `approval_delegations` (migration `70dfac3c174f`).
+- **Mobile:** `DynamicForm`, which renders a published form version with the shared controls and checks it with the same rules as the server (`dynamicFormSchema`, `toRequestValues`). New shared controls: `ChoiceRow`, `FormCheckbox`, `FormRadioGroup`, `MultiSelectField` and `FormMultiSelect`, `FormCurrencyField`, and `FormDateRangeField`.
+
+### Changed
+
+- `DateField` and `FormDateField` take `mode="time"`; `SelectField` can be `searchable`; `FormSection`'s title is optional; `FormSwitch` shows its error.
+- The approvals models are a package (`models/`), and `job_sessions` moved into the approvals test support.
+- The OpenAPI contract and the app's types gain the new endpoints, `generic_request` on instances and tasks, and `request_type_id` on delegations. The recursive condition schemas are now named `Condition-Input` and `Condition-Output` (and the same for `AllOf`, `AnyOf`, `NotOf`); the wire format is unchanged (D-090).
+- Docs: DECISIONS D-090 (and D-089's deferral); ARCHITECTURE §6.2, §6.6, §10; DATABASE_SCHEMA §9; PERMISSIONS §4.2, §5.1; API_CONVENTIONS §10; MODULE_REGISTRY §5 (the Requests tab's permission); COMPONENT_LIBRARY; TESTING.
+
 ## 2026-12-15: P2-03, the approval engine
 
 On branch `feature/approvals` (D-089).

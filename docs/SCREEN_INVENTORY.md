@@ -206,7 +206,8 @@ As built through P1-24 (D-080, D-081, D-083, D-084), some names differ from the 
 - `BottomSheet` came early, with `SelectField`.
 - `DashboardGrid`, `DashboardWidget`, and `StatCard` are built (P1-23), with `ListGroup` and `NoticeCard`. Pushed screens use the native stack header instead of a `ScreenHeader`.
 - P1-24 added the shells `ListScreen`, `FormScreen`, and `HubScreen`; the record pickers `RecordPicker` and `FormRecordPicker` (the employee and organization selectors' job); `DateField` and `FormDateField` (the planned `FormDatePicker`); and `ChoiceButton`, `FormFieldFrame`, `ActionList`, `IdentityHeader`, `QueryState`, and `AccessDeniedScreen`.
-- Still to come with their first screens: `AppModal`, `AppTabs`, `FormCheckbox`, `FilterBar`, `FilterSheet`, `KPICard`, `FormTimePicker`, and `FormFileUpload`.
+- P2-04 added `DynamicForm`, `FormCheckbox` with `FormRadioGroup` (on `ChoiceRow`), `MultiSelectField` and `FormMultiSelect`, `FormCurrencyField` (the planned `FormCurrencyInput`, early), and `FormDateRangeField`. `FormDateField`'s `mode="time"` is the planned `FormTimePicker`; `SelectField`'s `searchable` is `FormSearchableDropdown`; `FormRecordPicker` is the user and department selectors; and `FormTextField`'s `multiline` is `FormTextArea`.
+- Still to come with their first screens: `AppModal`, `AppTabs`, `FilterBar`, `FilterSheet`, `KPICard`, and `FormFileUpload`.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)
 
