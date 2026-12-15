@@ -313,6 +313,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Error handling | Standard error envelope with generic messages. Internals are logged with the `request_id` and never returned (API_CONVENTIONS §7). |
 | Deserialization and code execution | No `eval` or `pickle` on untrusted data. Configuration is schema-validated and allowlisted (Rule §4). |
 | Static analysis | Ruff security rules (`S`, bandit-equivalent) are enabled in CI. |
+| Retries and duplicates | *As built (P2-01, D-087):* a POST may carry an `Idempotency-Key` (API_CONVENTIONS §9). The completed 2xx response is kept for 24 hours in `idempotency_keys`, for the same user only, and is replayed only after the route's access rule has authorized the caller again. A route whose request or response carries credentials is marked `x-idempotency: unsupported` and never stores anything, not even a hash: user creation, password change, TOTP enrollment and confirmation, recovery codes, and re-authentication. A test fails when a POST route with a credential field takes a key. |
 
 ## 11. File Upload Pipeline
 
@@ -334,6 +335,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - credentials: `password`, `token`, `authorization`, `secret`, `otp`
   - personal and financial data: `salary`, `iban`, `account_number`, `national_id`, and others
 - Request and response bodies are **not** logged by default. The access log records no path or query values, only the operationId.
+- *As built (P2-01):* the worker logs through the same formatter. An outbox event's payload is never logged; a failed event's log line and its `last_error` carry only the exception's type, never its message, which could include data.
 - Implemented in P1-05 (`backend/app/core/logging.py`). Key matching is case-insensitive and applies to nested values.
 - Crash reports from the mobile app follow the same rules. Any crash-reporting service is an external data transfer and needs owner authorization.
 - Log retention is an **open owner question**. The proposed default is 90 days for application logs.

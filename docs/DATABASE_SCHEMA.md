@@ -612,40 +612,49 @@ erDiagram
 - **Sequences:** values are allocated `FOR UPDATE` inside the business transaction. `gapless = true` is required for legally numbered documents such as invoices.
 - **Uniqueness:** `uq_document_sequences` on `(organization_id, document_type, fiscal_year_id)`.
 
-## 8. Platform Infrastructure Tables (Phase 2)
+## 8. Platform Infrastructure Tables (Phase 2, built in P2-01)
+
+Both are kernel tables (`app/shared/models/outbox.py`, `app/shared/models/idempotency.py`; migration `86ebabd59924`, D-087). Like the audit trail, their ids carry no foreign keys: neither table blocks or follows changes to the rows it names. The application role reads and writes both through the default privileges (D-045), because the worker updates events and deletes old events and expired keys.
 
 ```mermaid
 erDiagram
   outbox_events {
-    uuid id PK
-    timestamptz occurred_at
-    uuid organization_id
-    string event_type "e.g. procurement.goods_received"
-    string aggregate_type
+    uuid id PK "UUIDv7"
+    timestamptz occurred_at "default now()"
+    uuid organization_id "null for deployment-level events"
+    string event_type "module.aggregate.verb, e.g. employees.employee.suspended"
+    string aggregate_type "module.aggregate"
     uuid aggregate_id
-    jsonb payload "schema per event type"
+    jsonb payload "the event type's payload model; ids and minimal facts"
+    string request_id "the request that emitted it"
     string status "pending, dispatched, failed"
-    int attempts
-    timestamptz available_at
+    int attempts "default 0"
+    timestamptz available_at "not dispatched before; the retry backoff"
     timestamptz dispatched_at
-    string last_error
+    string last_error "the exception's type only"
   }
   idempotency_keys {
-    uuid id PK
+    uuid id PK "UUIDv7"
     uuid user_id
-    string endpoint
-    string key
-    bytea request_hash
-    int response_status
-    jsonb response_body
-    timestamptz expires_at
+    string endpoint "POST /api/v1/<route template>"
+    uuid key "the client's Idempotency-Key"
+    bytea request_hash "SHA-256 of the request (API_CONVENTIONS §9)"
+    smallint response_status "2xx only"
+    jsonb response_body "null for an empty body"
+    jsonb response_headers "the headers a replay repeats: Location"
+    timestamptz created_at
+    timestamptz expires_at "created_at + 24 h"
   }
 ```
 
-**Uniqueness and indexes**
+**Constraints and indexes**
 
-- `uq_idempotency_keys` on `(user_id, endpoint, key)`. The same key with a different `request_hash` returns `409 idempotency_conflict`.
-- `ix_outbox_events_status_available_at`
+- `uq_idempotency_keys_user_id_endpoint_key` on `(user_id, endpoint, key)`. The same key with a different `request_hash` returns `409 idempotency_conflict`. An expired row with the same scope is replaced in place until the hourly cleanup deletes it.
+- `ix_idempotency_keys_expires_at`, for the cleanup.
+- `ck_idempotency_keys_request_hash_sha256` (32 bytes), `ck_idempotency_keys_response_status_success` (200–299), `ck_idempotency_keys_expires_after_creation`.
+- `ix_outbox_events_available_at`, partial (`WHERE status = 'pending'`): the dispatcher's queue.
+- `ix_outbox_events_dispatched_at`, partial (`WHERE status = 'dispatched'`): the cleanup of dispatched events.
+- `ck_outbox_events_event_type_format`, `ck_outbox_events_status`, `ck_outbox_events_attempts_not_negative`, and `ck_outbox_events_dispatched_at_status` (`dispatched_at` is set exactly when the status is `dispatched`).
 
 ## 9. Approvals and Requests (module `approvals`, Phase 2)
 

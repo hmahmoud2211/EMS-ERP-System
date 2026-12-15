@@ -313,6 +313,7 @@ Run from the repository root unless a `cd` is shown. Details are in [docs/TESTIN
 | Migrations | `cd backend && uv run alembic revision --autogenerate -m "<msg>"` then `uv run alembic upgrade head` |
 | Regenerate reference data (countries, currencies; dev-time only, D-055) | `cd backend && uv run --no-project --with babel==2.19.0 --with pycountry==26.2.16 python scripts/generate_reference_data.py` |
 | Run the API | `cd backend && uv run uvicorn app.main:create_app --factory --reload --no-access-log` |
+| Run the worker and beat (outbox dispatch, cleanups; D-087) | `cd backend && uv run celery -A app.workers.celery_app worker --queues default` and `uv run celery -A app.workers.celery_app beat --schedule /tmp/ems-erp-beat` |
 | First super admin, permission sync, synthetic seed (D-075) | `cd backend && uv run python -m app.cli bootstrap-admin` (or `sync-permissions`, `seed`) |
 | All mobile checks, as in CI | `scripts/ci/mobile-checks.sh` |
 | Mobile lint, format, and types | `cd mobile && npm run lint && npm run format:check && npm run typecheck` |

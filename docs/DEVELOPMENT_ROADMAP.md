@@ -118,7 +118,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 
 | Id | Priority | Item |
 |---|---|---|
-| P2-01 | Must | Transactional outbox, the event dispatcher worker, the idempotency-key service, the state-machine helper |
+| P2-01 | Must | Transactional outbox, the event dispatcher worker, the idempotency-key service, the state-machine helper. **Done** (D-087). |
 | P2-02 | Must | Document sequences (gapless allocation) |
 | P2-03 | Must | Approval engine: definitions, versions, steps, resolvers (`direct_manager`, `department_head`, `role_in_scope`, `specific_user`, registered), conditions, parallel groups, delegation, escalation (beat), SoD-01, the inbox |
 | P2-04 | Must | Request types and dynamic forms (`form_versions`, `generic_requests`), with `DynamicForm` on mobile |

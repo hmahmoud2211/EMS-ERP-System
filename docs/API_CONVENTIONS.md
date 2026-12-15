@@ -1,7 +1,7 @@
 # API Conventions
 
 > **Status:** **Approved** (Phase 0 signed off 2026-12-14). These conventions are binding for every endpoint from Phase 1 onward.
-> **Built at the Phase 1 gate (P1-26):** §1–§8; optimistic locking (§9); §10; §15–§17; §19; and the authentication rate-limit classes (§18). **Still to come:** `Idempotency-Key` (§9, P2-01), files (§11, P2-06), WebSockets (§14, P2-05), bulk operations (§12) and asynchronous jobs (§13) with their first endpoints, and the `read`, `write`, `export`, and `ai` rate-limit classes.
+> **Built at the Phase 1 gate (P1-26):** §1–§8; optimistic locking (§9); §10; §15–§17; §19; and the authentication rate-limit classes (§18). **Built in P2-01:** `Idempotency-Key` (§9, D-087). **Still to come:** files (§11, P2-06), WebSockets (§14, P2-05), bulk operations (§12) and asynchronous jobs (§13) with their first endpoints, and the `read`, `write`, `export`, and `ai` rate-limit classes.
 > **Applies to:** the FastAPI backend (`backend/app/`) and every client that calls it. The first client is the mobile app; a future web app will follow.
 > **Related:** [DEVELOPMENT_RULES.md](DEVELOPMENT_RULES.md) §9–§12 and Appendix A, [DECISIONS.md](DECISIONS.md) (D-004, D-017, D-030, D-033), [SECURITY.md](SECURITY.md), [PERMISSIONS.md](PERMISSIONS.md).
 
@@ -250,16 +250,25 @@ The branch is not a header. Users act at the organization level, and the branch 
   - creates submitted from the offline sync queue
   - state-transition actions that create downstream records
 
-  Each such endpoint is marked `x-idempotency: required` in OpenAPI.
-- **Accepted but optional** on any other `POST`. Not used on `GET`, `PATCH`, or `DELETE`.
-- **Scope:** user + HTTP method + route template + key. The key is a client-generated UUID. Keys are kept for **24 hours**.
-- **What is stored:** a SHA-256 hash of the canonical request body, plus the response status and body.
+  Each such endpoint is marked `x-idempotency: required` in OpenAPI. A request without a key gets `400 malformed_request`, with the detail `{"field": "Idempotency-Key", "code": "required"}`.
+- **Accepted but optional** on any other `POST` (`x-idempotency: optional`). Not used on `GET`, `PATCH`, or `DELETE`, where the header is ignored.
+- **Not supported** (`x-idempotency: unsupported`: nothing is stored or replayed, and the request runs each time) on:
+  - public routes
+  - routes whose request or response carries credentials: passwords, codes, tokens, TOTP secrets, recovery codes. None of these may be stored, even as a hash.
+- **Scope:** user + HTTP method + route template + key. The key is a client-generated UUID; anything else gets `400 malformed_request` (`"code": "invalid_format"`). Keys are kept for **24 hours**.
+- **What is stored:**
+  - a SHA-256 hash of the request: method, concrete path, sorted query string, `X-Organization-ID`, and the exact body bytes. A retry must resend the same bytes.
+  - the response status, its JSON body, and its `Location` header.
+- **Only a 2xx is stored.** It is written in the same transaction as the request's changes, and the client receives it only after that commit. Emails the request sends go out after it too. A failed request stores nothing, so the client may retry it with the same key. Whatever the request changed before it failed is kept, as without a key.
+- **The key is claimed after authorization**, so a replay still needs the permission.
+- **Checked before routing:** on every `POST` under `/api/v1`, `unsupported` routes included, a malformed key gets `400` and the key is locked while its request runs. The lock is on the key alone, so two requests with one key never run at the same time, even on different routes or for different users.
 
 | Situation | Result |
 |---|---|
-| Same key, same payload, already finished | The **stored response is replayed**, with the same status and body plus `Idempotent-Replayed: true`. Nothing runs again. |
+| Same key, same payload, already finished | The **stored response is replayed**, with the same status, the same JSON value, and `Location`, plus `Idempotent-Replayed: true`. Nothing runs again. |
 | Same key, different payload | `409 idempotency_conflict` |
-| Same key, first request still running | `409 request_in_progress` with `Retry-After` |
+| Same key, first request still running | `409 request_in_progress` with `Retry-After: 1` |
+| Same key on another route, or by another user | A separate scope: the request runs (after the first has finished, as above). |
 
 Idempotency keys work alongside database unique constraints; they do not replace them. Duplicate prevention is enforced at both layers (Rule §13).
 
@@ -418,7 +427,7 @@ Expensive work runs as a Celery job: large reports, exports, payroll calculation
   - `x-permissions: ["procurement.purchase_orders.submit"]`, generated automatically from the route's `require_permission` dependency
   - `x-access: public | authenticated`, for routes that need no permission (§17)
   - `x-step-up: true`, for routes that also need a recent authentication (PERMISSIONS §9, D-070)
-  - `x-idempotency: required | optional`
+  - `x-idempotency: required | optional | unsupported`, on every `POST` (§9, D-087)
   - `x-data-scoped: true`
 - **TypeScript generation:** `openapi-typescript` writes `mobile/src/api/generated/`. That folder is generated, never hand-edited, and exempt from line limits.
   - *As built (P1-19, D-079):* the document is kept in `contracts/openapi.json`. A backend test fails when it differs from the code (`UPDATE_CONTRACTS=1 uv run pytest tests/core/test_openapi_contract.py` rewrites it), and the mobile checks fail when `src/api/generated/schema.ts` differs from it (`npm run api:types` regenerates it).

@@ -71,6 +71,17 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    uv run uvicorn app.main:create_app --factory --reload --no-access-log
    ```
 
+   Domain events are dispatched by the worker, which beat starts every few seconds (D-087). Run
+   both beside the API, each in its own terminal in `backend/`:
+
+   ```sh
+   uv run celery -A app.workers.celery_app worker --queues default
+   uv run celery -A app.workers.celery_app beat --schedule /tmp/ems-erp-beat
+   ```
+
+   Set `DATA_ENCRYPTION_KEYS` in `.env` (see `.env.example`) to keep two-step sign-in working
+   across API restarts. Without it, each API process seals TOTP secrets with a random key.
+
 6. Run the mobile app (Node.js 24). Press `i` to open the iOS simulator in Expo Go:
 
    ```sh

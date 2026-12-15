@@ -2,6 +2,34 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-01, the outbox, the worker, idempotency keys, and state machines
+
+On branch `feature/outbox-idempotency` (D-087).
+
+### Added
+
+- **State machines:** `StateMachine` declares which action moves a record from which statuses to which, and answers `409 invalid_state_transition` otherwise. The employment statuses use it.
+- **The transactional outbox:**
+  - Modules declare event types with payload models and register handlers on the module registry. `emit()` stores an event with the change it describes, in the same transaction.
+  - The dispatcher runs an event's handlers in a savepoint and marks the event dispatched in the same commit. A failure keeps none of the handlers' changes and retries with backoff; after the last attempt the event is left `failed`.
+- **The worker:**
+  - Celery 5.7.0 with Redis, and beat. Beat polls the outbox every 5 seconds and deletes dispatched events after 7 days and expired idempotency keys hourly.
+  - Run them beside the API (README).
+- **`Idempotency-Key`** on POST routes (API_CONVENTIONS §9):
+  - A keyed request runs in one transaction with its stored response, so a retry either replays the first response or runs as if for the first time.
+  - Same key, different request: `409 idempotency_conflict`. Still running: `409 request_in_progress`.
+  - OpenAPI marks every POST route `x-idempotency: optional`, `required`, or `unsupported`.
+- Kernel tables `outbox_events` and `idempotency_keys` (migration `86ebabd59924`).
+
+### Changed
+
+- Six routes whose request or response carries credentials never store or replay a response (`unsupported`): user creation, password change, TOTP enrollment and confirmation, recovery codes, and re-authentication. Nor do public routes. A key sent to them is still checked for its format.
+- Emails: a request with an `Idempotency-Key` sends its emails after its commit, as a request without one does.
+- The OpenAPI contract gains `x-idempotency`; the app's generated types are unchanged.
+- Dependencies: `celery[redis]` 5.7.0 and, for development, `celery-types` 0.26.0 (D-087).
+- Settings: `OUTBOX_POLL_SECONDS`, `OUTBOX_BATCH_SIZE`, `OUTBOX_MAX_ATTEMPTS`, `OUTBOX_RETENTION_DAYS` (`.env.example`).
+- Docs: DECISIONS D-087; ARCHITECTURE §6.3–§6.6, §16, §18; DATABASE_SCHEMA §8; API_CONVENTIONS §9, §16; SECURITY §10, §12; TESTING; README; CLAUDE.md.
+
 ## 2026-12-15: Phase 1 signed off
 
 - The owner signed off Phase 1 ([gates/PHASE_1_GATE.md](gates/PHASE_1_GATE.md) §7). Phase 2 starts with P2-01. The gate report's open items (§6) stay open.

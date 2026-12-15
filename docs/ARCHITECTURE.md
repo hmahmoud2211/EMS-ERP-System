@@ -182,7 +182,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | ----------------------- | ----------------------------------------------------------------------------------------------------------------- | -------------------- |
 | `permissions`         | its permission identifiers and descriptions (synced to the DB)                                                    | `access`           |
 | `routers`             | its API router                                                                                                    | `api/v1/router.py` |
-| `event_handlers`      | handlers for domain events                                                                                        | outbox dispatcher    |
+| `events`              | its event types with their payload models, and handlers for other modules' types (D-087)                          | outbox dispatcher    |
 | `approvable_handlers` | `on_submitted`, `on_approved`, `on_rejected`, `on_returned`, `on_cancelled` for its approvable entities | `approvals`        |
 | `approver_resolvers`  | resolvers such as `project_manager` (registered by `projects`)                                                | `approvals`        |
 | `usage_checks`        | checks that a lower module's record is still in use, under targets such as `organizations.department` (registered by `employees`, D-058) | the owning module, before it deactivates a record |
@@ -203,20 +203,26 @@ Registries hold **code** that the module registered. Configuration stored in the
 ### 6.4 Cross-Module Communication
 
 1. **Synchronous calls** go through the target module's `interface.py`, and only in the allowed dependency direction (§7). `tests/core/test_module_boundaries.py` fails on any other import between modules (D-061).
-2. **Asynchronous reactions** use the **transactional outbox**. A service writes an `outbox_events` row in the same transaction as its change. The worker then dispatches the event to the registered handlers, delivering it at least once, and every handler is idempotent. Examples: notifications, search indexing, and asset creation from goods receipts.
+2. **Asynchronous reactions** use the **transactional outbox** (D-087). A service calls `emit()`, which adds an `outbox_events` row to the same transaction as its change. The worker then dispatches the event to the registered handlers, delivering it at least once, and every handler is idempotent. Examples: notifications, search indexing, and asset creation from goods receipts.
+   - Event types are named `<module>.<aggregate>.<verb>`. Each has a Pydantic payload model that carries ids and minimal facts, never restricted data.
+   - The dispatcher takes one due event at a time with `FOR UPDATE SKIP LOCKED`, so several workers can run side by side. It runs all of the event's handlers in one savepoint and marks the event dispatched in the same commit.
+   - Handlers never commit. If one fails, none of the handlers' changes are kept. The event is retried with exponential backoff (30 s, doubling, at most an hour) and left `failed` after the last attempt.
+   - There is no ordering guarantee between events.
 3. **Dependency inversion** through registries (§6.3), for example approvals resolving a project manager without importing `projects`.
 4. **No shared mutable tables across modules.** Each table belongs to exactly one module. Foreign keys may only point toward a module's dependencies.
 
 ### 6.5 Transactions, Idempotency, and Concurrency
 
-- Each request runs in one database transaction, opened and committed by the service. Celery tasks open their own session for each task.
+- Each request runs in one database transaction, opened and committed by the service. A POST with an `Idempotency-Key` is the exception: its middleware opens the transaction, the service's commit releases a savepoint, and the middleware commits once the response is stored. The request's emails wait for that commit (D-087). Celery tasks open their own session for each unit of work.
 - The operations named in Rule §13 are atomic: financial posting, inventory movements, payroll, payments, approval transitions, and contract changes.
 - **Idempotency** (D-030):
-  - The `Idempotency-Key` header is accepted on retriable financial, inventory, and offline-sync endpoints. Keys are stored in `idempotency_keys`.
+  - The `Idempotency-Key` header is accepted on any POST, and required where API_CONVENTIONS §9 says so. Routes whose request or response carries credentials never store or replay a response (`x-idempotency: unsupported`).
+  - A key is claimed after authorization. The stored response is written in the same transaction as the request's changes, in `idempotency_keys`, and kept 24 hours. Concurrent requests with the same key are separated by an advisory lock on the key (D-087).
   - Postings are protected by a unique `(source_type, source_id, posting_kind)` key.
 - **Optimistic locking:** every mutable business record has a `version` column. A stale update fails with `409 version_conflict`.
 - **Pessimistic locks** (`SELECT … FOR UPDATE`) are used only where serialization is required: stock quants, document sequences, and period locks.
-- **Advisory locks** (`shared/services/locks.py`, D-060) serialize rules that span rows no single row lock covers, per organization: the reporting line (`employees.reporting_lines`) and the use of records that may be deactivated (`shared.usage`, D-058).
+- **Advisory locks** (`shared/services/locks.py`, D-060) serialize rules that span rows no single row lock covers, per organization: the reporting line (`employees.reporting_lines`) and the use of records that may be deactivated (`shared.usage`, D-058). An idempotency key takes one too, without waiting (D-087).
+- **Status changes** go through a `StateMachine` declared next to the status enum (D-034, D-087). It raises `409 invalid_state_transition` for an action the current status does not allow.
 
 ### 6.6 Shared Infrastructure Catalogue (Rule §12)
 
@@ -232,14 +238,14 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Advisory locks for rules that span records                     | `shared/services/locks.py` (D-060)                              | 1     |
 | Audit logging, hash chains, security events                    | `shared/services/audit/` (writer, D-073), `modules/audit` (reader) | 1     |
 | Feature flags, module enablement, account security policy     | `shared/services/configuration.py`, `shared/services/account_policy.py` (kernel), `modules/settings` (storage, cache, API; D-074) | 1     |
-| Idempotency keys                                               | `shared/services/idempotency.py`                                | 2     |
-| Transactional outbox and domain events                         | `shared/services/outbox.py`, `workers/`                       | 2     |
+| Idempotency keys                                               | `core/idempotency.py`, `core/idempotency_middleware.py`, `shared/services/idempotency.py` (D-087) | 2 (built) |
+| Transactional outbox and domain events                         | `shared/services/outbox.py`, `shared/services/outbox_dispatcher.py`, `workers/` (D-087) | 2 (built) |
 | Document numbering                                             | `modules/settings` (sequences)                                  | 2     |
-| Status transitions (state machines declared in code)           | `shared/services/state_machine.py`                              | 2     |
+| Status transitions (state machines declared in code)           | `shared/services/state_machine.py` (D-087)                      | 2 (built) |
 | Approval workflows                                             | `modules/approvals`                                             | 2     |
 | Notifications (in-app, push, email)                            | `modules/notifications`                                         | 2     |
 | File uploads (presigned URLs, validation, scanning)            | `modules/documents`, `integrations/storage`                   | 2     |
-| Background jobs and scheduling                                 | `workers/`                                                      | 2     |
+| Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087)                             | 2 (built) |
 | Accounting posting interface                                   | `modules/finance/interface.py`                                  | 2     |
 
 ## 7. Module Dependency Graph
@@ -477,6 +483,20 @@ flowchart LR
 
 Beat schedules include approval escalation, document-expiry reminders, leave accrual, preventive-maintenance scheduling, hash-chain verification of the audit log, idempotency-key cleanup, and backup verification hooks.
 
+**As built (P2-01, D-087):**
+
+- Celery runs with Redis as the broker. Tasks keep no results, because what they change is in PostgreSQL.
+- Only the `default` queue exists so far. Each of the other queues is added with its first task.
+- Each task runs the same async services as the API, in its own event loop with its own engine.
+
+| Beat entry | Task | Schedule |
+|---|---|---|
+| `outbox-dispatch` | `outbox.dispatch`: up to `OUTBOX_BATCH_SIZE` due events. While batches come back full, it starts another run at once. | every `OUTBOX_POLL_SECONDS` (5 s); a poll left waiting longer is dropped |
+| `outbox-delete-dispatched` | `outbox.delete_dispatched`: dispatched events older than `OUTBOX_RETENTION_DAYS` (7) | daily |
+| `idempotency-delete-expired` | `idempotency.delete_expired` | hourly |
+
+Run the worker with `uv run celery -A app.workers.celery_app worker --queues default`, and beat with `uv run celery -A app.workers.celery_app beat`. Their container services come with the API's Dockerfile (Phase 11).
+
 ## 17. Search, Reporting, Documents, and Localization
 
 | Area                | Design                                                                                                                                                                                                                                                 |
@@ -489,7 +509,7 @@ Beat schedules include approval escalation, document-expiry reminders, leave acc
 
 ## 18. Observability
 
-- **Logs and tracing:** structured JSON logs with `request_id`, `user_id`, and `organization_id`, and never sensitive values (SECURITY.md). The request ID is passed on to Celery tasks.
+- **Logs and tracing:** structured JSON logs with `request_id`, `user_id`, and `organization_id`, and never sensitive values (SECURITY.md). The worker logs the same way. An outbox event keeps the id of the request that emitted it, and the dispatcher logs it as `origin_request_id`. A task the API enqueues directly will carry the request ID in its message headers; no such task exists yet.
 - **Health and metrics:** `/health/live` and `/health/ready` check the DB, Redis, and storage. A metrics endpoint and an error-tracking choice (self-hosted, no paid service without approval) are decided in Phase 11.
 - **Security events:** these are logged and also written as audit events (SECURITY.md).
 

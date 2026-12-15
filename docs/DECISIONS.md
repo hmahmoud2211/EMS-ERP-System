@@ -397,6 +397,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 **Decision:**
 
 - **Backend:** uv with a lockfile, mypy, Ruff, psycopg 3 (async in the API, sync in Celery), pydantic-settings, argon2-cffi, PyJWT, pyotp, redis, uvicorn, and httpx (tests only).
+- Amended by D-087 (P2-01): Celery tasks run the same async services and driver as the API, so there is no synchronous database code.
 - **Mobile:** i18next, react-i18next, expo-localization, jest-expo with React Native Testing Library, openapi-typescript, and expo-local-authentication.
 
 **Why:** These were proposed at scaffolding in D-001–D-010. Each covers a stack requirement with the smallest maintained dependency. Exact versions are pinned during Phase 1.
@@ -1514,6 +1515,42 @@ This file records technical decisions, interpretations of the rules, and owner-a
   - The app gets an end-to-end build profile.
 
 **Why:** the gate needs evidence on the simulator now. A tool that taps needs the owner's approval to install, and CI to run in.
+
+## Phase 2 Decisions (2026-12-15)
+
+### D-087 · 2026-12-15 · Accepted — Outbox, worker, idempotency keys, and state machines (P2-01)
+
+**Decision:**
+
+- **State machines (D-034):** `StateMachine` in `shared/services/state_machine.py` declares each status column's transitions as (action, source statuses, target). `target(action, status)` returns the new status or raises `409 invalid_state_transition`. An undeclared action is a programming error. The employment statuses use it. A record with two statuses toggled by a pair of actions keeps `records.change_status`.
+- **Outbox (ARCHITECTURE §6.4):**
+  - A module declares its event types, each with a Pydantic payload model, on `registry.events`. Names are `<module>.<aggregate>.<verb>`. Another module registers handlers for a declared type.
+  - `emit()` adds the event to the caller's transaction, with the request id. Payloads carry ids and minimal facts, never restricted data.
+  - The dispatcher locks one due event at a time (`FOR UPDATE SKIP LOCKED`), runs all of its handlers in one savepoint, and marks it dispatched in the same commit. Handlers must be idempotent and must not commit.
+  - A failing handler rolls back every handler's changes. The event is retried after 30 s, doubling up to an hour, and left `failed` after `OUTBOX_MAX_ATTEMPTS` (10). Only the exception's type is stored and logged.
+  - An event type no installed module declares fails at once; a declared type without handlers is marked dispatched. Delivery is at least once, in no guaranteed order.
+- **Worker:**
+  - Celery 5.7.0 with Redis as the broker, on the `default` queue.
+  - Beat polls the outbox every `OUTBOX_POLL_SECONDS` (5). A poll dispatches up to `OUTBOX_BATCH_SIZE` (100) events and starts another poll while batches come back full. The API never calls Celery to dispatch.
+  - Beat also deletes dispatched events after `OUTBOX_RETENTION_DAYS` (7), daily, and expired idempotency keys, hourly.
+  - Tasks keep no results.
+  - Each task runs the same async services as the API, in its own event loop with its own engine (`asyncio.run`). This supersedes D-038's "sync in Celery": one code path, and no second, synchronous database driver.
+- **Idempotency keys (D-030, API_CONVENTIONS §9):**
+  - A POST under `/api/v1` that carries an `Idempotency-Key` runs in one transaction that its middleware opens and commits. The request's session joins it in savepoint mode, so a service's commit only releases a savepoint.
+  - The middleware takes a transaction-scoped advisory lock on the key without waiting. Another request with the same key gets `409 request_in_progress` with `Retry-After: 1`.
+  - Once the access rule has authorized the caller, it claims the key. A stored request with the same scope (user, method, route template, key) is replayed, with `Idempotent-Replayed: true`. If the new request differs from it, the answer is `409 idempotency_conflict`.
+  - A 2xx response is stored in the same transaction as the route's changes. The client receives it only after that commit: the change and its stored response are kept together or not at all. Kept: the status, the JSON body, and `Location`. A failure stores nothing, so the client may retry with the same key.
+  - The route's background tasks run as its response comes out, inside the transaction. Emails therefore wait on `IdempotencyContext.after_commit` and are sent once the client has the response, as without a key. A failed request or a replay sends none.
+  - The transaction commits whatever the status, as a request without a key does. A route may still keep a record of a failure, such as a failed sign-in. Only an unhandled exception rolls it back.
+  - The request hash is SHA-256 over the method, the concrete path, the sorted query, `X-Organization-ID`, and the exact body bytes, each length-prefixed. The client resends the same bytes on a retry.
+  - Each POST route publishes `x-idempotency`:
+    - `optional` is the default.
+    - `required` is for routes that add `require_idempotency_key`; a request without a key gets `400 malformed_request`.
+    - `unsupported` is for public routes, and for routes whose request or response carries credentials, which add `idempotency_unsupported`. These are user creation (initial password), password change, TOTP enrollment and confirmation, recovery-code replacement, and re-authentication.
+  - A test finds credential fields in every POST route's OpenAPI schema and fails when such a route takes a key.
+- **New dependencies:** `celery[redis]==5.7.0`, with kombu 5.7.0, whose Redis transport accepts redis-py 6.4 to 8.x; it is the stack's Celery (Rule §1). Also `celery-types==0.26.0`, a development-only type-stub package, so mypy stays strict.
+
+**Why:** Phase 2's approvals, notifications, and numbering need events that are stored with the change that causes them, and retries that never repeat a posting. Running the claim, the route, and the stored response in one transaction is what makes a key safe across a crash. Storing the claim separately, after the commit, would leave a window in which a retry runs twice.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 
