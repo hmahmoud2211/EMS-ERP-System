@@ -47,6 +47,7 @@ SETTINGS_ADMIN: Final = (
     "settings.feature_flags.manage",
     "settings.password_policy.manage",
     "settings.branding.manage",
+    "settings.sequences.manage",
 )
 
 

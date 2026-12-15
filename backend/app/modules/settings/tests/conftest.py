@@ -1,9 +1,9 @@
 """Fixtures for the `settings` module: two organizations with staff and access, and a client.
 
 The client installs `users`, `organizations`, `employees`, and `access` besides `settings`, so a
-module can be switched off and memberships are real. Grants come from the grant table (D-057).
-Cached configurations are cleared after each test: a test's database changes roll back, Redis
-doesn't.
+module can be switched off and memberships are real, and registers two synthetic numbered document
+types. Grants come from the grant table (D-057). Cached configurations are cleared after each test:
+a test's database changes roll back, Redis doesn't.
 """
 
 from collections.abc import AsyncIterator
@@ -16,6 +16,7 @@ from app.core.config import Settings
 from app.core.redis import create_redis
 from app.modules.access.tests.factories import AccessFactories, AccessRecords
 from app.modules.settings.permissions import MODULE_ID, PERMISSIONS
+from app.modules.settings.tests.numbering import add_test_types
 from tests.support.access import Caller, GrantTable, caller_with
 from tests.support.http import module_client
 
@@ -59,7 +60,9 @@ def grants() -> GrantTable:
 async def client(
     settings: Settings, db_session: AsyncSession, grants: GrantTable
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async with module_client(settings, db_session, grants, *MODULES) as test_client:
+    async with module_client(
+        settings, db_session, grants, *MODULES, extend=add_test_types
+    ) as test_client:
         yield test_client
 
 

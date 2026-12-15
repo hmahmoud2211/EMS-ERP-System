@@ -25,3 +25,6 @@ CanManagePasswordPolicy = Annotated[
 CanManageBranding = Annotated[
     AccessContext, Depends(require_permission(permissions.BRANDING_MANAGE))
 ]
+CanManageSequences = Annotated[
+    AccessContext, Depends(require_permission(permissions.SEQUENCES_MANAGE))
+]

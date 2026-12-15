@@ -14715,6 +14715,491 @@
         },
         "x-access": "authenticated"
       }
+    },
+    "/api/v1/document-sequences": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Settings List Document Sequences",
+        "description": "Every numbered document type, with the organization's format and the next number.",
+        "operationId": "settings_list_document_sequences",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentSequenceRead"
+                  },
+                  "title": "Response Settings List Document Sequences"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "settings.view"
+        ]
+      }
+    },
+    "/api/v1/document-sequences/{document_type}": {
+      "get": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Settings Get Document Sequence",
+        "operationId": "settings_get_document_sequence",
+        "parameters": [
+          {
+            "name": "document_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+              "examples": [
+                "approvals.request"
+              ],
+              "title": "Document Type"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSequenceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "settings.view"
+        ]
+      },
+      "put": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Settings Update Document Sequence",
+        "description": "Replaces the organization's format. `409 settings.sequence_reset_locked` if the reset\npolicy changes after numbers were issued.",
+        "operationId": "settings_update_document_sequence",
+        "parameters": [
+          {
+            "name": "document_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+              "examples": [
+                "approvals.request"
+              ],
+              "title": "Document Type"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocumentSequenceUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSequenceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "settings.sequences.manage"
+        ]
+      }
+    },
+    "/api/v1/document-sequences/{document_type}/actions/set-next-number": {
+      "post": {
+        "tags": [
+          "settings"
+        ],
+        "summary": "Settings Set Next Document Number",
+        "description": "Sets the next number of today's period. `409 settings.sequence_number_issued` for a\nnumber already issued, `409 settings.sequence_gapless` for a skip in a gapless sequence.",
+        "operationId": "settings_set_next_document_number",
+        "parameters": [
+          {
+            "name": "document_type",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*\\.[a-z][a-z0-9_]*$",
+              "examples": [
+                "approvals.request"
+              ],
+              "title": "Document Type"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NextNumber"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DocumentSequenceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "settings.sequences.manage"
+        ],
+        "x-idempotency": "optional"
+      }
     }
   },
   "components": {
@@ -16316,6 +16801,106 @@
           "job_position"
         ],
         "title": "DirectoryEntry"
+      },
+      "DocumentSequenceRead": {
+        "properties": {
+          "document_type": {
+            "type": "string",
+            "title": "Document Type",
+            "examples": [
+              "approvals.request"
+            ]
+          },
+          "module_id": {
+            "type": "string",
+            "title": "Module Id"
+          },
+          "gapless": {
+            "type": "boolean",
+            "title": "Gapless",
+            "description": "Legally numbered: no number may be skipped, and documents are never deleted"
+          },
+          "customized": {
+            "type": "boolean",
+            "title": "Customized",
+            "description": "False while the type's default format applies"
+          },
+          "prefix": {
+            "type": "string",
+            "title": "Prefix"
+          },
+          "padding": {
+            "type": "integer",
+            "title": "Padding"
+          },
+          "reset_policy": {
+            "$ref": "#/components/schemas/ResetPolicy"
+          },
+          "period": {
+            "type": "string",
+            "title": "Period",
+            "description": "The counter in use today: `all`, a year such as `2026`, or `FY2026`"
+          },
+          "next_number": {
+            "type": "integer",
+            "title": "Next Number",
+            "description": "The counter's next value in that period"
+          },
+          "preview": {
+            "type": "string",
+            "title": "Preview",
+            "description": "The next number, as it would be issued today"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_type",
+          "module_id",
+          "gapless",
+          "customized",
+          "prefix",
+          "padding",
+          "reset_policy",
+          "period",
+          "next_number",
+          "preview"
+        ],
+        "title": "DocumentSequenceRead"
+      },
+      "DocumentSequenceUpdate": {
+        "properties": {
+          "prefix": {
+            "type": "string",
+            "maxLength": 30,
+            "pattern": "^([A-Za-z0-9_./-]|\\{(YYYY|YY|MM|FY)\\})*$",
+            "title": "Prefix",
+            "description": "Letters, digits, `-`, `/`, `_`, `.`, and the tokens `{YYYY}`, `{YY}`, `{MM}`, `{FY}`. A counter that restarts needs its period in the prefix.",
+            "examples": [
+              "REQ-{YYYY}-"
+            ]
+          },
+          "padding": {
+            "type": "integer",
+            "maximum": 12.0,
+            "minimum": 1.0,
+            "title": "Padding",
+            "examples": [
+              5
+            ]
+          },
+          "reset_policy": {
+            "$ref": "#/components/schemas/ResetPolicy"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "prefix",
+          "padding",
+          "reset_policy"
+        ],
+        "title": "DocumentSequenceUpdate",
+        "description": "Replaces the organization's format. The reset policy can't change once numbers are issued."
       },
       "EmailVerificationConfirm": {
         "properties": {
@@ -18299,6 +18884,26 @@
         ],
         "title": "ModuleSwitch"
       },
+      "NextNumber": {
+        "properties": {
+          "next_number": {
+            "type": "integer",
+            "maximum": 999999999999.0,
+            "minimum": 1.0,
+            "title": "Next Number",
+            "examples": [
+              1500
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "next_number"
+        ],
+        "title": "NextNumber",
+        "description": "For continuing a series begun elsewhere, or for skipping ahead where gaps are allowed."
+      },
       "OrganizationCreate": {
         "properties": {
           "code": {
@@ -19322,6 +19927,15 @@
         ],
         "title": "ReportingLine",
         "description": "`managers` runs up the chain, nearest first, and stops at the first one who isn't active."
+      },
+      "ResetPolicy": {
+        "type": "string",
+        "enum": [
+          "never",
+          "yearly",
+          "fiscal_year"
+        ],
+        "title": "ResetPolicy"
       },
       "RoleCreate": {
         "properties": {

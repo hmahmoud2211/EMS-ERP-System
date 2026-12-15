@@ -1577,6 +1577,69 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/document-sequences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Settings List Document Sequences
+         * @description Every numbered document type, with the organization's format and the next number.
+         */
+        get: operations["settings_list_document_sequences"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-sequences/{document_type}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Settings Get Document Sequence */
+        get: operations["settings_get_document_sequence"];
+        /**
+         * Settings Update Document Sequence
+         * @description Replaces the organization's format. `409 settings.sequence_reset_locked` if the reset
+         *     policy changes after numbers were issued.
+         */
+        put: operations["settings_update_document_sequence"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-sequences/{document_type}/actions/set-next-number": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Settings Set Next Document Number
+         * @description Sets the next number of today's period. `409 settings.sequence_number_issued` for a
+         *     number already issued, `409 settings.sequence_gapless` for a skip in a gapless sequence.
+         */
+        post: operations["settings_set_next_document_number"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2074,6 +2137,64 @@ export interface components {
             work_phone: string | null;
             department: components["schemas"]["DepartmentSummary"];
             job_position: components["schemas"]["JobPositionSummary"] | null;
+        };
+        /** DocumentSequenceRead */
+        DocumentSequenceRead: {
+            /**
+             * Document Type
+             * @example approvals.request
+             */
+            document_type: string;
+            /** Module Id */
+            module_id: string;
+            /**
+             * Gapless
+             * @description Legally numbered: no number may be skipped, and documents are never deleted
+             */
+            gapless: boolean;
+            /**
+             * Customized
+             * @description False while the type's default format applies
+             */
+            customized: boolean;
+            /** Prefix */
+            prefix: string;
+            /** Padding */
+            padding: number;
+            reset_policy: components["schemas"]["ResetPolicy"];
+            /**
+             * Period
+             * @description The counter in use today: `all`, a year such as `2026`, or `FY2026`
+             */
+            period: string;
+            /**
+             * Next Number
+             * @description The counter's next value in that period
+             */
+            next_number: number;
+            /**
+             * Preview
+             * @description The next number, as it would be issued today
+             */
+            preview: string;
+        };
+        /**
+         * DocumentSequenceUpdate
+         * @description Replaces the organization's format. The reset policy can't change once numbers are issued.
+         */
+        DocumentSequenceUpdate: {
+            /**
+             * Prefix
+             * @description Letters, digits, `-`, `/`, `_`, `.`, and the tokens `{YYYY}`, `{YY}`, `{MM}`, `{FY}`. A counter that restarts needs its period in the prefix.
+             * @example REQ-{YYYY}-
+             */
+            prefix: string;
+            /**
+             * Padding
+             * @example 5
+             */
+            padding: number;
+            reset_policy: components["schemas"]["ResetPolicy"];
         };
         /** EmailVerificationConfirm */
         EmailVerificationConfirm: {
@@ -2743,6 +2864,17 @@ export interface components {
             enabled: boolean;
         };
         /**
+         * NextNumber
+         * @description For continuing a series begun elsewhere, or for skipping ahead where gaps are allowed.
+         */
+        NextNumber: {
+            /**
+             * Next Number
+             * @example 1500
+             */
+            next_number: number;
+        };
+        /**
          * OrganizationCreate
          * @description At least one legal name is required. `base_currency_code` cannot be changed later.
          */
@@ -3080,6 +3212,11 @@ export interface components {
             /** Direct Reports */
             direct_reports: components["schemas"]["DirectoryEntry"][];
         };
+        /**
+         * ResetPolicy
+         * @enum {string}
+         */
+        ResetPolicy: "never" | "yearly" | "fiscal_year";
         /**
          * RoleCreate
          * @description A custom role of the active organization. At least one name is required (D-018).
@@ -12673,6 +12810,328 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TimeZoneList"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    settings_list_document_sequences: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSequenceRead"][];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    settings_get_document_sequence: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                document_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSequenceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    settings_update_document_sequence: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                document_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentSequenceUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSequenceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    settings_set_next_document_number: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                document_type: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NextNumber"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentSequenceRead"];
                 };
             };
             /** @description Bad Request */

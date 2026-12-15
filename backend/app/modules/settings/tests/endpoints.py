@@ -1,8 +1,8 @@
 """Every permission-checked endpoint of the module, with a valid request (D-057).
 
-The paths name a flag key or a module id rather than a record, so the table holds concrete URLs
-next to the declared route. `GET /me/bootstrap` needs only a signed-in user; its own tests cover
-it.
+The paths name a flag key, a module id, or a document type rather than a record, so the table holds
+concrete URLs next to the declared route. The document type is a synthetic one (`numbering.py`).
+`GET /me/bootstrap` needs only a signed-in user; its own tests cover it.
 """
 
 from dataclasses import dataclass
@@ -42,6 +42,8 @@ class SettingsEndpoint:
 
 FLAG = "/api/v1/feature-flags/{id}"
 MODULE = "/api/v1/module-settings/{id}"
+SEQUENCE = "/api/v1/document-sequences/{id}"
+REQUEST_SEQUENCE = "/api/v1/document-sequences/settings.test_request"
 
 ENDPOINTS: list[SettingsEndpoint] = [
     SettingsEndpoint("GET", "/api/v1/feature-flags", "/api/v1/feature-flags", permissions.VIEW),
@@ -83,5 +85,23 @@ ENDPOINTS: list[SettingsEndpoint] = [
         "/api/v1/branding",
         permissions.BRANDING_MANAGE,
         {"primary_color": "#0b5fff", "secondary_color": None},
+    ),
+    SettingsEndpoint(
+        "GET", "/api/v1/document-sequences", "/api/v1/document-sequences", permissions.VIEW
+    ),
+    SettingsEndpoint("GET", SEQUENCE, REQUEST_SEQUENCE, permissions.VIEW),
+    SettingsEndpoint(
+        "PUT",
+        SEQUENCE,
+        REQUEST_SEQUENCE,
+        permissions.SEQUENCES_MANAGE,
+        {"prefix": "REQ-{YYYY}-", "padding": 5, "reset_policy": "yearly"},
+    ),
+    SettingsEndpoint(
+        "POST",
+        f"{SEQUENCE}/actions/set-next-number",
+        f"{REQUEST_SEQUENCE}/actions/set-next-number",
+        permissions.SEQUENCES_MANAGE,
+        {"next_number": 5},
     ),
 ]

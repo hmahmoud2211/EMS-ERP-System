@@ -1,7 +1,7 @@
 {
   "permissions": {
     "settings": {
-      "view": "View the organization's settings: modules, feature flags, password policy, and branding",
+      "view": "View the organization's settings: modules, feature flags, password policy, branding, and document numbering",
       "modules": {
         "manage": "Switch optional modules on or off for the organization"
       },
@@ -13,13 +13,20 @@
       },
       "branding": {
         "manage": "Change the organization's brand colours"
+      },
+      "sequences": {
+        "manage": "Change the organization's document number formats and set the next number"
       }
     }
   },
   "errors": {
     "settings": {
       "module_not_switchable": "This module is part of the platform and can't be switched off.",
-      "group_scope_required": "This needs a group-wide grant: it affects every organization."
+      "group_scope_required": "This needs a group-wide grant: it affects every organization.",
+      "sequence_reset_locked": "Numbers were already issued under this reset policy, so it can't change: new numbers could repeat them.",
+      "sequence_number_issued": "That number was already issued. The next number must come after the last one.",
+      "sequence_gapless": "This sequence must not skip numbers: its next number can only follow the last one issued.",
+      "sequence_prefix_needs_period": "The prefix must include {tokens}, so numbers stay unique when the counter restarts."
     }
   }
 }

@@ -2,11 +2,18 @@
 
 from fastapi import APIRouter
 
-from app.modules.settings.routers import bootstrap, configuration, organization, reference
+from app.modules.settings.routers import (
+    bootstrap,
+    configuration,
+    organization,
+    reference,
+    sequences,
+)
 
 ROUTERS: tuple[APIRouter, ...] = (
     configuration.router,
     organization.router,
     bootstrap.router,
     reference.router,
+    sequences.router,
 )

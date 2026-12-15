@@ -1,7 +1,7 @@
 """Permissions of the `settings` module (PERMISSIONS §4.1).
 
-Their descriptions are `permissions.settings.*` in the module's catalogs. Sequences and notification
-types come with Phase 2.
+Their descriptions are `permissions.settings.*` in the module's catalogs. Notification types come
+with P2-05.
 """
 
 from typing import Final
@@ -15,6 +15,7 @@ MODULES_MANAGE: Final = "settings.modules.manage"
 FEATURE_FLAGS_MANAGE: Final = "settings.feature_flags.manage"
 PASSWORD_POLICY_MANAGE: Final = "settings.password_policy.manage"  # noqa: S105  # A code.
 BRANDING_MANAGE: Final = "settings.branding.manage"
+SEQUENCES_MANAGE: Final = "settings.sequences.manage"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
@@ -22,4 +23,5 @@ PERMISSIONS: Final = (
     PermissionDefinition(FEATURE_FLAGS_MANAGE),
     PermissionDefinition(PASSWORD_POLICY_MANAGE, sensitive=True),
     PermissionDefinition(BRANDING_MANAGE),
+    PermissionDefinition(SEQUENCES_MANAGE),
 )

@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from app.modules.access.tests.factories import AccessRecords
-from app.modules.settings.routers import configuration, organization
+from app.modules.settings.routers import configuration, organization, sequences
 from app.modules.settings.tests.conftest import ALL_PERMISSIONS
 from app.modules.settings.tests.endpoints import ENDPOINTS, SettingsEndpoint
 from app.shared.services.scope import DataScope
@@ -28,7 +28,8 @@ async def _send(
 
 def test_the_matrix_covers_every_permission_checked_route() -> None:
     expected = {(e.method, e.route): e.permission for e in ENDPOINTS}
-    assert expected == declared_routes([configuration.router, organization.router])
+    routers = [configuration.router, organization.router, sequences.router]
+    assert expected == declared_routes(routers)
 
 
 @each_endpoint
