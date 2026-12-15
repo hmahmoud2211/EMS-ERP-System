@@ -2,7 +2,8 @@
 
 from enum import StrEnum
 
-from sqlalchemy import CheckConstraint, ForeignKeyConstraint
+from sqlalchemy import CheckConstraint, Computed, ForeignKeyConstraint, Index, Text
+from sqlalchemy.orm import MappedColumn, mapped_column
 
 
 def enum_check(column: str, values: type[StrEnum]) -> CheckConstraint:
@@ -31,4 +32,24 @@ def same_organization(column: str, table: str, ondelete: str | None = None) -> F
         ["organization_id", column],
         [f"{table}.organization_id", f"{table}.id"],
         ondelete=ondelete,
+    )
+
+
+def search_column(*columns: str) -> MappedColumn[str]:
+    """`search_text`: what global search matches a record by (D-094), normalized by PostgreSQL
+    from the columns named, whatever writes them. Declare `search_index()` beside it. A query of
+    the record doesn't load it."""
+    texts = " || ' ' || ".join(f"coalesce({column}, '')" for column in columns)
+    return mapped_column(
+        Text, Computed(f"normalize_search({texts})", persisted=True), deferred=True
+    )
+
+
+def search_index() -> Index:
+    """Finds any part of a word in `search_text`, by its trigrams."""
+    return Index(
+        None,
+        "search_text",
+        postgresql_using="gin",
+        postgresql_ops={"search_text": "gin_trgm_ops"},
     )

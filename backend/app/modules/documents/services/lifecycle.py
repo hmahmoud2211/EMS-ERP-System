@@ -4,12 +4,12 @@ import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Caller
 from app.modules.documents import permissions
 from app.modules.documents.enums import DOCUMENT
 from app.modules.documents.models import Document, RetentionPolicy
 from app.modules.documents.repositories.catalogs import CatalogRepository
 from app.modules.documents.schemas.documents import RetentionPolicyChoice
-from app.modules.documents.services.access import Caller
 from app.modules.documents.services.catalogs import chosen
 from app.modules.documents.services.desk import DocumentDesk
 from app.shared.registries import ModuleRegistry

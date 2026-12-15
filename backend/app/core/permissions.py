@@ -27,7 +27,7 @@ import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Annotated, Any
+from typing import Annotated, Any, Protocol
 
 from fastapi import Depends, Header, Request
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -89,6 +89,19 @@ type GrantLookup = Callable[[str], Awaitable[Grant | None]]
 
 async def _no_other_grants(_: str) -> Grant | None:
     return None
+
+
+class Caller(Protocol):
+    """An `AccessContext` or a `Member`: who is asking, in which organization, for code that looks
+    up the grants it needs itself."""
+
+    @property
+    def principal(self) -> Principal: ...
+
+    @property
+    def organization_id(self) -> uuid.UUID: ...
+
+    async def grant_for(self, permission: str) -> Grant | None: ...
 
 
 @dataclass(frozen=True)

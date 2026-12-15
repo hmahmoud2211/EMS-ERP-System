@@ -78,9 +78,11 @@ class RequestRepository:
     def _requests(self) -> Select[GenericRequest]:
         return select(GenericRequest).where(GenericRequest.organization_id == self.organization_id)
 
+    def requests_of(self, requester_id: uuid.UUID) -> Select[GenericRequest]:
+        return self._requests().where(GenericRequest.requester_user_id == requester_id)
+
     async def request_page(self, requester_id: uuid.UUID, query: ListQuery) -> Page[GenericRequest]:
-        statement = self._requests().where(GenericRequest.requester_user_id == requester_id)
-        return await paginate(self.session, statement, query)
+        return await paginate(self.session, self.requests_of(requester_id), query)
 
     async def generic_request(
         self, request_id: uuid.UUID, *, lock: bool = False

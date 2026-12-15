@@ -6,10 +6,11 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError, ErrorCode
+from app.core.permissions import Caller
 from app.modules.approvals.interface import lock_approval
 from app.modules.documents.models import DOCUMENT_TYPE, Document
 from app.modules.documents.repositories.documents import DocumentRepository
-from app.modules.documents.services.access import Caller, DocumentAccess
+from app.modules.documents.services.access import DocumentAccess
 from app.shared.registries import ModuleRegistry
 from app.shared.services.records import found
 from app.shared.services.versioning import ensure_version

@@ -26,7 +26,13 @@ from app.modules.documents.enums import Confidentiality, DocumentStatus
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
-from app.shared.models.columns import between, enum_check, same_organization
+from app.shared.models.columns import (
+    between,
+    enum_check,
+    same_organization,
+    search_column,
+    search_index,
+)
 from app.shared.models.tenant import TenantMixin
 
 # The entity type of a document, for its files, its approval, and its notifications.
@@ -61,6 +67,7 @@ class Document(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, 
     remind_days_before: Mapped[int] = mapped_column(SmallInteger, server_default="30")
     # The expiry date its owner was last reminded of.
     reminded_for: Mapped[date | None]
+    search_text: Mapped[str] = search_column("number", "title")
     retention_policy_id: Mapped[uuid.UUID | None]
     # When the policy was last carried out; a new version starts the period again.
     retention_applied_at: Mapped[datetime | None]
@@ -75,6 +82,7 @@ class Document(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, 
         Index(None, "organization_id", "category_id"),
         Index(None, "organization_id", "owner_user_id"),
         Index("ix_documents_tags", "tags", postgresql_using="gin"),
+        search_index(),
         Index("ix_documents_expiry", "expires_on", postgresql_where=text("expires_on IS NOT NULL")),
         Index(
             "ix_documents_retention",

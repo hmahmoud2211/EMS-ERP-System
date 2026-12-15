@@ -20,7 +20,7 @@ from app.modules.approvals.models import (
 )
 from app.modules.approvals.services.generic_hook import REQUEST_TYPE_FACT
 from app.modules.approvals.services.submissions import Submissions
-from app.modules.approvals.tests.support import Person
+from app.modules.approvals.tests.support import Person, published_workflow, user_step
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject
 
@@ -116,6 +116,22 @@ async def draft_request(
     session.add(record)
     await session.flush()
     return record
+
+
+async def numbered_request(
+    session: AsyncSession, organization_id: uuid.UUID, requester: Person, number: str, **names: str
+) -> uuid.UUID:
+    """A request in review, of a new type with these names, for other modules' tests. It has no
+    approval: use `submitted_request` for one."""
+    workflow_id = await published_workflow(session, organization_id, [user_step(1, requester)])
+    version = await form_version(session, organization_id)
+    kind = await request_type(
+        session, organization_id, workflow_id, version.form_definition_id, **names
+    )
+    state: dict[str, Any] = {"status": RequestStatus.IN_REVIEW, "submitted_at": datetime.now(UTC)}
+    record = await draft_request(session, kind, version, requester, number=number, **state)
+    await session.commit()
+    return record.id
 
 
 async def submitted_request(

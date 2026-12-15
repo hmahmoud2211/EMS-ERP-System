@@ -17,7 +17,7 @@ import uuid
 from sqlalchemy import ColumnElement, and_, false, literal, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import AccessContext, Grant
+from app.core.permissions import Caller, Grant
 from app.modules.calendar import permissions
 from app.modules.calendar.enums import EventVisibility
 from app.modules.calendar.models import CalendarEvent, EventAttendee
@@ -27,9 +27,7 @@ from app.shared.services.scope import OrgScope
 
 
 class EventAccess:
-    def __init__(
-        self, session: AsyncSession, registry: ModuleRegistry, caller: AccessContext
-    ) -> None:
+    def __init__(self, session: AsyncSession, registry: ModuleRegistry, caller: Caller) -> None:
         self.session = session
         self.placements = registry.placement_provider
         self.caller = caller

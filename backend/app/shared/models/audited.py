@@ -12,9 +12,10 @@ from typing import Any, Final
 
 from sqlalchemy.orm import Session
 
-# Bookkeeping that every event already carries (actor, time) or that only counts edits.
+# Bookkeeping that every event already carries (actor, time), that only counts edits, or that
+# PostgreSQL derives from columns recorded themselves (`search_text`).
 NOT_RECORDED: Final = frozenset(
-    {"id", "created_at", "updated_at", "created_by_id", "updated_by_id", "version"}
+    {"id", "created_at", "updated_at", "created_by_id", "updated_by_id", "version", "search_text"}
 )
 REDACTED: Final = "[REDACTED]"
 

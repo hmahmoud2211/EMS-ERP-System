@@ -36,7 +36,14 @@ from app.modules.users.interface import User
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
-from app.shared.models.columns import any_present, between, enum_check, same_organization
+from app.shared.models.columns import (
+    any_present,
+    between,
+    enum_check,
+    same_organization,
+    search_column,
+    search_index,
+)
 from app.shared.models.reference import Currency
 from app.shared.models.tenant import TenantMixin
 from app.shared.services.approvables import ENTITY_TYPE_PATTERN
@@ -159,6 +166,7 @@ class GenericRequest(
     form_version_id: Mapped[uuid.UUID]
     # Allocated at the first submission (`approvals.generic_request` sequence).
     number: Mapped[str | None] = mapped_column(String(NUMBER_MAX_LENGTH))
+    search_text: Mapped[str] = search_column("number")
     requester_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(User.id))
     values: Mapped[dict[str, Any]] = mapped_column(JSONB, server_default="{}")
     # From the form's amount field, if it has one: what approval limits compare.
@@ -173,6 +181,7 @@ class GenericRequest(
         UniqueConstraint("organization_id", "number"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "requester_user_id", "status"),
+        search_index(),
         Index(None, "organization_id", "request_type_id"),
         CheckConstraint("(amount IS NULL) = (currency_code IS NULL)", name="amount_has_currency"),
         # A request leaves `draft` at its first submission, and never goes back.

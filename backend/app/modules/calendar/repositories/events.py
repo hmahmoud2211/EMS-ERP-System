@@ -19,8 +19,11 @@ class EventRepository:
     def _events(self) -> Select[CalendarEvent]:
         return select(CalendarEvent).where(CalendarEvent.organization_id == self.organization_id)
 
+    def visible_events(self, visible: ColumnElement[bool]) -> Select[CalendarEvent]:
+        return self._events().where(visible)
+
     async def page(self, visible: ColumnElement[bool], query: ListQuery) -> Page[CalendarEvent]:
-        return await paginate(self.session, self._events().where(visible), query)
+        return await paginate(self.session, self.visible_events(visible), query)
 
     async def event(
         self,

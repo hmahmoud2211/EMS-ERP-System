@@ -1,9 +1,10 @@
 """Registers the `documents` module with the kernel (ARCHITECTURE §6.3, §14, D-092).
 
 It declares its permissions, flags, and events; documents as an approvable record, with their
-number sequence and who may read their files; its notification types; and its jobs, with those of
-the kernel's files, which it is the module to schedule. Its module flag starts off until Phase 2
-passes its gate, and the malware scan until an organization with a scanner turns it on.
+number sequence, who may read their files, and how search finds them; its notification types; and
+its jobs, with those of the kernel's files, which it is the module to schedule. Its module flag
+starts off until Phase 2 passes its gate, and the malware scan until an organization with a scanner
+turns it on.
 """
 
 from datetime import timedelta
@@ -18,6 +19,7 @@ from app.modules.documents.services.expiry import EXPIRY_JOB
 from app.modules.documents.services.files import VERSION_FILE, DocumentReader
 from app.modules.documents.services.notices import notification_types
 from app.modules.documents.services.retention import RETENTION_JOB
+from app.modules.documents.services.search import DOCUMENTS
 from app.shared.registries import ModuleRegistry
 from app.shared.services.files.jobs import delete_unneeded, scan_pending
 from app.shared.services.jobs import ScheduledJob
@@ -41,5 +43,6 @@ def register(registry: ModuleRegistry) -> None:
     registry.files.add_purposes(MODULE_ID, VERSION_FILE)
     registry.files.add_owner(MODULE_ID, DOCUMENT_TYPE, DocumentReader(registry))
     registry.add_notification_types(MODULE_ID, *notification_types(registry))
+    registry.search.add_sources(MODULE_ID, DOCUMENTS)
     for job in JOBS:
         registry.add_scheduled_job(MODULE_ID, job)

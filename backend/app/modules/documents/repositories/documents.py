@@ -23,8 +23,11 @@ class DocumentRepository:
     def _documents(self) -> Select[Document]:
         return select(Document).where(Document.organization_id == self.organization_id)
 
+    def readable(self, visible: ColumnElement[bool]) -> Select[Document]:
+        return self._documents().where(visible)
+
     async def page(self, visible: ColumnElement[bool], query: ListQuery) -> Page[Document]:
-        return await paginate(self.session, self._documents().where(visible), query)
+        return await paginate(self.session, self.readable(visible), query)
 
     async def document(self, document_id: uuid.UUID, *, lock: bool = False) -> Document | None:
         statement = self._documents().where(Document.id == document_id)

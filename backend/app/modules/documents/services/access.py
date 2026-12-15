@@ -15,14 +15,13 @@ A folder is seen by whoever holds its level's permission, at any scope. Changing
 """
 
 import uuid
-from typing import Final, Protocol
+from typing import Final
 
 from sqlalchemy import ColumnElement, and_, false, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
-from app.core.permissions import Grant
-from app.core.security import Principal
+from app.core.permissions import Caller
 from app.modules.approvals.interface import reviews
 from app.modules.documents import permissions
 from app.modules.documents.enums import Confidentiality
@@ -35,18 +34,6 @@ OPENED_BY: Final = {
     Confidentiality.CONFIDENTIAL: (permissions.CONFIDENTIAL_VIEW, permissions.RESTRICTED_VIEW),
     Confidentiality.RESTRICTED: (permissions.RESTRICTED_VIEW,),
 }
-
-
-class Caller(Protocol):
-    """An `AccessContext` or a `Member`: who is asking, in which organization."""
-
-    @property
-    def principal(self) -> Principal: ...
-
-    @property
-    def organization_id(self) -> uuid.UUID: ...
-
-    async def grant_for(self, permission: str) -> Grant | None: ...
 
 
 class DocumentAccess:

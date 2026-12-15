@@ -21,7 +21,13 @@ from app.modules.calendar.enums import (
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
-from app.shared.models.columns import between, enum_check, same_organization
+from app.shared.models.columns import (
+    between,
+    enum_check,
+    same_organization,
+    search_column,
+    search_index,
+)
 from app.shared.models.tenant import TenantMixin
 
 # The entity type of an event, for its notifications.
@@ -56,6 +62,7 @@ class CalendarEvent(
     remind_minutes_before: Mapped[int | None]
     # The start that people were last reminded of.
     reminded_for: Mapped[datetime | None]
+    search_text: Mapped[str] = search_column("title", "location")
 
     __table_args__ = (
         same_organization("department_id", "departments"),
@@ -63,6 +70,7 @@ class CalendarEvent(
         Index(None, "organization_id", "starts_at"),
         Index(None, "organization_id", "department_id"),
         Index(None, "organizer_user_id"),
+        search_index(),
         Index(
             "ix_calendar_events_reminders",
             "starts_at",

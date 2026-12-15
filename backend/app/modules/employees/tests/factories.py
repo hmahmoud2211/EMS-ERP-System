@@ -51,6 +51,14 @@ async def suspend(session: AsyncSession, employee_id: uuid.UUID) -> None:
     await session.flush()
 
 
+async def rename(session: AsyncSession, employee_id: uuid.UUID, **names: str | None) -> None:
+    """Sets names, the work email, or the code, or clears the position, for other modules' tests."""
+    employee = await session.get_one(Employee, employee_id)
+    for column, value in names.items():
+        setattr(employee, column, value)
+    await session.commit()
+
+
 @dataclass(frozen=True)
 class StaffRecords(OrgRecords):
     """An organization's structure and one active employee in it, with no manager. Ids only."""

@@ -54,6 +54,7 @@ def test_the_installed_modules_declare_their_flags() -> None:
         # Phase 1-2 modules stay off until their phase gate (MODULE_REGISTRY §5).
         "module.approvals": False,
         "module.calendar": False,
+        "module.search": False,
         "module.documents": False,
         "module.notifications": False,
         "notifications.email": True,

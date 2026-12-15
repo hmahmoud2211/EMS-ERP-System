@@ -13,6 +13,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
+from app.core.permissions import Caller
 from app.modules.approvals import interface as approvals
 from app.modules.documents import permissions
 from app.modules.documents.enums import DOCUMENT, Confidentiality, DocumentStatus
@@ -21,7 +22,6 @@ from app.modules.documents.models import DOCUMENT_TYPE, Document, DocumentCatego
 from app.modules.documents.repositories.catalogs import CatalogRepository
 from app.modules.documents.repositories.documents import DocumentRepository
 from app.modules.documents.schemas.documents import DocumentSubmit, DocumentWithdraw
-from app.modules.documents.services.access import Caller
 from app.modules.documents.services.desk import DocumentDesk
 from app.shared.models.files import FileStatus
 from app.shared.registries import ModuleRegistry

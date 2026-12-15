@@ -15,6 +15,7 @@ from app.modules.approvals.services.generic_hook import GENERIC_REQUEST_TYPE, RE
 from app.modules.approvals.services.notices import notification_types
 from app.modules.approvals.services.request_files import ATTACHMENT, RequestReader
 from app.modules.approvals.services.resolvers import BUILT_IN_RESOLVERS
+from app.modules.approvals.services.search import GENERIC_REQUESTS
 from app.shared.registries import ModuleRegistry
 from app.shared.services.configuration import FeatureFlagDefinition
 
@@ -34,3 +35,4 @@ def register(registry: ModuleRegistry) -> None:
     registry.files.add_purposes(MODULE_ID, ATTACHMENT)
     registry.files.add_owner(MODULE_ID, GENERIC_REQUEST, RequestReader(registry))
     registry.add_notification_types(MODULE_ID, *notification_types(registry.approvals))
+    registry.search.add_sources(MODULE_ID, GENERIC_REQUESTS)

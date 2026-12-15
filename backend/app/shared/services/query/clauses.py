@@ -8,7 +8,7 @@ import operator
 from collections.abc import Sequence
 from typing import Any
 
-from sqlalchemy import ColumnElement, and_, false, literal, or_
+from sqlalchemy import ColumnElement, and_, false, func, literal, or_
 from sqlalchemy.sql.elements import UnaryExpression
 
 from app.shared.services.query.list_query import CursorPosition, FilterCondition, SortTerm
@@ -40,13 +40,22 @@ def filter_clause(condition: FilterCondition) -> ColumnElement[bool]:
     return clause
 
 
-def search_clause(columns: Sequence[Column], term: str) -> ColumnElement[bool]:
-    """Case-insensitive substring match on any search column. LIKE wildcards match literally.
+def normalized(text: ColumnElement[str] | Column | str) -> ColumnElement[str]:
+    """As PostgreSQL's `normalize_search` writes it (D-094): case, Arabic diacritics and tatweel,
+    the forms of alef, yaa, and taa marbuta, and Arabic digits make no difference."""
+    return func.normalize_search(text)
 
-    Arabic normalization (alef variants, taa marbuta, diacritics) arrives with the search module.
-    """
-    escaped = term.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
-    return or_(*(column.ilike(f"%{escaped}%", escape="\\") for column in columns))
+
+def containing(text: ColumnElement[str] | Column, part: str) -> ColumnElement[bool]:
+    """Whether the normalized text has `part` anywhere. LIKE wildcards match literally, also the
+    ones that only normalizing turns into one, such as a full-width percent sign."""
+    escaped = func.regexp_replace(normalized(part), r"([\\%_])", r"\\\1", "g")
+    return text.like(literal("%").concat(escaped).concat("%"), escape="\\")
+
+
+def search_clause(columns: Sequence[Column], term: str) -> ColumnElement[bool]:
+    """The term, as a whole, in any of the search columns."""
+    return or_(*(containing(normalized(column), term) for column in columns))
 
 
 def order_by_clauses(

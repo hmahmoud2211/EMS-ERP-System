@@ -24,7 +24,13 @@ from app.modules.organizations.interface import Branch, Department, JobPosition,
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
-from app.shared.models.columns import any_present, enum_check, same_organization
+from app.shared.models.columns import (
+    any_present,
+    enum_check,
+    same_organization,
+    search_column,
+    search_index,
+)
 from app.shared.models.tenant import TenantMixin
 
 
@@ -46,6 +52,8 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, 
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     is_department_head: Mapped[bool] = mapped_column(server_default=false())
     is_team_lead: Mapped[bool] = mapped_column(server_default=false())
+    # What the directory shows of them, so never their code.
+    search_text: Mapped[str] = search_column("full_name_en", "full_name_ar", "work_email")
     joined_on: Mapped[date]
     left_on: Mapped[date | None]
     status: Mapped[str] = mapped_column(
@@ -84,6 +92,7 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, 
         UniqueConstraint("employee_code"),
         UniqueConstraint("organization_id", "id"),
         UniqueConstraint("organization_id", "user_id"),
+        search_index(),
         Index(
             "uq_employees_department_head",
             "department_id",

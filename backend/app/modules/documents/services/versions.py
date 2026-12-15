@@ -5,12 +5,12 @@ import uuid
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError, ErrorCode
+from app.core.permissions import Caller
 from app.modules.documents import permissions
 from app.modules.documents.enums import DOCUMENT, LOCKED
 from app.modules.documents.exceptions import DocumentsError, documents_error
 from app.modules.documents.models import Document, DocumentVersion
 from app.modules.documents.schemas.documents import VersionCreate
-from app.modules.documents.services.access import Caller
 from app.modules.documents.services.desk import DocumentDesk
 from app.modules.documents.services.files import add_version
 from app.shared.models.files import FileDownload

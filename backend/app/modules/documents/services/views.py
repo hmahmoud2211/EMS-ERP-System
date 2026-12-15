@@ -5,6 +5,7 @@ from collections.abc import Collection
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Caller
 from app.modules.approvals.interface import current_approval
 from app.modules.documents import permissions
 from app.modules.documents.enums import Confidentiality, DocumentStatus
@@ -26,7 +27,6 @@ from app.modules.documents.schemas.documents import (
     VersionRead,
 )
 from app.modules.documents.schemas.folders import FolderSummary
-from app.modules.documents.services.access import Caller
 from app.modules.documents.services.desk import DocumentDesk
 from app.modules.documents.services.retention import retained_until
 from app.modules.users.interface import user_summaries

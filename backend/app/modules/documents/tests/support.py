@@ -162,7 +162,7 @@ class Library:
         self,
         name: str = "Synthetic folder",
         parent_id: uuid.UUID | None = None,
-        level: Confidentiality = Confidentiality.INTERNAL,
+        level: str = Confidentiality.INTERNAL,
     ) -> uuid.UUID:
         folder = DocumentFolder(
             id=uuid.uuid7(),

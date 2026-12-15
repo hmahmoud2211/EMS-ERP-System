@@ -21,6 +21,7 @@ from app.shared.services.notification_types import (
 )
 from app.shared.services.numbering import NumberingRegistry
 from app.shared.services.outbox import EventRegistry
+from app.shared.services.search import SearchRegistry
 
 if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
@@ -77,6 +78,8 @@ class ModuleRegistry:
     notifications: NotificationRegistry = field(default_factory=NotificationRegistry)
     # What uploads are for, and who may read each record type's files (D-092).
     files: FileRegistry = field(default_factory=FileRegistry)
+    # Each module's record types that global search finds (D-094).
+    search: SearchRegistry = field(default_factory=SearchRegistry)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:

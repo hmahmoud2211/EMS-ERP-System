@@ -108,6 +108,14 @@ async def test_search_is_case_insensitive_and_treats_wildcards_literally(
     assert await ids_for(db_session, ("q", "a_b")) != await ids_for(db_session, ("q", "axb"))
 
 
+async def test_search_compares_normalized_texts(
+    db_session: AsyncSession, query_items: QueryItemFactory
+) -> None:
+    """The stored name and the term alike (D-094)."""
+    station = await query_items.create(db_session, name="مَحطّة أسوان ٢")
+    assert await ids_for(db_session, ("q", "محطه اسوان 2")) == {station.id}
+
+
 async def test_total_counts_the_filtered_rows_only_on_request(
     db_session: AsyncSession, items: list[QueryItem]
 ) -> None:
