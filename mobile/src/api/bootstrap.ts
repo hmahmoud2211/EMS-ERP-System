@@ -19,10 +19,12 @@ export const bootstrapSchema = z.object({
     user_type: z.string(),
     preferred_locale: nullableText,
     timezone: nullableText,
+    theme_preference: nullableText,
     must_change_password: z.boolean(),
     password_changed_at: nullableText,
     last_login_at: nullableText,
     mfa_enabled: z.boolean(),
+    version: z.number().int(),
   }),
   organizations: z.array(
     z.object({

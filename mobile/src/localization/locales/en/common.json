@@ -165,5 +165,17 @@
   "signOut": {
     "title": "Sign out?",
     "message": "You'll need your password to sign in again on this device."
+  },
+  "stepUp": {
+    "title": "Confirm it's you",
+    "message": "Enter your password to continue.",
+    "codeMessage": "Enter the code from your authenticator app.",
+    "password": "Password",
+    "code": "Code",
+    "required": "Enter your password.",
+    "codeRequired": "Enter the code.",
+    "confirm": "Confirm",
+    "useCode": "Use a code instead",
+    "usePassword": "Use your password instead"
   }
 }

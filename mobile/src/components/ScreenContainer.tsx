@@ -1,3 +1,4 @@
+import { Stack } from 'expo-router';
 import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,10 +17,16 @@ export interface ScreenContainerProps {
   inTabs?: boolean;
   /** Stays under the content and above the keyboard, such as an `ActionBar`. */
   footer?: ReactNode;
+  /**
+   * A screen pushed above the tabs: its title in the stack's header, which has the back button
+   * and keeps clear of the top edge. Translated.
+   */
+  title?: string;
 }
 
 const ALL_EDGES = ['top', 'bottom', 'left', 'right'] as const;
 const TAB_EDGES = ['top', 'left', 'right'] as const;
+const UNDER_HEADER_EDGES = ['bottom', 'left', 'right'] as const;
 
 /**
  * The frame of every screen (DESIGN_SYSTEM §9): safe areas, background, gutter, keyboard, and
@@ -31,11 +38,16 @@ export function ScreenContainer({
   centered = false,
   inTabs = false,
   footer,
+  title,
 }: ScreenContainerProps) {
   const styles = useStyles();
   const content = centered ? [styles.content, styles.centered] : styles.content;
   return (
-    <SafeAreaView style={styles.safe} edges={inTabs ? TAB_EDGES : ALL_EDGES}>
+    <SafeAreaView
+      style={styles.safe}
+      edges={title !== undefined ? UNDER_HEADER_EDGES : inTabs ? TAB_EDGES : ALL_EDGES}
+    >
+      {title !== undefined && <Stack.Screen options={{ title }} />}
       <KeyboardAvoidingView
         style={styles.fill}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}

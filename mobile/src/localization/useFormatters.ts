@@ -10,15 +10,16 @@ import {
   formatMoney,
   formatNumber,
 } from './format';
-import { deviceTimeZone } from './languages';
+import { useTimeZone } from './timeZone';
 import { useLanguage } from './useLanguage';
 
 /** The formatters bound to the user's language, digit style, and time zone. */
 export function useFormatters() {
   const language = useLanguage();
   const digits = usePreferencesStore((state) => state.digits);
+  const timeZone = useTimeZone();
   return useMemo(() => {
-    const context: FormatContext = { language, digits, timeZone: deviceTimeZone() };
+    const context: FormatContext = { language, digits, timeZone };
     return {
       context,
       number: (value: number, options?: Intl.NumberFormatOptions) =>
@@ -28,5 +29,5 @@ export function useFormatters() {
       date: (value: string | Date, length?: 'short' | 'long') => formatDate(value, context, length),
       dateTime: (value: string | Date) => formatDateTime(value, context),
     };
-  }, [language, digits]);
+  }, [language, digits, timeZone]);
 }

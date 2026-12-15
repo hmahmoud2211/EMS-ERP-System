@@ -201,7 +201,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Users Update Me
+         * @description The user's phone and preferences: language, time zone, and theme. Null clears one.
+         */
+        patch: operations["users_update_me"];
         trace?: never;
     };
     "/api/v1/me/password": {
@@ -1553,6 +1557,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/time-zones": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Settings List Time Zones
+         * @description The time zones to choose from, for anyone signed in. Each is accepted by `PATCH /me`.
+         */
+        get: operations["settings_list_time_zones"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2613,6 +2637,7 @@ export interface components {
             preferred_locale: components["schemas"]["Locale"] | null;
             /** Timezone */
             timezone: string | null;
+            theme_preference: components["schemas"]["ThemePreference"] | null;
             /** Must Change Password */
             must_change_password: boolean;
             /** Password Changed At */
@@ -2621,6 +2646,27 @@ export interface components {
             last_login_at: string | null;
             /** Mfa Enabled */
             mfa_enabled: boolean;
+            /** Version */
+            version: number;
+        };
+        /**
+         * MeUpdate
+         * @description What the user may change themselves: contact details and preferences (PERMISSIONS §2).
+         *
+         *     The name and the email address are the administrator's (D-068, D-083).
+         */
+        MeUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Phone */
+            phone?: string | null;
+            preferred_locale?: components["schemas"]["Locale"] | null;
+            /** Timezone */
+            timezone?: string | null;
+            theme_preference?: components["schemas"]["ThemePreference"] | null;
         };
         /**
          * MfaChallengeResponse
@@ -3343,6 +3389,20 @@ export interface components {
             name_ar?: string | null;
             /** Department Id */
             department_id?: string | null;
+        };
+        /**
+         * ThemePreference
+         * @description The app's appearance; `system` follows the device (DESIGN_SYSTEM §2).
+         * @enum {string}
+         */
+        ThemePreference: "light" | "dark" | "system";
+        /** TimeZoneList */
+        TimeZoneList: {
+            /**
+             * Items
+             * @description IANA names such as Africa/Cairo, sorted, with UTC
+             */
+            items: string[];
         };
         /** TokenResponse */
         TokenResponse: {
@@ -4445,6 +4505,93 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    users_update_me: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MeUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MeRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -12452,6 +12599,80 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BootstrapRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    settings_list_time_zones: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TimeZoneList"];
                 };
             };
             /** @description Bad Request */

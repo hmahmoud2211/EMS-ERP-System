@@ -10,9 +10,11 @@ import {
 import { ROUTES } from '@/config/routes';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useAuthStore } from '@/stores/authStore';
-import { useTheme } from '@/theme';
 
 import { useActiveOrganization } from './useActiveOrganization';
+import { useStackHeader } from './useStackHeader';
+
+const NO_HEADER = { headerShown: false };
 
 /**
  * Everything behind sign-in (MODULE_REGISTRY §3): no session goes to sign-in, nothing shows
@@ -24,7 +26,7 @@ export function ProtectedRoute() {
   const upgradeRequired = useAuthStore((state) => state.upgradeRequired);
   const bootstrap = useBootstrapQuery();
   const pathname = usePathname();
-  const { colors } = useTheme();
+  const header = useStackHeader();
   useActiveOrganization(bootstrap);
   if (status === 'signedOut') return <Redirect href={ROUTES.login} />;
   if (status === 'unreachable') return <Redirect href={ROUTES.startup} />;
@@ -42,9 +44,10 @@ export function ProtectedRoute() {
     if (mustChange && !onChangeScreen) return <Redirect href={ROUTES.changePasswordRequired} />;
     if (!mustChange && onChangeScreen) return <Redirect href={ROUTES.home} />;
     return (
-      <Stack
-        screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors.background } }}
-      />
+      <Stack screenOptions={header}>
+        <Stack.Screen name="(tabs)" options={NO_HEADER} />
+        <Stack.Screen name="change-password-required" options={NO_HEADER} />
+      </Stack>
     );
   }
   if (bootstrap.error) {
