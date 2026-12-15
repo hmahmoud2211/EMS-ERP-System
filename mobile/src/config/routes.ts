@@ -19,6 +19,10 @@ export const ROUTES = {
   about: '/about',
   preferences: '/settings/preferences',
   timeZone: '/settings/preferences/time-zone',
+  security: '/settings/security',
+  changePassword: '/settings/security/password',
+  twoStep: '/settings/security/two-step',
+  sessions: '/settings/security/sessions',
 } as const;
 
 export type AppRoute = (typeof ROUTES)[keyof typeof ROUTES];

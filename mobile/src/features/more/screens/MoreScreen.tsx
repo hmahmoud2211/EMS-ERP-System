@@ -60,6 +60,11 @@ export function MoreScreen() {
           icon="tune-variant"
           onPress={more.openPreferences}
         />
+        <ListItem
+          title={t('security.title')}
+          icon="shield-account-outline"
+          onPress={more.openSecurity}
+        />
       </ListGroup>
       <ListGroup title={t('more.workspace')}>{more.workspace.map(moduleRow)}</ListGroup>
       <ListGroup title={t('more.administration')}>{more.administration.map(moduleRow)}</ListGroup>

@@ -27,6 +27,7 @@ export const APP_ICONS = [
   'office-building-outline',
   'open-in-new',
   'pencil-outline',
+  'share-variant',
   'shield-account-outline',
   'sitemap-outline',
   'tablet',

@@ -1,0 +1,23 @@
+import { router } from 'expo-router';
+import { useTranslation } from 'react-i18next';
+
+import { ROUTES } from '@/config/routes';
+import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
+import { useFormatters } from '@/localization';
+
+/** Security (SCREEN_INVENTORY §2): the password, two-step verification, and signed-in devices. */
+export function useSecurityScreen() {
+  const { t } = useTranslation();
+  const format = useFormatters();
+  const user = useBootstrapQuery().data?.user;
+  if (!user) return null;
+  return {
+    passwordChanged: user.password_changed_at
+      ? t('security.passwordChanged', { date: format.date(user.password_changed_at) })
+      : undefined,
+    mfa: t(user.mfa_enabled ? 'security.mfa.on' : 'security.mfa.off'),
+    openPassword: () => router.push(ROUTES.changePassword),
+    openTwoStep: () => router.push(ROUTES.twoStep),
+    openSessions: () => router.push(ROUTES.sessions),
+  };
+}

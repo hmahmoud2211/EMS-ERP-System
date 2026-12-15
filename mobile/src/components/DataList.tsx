@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
 
-import type { InfiniteListQuery } from '@/api';
+import type { DataListQuery } from '@/api';
 import { createStyles, useTheme } from '@/theme';
 
 import { AppButton } from './AppButton';
@@ -12,21 +12,6 @@ import { EmptyState, type EmptyStateProps } from './states/EmptyState';
 import { ErrorState } from './states/ErrorState';
 import { ListSkeleton } from './states/ListSkeleton';
 import { OfflineState } from './states/OfflineState';
-
-/**
- * What a list shows: a cursor-paged query from `useInfiniteListQuery`, or a whole list the API
- * returns at once, given as one page (`hasNextPage: false`).
- */
-export type DataListQuery<Item> = Pick<
-  InfiniteListQuery<Item>,
-  'items' | 'isPending' | 'fetchStatus' | 'isError' | 'error' | 'isRefetching'
-> & {
-  refetch: () => unknown;
-  hasNextPage: boolean;
-  isFetchingNextPage: boolean;
-  isFetchNextPageError: boolean;
-  fetchNextPage: () => unknown;
-};
 
 export interface DataListProps<Item> {
   query: DataListQuery<Item>;

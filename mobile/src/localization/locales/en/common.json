@@ -233,5 +233,69 @@
     "deviceTimeZone": "This device's time zone ({{zone}})",
     "searchTimeZones": "Search time zones",
     "saved": "Saved"
+  },
+  "security": {
+    "title": "Security",
+    "password": "Password",
+    "passwordChanged": "Changed {{date}}",
+    "passwordIntro": "Other devices signed in to your account will be signed out.",
+    "mfa": {
+      "title": "Two-step verification",
+      "intro": "Signing in asks for a code from an authenticator app as well as your password.",
+      "on": "On",
+      "off": "Off",
+      "status": "Status",
+      "codesLeft": "Recovery codes left",
+      "requiredTitle": "Set up two-step verification",
+      "requiredMessage": "Your role requires it. Until it is on, most of the app stays closed to you.",
+      "setupTitle": "Set up an authenticator app",
+      "passwordStep": "Enter your password to start.",
+      "continue": "Continue",
+      "keyTitle": "1. Add your account to the app",
+      "keyStep": "Open the setup in your authenticator app, such as Google Authenticator or Microsoft Authenticator.",
+      "openApp": "Open in authenticator app",
+      "keyByHand": "Or enter this key in the app by hand:",
+      "keyLabel": "Setup key",
+      "noAuthenticator": "No app on this device opened the setup. Enter the key by hand.",
+      "codeTitle": "2. Enter the code the app shows",
+      "code": "Code",
+      "codeHelper": "6 digits; a new one appears every 30 seconds.",
+      "codeInvalid": "Enter the 6 digits from the app.",
+      "turnOn": "Turn on",
+      "replace": "Replace recovery codes",
+      "replaceTitle": "Replace your recovery codes?",
+      "replaceMessage": "Your current recovery codes stop working.",
+      "turnOff": "Turn off two-step verification",
+      "turnOffTitle": "Turn off two-step verification?",
+      "turnOffMessage": "Signing in will ask only for your password, and your recovery codes stop working.",
+      "turnedOff": "Two-step verification is off."
+    },
+    "codes": {
+      "title": "Save your recovery codes",
+      "message": "Each code signs you in once without the app, if you lose your phone. They are shown only now.",
+      "listTitle": "Recovery codes",
+      "share": "Save to…",
+      "done": "I've saved them"
+    },
+    "sessions": {
+      "title": "Signed-in devices",
+      "intro": "Sign out a device you don't recognize, then change your password.",
+      "thisDevice": "This device",
+      "lastActive": "Last active {{when}}",
+      "platforms": {
+        "ios": "iPhone or iPad",
+        "android": "Android device"
+      },
+      "unknownDevice": "Unknown device",
+      "end": "Sign out",
+      "endHint": "Signs this device out",
+      "endTitle": "Sign this device out?",
+      "endMessage": "{{device}} will need to sign in again.",
+      "ended": "{{device}} was signed out.",
+      "endOthers": "Sign out all other devices",
+      "endOthersTitle": "Sign out all other devices?",
+      "endOthersMessage": "Every other device will need to sign in again. This one stays signed in.",
+      "othersEnded": "All other devices were signed out."
+    }
   }
 }

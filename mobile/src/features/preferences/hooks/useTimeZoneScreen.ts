@@ -2,8 +2,8 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { apiErrorMessage } from '@/api';
-import { type DataListQuery, useToast } from '@/components';
+import { apiErrorMessage, wholeListQuery } from '@/api';
+import { useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useUpdateMeMutation } from '@/hooks/useUpdateMeMutation';
@@ -23,14 +23,7 @@ export function useTimeZoneScreen() {
   const zones = useTimeZonesQuery();
   const current = useBootstrapQuery().data?.user.timezone ?? null;
   const update = useUpdateMeMutation();
-  const query: DataListQuery<string> = {
-    ...zones,
-    items: filterTimeZones(zones.data?.items ?? [], search),
-    hasNextPage: false,
-    isFetchingNextPage: false,
-    isFetchNextPageError: false,
-    fetchNextPage: () => undefined,
-  };
+  const query = wholeListQuery(zones, filterTimeZones(zones.data?.items ?? [], search));
   const choose = (timezone: string | null) => {
     if (update.isPending) return;
     update
