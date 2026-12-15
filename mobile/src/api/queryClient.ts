@@ -27,3 +27,6 @@ export function createQueryClient(): QueryClient {
     },
   });
 }
+
+/** The app's one cache: the session clears it on sign-out and on a change of organization. */
+export const queryClient = createQueryClient();

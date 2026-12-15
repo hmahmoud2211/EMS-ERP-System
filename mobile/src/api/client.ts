@@ -25,6 +25,8 @@ export interface ApiClient {
   http: AxiosInstance;
   /** Connects the session and the app's handlers; returns the disconnect. */
   connect(binding: ApiBinding): () => void;
+  /** Renews the access token, sharing a refresh already under way (used at start). */
+  refresh(): Promise<string | null>;
 }
 
 // Answers after which the session can't continue (SECURITY §3.5).
@@ -92,6 +94,7 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
 
   return {
     http,
+    refresh,
     connect(next) {
       binding = next;
       return () => {

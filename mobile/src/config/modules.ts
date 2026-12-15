@@ -1,0 +1,42 @@
+import type { AppIconName } from '@/components/AppIcon';
+import type { TranslationKey } from '@/localization';
+
+import type { AppRoute } from './routes';
+
+/** MODULE_REGISTRY §2: where a module appears and in what order. */
+export const NAVIGATION_CATEGORIES = {
+  people: 10,
+  commercial: 20,
+  projects: 30,
+  operations: 40,
+  finance: 50,
+  insights: 60,
+  self_service: 10,
+  workspace: 20,
+  administration: 90,
+} as const;
+
+export type NavigationCategory = keyof typeof NAVIGATION_CATEGORIES;
+export type ModulePlacement = 'work' | 'more' | 'admin';
+
+/** One module's presentation (MODULE_REGISTRY §1). Whether it shows is the API's to say. */
+export interface ModuleEntry {
+  /** The canonical module id (MODULE_REGISTRY §4), as the bootstrap lists it. */
+  id: string;
+  /** A translation key, such as `modules.users.title`. */
+  titleKey: TranslationKey;
+  icon: AppIconName;
+  route: AppRoute;
+  /** Any one of these opens the module. */
+  entryPermissions: readonly string[];
+  featureFlag?: string;
+  category: NavigationCategory;
+  order: number;
+  placement: ModulePlacement;
+}
+
+/**
+ * The allowlist of modules the app can show. An entry is added with the module's first screen
+ * (MODULE_REGISTRY §6), so no entry ever leads to a missing screen.
+ */
+export const MODULES: readonly ModuleEntry[] = [];
