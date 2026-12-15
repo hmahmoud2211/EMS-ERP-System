@@ -21,6 +21,7 @@ from app.shared.services.notification_types import (
 )
 from app.shared.services.numbering import NumberingRegistry
 from app.shared.services.outbox import EventRegistry
+from app.shared.services.postings import PostingRegistry
 from app.shared.services.search import SearchRegistry
 
 if TYPE_CHECKING:
@@ -70,6 +71,8 @@ class ModuleRegistry:
     events: EventRegistry = field(default_factory=EventRegistry)
     # Each module's numbered document types, with their default formats (D-088).
     numbering: NumberingRegistry = field(default_factory=NumberingRegistry)
+    # Each module's kinds of ledger postings (D-095).
+    postings: PostingRegistry = field(default_factory=PostingRegistry)
     # Each module's approvable entity types and approver resolvers (D-089).
     approvals: ApprovalRegistry = field(default_factory=ApprovalRegistry)
     # Each module's beat jobs, by name (D-089).

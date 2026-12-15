@@ -35,6 +35,18 @@ STRUCTURE_ADMIN: Final = (
     "organizations.positions.manage",
 )
 COST_CENTERS: Final = "organizations.cost_centers.manage"
+FINANCE_VIEWS: Final = (
+    "finance.view",
+    "finance.accounts.view",
+    "finance.analytic_accounts.view",
+    "finance.journal_entries.view",
+)
+# What the accountant does daily. Reversing, locking, and the setup are the finance manager's.
+LEDGER_WRITES: Final = (
+    "finance.journal_entries.create",
+    "finance.journal_entries.post",
+    "finance.exchange_rates.manage",
+)
 STAFF_ADMIN: Final = (
     "employees.directory.view",
     "employees.view",
@@ -84,6 +96,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "approvals.workflows.view",
             "documents.view",
             CONFIDENTIAL,
+            *FINANCE_VIEWS,
         ),
     ),
     "general_manager": (
@@ -102,6 +115,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "approvals.workflows.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
+            *FINANCE_VIEWS,
         ),
     ),
     "department_manager": (
@@ -160,9 +174,19 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             COST_CENTERS,
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
+            *FINANCE_VIEWS,
+            *LEDGER_WRITES,
+            "finance.accounts.manage",
+            "finance.fiscal_years.manage",
+            "finance.periods.lock",
+            "finance.journal_entries.reverse",
         ),
     ),
-    "accountant": (True, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
+    "accountant": (
+        True,
+        "internal",
+        at(ORG, "organizations.view", *DOCUMENT_WRITES, *FINANCE_VIEWS, *LEDGER_WRITES),
+    ),
     "sales_manager": (
         False,
         "internal",
@@ -232,6 +256,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "documents.view",
             CONFIDENTIAL,
             "documents.restricted.view",
+            *FINANCE_VIEWS,
         ),
     ),
     "external_customer": (False, "external_customer", {}),

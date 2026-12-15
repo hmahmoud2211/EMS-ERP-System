@@ -117,6 +117,7 @@ These names are canonical and are referenced by [BUSINESS_WORKFLOWS.md](BUSINESS
 | `restaurant_subsidy` | restaurant (only if `restaurant.finance_integration` is on) | staff welfare expense | `employee_payable` / payable to the restaurant | cost center | 9 |
 | `opening_balance` | finance (import) | various | various, with `opening_balance_equity` as the balancing line | — | 7 |
 | `manual` | finance (journal entry screen) | user-defined | user-defined | as entered | 2 / 7 |
+| `reversal` | finance (§4), for any posted entry | what the original credited | what the original debited | as on the original | 2 / 7 |
 
 Adding a posting kind requires a new entry here, a registered posting provider, and financial integrity tests.
 

@@ -1,0 +1,64 @@
+{
+  "permissions": {
+    "finance": {
+      "view": "View finance: journals, fiscal years, exchange rates, partners, and the settings",
+      "accounts": {
+        "view": "View the chart of accounts and what each account role stands for",
+        "manage": "Manage the chart of accounts, the account roles, and the journals"
+      },
+      "fiscal_years": {
+        "manage": "Create fiscal years, and delete unused ones"
+      },
+      "periods": {
+        "lock": "Lock and unlock accounting periods"
+      },
+      "exchange_rates": {
+        "manage": "Enter exchange rates to the base currency"
+      },
+      "journal_entries": {
+        "view": "View journal entries",
+        "create": "Prepare manual journal entries",
+        "post": "Post journal entries to the ledger",
+        "reverse": "Reverse posted journal entries"
+      },
+      "analytic_accounts": {
+        "view": "View analytic accounts"
+      },
+      "settings": {
+        "manage": "Change the finance settings, such as the dual-control amount"
+      }
+    }
+  },
+  "errors": {
+    "finance": {
+      "hierarchy_cycle": "An account can't be under itself or under one of its own.",
+      "parent_inactive": "The account above it is inactive. Activate that one first.",
+      "active_dependents": "Active accounts are under it, or an account role stands for it. Change those first.",
+      "account_in_use": "Entries already use this account, so its currency and whether it takes entries can't change.",
+      "default_journal": "This is the default journal of its type. Make another one the default first.",
+      "journal_code_fixed": "Entries are already numbered with this journal's code, so it can't change.",
+      "fiscal_year_overlaps": "Some of these days already belong to another fiscal year.",
+      "no_period": "No fiscal year covers this date. Create the fiscal year first.",
+      "unbalanced_entry": "The entry doesn't balance: its debits must equal its credits.",
+      "exchange_rate_missing": "There is no exchange rate for this date. Enter it first.",
+      "account_role_unmapped": "An account role this posting needs has no account yet.",
+      "journal_missing": "There is no default journal for this kind of posting.",
+      "dimension_missing": "This kind of posting needs a cost center, an analytic account, or a partner.",
+      "dual_control": "You prepared this entry, so somebody else must post it.",
+      "is_a_reversal": "This entry is itself a reversal and can't be reversed. Post a new entry instead.",
+      "has_source": "Another module's document made this entry. Correct or cancel the document instead.",
+      "parent_postable": "This account takes entries, so no account can be under it.",
+      "parent_type": "It must have the type of the account above it.",
+      "has_children": "Accounts are under it, so it can't take entries itself.",
+      "not_postable": "This account doesn't take entries. Choose one of those under it.",
+      "other_currency": "This account takes only {currency}.",
+      "too_precise": "This currency has at most {decimal_places} decimal places.",
+      "totals_differ": "Debits are {debit} {currency} and credits are {credit} {currency}.",
+      "no_rate": "There is no exchange rate for {currency} on {date}.",
+      "no_default_journal": "There is no default journal of the type {type}.",
+      "role_without_account": "The account role {role} has no account.",
+      "rate_of_base": "This is the base currency. Its rate is always 1.",
+      "one_side": "A line is either a debit or a credit, not both."
+    }
+  }
+}

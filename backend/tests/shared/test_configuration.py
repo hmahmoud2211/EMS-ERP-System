@@ -56,6 +56,7 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "module.calendar": False,
         "module.search": False,
         "module.documents": False,
+        "module.finance": False,
         "module.notifications": False,
         "notifications.email": True,
         # Off until the owner chooses a push gateway (Q-018).

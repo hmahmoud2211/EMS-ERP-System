@@ -54,4 +54,7 @@ def test_step_up_routes_are_marked_in_openapi(settings: Settings) -> None:
         "access_create_role_assignment",
         "access_revoke_role_assignment",
         "settings_update_password_policy",
+        "finance_lock_accounting_period",
+        "finance_unlock_accounting_period",
+        "finance_update_finance_settings",
     }
