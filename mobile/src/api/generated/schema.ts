@@ -3102,6 +3102,26 @@ export interface paths {
         patch: operations["calendar_update_holiday"];
         trace?: never;
     };
+    "/api/v1/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search List Matches
+         * @description Finds only what the caller may open in each module, in the modules that are on.
+         */
+        get: operations["search_list_matches"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -7032,6 +7052,34 @@ export interface components {
             requires_mfa?: boolean | null;
             /** Permissions */
             permissions?: components["schemas"]["RoleGrant"][] | null;
+        };
+        /** SearchResult */
+        SearchResult: {
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Entity Id
+             * Format: uuid
+             */
+            entity_id: string;
+            /** Title */
+            title: string;
+            /** Subtitle */
+            subtitle: string | null;
+            /** Starts At */
+            starts_at: string | null;
+            /** Link */
+            link: string;
+        };
+        /**
+         * SearchResults
+         * @description The best matches first. There is no next page: each module's own list has the rest.
+         */
+        SearchResults: {
+            /** Items */
+            items: components["schemas"]["SearchResult"][];
+            /** Has More */
+            has_more: boolean;
         };
         /** SecurityEventRead */
         SecurityEventRead: {
@@ -26686,6 +26734,89 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    search_list_matches: {
+        parameters: {
+            query: {
+                /** @description Only these types, such as `documents.document` */
+                entity_type?: string[] | null;
+                limit?: number;
+                /** @description Words, or parts of them, that a record must all have */
+                q: string;
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SearchResults"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
