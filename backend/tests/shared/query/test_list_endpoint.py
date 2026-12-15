@@ -82,6 +82,8 @@ async def test_total_appears_only_when_requested(
     await query_items.create_batch(db_session, 2)
     response = await client.get("/api/v1/fixture-items", params={"include_total": "true"})
     assert response.json()["page"]["total"] == 2
+    without = await client.get("/api/v1/fixture-items")
+    assert "total" not in without.json()["page"]
 
 
 async def test_invalid_parameters_and_cursors_return_the_envelope(

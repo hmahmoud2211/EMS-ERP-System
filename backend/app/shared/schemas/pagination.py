@@ -2,7 +2,7 @@
 
 from typing import Any, Self
 
-from pydantic import BaseModel, SerializationInfo, SerializerFunctionWrapHandler, model_serializer
+from pydantic import BaseModel, Field
 
 from app.shared.services.query.pagination import Page
 
@@ -11,17 +11,9 @@ class PageInfo(BaseModel):
     limit: int
     next_cursor: str | None
     has_more: bool
-    total: int | None = None
-
-    @model_serializer(mode="wrap")
-    def _omit_absent_total(
-        self, handler: SerializerFunctionWrapHandler, _: SerializationInfo
-    ) -> dict[str, Any]:
-        """`total` appears only when the client asked for it with include_total=true."""
-        data: dict[str, Any] = handler(self)
-        if self.total is None:
-            data.pop("total", None)
-        return data
+    # Only when the client asked for it with include_total=true. `exclude_if` keeps the schema
+    # typed in OpenAPI, where a wrapping serializer would make it an untyped object.
+    total: int | None = Field(default=None, exclude_if=lambda total: total is None)
 
 
 class ListResponse[ItemT: BaseModel](BaseModel):
