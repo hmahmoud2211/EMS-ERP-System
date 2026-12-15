@@ -315,12 +315,15 @@ async def test_without_a_key_every_request_runs(
     assert await _stored_keys(db_engine, caller) == []
 
 
+@pytest.mark.parametrize(
+    "path", ["/api/v1/probes/widgets", "/api/v1/probes/unsupported", "/api/v1/probes/public"]
+)
 async def test_a_malformed_key_is_refused_before_anything_runs(
-    client: httpx.AsyncClient, probe: Probe, db_engine: AsyncEngine
+    client: httpx.AsyncClient, probe: Probe, db_engine: AsyncEngine, path: str
 ) -> None:
     caller = probe.caller()
     response = await client.post(
-        "/api/v1/probes/widgets",
+        path,
         json={"code": probe.code("K")},
         headers=_keyed(caller, "not-a-uuid"),
     )
