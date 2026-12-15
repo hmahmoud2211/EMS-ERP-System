@@ -183,7 +183,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `permissions`         | its permission identifiers and descriptions (synced to the DB)                                                    | `access`           |
 | `routers`             | its API router                                                                                                    | `api/v1/router.py` |
 | `events`              | its event types with their payload models, and handlers for other modules' types (D-087)                          | outbox dispatcher    |
-| `numbering`           | its numbered document types, each with a default number format and whether it is gapless (D-088)                 | `settings` (sequences) |
+| `numbering`           | its numbered document types, each with a default number format, whether it is gapless, and whether each series counts on its own (D-088, D-095) | `settings` (sequences) |
 | `approvals`           | its approvable entity types, each with the hook that hears every outcome and the facts conditions may test, and its approver resolvers, such as `projects.project_manager` (D-089) | `approvals`        |
 | `usage_checks`        | checks that a lower module's record is still in use, under targets such as `organizations.department` (registered by `employees`, D-058) | the owning module, before it deactivates a record |
 | `authenticator`       | the function that turns a bearer token into a principal (registered by `auth`, D-063) | every protected route |
@@ -195,7 +195,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `search`              | its searchable record types (`SearchSource`): the app route, the statement its own list runs for the caller, and how a record shows (D-094) | `search`           |
 | `report_definitions`  | report types, their parameters, and the permissions required                                                      | `reporting`        |
 | `ai_tools`            | read-only, permission-aware query tools                                                                           | `ai_assistant`     |
-| `posting_providers`   | builders that turn source documents into accounting postings                                                      | `finance`          |
+| `postings`            | the kinds of posting it makes, under their names in ACCOUNTING_RULES §5: the journal type each goes to, and the dimensions it needs (D-095) | `finance`          |
 | `notifications`       | its notification types: the event, who hears of it, the app route, and the default channels; `notifications` sets the sink that records them (D-091) | outbox dispatcher, `notifications` |
 | `files`               | what uploads are for, each purpose with its allowed file types, and who may read the files of its records (D-092) | the upload service, `/files` downloads |
 | `token_verifier`      | the function that checks an access token that arrives in a message (registered by `auth`, D-091) | the WebSocket |
@@ -252,7 +252,8 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Files (presigned URLs, inspection, scanning, download history)  | `shared/services/files/` (D-092), `integrations/object_storage.py`, `integrations/clamav.py`, `modules/documents` (the `/files` API) | 2 (built) |
 | Working days, hours, and holidays                              | `modules/calendar/interface.py` (`work_schedule`, D-093)          | 2 (built) |
 | Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087), `shared/services/jobs.py` (module jobs, D-089) | 2 (built) |
-| Accounting posting interface                                   | `modules/finance/interface.py`                                  | 2     |
+| Accounting posting interface                                   | `modules/finance/interface.py`, `shared/services/postings.py` (kinds) (D-095) | 2 (built) |
+| Trees (materialized paths)                                     | `shared/services/tree.py`: departments, cost centers, accounts (D-095) | 2 (built) |
 
 ## 7. Module Dependency Graph
 
@@ -437,13 +438,14 @@ The ledger design is in [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md).
 
 **Posting**
 
-- `finance.interface.post(source_ref, posting_kind, lines, idempotency)` is the **only** way to create posted entries.
+- `finance.interface.post(session, organization_id, source, kind, …)` is the **only** way for another module to post an entry. Entries made by hand go through the same service (D-095).
 - It checks the balance, the period lock, the accounts, and the dimensions.
 - It is idempotent on `(source_type, source_id, posting_kind)`.
+- Triggers check the balance and the period again, whoever writes to the tables.
 
 **Corrections**
 
-- Posted entries are immutable and are corrected only by reversing entries.
+- Posted entries are immutable, by triggers too, and are corrected only by reversing entries.
 
 **Analytic dimensions**
 
@@ -455,7 +457,7 @@ The ledger design is in [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md).
 - `stock_moves` is the immutable movement ledger. Every receipt, issue, transfer, adjustment, or return creates moves, and moves are never edited.
 - `stock_quants` holds the current quantity for each `(product, location, lot/serial)`, updated in the same transaction under `FOR UPDATE`. A check constraint enforces `quantity >= 0` unless an audited negative-stock exception exists, which requires `inventory.negative_stock_exceptions`.
 - `stock_reservations` holds stock against a source document (a project or a maintenance work order). Available quantity is on hand minus reserved.
-- Valuation (requirements §15 requires a configurable method approved by accounting) posts through `posting_providers`. The method is an open owner question (Q-list in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)).
+- Valuation (requirements §15 requires a configurable method approved by accounting) posts through `finance.interface`. The method is an open owner question (Q-list in [PROJECT_CONTEXT.md](PROJECT_CONTEXT.md)).
 - Serialized equipment carries `serial_numbers` with their history: procurement → stock → installation (`installed_equipment` in maintenance) → warranty → service → replacement.
 
 ## 13. AI Assistant Architecture (D-031, Phase 10)

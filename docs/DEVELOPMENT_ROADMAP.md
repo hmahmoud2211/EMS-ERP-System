@@ -126,7 +126,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P2-06 | Must | Documents: folders, versions, presigned upload and download, MIME sniffing, size limits, optional ClamAV, access logs, retention policies. **Done** (D-092), with `file` fields in forms. The production storage server stays a deployment choice (R-019). |
 | P2-07 | Must | Calendar: work calendars, holidays, company events. **Done** (D-093) |
 | P2-08 | Should | Global search across modules, showing only what the caller may open, with Arabic-aware matching that list searches share. **Done** (D-094) |
-| P2-09 | Must | Finance structures: currencies, exchange rates, fiscal years and periods (locking), chart of accounts and control-account roles, journals, manual journal entries, `finance.interface.post` with I-1 to I-10 tests, analytic accounts, finance partners, cost centers |
+| P2-09 | Must | Finance structures: currencies, exchange rates, fiscal years and periods (locking), chart of accounts and control-account roles, journals, manual journal entries, `finance.interface.post` with I-1 to I-10 tests, analytic accounts, finance partners, cost centers. **Done** (D-095) |
 | P2-10 | Must | Mobile: Requests tab, Notifications tab, documents, calendar, search; admin screens for workflows, request types, forms, sequences, notification types, calendars, cost centers, and finance setup |
 | P2-11 | Must | Phase gate: all workflow-engine tests, posting invariant tests, screenshots, docs |
 
@@ -136,7 +136,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 - [ ] Self-approval is rejected, and every approval action is audited.
 - [ ] Notifications are de-duplicated per event and recipient. Push and email previews contain no restricted data (tested).
 - [ ] Uploaded files are type-sniffed and size-limited. Access goes only through short-lived URLs. Access is logged.
-- [ ] Posting invariants I-1 to I-10 are tested, including concurrent duplicate posting.
+- [x] Posting invariants I-1 to I-10 are tested, including concurrent duplicate posting (P2-09).
 - [ ] Everything else matches the Phase 1 criteria pattern (permissions, isolation, CI green, simulator verification, docs, sign-off).
 
 ## 6. Phases 3–11: Scope and Acceptance Criteria

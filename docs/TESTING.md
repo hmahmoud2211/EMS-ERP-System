@@ -172,6 +172,12 @@ The migration tests use a second scratch database, `<name>_migrations_test`, so 
 - **Global search** (from P2-08, D-094):
   - `app/modules/search/tests/` installs every module with a source and switches all their flags on. `test_visibility.py` checks, source by source, that search finds exactly what the module's own list would show.
   - A module that adds a `SearchSource` adds its cases there, through the factories in its `tests` package. `tests/shared/test_search.py` covers the normalization, one form per case.
+- **Finance** (from P2-09, D-095):
+  - `app/modules/finance/tests/support.py` (`Books`, and `Ledger` for books that are ready to post to) makes accounts, journals, periods, rates, and entries directly. A `Line` is an account and a signed amount.
+  - The invariants of ACCOUNTING_RULES §1 each have their tests: `test_posting_api.py` and `test_reversal_api.py` by hand, `test_interface.py` for other modules' documents, `test_conversion.py` for rounding as plain functions, and `test_schema.py` for the constraints.
+  - `test_ledger_guards.py` writes to the tables directly, as code that skips the services would, and checks that the triggers refuse it.
+  - `test_concurrency.py` posts the same document several times at once, and locks a period while an entry goes into it. It commits for real. Nobody can delete a posted entry, so its cleanup connects as the owner of the tables and switches their triggers off for one transaction.
+  - A module that posts adds its kinds to ACCOUNTING_RULES §5: `tests/shared/test_postings.py` compares the two.
 - **Never run pytest beside another pytest run:** every session drops and recreates the same `<database>_test`, so a second run breaks the first one's database partway through.
 - **Keep the machine awake during a full run** (on macOS, `caffeinate -is scripts/ci/backend-checks.sh`). If it sleeps for longer than an access token lasts (15 minutes), the test that was running gets a correct `401` and fails.
 - **Concurrency rules** that use advisory locks (D-060): the transactional test session can't run two transactions at once, so a test checks that the change holds the right lock when it commits (`tests/support/locks.py`). PostgreSQL then makes a concurrent change wait.

@@ -2,6 +2,29 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P2-09, finance structures and the ledger
+
+On branch `feature/finance` (D-095).
+
+### Added
+
+- **The ledger:** journal entries in several currencies, balanced in the organization's own, numbered without gaps per journal and fiscal year, and posted into open periods only. A posted entry never changes: the database refuses it too. It is reversed by another entry.
+- **Two people for an entry:** whoever prepared one can't post it above the organization's dual-control amount, or at all while none is set (SoD-02).
+- **Structures:** the chart of accounts as a tree, which account each role stands for, journals, fiscal years with periods that can be locked, and exchange rates by day.
+- **Posting for other modules:** `finance.interface` posts and reverses a document's entry, once per document, and keeps analytic accounts and partners. Modules declare what they post on `registry.postings`.
+- **Cost centers,** as a tree, and each department's usual one.
+- **Currencies:** every currency that is legal tender, and which of them are in use.
+- **Document numbers by series,** such as each journal's.
+- **API:** `/accounts`, `/account-roles`, `/journals`, `/fiscal-years`, `/accounting-periods`, `/exchange-rates`, `/journal-entries`, `/analytic-accounts`, `/finance-partners`, `/finance-settings` (40 endpoints), `/cost-centers`, and `/currencies`.
+- **Permissions:** twelve for `finance`, `organizations.cost_centers.manage`, and `settings.currencies.manage`, granted to the role templates (PERMISSIONS §5.1).
+- **Flag:** `module.finance` (off until the Phase 2 gate).
+- **Tables:** `accounts`, `account_roles`, `journals`, `fiscal_years`, `accounting_periods`, `exchange_rates`, `finance_settings`, `analytic_accounts`, `finance_partners`, `journal_entries`, and `journal_lines` (migration `4711bdc13a19`, which adds the `btree_gist` extension), and `cost_centers` (`cd11181f30e2`).
+
+### Changed
+
+- Departments have a `cost_center`.
+- The synthetic seed adds cost centers, a labelled chart of accounts with every role mapped, the journals, this year's periods, and an accountant.
+
 ## 2026-12-15: P2-08, global search
 
 On branch `feature/search` (D-094).

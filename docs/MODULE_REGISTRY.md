@@ -164,7 +164,7 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 
 Each module declares its flags in code with their defaults (`registry.add_feature_flags`). `feature_flags` stores only the choices that differ: the deployment's and each organization's. The organization's choice wins, then the deployment's, then the default. The result is cached in Redis for 60 seconds and delivered in the bootstrap response. Flag keys are typed constants on both ends (D-074).
 
-Declared so far: `module.employees`, `auth.employee_id_login` and `auth.biometric_unlock` (P1-14); `module.approvals` (P2-03); `module.notifications`, `notifications.email`, and `notifications.push` (P2-05); `module.documents` and `documents.malware_scan` (P2-06); `module.calendar` (P2-07); and `module.search` (P2-08). The five Phase 2 module flags are off until the Phase 2 gate. The rest of this catalogue is declared by each module when it is built.
+Declared so far: `module.employees`, `auth.employee_id_login` and `auth.biometric_unlock` (P1-14); `module.approvals` (P2-03); `module.notifications`, `notifications.email`, and `notifications.push` (P2-05); `module.documents` and `documents.malware_scan` (P2-06); `module.calendar` (P2-07); `module.search` (P2-08); and `module.finance` (P2-09). The six Phase 2 module flags are off until the Phase 2 gate. The rest of this catalogue is declared by each module when it is built.
 
 ### Module Flags (`module.<id>`)
 

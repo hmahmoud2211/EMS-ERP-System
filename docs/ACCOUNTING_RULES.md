@@ -10,12 +10,12 @@
 
 | # | Invariant | Enforcement |
 |---|---|---|
-| I-1 | Every posted entry is **balanced**: Σ debit = Σ credit, in the base currency | `PostingService` check, plus a deferred constraint trigger at posting |
-| I-2 | Each line has exactly one side: debit or credit, never negative | `ck_journal_lines_one_side` |
+| I-1 | Every posted entry is **balanced**: Σ debit = Σ credit, in the base currency | `PostingService` check, plus a trigger at the moment of posting, which also needs at least two lines |
+| I-2 | Each line has exactly one side: debit or credit, never negative | `ck_journal_lines_one_side`. A tiny amount may convert to zero in the base currency; `amount_currency` is never zero, and its sign says the side. |
 | I-3 | Amounts are `Decimal` / `numeric(19,4)`. **No floats anywhere**, from the mobile app (decimal strings, D-004) through to the database. | Types, lint rule, tests |
-| I-4 | **Posted entries are immutable.** Corrections are made only through a linked reversal entry. | Update and delete trigger on posted rows |
-| I-5 | No posting into a `locked` or `closed` period | `PostingService` reads the period `FOR SHARE` |
-| I-6 | **Posting is idempotent**: one posted entry per `(organization_id, source_type, source_id, posting_kind)` | Unique partial index |
+| I-4 | **Posted entries are immutable.** Corrections are made only through a linked reversal entry. | Triggers on the entries and their lines: update, delete, and truncate |
+| I-5 | No posting into a `locked` or `closed` period | `PostingService` reads the period `FOR SHARE`, so locking it waits; the trigger checks it again |
+| I-6 | **Posting is idempotent**: one posted entry per `(organization_id, source_type, source_id, posting_kind)` | A lock on the posting key, plus a unique partial index over `posted` entries. A reversed one makes room for its correction. |
 | I-7 | A source document and its posting commit **atomically** | One transaction (ARCHITECTURE §6.5) |
 | I-8 | Only postable (leaf) accounts receive lines. Each account's currency restriction is respected. | `PostingService` validation |
 | I-9 | Every posting carries its dimensions: cost center, analytic account, finance partner where applicable | Required by each posting kind (§5) |
@@ -31,7 +31,7 @@ The chart of accounts is **configurable per organization**.
 
 ### Required control accounts
 
-Every organization must map an account to each **role** below before it can post. Posting providers look accounts up by role, never by hardcoded code.
+Posting providers look accounts up by **role**, never by a hardcoded code. An organization maps an account to each role its postings use. A posting that names a role without an account fails with `finance.account_role_unmapped`, which lists what is missing (D-095).
 
 | Role key | Purpose |
 |---|---|
@@ -56,37 +56,46 @@ Every organization must map an account to each **role** below before it can post
 ## 3. The Posting Interface
 
 ```python
-# backend/app/modules/finance/interface.py (sketch)
-def post(
-    session: Session,
-    *,
+# backend/app/modules/finance/interface.py (as built, D-095)
+async def post(
+    session: AsyncSession,
     organization_id: UUID,
-    source: SourceRef,            # (source_type, source_id)
-    posting_kind: PostingKind,    # an enum from §5
+    source: SourceRef,             # SourceRef("procurement.goods_receipt", receipt.id)
+    kind: PostingKind,             # declared on registry.postings, under its name in §5
+    *,
     entry_date: date,
-    lines: Sequence[PostingLine], # account_role or account_id, side, Decimal amount, currency, dimensions
+    lines: Sequence[PostingLine],  # debit(...) and credit(...): a role or an account id, a Decimal
+                                   # amount, its currency, and the dimensions
     description: str,
-    prepared_by: UUID,
-) -> PostedEntryRef: ...
+    prepared_by: UUID | None,      # None: the system
+) -> EntryRef: ...                 # id, number, entry_date
+
+async def reverse(
+    session, organization_id, source, kind, *, reason, reversed_by, on=None
+) -> EntryRef | None: ...          # None when nothing of the source is posted
 ```
 
-The interface does the following, in order. Any failure raises a typed error and rolls back the caller's transaction.
+The interface does the following, in order. Any failure raises a typed error and rolls back the caller's transaction. It never commits (I-7).
 
-1. If an entry already exists for the posting key, it is returned unchanged (**idempotent replay**).
-2. The accounting period is resolved from `entry_date`, and the call is rejected with `period_locked` if that period is locked or closed.
-3. Account roles are resolved to accounts, and each account is checked to be postable and to allow the currency.
-4. Each line is converted to the base currency using the exchange rate for `entry_date` (§7). Amounts are rounded to the currency's minor units (§9).
-5. Balance is checked: `finance.unbalanced_entry` if it fails.
-6. A gapless entry number is allocated, and the entry and its lines are inserted as `posted`.
-7. The audit event `finance.journal_entry.posted` and the outbox event `finance.entry_posted` are written.
+1. If the document already has a posted entry of this kind, that entry is returned unchanged (**idempotent replay**). Two transactions asking at once take turns.
+2. The default journal of the kind's type is found (`finance.journal_missing`), and account roles are resolved to accounts (`finance.account_role_unmapped`).
+3. The kind's required dimensions are checked: at least one line names each (`finance.dimension_missing`).
+4. The accounting period of `entry_date` must exist (`finance.no_period`) and be open (`period_locked`). It can't be locked until the transaction ends.
+5. Each line is checked: its account is active, postable, and takes the currency; its currency is active, and its amount has no more decimals than that currency; its dimensions exist and are active.
+6. Each line is converted to the base currency at the rate of `entry_date` (§7, `finance.exchange_rate_missing`), and rounded (§9).
+7. Balance is checked: `finance.unbalanced_entry` if it fails.
+8. A gapless number is taken from the journal's series, and the entry becomes `posted`.
+9. The audit event `finance.journal_entry.posted` and the outbox event of the same name are written.
 
-Manual journal entries use the same service. They follow `draft → posted`, and **SoD-02** applies above the dual-control threshold.
+Manual journal entries use the same service. They follow `draft → posted`, and **SoD-02** applies above the dual-control amount, or to every entry while the organization has set none. Only whoever prepared a draft changes it.
 
 ## 4. Reversals and Corrections
 
 - `reverse(entry_id, reason, reversal_date)` creates a new entry with the debits and credits swapped. It sets `reversal_of_id`, and moves the original to `reversed`, which is the only update allowed on a posted entry.
-- The reversal date must fall in an open period. If the original period is locked, the reversal is posted in the current open period.
-- Reversal is idempotent per original entry.
+- The reversal uses the original's rates, so the two add up to nothing whatever the rates are by then.
+- The reversal date must fall in an open period, and never before the original's. Without one, it is the original's date while that period is open, and today's otherwise.
+- Reversal is idempotent per original entry. A reversal isn't reversed itself: the entry is posted again.
+- An entry that another module posted is reversed through that module, so its document knows.
 - Source documents are corrected by **reversing and re-posting**, never by editing: credit notes, purchase returns, payroll correction runs.
 
 ## 5. Posting Kinds Catalogue
@@ -119,7 +128,7 @@ These names are canonical and are referenced by [BUSINESS_WORKFLOWS.md](BUSINESS
 | `manual` | finance (journal entry screen) | user-defined | user-defined | as entered | 2 / 7 |
 | `reversal` | finance (§4), for any posted entry | what the original credited | what the original debited | as on the original | 2 / 7 |
 
-Adding a posting kind requires a new entry here, a registered posting provider, and financial integrity tests.
+Adding a posting kind requires a new entry here, the same name on `registry.postings`, and financial integrity tests.
 
 ## 6. Commitments vs Actuals (No Double Counting)
 
@@ -137,7 +146,7 @@ When a purchase-order line is received, its committed amount drops by exactly th
 
 - **Base currency:** each organization has one (default **EGP**). Transactions may be in any active currency (EGP, SAR, OMR, USD, EUR, plus configured ones).
 - **What each line stores:** the transaction currency amount (`amount_currency`) and the base-currency debit or credit, converted at the `exchange_rates` rate for the entry date.
-- **Missing rates:** if no rate exists for the date, posting fails with `exchange_rate_missing`. The system **never** substitutes a guessed rate.
+- **Missing rates:** if no rate exists for the date, posting fails with `finance.exchange_rate_missing`. The system **never** substitutes a guessed rate.
 - **Realized FX differences:** when a payment settles an invoice at a different rate, the difference is posted to `fx_gain` / `fx_loss`.
 - **Unrealized FX revaluation:** at period end, open foreign-currency receivables, payables, and bank balances are revalued through `fx_revaluation`, which the next period reverses. Whether to apply this policy is an accountant decision (Q-list).
 - **Rate precision:** exchange rates are stored as `numeric(18,8)`.
@@ -156,6 +165,7 @@ When a purchase-order line is received, its committed amount drops by exactly th
 - Calculations use Python `Decimal` with enough precision (a context of at least 28 digits).
 - Amounts are rounded to the currency's minor units (`currencies.minor_units`) **at line level**, using **ROUND_HALF_UP**, unless the accountant specifies otherwise (Q-list).
 - Any residual difference from multi-line allocation (payroll allocation, landed cost, FX) goes to the last line or to the `rounding` account, so that I-1 holds.
+- **Converting an entry (D-095):** where the lines of one currency balance, the difference that rounding leaves goes to the last line of that currency that can take it and stay on its side. Where they don't balance on their own, as in an exchange between two currencies, the difference is real: it needs a line of its own (`fx_gain`, `fx_loss`, or `rounding`).
 - The mobile app never computes posted amounts. It shows server values, sent as decimal strings.
 
 ## 10. Periods and Year-End

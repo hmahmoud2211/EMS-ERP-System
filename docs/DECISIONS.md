@@ -632,6 +632,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - Both packages are used **only** by `backend/scripts/generate_reference_data.py`, which runs at development time with `uv run --no-project --with …`. They are **not** project dependencies.
 - The script writes `backend/migrations/data/reference_data.json`, which the migration reads. The CLDR license notice is committed beside it as `LICENSE-CLDR.txt`.
 - The seed has 249 countries and the five active currencies that DATABASE_SCHEMA §2 lists: EGP, SAR, OMR, USD, and EUR. EGP is the go-live base currency (A-001).
+- *Since P2-09 (D-095):* the list has every currency that is legal tender, and the minor units come from ISO 4217 through `iso4217` 1.16.20260101, also at development time only.
 
 **Why:** Hand-typed names would be error-prone, especially in Arabic. Generating the file once and committing it keeps the migration reproducible and adds no runtime dependency.
 
@@ -1753,6 +1754,47 @@ This file records technical decisions, interpretations of the rules, and owner-a
 **Deferred:** the text inside documents; synonyms and spelling mistakes; the codes and names of organization structures, which have their own lists; and the screen (P2-10).
 
 **Considered:** PostgreSQL full-text search. It has no Arabic stemming worth relying on for names and numbers, and it matches only from the start of a word, while people search for the middle of a document number.
+
+### D-095 · 2026-12-15 · Accepted — Finance structures and the ledger as built (P2-09)
+
+*Around the ledger:*
+
+- **Cost centers** belong to `organizations`, as a tree like the departments. Each department can name its usual one. The tree code moved to the kernel (`app/shared/services/tree.py`), which departments, cost centers, and accounts share.
+- **Number series:** a document type may have a counter per series, with `{SERIES}` in its format. Each journal is a series, so its entries are numbered without gaps on their own (I-10): `GEN-2027-00001`. This replaces the per-journal numbering that D-088 left for later.
+- **Currencies:** the list now holds the 153 that are legal tender, and only the first five are on. `GET /currencies` is open to everyone signed in. Switching one on or off needs `settings.currencies.manage` at `all`, because every organization shares the list. An organization's base currency can't be switched off.
+- **Minor units come from ISO 4217** (the `iso4217` package, at development time only), not from CLDR as D-055 had it. CLDR gives the digits people usually write, which for some currencies differs from the digits they have.
+- **Decimals in requests are strings** (`DecimalText`). A JSON number is refused, because it has already been through a binary float (I-3).
+
+*Structures:*
+
+- **Every grant of finance is organization-wide,** for reading too: a ledger makes no sense in part. A narrower grant is refused.
+- **Accounts:** one type for a whole branch of the tree, fixed at creation. Only leaves are postable, and a postable account has a subtype that fits its type. Once a line uses an account, drafts included, whether it is postable and its currency are fixed. An account that a role stands for, or with active accounts under it, can't be deactivated.
+- **Account roles** (ACCOUNTING_RULES §2) are mapped one by one. A posting that names a role without an account is refused; the others go through. Requiring all 31 first would have kept an organization without inventory from posting a salary.
+- **Journals:** the first of a type is its default, where other modules' postings of that type go. A default can't be deactivated or deleted: make another one the default first. A journal's code is fixed once an entry is numbered with it.
+- **Fiscal years** have twelve monthly periods, from the organization's start month, and the name document numbers use (`FY2027`). A year can be deleted while nothing was posted into it and no period is locked. Locking and unlocking a period need step-up.
+- **Exchange rates:** one per currency and day, as what one unit is worth in the base currency. Entered by hand.
+
+*The ledger:*
+
+- **One way in:** manual entries and other modules' postings end in the same service, which follows ACCOUNTING_RULES §3 step by step.
+- **The database holds the rules too.** Triggers refuse an entry that doesn't start as a draft, posting one that doesn't balance or whose period isn't open, any change of a posted entry but to `reversed`, any change of its lines, and emptying the tables. They stop the application's own role, so a defect in the code can't damage the ledger.
+- **Rounding:** each line is rounded on its own, half up. Where the lines of one currency balance, their converted amounts must as well, so the last line of that currency that can take the difference does. A line may convert to zero and still says which side it is on.
+- **Dual control (SoD-02):** whoever prepared an entry can't post it above the organization's amount. **Until an organization sets an amount, they can't post it at all.** The amount itself is the owner's to choose (Q-006).
+- **Only its preparer edits a draft.** Otherwise one person could put figures into a colleague's draft and post it, which is what SoD-02 keeps apart. Anyone who may create entries may delete a draft.
+- **Reversals** need a permission of their own, which the accountant doesn't hold. A reversal swaps the sides at the rates of the original. It takes the original's date while that period is open, today's otherwise, or a later date that is asked for. It works after an account or a journal went out of use. A reversal isn't itself reversed: post the entry again.
+- **Other modules' entries are corrected where they come from** (`409 finance.has_source`). Reversed by hand, their document would still say it is posted.
+- **Other modules** declare what they post on `registry.postings`, under the name in ACCOUNTING_RULES §5; a test compares the two. `finance.interface.post` gives one entry per document and kind, however often and from however many transactions it is asked. It never commits.
+- **Analytic accounts and partners** are other modules' records as the ledger knows them. Their modules keep them up to date through the interface; people only read them here.
+- **`module.finance`** stays off until the Phase 2 gate.
+
+**The synthetic seed** has a labelled chart of accounts with every role mapped, a journal of each type, this year's periods, cost centers, and an accountant, since posting takes two people. It has no exchange rate and no tax rate.
+
+**Deferred to Phase 7:** tax codes, closing a year for good, reconciliation, receivable and payable accounts per partner, importing rates, opening balances, and reports. **To P2-10:** the screens.
+
+**Considered:**
+
+- *A deferred constraint trigger for the balance* (the Phase 0 sketch). An ordinary trigger at the moment of posting is enough, since no line can change after it. It also reports the fault where it happens.
+- *Keeping the currency and the rate on the entry.* One entry can then hold only one currency, and a transfer between two bank accounts needs two.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 

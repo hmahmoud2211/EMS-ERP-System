@@ -149,11 +149,15 @@ HR maintains these records directly: placement, direct manager, and department-h
 | Cost centers | `/admin/cost-centers` | L, F | `organizations.cost_centers.manage` |
 | Work calendars and holidays | `/admin/calendars` | L, F | `calendar.work_calendars.manage`, `calendar.holidays.manage` |
 | Integrations | `/admin/integrations` | L, D | `integrations.view` / `integrations.manage` |
+| Currencies | `/admin/settings/currencies` | L | `settings.currencies.manage` |
 | Chart of accounts (tree) | `/finance/accounts` | S | `finance.accounts.view` / `finance.accounts.manage` |
+| Account roles | `/finance/account-roles` | L, F | `finance.accounts.view` / `finance.accounts.manage` |
+| Journals | `/finance/journals` | L, F | `finance.view` / `finance.accounts.manage` |
 | Fiscal years and periods (lock) | `/finance/periods` | L, S | `finance.fiscal_years.manage`, `finance.periods.lock` |
 | Journal entries | `/finance/journal-entries` (`/[entryId]`, `/new`) | L, D, F | `finance.journal_entries.*`. SoD-02 applies to posting. |
 | Exchange rates | `/finance/exchange-rates` | L, F | `finance.exchange_rates.manage` |
-| Tax codes | `/finance/tax-codes` | L, F | `finance.tax_codes.manage` |
+| Finance settings (the dual-control amount) | `/finance/settings` | F | `finance.view` / `finance.settings.manage` |
+| Tax codes (with their records, Phase 7) | `/finance/tax-codes` | L, F | `finance.tax_codes.manage` |
 
 ## 4. Later Phases (per module)
 

@@ -52,10 +52,12 @@ erDiagram
 
 **Built in P1-08** (migration `3d226268a17e`).
 
-- The seed loads the 249 ISO 3166-1 countries and five active currencies: EGP, SAR, OMR, USD, and EUR. Activating more currencies comes with the first screen that needs them (D-074).
+- The seed loads the 249 ISO 3166-1 countries and five active currencies: EGP, SAR, OMR, USD, and EUR. Switching currencies on and off came in P2-09, below.
 - Codes come from `pycountry`. English and Arabic names, symbols, and minor units come from Unicode CLDR through `babel`. Both are used **only** by `backend/scripts/generate_reference_data.py` at development time, not at runtime. The generated `migrations/data/reference_data.json` is committed with the CLDR license notice (D-055).
 - Checks: `ck_currencies_code_format` (`^[A-Z]{3}$`), `ck_currencies_minor_units_range`, `ck_countries_code_format` (`^[A-Z]{2}$`).
-- Reference tables are not tenant data, so they have no `organization_id`. They have no `version` column, because only migrations and (later) administrators change them.
+- Reference tables are not tenant data, so they have no `organization_id`. They have no `version` column, because only migrations and administrators change them.
+
+**Added in P2-09** (migration `e4a1b7c05d32`, D-095): every currency that is legal tender, 153 in all, from `migrations/data/currencies.json`. Only the first five are active. The minor units come from ISO 4217. A group-wide `settings.currencies.manage` switches them on and off.
 
 ## 3. Organization Structure and Employee Records (Phase 1)
 
@@ -72,7 +74,7 @@ erDiagram
   organizations ||--o{ departments : has
   organizations ||--o{ job_positions : defines
   organizations ||--o{ employees : employs
-  organizations ||--o{ cost_centers : "has (Phase 2)"
+  organizations ||--o{ cost_centers : "has (P2-09)"
   organizations ||--o{ business_locations : "has (Phase 3)"
   organizations }o--o| organizations : "parent (group structure)"
   branches ||--o{ departments : "may scope"
@@ -129,8 +131,19 @@ erDiagram
     string code "uq per organization"
     string name_en
     string name_ar
-    uuid cost_center_id FK "nullable, Phase 2"
+    uuid cost_center_id FK "nullable (P2-09)"
     string status
+    int version
+  }
+  cost_centers {
+    uuid id PK
+    uuid organization_id FK
+    uuid parent_id FK "nullable"
+    string path "as for departments"
+    string code "uq per organization"
+    string name_en
+    string name_ar
+    string status "active, inactive"
     int version
   }
   teams {
@@ -200,7 +213,11 @@ Every structure table has `id`, `code`, `status`, `created_at`, `updated_at`, an
 |---|---|
 | Brand colours | Built in P1-14 as the settings-owned table `organization_brandings` (§7, D-074), not as columns here |
 | `organizations.logo_document_id` | Phase 2, with the `documents` module |
-| `departments.cost_center_id` | Phase 2, with cost centers |
+
+**Cost centers** (P2-09, migration `cd11181f30e2`, D-095)
+
+- `cost_centers` follows the departments: the same path, the same checks, and the keys `uq_cost_centers_organization_id_code` and `uq_cost_centers_organization_id_id`. At least one name is required.
+- `departments.cost_center_id` is where a department's costs usually go (`fk_departments_organization_id_cost_center_id_cost_centers`). A cost center can't be deactivated while an active department uses it or an active one is under it.
 
 **Employee table as built in P1-08b** (migration `2499a9f43182`)
 
@@ -584,7 +601,8 @@ erDiagram
     uuid id PK
     uuid organization_id FK
     string document_type
-    string period "all, 2026, or FY2026; uq with organization_id and document_type"
+    string series "such as a journal's code; empty for a type without series"
+    string period "all, 2026, or FY2026; uq with organization_id, document_type, and series"
     bigint last_value "the last number issued"
   }
   dashboard_widget_placements {
@@ -607,7 +625,7 @@ erDiagram
 | `organization_brandings` | As above, plus the authorship and timestamp columns | The logo (`documents`, Phase 2) |
 | `password_policies` | §4, plus `mfa_required` and the authorship and timestamp columns | |
 | `document_sequences` | As above, plus the authorship and timestamp columns (P2-02, migration `973ffce7d0f7`, D-088). A row exists only when the organization replaced the type's default format. | |
-| `document_sequence_counters` | As above, plus the timestamp columns (P2-02). One row per type and period, created by the first number. | |
+| `document_sequence_counters` | As above, plus the timestamp columns (P2-02). One row per type, series, and period, created by the first number. `series` came in P2-09 (migration `c68a9bf2736c`, D-095). | |
 | `dashboard_widget_placements` | | Phase 10 (`dashboard`) |
 
 - **Constraints:** `uq_feature_flags_organization_id_key` (`NULLS NOT DISTINCT`, so one deployment row per key) and `ck_feature_flags_key_format`; `uq_module_settings_organization_id_module_id`; `uq_password_policies_organization_id` with a range check per rule (`ck_password_policies_<rule>_range`, the limits in D-074); `uq_organization_brandings_organization_id` and `ck_organization_brandings_*_color_format` (`^#[0-9A-F]{6}$`). The three tenant tables also have the `(organization_id, id)` key (D-054).
@@ -617,7 +635,7 @@ erDiagram
 
 - **No generic key-value settings store.** Module-specific settings live in typed tables owned by the module that uses them, such as `attendance_policies` and `leave_policies` (D-034).
 - **Sequences (D-088):** the document types, with their default formats and whether they are gapless, are declared in code. A number is taken by an upsert on the period's counter in the document's own transaction, which keeps the row locked until that transaction ends, so a rollback gives the number back. The reset policy can't change once a number was issued.
-- **Uniqueness:** `uq_document_sequences_organization_id_document_type` and `uq_document_sequence_counters_organization_id_document_type_period`. Checks: the type's format (`<module>.<name>`), the prefix's characters and tokens, padding 1–12, the reset policy, the period's format, and `last_value >= 0`. The document tables themselves keep a unique number per organization.
+- **Uniqueness:** `uq_document_sequences_organization_id_document_type` and `uq_document_sequence_counters_organization_id_document_type_series_period`. Checks: the series' format, the type's format (`<module>.<name>`), the prefix's characters and tokens, padding 1–12, the reset policy, the period's format, and `last_value >= 0`. The document tables themselves keep a unique number per organization.
 - **Audit:** format changes (`settings.document_sequence`) and an administrator's change of the next number (`settings.document_sequence_counter`). Taking a number is not audited: the numbered document is.
 
 ## 8. Platform Infrastructure Tables (Phase 2, built in P2-01 and P2-06)
@@ -1134,93 +1152,120 @@ erDiagram
 
 ## 14. Finance Core Structures (module `finance`, Phase 2; full ledger in Phase 7)
 
+**As built in P2-09** (migration `4711bdc13a19`, D-095). `cost_centers` belongs to `organizations` (§3), and `currencies` is shared reference data (§2).
+
 ```mermaid
 erDiagram
   organizations ||--o{ fiscal_years : has
-  fiscal_years ||--o{ accounting_periods : "split into"
+  fiscal_years ||--|{ accounting_periods : "twelve months"
   organizations ||--o{ accounts : "chart of accounts"
   accounts ||--o{ accounts : "parent of"
+  accounts ||--o{ account_roles : "stands for"
+  organizations ||--o| finance_settings : "chooses"
   journals ||--o{ journal_entries : records
   journal_entries ||--|{ journal_lines : "balanced lines"
-  journal_entries }o--|| accounting_periods : "falls in"
-  journal_entries }o--o| journal_entries : "reverses"
+  journal_entries }o--o| accounting_periods : "posted in"
+  journal_entries |o--o| journal_entries : "reverses"
   journal_lines }o--|| accounts : posts
   journal_lines }o--o| cost_centers : "dimension"
   journal_lines }o--o| analytic_accounts : "dimension"
   journal_lines }o--o| finance_partners : "counterparty"
   organizations ||--o{ exchange_rates : maintains
-  organizations ||--o{ tax_codes : configures
 
+  accounts {
+    uuid id PK
+    uuid organization_id FK
+    string code "uq per organization"
+    uuid parent_id FK "nullable"
+    string path "as for departments"
+    string name_en
+    string name_ar
+    string account_type "asset, liability, equity, income, expense"
+    string subtype "fits the type; needed when postable"
+    bool is_postable "leaf accounts only"
+    string currency_code FK "nullable = any"
+    string status "active, inactive"
+    int version
+  }
+  account_roles {
+    uuid id PK
+    uuid organization_id FK
+    string role "uq per organization; ACCOUNTING_RULES §2"
+    uuid account_id FK
+  }
+  journals {
+    uuid id PK
+    uuid organization_id FK
+    string code "uq per organization; the series of its numbers"
+    string name_en
+    string name_ar
+    string journal_type "general, sales, purchase, cash, bank, payroll, inventory, depreciation"
+    bool is_default "one per type, active"
+    string status "active, inactive"
+    int version
+  }
   fiscal_years {
     uuid id PK
     uuid organization_id FK
-    string name
+    string name "uq per organization, FY2027"
     date start_date
     date end_date
-    string status "open, closed"
   }
   accounting_periods {
     uuid id PK
     uuid organization_id FK
     uuid fiscal_year_id FK
-    int period_no
+    int period_no "1-12, uq per year"
     date start_date
     date end_date
     string status "open, locked, closed"
     timestamptz locked_at
     uuid locked_by_id FK
+    int version
   }
-  accounts {
+  exchange_rates {
     uuid id PK
     uuid organization_id FK
-    string code "uq per organization"
-    string name_en
-    string name_ar
-    string account_type "asset, liability, equity, income, expense"
-    string subtype "receivable, payable, bank, cash, inventory, tax, ..."
-    uuid parent_id FK
-    bool is_postable "leaf accounts only"
-    bool reconcilable
-    string currency_code "nullable = any"
-    string status
+    string currency_code FK "uq with organization_id and rate_date"
+    date rate_date
+    numeric rate "18,8: one unit in the base currency"
+    int version
   }
-  journals {
+  finance_settings {
     uuid id PK
-    uuid organization_id FK
-    string code
-    string name_en
-    string name_ar
-    string journal_type "general, sales, purchase, cash, bank, payroll, inventory, depreciation"
+    uuid organization_id FK "uq"
+    numeric dual_control_threshold "19,4, base currency; null = always two people"
   }
   journal_entries {
     uuid id PK
     uuid organization_id FK
     uuid journal_id FK
-    string number "gapless per organization and journal"
+    string number "taken when posted; gapless per journal and fiscal year"
     date entry_date
-    uuid accounting_period_id FK
+    uuid accounting_period_id FK "set when posted"
     string status "draft, posted, reversed"
-    string source_type
-    uuid source_id
-    string posting_kind
-    uuid reversal_of_id FK
-    string currency_code
-    numeric exchange_rate "18,8"
     string description
-    uuid prepared_by_id FK
+    string posting_kind "ACCOUNTING_RULES §5"
+    string source_type "another module's document, such as procurement.goods_receipt"
+    uuid source_id
+    uuid reversal_of_id FK
+    numeric total "19,4: its debits in the base currency, set when posted"
+    uuid prepared_by_id FK "nullable = the system"
     uuid posted_by_id FK
     timestamptz posted_at
     int version
   }
   journal_lines {
     uuid id PK
+    uuid organization_id FK
     uuid journal_entry_id FK
-    int line_no
+    int line_no "uq per entry"
     uuid account_id FK
-    numeric debit "19,4 base currency, >= 0"
-    numeric credit "19,4 base currency, >= 0"
-    numeric amount_currency "19,4 signed, transaction currency"
-    string currency_code
+    string currency_code FK
+    numeric amount_currency "19,4: a debit above zero, a credit below"
+    numeric exchange_rate "18,8, set when posted"
+    numeric debit "19,4 base currency, set when posted"
+    numeric credit "19,4 base currency, set when posted"
     uuid cost_center_id FK
     uuid analytic_account_id FK
     uuid finance_partner_id FK
@@ -1230,64 +1275,53 @@ erDiagram
     uuid id PK
     uuid organization_id FK
     string code
-    string name
-    string source_type "project, contract, work_order, ..."
+    string name_en
+    string name_ar
+    string source_type "such as projects.project; uq with source_id"
     uuid source_id
     string status
+    int version
   }
   finance_partners {
     uuid id PK
     uuid organization_id FK
-    string partner_kind "customer, supplier, employee"
-    string display_name
+    string partner_kind "customer, supplier, employee; uq with the source"
+    string name_en
+    string name_ar
     string source_type
     uuid source_id
-    uuid receivable_account_id FK
-    uuid payable_account_id FK
-  }
-  exchange_rates {
-    uuid id PK
-    uuid organization_id FK
-    string from_currency
-    string to_currency
-    numeric rate "18,8"
-    date rate_date
-    string source "manual, import"
-  }
-  tax_codes {
-    uuid id PK
-    uuid organization_id FK
-    string code
-    string name_en
-    string name_ar
-    numeric rate "9,6, configured, never invented"
-    uuid account_id FK
-    date effective_from
-    date effective_to
-  }
-  cost_centers {
-    uuid id PK
-    uuid organization_id FK
-    uuid parent_id FK
-    string code
-    string name_en
-    string name_ar
     string status
+    int version
   }
 ```
 
-**Constraints** (see [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md))
+Every table except the lines also has the timestamp columns, and all but `analytic_accounts`, `finance_partners`, and `journal_lines` the authorship columns.
 
-- `ck_journal_lines_one_side`: `(debit > 0 AND credit = 0) OR (credit > 0 AND debit = 0)`, and neither value is negative.
-- **Balance check:** the debit and credit totals of an entry must be equal before it is posted. The `PostingService` checks this, and a deferred constraint trigger checks it again on posting.
-- `uq_journal_entries_posting` on `(organization_id, source_type, source_id, posting_kind)` where `status <> 'draft'` makes posting idempotent.
-- A trigger blocks any update to `posted` entries and their lines except setting the reversal link. Posted entries are never deleted.
-- Posting into a `locked` or `closed` period is rejected with `period_locked`.
+**Constraints** (see [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md) §1)
 
-**Counterpart records owned by finance:** `cost_centers` belongs to `organizations`. `analytic_accounts` and `finance_partners` belong to finance and are created **through the finance interface** by the modules that need them: projects, contracts, work orders, customers, suppliers, and employees. This keeps finance at L3 with no foreign keys pointing up into L4 tables (ARCHITECTURE §7).
+- **Isolation:** every table has the `(organization_id, id)` key, and every reference between tenant tables is a composite foreign key (D-054).
+- **Accounts:** `ck_accounts_subtype_fits_type` and `ck_accounts_postable_has_subtype`. `ck_accounts_not_own_parent` blocks the trivial loop; the service blocks longer ones.
+- **Journals:** `uq_journals_default` is a partial unique index on `(organization_id, journal_type)` where `is_default`, and `ck_journals_default_is_active` keeps that one active.
+- **Fiscal years and periods never overlap** in one organization: the exclusion constraints `ex_fiscal_years_no_overlap` and `ex_accounting_periods_no_overlap`, which need the `btree_gist` extension.
+- **`ck_journal_lines_one_side`:** a line has its rate, debit, and credit all together or not at all. Neither side is negative, and the side that `amount_currency` doesn't name is zero. `ck_journal_lines_amount_not_zero` keeps the amount itself from being zero.
+- **`ck_journal_entries_posted_is_complete`:** a draft has no number, period, total, or posting time; a posted or reversed entry has all four.
+- **`uq_journal_entries_posting`** on `(organization_id, source_type, source_id, posting_kind)` where `status = 'posted'` makes posting idempotent. A reversed entry leaves room for its correction.
+- **`uq_journal_entries_reversal_of`:** an entry is reversed once.
+
+**Triggers.** They apply to every role, also to the application's:
+
+| Trigger | Refuses |
+|---|---|
+| `journal_entries_guard` | Inserting anything but a draft. Posting without an open period that holds the date, at least two converted lines, and equal sides that match `total`. Any change of a posted entry, except to `reversed` once the entry that reverses it exists. Deleting anything but a draft. |
+| `journal_lines_guard` | Adding, changing, moving, or deleting the lines of anything but a draft. |
+| `journal_entries_no_truncate`, `journal_lines_no_truncate` | Emptying the tables. |
+
+**Counterpart records owned by finance:** `analytic_accounts` and `finance_partners` are created **through the finance interface** by the modules that need them: projects, contracts, work orders, customers, suppliers, and employees. This keeps finance at L3 with no foreign keys pointing up into L4 tables (ARCHITECTURE §7).
 
 **Phase 7 additions (entity level)**
 
+- **On the tables above:** which accounts are reconciled, and a partner's own receivable and payable accounts.
+- **Taxes:** `tax_codes`, effective-dated, with a rate that is configured and never invented.
 - **Receivables and payables:** `customer_invoices` and `customer_invoice_lines`, `supplier_invoices` and their lines (from procurement), `credit_notes`, `debit_notes`.
 - **Cash and banking:** `payments`, `payment_allocations`, `bank_accounts`, `bank_statements`, `bank_statement_lines`, `bank_reconciliations`, `petty_cash_funds`, `petty_cash_transactions`.
 - **Expenses and budgets:** `expense_claims` and their lines (Workflow F), `budgets`, `budget_lines` (by account, cost center, analytic account, and period).

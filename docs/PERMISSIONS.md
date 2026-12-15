@@ -104,7 +104,8 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `organizations` | `organizations.view` | The organization structure: companies, branches, departments, teams, positions. **Built (P1-08).** |
 | | `organizations.create`, `organizations.update` | Companies and legal entities. `create` needs the `all` scope. With `update`, changing the parent organization or the status also needs `all` (D-052). |
 | | `organizations.branches.manage`, `organizations.departments.manage`, `organizations.teams.manage`, `organizations.positions.manage` | Create, update, activate, deactivate, and delete (when unreferenced) |
-| | `organizations.cost_centers.manage` (Phase 2), `organizations.locations.manage` (Phase 3) | |
+| | `organizations.cost_centers.manage` | Cost centers. Changes need an organization-wide grant; reading them needs `organizations.view`. **Built (P2-09, D-095).** |
+| | `organizations.locations.manage` (Phase 3) | |
 | `employees` (HR) | `employees.directory.view` | Basic directory: name, position, department, work contacts, and reporting lines, for active employees only. Every internal user holds it through the `employee` template. **Built (P1-08b).** |
 | | `employees.view` | The full employee record, excluding restricted fields, including suspended employees and leavers. **Built (P1-08b).** |
 | | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, and the login-account link (P1-09). `update` also covers the status actions: suspend, reinstate, end employment. **Built (P1-08b).** |
@@ -117,6 +118,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `settings.modules.manage`, `settings.feature_flags.manage` | Organization-wide grants only. A flag's deployment-wide choice needs `all` (D-074). **Built (P1-14).** |
 | | `settings.password_policy.manage`, `settings.branding.manage` | `settings.password_policy.manage` is **sensitive** and requires step-up (§9). **Built (P1-14).** |
 | | `settings.sequences.manage` | Document number formats and the next number. Organization-wide grants only; reading the sequences needs `settings.view` (D-088). **Built (P2-02).** |
+| | `settings.currencies.manage` | Which currencies are in use. Every organization shares the list, so it needs `all`. Reading it needs no permission. **Built (P2-09, D-095).** |
 | `dashboard` | `dashboard.executive.view` | **Sensitive**. Executive KPI widgets. Other widgets require the permissions of the module they come from. |
 
 ### 4.2 Phase 2
@@ -126,7 +128,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `approvals` | `approvals.tasks.act`: the inbox, and deciding, delegating, or commenting on one's own tasks and those delegated to one. The routing decides which tasks are whose, not a scope; every employee holds it through the `employee` template. Delegating one's own tasks needs only this. **Built (P2-03).** · `approvals.requests.view` (scoped by the requester): oversight of every request. **Built (P2-03).** · `approvals.workflows.view`: the approval configuration, that is workflows with their versions and steps, request types, and forms (widened in P2-04) · `approvals.workflows.manage` (changes and the unassigned queue need organization-wide grants). **Built (P2-03).** · `approvals.delegations.manage`: other people's delegations. **Built (P2-03).** · `approvals.requests.create`: raising one's own generic requests and following them; every employee holds it through the `employee` template, and a request is its requester's alone. **Built (P2-04).** · `approvals.request_types.manage`, `approvals.forms.manage`: changes need organization-wide grants. **Built (P2-04).** · `approvals.requests.export`: registered with the shared export service, which doesn't exist yet |
 | `documents` | `documents.view`, `documents.create`, `documents.update` (also versions, archiving, submitting, and the download history), `documents.delete`. All but `create` are scoped by the document's owner. · `documents.confidential.view` and `documents.restricted.view` (**sensitive**, scoped the same way) open those levels, besides `documents.view`; `restricted` opens both. · `documents.folders.manage`: folders, organization-wide grants only. · `documents.retention.manage`: categories and retention policies (changes need organization-wide grants), and the policy of a document in reach. **Built (P2-06, D-092).** · There is no `documents.approve`: the workflow decides who approves. · `documents.export`: registered with the shared export service, which doesn't exist yet |
 | `calendar` | `calendar.view`, `calendar.events.create`, `calendar.events.manage` · `calendar.work_calendars.manage`, `calendar.holidays.manage` |
-| `finance` (structures) | `finance.view` · `finance.accounts.view`, `finance.accounts.manage` · `finance.fiscal_years.manage` · `finance.periods.lock` (step-up) · `finance.journal_entries.view`, `finance.journal_entries.create`, `finance.journal_entries.post`, `finance.journal_entries.reverse` · `finance.exchange_rates.manage` · `finance.tax_codes.manage` · `finance.analytic_accounts.view` |
+| `finance` (structures) | Organization-wide grants only, for reading too. · `finance.view`: journals, fiscal years, exchange rates, partners, and the settings · `finance.accounts.view`: the chart of accounts and the account roles · `finance.accounts.manage`: those and the journals · `finance.fiscal_years.manage` · `finance.periods.lock` (**sensitive**, step-up): locking and unlocking · `finance.exchange_rates.manage` · `finance.journal_entries.view` · `finance.journal_entries.create`: drafts; only its preparer edits one · `finance.journal_entries.post` (SoD-02) · `finance.journal_entries.reverse` · `finance.analytic_accounts.view` · `finance.settings.manage` (**sensitive**, step-up): the dual-control amount. **Built (P2-09, D-095).** `finance.tax_codes.manage` comes with the tax codes (Phase 7). |
 | `integrations` | `integrations.view` · `integrations.manage` (step-up) |
 | `notifications` | `notifications.types.manage`: which notification types the organization sends, and whether by email and push. Organization-wide grants only. A user's own notifications, choices, and devices need no permission (§3). **Built (P2-05, D-091).** |
 | `search` | No permissions of its own; every member may search. Each source needs its module's permission: `employees.directory.view`, `documents.view` (with the confidentiality levels), `approvals.requests.create` (one's own requests only), and `calendar.view`. Without it, that source finds nothing. **Built (P2-08, D-094).** |
@@ -194,7 +196,7 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), the documents migration the `documents` grants (P2-06), and the calendar migration the `calendar` grants (P2-07). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), the documents migration the `documents` grants (P2-06), the calendar migration the `calendar` grants (P2-07), and the cost-center, currency, and finance migrations theirs (P2-09). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
@@ -240,6 +242,17 @@ The project roles reach their own documents until projects exist (Phase 5). Only
 | all, including work calendars | `super_admin` |
 
 Only `super_admin` manages work calendars by default, because they change how leave and attendance are counted.
+
+**Finance (P2-09, D-095).** The four views are `finance.view`, `finance.accounts.view`, `finance.analytic_accounts.view`, and `finance.journal_entries.view`.
+
+| Grants | Templates |
+|---|---|
+| The four views | `ceo`, `auditor` (`all`), `general_manager` (`organization`) |
+| The four views; `finance.journal_entries.create`, `finance.journal_entries.post`, `finance.exchange_rates.manage` | `accountant` (`organization`) |
+| Everything but `finance.settings.manage`; also `organizations.cost_centers.manage` | `finance_manager` (`organization`) |
+| Everything, also `settings.currencies.manage` | `super_admin` (`all`) |
+
+The finance manager posts entries, so by default they don't choose the amount above which posting takes two people. Only `super_admin` does.
 
 ## 6. Role × Module Matrix (defaults)
 
@@ -392,7 +405,7 @@ Only `super_admin` manages work calendars by default, because they change how le
 | Id | Rule | Enforced in |
 |---|---|---|
 | SoD-01 | A requester never approves their own request | Approval engine (`self_approval_forbidden`) |
-| SoD-02 | Whoever prepared a journal entry cannot post it when it is above the organization's dual-control threshold | finance service |
+| SoD-02 | Whoever prepared a journal entry cannot post it when it is above the organization's dual-control amount. *As built (P2-09, D-095):* while the organization has set no amount, they can't post any entry they prepared (`403 finance.dual_control`). Only its preparer edits a draft. | finance service (built) |
 | SoD-03 | Whoever prepared a payment cannot authorize it | finance service |
 | SoD-04 | Payroll moves through four different people: prepared (`hr_officer`) → reviewed (`hr_manager`) → approved (`general_manager` or `finance_manager`) → payment authorized (`finance_manager`). No one person may do two consecutive steps. | payroll service |
 | SoD-05 | Whoever created a purchase order cannot approve it. Three-way-match exceptions need an approver who was not involved in the purchase order. | procurement service |
@@ -408,13 +421,13 @@ Each rule has automated tests (Rule §24).
 These actions require a password or TOTP confirmation from the last 5 minutes. Without it they return `403 reauthentication_required` ([SECURITY.md](SECURITY.md) §3).
 
 - `payroll.runs.approve` and `payroll.payments.authorize`
-- `finance.payments.authorize` and `finance.periods.lock`
+- `finance.payments.authorize`, `finance.periods.lock`, and `finance.settings.manage`
 - `access.assignments.manage`, `users.reset_mfa`, `settings.password_policy.manage`, and `integrations.manage`
 - `ai_assistant.manage` (and enabling external providers in particular)
 - Exports of restricted data (for example `payroll.export` and `audit.export`)
 - Disabling your own MFA, new recovery codes, or revoking all your other sessions
 
-*As built (P1-11, D-070):* routes add `require_recent_authentication` beside their access rule, and OpenAPI marks them `x-step-up: true`. Signing in counts as authentication; `POST /auth/reauthenticate` renews it with the password, or a TOTP code when MFA is on. The window is `AUTH_STEP_UP_MINUTES` (default 5). Built so far: `users.reset_mfa`, `access.assignments.manage` (granting and revoking roles, P1-12), `settings.password_policy.manage` (changing the policy, P1-14), `DELETE /me/mfa`, `POST /me/mfa/recovery-codes`, and `POST /me/sessions/actions/end-others`. The other permissions in this list get the dependency with their routes.
+*As built (P1-11, D-070):* routes add `require_recent_authentication` beside their access rule, and OpenAPI marks them `x-step-up: true`. Signing in counts as authentication; `POST /auth/reauthenticate` renews it with the password, or a TOTP code when MFA is on. The window is `AUTH_STEP_UP_MINUTES` (default 5). Built so far: `users.reset_mfa`, `access.assignments.manage` (granting and revoking roles, P1-12), `settings.password_policy.manage` (changing the policy, P1-14), `finance.periods.lock` and `finance.settings.manage` (P2-09), `DELETE /me/mfa`, `POST /me/mfa/recovery-codes`, and `POST /me/sessions/actions/end-others`. The other permissions in this list get the dependency with their routes.
 
 ## 10. Maintenance of this Document
 
