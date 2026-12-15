@@ -14,7 +14,17 @@ node scripts/check-file-lengths.mjs
 
 echo "==> Secret scan of the committed history (gitleaks)"
 # The repository is mounted read-only; safe.directory lets git read a checkout owned by another user.
+# A linked worktree keeps its history in the main checkout, so that is mounted at its own path too.
+history="$(git rev-parse --path-format=absolute --git-common-dir)"
+scan="$(mktemp)"
+trap 'rm -f "$scan"' EXIT
 docker run --rm \
-  -v "$PWD:/repo:ro" \
-  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0=/repo \
-  "$GITLEAKS_IMAGE" git /repo --redact --no-banner
+  -v "$PWD:/repo:ro" -v "$history:$history:ro" \
+  -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+  "$GITLEAKS_IMAGE" git /repo --redact --no-banner --no-color 2>&1 | tee "$scan"
+
+# gitleaks reports "no leaks found" even when git gave it nothing to read.
+if ! grep -qE '(^| )[1-9][0-9]* commits scanned' "$scan"; then
+  echo "The secret scan read no commits, so it proves nothing." >&2
+  exit 1
+fi
