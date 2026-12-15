@@ -42,7 +42,7 @@ export function AppTextInput({
       }}
       style={[
         styles.input,
-        ltr ? styles.ltr : styles.auto,
+        ltr && styles.ltr,
         focused && styles.focused,
         invalid && styles.invalid,
         !editable && styles.disabled,
@@ -52,22 +52,25 @@ export function AppTextInput({
   );
 }
 
-const useStyles = createStyles(({ colors, status, typography, spacing, radius, layout }) => ({
-  input: {
-    ...typography.body,
-    minHeight: layout.minTouchTarget,
-    paddingHorizontal: spacing.md,
-    paddingVertical: spacing.sm,
-    borderWidth: layout.borderWidth.thin,
-    borderColor: colors.borderStrong,
-    borderRadius: radius.md,
-    backgroundColor: colors.surface,
-    color: colors.textPrimary,
-  },
-  auto: { textAlign: 'auto' },
-  ltr: { writingDirection: 'ltr', textAlign: 'auto' },
-  // The focus ring (DESIGN_SYSTEM §8); an error keeps its danger border while focused.
-  focused: { borderColor: colors.focusRing, borderWidth: layout.borderWidth.focus },
-  invalid: { borderColor: status.danger.fg, borderWidth: layout.borderWidth.focus },
-  disabled: { backgroundColor: colors.surfaceMuted, color: colors.textDisabled },
-}));
+const useStyles = createStyles(
+  ({ colors, status, typography, spacing, radius, layout, direction }) => ({
+    input: {
+      ...typography.body,
+      minHeight: layout.minTouchTarget,
+      paddingHorizontal: spacing.md,
+      paddingVertical: spacing.sm,
+      borderWidth: layout.borderWidth.thin,
+      borderColor: colors.borderStrong,
+      borderRadius: radius.md,
+      backgroundColor: colors.surface,
+      color: colors.textPrimary,
+      // Under its label. Not 'auto': in a field, iOS takes that as the left in both directions.
+      textAlign: direction === 'rtl' ? 'right' : 'left',
+    },
+    ltr: { writingDirection: 'ltr' },
+    // The focus ring (DESIGN_SYSTEM §8); an error keeps its danger border while focused.
+    focused: { borderColor: colors.focusRing, borderWidth: layout.borderWidth.focus },
+    invalid: { borderColor: status.danger.fg, borderWidth: layout.borderWidth.focus },
+    disabled: { backgroundColor: colors.surfaceMuted, color: colors.textDisabled },
+  }),
+);

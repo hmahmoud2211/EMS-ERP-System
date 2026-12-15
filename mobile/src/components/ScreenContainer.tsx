@@ -44,12 +44,12 @@ export function ScreenContainer({
   const content = centered ? [styles.content, styles.centered] : styles.content;
   return (
     <SafeAreaView
-      style={styles.safe}
+      style={[styles.safe, footer && title !== undefined ? styles.underFooter : null]}
       edges={title !== undefined ? UNDER_HEADER_EDGES : inTabs ? TAB_EDGES : ALL_EDGES}
     >
       {title !== undefined && <Stack.Screen options={{ title }} />}
       <KeyboardAvoidingView
-        style={styles.fill}
+        style={styles.page}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
         <OfflineBanner />
@@ -68,6 +68,9 @@ export function ScreenContainer({
 
 const useStyles = createStyles(({ colors, spacing, layout }) => ({
   safe: { flex: 1, backgroundColor: colors.background },
+  // The footer's surface goes on to the bottom edge of the screen; a tab has its bar there.
+  underFooter: { backgroundColor: colors.surface },
+  page: { flex: 1, backgroundColor: colors.background },
   fill: { flex: 1 },
   content: { flexGrow: 1, padding: layout.screenGutter, gap: spacing.lg },
   centered: { justifyContent: 'center' },

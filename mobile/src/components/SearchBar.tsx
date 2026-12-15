@@ -17,7 +17,8 @@ export interface SearchBarProps {
 
 /**
  * A search field with a clear button. The screen debounces the value (`useDebouncedValue`,
- * 300 ms) and searches on the server (DESIGN_SYSTEM §9).
+ * 300 ms) and searches on the server (DESIGN_SYSTEM §9). It fills the width it is given: a screen
+ * has its gutter, and a sheet adds its own.
  */
 export function SearchBar({ value, onChangeText, placeholder, autoFocus }: SearchBarProps) {
   const { t } = useTranslation();
@@ -55,12 +56,12 @@ export function SearchBar({ value, onChangeText, placeholder, autoFocus }: Searc
 }
 
 const useStyles = createStyles(({ spacing, iconSize, layout }) => ({
-  bar: { justifyContent: 'center', paddingHorizontal: spacing.lg, paddingVertical: spacing.sm },
-  icon: { position: 'absolute', start: spacing.lg + spacing.md, zIndex: 1 },
+  bar: { justifyContent: 'center', paddingVertical: spacing.sm },
+  icon: { position: 'absolute', start: spacing.md, zIndex: 1 },
   input: { paddingStart: spacing.md + iconSize.md + spacing.sm, paddingEnd: layout.minTouchTarget },
   clear: {
     position: 'absolute',
-    end: spacing.lg,
+    end: 0,
     width: layout.minTouchTarget,
     height: layout.minTouchTarget,
     alignItems: 'center',

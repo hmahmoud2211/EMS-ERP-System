@@ -1,5 +1,6 @@
 import { fireEvent, screen, waitFor } from '@testing-library/react-native';
 import { useState } from 'react';
+import { I18nManager, ScrollView } from 'react-native';
 
 import { AppTabs, FilterBar, LifecycleBadge, ReasonSheet } from '@/components';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
@@ -51,6 +52,24 @@ describe('FilterBar', () => {
     expect(screen.getByRole('radio', { name: 'Status: Draft' })).toBeChecked();
     await fireEvent.press(screen.getByRole('radio', { name: 'Status: All' }));
     expect(onChange.mock.calls).toEqual([['draft'], [null]]);
+  });
+
+  it('is as high as its chips beside a list that fills the screen', async () => {
+    await renderWithProviders(<Filter onChange={jest.fn()} />);
+    expect(screen.root).toHaveStyle({ flexGrow: 0, flexShrink: 0 });
+  });
+
+  it.each([
+    ['ar', true, 1],
+    ['en', false, 0],
+  ] as const)('opens at its first chip in %s', async (language, rtl, times) => {
+    jest.replaceProperty(I18nManager, 'isRTL', rtl);
+    const toEnd = jest.spyOn(ScrollView.prototype, 'scrollToEnd').mockClear();
+    await renderWithProviders(<Filter onChange={jest.fn()} />, { language });
+    await fireEvent(screen.root!, 'contentSizeChange', 500, 44);
+    // Right to left, the end of what scrolls is where the row starts.
+    expect(toEnd).toHaveBeenCalledTimes(times);
+    jest.restoreAllMocks();
   });
 });
 

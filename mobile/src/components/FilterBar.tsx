@@ -1,7 +1,8 @@
+import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView } from 'react-native';
 
-import { createStyles } from '@/theme';
+import { createStyles, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 import type { SelectOption } from './SelectField';
@@ -27,15 +28,23 @@ export function FilterBar<Value extends string>({
 }: FilterBarProps<Value>) {
   const { t } = useTranslation();
   const styles = useStyles();
+  const { direction } = useTheme();
+  const bar = useRef<ComponentRef<typeof ScrollView>>(null);
+  // Right to left, iOS opens a scroll view it reuses at its far end (React Native 0.88). What
+  // `scrollToEnd` calls the end is where the row starts.
+  const toStart = () => bar.current?.scrollToEnd({ animated: false });
   const chips: { value: Value | null; label: string }[] = [
     { value: null, label: t('forms.all') },
     ...options,
   ];
   return (
     <ScrollView
+      ref={bar}
       horizontal
+      onContentSizeChange={direction === 'rtl' ? toStart : undefined}
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      style={styles.bar}
       contentContainerStyle={styles.row}
       accessibilityRole="radiogroup"
     >
@@ -61,6 +70,8 @@ export function FilterBar<Value extends string>({
 }
 
 const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
+  // Beside a list that fills the screen, a scroll view would otherwise take a share of the height.
+  bar: { flexGrow: 0, flexShrink: 0 },
   row: { gap: spacing.sm },
   chip: {
     minHeight: layout.minTouchTarget,

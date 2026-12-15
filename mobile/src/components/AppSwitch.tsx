@@ -42,6 +42,7 @@ export function AppSwitch({ label, value, onValueChange, description, disabled }
         trackColor={{ false: colors.borderStrong, true: colors.primary }}
         thumbColor={colors.surface}
         ios_backgroundColor={colors.borderStrong}
+        style={styles.control}
       />
     </View>
   );
@@ -55,4 +56,6 @@ const useStyles = createStyles(({ spacing, layout }) => ({
     minHeight: layout.rowHeight.default,
   },
   text: { flex: 1, gap: spacing.xxs },
+  // React Native puts it at the top of the row on iOS.
+  control: { alignSelf: 'center' },
 }));

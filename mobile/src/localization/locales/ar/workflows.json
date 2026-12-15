@@ -34,7 +34,7 @@
     "any": "يقرر واحد منهم"
   },
   "within": "خلال {{hours}} ساعة",
-  "managerAt": "مدير مقدم الطلب، على بُعد {{level}} مستويات",
+  "managerAt": "مدير مقدم الطلب في المستوى {{level}}",
   "resolvers": {
     "direct_manager": "مدير مقدم الطلب",
     "manager_level": "مدير في مستوى أعلى",

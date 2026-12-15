@@ -64,11 +64,11 @@ export function ListItem({
         )}
       </View>
       {value && (
-        <AppText variant="caption" tone="secondary">
+        <AppText variant="caption" tone="secondary" numberOfLines={2} style={styles.value}>
           {value}
         </AppText>
       )}
-      {trailing}
+      {trailing && <View style={styles.trailing}>{trailing}</View>}
       {selected && <AppIcon name="check" />}
       {onPress && selected === undefined && <AppIcon name="chevron-right" />}
     </>
@@ -106,4 +106,8 @@ const useStyles = createStyles(({ colors, spacing, layout }) => ({
   twoLine: { minHeight: layout.rowHeight.twoLine },
   pressed: { backgroundColor: colors.surfaceMuted },
   text: { flex: 1, gap: spacing.xxs },
+  // A long value wraps before it squeezes the title.
+  value: { maxWidth: '60%' },
+  // In line with the chevron, whatever the element's own alignment.
+  trailing: { alignSelf: 'center' },
 }));

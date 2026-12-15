@@ -1,7 +1,7 @@
 import { fireEvent, screen } from '@testing-library/react-native';
 import { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { StyleSheet } from 'react-native';
+import { I18nManager, StyleSheet } from 'react-native';
 
 import {
   AppSwitch,
@@ -72,6 +72,29 @@ describe('AppTextInput', () => {
     await fireEvent(screen.getByLabelText('Name'), 'focus');
     expect(border()).toEqual(invalid);
   });
+
+  it.each([
+    ['ar', true, 'right'],
+    ['en', false, 'left'],
+  ] as const)(
+    'starts its text under the label in %s, codes included',
+    async (language, rtl, side) => {
+      jest.replaceProperty(I18nManager, 'isRTL', rtl);
+      await renderWithProviders(
+        <>
+          <AppTextInput accessibilityLabel="Name" />
+          <AppTextInput accessibilityLabel="Code" ltr />
+        </>,
+        { language },
+      );
+      expect(screen.getByLabelText('Name')).toHaveStyle({ textAlign: side });
+      expect(screen.getByLabelText('Code')).toHaveStyle({
+        textAlign: side,
+        writingDirection: 'ltr',
+      });
+      jest.restoreAllMocks();
+    },
+  );
 });
 
 describe('AppSwitch and FormSwitch', () => {
