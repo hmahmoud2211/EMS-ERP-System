@@ -82,12 +82,17 @@ async def signed_in_client(
 
 @asynccontextmanager
 async def access_client(
-    settings: Settings, session: AsyncSession
+    settings: Settings,
+    session: AsyncSession,
+    extend: Callable[[ModuleRegistry], None] | None = None,
 ) -> AsyncIterator[httpx.AsyncClient]:
     """The app with the real `access` resolver: grants come from role assignments and templates in
-    the database. Every module but `auth` is installed; callers use the test header (`Caller`)."""
+    the database. Every module but `auth` is installed; callers use the test header (`Caller`).
+    `extend` adds test-only registrations, as for `module_client`."""
     registry = build_registry(tuple(m for m in INSTALLED_MODULES if m != "auth"))
     registry.set_authenticator(header_authenticator)
+    if extend is not None:
+        extend(registry)
     app = create_app(settings, registry, configure_logging=False)
     _use_session(app, session)
     async with running_client(app) as client:

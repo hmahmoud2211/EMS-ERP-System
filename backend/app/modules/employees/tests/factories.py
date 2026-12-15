@@ -44,6 +44,13 @@ class EmployeeFactory(Factory[Employee]):
         return await self.create(session, **(placement | overrides))
 
 
+async def suspend(session: AsyncSession, employee_id: uuid.UUID) -> None:
+    """Suspends an employee directly, without the employment rules, for other modules' tests."""
+    employee = await session.get_one(Employee, employee_id)
+    employee.status = EmployeeStatus.SUSPENDED.value
+    await session.flush()
+
+
 @dataclass(frozen=True)
 class StaffRecords(OrgRecords):
     """An organization's structure and one active employee in it, with no manager. Ids only."""
