@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-15: P1-22, the remaining authentication screens
+
+On branch `feature/auth-screens`.
+
+### Added
+
+- **Forgot password:** one answer whatever the API knows, and a link back to sign-in (D-082).
+- **Reset password** from the email's link: the new password typed twice, the organization's policy errors on the field, the device's session wiped after a reset, and a new link offered when this one no longer works.
+- **Verify email** from the email's link, signed in or not. A link that no longer works lets a signed-in user send a new one.
+- **The forced password change:** the app holds the user on it until the administrator's request is met, then opens Home. Signing out stays possible.
+- **Sign-in:** "Forgot password?" and the other language, by its own name.
+- `useApiForm`, the form engine for screens that send to the API, and `useConfirmSignOut`.
+
+### Changed
+
+- Sign-in and MFA use `useApiForm` and the auth feature's shared frame.
+- The language switch asks through `useConfirm`.
+- Home no longer shows the password-change notice; the forced change screen replaces it.
+
 ## 2026-12-15: P1-21, the Phase-1 shared components
 
 On branch `feature/shared-components`.

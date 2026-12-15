@@ -55,6 +55,7 @@ Mobile (needs Node.js 24; run from `mobile/`):
 - Icons are characters of the icon font and hidden from screen readers: find one with `getByText(glyphOf('check'), { includeHiddenElements: true })` (`@tests/utils/icons`). React Native Testing Library builds a button's name from every character inside it, as iOS does, so a glyph in a name shows up in a test (D-081).
 - The network: `jest.setup.ts` mocks `expo-network` as connected. A test goes offline with `onlineManager.setOnline(false)` (TanStack Query) and sets it back afterwards, or calls the listener the app registered, `jest.mocked(addNetworkStateListener).mock.calls.at(-1)![0]`. TanStack Query runs the network check again whenever a first subscriber arrives, so a one-off mocked answer can be used up early; drive changes through the listener.
 - Lists: a `FlatList` calls `onEndReached` only once it knows its content's size, so fire `contentSizeChange` before `fireEvent.scroll` (`src/components/tests/DataList.test.tsx`).
+- Screens through the real routes: `startApp(url)` from `@tests/utils/appRouter` opens the app at any route, as a cold start or an email's link would (`/reset-password?token=…`). Use `resetApp` before and `settleApp` after each test. `apiWith(overrides)` answers as the API of a signed-in user. The file still needs its own `jest.mock('@/api/client', …)`.
 
 `mobile-checks.sh` runs `npm ci`, ESLint (warnings fail), the Prettier check, TypeScript, the API-types check (D-079), Jest (`--ci`), and `npm audit` on the runtime dependencies at the `high` level (D-076).
 

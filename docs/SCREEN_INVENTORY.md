@@ -28,8 +28,8 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 | MFA challenge | `/mfa` | F | TOTP or recovery code |
 | Forgot password | `/forgot-password` | F | The response is identical whether or not the account exists (SECURITY §3) |
 | Reset password | `/reset-password` | F | Opened by a deep link with a single-use token. Enforces the password policy. |
-| Verify email | `/verify-email` | D | Deep-link result |
-| Forced password change | `/change-password-required` | F | When `must_change_password` is set |
+| Verify email | `/verify-email` | D | Deep-link result. Like reset password, it opens signed in or not, so both sit outside `(auth)` (D-082). |
+| Forced password change | `/change-password-required` | F | When `must_change_password` is set. Behind sign-in; the protected layout holds the user here (D-082). |
 | Biometric unlock | `/unlock` | S | Local unlock before the stored refresh token is used (D-025) |
 
 ### Tabs (`app/(protected)/(tabs)/…`)

@@ -1306,6 +1306,40 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Rules §3, §19, and §20. Every Phase-1 list, detail, and settings screen (P1-22 to P1-24) is composed from these parts. The offline rules are set once here, so no screen decides them on its own.
 
+### D-082 · 2026-12-15 · Accepted — The remaining authentication screens (P1-22)
+
+**Decision:**
+
+- **Routes.**
+  - Forgot password (`/forgot-password`) sits with sign-in in the signed-out `(auth)` group.
+  - Reset password (`/reset-password`) and verify email (`/verify-email`) sit outside both groups. The emails' links (`emserp://…?token=`) must open whether or not someone is signed in on the device, and `(auth)` sends a signed-in user to Home.
+  - The forced password change (`/change-password-required`) is behind sign-in. `ProtectedRoute` sends the user there while the bootstrap says `password_change_required`, and back to Home once it doesn't. Nothing else in the app opens until then. Home's notice about it is gone, since Home can no longer show while a change is required.
+- **Reset password.**
+  - A successful reset also wipes this device's session: the API has ended every session of the account.
+  - The API answers an unknown, expired, or used link the same way (`auth.reset_token_invalid`), and the screen says so and offers a new link. A link without a token says the same without asking the API.
+- **Verify email.**
+  - The link is confirmed once, as the screen opens. A ref keeps React from sending it twice when it runs the effect twice in development.
+  - A link that no longer works offers a new one to a signed-in user (`POST /me/email-verification`). A signed-out user is told to sign in for one.
+  - Confirming refreshes the bootstrap.
+- **Forgot password** shows the same answer whatever the API knows (SECURITY §3.6). Only a refusal such as the rate limit shows as an error.
+- **Passwords in the app.**
+  - The app checks only the API's floor and ceiling (10 to 128 characters) and that the two new passwords match.
+  - The organization's policy (length, character classes, common words, reuse) stays the API's, and its messages appear on the field.
+  - New-password fields use the system's `newPassword` content type, so iOS can offer a strong password.
+- **Employee codes.** The sign-in field stays "Email or employee code". Whether codes work is an organization's setting (`auth.employee_id_login`), and before sign-in the app has no organization. The API resolves the code to its organization and refuses it there like an unknown account (D-074). A public endpoint for sign-in options would tell anyone which organizations accept codes, for little gain.
+- **The language on sign-in** is a button with the other language's own name ("العربية", "English"). A change of direction asks first and restarts (D-078), through `useConfirm` now.
+- **Shared pieces.**
+  - `useApiForm` (`src/validation/`) is the form engine for screens that send to the API (Rule §14). It provides the Zod resolver, validation on blur and then on every change, and the API's field errors on their fields. Other errors appear above the button, and a hook can take one first, such as an expired link. Sign-in and MFA use it too.
+  - `useConfirmSignOut` (`src/hooks/`) is shared by More and the forced change. Its texts moved from `more.signOut` to `signOut`.
+  - In the auth feature:
+    - `AuthFrame` is the frame of every screen around sign-in;
+    - `NewPasswordFields` holds the new password typed twice;
+    - `ChangePasswordForm` with `useChangePasswordForm` is exported for P1-23's security screen;
+    - `useLinkToken` reads a link's token.
+- **Tests.** `tests/utils/appRouter` renders the real routes from any URL, shared by the shell and the auth tests.
+
+**Why:** SECURITY §3.5–§3.6 and Rules §14–§15. The links, the reset, and the forced change follow the API's rules exactly, so the app adds no path around them. One form engine keeps validation timing and error placement the same on every form.
+
 ---
 
 ## Open — Technical (decide when first needed; no owner input needed)

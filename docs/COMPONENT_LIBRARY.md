@@ -227,6 +227,15 @@ Every `AppTextInput` prop passes through, except `value`, `onChangeText`, `onBlu
 
 Errors come from the form's Zod schema or, through `applyApiFieldErrors` (`@/validation`), from the API's field details.
 
+A screen hook that sends a form to the API uses `useApiForm` (`@/validation/useApiForm`, D-082). It takes the schema, the defaults, and the fields the API may name. It returns the form, `formError`, and `submitWith(send, handled?)`:
+
+```tsx
+const { form, formError, submitWith } = useApiForm({ schema: createResetPasswordFormSchema, defaultValues: { new_password: '', confirm_password: '' }, apiFields: ['new_password'] });
+const submit = submitWith(async ({ new_password }) => { await reset.mutateAsync({ token, new_password }); });
+```
+
+Name the form's fields as the API names them (`new_password`), so its field errors land on them.
+
 ### SelectField and FormSelect
 
 **Purpose:** a choice from a short list (preferences, statuses, types). The field opens a `BottomSheet` of options; the chosen one has a check. It is read out as "Label: value", or "Label, required: value" (`forms.selectLabel`). Long or searchable lists (users, projects) get dedicated selectors when their features arrive.

@@ -142,6 +142,13 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - Verification: `POST /me/email-verification` sends a 24-hour link to the current address, and `POST /auth/email-verification/confirm` needs no sign-in. A link for an address that has since changed is refused.
   - An administrator's email change takes effect at once and clears the verification. Verify-before-change waits for self-service email change (D-068).
   - Emails go through SMTP after the response (FastAPI background tasks) until the notifications outbox (Phase 2). Failures are logged without the address.
+- *As built in the app (P1-22, D-082):*
+  - The reset and verification links open their screens whether or not someone is signed in on the device.
+  - A successful reset also wipes the device's saved session.
+  - The forgot-password screen shows one answer for every request.
+  - A verification link is sent to the API once.
+  - A required password change holds the user on its screen until the bootstrap stops asking.
+  - Link tokens live only in the open route, never in storage.
 
 ### 3.7 Multi-Factor Authentication
 
