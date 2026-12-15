@@ -61,7 +61,9 @@ export function useRequestActions(
         confirmLabel: t('actions.delete'),
         destructive: true,
       });
-      if (confirmed) await run({ name: 'delete', id }, () => router.back());
+      if (confirmed) {
+        await run({ name: 'delete', id }, () => router.canGoBack() && router.back());
+      }
     };
     if (isEditable(status)) {
       items.push(

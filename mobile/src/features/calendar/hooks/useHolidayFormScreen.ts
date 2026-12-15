@@ -58,7 +58,7 @@ export function useHolidayFormScreen() {
       },
       done: t('records.done.deleted'),
     });
-    if (worked) router.back();
+    if (worked && router.canGoBack()) router.back();
   };
   const actions: ActionItem[] = record
     ? [

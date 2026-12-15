@@ -56,7 +56,7 @@ export function useWorkCalendarActions(calendar: WorkCalendarRead | undefined): 
       },
       done: t('records.done.deleted'),
     });
-    if (worked) router.back();
+    if (worked && router.canGoBack()) router.back();
   };
   return [
     edit,
