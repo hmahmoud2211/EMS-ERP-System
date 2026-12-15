@@ -2,6 +2,7 @@ import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
 
+import { useConfirm } from '@/hooks/useConfirm';
 import { savePreferencesNow, usePreferencesStore } from '@/stores/preferencesStore';
 
 import { applyDirection, directionMatches, reloadApp } from './direction';
@@ -17,6 +18,7 @@ export type LanguageSwitch = 'switched' | 'cancelled' | 'restarting' | 'reopen';
 export function useLanguageSwitch(): (next: Language) => Promise<LanguageSwitch> {
   const { t } = useTranslation();
   const setLanguage = usePreferencesStore((state) => state.setLanguage);
+  const confirm = useConfirm();
   return useCallback(
     async (next) => {
       if (directionMatches(next)) {
@@ -24,17 +26,11 @@ export function useLanguageSwitch(): (next: Language) => Promise<LanguageSwitch>
         return 'switched';
       }
       const language = t(`language.names.${next}`);
-      const confirmed = await new Promise<boolean>((resolve) =>
-        Alert.alert(
-          t('language.switchTitle'),
-          t('language.switchMessage', { language }),
-          [
-            { text: t('actions.cancel'), style: 'cancel', onPress: () => resolve(false) },
-            { text: t('language.switchConfirm'), onPress: () => resolve(true) },
-          ],
-          { cancelable: true, onDismiss: () => resolve(false) },
-        ),
-      );
+      const confirmed = await confirm({
+        title: t('language.switchTitle'),
+        message: t('language.switchMessage', { language }),
+        confirmLabel: t('language.switchConfirm'),
+      });
       if (!confirmed) return 'cancelled';
       setLanguage(next);
       await savePreferencesNow();
@@ -43,6 +39,6 @@ export function useLanguageSwitch(): (next: Language) => Promise<LanguageSwitch>
       Alert.alert(t('language.reopenTitle'), t('language.reopenMessage', { language }));
       return 'reopen';
     },
-    [setLanguage, t],
+    [confirm, setLanguage, t],
   );
 }
