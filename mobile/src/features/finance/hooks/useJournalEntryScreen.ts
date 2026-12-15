@@ -38,7 +38,8 @@ export function useJournalEntryScreen() {
     const { currency_code: currency, exchange_rate: rate } = each;
     const side = each.debit === null ? 'credit' : 'debit';
     const amount = each.debit ?? each.credit ?? '0';
-    const base = each.base_debit ?? each.base_credit;
+    // A posted line has both: zero on the side it isn't on.
+    const base = side === 'debit' ? each.base_debit : each.base_credit;
     const foreign = entry && currency !== entry.base_currency_code && rate && base;
     return {
       key: String(each.line_no),

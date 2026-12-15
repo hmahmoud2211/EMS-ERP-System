@@ -147,8 +147,15 @@ export const POSTED: EntryRead = {
       currency_code: 'USD',
       exchange_rate: '50.63000000',
       base_debit: '5063.0000',
+      base_credit: '0.0000',
     }),
-    line(2, { account: BANK, credit: '5063.0000', exchange_rate: '1', base_credit: '5063.0000' }),
+    line(2, {
+      account: BANK,
+      credit: '5063.0000',
+      exchange_rate: '1',
+      base_debit: '0.0000',
+      base_credit: '5063.0000',
+    }),
   ],
   totals: [
     { currency_code: 'USD', debit: '100.0000', credit: '0.0000' },

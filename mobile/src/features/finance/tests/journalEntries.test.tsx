@@ -108,6 +108,21 @@ describe('journal entries', () => {
     }
   });
 
+  it('show what a credit in another currency is worth, as the API sends both sides', async () => {
+    const [debit, credit] = POSTED.lines;
+    const paid = {
+      ...POSTED,
+      lines: [
+        { ...debit, line_no: 1, account: BANK, debit: null, credit: '100.0000' },
+        { ...credit, line_no: 2, account: RENT, debit: '5063.0000', credit: null },
+      ].map((line) => ({ ...line, base_debit: line.base_credit, base_credit: line.base_debit })),
+    };
+    answerApi(entriesApi([], { 'get /journal-entries/e2': ok(paid) }));
+    await startApp('/finance/journal-entries/e2');
+    expect(await screen.findByText('Credit USD 100.00 · at 50.63: EGP 5,063.00')).toBeOnTheScreen();
+    expect(screen.getByText('Debit EGP 5,063.00')).toBeOnTheScreen();
+  });
+
   it('are written line by line, with the sides added up', async () => {
     answerApi(entriesApi([CREATE], { 'post /journal-entries': { status: 201, data: DRAFT } }));
     const router = await startApp('/finance/journal-entries/new');
