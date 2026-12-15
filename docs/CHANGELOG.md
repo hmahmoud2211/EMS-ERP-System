@@ -2,6 +2,24 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: P2-11, the Phase 2 gate
+
+On branch `chore/phase-2-gate` (D-097, D-098). The [gate report](gates/PHASE_2_GATE.md) has the evidence and the screenshots.
+
+### Added
+
+- **The audit trail is checked every night:** every organization's hash chain, and the deployment's (`audit.verify_chains`). A break is a critical security event and is logged at once.
+
+### Fixed
+
+- **Journal entries:** a credit in another currency showed "EGP 0.00" as its worth in the base currency. What was posted was right; only the screen was wrong.
+- **Checking the audit trail** while something is being written no longer reports an intact chain as broken.
+- **Arabic:** dates, numbers, and names in one line keep their order; typed text starts on the right; a row of filters opens at its first one; the date picker's month runs right to left, and the system's photo picker is in the app's language.
+- **Amounts** always show the decimals of their currency: "EGP 18,500.00", not "EGP 18,500".
+- **Uploads:** an empty file is refused at once, with a reason.
+- **Buttons and fields that say what they do:** "Reverse" instead of "Save" for reversing an entry, "From" and "To" in a range of dates, and one short "Add a file".
+- **Layout:** the filters on the Search screen no longer take a third of it; switches and badges are centred on their rows; a long value no longer pushes its title out, and an organization's long name stands under its title in More; a form's footer reaches the bottom edge in one colour.
+
 ## 2026-12-15: P2-10, the Phase 2 screens
 
 On branch `feature/shared-screens` (D-096).

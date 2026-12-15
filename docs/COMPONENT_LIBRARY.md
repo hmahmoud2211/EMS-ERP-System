@@ -49,6 +49,7 @@ It sets `writingDirection: 'ltr'` and wraps the value in Unicode isolates (U+206
 **Related:**
 
 - `isolateLtr(text)` and `isolateRtl(text)` from `@/localization`, for values built into a longer translated string.
+- `joinDetails(parts)` from `@/localization`, for a row's facts in one line, such as a number and a date: "REQ-2026-00001 · 15 Dec 2026". It leaves out the empty parts and keeps each one in its own order in Arabic (D-097). Never join such a line by hand.
 - The formatters from `useFormatters()`: money, numbers, and dates in the user's language and digit style.
 
 ## Icons and Actions
@@ -72,12 +73,13 @@ An icon draws a character from the icon font, and iOS reads every character insi
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
-| `label` | `string` | — | A translated verb; also the accessible name |
+| `label` | `string` | — | A translated verb; also the accessible name, unless `accessibilityLabel` is given |
 | `onPress` | `() => void` | — | |
 | `variant` | `'primary' \| 'secondary' \| 'tertiary' \| 'destructive'` | `primary` | |
 | `icon` | `AppIconName` | — | Before the label |
 | `loading` | `boolean` | `false` | Shows a spinner, ignores presses, and reports `busy` |
 | `disabled` | `boolean` | `false` | At `layout.opacity.disabled` |
+| `accessibilityLabel` | `string` | `label` | What is read out instead, when the button's place on the screen says what it is for, such as "Add a file: Quotation" |
 | `accessibilityHint` | `string` | — | |
 
 ```tsx
@@ -170,7 +172,7 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 | `title` | `string` | |
 | `subtitle` | `string` | A second line |
 | `icon` or `leading` | `AppIconName` or `ReactNode` | `leading` for an `AppAvatar` |
-| `value` | `string` | A trailing value, already formatted |
+| `value` | `string` | A trailing value, already formatted. It takes at most 60% of the row and two lines, so it never pushes the title out |
 | `meta` | `string` | A short third line, such as when it happened (P2-10) |
 | `trailing` | `ReactNode` | Such as a `StatusBadge` |
 | `onPress` | `() => void` | |
@@ -206,7 +208,7 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 
 ### SearchBar
 
-**Purpose:** a search field with a magnifier and a clear button. The screen debounces the value with `useDebouncedValue` (300 ms, `@/hooks/useDebouncedValue`) and searches on the server.
+**Purpose:** a search field with a magnifier and a clear button. The screen debounces the value with `useDebouncedValue` (300 ms, `@/hooks/useDebouncedValue`) and searches on the server. It has no padding at its sides: the screen's gutter, or the sheet around it, gives that.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -225,7 +227,7 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 
 ### FilterBar
 
-**Purpose:** a scrollable row of chips that narrows a list to one option, "All" first (P2-10). The choice belongs in the list's query, so the API filters. `useStatusFilter(statuses, initial?)` (`@/hooks`) gives the chips for a list's statuses, the filter for its query, and `clear`.
+**Purpose:** a scrollable row of chips that narrows a list to one option, "All" first (P2-10). The choice belongs in the list's query, so the API filters. `useStatusFilter(statuses, initial?)` (`@/hooks`) gives the chips for a list's statuses, the filter for its query, and `clear`. The row is as high as its chips, and it opens at its first one in both directions.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -310,7 +312,7 @@ const list = useRecordList({ view: 'finance.view', useList: journals.useList, de
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `invalid` | `boolean` | `false` | The danger border, at `layout.borderWidth.focus` |
-| `ltr` | `boolean` | `false` | For emails, codes, and numbers |
+| `ltr` | `boolean` | `false` | For emails, codes, and numbers: they read left to right, and still start under their label, on the right in Arabic |
 | `ref` | `Ref<TextInput>` | — | React 19's ref prop; React Hook Form focuses the field with it |
 
 Every other `TextInput` prop passes through, `onFocus` and `onBlur` included.
@@ -355,7 +357,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `placeholder` | `string` | Shown while nothing is chosen; else "Not chosen" |
 | `required` | `boolean` | |
 | `invalid`, `disabled` | `boolean` | `SelectField` only; `FormSelect` sets `invalid` from the form's error, which it shows as a `FormErrorMessage` |
-| `variant` | `'field' \| 'row'` | `SelectField` only. `field` (default) is the bare control, labelled by its form. `row` is a settings row in a `ListGroup` that shows the label and the choice; a disabled row doesn't open |
+| `variant` | `'field' \| 'row' \| 'stackedRow'` | `SelectField` only. `field` (default) is the bare control, labelled by its form. `row` is a settings row in a `ListGroup` that shows the label and the choice; a disabled row doesn't open. `stackedRow` is the same with the choice under the label, for long names such as an organization's |
 | `icon` | `AppIconName` | The row's leading icon |
 | `searchable` | `boolean` | Puts a `SearchBar` over the options, which filters them as typed, for a longer list that is all on the device (P2-04) |
 | `onChosen` | `(value) => void` | `FormSelect` only: told once the user has chosen, such as to clear what another choice led to (P2-10) |
@@ -417,7 +419,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 ### FormDateRangeField
 
-**Purpose:** a range of days, such as a trip: two `DateField`s under one label, read out with "from" and "to" (`forms.rangeStart`, `forms.rangeEnd`). The end can't be picked before the start. The field holds a `DateRangeInput` (`{ start, end }`, calendar dates or `null`).
+**Purpose:** a range of days, such as a trip: two `DateField`s under one label, read out with "from" and "to" (`forms.rangeStart`, `forms.rangeEnd`). The end can't be picked before the start. While they are empty they show "From" and "To" (`forms.from`, `forms.to`). The field holds a `DateRangeInput` (`{ start, end }`, calendar dates or `null`).
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -485,7 +487,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 ### DateField and FormDateField
 
-**Purpose:** a field for one day, such as a joining date, or a time of day: the system's own picker, a dialog on Android and a sheet on iOS, in the interface language (`@react-native-community/datetimepicker`, D-084). Dates are calendar dates, `YYYY-MM-DD`, shown with `useFormatters().calendarDate` so they never shift by a day. Times are clock times, `HH:MM`, shown with `useFormatters().clockTime` and never moved between time zones.
+**Purpose:** a field for one day, such as a joining date, or a time of day: the system's own picker, a dialog on Android and a sheet on iOS, in the interface language (`@react-native-community/datetimepicker`, D-084). Dates are calendar dates, `YYYY-MM-DD`, shown with `useFormatters().calendarDate` so they never shift by a day. Times are clock times, `HH:MM`, shown with `useFormatters().clockTime` and never moved between time zones. On iOS the month runs the way the app's language does, because `useNativeLanguage` passes the language on (D-097).
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -493,6 +495,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `value`, `onChange` | `string \| null`, `(value: string) => void` | `FormDateField`: `control` and `name` instead |
 | `mode` | `'date' \| 'time'` | Default `date` (P2-04) |
 | `minimumDate`, `maximumDate` | `string` | Calendar dates |
+| `placeholder` | `string` | Shown while it is empty; by default "Not chosen" (`forms.nothingChosen`), which is also what is read out |
 | `onClear` | `() => void` | `DateField`: offers to take the value out again. `FormDateField` takes `clearable` instead (P2-10) |
 | `invalid`, `disabled`, `required` | `boolean` | |
 
@@ -509,7 +512,7 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 ### FormFileUpload and AddFileSheet
 
-**Purpose:** a form's files (P2-10, D-092, D-096). "Add a file" opens a sheet with the device's files, its photos, and the camera. Each file is uploaded as soon as it is chosen, on its own, with its progress (`useUploads`); the form then sends only their ids. The field holds `UploadItem`s: `uploadedIds(items)` gives what the API takes, and `uploadProblem(items)` says whether one is still on its way or failed, for the schema. Leaving the form stops what is being sent.
+**Purpose:** a form's files (P2-10, D-092, D-096). "Add a file" opens a sheet with the device's files, its photos, and the camera. Each file is uploaded as soon as it is chosen, on its own, with its progress (`useUploads`); the form then sends only their ids. The field holds `UploadItem`s: `uploadedIds(items)` gives what the API takes, and `uploadProblem(items)` says whether one is still on its way or failed, for the schema. Leaving the form stops what is being sent. An empty file is refused at once, with a reason, and never sent.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -578,7 +581,7 @@ const { form, submitWith } = useApiForm({ schema: dynamicFormSchema(t, definitio
 | `scroll` | `boolean` | `false` | Forms and long details scroll |
 | `centered` | `boolean` | `false` | Sign-in and full-screen states |
 | `inTabs` | `boolean` | `false` | A tab's screen: the tab bar keeps clear of the bottom edge |
-| `footer` | `ReactNode` | — | Stays under the content and above the keyboard, such as an `ActionBar` |
+| `footer` | `ReactNode` | — | Stays under the content and above the keyboard, such as an `ActionBar`. Its colour goes on under it, to the bottom edge |
 | `title` | `string` | — | A pushed screen's title, shown in the native header with its back button (`useStackHeader`, D-083). The top edge is then the header's |
 
 ### ActionBar
@@ -646,6 +649,7 @@ Most administration screens are one of three shapes. Each shell shows `AccessDen
 | `allowed` | `boolean` | The grant to create or edit |
 | `loading` | query \| `null` | An edited record still loading or failed; the fields wait for it |
 | `onSave`, `saving` | `() => void`, `boolean` | |
+| `saveLabel` | `string` | A verb instead of "Save" when the button does more than save, such as "Reverse", which posts an entry |
 | `readOnly` | `boolean` | No Save, for a user who may read but not change; the fields take `editable={false}` or `disabled` |
 | `formError` | `string \| null` | The error that names no field |
 | `actions` | `readonly ActionItem[]` | Such as Deactivate |

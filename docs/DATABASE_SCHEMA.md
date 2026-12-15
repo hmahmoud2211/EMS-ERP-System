@@ -546,13 +546,13 @@ erDiagram
 - On `security_events` a trigger allows an update only of `alerted_at`, and refuses deletes. The application role may update only that column.
 - The application role can't delete `audit_chain_heads` rows.
 - **There is one hash chain per organization.** The commit locks the chain's `audit_chain_heads` row `FOR UPDATE`, inside the business transaction, which keeps write contention inside one organization. Chains are locked in id order.
-- Chains are verified on demand (`POST /audit-events/actions/verify-chain`). The nightly beat job arrives with the worker (Phase 2).
+- Chains are verified on demand (`POST /audit-events/actions/verify-chain`), and each night by the job `audit.verify_chains` (D-098).
 
 **Security events:** `security_events` feeds alerting, as described in [SECURITY.md](SECURITY.md) §14. Each row links to the audit event that records it.
 
 **Redaction:** each model declares an `AuditPolicy` with its sensitive and ignored fields. Sensitive fields, and every column named `*_hash` or `*secret*`, are stored as `"[REDACTED]"` in `changes`.
 
-**Not yet built:** `on_behalf_of_user_id` and `workflow_instance_id` (approvals, Phase 2).
+**Not added:** `on_behalf_of_user_id` and `workflow_instance_id`, planned for approvals. The audit event of each `workflow_actions` row has both in its `changes` (D-098).
 
 **Indexes and growth**
 

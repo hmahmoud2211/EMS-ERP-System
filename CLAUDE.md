@@ -419,4 +419,5 @@ Docs are created when they first have real content. There are no empty placehold
 | [docs/COMPONENT_LIBRARY.md](docs/COMPONENT_LIBRARY.md) | Shared components, props, usage | exists |
 | [docs/TESTING.md](docs/TESTING.md) | Test strategy, commands, test-database lifecycle | exists |
 | [docs/gates/PHASE_1_GATE.md](docs/gates/PHASE_1_GATE.md) | Phase 1 gate report: acceptance criteria, evidence, simulator screenshots | exists (signed off 2026-12-15) |
+| [docs/gates/PHASE_2_GATE.md](docs/gates/PHASE_2_GATE.md) | Phase 2 gate report: the same for approvals, documents, calendar, search, and the ledger | exists (waiting for sign-off) |
 | docs/DEPLOYMENT.md | Deployment, backup and restore runbooks | Phase 11 |

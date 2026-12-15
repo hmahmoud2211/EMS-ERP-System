@@ -377,10 +377,10 @@ Layout code reads breakpoints only through a `useBreakpoint()` hook. Width numbe
 ## 7. RTL and Localization Rules for UI
 
 - **Layout properties:**
-  - Use logical properties only: `marginStart`/`End`, `paddingStart`/`End`, `start`/`end`, `borderStartWidth`, and `textAlign: 'auto'`.
+  - Use logical properties only: `marginStart`/`End`, `paddingStart`/`End`, `start`/`end`, and `borderStartWidth`. Text needs no `textAlign`: it follows the app's direction.
   - `left` and `right` are banned in screens and components (enforced by lint).
   - Rows use `flexDirection: 'row'`, which React Native flips automatically under RTL.
-- **Direction switch:** changing between RTL and LTR follows D-008: the user confirms, then the app reloads. Text-only changes apply immediately.
+- **Direction switch:** changing between RTL and LTR follows D-008: the user confirms, then the app reloads. Text-only changes apply immediately. iOS is told the language too, so that its own pickers follow (D-097).
 - **Mirroring:** mirror navigation and directional icons, progress bars (they fill from the start edge), sliders, swipe actions, and back gestures. Do not mirror the items in the "never mirrored" list (§5).
 - **Number and date formatting:**
   - **Numbers:** formatted with Western digits, then mapped by the app to the chosen digit style, with the Arabic separators `٬` and `٫` for Arabic-Indic digits. Engines differ in their `Intl` numbering-system support, so the app does the mapping and iOS and Android match (D-078).
@@ -396,9 +396,10 @@ Layout code reads breakpoints only through a `useBreakpoint()` hook. Width numbe
   - Applies to part, serial, and model numbers, emails, URLs, phone numbers, IBANs, document numbers, and request IDs.
   - Render these through `LtrText` (COMPONENT_LIBRARY), which sets `writingDirection: 'ltr'` and wraps the text in Unicode isolates (U+2066 … U+2069). Inside a longer translated string, use `isolateLtr` from `@/localization`.
   - Phone numbers and codes always read left to right.
+  - The facts of a row in one line, such as a number, a date, and a name, go through `joinDetails` from `@/localization`, which isolates each one (D-097). Joined by hand, an Arabic date next to a Latin name is read in pieces.
 - **Input:**
-  - Text inputs auto-detect direction (`textAlign: 'auto'`).
-  - Numeric, currency, email, and code inputs force LTR.
+  - Text starts on the side the app reads from: `AppTextInput` sets it, because iOS keeps `textAlign: 'auto'` on the left in a right-to-left app (D-097).
+  - Numeric, currency, email, and code inputs read left to right, and start on the same side.
 - **Plurals and interpolation:** use the i18n library's plural rules. Arabic has six plural forms, so never concatenate translated fragments.
 
 ---

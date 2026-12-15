@@ -1003,7 +1003,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
   |---|---|
   | The nightly verification job | The Celery worker (Phase 2) |
   | Alert notifications. `alerted_at` stays null until then; high and critical events are logged. | Notifications (Phase 2) |
-  | Detecting bursts of permission denials | Phase 2, with alerting |
+  | Detecting bursts of permission denials | With security alerts (D-098) |
   | `audit.export` | The export service |
   | `on_behalf_of_user_id` and `workflow_instance_id` | Approvals (Phase 2) |
   | Anchoring chain heads outside the database, retention, archiving, and partitioning | Phase 11 (backups and operations) |
@@ -1857,6 +1857,40 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Deferred:** integrations have no API yet, so no screen; tax codes come with their records (Phase 7); registering the device for push waits for a gateway (Q-018); choosing analytic accounts and partners comes with the first module that records them.
 
+### D-097 · 2026-12-16 · Accepted — The app on a device, as the Phase 2 gate found it (P2-11)
+
+**Decision:** the gate's walk-through looked at more than 60 screens on the simulator, in both languages. What it showed is now a rule of the shared layer, so no screen has to remember it.
+
+- **A row's facts in one line go through `joinDetails`** (`@/localization`). Intl's Arabic dates carry direction marks, so a date next to a Latin name or a number was read in pieces ("152026/12/"). Each part is isolated, and the line runs the way the app does. All 42 lines that were joined by hand now use it.
+- **`AppTextInput` sets the side its text starts on.** iOS keeps `textAlign: 'auto'` on the left in a right-to-left app. Codes, emails, and numbers still read left to right, and start under their label like the rest.
+- **`FilterBar` opens at its first chip** right to left, and is as high as its chips.
+- **iOS is told the language the user chose** (`useNativeLanguage`, the `AppleLanguages` setting that iOS's own per-app language uses). The system's own parts take their direction and words from it, not from React Native's layout flags: on a phone in another language, the date picker's month ran left to right in the Arabic app.
+  - It counts from the app's next start, which a change of direction needs anyway (D-078). Once a build can reload itself, the pickers will still wait for the app to be closed and opened.
+  - Somebody who never chose a language goes on following the device.
+- **Money always shows the decimals of its currency.** The API sends four; a typed amount may have none.
+- **The button that does more than save says so** (`FormScreen`'s `saveLabel`), such as "Reverse", which posts an entry.
+- **An empty file is refused on the device,** with a reason.
+
+**The wrong amount:** the journal entry's screen took a line's base debit, or else its base credit. The API sends zero for the side a line isn't on, so a credit in another currency read "EGP 0.00". The ledger, the API, and the totals were right. The app's test data had left that zero out, which is why no test saw it; the fixtures now send what the API sends.
+
+**How the walk-through was driven:** by temporary code in a copy of the app, as in D-086, never committed. This time it pressed the screens' own buttons and typed into their own fields, found by their accessibility labels, so it also showed that those labels are there.
+
+### D-098 · 2026-12-16 · Accepted — What Phase 1 left for Phase 2 (P2-11)
+
+Four technical points were set aside for Phase 2 and were in none of its items.
+
+- **The nightly check of the audit chains (D-073): built.** The job `audit.verify_chains` recomputes every organization's chain, and the deployment's, once a day.
+  - A break is a critical security event, as in the check on demand. It is also logged to `ems.security` as soon as it is found: some tampering, such as a chain's head moved back, leaves a chain that takes no further event, the alarm's own included.
+  - Each chain has a transaction of its own. One that can't be checked is logged, and hides no other.
+  - **Fixed with it:** the chain's head was read in a statement before its events. An event written in between made an intact chain look broken. They are now read in one statement.
+- **`on_behalf_of_user_id` and `workflow_instance_id` on audit events: not added.** Every approval action is a record of its own, and its audit event already holds both in `changes`. Two columns that are empty on every other event would say nothing more.
+- **PostgreSQL row-level security: not now; looked at again before the portals (Phase 9).**
+  - *What it would add:* a query that forgot its organization would return nothing, instead of another organization's rows.
+  - *What guards that today:* the repositories' scopes, composite foreign keys that keep links inside one organization, and tests that try every endpoint from another organization.
+  - *What it costs:* the organization must be set again in every transaction, also after a commit in the middle of a request. And much of the system rightly reads several organizations: permission grants, memberships, group-wide roles, the outbox, and every scheduled job. Each needs a way around the policies, chosen by the same code the policies are there to check.
+  - *Why Phase 9:* outsiders then read the same tables for the first time. Policies can be added by a migration at any time, without changing a table.
+- **Detecting bursts of permission denials: waits for security alerts.** Denials are logged. An alarm needs somebody to tell, and notifications that belong to no organization are a question for the owner at this gate (D-091).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
@@ -1864,7 +1898,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 | Mobile end-to-end tests | Maestro with a development build, in CI (D-086) | When CI runs on GitHub |
 | Offline SQLite encryption | `expo-sqlite` with SQLCipher enabled (needs development builds) | Phase 3 (first offline feature) |
 | Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 10 |
-| Database-level tenant isolation (PostgreSQL RLS) | Evaluate as defence in depth. The application-level filter is mandatory either way. | Phase 2 |
+| Database-level tenant isolation (PostgreSQL RLS) | Evaluated in Phase 2 and not adopted yet (D-098). The application-level filter is mandatory either way. | Before Phase 9 (portals) |
 | Layer contracts between modules | An AST test already enforces interface-only imports (D-061). `import-linter` could add layer-direction contracts (ARCHITECTURE §7). | When the module count makes it worthwhile |
 | Semantic search for the AI assistant | The `pgvector` extension | Phase 10 |
 | Metrics and error tracking | A self-hosted option (Q-028) | Phase 11 |

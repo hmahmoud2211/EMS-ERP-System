@@ -242,7 +242,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 - A meta-test lists every registered route. It fails unless the route is covered by an isolation test or is explicitly marked global.
 - The same tests run against Celery tasks that read scoped data, and against the AI tools.
 
-**Open decision: PostgreSQL Row-Level Security.** RLS, using `SET LOCAL app.organization_id` in each transaction, would add defense in depth. It is evaluated in Phase 2 against its cost in migrations, background jobs, and reporting queries. The application-level scoping above is mandatory either way.
+**PostgreSQL Row-Level Security** is not used. RLS, with `SET LOCAL app.organization_id` in each transaction, would add defense in depth. It was weighed in Phase 2 against what it costs wherever the system rightly reads several organizations, such as permission grants and background jobs, and is looked at again before the portals (Phase 9, D-098). The application-level scoping above is mandatory either way.
 
 ## 6. External Users (Customer and Supplier Portals)
 
@@ -384,7 +384,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 - **Append-only:** the `audit_events` table has a trigger that rejects `UPDATE` and `DELETE`. The application's database role has only `INSERT` and `SELECT` on it.
 - **Hash chain:** for each organization, every row stores `prev_hash` and `hash = SHA-256(prev_hash ‖ canonical_json(row))`.
 - **Append-only, as built:** triggers refuse `UPDATE`, `DELETE`, and `TRUNCATE` on `audit_events` and on the login history (`login_events`), even for the owner role, and the application role has no such privileges.
-- **Verification:** `POST /audit-events/actions/verify-chain` recomputes the organization's chain (every chain with `all`). Any break raises a **critical** `hash_chain_break` security event. The nightly Celery job arrives with the worker (Phase 2).
+- **Verification:** `POST /audit-events/actions/verify-chain` recomputes the organization's chain (every chain with `all`). Any break raises a **critical** `hash_chain_break` security event. The job `audit.verify_chains` does the same for every chain each night (D-098). It also logs a break as soon as it finds one, because some tampering leaves a chain that can't take the event.
 - **Limit:** someone with the owner role could rewrite a whole chain. Anchoring the chain heads outside the database (Phase 11) closes that gap.
 
 **Access**
@@ -577,7 +577,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 
 | Topic | Options | Decide by |
 |---|---|---|
-| PostgreSQL Row-Level Security as defense in depth | Enable for tenant tables, or rely on application scoping alone | Phase 2 (DECISIONS, Open — Technical) |
+| PostgreSQL Row-Level Security as defense in depth | Enable for tenant tables, or rely on application scoping alone | Before Phase 9 (D-098) |
 | Field-level encryption for bank accounts and national IDs | Encrypt (harder to search), or rely on volume encryption plus field permissions | Phase 3 (HR) |
 | Secret manager | Docker secrets, Vault, or a cloud provider's manager | Phase 11 (depends on hosting) |
 | Certificate pinning (mobile) | Pin, or don't (rotation risk) | Before the first production release |

@@ -350,7 +350,7 @@ users ─┬─ employees            (internal staff with a login)
 - Repositories receive an `OrgScope` taken from the principal, never from the request body or query.
 - Every tenant-scoped query filters on `organization_id`, plus `branch_id` or `department_id` according to the user's data scope (PERMISSIONS §3).
 - Group-level roles with `all` scope, such as the CEO or an auditor, can run consolidated queries across organizations. These queries are audited.
-- **Tests:** every module ships organization-isolation tests (Rule §24). PostgreSQL row-level security is under evaluation as an extra layer of defence (DECISIONS, open).
+- **Tests:** every module ships organization-isolation tests (Rule §24). PostgreSQL row-level security, an extra layer of defence, is looked at again before the portals (D-098).
 
 ## 9. Identity and Access Summary
 
@@ -544,6 +544,7 @@ Beat schedules include approval escalation, document-expiry reminders, leave acc
 | `documents.apply_retention` | `jobs.run`: retention policies that are due (D-092) | daily |
 | `documents.remind_of_expiry` | `jobs.run`: reminders before a document expires (D-092) | daily |
 | `calendar.remind_of_events` | `jobs.run`: reminders before an event starts, once per start (D-093) | every minute; a run left waiting longer is dropped |
+| `audit.verify_chains` | `jobs.run`: recomputes every audit chain; a break is a critical security event (D-098) | daily |
 
 A module adds a beat entry by registering a `ScheduledJob` (`registry.scheduled_jobs`). Beat runs every one through the generic task `jobs.run`, named after the job, so modules never import the workers. A job must be safe to run twice or side by side.
 
