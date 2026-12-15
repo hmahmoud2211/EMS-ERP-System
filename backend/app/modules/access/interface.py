@@ -3,14 +3,25 @@
 - `effective_access`: every permission a user holds in an organization, with its data scope, and
   whether MFA must be turned on first. For the bootstrap (`settings`).
 - `acting_organization_ids`: the organizations a user can act in.
+- `role_holders` and `role_exists`: who holds a role where, for approval routing (D-089).
 
 Permission checks themselves go through the kernel (`require_permission`), never through here.
 """
 
+from app.modules.access.enums import AssignmentScope
+from app.modules.access.repositories.holders import RoleHolder, role_exists, role_holders
 from app.modules.access.services.effective import (
     EffectiveAccess,
     acting_organization_ids,
     effective_access,
 )
 
-__all__ = ["EffectiveAccess", "acting_organization_ids", "effective_access"]
+__all__ = [
+    "AssignmentScope",
+    "EffectiveAccess",
+    "RoleHolder",
+    "acting_organization_ids",
+    "effective_access",
+    "role_exists",
+    "role_holders",
+]

@@ -10,10 +10,14 @@
 - `verify_second_factor`: a TOTP or recovery code, for MFA at sign-in and for step-up (§3.7).
 - `get_recovery_account`, `reset_password`, and `mark_email_verified`: for the password-reset and
   email-verification flows of `auth` (SECURITY §3.6). `NewPassword` is the field for a new one.
+- `active_internal_user_ids`: which accounts can act as staff, for approval routing (D-089).
+- `user_summaries`: several accounts' summaries at once, for lists that name people.
 """
 
 import uuid
+from collections.abc import Collection
 
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
@@ -56,6 +60,7 @@ __all__ = [
     "UserStatus",
     "UserSummary",
     "UserType",
+    "active_internal_user_ids",
     "check_password",
     "find_user_id_by_email",
     "get_profile",
@@ -64,8 +69,32 @@ __all__ = [
     "get_user_type",
     "mark_email_verified",
     "reset_password",
+    "user_summaries",
     "verify_second_factor",
 ]
+
+
+async def active_internal_user_ids(
+    session: AsyncSession, user_ids: Collection[uuid.UUID]
+) -> set[uuid.UUID]:
+    """The active internal accounts among `user_ids`."""
+    if not user_ids:
+        return set()
+    statement = select(User.id).where(
+        User.id.in_(user_ids),
+        User.status == UserStatus.ACTIVE,
+        User.user_type == UserType.INTERNAL,
+    )
+    return set((await session.execute(statement)).scalars())
+
+
+async def user_summaries(
+    session: AsyncSession, user_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, UserSummary]:
+    if not user_ids:
+        return {}
+    rows = await session.execute(select(User).where(User.id.in_(user_ids)))
+    return {user.id: UserSummary.model_validate(user) for user in rows.scalars()}
 
 
 async def find_user_id_by_email(session: AsyncSession, email: str) -> uuid.UUID | None:

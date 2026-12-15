@@ -7,7 +7,7 @@ importing either. With no query registered, nobody is a member of anything.
 """
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Collection
 from dataclasses import dataclass
 from typing import Annotated, Any
 
@@ -61,6 +61,18 @@ class Memberships:
         rows = self._rows()
         statement = select(rows.c.organization_id).where(rows.c.user_id == user_id).distinct()
         return frozenset((await session.execute(statement)).scalars())
+
+    async def members_among(
+        self, session: AsyncSession, organization_id: uuid.UUID, user_ids: Collection[uuid.UUID]
+    ) -> frozenset[uuid.UUID]:
+        """The accounts among `user_ids` that belong to the organization."""
+        if not self.queries or not user_ids:
+            return frozenset()
+        rows = self._rows()
+        statement = select(rows.c.user_id).where(
+            rows.c.organization_id == organization_id, rows.c.user_id.in_(user_ids)
+        )
+        return frozenset((await session.execute(statement.distinct())).scalars())
 
     async def member_elsewhere(
         self, session: AsyncSession, user_id: uuid.UUID, organization_id: uuid.UUID

@@ -5,17 +5,20 @@
   `employees` registers with the kernel (`placement.py`, D-072).
 - `manager_chain` and `report_ids`: the reporting line, for manager-based approval routing
   (Phase 2) and the `team` scope.
+- `manager_accounts` and `department_head_accounts`: the accounts that manager-based approval
+  steps route to (D-089). Only active employees with an account count.
 - `login_account`: the account behind an employee code, and the employee's organization, so
   `auth` can sign people in with it where the organization allows it.
 """
 
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.employees.enums import CURRENT_STATUSES
+from app.modules.employees.enums import CURRENT_STATUSES, EmployeeStatus
 from app.modules.employees.models import Employee
 from app.modules.employees.placement import placement_of
 from app.modules.employees.repositories.employees import EmployeeRepository
@@ -25,8 +28,10 @@ from app.shared.services.scope import DataScope, OrgScope
 __all__ = [
     "EmployeeLogin",
     "Placement",
+    "department_head_accounts",
     "get_placement",
     "login_account",
+    "manager_accounts",
     "manager_chain",
     "report_ids",
 ]
@@ -64,6 +69,40 @@ async def report_ids(
 ) -> list[uuid.UUID]:
     """Everyone below the employee in the reporting line, direct reports first."""
     return await _repository(session, organization_id).report_ids(employee_id)
+
+
+async def manager_accounts(
+    session: AsyncSession, organization_id: uuid.UUID, employee_id: uuid.UUID
+) -> list[uuid.UUID | None]:
+    """The accounts of the employee's managers, nearest first. None stands for a manager who is not
+    active or has no account, so the list's positions stay the levels of the reporting line."""
+    chain = await manager_chain(session, organization_id, employee_id)
+    if not chain:
+        return []
+    statement = select(Employee.id, Employee.user_id).where(
+        Employee.organization_id == organization_id,
+        Employee.id.in_(chain),
+        Employee.status == EmployeeStatus.ACTIVE,
+    )
+    accounts = {row.id: row.user_id for row in await session.execute(statement)}
+    return [accounts.get(manager_id) for manager_id in chain]
+
+
+async def department_head_accounts(
+    session: AsyncSession, organization_id: uuid.UUID, department_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, uuid.UUID]:
+    """The account of each department's active head, for the departments that have one."""
+    if not department_ids:
+        return {}
+    statement = select(Employee.department_id, Employee.user_id).where(
+        Employee.organization_id == organization_id,
+        Employee.department_id.in_(department_ids),
+        Employee.is_department_head,
+        Employee.status == EmployeeStatus.ACTIVE,
+        Employee.user_id.is_not(None),
+    )
+    rows = await session.execute(statement)
+    return {row.department_id: row.user_id for row in rows if row.user_id is not None}
 
 
 async def login_account(session: AsyncSession, employee_code: str) -> EmployeeLogin | None:
