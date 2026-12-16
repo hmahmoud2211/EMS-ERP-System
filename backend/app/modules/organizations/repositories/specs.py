@@ -3,6 +3,7 @@
 from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.models import (
     Branch,
+    BusinessLocation,
     CostCenter,
     Department,
     JobPosition,
@@ -114,6 +115,28 @@ JOB_POSITION_SPEC = QuerySpec(
         SortField("created_at", JobPosition.created_at, FieldType.DATETIME),
     ),
     search_columns=(JobPosition.code, JobPosition.title_en, JobPosition.title_ar),
+    allow_total=True,
+)
+
+BUSINESS_LOCATION_SPEC = QuerySpec(
+    tiebreaker=BusinessLocation.id,
+    default_sort=("code",),
+    filters=(
+        FilterField("status", BusinessLocation.status, FieldType.CHOICE, choices=STATUSES),
+        FilterField("branch_id", BusinessLocation.branch_id, FieldType.UUID, nullable=True),
+    ),
+    sorts=(
+        SortField("code", BusinessLocation.code, _STRING),
+        SortField("name_en", BusinessLocation.name_en, _STRING, nullable=True),
+        SortField("name_ar", BusinessLocation.name_ar, _STRING, nullable=True),
+        SortField("created_at", BusinessLocation.created_at, FieldType.DATETIME),
+    ),
+    search_columns=(
+        BusinessLocation.code,
+        BusinessLocation.name_en,
+        BusinessLocation.name_ar,
+        BusinessLocation.address_line,
+    ),
     allow_total=True,
 )
 

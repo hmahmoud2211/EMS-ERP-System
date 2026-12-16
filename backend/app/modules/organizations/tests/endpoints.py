@@ -129,6 +129,17 @@ ENDPOINTS: list[OrgEndpoint] = [
         },
         lambda _: {"version": 1, "name_ar": "مركز تجريبي"},
     ),
+    *_endpoints(
+        "business_location",
+        "business-locations",
+        permissions.LOCATIONS_MANAGE,
+        lambda r: {
+            "code": "LOC-NEW",
+            "name_en": "Synthetic Site",
+            "branch_id": str(r.branch_id),
+        },
+        lambda _: {"version": 1, "radius_meters": 300},
+    ),
 ]
 
 LISTS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "list"]

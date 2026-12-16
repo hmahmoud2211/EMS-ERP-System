@@ -12,6 +12,11 @@
 - `employee_names`: several employees' names, whatever their status, for records that name them.
 - `active_employee_ids`: which of some employees are active in the organization, for the
   employee fields of dynamic forms (D-090).
+- `employees_in` and `of_employees_in`: the employees a scope reaches, with where they work and
+  since when, and the query condition for another module's records about them (D-103).
+- `employed_from`: the query condition for records of those who haven't left by a day.
+- `own_employee_id`: the employee record of a member of the organization, for what is their own.
+- `EmployeeSummary`: what other modules' responses show of an employee.
 """
 
 import uuid
@@ -25,20 +30,34 @@ from app.modules.employees.enums import CURRENT_STATUSES, EmployeeStatus
 from app.modules.employees.models import Employee
 from app.modules.employees.placement import placement_of
 from app.modules.employees.repositories.employees import EmployeeRepository
+from app.modules.employees.repositories.employment import (
+    Employment,
+    employed_from,
+    employees_in,
+    of_employees_in,
+)
+from app.modules.employees.schemas.employees import EmployeeSummary
+from app.modules.employees.services.own import own_employee_id
 from app.shared.services.placement import Placement
 from app.shared.services.scope import DataScope, OrgScope
 
 __all__ = [
     "EmployeeLogin",
     "EmployeeName",
+    "EmployeeSummary",
+    "Employment",
     "Placement",
     "active_employee_ids",
     "department_head_accounts",
+    "employed_from",
     "employee_names",
+    "employees_in",
     "get_placement",
     "login_account",
     "manager_accounts",
     "manager_chain",
+    "of_employees_in",
+    "own_employee_id",
     "report_ids",
 ]
 

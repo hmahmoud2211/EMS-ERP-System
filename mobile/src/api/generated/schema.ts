@@ -798,6 +798,86 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/business-locations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organizations List Business Locations */
+        get: operations["organizations_list_business_locations"];
+        put?: never;
+        /** Organizations Create Business Location */
+        post: operations["organizations_create_business_location"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/business-locations/{location_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Organizations Get Business Location */
+        get: operations["organizations_get_business_location"];
+        put?: never;
+        post?: never;
+        /**
+         * Organizations Delete Business Location
+         * @description Only a location that nothing refers to can be deleted; otherwise deactivate it.
+         */
+        delete: operations["organizations_delete_business_location"];
+        options?: never;
+        head?: never;
+        /** Organizations Update Business Location */
+        patch: operations["organizations_update_business_location"];
+        trace?: never;
+    };
+    "/api/v1/business-locations/{location_id}/actions/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Organizations Activate Business Location
+         * @description The location's branch, if it has one, must be active.
+         */
+        post: operations["organizations_activate_business_location"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/business-locations/{location_id}/actions/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Organizations Deactivate Business Location
+         * @description Refused while somebody is to work there (`409 organizations.active_dependents`).
+         */
+        post: operations["organizations_deactivate_business_location"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/permissions": {
         parameters: {
             query?: never;
@@ -4410,6 +4490,305 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/shifts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance List Shifts */
+        get: operations["attendance_list_shifts"];
+        put?: never;
+        /** Attendance Create Shift */
+        post: operations["attendance_create_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{shift_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance Get Shift */
+        get: operations["attendance_get_shift"];
+        put?: never;
+        post?: never;
+        /**
+         * Attendance Delete Shift
+         * @description Only one that no schedule has and nobody was given; otherwise deactivate it.
+         */
+        delete: operations["attendance_delete_shift"];
+        options?: never;
+        head?: never;
+        /**
+         * Attendance Update Shift
+         * @description New hours count in every schedule that has the shift: `409 attendance.shifts_overlap` if
+         *     they don't fit in one.
+         */
+        patch: operations["attendance_update_shift"];
+        trace?: never;
+    };
+    "/api/v1/shifts/{shift_id}/actions/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attendance Activate Shift */
+        post: operations["attendance_activate_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shifts/{shift_id}/actions/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Deactivate Shift
+         * @description It can't be newly chosen. The schedules and people that have it keep it.
+         */
+        post: operations["attendance_deactivate_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-schedules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance List Work Schedules */
+        get: operations["attendance_list_work_schedules"];
+        put?: never;
+        /** Attendance Create Work Schedule */
+        post: operations["attendance_create_work_schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-schedules/{work_schedule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance Get Work Schedule */
+        get: operations["attendance_get_work_schedule"];
+        put?: never;
+        post?: never;
+        /**
+         * Attendance Delete Work Schedule
+         * @description Only one that nobody was given; otherwise deactivate it.
+         */
+        delete: operations["attendance_delete_work_schedule"];
+        options?: never;
+        head?: never;
+        /**
+         * Attendance Update Work Schedule
+         * @description It changes for everyone who has it. For a change from a given day, make another schedule and
+         *     give them that one from then.
+         */
+        patch: operations["attendance_update_work_schedule"];
+        trace?: never;
+    };
+    "/api/v1/work-schedules/{work_schedule_id}/actions/activate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Attendance Activate Work Schedule */
+        post: operations["attendance_activate_work_schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-schedules/{work_schedule_id}/actions/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Deactivate Work Schedule
+         * @description It can't be newly given to anybody. Whoever has it keeps it.
+         */
+        post: operations["attendance_deactivate_work_schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance List Schedule Assignments
+         * @description Of the employees in reach, the latest first. `last_day` is later than any date for one given
+         *     for good, so those of a day are `starts_on__lte` and `last_day__gte` that day.
+         */
+        get: operations["attendance_list_schedule_assignments"];
+        put?: never;
+        /**
+         * Attendance Assign Schedule
+         * @description In place of the schedule each of them had on those days. `409 attendance.later_assignment`
+         *     when it is for good and somebody has one planned for later.
+         */
+        post: operations["attendance_assign_schedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/schedule-assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Attendance Delete Schedule Assignment
+         * @description For one given by mistake. The employee then works the week of their work calendar. What it
+         *     replaced doesn't come back.
+         */
+        delete: operations["attendance_delete_schedule_assignment"];
+        options?: never;
+        head?: never;
+        /**
+         * Attendance Update Schedule Assignment
+         * @description For corrections, and to end it with `ends_on`. `409 attendance.assignment_overlap` while
+         *     they have another schedule on any of its days.
+         */
+        patch: operations["attendance_update_schedule_assignment"];
+        trace?: never;
+    };
+    "/api/v1/shift-assignments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance List Shift Assignments
+         * @description Of the employees in reach, the latest first. `shift_id__isnull=true` gives the days off.
+         */
+        get: operations["attendance_list_shift_assignments"];
+        put?: never;
+        /**
+         * Attendance Assign Shift
+         * @description To cover for somebody, swap days, or work on a holiday. To change one, give another.
+         */
+        post: operations["attendance_assign_shift"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/shift-assignments/{assignment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Attendance Delete Shift Assignment
+         * @description The employee then works their schedule on those days.
+         */
+        delete: operations["attendance_delete_shift_assignment"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/work-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance List Work Days
+         * @description What they are given for a day comes first, then their schedule, then the work calendar of
+         *     their branch.
+         */
+        get: operations["attendance_list_work_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/work-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance List Own Work Days
+         * @description `404` for a member of the organization who is no employee there.
+         */
+        get: operations["attendance_list_own_work_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5176,6 +5555,106 @@ export interface components {
             /** Secondary Color */
             secondary_color: string | null;
         };
+        /**
+         * BusinessLocationCreate
+         * @description At least one name is required. The coordinates and the radius go together: send all three,
+         *     or none for a place that check-ins aren't compared with.
+         */
+        BusinessLocationCreate: {
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /**
+             * Branch Id
+             * @description Null: no branch's own, such as a client's site
+             */
+            branch_id?: string | null;
+            /** Address Line */
+            address_line?: string | null;
+            /** Latitude */
+            latitude?: (number | string) | null;
+            /** Longitude */
+            longitude?: (number | string) | null;
+            /** Radius Meters */
+            radius_meters?: number | null;
+        };
+        /** BusinessLocationRead */
+        BusinessLocationRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            status: components["schemas"]["RecordStatus"];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            branch: components["schemas"]["BranchSummary"] | null;
+            /** Address Line */
+            address_line: string | null;
+            /** Latitude */
+            latitude: string | null;
+            /** Longitude */
+            longitude: string | null;
+            /** Radius Meters */
+            radius_meters: number | null;
+        };
+        /** BusinessLocationSummary */
+        BusinessLocationSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+        };
+        /** BusinessLocationUpdate */
+        BusinessLocationUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Code */
+            code?: string | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Branch Id */
+            branch_id?: string | null;
+            /** Address Line */
+            address_line?: string | null;
+            /** Latitude */
+            latitude?: (number | string) | null;
+            /** Longitude */
+            longitude?: (number | string) | null;
+            /** Radius Meters */
+            radius_meters?: number | null;
+        };
         /** CalendarDay */
         CalendarDay: {
             /**
@@ -5906,12 +6385,46 @@ export interface components {
              */
             type: "date_range";
         };
+        /** DayHoliday */
+        DayHoliday: {
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Is Half Day */
+            is_half_day: boolean;
+        };
         /**
          * DayKind
          * @description What a date is in a work calendar.
          * @enum {string}
          */
         DayKind: "working" | "half_holiday" | "holiday" | "day_off";
+        /**
+         * DayWork
+         * @description `start_time` and `end_time` are in `timezone`. An end that isn't later is the next day's.
+         */
+        DayWork: {
+            start_time: components["schemas"]["ClockTime"];
+            end_time: components["schemas"]["ClockTime"];
+            /** Timezone */
+            timezone: string;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Break Minutes */
+            break_minutes: number;
+            work_mode: components["schemas"]["WorkMode"];
+            business_location: components["schemas"]["BusinessLocationSummary"] | null;
+            shift: components["schemas"]["ShiftSummary"] | null;
+        };
         /**
          * DecisionRequest
          * @description `approve` takes an optional comment.
@@ -6571,6 +7084,7 @@ export interface components {
              */
             type: "employee";
         };
+        EmployeeIds: string[];
         /** EmployeeListItem */
         EmployeeListItem: {
             /**
@@ -6762,6 +7276,15 @@ export interface components {
             is_team_lead?: boolean | null;
             /** Joined On */
             joined_on?: string | null;
+        };
+        /**
+         * EmployeeWorkDays
+         * @description Only the days they are employed, so none may be left.
+         */
+        EmployeeWorkDays: {
+            employee: components["schemas"]["EmployeeSummary"];
+            /** Days */
+            days: components["schemas"]["WorkDay"][];
         };
         /**
          * EmploymentTypeCreate
@@ -8457,6 +8980,12 @@ export interface components {
             items: components["schemas"]["BranchListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[BusinessLocationRead] */
+        ListResponse_BusinessLocationRead_: {
+            /** Items */
+            items: components["schemas"]["BusinessLocationRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[CategoryRead] */
         ListResponse_CategoryRead_: {
             /** Items */
@@ -8625,10 +9154,28 @@ export interface components {
             items: components["schemas"]["RoleListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[ScheduleAssignmentRead] */
+        ListResponse_ScheduleAssignmentRead_: {
+            /** Items */
+            items: components["schemas"]["ScheduleAssignmentRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[SecurityEventRead] */
         ListResponse_SecurityEventRead_: {
             /** Items */
             items: components["schemas"]["SecurityEventRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[ShiftAssignmentRead] */
+        ListResponse_ShiftAssignmentRead_: {
+            /** Items */
+            items: components["schemas"]["ShiftAssignmentRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[ShiftRead] */
+        ListResponse_ShiftRead_: {
+            /** Items */
+            items: components["schemas"]["ShiftRead"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[SkillRead] */
@@ -8659,6 +9206,12 @@ export interface components {
         ListResponse_WorkCalendarRead_: {
             /** Items */
             items: components["schemas"]["WorkCalendarRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[WorkScheduleListItem] */
+        ListResponse_WorkScheduleListItem_: {
+            /** Items */
+            items: components["schemas"]["WorkScheduleListItem"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[WorkflowDefinitionRead] */
@@ -9469,6 +10022,12 @@ export interface components {
              */
             type: "phone";
         };
+        /**
+         * PlanSource
+         * @description What says whether, and when, an employee works on a day.
+         * @enum {string}
+         */
+        PlanSource: "calendar" | "schedule" | "shift";
         /** PreferenceChange */
         PreferenceChange: {
             /** Type Code */
@@ -10088,6 +10647,131 @@ export interface components {
             /** Permissions */
             permissions?: components["schemas"]["RoleGrant"][] | null;
         };
+        /**
+         * ScheduleAssignmentCreate
+         * @description All of them are given it, or none is.
+         *
+         *     On its days it replaces the schedule each of them had, which ends the day before and goes on
+         *     after `ends_on` where it was to last longer. Without `ends_on` it is for good, and then
+         *     somebody with another one planned for later is in the way.
+         */
+        ScheduleAssignmentCreate: {
+            employee_ids: components["schemas"]["EmployeeIds"];
+            /**
+             * Work Schedule Id
+             * Format: uuid
+             */
+            work_schedule_id: string;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * @description The last day. Null: for good
+             */
+            ends_on?: string | null;
+            /**
+             * Cycle Offset
+             * @description How many days ahead of the schedule's own cycle they are, such as another crew of the same rota. Less than the cycle, and 0 for a weekly schedule
+             * @default 0
+             */
+            cycle_offset: number;
+            /**
+             * Business Location Id
+             * @description Where they work when they are neither remote nor at their branch
+             */
+            business_location_id?: string | null;
+        };
+        /**
+         * ScheduleAssignmentList
+         * @description One for each employee, in the order they were named.
+         */
+        ScheduleAssignmentList: {
+            /** Items */
+            items: components["schemas"]["ScheduleAssignmentRead"][];
+        };
+        /** ScheduleAssignmentRead */
+        ScheduleAssignmentRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            employee: components["schemas"]["EmployeeSummary"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Ends On */
+            ends_on: string | null;
+            business_location: components["schemas"]["BusinessLocationSummary"] | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            work_schedule: components["schemas"]["WorkScheduleSummary"];
+            /** Cycle Offset */
+            cycle_offset: number;
+        };
+        /**
+         * ScheduleAssignmentUpdate
+         * @description Another schedule is another assignment.
+         */
+        ScheduleAssignmentUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Starts On */
+            starts_on?: string | null;
+            /**
+             * Ends On
+             * @description The last day. Null: for good
+             */
+            ends_on?: string | null;
+            /** Cycle Offset */
+            cycle_offset?: number | null;
+            /**
+             * Business Location Id
+             * @description Where they work when they are neither remote nor at their branch
+             */
+            business_location_id?: string | null;
+        };
+        /** ScheduledDay */
+        ScheduledDay: {
+            /**
+             * Day
+             * @description From 1. Of a weekly schedule, the ISO 8601 weekday: Monday is 1, Sunday is 7
+             */
+            day: number;
+            /**
+             * Shift Id
+             * Format: uuid
+             */
+            shift_id: string;
+            /** @default office */
+            work_mode: components["schemas"]["WorkMode"];
+        };
+        /** ScheduledDayRead */
+        ScheduledDayRead: {
+            /** Day */
+            day: number;
+            shift: components["schemas"]["ShiftSummary"];
+            work_mode: components["schemas"]["WorkMode"];
+        };
+        ScheduledDays: components["schemas"]["ScheduledDay"][];
         /** SearchResult */
         SearchResult: {
             /** Entity Type */
@@ -10246,6 +10930,170 @@ export interface components {
             expires_at: string;
             /** Current */
             current: boolean;
+        };
+        /**
+         * ShiftAssignmentCreate
+         * @description All of them are given it, or none is. It replaces what they were given before for those
+         *     days, and comes before their schedule and the holidays.
+         */
+        ShiftAssignmentCreate: {
+            employee_ids: components["schemas"]["EmployeeIds"];
+            /**
+             * Shift Id
+             * @description Null: those days are off
+             */
+            shift_id: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             * @description The last day, at most 31 in all
+             */
+            ends_on: string;
+            /** @description `office` when left out. Only with a shift */
+            work_mode?: components["schemas"]["WorkMode"] | null;
+            /**
+             * Business Location Id
+             * @description Null: where their schedule says. Only with a shift worked there
+             */
+            business_location_id?: string | null;
+        };
+        /**
+         * ShiftAssignmentList
+         * @description One for each employee, in the order they were named.
+         */
+        ShiftAssignmentList: {
+            /** Items */
+            items: components["schemas"]["ShiftAssignmentRead"][];
+        };
+        /** ShiftAssignmentRead */
+        ShiftAssignmentRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            employee: components["schemas"]["EmployeeSummary"];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Ends On */
+            ends_on: string | null;
+            business_location: components["schemas"]["BusinessLocationSummary"] | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            shift: components["schemas"]["ShiftSummary"] | null;
+            work_mode: components["schemas"]["WorkMode"] | null;
+        };
+        /**
+         * ShiftCreate
+         * @description At least one name is required. The hours are in the time zone of the schedule, or of the
+         *     employee's work calendar.
+         */
+        ShiftCreate: {
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            start_time: components["schemas"]["ClockTime"];
+            /** @description Of the next day, unless it is later than the start: 08:00 to 08:00 is 24 hours */
+            end_time: components["schemas"]["ClockTime"];
+            /**
+             * Break Minutes
+             * @description Rest within the shift, not counted as worked. Shorter than the shift
+             * @default 0
+             */
+            break_minutes: number;
+        };
+        /** ShiftRead */
+        ShiftRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            start_time: components["schemas"]["ClockTime"];
+            end_time: components["schemas"]["ClockTime"];
+            /** Break Minutes */
+            break_minutes: number;
+            /** Duration Minutes */
+            duration_minutes: number;
+            /** Ends Next Day */
+            ends_next_day: boolean;
+            status: components["schemas"]["RecordStatus"];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ShiftSummary */
+        ShiftSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            start_time: components["schemas"]["ClockTime"];
+            end_time: components["schemas"]["ClockTime"];
+            /** Break Minutes */
+            break_minutes: number;
+        };
+        /** ShiftUpdate */
+        ShiftUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Code */
+            code?: string | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            start_time?: components["schemas"]["ClockTime"] | null;
+            /** @description Of the next day, unless it is later than the start: 08:00 to 08:00 is 24 hours */
+            end_time?: components["schemas"]["ClockTime"] | null;
+            /** Break Minutes */
+            break_minutes?: number | null;
         };
         /**
          * SkillCreate
@@ -11088,6 +11936,173 @@ export interface components {
             timezone?: string | null;
             days?: components["schemas"]["WorkingWeek"] | null;
             branch_ids?: components["schemas"]["BranchIds"] | null;
+        };
+        /**
+         * WorkDay
+         * @description `kind` and `source` are null while nothing says: no schedule, and no work calendar.
+         */
+        WorkDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            kind: components["schemas"]["DayKind"] | null;
+            source: components["schemas"]["PlanSource"] | null;
+            work: components["schemas"]["DayWork"] | null;
+            holiday: components["schemas"]["DayHoliday"] | null;
+        };
+        /**
+         * WorkMode
+         * @description Where a day is worked.
+         * @enum {string}
+         */
+        WorkMode: "office" | "remote" | "site";
+        /**
+         * WorkScheduleCreate
+         * @description At least one name is required. A day left out of `days` is off.
+         */
+        WorkScheduleCreate: {
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /**
+             * Cycle Days
+             * @description How many days until it starts again. 7 for a weekly one
+             * @default 7
+             */
+            cycle_days: number;
+            /**
+             * Cycle Starts On
+             * @description Any day 1 of the cycle. Null: it repeats weekly, and its days are weekdays
+             */
+            cycle_starts_on?: string | null;
+            /**
+             * Timezone
+             * @description Null: the time zone of the employee's work calendar
+             */
+            timezone?: string | null;
+            /**
+             * Follows Holidays
+             * @description Whether the holidays of the employee's work calendar are days off
+             * @default true
+             */
+            follows_holidays: boolean;
+            days: components["schemas"]["ScheduledDays"];
+        };
+        /** WorkScheduleListItem */
+        WorkScheduleListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Cycle Days */
+            cycle_days: number;
+            /** Cycle Starts On */
+            cycle_starts_on: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /** Follows Holidays */
+            follows_holidays: boolean;
+            status: components["schemas"]["RecordStatus"];
+            /** Version */
+            version: number;
+        };
+        /** WorkScheduleRead */
+        WorkScheduleRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            /** Cycle Days */
+            cycle_days: number;
+            /** Cycle Starts On */
+            cycle_starts_on: string | null;
+            /** Timezone */
+            timezone: string | null;
+            /** Follows Holidays */
+            follows_holidays: boolean;
+            status: components["schemas"]["RecordStatus"];
+            /** Version */
+            version: number;
+            /** Days */
+            days: components["schemas"]["ScheduledDayRead"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** WorkScheduleSummary */
+        WorkScheduleSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Code */
+            code: string;
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+        };
+        /**
+         * WorkScheduleUpdate
+         * @description `days` replaces the schedule's list.
+         */
+        WorkScheduleUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Code */
+            code?: string | null;
+            /** Name En */
+            name_en?: string | null;
+            /** Name Ar */
+            name_ar?: string | null;
+            /** Cycle Days */
+            cycle_days?: number | null;
+            /**
+             * Cycle Starts On
+             * @description Any day 1 of the cycle. Null: it repeats weekly, and its days are weekdays
+             */
+            cycle_starts_on?: string | null;
+            /**
+             * Timezone
+             * @description Null: the time zone of the employee's work calendar
+             */
+            timezone?: string | null;
+            /**
+             * Follows Holidays
+             * @description Whether the holidays of the employee's work calendar are days off
+             */
+            follows_holidays?: boolean | null;
+            days?: components["schemas"]["ScheduledDays"] | null;
         };
         /**
          * WorkflowDefinitionCreate
@@ -16403,6 +17418,635 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CostCenterRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    organizations_list_business_locations: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: code, created_at, name_ar, name_en */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: status eq */
+                status?: ("active" | "inactive")[];
+                /** @description Filter: status ne */
+                status__ne?: ("active" | "inactive")[];
+                /** @description Filter: branch_id eq */
+                branch_id?: string[];
+                /** @description Filter: branch_id isnull */
+                branch_id__isnull?: boolean;
+                /** @description Filter: branch_id ne */
+                branch_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_BusinessLocationRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    organizations_create_business_location: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessLocationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessLocationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    organizations_get_business_location: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessLocationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    organizations_delete_business_location: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    organizations_update_business_location: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BusinessLocationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessLocationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    organizations_activate_business_location: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessLocationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    organizations_deactivate_business_location: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                location_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BusinessLocationRead"];
                 };
             };
             /** @description Bad Request */
@@ -39179,6 +40823,2077 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinanceSettingsRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_shifts: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: code, name_ar, name_en */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("active" | "inactive")[];
+                /** @description Filter: status ne */
+                status__ne?: ("active" | "inactive")[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_ShiftRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_create_shift: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_shift: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_delete_shift: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_update_shift: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_activate_shift: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_deactivate_shift: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                shift_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_work_schedules: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: code, name_ar, name_en */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("active" | "inactive")[];
+                /** @description Filter: status ne */
+                status__ne?: ("active" | "inactive")[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_WorkScheduleListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_create_work_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkScheduleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_work_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_delete_work_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_update_work_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkScheduleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_activate_work_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_deactivate_work_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                work_schedule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkScheduleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_schedule_assignments: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: starts_on */
+                sort?: string;
+                /** @description Filter: employee_id eq */
+                employee_id?: string[];
+                /** @description Filter: employee_id ne */
+                employee_id__ne?: string[];
+                /** @description Filter: work_schedule_id eq */
+                work_schedule_id?: string[];
+                /** @description Filter: work_schedule_id ne */
+                work_schedule_id__ne?: string[];
+                /** @description Filter: business_location_id eq */
+                business_location_id?: string[];
+                /** @description Filter: business_location_id isnull */
+                business_location_id__isnull?: boolean;
+                /** @description Filter: business_location_id ne */
+                business_location_id__ne?: string[];
+                /** @description Filter: starts_on eq */
+                starts_on?: string[];
+                /** @description Filter: starts_on gt */
+                starts_on__gt?: string;
+                /** @description Filter: starts_on gte */
+                starts_on__gte?: string;
+                /** @description Filter: starts_on lt */
+                starts_on__lt?: string;
+                /** @description Filter: starts_on lte */
+                starts_on__lte?: string;
+                /** @description Filter: starts_on ne */
+                starts_on__ne?: string[];
+                /** @description Filter: last_day eq */
+                last_day?: string[];
+                /** @description Filter: last_day gt */
+                last_day__gt?: string;
+                /** @description Filter: last_day gte */
+                last_day__gte?: string;
+                /** @description Filter: last_day lt */
+                last_day__lt?: string;
+                /** @description Filter: last_day lte */
+                last_day__lte?: string;
+                /** @description Filter: last_day ne */
+                last_day__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_ScheduleAssignmentRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_assign_schedule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleAssignmentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleAssignmentList"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_delete_schedule_assignment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_update_schedule_assignment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ScheduleAssignmentUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ScheduleAssignmentRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_shift_assignments: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: starts_on */
+                sort?: string;
+                /** @description Filter: employee_id eq */
+                employee_id?: string[];
+                /** @description Filter: employee_id ne */
+                employee_id__ne?: string[];
+                /** @description Filter: shift_id eq */
+                shift_id?: string[];
+                /** @description Filter: shift_id isnull */
+                shift_id__isnull?: boolean;
+                /** @description Filter: shift_id ne */
+                shift_id__ne?: string[];
+                /** @description Filter: business_location_id eq */
+                business_location_id?: string[];
+                /** @description Filter: business_location_id isnull */
+                business_location_id__isnull?: boolean;
+                /** @description Filter: business_location_id ne */
+                business_location_id__ne?: string[];
+                /** @description Filter: starts_on eq */
+                starts_on?: string[];
+                /** @description Filter: starts_on gt */
+                starts_on__gt?: string;
+                /** @description Filter: starts_on gte */
+                starts_on__gte?: string;
+                /** @description Filter: starts_on lt */
+                starts_on__lt?: string;
+                /** @description Filter: starts_on lte */
+                starts_on__lte?: string;
+                /** @description Filter: starts_on ne */
+                starts_on__ne?: string[];
+                /** @description Filter: last_day eq */
+                last_day?: string[];
+                /** @description Filter: last_day gt */
+                last_day__gt?: string;
+                /** @description Filter: last_day gte */
+                last_day__gte?: string;
+                /** @description Filter: last_day lt */
+                last_day__lt?: string;
+                /** @description Filter: last_day lte */
+                last_day__lte?: string;
+                /** @description Filter: last_day ne */
+                last_day__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_ShiftAssignmentRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_assign_shift: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ShiftAssignmentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShiftAssignmentList"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_delete_shift_assignment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                assignment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_work_days: {
+        parameters: {
+            query: {
+                /** @description Whose days */
+                employee_id: string;
+                /** @description The first day */
+                start_date: string;
+                /** @description The last day, at most 92 in all */
+                end_date: string;
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeWorkDays"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_own_work_days: {
+        parameters: {
+            query: {
+                /** @description The first day */
+                start_date: string;
+                /** @description The last day, at most 92 in all */
+                end_date: string;
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeWorkDays"];
                 };
             };
             /** @description Bad Request */

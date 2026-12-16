@@ -19,6 +19,7 @@ from app.modules.organizations import usage
 from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.models import (
     Branch,
+    BusinessLocation,
     CostCenter,
     Department,
     JobPosition,
@@ -29,6 +30,7 @@ from app.modules.organizations.models import (
 from app.modules.organizations.repositories.structure import StructureRepository, in_reach
 from app.modules.organizations.schemas.common import (
     BranchSummary,
+    BusinessLocationSummary,
     CostCenterSummary,
     DepartmentSummary,
     JobPositionSummary,
@@ -40,6 +42,8 @@ from app.shared.services.scope import OrgScope
 __all__ = [
     "Branch",
     "BranchSummary",
+    "BusinessLocation",
+    "BusinessLocationSummary",
     "CostCenter",
     "CostCenterSummary",
     "Department",

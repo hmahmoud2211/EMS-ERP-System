@@ -1,4 +1,4 @@
-"""Schemas for branches (business locations of an organization)."""
+"""Schemas for branches."""
 
 from typing import ClassVar
 

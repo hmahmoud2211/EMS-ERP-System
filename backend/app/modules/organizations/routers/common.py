@@ -27,3 +27,6 @@ CanManagePositions = Annotated[
 CanManageCostCenters = Annotated[
     AccessContext, Depends(require_permission(permissions.COST_CENTERS_MANAGE))
 ]
+CanManageLocations = Annotated[
+    AccessContext, Depends(require_permission(permissions.LOCATIONS_MANAGE))
+]

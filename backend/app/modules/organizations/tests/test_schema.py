@@ -1,12 +1,14 @@
 """Database guarantees that hold even if a service check is missed (DATABASE_SCHEMA §3)."""
 
 from collections.abc import Callable
+from decimal import Decimal
 from typing import Any
 
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.organizations.services.branches import BranchService
+from app.modules.organizations.services.business_locations import BusinessLocationService
 from app.modules.organizations.services.cost_centers import CostCenterService
 from app.modules.organizations.services.departments import DepartmentService
 from app.modules.organizations.services.organizations import CONSTRAINTS
@@ -35,6 +37,9 @@ CROSS_ORGANIZATION_LINKS: dict[str, Build] = {
     ),
     "fk_job_positions_organization_id_department_id_departments": lambda f, a, b: f.positions.build(
         organization_id=a.organization_id, department_id=b.department_id
+    ),
+    "fk_business_locations_organization_id_branch_id_branches": lambda f, a, b: f.locations.build(
+        organization_id=a.organization_id, branch_id=b.branch_id
     ),
 }
 
@@ -79,6 +84,31 @@ async def test_check_constraints_back_the_service_rules(
 
 
 @pytest.mark.parametrize(
+    ("values", "constraint"),
+    [
+        ({"name_en": None}, "name_present"),
+        ({"latitude": Decimal("90.000001")}, "latitude_range"),
+        ({"longitude": Decimal("-180.000001")}, "longitude_range"),
+        ({"radius_meters": 19}, "radius_meters_range"),
+        ({"radius_meters": 5001}, "radius_meters_range"),
+        ({"radius_meters": None}, "position_together"),
+        ({"latitude": None, "longitude": None}, "position_together"),
+        ({"status": "gone"}, "status"),
+    ],
+)
+async def test_the_position_of_a_location_is_whole_and_on_the_map(
+    db_session: AsyncSession,
+    factories: StructureFactories,
+    org_a: OrgRecords,
+    values: dict[str, Any],
+    constraint: str,
+) -> None:
+    location = factories.locations.build(organization_id=org_a.organization_id, **values)
+    violated = await violated_constraint(db_session, location)
+    assert violated == f"ck_business_locations_{constraint}"
+
+
+@pytest.mark.parametrize(
     "constraints",
     [
         CONSTRAINTS,
@@ -87,8 +117,12 @@ async def test_check_constraints_back_the_service_rules(
         TeamService.constraints,
         JobPositionService.constraints,
         CostCenterService.constraints,
+        BusinessLocationService.constraints,
     ],
-    ids=["organizations", "branches", "departments", "teams", "job_positions", "cost_centers"],
+    ids=[
+        *("organizations", "branches", "departments", "teams", "job_positions", "cost_centers"),
+        "business_locations",
+    ],
 )
 def test_every_mapped_constraint_exists(constraints: dict[str, str]) -> None:
     """A renamed constraint would otherwise surface as a 500 instead of a field error."""

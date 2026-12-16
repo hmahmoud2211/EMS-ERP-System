@@ -9,7 +9,7 @@
   },
   "permissions": {
     "organizations": {
-      "view": "View the organization structure: companies, branches, departments, teams, positions, cost centers",
+      "view": "View the organization structure: companies, branches, departments, teams, positions, cost centers, business locations",
       "create": "Create companies and legal entities (group-wide scope only)",
       "update": "Update companies and legal entities",
       "branches": {
@@ -26,6 +26,9 @@
       },
       "cost_centers": {
         "manage": "Create, update, move, and deactivate cost centers"
+      },
+      "locations": {
+        "manage": "Create, update, deactivate, and delete business locations, with their coordinates"
       }
     }
   }

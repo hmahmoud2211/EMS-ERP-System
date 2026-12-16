@@ -1,4 +1,4 @@
-"""Branches: the business locations of an organization. At most one is the headquarters."""
+"""Branches: how an organization is divided by place. At most one is the headquarters."""
 
 import uuid
 from collections.abc import Mapping
@@ -7,7 +7,7 @@ from typing import ClassVar
 from app.core.exceptions import AppError
 from app.modules.organizations import usage
 from app.modules.organizations.exceptions import OrganizationsError, organizations_error
-from app.modules.organizations.models import Branch, Department
+from app.modules.organizations.models import Branch, BusinessLocation, Department
 from app.modules.organizations.repositories import organizations as organizations_repository
 from app.modules.organizations.repositories.structure import any_active
 from app.modules.organizations.schemas.branches import BranchCreate, BranchUpdate
@@ -40,8 +40,9 @@ class BranchService(StructureService[Branch]):
         return await self._update(branch, payload.version, payload.changes())
 
     async def deactivation_blocker(self, record: Branch) -> AppError | None:
-        """Active departments limited to the branch must be moved or deactivated first."""
-        in_use = await any_active(
-            self.session, self.scope, Department, Department.branch_id == record.id
-        )
-        return organizations_error(OrganizationsError.ACTIVE_DEPENDENTS) if in_use else None
+        """Active departments limited to the branch, and its locations, must be moved or
+        deactivated first."""
+        for model in (Department, BusinessLocation):
+            if await any_active(self.session, self.scope, model, model.branch_id == record.id):
+                return organizations_error(OrganizationsError.ACTIVE_DEPENDENTS)
+        return None

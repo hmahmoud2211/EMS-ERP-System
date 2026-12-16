@@ -1,5 +1,5 @@
-"""Queries for branches, departments, teams, positions, and cost centers. Repositories never commit
-(Rule §11).
+"""Queries for branches, departments, teams, positions, cost centers, and business locations.
+Repositories never commit (Rule §11).
 
 Every query starts from `scoped()`, which applies the organization filter from the caller's
 OrgScope, so a record of another organization is never found, and a narrow grant's reach.
@@ -16,6 +16,7 @@ from sqlalchemy.sql.base import ExecutableOption
 from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.models import (
     Branch,
+    BusinessLocation,
     CostCenter,
     Department,
     JobPosition,
@@ -36,15 +37,20 @@ _SUMMARIES: dict[type[TenantStructureRecord], tuple[ExecutableOption, ...]] = {
     Team: (selectinload(Team.department),),
     JobPosition: (selectinload(JobPosition.department),),
     CostCenter: (selectinload(CostCenter.parent),),
+    BusinessLocation: (selectinload(BusinessLocation.branch),),
 }
 
 
 def in_reach(model: type[TenantStructureRecord], reach: Reach) -> ColumnElement[bool]:
     """What a narrow grant shows of the structure (D-052, D-072): the branches it reaches, the
     departments in those branches or under its departments, their teams and positions, the
-    positions that belong to no department, and every cost center, which belongs to none either."""
+    positions that belong to no department, the locations of those branches and of no branch, and
+    every cost center, which belongs to neither a branch nor a department."""
     if model is CostCenter:
         return true()
+    if model is BusinessLocation:
+        no_branch = BusinessLocation.branch_id.is_(None)
+        return or_(no_branch, reach.in_branches(BusinessLocation.branch_id))
     departments = or_(
         reach.in_branches(Department.branch_id), reach.in_departments(Department.path)
     )

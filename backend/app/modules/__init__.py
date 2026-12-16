@@ -1,7 +1,7 @@
 """Business and platform modules, one package per module id in MODULE_REGISTRY §4.
 
 INSTALLED_MODULES lists the packages the app loads, in dependency order (ARCHITECTURE §7):
-layer L1, then the Phase 2 shared services of layer L2 as they are built.
+layer L1, the shared services of layer L2, then the business modules as they are built.
 """
 
 INSTALLED_MODULES: tuple[str, ...] = (
@@ -18,4 +18,5 @@ INSTALLED_MODULES: tuple[str, ...] = (
     "calendar",
     "search",
     "finance",
+    "attendance",
 )

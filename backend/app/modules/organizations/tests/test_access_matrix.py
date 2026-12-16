@@ -10,7 +10,14 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.organizations.models import Branch, CostCenter, Department, JobPosition, Team
+from app.modules.organizations.models import (
+    Branch,
+    BusinessLocation,
+    CostCenter,
+    Department,
+    JobPosition,
+    Team,
+)
 from app.modules.organizations.routers import ROUTERS
 from app.modules.organizations.tests.conftest import ALL_PERMISSIONS
 from app.modules.organizations.tests.endpoints import (
@@ -33,14 +40,18 @@ TENANT_MODELS = {
     "team": Team,
     "position": JobPosition,
     "cost_center": CostCenter,
+    "business_location": BusinessLocation,
 }
+# What a narrow grant shows whatever it reaches: these belong to no branch or department. Of the
+# locations, that is so of the records' one.
+BEYOND_REACH = {"organization", "cost_center", "business_location"}
 TENANT_CREATES = [endpoint for endpoint in CREATES if endpoint.resource in TENANT_MODELS]
 NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "all"}]
 
 
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
     assert {(e.method, e.path): e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 41
+    assert len(ENDPOINTS) == 48
 
 
 @each_endpoint
@@ -94,13 +105,13 @@ async def test_a_narrow_grant_reads_only_its_reach_and_changes_nothing(
     scope: DataScope,
 ) -> None:
     """Without a reach (the caller works nowhere) a narrow grant shows only the active
-    organization itself and its cost centers, which belong to no branch or department. Changes
-    need an organization-wide grant (D-052, D-072)."""
+    organization itself, its cost centers, and the locations of no branch. Changes need an
+    organization-wide grant (D-052, D-072)."""
     caller = caller_with(grants, org_a.organization_id, *ALL_PERMISSIONS, scope=scope)
     response = await send(client, endpoint, caller.headers, org_a)
     if endpoint.method != "GET":
         assert error_code(response) == (403, "permission_denied")
-    elif endpoint.resource in {"organization", "cost_center"}:
+    elif endpoint.resource in BEYOND_REACH:
         assert response.status_code == 200
     elif endpoint.kind == "list":
         assert response.status_code == 200
@@ -184,6 +195,7 @@ FOREIGN_REFERENCES = [
     ("/api/v1/cost-centers", "parent_id", "cost_center"),
     ("/api/v1/teams", "department_id", "department"),
     ("/api/v1/job-positions", "department_id", "department"),
+    ("/api/v1/business-locations", "branch_id", "branch"),
 ]
 
 

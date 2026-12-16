@@ -58,6 +58,8 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "module.documents": True,
         "module.finance": True,
         "module.notifications": True,
+        # Off until Phase 3 passes its gate (D-099).
+        "module.attendance": False,
         "notifications.email": True,
         # Off until the owner chooses a push gateway (Q-018).
         "notifications.push": False,

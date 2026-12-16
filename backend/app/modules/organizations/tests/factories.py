@@ -2,6 +2,7 @@
 
 import uuid
 from dataclasses import dataclass, field
+from decimal import Decimal
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -9,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.organizations.enums import RecordStatus
 from app.modules.organizations.models import (
     Branch,
+    BusinessLocation,
     CostCenter,
     Department,
     JobPosition,
@@ -114,6 +116,22 @@ class JobPositionFactory(Factory[JobPosition]):
         }
 
 
+class BusinessLocationFactory(Factory[BusinessLocation]):
+    """Pass `organization_id`; `branch_id` is optional. The position is synthetic."""
+
+    model = BusinessLocation
+
+    def defaults(self, sequence: int) -> dict[str, Any]:
+        return {
+            "code": f"LOC{sequence:03d}",
+            "name_en": f"Synthetic Location {sequence}",
+            "latitude": Decimal("30.000000"),
+            "longitude": Decimal("31.000000"),
+            "radius_meters": 200,
+            "status": ACTIVE,
+        }
+
+
 @dataclass(frozen=True)
 class OrgRecords:
     """The ids of one organization's structure. Ids only, so they survive a session rollback."""
@@ -124,6 +142,7 @@ class OrgRecords:
     team_id: uuid.UUID
     position_id: uuid.UUID
     cost_center_id: uuid.UUID
+    business_location_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -138,10 +157,11 @@ class StructureFactories:
     teams: TeamFactory = field(default_factory=TeamFactory)
     positions: JobPositionFactory = field(default_factory=JobPositionFactory)
     cost_centers: CostCenterFactory = field(default_factory=CostCenterFactory)
+    locations: BusinessLocationFactory = field(default_factory=BusinessLocationFactory)
 
     async def organization_with_structure(self, session: AsyncSession) -> OrgRecords:
-        """An organization with a cost center, and a branch with a department that has a team and a
-        position. The department names no cost center."""
+        """An organization with a cost center, a business location of no branch, and a branch with a
+        department that has a team and a position. The department names no cost center."""
         organization = await self.organizations.create(session)
         organization_id = organization.id
         branch = await self.branches.create(session, organization_id=organization_id)
@@ -155,8 +175,15 @@ class StructureFactories:
             session, organization_id=organization_id, department_id=department.id
         )
         cost_center = await self.cost_centers.create(session, organization_id=organization_id)
+        location = await self.locations.create(session, organization_id=organization_id)
         records = OrgRecords(
-            organization_id, branch.id, department.id, team.id, position.id, cost_center.id
+            organization_id,
+            branch.id,
+            department.id,
+            team.id,
+            position.id,
+            cost_center.id,
+            location.id,
         )
         await session.commit()
         return records

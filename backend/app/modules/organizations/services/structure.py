@@ -1,4 +1,4 @@
-"""The service base for branches, departments, teams, and positions.
+"""The service base for branches, departments, teams, positions, cost centers, and locations.
 
 Subclasses add their own create and update rules. This base owns what they share: the
 organization scope, lookups, status actions, deletion, and the transaction (Rule §11: services

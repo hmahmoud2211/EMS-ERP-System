@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "attendance": {
+      "view": "View attendance: shifts, work schedules, and who works when",
+      "schedules": {
+        "manage": "Set up shifts and work schedules, and say who works them"
+      }
+    }
+  },
+  "errors": {
+    "attendance": {
+      "shifts_overlap": "A shift would begin before the one of the day before has ended. Change the hours or the days.",
+      "assignment_overlap": "This employee has another schedule on some of those days. End that one first.",
+      "later_assignment": "Some of these employees have another schedule planned for later. Give this one a last day, or remove theirs first."
+    }
+  }
+}

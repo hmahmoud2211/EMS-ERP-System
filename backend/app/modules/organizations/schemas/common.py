@@ -30,6 +30,13 @@ class BranchSummary(ResponseSchema):
     name_ar: str | None
 
 
+class BusinessLocationSummary(ResponseSchema):
+    id: uuid.UUID
+    code: str
+    name_en: str | None
+    name_ar: str | None
+
+
 class DepartmentSummary(ResponseSchema):
     id: uuid.UUID
     code: str

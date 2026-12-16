@@ -1,8 +1,6 @@
 """Permissions of the `organizations` module (PERMISSIONS §4.1).
 
 Their descriptions are `permissions.organizations.*` in the module's catalogs.
-
-`organizations.locations.manage` (Phase 3) is registered when its records are built.
 """
 
 from typing import Final
@@ -19,6 +17,7 @@ DEPARTMENTS_MANAGE: Final = "organizations.departments.manage"
 TEAMS_MANAGE: Final = "organizations.teams.manage"
 POSITIONS_MANAGE: Final = "organizations.positions.manage"
 COST_CENTERS_MANAGE: Final = "organizations.cost_centers.manage"
+LOCATIONS_MANAGE: Final = "organizations.locations.manage"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
@@ -29,4 +28,5 @@ PERMISSIONS: Final = (
     PermissionDefinition(TEAMS_MANAGE),
     PermissionDefinition(POSITIONS_MANAGE),
     PermissionDefinition(COST_CENTERS_MANAGE),
+    PermissionDefinition(LOCATIONS_MANAGE),
 )

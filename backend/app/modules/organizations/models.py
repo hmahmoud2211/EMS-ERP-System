@@ -6,6 +6,8 @@ Relationships are read-only summaries loaded explicitly (`lazy="raise"`), so the
 """
 
 import uuid
+from decimal import Decimal
+from typing import Final
 
 from sqlalchemy import (
     CHAR,
@@ -13,6 +15,7 @@ from sqlalchemy import (
     ForeignKey,
     ForeignKeyConstraint,
     Index,
+    Numeric,
     SmallInteger,
     String,
     Text,
@@ -26,12 +29,13 @@ from app.modules.organizations.enums import OrganizationLocale, RecordStatus
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
-from app.shared.models.columns import any_present, enum_check
+from app.shared.models.columns import any_present, between, enum_check, same_organization
 from app.shared.models.reference import Country, Currency
 from app.shared.models.tenant import TenantMixin
 
 __all__ = [
     "Branch",
+    "BusinessLocation",
     "CostCenter",
     "Country",
     "Currency",
@@ -42,6 +46,10 @@ __all__ = [
 ]
 
 
+# A geofence, in meters. Below the first, a phone's own error decides more than the place does.
+RADIUS_RANGE: Final = (20, 5000)
+
+
 class StructureRecord(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, VersionMixin):
     code: Mapped[str] = mapped_column(String(20), sort_order=-80)
     status: Mapped[str] = mapped_column(
@@ -50,8 +58,8 @@ class StructureRecord(UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, Versio
 
 
 class TenantStructureRecord(TenantMixin, StructureRecord):
-    """A structure record that belongs to one organization: branch, department, team, position, or
-    cost center."""
+    """A structure record that belongs to one organization: branch, department, team, position,
+    cost center, or business location."""
 
 
 def _tenant_keys() -> tuple[UniqueConstraint, UniqueConstraint]:
@@ -117,6 +125,42 @@ class Branch(TenantStructureRecord, Base):
             "organization_id",
             unique=True,
             postgresql_where=text("is_headquarters"),
+        ),
+        enum_check("status", RecordStatus),
+        any_present("name_present", "name_en", "name_ar"),
+    )
+
+
+class BusinessLocation(TenantStructureRecord, Base):
+    """A place where people work: an office of a branch, or a client's site (D-103). Attendance
+    compares a check-in with its coordinates, where the organization has turned that on."""
+
+    __tablename__ = "business_locations"
+    __audit__ = AuditPolicy("organizations.business_location")
+
+    # Null: no branch's own, such as a client's site.
+    branch_id: Mapped[uuid.UUID | None]
+    name_en: Mapped[str | None] = mapped_column(String(200))
+    name_ar: Mapped[str | None] = mapped_column(String(200))
+    address_line: Mapped[str | None] = mapped_column(String(300))
+    latitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    longitude: Mapped[Decimal | None] = mapped_column(Numeric(9, 6))
+    # How far from there still counts as being there.
+    radius_meters: Mapped[int | None]
+
+    branch: Mapped[Branch | None] = relationship(
+        primaryjoin="Branch.id == foreign(BusinessLocation.branch_id)", viewonly=True, lazy="raise"
+    )
+
+    __table_args__ = (
+        same_organization("branch_id", "branches"),
+        *_tenant_keys(),
+        Index(None, "organization_id", "branch_id"),
+        between("latitude", (-90, 90)),
+        between("longitude", (-180, 180)),
+        between("radius_meters", RADIUS_RANGE),
+        CheckConstraint(
+            "num_nulls(latitude, longitude, radius_meters) IN (0, 3)", name="position_together"
         ),
         enum_check("status", RecordStatus),
         any_present("name_present", "name_en", "name_ar"),

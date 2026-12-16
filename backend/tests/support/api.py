@@ -39,12 +39,13 @@ class Endpoint[RecordsT: Records]:
     resource: str
     body: Callable[[RecordsT], dict[str, Any]] | None = None
     parent: str | None = None  # The resource of `{parent}`.
-    query: str = ""  # The query string of an endpoint that requires one.
+    # The query string of an endpoint that requires one. It may name the record: `{id}`.
+    query: str = ""
 
     @property
     def kind(self) -> str:
         """`list`, `create`, or `record` (reads or acts on one existing record)."""
-        if "{id}" in self.path:
+        if "{id}" in self.path + self.query:
             return "record"
         return "list" if self.method == "GET" else "create"
 
@@ -63,8 +64,8 @@ class Endpoint[RecordsT: Records]:
         def id_of(resource: str | None) -> uuid.UUID:
             return records.id_of(resource) if records and resource else uuid.uuid7()
 
-        path = self.path.format(id=id_of(self.resource), parent=id_of(self.parent))
-        return f"{path}?{self.query}" if self.query else path
+        url = f"{self.path}?{self.query}" if self.query else self.path
+        return url.format(id=id_of(self.resource), parent=id_of(self.parent))
 
     def payload(self, records: RecordsT) -> dict[str, Any] | None:
         return self.body(records) if self.body is not None else None
