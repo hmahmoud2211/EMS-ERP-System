@@ -1,3 +1,4 @@
+import { type UploadItem, uploadedIds } from '@/utils/uploads';
 import { orNull } from '@/validation/fields';
 
 import type { EmployeeCreate, EmployeeRead } from '../api/employeesApi';
@@ -19,9 +20,18 @@ export const EMPTY_EMPLOYEE: EmployeeValues = {
   is_department_head: false,
   is_team_lead: false,
   joined_on: null,
+  photo_file_id: [],
 };
 
-export function toEmployeeValues(employee: EmployeeRead): EmployeeValues {
+/** The fields the API may find fault with, by the names it has for them. */
+export const EMPLOYEE_FIELDS = Object.keys(EMPTY_EMPLOYEE) as (keyof EmployeeValues)[];
+
+/** The photo a record has: the API gives only its id, so the form calls it `name`. */
+function storedPhoto(id: string | null, name: string): UploadItem[] {
+  return id === null ? [] : [{ key: id, fileId: id, name, size: null, state: 'done' }];
+}
+
+export function toEmployeeValues(employee: EmployeeRead, photoName: string): EmployeeValues {
   return {
     employee_code: employee.employee_code,
     full_name_en: employee.full_name_en ?? '',
@@ -37,13 +47,20 @@ export function toEmployeeValues(employee: EmployeeRead): EmployeeValues {
     is_department_head: employee.is_department_head,
     is_team_lead: employee.is_team_lead,
     joined_on: employee.joined_on,
+    photo_file_id: storedPhoto(employee.photo_file_id, photoName),
   };
 }
 
-/** Every field, the placement's too: changing the department moves nothing else (D-036). */
-export function toEmployeeBody(values: EmployeeValues): EmployeeCreate {
+/** Every field, the placement's too: changing the department moves nothing else (D-036). A photo
+ * that stays isn't sent again, as one the virus check refused since would stop the rest. */
+export function toEmployeeBody(
+  { photo_file_id: photo, ...values }: EmployeeValues,
+  employee?: EmployeeRead,
+): EmployeeCreate {
+  const photoId = uploadedIds(photo)[0] ?? null;
   return {
     ...values,
+    ...(photoId === (employee?.photo_file_id ?? null) ? {} : { photo_file_id: photoId }),
     full_name_en: orNull(values.full_name_en),
     full_name_ar: orNull(values.full_name_ar),
     work_email: orNull(values.work_email),

@@ -1,4 +1,6 @@
+import { getDocumentAsync } from 'expo-document-picker';
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { completing, uploadRoutes } from '@tests/utils/files';
 import { page, syntheticAccount } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
@@ -113,6 +115,57 @@ describe('the employee form', () => {
       team_id: null,
       user_id: 'hana-account',
       joined_on: '2025-09-01',
+    });
+  });
+
+  describe('with a photo', () => {
+    const url = '/employees/hana';
+    const record = { status: 200, data: { ...HANA, photo_file_id: 'photo-1' } };
+    const photoApi = () => {
+      const routes = { ...uploadRoutes, ...completing('me.jpg') };
+      answerApi((config) => {
+        if (config.url === url) return record;
+        const route = routes[`${config.method ?? ''} ${config.url ?? ''}`];
+        if (typeof route === 'function') return route(config);
+        return route ?? formApi()(config);
+      });
+    };
+    const save = async () => {
+      await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+      await waitFor(() => expect(requestsTo('patch', url)).toHaveLength(1));
+    };
+
+    it('leaves one that stays alone', async () => {
+      photoApi();
+      await startApp(`${url}/edit`);
+      await fireEvent.changeText(await screen.findByLabelText('Work phone'), '+20 100 000 0005');
+      await save();
+      expect(body('patch', url)).not.toHaveProperty('photo_file_id');
+    });
+
+    it('takes it out, or another in its place', async () => {
+      photoApi();
+      await startApp(`${url}/edit`);
+      await fireEvent.press(await screen.findByRole('button', { name: 'Remove Photo' }));
+      jest.mocked(getDocumentAsync).mockResolvedValueOnce({
+        canceled: false,
+        assets: [
+          {
+            uri: 'file:///cache/picked/me.jpg',
+            name: 'me.jpg',
+            size: 10,
+            mimeType: 'image/jpeg',
+            lastModified: 0,
+          },
+        ],
+      });
+      await fireEvent.press(screen.getByRole('button', { name: 'Add a file: Photo' }));
+      await fireEvent.press(screen.getByRole('button', { name: 'Choose a file' }));
+      const complete = '/files/upload-sessions/me.jpg/actions/complete';
+      await waitFor(() => expect(requestsTo('post', complete)).toHaveLength(1));
+      expect(body('post', '/files/upload-sessions')).toMatchObject({ purpose: 'employees.photo' });
+      await save();
+      expect(body('patch', url)).toMatchObject({ photo_file_id: 'file-me.jpg' });
     });
   });
 });

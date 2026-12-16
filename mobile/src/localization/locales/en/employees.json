@@ -27,7 +27,8 @@
     "lead": "Team lead",
     "joinedOn": "Joined on",
     "leftOn": "Left on",
-    "status": "Status"
+    "status": "Status",
+    "photo": "Photo"
   },
   "sections": {
     "contact": "Contact",
@@ -35,8 +36,6 @@
     "employment": "Employment"
   },
   "detail": {
-    "yes": "Yes",
-    "no": "No",
     "linked": "Linked",
     "notLinked": "Not linked"
   },
@@ -73,5 +72,234 @@
     "reports": "Direct reports",
     "noManagers": "Reports to no one",
     "noReports": "No direct reports"
+  },
+  "tabs": {
+    "record": "Record",
+    "contracts": "Contracts",
+    "personal": "Personal",
+    "career": "Career"
+  },
+  "genders": {
+    "female": "Female",
+    "male": "Male"
+  },
+  "maritalStatuses": {
+    "single": "Single",
+    "married": "Married",
+    "divorced": "Divorced",
+    "widowed": "Widowed"
+  },
+  "relationships": {
+    "spouse": "Spouse",
+    "parent": "Parent",
+    "child": "Child",
+    "sibling": "Sibling",
+    "relative": "Relative",
+    "friend": "Friend",
+    "other": "Other"
+  },
+  "qualificationLevels": {
+    "secondary": "Secondary school",
+    "diploma": "Diploma",
+    "bachelor": "Bachelor's degree",
+    "master": "Master's degree",
+    "doctorate": "Doctorate",
+    "other": "Other"
+  },
+  "skillKinds": {
+    "specialization": "Specialization",
+    "skill": "Skill"
+  },
+  "skillLevels": {
+    "basic": "Basic",
+    "intermediate": "Intermediate",
+    "advanced": "Advanced",
+    "expert": "Expert"
+  },
+  "numberTypes": {
+    "iban": "IBAN",
+    "local": "Local account number"
+  },
+  "parts": {
+    "papers": "Papers",
+    "papersHelper": "Photos or PDF files, up to {{max}}.",
+    "remind": "Remind HR before (days)",
+    "remindHelper": "How many days before the end HR gets a notification.",
+    "deleteMessage": "It is removed from the employee's record with its papers. This can't be undone.",
+    "expired": "Expired",
+    "endsSoon": "Ends soon",
+    "expiresSoon": "Expires soon"
+  },
+  "contracts": {
+    "title": "Contracts",
+    "add": "Add a contract",
+    "new": "New contract",
+    "edit": "Edit contract",
+    "editOf": "Edit contract: {{name}}",
+    "empty": "No contracts recorded",
+    "type": "Employment type",
+    "reference": "Contract number",
+    "startsOn": "Starts on",
+    "startsOnHelper": "Left empty, it starts on the day they join.",
+    "endsOn": "Ends on",
+    "endsOnHelper": "Leave empty for a contract with no end date.",
+    "openEnded": "No end date",
+    "endedOn": "Ended early on",
+    "endedOnHelper": "Only if it ended before its end date.",
+    "probation": "Probation ends on",
+    "notice": "Notice period (days)"
+  },
+  "personal": {
+    "title": "Personal details",
+    "edit": "Edit personal details",
+    "identity": "Identity",
+    "email": "Personal email",
+    "phone": "Personal phone",
+    "address": "Home address",
+    "nationalId": "National ID",
+    "nationalIdHelper": "Digits and letters. It is stored encrypted.",
+    "nationalIdKept": "One is recorded. Leave this empty to keep it, or enter another to replace it.",
+    "nationalIdInvalid": "Enter 5 to 30 digits and letters.",
+    "removeNationalId": "Remove the recorded national ID",
+    "recorded": "Recorded",
+    "notRecorded": "Not recorded",
+    "birth": "Date of birth",
+    "gender": "Gender",
+    "maritalStatus": "Marital status",
+    "nationality": "Nationality",
+    "nationalityHelper": "The two-letter country code, such as EG."
+  },
+  "reveal": {
+    "nationalId": "Show the national ID",
+    "number": "Show the account number",
+    "title": "Show it in full?",
+    "message": "Each time it is shown is recorded in the audit trail.",
+    "confirm": "Show"
+  },
+  "contacts": {
+    "title": "Emergency contacts",
+    "add": "Add an emergency contact",
+    "new": "New emergency contact",
+    "edit": "Edit emergency contact",
+    "empty": "No emergency contacts recorded",
+    "name": "Name",
+    "relationship": "Relationship",
+    "phone": "Phone",
+    "otherPhone": "Another phone",
+    "numbered": "Emergency contact {{number}}",
+    "remove": "Remove this contact",
+    "deleteMessage": "Nobody calls them in an emergency any more. This can't be undone."
+  },
+  "bank": {
+    "title": "Bank accounts",
+    "add": "Add a bank account",
+    "new": "New bank account",
+    "edit": "Edit bank account",
+    "editOf": "Edit bank account: {{name}}",
+    "empty": "No bank accounts recorded",
+    "bank": "Bank",
+    "holder": "Account holder",
+    "holderHelper": "The name as the bank has it.",
+    "numberType": "Kind of number",
+    "number": "Account number",
+    "numberHelper": "It is stored encrypted and can't be changed later: another number is another account.",
+    "numberInvalid": "Enter 5 to 34 digits and letters.",
+    "ending": "Ends in {{ending}}",
+    "hidden": "Recorded",
+    "swift": "SWIFT code",
+    "swiftInvalid": "Enter the bank's 8 or 11 characters, such as NBEGEGCX.",
+    "currency": "Currency",
+    "currencyHelper": "The three-letter code, such as EGP.",
+    "primary": "Primary",
+    "makePrimary": "Make primary",
+    "primaryTitle": "Pay to this account?",
+    "primaryMessage": "The employee's pay goes to their primary account, which becomes {{name}}.",
+    "primaryDone": "This is now the primary account",
+    "deleteMessage": "The account and its number are removed. This can't be undone."
+  },
+  "qualifications": {
+    "title": "Qualifications",
+    "add": "Add a qualification",
+    "new": "New qualification",
+    "edit": "Edit qualification",
+    "editOf": "Edit qualification: {{name}}",
+    "empty": "No qualifications recorded",
+    "level": "Level",
+    "name": "Title",
+    "nameHelper": "As on the certificate, such as BSc Electrical Engineering.",
+    "institution": "Institution",
+    "year": "Year completed"
+  },
+  "certifications": {
+    "title": "Certificates",
+    "add": "Add a certificate",
+    "new": "New certificate",
+    "edit": "Edit certificate",
+    "editOf": "Edit certificate: {{name}}",
+    "empty": "No certificates recorded",
+    "name": "Certificate",
+    "issuer": "Issued by",
+    "number": "Certificate number",
+    "issuedOn": "Issued on",
+    "expiresOn": "Expires on"
+  },
+  "experiences": {
+    "title": "Experience",
+    "add": "Add experience",
+    "new": "New experience",
+    "edit": "Edit experience",
+    "editOf": "Edit experience: {{name}}",
+    "empty": "No experience recorded",
+    "employer": "Employer",
+    "jobTitle": "Job title",
+    "from": "From",
+    "to": "To",
+    "toHelper": "Leave empty if they still work there.",
+    "now": "Present",
+    "summary": "Summary"
+  },
+  "skills": {
+    "title": "Skills",
+    "add": "Add a skill",
+    "new": "New skill",
+    "edit": "Edit skill",
+    "empty": "No skills recorded",
+    "skill": "Skill or specialization",
+    "level": "Level"
+  },
+  "types": {
+    "title": "Employment types",
+    "new": "New employment type",
+    "edit": "Edit employment type",
+    "search": "Search by name or code",
+    "empty": "No employment types",
+    "needsEnd": "Needs an end date",
+    "needsEndHelper": "A contract of this type can't be open-ended."
+  },
+  "skillList": {
+    "title": "Skills and specializations",
+    "new": "New skill",
+    "edit": "Edit skill",
+    "empty": "No skills",
+    "kind": "Kind"
+  },
+  "onboarding": {
+    "employee": "Employee",
+    "contract": "Contract",
+    "personal": "Personal details",
+    "contacts": "Emergency contacts",
+    "personalIntro": "Everything here is optional and can be added later.",
+    "contactsIntro": "Who to call in an emergency, up to {{max}} people. You can add them later.",
+    "finish": "Create the employee"
+  },
+  "own": {
+    "title": "My employee record",
+    "open": "My employee record",
+    "openHint": "Contracts, personal details, and qualifications",
+    "noneTitle": "No employee record",
+    "noneMessage": "Your account isn't linked to an employee record. Ask HR if it should be.",
+    "contact": "Personal contact details",
+    "editContact": "Edit contact details",
+    "hrOnly": "To correct anything else, ask HR."
   }
 }

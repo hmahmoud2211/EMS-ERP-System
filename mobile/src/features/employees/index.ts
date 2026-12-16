@@ -1,5 +1,13 @@
 export { useEmployeeSource, usePeopleSource } from './hooks/useEmployeeQueries';
+export { BankAccountFormScreen } from './screens/BankAccountFormScreen';
+export { CertificationFormScreen } from './screens/CertificationFormScreen';
+export { ContractFormScreen } from './screens/ContractFormScreen';
+export { EmergencyContactFormScreen } from './screens/EmergencyContactFormScreen';
 export { EmployeeFormScreen } from './screens/EmployeeFormScreen';
 export { EmployeeScreen } from './screens/EmployeeScreen';
+export { EmployeeSkillFormScreen } from './screens/EmployeeSkillFormScreen';
 export { EmployeesScreen } from './screens/EmployeesScreen';
+export { ExperienceFormScreen } from './screens/ExperienceFormScreen';
+export { PersonalDetailsFormScreen } from './screens/PersonalDetailsFormScreen';
+export { QualificationFormScreen } from './screens/QualificationFormScreen';
 export { ReportingLineScreen } from './screens/ReportingLineScreen';

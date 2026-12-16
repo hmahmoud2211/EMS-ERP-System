@@ -1,28 +1,11 @@
-import type { Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { FormRecordPicker, FormSection, FormSwitch } from '@/components';
 
-import type { useEmployeeFormScreen } from '../hooks/useEmployeeFormScreen';
-import type { EmployeeValues } from '../schemas/employeeFormSchema';
-
-export interface EmployeePlacementFieldsProps {
-  control: Control<EmployeeValues>;
-  /** The pickers' sources; `accounts` is null without `users.view`. */
-  sources: ReturnType<typeof useEmployeeFormScreen>['sources'];
-  /** The edited record's choices by name, until the pickers load. */
-  labels: Record<
-    'branch' | 'department' | 'team' | 'position' | 'manager' | 'account',
-    string | null
-  >;
-}
+import type { EmployeeFieldsProps } from '../hooks/useEmployeeFields';
 
 /** Where the employee works (D-036): placement, manager, the head and lead flags, the account. */
-export function EmployeePlacementFields({
-  control,
-  sources,
-  labels,
-}: EmployeePlacementFieldsProps) {
+export function EmployeePlacementFields({ control, sources, labels }: EmployeeFieldsProps) {
   const { t } = useTranslation();
   return (
     <FormSection title={t('employees.sections.placement')}>
