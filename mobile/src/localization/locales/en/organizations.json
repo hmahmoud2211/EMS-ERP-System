@@ -88,5 +88,22 @@
     "empty": "No cost centers yet",
     "parent": "Under",
     "parentHelper": "The cost center it is part of, if any."
+  },
+  "businessLocations": {
+    "title": "Places of work",
+    "new": "New place of work",
+    "edit": "Edit place of work",
+    "search": "Search places of work",
+    "empty": "No places of work yet",
+    "emptyMessage": "Offices, plants, and clients' sites, which schedules name and check-ins may be compared with.",
+    "branch": "Branch",
+    "branchHelper": "Empty: no branch's own, such as a client's site.",
+    "onTheMap": "On the map",
+    "coordinates": "Coordinates",
+    "coordinatesHelper": "Latitude and longitude, as a map app copies them, such as 30.044420, 31.235712. Empty: check-ins aren't compared with this place.",
+    "coordinatesWrong": "Enter the latitude and the longitude, such as 30.044420, 31.235712.",
+    "radius": "Radius in metres",
+    "radiusHelper": "How far around it still counts as there.",
+    "within": "within {{meters}} m"
   }
 }

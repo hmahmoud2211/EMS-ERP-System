@@ -9,7 +9,13 @@ import {
   optionalText,
   phoneField,
   requireOneName,
+  wholeNumber,
 } from '@/validation/fields';
+
+import { readCoordinates } from '../utils/coordinates';
+
+// Metres around a place of work: closer than a phone can tell, or farther than a site.
+const RADIUS = [20, 5000] as const;
 
 /** The code and both names every structure record has (DATABASE_SCHEMA §3). */
 function named(t: TFunction) {
@@ -55,6 +61,33 @@ export function createCostCenterSchema(t: TFunction) {
     .superRefine(requireOneName(t, 'name_en', 'name_ar'));
 }
 
+/**
+ * `BusinessLocationCreate` and `BusinessLocationUpdate`. The place on the map and how far around
+ * it counts go together: a location without them isn't compared with check-ins.
+ */
+export function createBusinessLocationSchema(t: TFunction) {
+  return z
+    .object({
+      ...named(t),
+      branch_id: z.string().nullable(),
+      address_line: optionalText(t, 300),
+      coordinates: z
+        .string()
+        .refine(
+          (text) => text.trim() === '' || readCoordinates(text) !== null,
+          t('organizations.businessLocations.coordinatesWrong'),
+        ),
+      radius_meters: wholeNumber(t, ...RADIUS, { optional: true }),
+    })
+    .superRefine(requireOneName(t, 'name_en', 'name_ar'))
+    .superRefine(({ coordinates, radius_meters: radius }, context) => {
+      const [placed, reaches] = [coordinates.trim() !== '', radius.trim() !== ''];
+      if (placed === reaches) return;
+      const path = [placed ? 'radius_meters' : 'coordinates'];
+      context.addIssue({ code: 'custom', path, message: t('validation.required') });
+    });
+}
+
 /** `TeamCreate` and `TeamUpdate`: a team always belongs to one department. */
 export function createTeamSchema(t: TFunction) {
   return z
@@ -80,6 +113,7 @@ export function createPositionSchema(t: TFunction) {
 
 export type BranchValues = z.infer<ReturnType<typeof createBranchSchema>>;
 export type DepartmentValues = z.infer<ReturnType<typeof createDepartmentSchema>>;
+export type BusinessLocationValues = z.infer<ReturnType<typeof createBusinessLocationSchema>>;
 export type CostCenterValues = z.infer<ReturnType<typeof createCostCenterSchema>>;
 export type TeamValues = z.infer<ReturnType<typeof createTeamSchema>>;
 export type PositionValues = z.infer<ReturnType<typeof createPositionSchema>>;

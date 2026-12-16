@@ -5,6 +5,7 @@ import { useLocalizedName } from '@/localization';
 
 import {
   branches,
+  businessLocations,
   costCenters,
   departments,
   organizations,
@@ -77,4 +78,10 @@ export function usePositionSource() {
 export function useCostCenterSource() {
   const toOption = useRecordOption();
   return useMemo(() => costCenters.source(toOption, ACTIVE), [toOption]);
+}
+
+/** The places people work at, to pick from. */
+export function useBusinessLocationSource() {
+  const toOption = useRecordOption();
+  return useMemo(() => businessLocations.source(toOption, ACTIVE), [toOption]);
 }

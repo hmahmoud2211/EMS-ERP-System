@@ -33,6 +33,13 @@ const LINKS: readonly HubLink[] = [
     permissions: VIEW,
   },
   {
+    key: 'businessLocations',
+    title: 'organizations.businessLocations.title',
+    route: ROUTES.businessLocations,
+    icon: 'map-marker-radius-outline',
+    permissions: VIEW,
+  },
+  {
     key: 'costCenters',
     title: 'organizations.costCenters.title',
     route: ROUTES.costCenters,

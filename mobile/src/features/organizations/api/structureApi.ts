@@ -8,6 +8,7 @@ export type DepartmentRead = Schema<'DepartmentRead'>;
 export type TeamRead = Schema<'TeamRead'>;
 export type PositionRead = Schema<'JobPositionRead'>;
 export type CostCenterRead = Schema<'CostCenterRead'>;
+export type BusinessLocationRead = Schema<'BusinessLocationRead'>;
 
 /**
  * The organization structure (PERMISSIONS §4): the group's organizations, and the active
@@ -54,3 +55,11 @@ export const costCentersApi = resourceApi<
   Schema<'CostCenterCreate'>,
   Schema<'CostCenterUpdate'>
 >('/cost-centers', 'code');
+
+/** The places people work at (D-102): their schedules and check-ins refer to them. */
+export const businessLocationsApi = resourceApi<
+  BusinessLocationRead,
+  BusinessLocationRead,
+  Schema<'BusinessLocationCreate'>,
+  Schema<'BusinessLocationUpdate'>
+>('/business-locations', 'code');

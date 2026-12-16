@@ -2,6 +2,7 @@ export type { BranchRead, DepartmentRead } from './api/structureApi';
 export { branches, costCenters, departments, positions, teams } from './hooks/useStructureQueries';
 export {
   useBranchSource,
+  useBusinessLocationSource,
   useCostCenterSource,
   useDepartmentSource,
   usePositionSource,
@@ -9,6 +10,8 @@ export {
 } from './hooks/useStructureSources';
 export { BranchesScreen } from './screens/BranchesScreen';
 export { BranchFormScreen } from './screens/BranchFormScreen';
+export { BusinessLocationFormScreen } from './screens/BusinessLocationFormScreen';
+export { BusinessLocationsScreen } from './screens/BusinessLocationsScreen';
 export { CostCenterFormScreen } from './screens/CostCenterFormScreen';
 export { CostCentersScreen } from './screens/CostCentersScreen';
 export { DepartmentFormScreen } from './screens/DepartmentFormScreen';
