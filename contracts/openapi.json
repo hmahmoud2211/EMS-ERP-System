@@ -55494,6 +55494,16 @@
               }
             ]
           },
+          "time_off": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayPart"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "attendance": {
             "anyOf": [
               {
@@ -55512,6 +55522,7 @@
           "source",
           "work",
           "holiday",
+          "time_off",
           "attendance"
         ],
         "title": "AttendanceDay",
@@ -55653,6 +55664,10 @@
             "type": "integer",
             "title": "Absent Days"
           },
+          "leave_days": {
+            "type": "string",
+            "title": "Leave Days"
+          },
           "incomplete_days": {
             "type": "integer",
             "title": "Incomplete Days"
@@ -55697,6 +55712,7 @@
           "planned_minutes",
           "attended_days",
           "absent_days",
+          "leave_days",
           "incomplete_days",
           "unrecorded_days",
           "worked_minutes",
@@ -55851,6 +55867,7 @@
           "present",
           "incomplete",
           "absent",
+          "on_leave",
           "off"
         ],
         "title": "AttendanceStatus",
@@ -60088,6 +60105,16 @@
         ],
         "title": "DayKind",
         "description": "What a date is in a work calendar."
+      },
+      "DayPart": {
+        "type": "string",
+        "enum": [
+          "full",
+          "morning",
+          "afternoon"
+        ],
+        "title": "DayPart",
+        "description": "How much of a day somebody is excused from. The halves meet at midday, whatever the hours."
       },
       "DayWork": {
         "properties": {
@@ -77095,6 +77122,16 @@
                 "type": "null"
               }
             ]
+          },
+          "time_off": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DayPart"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "type": "object",
@@ -77103,7 +77140,8 @@
           "kind",
           "source",
           "work",
-          "holiday"
+          "holiday",
+          "time_off"
         ],
         "title": "WorkDay",
         "description": "`kind` and `source` are null while nothing says: no schedule, and no work calendar."
