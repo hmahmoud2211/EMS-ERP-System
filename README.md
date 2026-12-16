@@ -98,6 +98,10 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    npx expo start
    ```
 
+   Expo Go can't encrypt the offline store, so the app keeps nothing there and works online
+   only. Biometric unlock needs a development build too: `npx expo run:ios`
+   (docs/TESTING.md §5).
+
    The app calls the API from step 5 at `http://localhost:8000/api/v1`. To use another address, set `EXPO_PUBLIC_API_URL` in `mobile/.env` (see `mobile/.env.example`).
 
 ## Checks

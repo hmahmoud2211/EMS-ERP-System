@@ -967,7 +967,6 @@ This file records technical decisions, interpretations of the rules, and owner-a
 - Membership from employment and assignments lets each company administer its own people (D-064's open point) without a separate membership table that could drift from them.
 - Refusing narrow writes keeps the Phase 1 rule simple: a narrow grant never changes shared organization data.
 
-
 ### D-073 · 2026-12-15 · Accepted — How the audit trail is built (P1-13)
 
 **Decision:**
@@ -2117,12 +2116,56 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Shared code it added:** `available_types` and `chosen_type` in the interface of `approvals`, with `RecordApproval`, which documents use too; `employed_page`, `employed_during`, and `employee_account` in that of `employees`; `mapped_locations` in that of `organizations`; `checked_period`, for a range of days in a body; and `ListQueryDependency(besides=…)`, for a list whose route reads parameters of its own, such as the date of the board. A cursor belongs to those too.
 
+### D-105 · 2026-12-16 · Accepted — Working without a network (P3-06)
+
+**Context:** Rule §21 allows offline work for approved workflows only. In Phase 3 these are checking in and out (P3-07) and draft timesheets (P3-11). P3-06 builds what they stand on, in `src/offline`.
+
+**The store**
+
+- `expo-sqlite` with SQLCipher, switched on in `app.json`. It is part of the native app, so a development build has to be made again. A build without SQLCipher stores nothing, and the app works online only.
+- The key is 256 random bits, made on the device and kept in SecureStore with `WHEN_UNLOCKED_THIS_DEVICE_ONLY`. A backup holds the file, and not the key.
+- **The store opens only for a session.** Every end of a session deletes the key, then the file, and so does a start that finds no session. A new session wipes first, so nothing of an earlier one is left.
+- If the key is lost or the file is damaged, nobody can read what is in it any more, and an empty store takes its place. For any other reason the store can't be opened, nothing is deleted.
+
+**Answers kept for later**
+
+- A query is kept only if its options say so (`KEPT_OFFLINE`). Restricted data is never marked: salaries, national IDs, bank accounts (SECURITY §7).
+- They come back when the app opens, as old as they are, so they are asked for again as soon as there is a network.
+- They belong to one organization and one version of the app, and last **7 days**. Whether somebody may still read a record can't be checked without a network, so it isn't assumed for longer. One that the API refuses (`403`, `404`) is forgotten at once.
+
+**Opening the app without a network**
+
+- The bootstrap is kept. With it, the app opens although the session can't be renewed. Without it, it says that it can't reach the server, as before.
+- If the API is slow, the app waits 5 seconds and then opens with what it kept.
+- The first request that gets through renews the session. If the API rejects it, the session ends and everything is wiped. A suspended person can therefore read what their device kept until it reaches the API again, and nothing new.
+- Biometric unlock still comes first.
+
+**The queue of changes**
+
+- `sendOrKeep` stores a change, then sends it. It has an `Idempotency-Key` and is sent byte for byte the same until the API answers. The API remembers a key for 24 hours; a workflow that may send later needs a rule of its own against doubles, as checking in has (D-104).
+- **In order:** changes of one kind (`lane`) go one after the other. One that waits holds its lane, not the others.
+- **When:** at once, on reconnecting, when the app returns to the foreground, and after 30 seconds, then twice as long each time, up to 15 minutes. `Retry-After` is respected. Nothing is sent while the app is closed.
+
+| The API's answer | What happens |
+|---|---|
+| None, or a timeout | It waits, and nothing else is tried now |
+| `5xx`, `429`, `401`, `426`, `request_in_progress`, a password change or second step required | It waits, and so does its lane |
+| `409 version_conflict` | The user chooses: keep what is there now, or send theirs based on the latest version |
+| Any other refusal | While the user is still on the form, it is an error like any other. Otherwise the change stays, with the API's reason, to be sent again or removed |
+
+**What the user sees.** `ConnectionBanner` takes the place of `OfflineBanner` at the top of every screen. It says how many changes wait or weren't accepted, and opens the list of them (`/sync`). A change on its way for the first time isn't counted, so a good connection shows nothing.
+
+**Signing out with changes that weren't sent:** the app tries once more, then says how many would be lost. A session that ends by itself loses them too, because SECURITY §15 wipes the device; the sign-in screen then says how many.
+
+**Changing the organization** now stops the requests under way first. An answer for the old one could otherwise have been kept for the new one.
+
+*Not built until a workflow needs them:* drafts (P3-11), and files waiting to be uploaded.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
 |---|---|---|
 | Mobile end-to-end tests | Maestro with a development build, in CI (D-086) | When CI runs on GitHub |
-| Offline SQLite encryption | `expo-sqlite` with SQLCipher enabled (needs development builds) | Phase 3 (first offline feature) |
 | Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 10 |
 | Database-level tenant isolation (PostgreSQL RLS) | Evaluated in Phase 2 and not adopted yet (D-098). The application-level filter is mandatory either way. | Before Phase 9 (portals) |
 | Layer contracts between modules | An AST test already enforces interface-only imports (D-061). `import-linter` could add layer-direction contracts (ARCHITECTURE §7). | When the module count makes it worthwhile |

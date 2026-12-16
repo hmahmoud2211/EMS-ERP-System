@@ -601,7 +601,7 @@ const { form, submitWith } = useApiForm({ schema: dynamicFormSchema(t, definitio
 
 ### ScreenContainer
 
-**Purpose:** the frame of every screen: safe areas, the background, the gutter, the keyboard, and the `OfflineBanner` at the top.
+**Purpose:** the frame of every screen: safe areas, the background, the gutter, the keyboard, and the `ConnectionBanner` at the top.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -723,11 +723,13 @@ Give each step a form of its own (`useApiForm`), so that each is checked by itse
 
 ## Feedback
 
-### OfflineBanner
+### ConnectionBanner
 
-**Purpose:** a warning strip at the top of every screen while the device is offline. `ScreenContainer` already includes it, so a screen never adds it.
+**Purpose:** a warning strip at the top of every screen while the device is offline, or while changes made on it haven't arrived (D-105, in place of `OfflineBanner`). `ScreenContainer` already includes it, so a screen never adds it.
 
-The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanStack Query when the network comes and goes. `useIsOnline()` reads that state. Unknown reachability counts as online: only a known loss is offline. Reads pause offline and resume on reconnecting. Writes fail at once with the network error instead of being held, because Phase 1 has no sync queue (D-081).
+With changes that wait or weren't accepted, it says how many, and pressing it opens the list of them (`/sync`). A change on its way for the first time isn't counted.
+
+The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanStack Query when the network comes and goes. `useIsOnline()` reads that state. Unknown reachability counts as online: only a known loss is offline. Reads pause offline and resume on reconnecting. Writes fail at once with the network error instead of being held (D-081), except those of an approved offline workflow, which are sent with `sendOrKeep` (`@/offline`, D-105).
 
 ### NoticeCard
 

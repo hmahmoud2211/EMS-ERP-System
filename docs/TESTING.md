@@ -76,6 +76,10 @@ Mobile (needs Node.js 24; run from `mobile/`):
   - `jest.setup.ts` mocks the pickers, and replaces `expo-file-system` and `WebSocket` with the fakes in `@tests/utils` (`fakeFileSystem`, `fakeWebSocket`). The connection itself is tested in `src/api/tests/live.test.ts` (the close codes, the growing waits, a renewed token), and what the app does with it in `src/features/notifications/tests/`.
   - `confirmWith(label)` (`@tests/utils/confirm`) presses a button of the platform's alert; undo it with `jest.restoreAllMocks()`. `requestsTo(method, url)` also shows the `Idempotency-Key` that was sent.
   - What a screen turns into the API's body is tested as plain functions beside it: a workflow's stages, a form's fields, conditions, an event's times, an entry's lines and totals.
+- Working offline (P3-06, D-105):
+  - `jest.setup.ts` replaces `expo-sqlite` with `fakeSqlite` (`@tests/utils`): real SQL over Node's own SQLite, in a file per test. `storedRows(table)` reads what is on the device; `sqlite.cipher = false` is a build without SQLCipher, and `sqlite.openFails` a file that can't be opened. It encrypts nothing: that the store is unreadable without its key is checked on a development build.
+  - `signedInDevice()` opens the store as a session does, and `syntheticChange()` is a change to send (`@tests/utils/offline`).
+- On a device or simulator, the offline store needs a development build: Expo Go has no SQLCipher, so there the app keeps nothing and works online only. After pulling P3-06, make the build again (`npx expo run:ios --port 8082`).
 - A navigator's screen options: replace `Stack` in a `jest.mock('expo-router', …)` and read `jest.mocked(Stack).mock.lastCall?.[0].screenOptions` (`src/navigation/tests/statusBar.test.tsx`).
 - Phase gates: the evidence for each criterion, the walk-through on the simulator, and the screenshots are kept in `docs/gates/` (the Phase 1 report: [gates/PHASE_1_GATE.md](gates/PHASE_1_GATE.md)). The Phase 1 walk-through was driven by temporary code until end-to-end tests run in CI (D-086).
 

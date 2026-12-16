@@ -430,7 +430,7 @@ Names refer to the Rule §3 catalogue. Components are built on demand (D-002).
 ```text
 ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContainer)
 ├─ ScreenHeader      title, back (start edge), up to 2 end-edge icon actions + overflow menu
-├─ OfflineBanner     shown when disconnected (proposed catalogue addition)
+├─ ConnectionBanner  shown when offline, or with changes that haven't been sent
 ├─ content           SectionHeader + cards / DataList / forms
 └─ sticky action bar primary action (forms, detail screens)
 ```
@@ -506,7 +506,7 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 |---|---|---|
 | `LoadingState` / `ListSkeleton` | Initial load | Skeletons mirror the final layout. Show them only after a 300 ms delay to avoid flicker. Spinners are only for short actions and app bootstrap. |
 | `EmptyState` | No data | Icon (64), title, description, and an optional permission-aware action. Variants: *nothing yet*, *no results for these filters* (action: clear filters). Permission denied and offline have their own states (`AccessDeniedState`, `OfflineState`). |
-| `OfflineBanner` | The device is offline | A warning strip at the top of every screen (`ScreenContainer`): what is shown may be out of date, and changes can't be sent. |
+| `ConnectionBanner` | The device is offline, or changes made on it haven't arrived | A warning strip at the top of every screen (`ScreenContainer`): what is shown may be out of date, or how many changes wait or weren't accepted. With changes, it opens the list of them (D-105). |
 | `ErrorState` | Request failed | A translated message (mapped from the error code), a Retry button, and a small LTR-isolated "Reference: {requestId}" for support. Never fake data (Rule §19). |
 | `AppToast` (`useToast`) | An operation succeeded | Non-blocking, at the top of the screen, clear of the tab bar and the keyboard, for 3.5 s. Announced to screen readers. Never used for errors that need action. Undo comes with the first action that can be undone. |
 

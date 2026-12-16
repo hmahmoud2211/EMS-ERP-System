@@ -151,7 +151,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P3-03 | Must | Screens: the employee's HR profile, contracts, onboarding in steps, and one's own profile. **Done** (D-102) |
 | P3-04 | Must | Attendance setup, API: work schedules, shifts and their assignment, and business locations. **Done** (D-103) |
 | P3-05 | Must | Attendance, API: check-in and check-out (idempotent, `attendance.location_check` off by default), lateness, early departures, absence, corrections and overtime through the approval engine, and the attendance report. **Done** (D-104) |
-| P3-06 | Must | Offline foundation in the app: an encrypted local store, its key in SecureStore, the sync queue with retries and conflicts, a visible sync status, and a wipe at sign-out |
+| P3-06 | Must | Offline foundation in the app: an encrypted local store, its key in SecureStore, the sync queue with retries and conflicts, a visible sync status, and a wipe at sign-out. **Done** (D-105) |
 | P3-07 | Must | Attendance screens: check-in and check-out (offline too), one's history, corrections, the team's board, schedules and shifts, who works them, and business locations |
 | P3-08 | Must | Leave, API: types, effective-dated policies, accrual, carryover, and the ledger the balances come from; requests through the approval engine, counted in working days; the team's leave calendar |
 | P3-09 | Must | Leave screens: balances, a request with its balance preview, the team's calendar, types and policies |

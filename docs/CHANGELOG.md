@@ -2,6 +2,23 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: P3-06, working without a network
+
+On branch `feature/offline-foundation` (D-105). What the offline parts of attendance (P3-07) and timesheets (P3-11) stand on. No change of the API.
+
+### Added
+
+- **An encrypted store on the device,** with its key in the system's keychain. It keeps what approved screens were answered, for 7 days, and the changes that haven't been sent.
+- **Changes made offline** are sent when the network is back, in order, each counted once. One that isn't accepted says why, and is sent again or removed. Of two versions of the same record, the user chooses.
+- **A strip at the top of every screen** says how many changes wait, and opens the list of them.
+- **The app opens without a network,** with what it kept, and behind the biometric lock if it is on.
+
+### Changed
+
+- Signing out with changes that weren't sent tries once more, then says how many would be lost.
+- The end of a session also deletes the store and its key.
+- A development build has to be made again. In Expo Go the app keeps nothing and works online only.
+
 ## 2026-12-16: P3-05, checking in and out, corrections, and overtime
 
 On branch `feature/attendance` (D-104). The API only; the screens come with P3-07. Attendance stays off until it is switched on for an organization.

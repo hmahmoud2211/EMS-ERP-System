@@ -198,7 +198,13 @@ The employee's page of Phase 1 became four tabs: Record, Contracts, Personal, an
 | Employment types | `/admin/settings/employment-types` (`/new`, `/[employmentTypeId]`) | L, F | `employees.contracts.view` / `employees.employment_types.manage` |
 | Skills and specializations | `/admin/settings/skills` (`/new`, `/[skillId]`) | L, F | `employees.view` / `employees.skills.manage` |
 
-**Phase 3 so far:** 26 new route files, for 177 in all, with 4 layouts.
+### Working Without a Network (P3-06, D-105)
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Changes that haven't been sent | `/sync` | L | Self: what was changed on this device. The strip at the top of every screen opens it. A change that wasn't accepted is sent again or removed here, and a conflict is decided. |
+
+**Phase 3 so far:** 27 new route files, for 178 in all, with 4 layouts.
 
 ### To Come
 
