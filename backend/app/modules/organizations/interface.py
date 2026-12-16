@@ -4,13 +4,14 @@
 - Summary schemas, which other modules embed in their responses.
 - `find`, which looks up a structure record within the caller's organization, and `find_all`, which
   looks up several of the organization's at once.
+- `mapped_locations`: the active business locations with coordinates, to compare a position with.
 - `departments_in`: a query condition, the departments a scope covers.
 - `active_organizations`: summaries of the active organizations, for the bootstrap.
 - Usage-check targets, under which higher modules register checks (`app.shared.services.usage`).
 """
 
 import uuid
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 
 from sqlalchemy import ColumnElement, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -59,6 +60,7 @@ __all__ = [
     "departments_in",
     "find",
     "find_all",
+    "mapped_locations",
     "usage",
 ]
 
@@ -81,6 +83,18 @@ async def find_all[ModelT: TenantStructureRecord](
         return {}
     statement = select(model).where(model.organization_id == organization_id, model.id.in_(ids))
     return {record.id: record for record in (await session.execute(statement)).scalars()}
+
+
+async def mapped_locations(
+    session: AsyncSession, organization_id: uuid.UUID
+) -> Sequence[BusinessLocation]:
+    """The active ones with coordinates, which come with a radius."""
+    statement = select(BusinessLocation).where(
+        BusinessLocation.organization_id == organization_id,
+        BusinessLocation.status == RecordStatus.ACTIVE,
+        BusinessLocation.latitude.is_not(None),
+    )
+    return (await session.execute(statement)).scalars().all()
 
 
 def departments_in(scope: OrgScope) -> ColumnElement[bool]:

@@ -7,6 +7,7 @@
   (Phase 2) and the `team` scope.
 - `manager_accounts` and `department_head_accounts`: the accounts that manager-based approval
   steps route to (D-089). Only active employees with an account count.
+- `employee_account`: the account of one current employee, to notify them.
 - `login_account`: the account behind an employee code, and the employee's organization, so
   `auth` can sign people in with it where the organization allows it.
 - `employee_names`: several employees' names, whatever their status, for records that name them.
@@ -14,6 +15,8 @@
   employee fields of dynamic forms (D-090).
 - `employees_in` and `of_employees_in`: the employees a scope reaches, with where they work and
   since when, and the query condition for another module's records about them (D-103).
+- `employed_page`, with `EMPLOYED_SPEC`: the same, a page at a time, for another module's list of
+  employees and days; `employed_during`: all of an organization's, for a job (D-104).
 - `employed_from`: the query condition for records of those who haven't left by a day.
 - `own_employee_id`: the employee record of a member of the organization, for what is their own.
 - `EmployeeSummary`: what other modules' responses show of an employee.
@@ -32,16 +35,20 @@ from app.modules.employees.placement import placement_of
 from app.modules.employees.repositories.employees import EmployeeRepository
 from app.modules.employees.repositories.employment import (
     Employment,
+    employed_during,
     employed_from,
+    employed_page,
     employees_in,
     of_employees_in,
 )
+from app.modules.employees.repositories.specs import EMPLOYED_SPEC
 from app.modules.employees.schemas.employees import EmployeeSummary
 from app.modules.employees.services.own import own_employee_id
 from app.shared.services.placement import Placement
 from app.shared.services.scope import DataScope, OrgScope
 
 __all__ = [
+    "EMPLOYED_SPEC",
     "EmployeeLogin",
     "EmployeeName",
     "EmployeeSummary",
@@ -49,7 +56,10 @@ __all__ = [
     "Placement",
     "active_employee_ids",
     "department_head_accounts",
+    "employed_during",
     "employed_from",
+    "employed_page",
+    "employee_account",
     "employee_names",
     "employees_in",
     "get_placement",
@@ -111,6 +121,18 @@ async def manager_accounts(
     )
     accounts = {row.id: row.user_id for row in await session.execute(statement)}
     return [accounts.get(manager_id) for manager_id in chain]
+
+
+async def employee_account(
+    session: AsyncSession, organization_id: uuid.UUID, employee_id: uuid.UUID
+) -> uuid.UUID | None:
+    """None for whoever has left, or has no account."""
+    statement = select(Employee.user_id).where(
+        Employee.organization_id == organization_id,
+        Employee.id == employee_id,
+        Employee.status.in_(CURRENT_STATUSES),
+    )
+    return (await session.execute(statement)).scalar_one_or_none()
 
 
 async def department_head_accounts(

@@ -10,10 +10,12 @@ from typing import Any
 from sqlalchemy import ColumnElement, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.employees.enums import EmployeeStatus
 from app.modules.employees.models import Employee
 from app.modules.employees.repositories.employees import EmployeeRepository
 from app.modules.employees.repositories.reach import in_reach
 from app.modules.employees.schemas.employees import EmployeeSummary
+from app.shared.services.query import ListQuery, Page, paginate
 from app.shared.services.scope import OrgScope
 
 
@@ -23,6 +25,8 @@ class Employment:
 
     summary: EmployeeSummary
     branch_id: uuid.UUID
+    # Neither suspended nor gone.
+    is_active: bool
     joined_on: date
     # Their last working day. None while they are employed, suspended or not.
     left_on: date | None
@@ -35,15 +39,50 @@ async def employees_in(
     if not employee_ids:
         return {}
     statement = EmployeeRepository(session, scope).scoped().where(Employee.id.in_(employee_ids))
-    return {
-        employee.id: Employment(
-            EmployeeSummary.model_validate(employee),
-            employee.branch_id,
-            employee.joined_on,
-            employee.left_on,
-        )
-        for employee in (await session.execute(statement)).scalars()
-    }
+    return {each.id: _employment(each) for each in (await session.execute(statement)).scalars()}
+
+
+async def employed_page(
+    session: AsyncSession, scope: OrgScope, query: ListQuery, first: date, last: date
+) -> Page[Employment]:
+    """Those the scope reaches who were employed on any day from `first` to `last`, listed by
+    `EMPLOYED_SPEC`."""
+    statement = EmployeeRepository(session, scope).scoped().where(*_employed(first, last))
+    page = await paginate(session, statement, query)
+    return Page(
+        items=[_employment(employee) for employee in page.items],
+        limit=page.limit,
+        has_more=page.has_more,
+        next_cursor=page.next_cursor,
+        total=page.total,
+    )
+
+
+async def employed_during(
+    session: AsyncSession, organization_id: uuid.UUID, first: date, last: date
+) -> list[Employment]:
+    """Everyone in the organization who was employed on any of those days, in order of id: for a
+    job, never for a response."""
+    conditions = (Employee.organization_id == organization_id, *_employed(first, last))
+    statement = select(Employee).where(*conditions).order_by(Employee.id)
+    return [_employment(each) for each in (await session.execute(statement)).scalars()]
+
+
+def _employed(first: date, last: date) -> tuple[ColumnElement[bool], ...]:
+    return (
+        Employee.joined_on <= last,
+        or_(Employee.left_on.is_(None), Employee.left_on >= first),
+    )
+
+
+def _employment(employee: Employee) -> Employment:
+    return Employment(
+        EmployeeSummary.model_validate(employee),
+        employee.branch_id,
+        employee.status == EmployeeStatus.ACTIVE,
+        employee.joined_on,
+        employee.left_on,
+    )
 
 
 def of_employees_in(scope: OrgScope, employee_id: Any) -> ColumnElement[bool]:

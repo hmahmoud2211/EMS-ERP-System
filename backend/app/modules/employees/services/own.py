@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.permissions import Member
+from app.core.permissions import Caller, Member
 from app.core.security import Principal
 from app.modules.employees.enums import CURRENT_STATUSES
 from app.modules.employees.models import Employee
@@ -30,7 +30,7 @@ class OwnRecord:
         return OrgScope(self.organization_id, DataScope.OWN, reach)
 
 
-async def own_employee_id(session: AsyncSession, member: Member) -> uuid.UUID | None:
+async def own_employee_id(session: AsyncSession, member: Caller) -> uuid.UUID | None:
     statement = select(Employee.id).where(
         Employee.organization_id == member.organization_id,
         Employee.user_id == member.principal.user_id,

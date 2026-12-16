@@ -41,6 +41,21 @@ EMPLOYEE_SPEC = QuerySpec(
     allow_total=True,
 )
 
+# The employees of another module's list, such as a day's attendance (D-104).
+EMPLOYED_SPEC = QuerySpec(
+    tiebreaker=Employee.id,
+    default_sort=("employee_code",),
+    filters=(
+        FilterField("branch_id", Employee.branch_id, _UUID),
+        FilterField("department_id", Employee.department_id, _UUID),
+        FilterField("team_id", Employee.team_id, _UUID, nullable=True),
+        FilterField("manager_employee_id", Employee.manager_employee_id, _UUID, nullable=True),
+    ),
+    sorts=(SortField("employee_code", Employee.employee_code, _STRING), *_NAME_SORTS),
+    search_columns=(Employee.employee_code, Employee.full_name_en, Employee.full_name_ar),
+    allow_total=True,
+)
+
 DIRECTORY_SPEC = QuerySpec(
     tiebreaker=Employee.id,
     default_sort=("full_name_en",),
