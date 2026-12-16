@@ -225,6 +225,7 @@ async def test_sealed_numbers_need_a_key_that_outlives_the_run(
     settings = runtime.settings.model_copy(update={"data_encryption_keys": key})
     runtime = Runtime(settings, runtime.session, runtime.registry)
     await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    assert "Nothing changed." in await seed(runtime, given())
 
     async def all_of(model: Any) -> Sequence[Any]:
         of_demo = model.organization_id == await demo_id(db_session)

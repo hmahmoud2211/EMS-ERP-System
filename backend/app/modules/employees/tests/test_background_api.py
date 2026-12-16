@@ -14,9 +14,11 @@ from app.modules.employees.services.background import (
     ExperienceService,
     QualificationService,
 )
-from app.modules.employees.tests.endpoints import PARTS, SKILLS
+from app.modules.employees.tests.endpoints import EMPLOYEES, PARTS, SKILLS
 from app.modules.employees.tests.profiles import (
+    BANK_ACCOUNT,
     CERTIFICATION,
+    CONTACT,
     EXPERIENCE,
     QUALIFICATION,
     ProfileRecords,
@@ -287,8 +289,20 @@ class TestTheList:
 async def test_they_go_with_a_record_entered_by_mistake(
     parts: Parts, profile_a: ProfileRecords
 ) -> None:
-    for kind in BODIES:
-        await parts.added(kind)
-    await parts.added("employee_skill", skill_id=str(profile_a.skill_id))
-    url = f"/api/v1/employees/{parts.employee_id}"
+    """With all that HR recorded of them, whatever its kind. Only a contract is in the way."""
+    new = {
+        **BODIES,
+        "employee_skill": {"skill_id": str(profile_a.skill_id)},
+        "contact": CONTACT,
+        "bank_account": BANK_ACCOUNT,
+    }
+    assert new.keys() == PARTS.keys() - {"contract"}
+    for kind, body in new.items():
+        await parts.added(kind, **body)
+    url = f"{EMPLOYEES}/{parts.employee_id}"
+    details = {"version": 0, "gender": "female"}
+    recorded = await parts.client.patch(
+        f"{url}/personal-details", headers=parts.headers, json=details
+    )
+    assert recorded.status_code == 200, recorded.text
     assert (await parts.client.delete(url, headers=parts.headers)).status_code == 204

@@ -12,9 +12,13 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.core.exceptions import AppError
+from app.core.security import Principal
 from app.modules.access.tests.factories import RoleFactory, assign
 from app.modules.employees.models import EmergencyContact
-from app.modules.employees.tests.api import linked, set_status
+from app.modules.employees.services.employees import EmployeeService
+from app.modules.employees.services.own import OwnRecord
+from app.modules.employees.tests.api import link_account, linked, set_status
 from app.modules.employees.tests.conftest import ALL_PERMISSIONS
 from app.modules.employees.tests.endpoints import (
     EMPLOYEES,
@@ -57,6 +61,13 @@ async def _profile(client: httpx.AsyncClient, caller: Caller) -> dict[str, Any]:
     assert response.status_code == 200, response.text
     profile: dict[str, Any] = response.json()
     return profile
+
+
+async def _give_role(session: AsyncSession, caller: Caller) -> None:
+    """One that grants nothing, so the caller is a member of the organization and no more."""
+    role = await RoleFactory().custom(session, caller.organization_id, {})
+    await assign(session, caller.user_id, role.id, caller.organization_id)
+    await session.commit()
 
 
 class TestWhose:
@@ -108,13 +119,10 @@ class TestWhose:
         endpoint: StaffEndpoint,
     ) -> None:
         """Such as an administrator of the group, whatever they may do."""
-        organization_id = profile_a.organization_id
-        administrator = Caller(uuid.uuid7(), organization_id)
+        administrator = Caller(uuid.uuid7(), profile_a.organization_id)
         await ensure_test_user(db_session, administrator.user_id)
-        role = await RoleFactory().custom(db_session, organization_id, {})
-        await assign(db_session, administrator.user_id, role.id, organization_id)
-        await db_session.commit()
-        grants.grant(administrator.user_id, organization_id, *ALL_PERMISSIONS)
+        await _give_role(db_session, administrator)
+        grants.grant(administrator.user_id, administrator.organization_id, *ALL_PERMISSIONS)
         response = await send(client, endpoint, administrator.headers, profile_a)
         assert error_code(response) == (404, "not_found")
 
@@ -130,6 +138,35 @@ class TestWhose:
         await set_status(db_session, profile_a.colleague_id, "left", left_on=JOINED_ON)
         response = await send(client, endpoint, me.headers, profile_a)
         assert error_code(response) == (403, "permission_denied")
+        # Whoever is still a member through a role is an employee no more.
+        await _give_role(db_session, me)
+        response = await send(client, endpoint, me.headers, profile_a)
+        assert error_code(response) == (404, "not_found")
+
+
+async def test_it_reaches_nobody_else(
+    db_session: AsyncSession, me: Caller, profile_a: ProfileRecords
+) -> None:
+    """Even if a route passed on another employee's id."""
+    own = OwnRecord(Principal(me.user_id), me.organization_id, profile_a.colleague_id)
+    service = EmployeeService(db_session, own)
+    assert (await service.get(profile_a.colleague_id)).id == profile_a.colleague_id
+    for refused in (service.get, service.ensure_reached, service.lock):
+        with pytest.raises(AppError, match="not_found"):
+            await refused(profile_a.employee_id)
+
+
+async def test_somebody_employed_in_two_organizations_has_one_in_each(
+    client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    me: Caller,
+    profile_a: ProfileRecords,
+    profile_b: ProfileRecords,
+) -> None:
+    await link_account(db_session, profile_b.employee_id, me.user_id)
+    there = Caller(me.user_id, profile_b.organization_id)
+    assert (await _profile(client, me))["employee"]["id"] == str(profile_a.colleague_id)
+    assert (await _profile(client, there))["employee"]["id"] == str(profile_b.employee_id)
 
 
 async def test_shows_everything_as_hr_sees_it(

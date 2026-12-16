@@ -3,7 +3,7 @@ what is still undecided (D-101)."""
 
 import uuid
 from collections.abc import Awaitable, Callable
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -173,7 +173,7 @@ async def test_it_is_no_change_of_the_record(
     jobs: JobContext, db_session: AsyncSession, profile_a: ProfileRecords, certificate: Change
 ) -> None:
     """Whoever is editing the record keeps the version they read."""
-    await certificate(expires_on=TODAY)
+    await certificate(expires_on=TODAY, updated_at=datetime(2026, 1, 4, tzinfo=UTC))
 
     async def state() -> Any:
         model = Certification

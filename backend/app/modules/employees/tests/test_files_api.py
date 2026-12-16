@@ -16,7 +16,6 @@ from app.core.config import Settings
 from app.main import build_registry
 from app.modules.documents.tests.support import MODULES
 from app.modules.employees.permissions import CONTRACTS_VIEW, DIRECTORY_VIEW, MODULE_ID, VIEW
-from app.modules.employees.schemas.shared import MAX_PAPERS
 from app.modules.employees.tests.api import colleague_with, edit, linked, read, set_status
 from app.modules.employees.tests.conftest import ALL_PERMISSIONS
 from app.modules.employees.tests.endpoints import (
@@ -209,11 +208,11 @@ class TestPapers:
         assert [ids(item) for item in listed.json()["items"]] == [ids(record)]
 
     async def test_up_to_ten_each_once(self, files: Files) -> None:
-        papers = [await files.upload() for _ in range(MAX_PAPERS + 1)]
+        papers = [await files.upload() for _ in range(11)]
         refused = await files.add("qualification", papers)
         assert field_errors(refused) == {("file_ids", "too_long")}
-        record = await files.added("qualification", [papers[0], papers[0]])
-        assert ids(record) == [papers[0]]
+        record = await files.added("qualification", [*papers[:10], papers[0]])
+        assert ids(record) == papers[:10]
 
     async def test_null_is_no_list(self, files: Files) -> None:
         record = await files.added("qualification", [])
