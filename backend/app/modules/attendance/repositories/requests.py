@@ -1,41 +1,13 @@
-"""Queries for corrections and overtime requests (Rule §11: never commits)."""
+"""Queries for the stays of corrections (Rule §11: never commits)."""
 
 import uuid
 from collections import defaultdict
 from collections.abc import Collection, Sequence
-from datetime import date
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.attendance.models import AttendanceRequest, CorrectionStay, Stay
-from app.modules.attendance.models.requests import OPEN_STATUSES
-from app.modules.employees.interface import of_employees_in
-from app.shared.repositories.records import RecordRepository
-from app.shared.services.query import ListQuery, Page, paginate
-from app.shared.services.scope import OrgScope
-
-
-class RequestRepository[ModelT: AttendanceRequest](RecordRepository[ModelT]):
-    """Of one kind."""
-
-    async def page_in(self, scope: OrgScope, query: ListQuery) -> Page[ModelT]:
-        """Those of the employees the scope reaches."""
-        statement = self.scoped(of_employees_in(scope, self.model.employee_id))
-        return await paginate(self.session, statement, query)
-
-    async def is_open(self, employee_id: uuid.UUID, on: date) -> bool:
-        """Whether one for the day still waits to be decided."""
-        return await self.any(
-            self.model.employee_id == employee_id,
-            self.model.work_date == on,
-            self.model.status.in_(OPEN_STATUSES),
-        )
-
-    async def reached(self, scope: OrgScope, request_id: uuid.UUID) -> bool:
-        return await self.any(
-            self.model.id == request_id, of_employees_in(scope, self.model.employee_id)
-        )
+from app.modules.attendance.models import CorrectionStay, Stay
 
 
 class CorrectionStays:

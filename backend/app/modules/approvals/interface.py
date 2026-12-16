@@ -13,6 +13,10 @@ A module that sends records for approval registers their entity type (`registry.
   workflow, and `chosen_type`: the one to submit a record as;
 - `reviews`: whether a user is one of the record's approvers now, who must be able to read it.
 
+For what employees ask for themselves, such as leave, `EmployeeRequestService` does all of that,
+with who may read it, and its locks; `EmployeeRequestRepository` lists them, `decided_request` gives
+one the status of an outcome, and `OPEN_STATUSES` are those it still waits in.
+
 The engine calls the type's hook with every outcome in the same transaction, and the module
 commits. Decisions are never made here: approvers use `/approval-tasks` (D-089).
 """
@@ -25,22 +29,32 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.approvals.enums import InstanceStatus
 from app.modules.approvals.models import WorkflowInstance
+from app.modules.approvals.repositories.employee_requests import EmployeeRequestRepository
 from app.modules.approvals.repositories.instances import InstanceRepository
 from app.modules.approvals.schemas.record_approvals import RecordApproval
 from app.modules.approvals.services.available import AvailableType, available_types, chosen_type
+from app.modules.approvals.services.decided_requests import decided_request
+from app.modules.approvals.services.employee_requests import (
+    OPEN_STATUSES,
+    EmployeeRequestService,
+)
 from app.modules.approvals.services.submissions import Submissions
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject
 
 __all__ = [
+    "OPEN_STATUSES",
     "ApprovalState",
     "AvailableType",
+    "EmployeeRequestRepository",
+    "EmployeeRequestService",
     "InstanceStatus",
     "RecordApproval",
     "available_types",
     "cancel",
     "chosen_type",
     "current_approval",
+    "decided_request",
     "lock_approval",
     "resubmit",
     "reviews",

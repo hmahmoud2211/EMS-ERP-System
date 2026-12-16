@@ -6,8 +6,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
+from app.modules.approvals.interface import EmployeeRequestRepository
 from app.modules.attendance.models import AttendanceCorrection
-from app.modules.attendance.repositories.requests import RequestRepository
 from app.modules.attendance.repositories.specs import CORRECTION_SPEC
 from app.modules.attendance.routers.common import (
     CONFLICT_RESPONSES,
@@ -48,7 +48,7 @@ Service = Annotated[CorrectionService, Depends(_service)]
 async def _listed(
     session: DbSession, scope: OrgScope, query: ListQuery
 ) -> ListResponse[AttendanceCorrectionListItem]:
-    corrections = RequestRepository(session, AttendanceCorrection, scope.organization_id)
+    corrections = EmployeeRequestRepository(session, AttendanceCorrection, scope.organization_id)
     page = await corrections.page_in(scope, query)
     views = RequestViews(session, scope.organization_id)
     return listed(page, await views.corrections(page.items))

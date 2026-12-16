@@ -15,7 +15,7 @@ from sqlalchemy import (
 )
 from sqlalchemy.orm import Mapped, mapped_column
 
-from app.modules.approvals.interface import InstanceStatus
+from app.modules.approvals.interface import OPEN_STATUSES, InstanceStatus
 from app.modules.attendance.enums import CorrectionOrigin, WorkMode
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
@@ -27,8 +27,6 @@ CORRECTION: Final = "attendance.correction"
 OVERTIME: Final = "attendance.overtime_request"
 REASON_MAX_LENGTH: Final = 1000
 OVERTIME_MINUTES_RANGE: Final = (1, 1440)
-# Still to be decided, or waiting for the employee to answer.
-OPEN_STATUSES: Final = (InstanceStatus.IN_REVIEW, InstanceStatus.RETURNED)
 
 
 class AttendanceRequest(

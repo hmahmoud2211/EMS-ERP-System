@@ -7,8 +7,8 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
+from app.modules.approvals.interface import EmployeeRequestRepository
 from app.modules.attendance.models import OvertimeRequest
-from app.modules.attendance.repositories.requests import RequestRepository
 from app.modules.attendance.repositories.specs import OVERTIME_SPEC
 from app.modules.attendance.routers.common import (
     CONFLICT_RESPONSES,
@@ -49,7 +49,7 @@ Service = Annotated[OvertimeService, Depends(_service)]
 async def _listed(
     session: DbSession, scope: OrgScope, query: ListQuery
 ) -> ListResponse[OvertimeRequestListItem]:
-    requests = RequestRepository(session, OvertimeRequest, scope.organization_id)
+    requests = EmployeeRequestRepository(session, OvertimeRequest, scope.organization_id)
     page = await requests.page_in(scope, query)
     views = RequestViews(session, scope.organization_id)
     return listed(page, await views.overtime(page.items))

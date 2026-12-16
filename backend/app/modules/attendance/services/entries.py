@@ -13,12 +13,13 @@ from app.modules.approvals.interface import InstanceStatus
 from app.modules.attendance.enums import CorrectionOrigin
 from app.modules.attendance.exceptions import AttendanceError, attendance_error
 from app.modules.attendance.models import AttendanceCorrection
-from app.modules.attendance.repositories.requests import RequestRepository
 from app.modules.attendance.schemas.requests import AttendanceEntryCreate
 from app.modules.attendance.services.corrected_days import CorrectedDay
 from app.modules.attendance.services.corrections import add_correction, new_correction
 from app.modules.attendance.services.record_keeping import lock_employee
+from app.modules.attendance.services.requests import check_none_open
 from app.modules.employees.interface import employees_in, own_employee_id
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.records import found
 
 
@@ -28,15 +29,14 @@ class EntryService:
         self.access = access
         self.organization_id = access.organization_id
         self.now = now
-        self.corrections = RequestRepository(session, AttendanceCorrection, self.organization_id)
+        self.corrections = RecordRepository(session, AttendanceCorrection, self.organization_id)
 
     async def enter(self, payload: AttendanceEntryCreate) -> AttendanceCorrection:
         """Never one's own, and not over a request that somebody is still to decide."""
         employee_id = payload.employee_id
         await self._check_employee(employee_id)
         await lock_employee(self.session, employee_id)
-        if await self.corrections.is_open(employee_id, payload.work_date):
-            raise attendance_error(AttendanceError.REQUEST_OPEN)
+        await check_none_open(self.corrections, employee_id, payload.work_date)
         day = await CorrectedDay.of(
             self.session, self.organization_id, employee_id, payload.work_date, self.now
         )
