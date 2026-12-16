@@ -1,9 +1,15 @@
 {
   "permissions": {
     "attendance": {
-      "view": "View attendance: shifts, work schedules, and who works when",
+      "view": "View attendance: shifts, work schedules, who works when, and what was worked",
       "schedules": {
         "manage": "Set up shifts and work schedules, and say who works them"
+      },
+      "records": {
+        "manage": "Enter other people's attendance, and count their days again after a change of plan"
+      },
+      "policies": {
+        "manage": "Set how attendance is counted: grace periods, absences, time limits, and the location rule"
       }
     }
   },
@@ -11,7 +17,30 @@
     "attendance": {
       "shifts_overlap": "A shift would begin before the one of the day before has ended. Change the hours or the days.",
       "assignment_overlap": "This employee has another schedule on some of those days. End that one first.",
-      "later_assignment": "Some of these employees have another schedule planned for later. Give this one a last day, or remove theirs first."
+      "later_assignment": "Some of these employees have another schedule planned for later. Give this one a last day, or remove theirs first.",
+      "not_employed": "You aren't employed on that day, or your employment is suspended.",
+      "already_checked_in": "You are already checked in.",
+      "not_checked_in": "You aren't checked in.",
+      "out_of_order": "This is before your last check-in or check-out, which was already recorded. Ask for a correction instead.",
+      "too_old": "This check-in or check-out waited too long to be recorded. Ask for a correction instead.",
+      "check_out_too_late": "It is too late to check out of that day. Ask for a correction instead.",
+      "outside_location": "You are outside the places where you can check in.",
+      "location_required": "Checking in here needs your location. Allow it, move to where the signal is better, and try again.",
+      "remote_not_planned": "You aren't planned to work remotely on that day.",
+      "day_still_open": "That day isn't over yet: its check-ins and check-outs can still change. Try again once it is closed.",
+      "request_open": "There is already a request for that day that waits to be decided.",
+      "stays_overlap": "These times overlap what was recorded on another day.",
+      "approval_unavailable": "This can't be sent for approval: no active request type does that here.",
+      "own_attendance": "You can't enter your own attendance. Ask for a correction, which somebody else approves."
+    }
+  },
+  "notifications": {
+    "attendance": {
+      "day_left_open": {
+        "title": "You didn't check out",
+        "body": "Your day of {date} was closed without a check-out. Ask for a correction to complete it.",
+        "preview": "One of your days was closed without a check-out"
+      }
     }
   }
 }

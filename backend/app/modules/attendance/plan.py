@@ -28,12 +28,11 @@ class ScheduledShift:
 
 @dataclass(frozen=True, slots=True)
 class Work:
-    """When and where a day is worked. The times are UTC, and `timezone` is where they were set."""
+    """When and where a day is worked. The times are UTC."""
 
     starts_at: datetime
     ends_at: datetime
     break_minutes: int
-    timezone: str
     work_mode: WorkMode
     # Null: their branch's, or at home.
     business_location_id: uuid.UUID | None
@@ -44,6 +43,8 @@ class Work:
 @dataclass(frozen=True, slots=True)
 class PlannedDay:
     date: date
+    # Where the day is lived: the schedule's, the work calendar's, or the organization's.
+    timezone: str
     # None while nothing says.
     kind: DayKind | None
     source: PlanSource | None
@@ -51,6 +52,15 @@ class PlannedDay:
     work: Work | None
     # Of the employee's work calendar, also when they work through it.
     holiday: Holiday | None
+
+
+def planned_minutes(day: PlannedDay) -> int:
+    """Without the break, and half of it on half a holiday. None to work: 0."""
+    if day.work is None:
+        return 0
+    length = int((day.work.ends_at - day.work.starts_at).total_seconds()) // 60
+    whole = max(0, length - day.work.break_minutes)
+    return whole // 2 if day.kind is DayKind.HALF_HOLIDAY else whole
 
 
 @dataclass(frozen=True, slots=True)
@@ -90,58 +100,43 @@ class Roster:
             return self._given(on, given, schedule, holiday)
         if schedule is not None:
             return self._scheduled(on, schedule, holiday)
+        timezone = self._timezone(None)
         if in_calendar is None:
-            return PlannedDay(on, None, None, None, holiday)
+            return PlannedDay(on, timezone, None, None, None, holiday)
         work = None
         if in_calendar.hours is not None and in_calendar.worked:
             hours = in_calendar.hours
-            times = _times(on, hours.start_time, hours.end_time, self._timezone(None))
-            work = Work(*times, 0, self._timezone(None), WorkMode.OFFICE, None, None)
-        return PlannedDay(on, in_calendar.kind, PlanSource.CALENDAR, work, holiday)
+            times = _times(on, hours.start_time, hours.end_time, timezone)
+            work = Work(*times, 0, WorkMode.OFFICE, None, None)
+        return PlannedDay(on, timezone, in_calendar.kind, PlanSource.CALENDAR, work, holiday)
 
     def _given(
         self, on: date, given: GivenShift, schedule: GivenSchedule | None, holiday: Holiday | None
     ) -> PlannedDay:
         """Worked on a holiday too: somebody asked for it."""
+        timezone = self._timezone(schedule)
         if given.shift is None or given.assignment.work_mode is None:
-            return PlannedDay(on, DayKind.DAY_OFF, PlanSource.SHIFT, None, holiday)
+            return PlannedDay(on, timezone, DayKind.DAY_OFF, PlanSource.SHIFT, None, holiday)
         place = given.assignment.business_location_id
         if place is None and schedule is not None:
             place = schedule.assignment.business_location_id
         mode = WorkMode(given.assignment.work_mode)
-        work = self._work(on, given.shift, mode, place, schedule)
-        return PlannedDay(on, DayKind.WORKING, PlanSource.SHIFT, work, holiday)
+        work = _work(on, given.shift, mode, place, timezone)
+        return PlannedDay(on, timezone, DayKind.WORKING, PlanSource.SHIFT, work, holiday)
 
     def _scheduled(self, on: date, given: GivenSchedule, holiday: Holiday | None) -> PlannedDay:
+        timezone = self._timezone(given)
         day = given.days.get(given.schedule.day_on(on, given.assignment.cycle_offset))
         if day is None:
-            return PlannedDay(on, DayKind.DAY_OFF, PlanSource.SCHEDULE, None, holiday)
+            return PlannedDay(on, timezone, DayKind.DAY_OFF, PlanSource.SCHEDULE, None, holiday)
         kind = DayKind.WORKING
         if holiday is not None and given.schedule.follows_holidays:
             kind = DayKind.HALF_HOLIDAY if holiday.is_half_day else DayKind.HOLIDAY
         work = None
         if kind is not DayKind.HOLIDAY:
             place = given.assignment.business_location_id
-            work = self._work(on, day.shift, day.work_mode, place, given)
-        return PlannedDay(on, kind, PlanSource.SCHEDULE, work, holiday)
-
-    def _work(
-        self,
-        on: date,
-        shift: Shift,
-        mode: WorkMode,
-        place: uuid.UUID | None,
-        schedule: GivenSchedule | None,
-    ) -> Work:
-        timezone = self._timezone(schedule)
-        return Work(
-            *_times(on, shift.start_time, shift.end_time, timezone),
-            break_minutes=shift.break_minutes,
-            timezone=timezone,
-            work_mode=mode,
-            business_location_id=None if mode is WorkMode.REMOTE else place,
-            shift=shift,
-        )
+            work = _work(on, day.shift, day.work_mode, place, timezone)
+        return PlannedDay(on, timezone, kind, PlanSource.SCHEDULE, work, holiday)
 
     def _timezone(self, given: GivenSchedule | None) -> str:
         if given is not None and given.schedule.timezone is not None:
@@ -151,6 +146,16 @@ class Roster:
 
 def _covers(assignment: ScheduleAssignment | ShiftAssignment, on: date) -> bool:
     return assignment.starts_on <= on and (assignment.ends_on is None or on <= assignment.ends_on)
+
+
+def _work(on: date, shift: Shift, mode: WorkMode, place: uuid.UUID | None, timezone: str) -> Work:
+    return Work(
+        *_times(on, shift.start_time, shift.end_time, timezone),
+        break_minutes=shift.break_minutes,
+        work_mode=mode,
+        business_location_id=None if mode is WorkMode.REMOTE else place,
+        shift=shift,
+    )
 
 
 def _times(on: date, start: time, end: time, timezone: str) -> tuple[datetime, datetime]:

@@ -105,5 +105,10 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
     jobs = {name for name in registry.scheduled_jobs if name.startswith("approvals.")}
     assert jobs == {"approvals.escalate_overdue"}
     assert registry.scheduled_jobs["approvals.escalate_overdue"].every == timedelta(minutes=15)
-    # Its own generic requests (D-090), and documents (D-092); other modules' records come later.
-    assert set(registry.approvals.types) == {"approvals.generic_request", "documents.document"}
+    # Its own generic requests (D-090), documents (D-092), and attendance's requests (D-104).
+    assert set(registry.approvals.types) == {
+        "approvals.generic_request",
+        "attendance.correction",
+        "attendance.overtime_request",
+        "documents.document",
+    }

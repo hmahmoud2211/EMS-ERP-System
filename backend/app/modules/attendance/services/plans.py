@@ -3,23 +3,19 @@
 import uuid
 from collections import defaultdict
 from collections.abc import Mapping
-from zoneinfo import ZoneInfo
+from datetime import datetime, timedelta
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.attendance.models import ScheduleAssignment, Shift, ShiftAssignment, WorkSchedule
-from app.modules.attendance.plan import GivenSchedule, GivenShift, PlannedDay, Roster, Work
+from app.modules.attendance.moments import day_of
+from app.modules.attendance.plan import GivenSchedule, GivenShift, PlannedDay, Roster
 from app.modules.attendance.repositories.schedules import ScheduleRepository
-from app.modules.attendance.schemas.work_days import DayHoliday, DayWork, EmployeeWorkDays, WorkDay
-from app.modules.attendance.services.assignment_views import locations_of
 from app.modules.calendar.interface import work_schedule
-from app.modules.employees.interface import Employment, employees_in
+from app.modules.employees.interface import Employment
 from app.modules.organizations.interface import Organization
 from app.shared.repositories.records import RecordRepository
-from app.shared.schemas.fields import clock
 from app.shared.schemas.period import Period
-from app.shared.services.records import found
-from app.shared.services.scope import OrgScope
 
 
 async def plans(
@@ -90,42 +86,13 @@ async def _shifts(
     return by_employee
 
 
-async def work_days(
-    session: AsyncSession, scope: OrgScope, employee_id: uuid.UUID, period: Period
-) -> EmployeeWorkDays:
-    """`404` for an employee the scope doesn't reach."""
-    employed = await employees_in(session, scope, [employee_id])
-    employment = found(employed.get(employee_id))
-    days = (await plans(session, scope.organization_id, employed, period))[employee_id]
-    places = {day.work.business_location_id for day in days if day.work is not None}
-    locations = await locations_of(session, scope.organization_id, places)
-
-    def work(of: Work) -> DayWork:
-        zone = ZoneInfo(of.timezone)
-        return DayWork.model_validate(
-            {
-                "start_time": clock(of.starts_at.astimezone(zone).time()),
-                "end_time": clock(of.ends_at.astimezone(zone).time()),
-                "timezone": of.timezone,
-                "starts_at": of.starts_at,
-                "ends_at": of.ends_at,
-                "break_minutes": of.break_minutes,
-                "work_mode": of.work_mode,
-                "business_location": locations.get(of.business_location_id),
-                "shift": of.shift,
-            }
-        )
-
-    return EmployeeWorkDays(
-        employee=employment.summary,
-        days=[
-            WorkDay(
-                date=day.date,
-                kind=day.kind,
-                source=day.source,
-                work=work(day.work) if day.work is not None else None,
-                holiday=DayHoliday.model_validate(day.holiday) if day.holiday else None,
-            )
-            for day in days
-        ],
-    )
+async def day_at(
+    session: AsyncSession, organization_id: uuid.UUID, employment: Employment, at: datetime
+) -> PlannedDay | None:
+    """The employee's day a moment belongs to. Two days either way are enough for any time zone and
+    for a shift of a whole day."""
+    around = timedelta(days=2)
+    period = Period(at.date() - around, at.date() + around)
+    employee_id = employment.summary.id
+    planned = await plans(session, organization_id, {employee_id: employment}, period)
+    return day_of(planned[employee_id], at)

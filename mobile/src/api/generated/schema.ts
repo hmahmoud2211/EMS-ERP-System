@@ -4789,6 +4789,418 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/me/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance Get Own Attendance
+         * @description `404` for a member of the organization who is no employee there.
+         */
+        get: operations["attendance_get_own_attendance"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attendance/actions/check-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Check In
+         * @description It counts for the shift under way, or the one that begins within four hours, or else for the
+         *     date it is there. As often as they come and go.
+         */
+        post: operations["attendance_check_in"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attendance/actions/check-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Check Out
+         * @description Of the day they are checked in on: until 12 hours after its planned end, or 16 after the
+         *     check-in, whichever is later. Then only a correction completes it.
+         */
+        post: operations["attendance_check_out"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attendance-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance List Own Attendance Days */
+        get: operations["attendance_list_own_attendance_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance List Attendance Days
+         * @description A day that was recorded has the plan as it was then, and any other the plan as it is now.
+         */
+        get: operations["attendance_list_attendance_days"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-days/actions/recalculate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Recalculate Days
+         * @description Reads the plan of the days already recorded again: after a holiday that was declared late,
+         *     hours that were wrong, or another grace. When they came and left stays as it is.
+         */
+        post: operations["attendance_recalculate_days"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-board": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance Get Board
+         * @description Everyone in reach who is employed that day, with what they were to work and did.
+         */
+        get: operations["attendance_get_board"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-report": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance Get Report
+         * @description The days of everyone in reach who was employed on any of them, added up. Minutes only: what
+         *     they are worth is payroll's.
+         */
+        get: operations["attendance_get_report"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance List Corrections
+         * @description Of the employees in reach, what HR entered included. Those one is asked to approve are in
+         *     the approval inbox.
+         */
+        get: operations["attendance_list_corrections"];
+        put?: never;
+        /**
+         * Attendance Create Correction
+         * @description Asks for the stays a day of one's own should have. It goes through the approval engine, and
+         *     the day changes once it is approved. `409 attendance.day_still_open` before the day is over.
+         */
+        post: operations["attendance_create_correction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/attendance-corrections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance List Own Corrections */
+        get: operations["attendance_list_own_corrections"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-corrections/{correction_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance Get Correction
+         * @description One's own, of an employee in reach, or one to approve.
+         */
+        get: operations["attendance_get_correction"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-corrections/{correction_id}/actions/resubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Resubmit Correction
+         * @description One that was returned, with what it asks for now.
+         */
+        post: operations["attendance_resubmit_correction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-corrections/{correction_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Cancel Correction
+         * @description Once returned, or in review where the workflow allows it.
+         */
+        post: operations["attendance_cancel_correction"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Enter Attendance
+         * @description The stays a day of somebody else should have. They count at once, with no approval.
+         *     `403 attendance.own_attendance` for one's own day.
+         */
+        post: operations["attendance_enter_attendance"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/overtime-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance List Overtime Requests
+         * @description Of the employees in reach. Those one is asked to approve are in the approval inbox.
+         */
+        get: operations["attendance_list_overtime_requests"];
+        put?: never;
+        /**
+         * Attendance Create Overtime Request
+         * @description For a day of one's own, passed or to come. It counts once it is approved, as far as it was
+         *     worked beyond the plan; once the day is closed, nobody asks for more than that.
+         */
+        post: operations["attendance_create_overtime_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/me/overtime-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Attendance List Own Overtime Requests */
+        get: operations["attendance_list_own_overtime_requests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/overtime-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance Get Overtime Request
+         * @description One's own, of an employee in reach, or one to approve.
+         */
+        get: operations["attendance_get_overtime_request"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/overtime-requests/{request_id}/actions/resubmit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Resubmit Overtime Request
+         * @description One that was returned, for other minutes or with a better reason.
+         */
+        post: operations["attendance_resubmit_overtime_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/overtime-requests/{request_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Attendance Cancel Overtime Request
+         * @description Once returned, or in review where the workflow allows it.
+         */
+        post: operations["attendance_cancel_overtime_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/attendance-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Attendance Get Settings
+         * @description Until the organization chooses, no grace is given and no absence recorded.
+         */
+        get: operations["attendance_get_settings"];
+        /**
+         * Attendance Update Settings
+         * @description For the days still to be recorded or closed. The others stay as they are, unless they are
+         *     recalculated.
+         */
+        put: operations["attendance_update_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -5173,6 +5585,270 @@ export interface components {
          * @enum {string}
          */
         AssignmentScope: "organization" | "branch" | "department" | "project";
+        /** AttendanceBoardItem */
+        AttendanceBoardItem: {
+            employee: components["schemas"]["EmployeeSummary"];
+            day: components["schemas"]["AttendanceDay"];
+        };
+        /** AttendanceCorrectionCreate */
+        AttendanceCorrectionCreate: {
+            /**
+             * Work Date
+             * Format: date
+             */
+            work_date: string;
+            stays: components["schemas"]["CorrectedStays"];
+            reason: components["schemas"]["Reason"];
+            request_type_id?: components["schemas"]["RequestTypeId"];
+        };
+        /** AttendanceCorrectionListItem */
+        AttendanceCorrectionListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            employee: components["schemas"]["EmployeeSummary"];
+            /**
+             * Work Date
+             * Format: date
+             */
+            work_date: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["InstanceStatus"];
+            /** Decided At */
+            decided_at: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Number */
+            number: string | null;
+            origin: components["schemas"]["CorrectionOrigin"];
+            /** Stays */
+            stays: components["schemas"]["CorrectedStayRead"][];
+        };
+        /** AttendanceCorrectionRead */
+        AttendanceCorrectionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            employee: components["schemas"]["EmployeeSummary"];
+            /**
+             * Work Date
+             * Format: date
+             */
+            work_date: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["InstanceStatus"];
+            /** Decided At */
+            decided_at: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Number */
+            number: string | null;
+            origin: components["schemas"]["CorrectionOrigin"];
+            /** Stays */
+            stays: components["schemas"]["CorrectedStayRead"][];
+            day: components["schemas"]["AttendanceDay"] | null;
+            /** Replaced Stays */
+            replaced_stays: components["schemas"]["StayRead"][];
+            approval: components["schemas"]["RecordApproval"] | null;
+        };
+        /** AttendanceCorrectionResubmit */
+        AttendanceCorrectionResubmit: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            stays: components["schemas"]["CorrectedStays"];
+            reason: components["schemas"]["Reason"];
+        };
+        /**
+         * AttendanceDay
+         * @description What they were to work, as it was when the day was recorded, and what they did.
+         */
+        AttendanceDay: {
+            /**
+             * Date
+             * Format: date
+             */
+            date: string;
+            kind: components["schemas"]["DayKind"] | null;
+            source: components["schemas"]["PlanSource"] | null;
+            work: components["schemas"]["DayWork"] | null;
+            holiday: components["schemas"]["DayHoliday"] | null;
+            attendance: components["schemas"]["DayAttendance"] | null;
+        };
+        /** AttendanceDaysRecalculate */
+        AttendanceDaysRecalculate: {
+            /** Employee Ids */
+            employee_ids: string[];
+            /**
+             * Start Date
+             * Format: date
+             */
+            start_date: string;
+            /**
+             * End Date
+             * Format: date
+             * @description At most 31 days in all
+             */
+            end_date: string;
+        };
+        /** AttendanceDaysRecalculated */
+        AttendanceDaysRecalculated: {
+            /** Changed Days */
+            changed_days: number;
+        };
+        /** AttendanceEntryCreate */
+        AttendanceEntryCreate: {
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
+            /**
+             * Work Date
+             * Format: date
+             */
+            work_date: string;
+            stays: components["schemas"]["CorrectedStays"];
+            reason: components["schemas"]["Reason"];
+        };
+        /**
+         * AttendanceNow
+         * @description Where one's own day stands.
+         */
+        AttendanceNow: {
+            day: components["schemas"]["AttendanceDay"] | null;
+            open_stay: components["schemas"]["StayRead"] | null;
+            /** Can Check In */
+            can_check_in: boolean;
+            location_check: components["schemas"]["LocationUse"];
+        };
+        /**
+         * AttendanceReportItem
+         * @description One employee's days of the period, added up. Minutes are whole and never negative.
+         */
+        AttendanceReportItem: {
+            employee: components["schemas"]["EmployeeSummary"];
+            /** Planned Days */
+            planned_days: number;
+            /** Planned Minutes */
+            planned_minutes: number;
+            /** Attended Days */
+            attended_days: number;
+            /** Absent Days */
+            absent_days: number;
+            /** Incomplete Days */
+            incomplete_days: number;
+            /** Unrecorded Days */
+            unrecorded_days: number;
+            /** Worked Minutes */
+            worked_minutes: number;
+            /** Late Days */
+            late_days: number;
+            /** Late Minutes */
+            late_minutes: number;
+            /** Early Leave Days */
+            early_leave_days: number;
+            /** Early Leave Minutes */
+            early_leave_minutes: number;
+            /** Extra Minutes */
+            extra_minutes: number;
+            /** Overtime Minutes */
+            overtime_minutes: number;
+        };
+        /** AttendanceRequestCancel */
+        AttendanceRequestCancel: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            comment?: components["schemas"]["Reason"] | null;
+        };
+        /** AttendanceSettingsRead */
+        AttendanceSettingsRead: {
+            /** Late Grace Minutes */
+            late_grace_minutes: number;
+            /** Early Leave Grace Minutes */
+            early_leave_grace_minutes: number;
+            /** Absences From */
+            absences_from: string | null;
+            /** Correction Days */
+            correction_days: number;
+            /** Offline Hours */
+            offline_hours: number;
+            /** Location Required */
+            location_required: boolean;
+        };
+        /**
+         * AttendanceSettingsUpdate
+         * @description All of them, each time.
+         */
+        AttendanceSettingsUpdate: {
+            /**
+             * Late Grace Minutes
+             * @description Up to this late counts as on time. Beyond it, every minute counts
+             */
+            late_grace_minutes: number;
+            /**
+             * Early Leave Grace Minutes
+             * @description Up to this early to leave counts as on time. Beyond it, every minute counts
+             */
+            early_leave_grace_minutes: number;
+            /**
+             * Absences From
+             * @description The first day whose absences are recorded. Null: none are
+             */
+            absences_from: string | null;
+            /**
+             * Correction Days
+             * @description How many days back somebody may ask for a correction, or for overtime
+             */
+            correction_days: number;
+            /**
+             * Offline Hours
+             * @description How long a check-in or check-out may wait on a phone without a connection
+             */
+            offline_hours: number;
+            /**
+             * Location Required
+             * @description Nobody checks in outside the business locations, except to work remotely on a day planned so. Only with the flag `attendance.location_check` on
+             */
+            location_required: boolean;
+        };
+        /**
+         * AttendanceStatus
+         * @description What a recorded day came to.
+         * @enum {string}
+         */
+        AttendanceStatus: "open" | "present" | "incomplete" | "absent" | "off";
         /** AttendeeRead */
         AttendeeRead: {
             user: components["schemas"]["UserSummary"] | null;
@@ -5959,6 +6635,39 @@ export interface components {
             /** Locked */
             locked: boolean;
         };
+        /** CheckIn */
+        CheckIn: {
+            /**
+             * Occurred At
+             * @description When it happened, if the phone had no connection then. Left out: now. The server keeps when it heard of it too
+             */
+            occurred_at?: string | null;
+            /** @description Left out: as planned, or `office` when nothing is */
+            work_mode?: components["schemas"]["WorkMode"] | null;
+            /**
+             * Business Location Id
+             * @description Where they say they are. Not for remote work
+             */
+            business_location_id?: string | null;
+            /** @description Only while the app says the location is asked for (`location_check` of `GET /me/attendance`). Otherwise it is ignored */
+            position?: components["schemas"]["Position"] | null;
+        };
+        /**
+         * CheckMethod
+         * @description Who says when somebody came or left. Devices at a door come later (Q-019).
+         * @enum {string}
+         */
+        CheckMethod: "mobile" | "manual";
+        /** CheckOut */
+        CheckOut: {
+            /**
+             * Occurred At
+             * @description When it happened, if the phone had no connection then. Left out: now. The server keeps when it heard of it too
+             */
+            occurred_at?: string | null;
+            /** @description Only while the app says the location is asked for (`location_check` of `GET /me/attendance`). Otherwise it is ignored */
+            position?: components["schemas"]["Position"] | null;
+        };
         /** @enum {string} */
         CheckStatus: "ok" | "unavailable";
         /** CheckboxField */
@@ -6173,6 +6882,48 @@ export interface components {
             /** File Ids */
             file_ids?: string[] | null;
         };
+        /** CorrectedStay */
+        CorrectedStay: {
+            /**
+             * Check In At
+             * Format: date-time
+             */
+            check_in_at: string;
+            /**
+             * Check Out At
+             * Format: date-time
+             */
+            check_out_at: string;
+            /** @default office */
+            work_mode: components["schemas"]["WorkMode"];
+            /**
+             * Business Location Id
+             * @description Not for remote work
+             */
+            business_location_id?: string | null;
+        };
+        /** CorrectedStayRead */
+        CorrectedStayRead: {
+            /**
+             * Check In At
+             * Format: date-time
+             */
+            check_in_at: string;
+            /**
+             * Check Out At
+             * Format: date-time
+             */
+            check_out_at: string;
+            work_mode: components["schemas"]["WorkMode"];
+            business_location: components["schemas"]["BusinessLocationSummary"] | null;
+        };
+        /** @description All the day should have, in order of time, in place of what it has. Empty: they weren't there */
+        CorrectedStays: components["schemas"]["CorrectedStay"][];
+        /**
+         * CorrectionOrigin
+         * @enum {string}
+         */
+        CorrectionOrigin: "request" | "entry";
         /**
          * CostCenterCreate
          * @description At least one name is required. Omit `parent_id` for one at the top.
@@ -6384,6 +7135,27 @@ export interface components {
              * @enum {string}
              */
             type: "date_range";
+        };
+        /**
+         * DayAttendance
+         * @description As it stands: until the day is closed, every check-in and check-out may change it.
+         */
+        DayAttendance: {
+            status: components["schemas"]["AttendanceStatus"];
+            /** Is Closed */
+            is_closed: boolean;
+            /** Worked Minutes */
+            worked_minutes: number;
+            /** Late Minutes */
+            late_minutes: number;
+            /** Early Leave Minutes */
+            early_leave_minutes: number;
+            /** Extra Minutes */
+            extra_minutes: number;
+            /** Overtime Minutes */
+            overtime_minutes: number;
+            /** Stays */
+            stays: components["schemas"]["StayRead"][];
         };
         /** DayHoliday */
         DayHoliday: {
@@ -6623,27 +7395,6 @@ export interface components {
         };
         DisplayOrder: number;
         /**
-         * DocumentApproval
-         * @description The document's latest approval.
-         */
-        DocumentApproval: {
-            /**
-             * Workflow Instance Id
-             * Format: uuid
-             */
-            workflow_instance_id: string;
-            status: components["schemas"]["InstanceStatus"];
-            /** Current Step Order */
-            current_step_order: number | null;
-            /**
-             * Submitted At
-             * Format: date-time
-             */
-            submitted_at: string;
-            /** Completed At */
-            completed_at: string | null;
-        };
-        /**
          * DocumentCreate
          * @description A draft owned by the caller, whose first version is `file_id`: a file they uploaded for
          *     `documents.version`. Its category's retention policy applies to it.
@@ -6768,7 +7519,7 @@ export interface components {
             retention_policy: components["schemas"]["RetentionPolicySummary"] | null;
             /** Retained Until */
             retained_until: string | null;
-            approval: components["schemas"]["DocumentApproval"] | null;
+            approval: components["schemas"]["RecordApproval"] | null;
             /** Can Update */
             can_update: boolean;
             /** Can Delete */
@@ -6999,6 +7750,15 @@ export interface components {
             phone?: string | null;
             /** Other Phone */
             other_phone?: string | null;
+        };
+        /**
+         * EmployeeAttendanceDays
+         * @description Only the days they are employed, so none may be left.
+         */
+        EmployeeAttendanceDays: {
+            employee: components["schemas"]["EmployeeSummary"];
+            /** Days */
+            days: components["schemas"]["AttendanceDay"][];
         };
         /**
          * EmployeeCreate
@@ -8968,6 +9728,24 @@ export interface components {
             items: components["schemas"]["AssignmentRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[AttendanceBoardItem] */
+        ListResponse_AttendanceBoardItem_: {
+            /** Items */
+            items: components["schemas"]["AttendanceBoardItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[AttendanceCorrectionListItem] */
+        ListResponse_AttendanceCorrectionListItem_: {
+            /** Items */
+            items: components["schemas"]["AttendanceCorrectionListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[AttendanceReportItem] */
+        ListResponse_AttendanceReportItem_: {
+            /** Items */
+            items: components["schemas"]["AttendanceReportItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[AuditEventListItem] */
         ListResponse_AuditEventListItem_: {
             /** Items */
@@ -9130,6 +9908,12 @@ export interface components {
             items: components["schemas"]["OrganizationListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[OvertimeRequestListItem] */
+        ListResponse_OvertimeRequestListItem_: {
+            /** Items */
+            items: components["schemas"]["OvertimeRequestListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[PermissionRead] */
         ListResponse_PermissionRead_: {
             /** Items */
@@ -9226,6 +10010,12 @@ export interface components {
          */
         Locale: "ar" | "en";
         Location: string;
+        /**
+         * LocationUse
+         * @description What the app asks of the device at a check-in.
+         * @enum {string}
+         */
+        LocationUse: "off" | "asked" | "required";
         /** LoginEventRead */
         LoginEventRead: {
             /**
@@ -9741,6 +10531,101 @@ export interface components {
             /** Parent Organization Id */
             parent_organization_id?: string | null;
         };
+        OvertimeMinutes: number;
+        /** OvertimeRequestCreate */
+        OvertimeRequestCreate: {
+            /**
+             * Work Date
+             * Format: date
+             * @description Passed, or to come
+             */
+            work_date: string;
+            minutes: components["schemas"]["OvertimeMinutes"];
+            reason: components["schemas"]["Reason"];
+            request_type_id?: components["schemas"]["RequestTypeId"];
+        };
+        /** OvertimeRequestListItem */
+        OvertimeRequestListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            employee: components["schemas"]["EmployeeSummary"];
+            /**
+             * Work Date
+             * Format: date
+             */
+            work_date: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["InstanceStatus"];
+            /** Decided At */
+            decided_at: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Number */
+            number: string;
+            /** Minutes */
+            minutes: number;
+        };
+        /** OvertimeRequestRead */
+        OvertimeRequestRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            employee: components["schemas"]["EmployeeSummary"];
+            /**
+             * Work Date
+             * Format: date
+             */
+            work_date: string;
+            /** Reason */
+            reason: string;
+            status: components["schemas"]["InstanceStatus"];
+            /** Decided At */
+            decided_at: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Number */
+            number: string;
+            /** Minutes */
+            minutes: number;
+            day: components["schemas"]["AttendanceDay"] | null;
+            approval: components["schemas"]["RecordApproval"] | null;
+        };
+        /** OvertimeRequestResubmit */
+        OvertimeRequestResubmit: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            minutes: components["schemas"]["OvertimeMinutes"];
+            reason: components["schemas"]["Reason"];
+        };
         /**
          * OwnProfileRead
          * @description Their national ID and account numbers are shown the way HR's lists show them.
@@ -10023,11 +10908,34 @@ export interface components {
             type: "phone";
         };
         /**
+         * PlaceResult
+         * @description Where somebody checked in or out, compared with the business locations (D-104). The position
+         *     itself is never kept.
+         * @enum {string}
+         */
+        PlaceResult: "inside" | "outside" | "unknown";
+        /**
          * PlanSource
          * @description What says whether, and when, an employee works on a day.
          * @enum {string}
          */
         PlanSource: "calendar" | "schedule" | "shift";
+        /**
+         * Position
+         * @description Where the device is at that moment, in decimal degrees (WGS 84). It is compared with the
+         *     business locations and never kept.
+         */
+        Position: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Accuracy Meters
+             * @description As the device gives it
+             */
+            accuracy_meters: number;
+        };
         /** PreferenceChange */
         PreferenceChange: {
             /** Type Code */
@@ -10191,6 +11099,7 @@ export interface components {
             /** Marked */
             marked: number;
         };
+        Reason: string;
         /**
          * ReasonRequest
          * @description `reject` and `return` need the reason, for the requester.
@@ -10216,6 +11125,27 @@ export interface components {
              * @description Seconds during which sensitive actions are allowed
              */
             valid_for: number;
+        };
+        /**
+         * RecordApproval
+         * @description The record's latest approval.
+         */
+        RecordApproval: {
+            /**
+             * Workflow Instance Id
+             * Format: uuid
+             */
+            workflow_instance_id: string;
+            status: components["schemas"]["InstanceStatus"];
+            /** Current Step Order */
+            current_step_order: number | null;
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Completed At */
+            completed_at: string | null;
         };
         /**
          * RecordStatus
@@ -10312,6 +11242,8 @@ export interface components {
             /** @default 0 */
             display_order: components["schemas"]["DisplayOrder"];
         };
+        /** @description One of the organization's request types for it. Not needed for the only one */
+        RequestTypeId: string | null;
         /** RequestTypeRead */
         RequestTypeRead: {
             /**
@@ -11176,6 +12108,43 @@ export interface components {
             name_en?: string | null;
             /** Name Ar */
             name_ar?: string | null;
+        };
+        /**
+         * StayRead
+         * @description From a check-in to its check-out. `*_received_at` is later than the time itself when the
+         *     phone had no connection then. `*_place` is null while the location check is off, and for
+         *     remote work.
+         */
+        StayRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Check In At
+             * Format: date-time
+             */
+            check_in_at: string;
+            /** Check Out At */
+            check_out_at: string | null;
+            /**
+             * Check In Received At
+             * Format: date-time
+             */
+            check_in_received_at: string;
+            /** Check Out Received At */
+            check_out_received_at: string | null;
+            check_in_method: components["schemas"]["CheckMethod"];
+            check_out_method: components["schemas"]["CheckMethod"] | null;
+            work_mode: components["schemas"]["WorkMode"];
+            business_location: components["schemas"]["BusinessLocationSummary"] | null;
+            check_in_place: components["schemas"]["PlaceResult"] | null;
+            check_out_place: components["schemas"]["PlaceResult"] | null;
+            /** Check In Distance Meters */
+            check_in_distance_meters: number | null;
+            /** Check Out Distance Meters */
+            check_out_distance_meters: number | null;
         };
         /** StepRead */
         StepRead: {
@@ -42894,6 +43863,2118 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmployeeWorkDays"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_own_attendance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceNow"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_check_in: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceNow"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_check_out: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckOut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceNow"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_own_attendance_days: {
+        parameters: {
+            query: {
+                /** @description The first day */
+                start_date: string;
+                /** @description The last day, at most 92 in all */
+                end_date: string;
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeAttendanceDays"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_attendance_days: {
+        parameters: {
+            query: {
+                /** @description Whose days */
+                employee_id: string;
+                /** @description The first day */
+                start_date: string;
+                /** @description The last day, at most 92 in all */
+                end_date: string;
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeAttendanceDays"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_recalculate_days: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceDaysRecalculate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceDaysRecalculated"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_board: {
+        parameters: {
+            query: {
+                /** @description Which day */
+                date: string;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: employee_code, full_name_ar, full_name_en */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: branch_id eq */
+                branch_id?: string[];
+                /** @description Filter: branch_id ne */
+                branch_id__ne?: string[];
+                /** @description Filter: department_id eq */
+                department_id?: string[];
+                /** @description Filter: department_id ne */
+                department_id__ne?: string[];
+                /** @description Filter: team_id eq */
+                team_id?: string[];
+                /** @description Filter: team_id isnull */
+                team_id__isnull?: boolean;
+                /** @description Filter: team_id ne */
+                team_id__ne?: string[];
+                /** @description Filter: manager_employee_id eq */
+                manager_employee_id?: string[];
+                /** @description Filter: manager_employee_id isnull */
+                manager_employee_id__isnull?: boolean;
+                /** @description Filter: manager_employee_id ne */
+                manager_employee_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_AttendanceBoardItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_report: {
+        parameters: {
+            query: {
+                /** @description The first day */
+                start_date: string;
+                /** @description The last day, at most 31 in all */
+                end_date: string;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: employee_code, full_name_ar, full_name_en */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: branch_id eq */
+                branch_id?: string[];
+                /** @description Filter: branch_id ne */
+                branch_id__ne?: string[];
+                /** @description Filter: department_id eq */
+                department_id?: string[];
+                /** @description Filter: department_id ne */
+                department_id__ne?: string[];
+                /** @description Filter: team_id eq */
+                team_id?: string[];
+                /** @description Filter: team_id isnull */
+                team_id__isnull?: boolean;
+                /** @description Filter: team_id ne */
+                team_id__ne?: string[];
+                /** @description Filter: manager_employee_id eq */
+                manager_employee_id?: string[];
+                /** @description Filter: manager_employee_id isnull */
+                manager_employee_id__isnull?: boolean;
+                /** @description Filter: manager_employee_id ne */
+                manager_employee_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_AttendanceReportItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_corrections: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, work_date */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: employee_id eq */
+                employee_id?: string[];
+                /** @description Filter: employee_id ne */
+                employee_id__ne?: string[];
+                /** @description Filter: status eq */
+                status?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: work_date eq */
+                work_date?: string[];
+                /** @description Filter: work_date gt */
+                work_date__gt?: string;
+                /** @description Filter: work_date gte */
+                work_date__gte?: string;
+                /** @description Filter: work_date lt */
+                work_date__lt?: string;
+                /** @description Filter: work_date lte */
+                work_date__lte?: string;
+                /** @description Filter: work_date ne */
+                work_date__ne?: string[];
+                /** @description Filter: origin eq */
+                origin?: ("request" | "entry")[];
+                /** @description Filter: origin ne */
+                origin__ne?: ("request" | "entry")[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_AttendanceCorrectionListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_create_correction: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCorrectionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrectionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_own_corrections: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, work_date */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: employee_id eq */
+                employee_id?: string[];
+                /** @description Filter: employee_id ne */
+                employee_id__ne?: string[];
+                /** @description Filter: status eq */
+                status?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: work_date eq */
+                work_date?: string[];
+                /** @description Filter: work_date gt */
+                work_date__gt?: string;
+                /** @description Filter: work_date gte */
+                work_date__gte?: string;
+                /** @description Filter: work_date lt */
+                work_date__lt?: string;
+                /** @description Filter: work_date lte */
+                work_date__lte?: string;
+                /** @description Filter: work_date ne */
+                work_date__ne?: string[];
+                /** @description Filter: origin eq */
+                origin?: ("request" | "entry")[];
+                /** @description Filter: origin ne */
+                origin__ne?: ("request" | "entry")[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_AttendanceCorrectionListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_correction: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                correction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrectionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_resubmit_correction: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                correction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceCorrectionResubmit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrectionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_cancel_correction: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                correction_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceRequestCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrectionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_enter_attendance: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceEntryCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceCorrectionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_overtime_requests: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, work_date */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: employee_id eq */
+                employee_id?: string[];
+                /** @description Filter: employee_id ne */
+                employee_id__ne?: string[];
+                /** @description Filter: status eq */
+                status?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: work_date eq */
+                work_date?: string[];
+                /** @description Filter: work_date gt */
+                work_date__gt?: string;
+                /** @description Filter: work_date gte */
+                work_date__gte?: string;
+                /** @description Filter: work_date lt */
+                work_date__lt?: string;
+                /** @description Filter: work_date lte */
+                work_date__lte?: string;
+                /** @description Filter: work_date ne */
+                work_date__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_OvertimeRequestListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_create_overtime_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OvertimeRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OvertimeRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_list_own_overtime_requests: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, work_date */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: employee_id eq */
+                employee_id?: string[];
+                /** @description Filter: employee_id ne */
+                employee_id__ne?: string[];
+                /** @description Filter: status eq */
+                status?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("in_review" | "approved" | "rejected" | "returned" | "cancelled")[];
+                /** @description Filter: work_date eq */
+                work_date?: string[];
+                /** @description Filter: work_date gt */
+                work_date__gt?: string;
+                /** @description Filter: work_date gte */
+                work_date__gte?: string;
+                /** @description Filter: work_date lt */
+                work_date__lt?: string;
+                /** @description Filter: work_date lte */
+                work_date__lte?: string;
+                /** @description Filter: work_date ne */
+                work_date__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_OvertimeRequestListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_overtime_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OvertimeRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_resubmit_overtime_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OvertimeRequestResubmit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OvertimeRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_cancel_overtime_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceRequestCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OvertimeRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_get_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSettingsRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    attendance_update_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AttendanceSettingsRead"];
                 };
             };
             /** @description Bad Request */

@@ -60,6 +60,8 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "module.notifications": True,
         # Off until Phase 3 passes its gate (D-099).
         "module.attendance": False,
+        # Nobody's location is asked for unless the organization turns it on (D-104).
+        "attendance.location_check": False,
         "notifications.email": True,
         # Off until the owner chooses a push gateway (Q-018).
         "notifications.push": False,

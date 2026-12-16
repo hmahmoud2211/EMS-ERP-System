@@ -4,7 +4,17 @@ from typing import Any, Final
 
 from sqlalchemy import Date, cast, func
 
-from app.modules.attendance.models import ScheduleAssignment, Shift, ShiftAssignment, WorkSchedule
+from app.modules.approvals.interface import InstanceStatus
+from app.modules.attendance.enums import CorrectionOrigin
+from app.modules.attendance.models import (
+    AttendanceCorrection,
+    AttendanceRequest,
+    OvertimeRequest,
+    ScheduleAssignment,
+    Shift,
+    ShiftAssignment,
+    WorkSchedule,
+)
 from app.modules.organizations.interface import RecordStatus
 from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
 
@@ -76,3 +86,30 @@ SHIFT_ASSIGNMENT_SPEC = QuerySpec(
     ),
     sorts=(SortField("starts_on", ShiftAssignment.starts_on, _DATE),),
 )
+
+
+def _requests(model: type[AttendanceRequest], *filters: FilterField) -> QuerySpec:
+    """Corrections, or overtime: the latest day first."""
+    request: Any = model
+    return QuerySpec(
+        tiebreaker=request.id,
+        default_sort=("-work_date",),
+        filters=(
+            FilterField("employee_id", request.employee_id, _UUID),
+            FilterField("status", request.status, _CHOICE, choices=tuple(InstanceStatus)),
+            FilterField("work_date", request.work_date, _DATE),
+            *filters,
+        ),
+        sorts=(
+            SortField("work_date", request.work_date, _DATE),
+            SortField("created_at", request.created_at, FieldType.DATETIME),
+        ),
+        search_columns=(request.number, request.reason),
+    )
+
+
+_ORIGIN = FilterField(
+    "origin", AttendanceCorrection.origin, _CHOICE, choices=tuple(CorrectionOrigin)
+)
+CORRECTION_SPEC = _requests(AttendanceCorrection, _ORIGIN)
+OVERTIME_SPEC = _requests(OvertimeRequest)

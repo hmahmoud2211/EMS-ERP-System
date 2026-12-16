@@ -7,8 +7,9 @@ as the services would leave them. Everything is synthetic: the hours are nobody'
 
 import uuid
 from collections.abc import Collection, Mapping
-from datetime import date, time, timedelta
+from datetime import UTC, date, datetime, time, timedelta
 from typing import Any, Final
+from zoneinfo import ZoneInfo
 
 import httpx
 from sqlalchemy import select
@@ -51,6 +52,13 @@ def switched_on(registry: ModuleRegistry) -> None:
 def day(number: int) -> date:
     """`number` days after a Sunday, from 0."""
     return SUNDAY + timedelta(days=number)
+
+
+def at(moment: str, zone: str = "Africa/Cairo") -> datetime:
+    """`3 08:30` is 08:30 there on `day(3)`, in UTC."""
+    number, clock = moment.split()
+    local = datetime.combine(day(int(number)), time.fromisoformat(clock), tzinfo=ZoneInfo(zone))
+    return local.astimezone(UTC)
 
 
 class Workforce(calendar.Agenda):

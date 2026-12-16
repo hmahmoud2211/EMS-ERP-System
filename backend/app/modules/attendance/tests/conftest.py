@@ -13,9 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff
+from app.modules.attendance.routers.common import current_time
 from app.modules.attendance.tests.support import ALL_PERMISSIONS, MODULES, Workforce, switched_on
+from app.modules.attendance.tests.timeclock import Timeclock
 from tests.support.access import Caller, GrantTable
-from tests.support.http import module_client
+from tests.support.http import app_of, module_client
 
 
 @pytest.fixture
@@ -59,3 +61,11 @@ async def client(
         settings, db_session, grants, *MODULES, extend=switched_on
     ) as test_client:
         yield test_client
+
+
+@pytest.fixture
+def timeclock(client: httpx.AsyncClient, workforce: Workforce) -> Timeclock:
+    """The client, with a time that the test sets."""
+    clock = Timeclock(client, workforce)
+    app_of(client).dependency_overrides[current_time] = lambda: clock.now
+    return clock

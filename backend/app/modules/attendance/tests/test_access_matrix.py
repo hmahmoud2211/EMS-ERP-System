@@ -12,10 +12,11 @@ import pytest
 from sqlalchemy import update
 
 from app.modules.attendance.models import Shift, WorkSchedule
+from app.modules.attendance.permissions import RECORDS_MANAGE
 from app.modules.attendance.routers import ROUTERS
 from app.modules.attendance.tests.endpoints import (
     ENDPOINTS,
-    OWN_ENDPOINT,
+    OWN_ENDPOINTS,
     AttendanceEndpoint,
     AttendanceRecords,
     attendance_records,
@@ -29,14 +30,25 @@ from app.modules.attendance.tests.support import (
     Workforce,
     day,
 )
+from app.modules.attendance.tests.timeclock import (
+    BOARD,
+    CORRECTIONS,
+    OVERTIME_REQUESTS,
+    REPORT,
+    SETTINGS,
+)
 from app.shared.services.scope import DataScope, Reach
 from tests.support.access import TEST_USER_HEADER, Caller
 from tests.support.api import declared_routes, endpoint_id, error_code, field_errors, send
 
-LISTS = [each for each in ENDPOINTS if each.kind == "list"]
-ON_RECORDS = [each for each in ENDPOINTS if each.kind == "record"]
+# One row per employee, whom `test_attendance_days_api.py` looks for.
+OF_EMPLOYEES = (BOARD, REPORT)
+LISTS = [
+    each for each in ENDPOINTS if each.kind == "list" and each.path not in {*OF_EMPLOYEES, SETTINGS}
+]
+ON_RECORDS = [each for each in (*ENDPOINTS, *OWN_ENDPOINTS) if each.kind == "record"]
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
-with_own = pytest.mark.parametrize("endpoint", [*ENDPOINTS, OWN_ENDPOINT], ids=endpoint_id)
+with_own = pytest.mark.parametrize("endpoint", [*ENDPOINTS, *OWN_ENDPOINTS], ids=endpoint_id)
 NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "all"}]
 
 
@@ -46,9 +58,9 @@ async def records(workforce: Workforce) -> AttendanceRecords:
 
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
-    table = {e.route: e.permission for e in (*ENDPOINTS, OWN_ENDPOINT)}
+    table = {e.route: e.permission for e in (*ENDPOINTS, *OWN_ENDPOINTS)}
     assert table == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 22
+    assert (len(ENDPOINTS), len(OWN_ENDPOINTS)) == (31, 15)
 
 
 @with_own
@@ -148,13 +160,15 @@ async def test_a_narrow_grant_without_a_reach(
     endpoint: AttendanceEndpoint,
     scope: DataScope,
 ) -> None:
-    """It shows the organization's shifts and schedules, which are nobody's, and nobody's days.
-    Changes need an organization-wide grant (D-072)."""
+    """It shows the organization's shifts, schedules, and settings, which are nobody's, and nobody's
+    days. Changing what applies to everyone needs an organization-wide grant (D-072)."""
     caller = workforce.caller(await workforce.person(), *ALL_PERMISSIONS, scope=scope)
     response = await send(client, endpoint, caller.headers, records)
-    if endpoint.method != "GET":
+    if endpoint.permission == RECORDS_MANAGE:
+        assert error_code(response) == (422, "validation_error")  # Nobody in reach.
+    elif endpoint.method != "GET":
         assert error_code(response) == (403, "permission_denied")
-    elif endpoint.resource in {"shift", "work_schedule"}:
+    elif endpoint.resource in {"shift", "work_schedule", "settings"}:
         assert response.status_code == 200
     elif endpoint.kind == "list":
         assert response.json()["items"] == []
@@ -175,6 +189,8 @@ async def test_a_narrow_grant_shows_the_days_of_those_it_reaches(
     for url, resource in (
         (SCHEDULE_ASSIGNMENTS, "schedule_assignment"),
         (SHIFT_ASSIGNMENTS, "shift_assignment"),
+        (CORRECTIONS, "correction"),
+        (OVERTIME_REQUESTS, "overtime_request"),
     ):
         listed = await client.get(url, headers=caller.headers)
         assert [item["id"] for item in listed.json()["items"]] == [str(records.id_of(resource))]
