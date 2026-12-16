@@ -15,9 +15,10 @@ const BASE = 'https://api.example.test/api/v1';
 const expired = { status: 401, data: envelope('token_expired') };
 
 function fakeSession(token: string | null = 'old') {
-  const state = { token, refreshToken: 'refresh-1' as string | null };
+  const state = { token, refreshToken: 'refresh-1' as string | null, opened: false };
   const session: jest.Mocked<ApiSession> = {
     accessToken: jest.fn(() => state.token),
+    awaitsToken: jest.fn(() => state.token === null && state.opened),
     organizationId: jest.fn(() => 'org-1'),
     refreshToken: jest.fn(async () => state.refreshToken),
     saveTokens: jest.fn(async (tokens) => {
@@ -151,6 +152,28 @@ describe('the API client', () => {
       expect(session.end).toHaveBeenCalledWith(code);
     },
   );
+
+  it('renews a session opened without a network before its first requests, once', async () => {
+    const { client, requests, state } = setUp(
+      (config) =>
+        config.url === '/auth/refresh'
+          ? { status: 200, data: tokens('new') }
+          : { status: 200, data: {} },
+      null,
+    );
+    state.opened = true;
+    await Promise.all([client.http.get('/a'), client.http.get('/b')]);
+    expect(requests.map((request) => request.url)).toEqual(['/auth/refresh', '/a', '/b']);
+    expect(requests[1]!.headers.get('Authorization')).toBe('Bearer new');
+  });
+
+  it('fails like any lost request while that session cannot be renewed', async () => {
+    const { client, requests, state, session } = setUp(() => 'network-error', null);
+    state.opened = true;
+    await expect(client.http.get('/a')).rejects.toMatchObject({ kind: 'network' });
+    expect(requests.map((request) => request.url)).toEqual(['/auth/refresh']);
+    expect(session.end).not.toHaveBeenCalled();
+  });
 
   it('reports an app version the API refuses', async () => {
     const { client, onUpgradeRequired } = setUp(() => ({

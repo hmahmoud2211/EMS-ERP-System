@@ -9,6 +9,8 @@ export type SessionEndReason = 'refresh_rejected' | 'token_invalid' | 'account_s
  */
 export interface ApiSession {
   accessToken(): string | null;
+  /** Signed in without an access token yet: the app opened without a network (D-105). */
+  awaitsToken(): boolean;
   /** The active organization, sent as `X-Organization-ID`. */
   organizationId(): string | null;
   refreshToken(): Promise<string | null>;

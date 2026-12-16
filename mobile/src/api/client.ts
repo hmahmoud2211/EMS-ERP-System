@@ -64,11 +64,12 @@ export function createApiClient(options: ApiClientOptions): ApiClient {
   });
   const refresh = createRefresher(transport, () => binding.session);
 
-  http.interceptors.request.use((config) => {
+  http.interceptors.request.use(async (config) => {
     const session = binding.session;
+    // Opened without a network, the session is renewed by the first request that gets through.
+    const token = session?.awaitsToken() ? await refresh() : session?.accessToken();
     config.headers.set('Accept-Language', currentLanguage());
     config.headers.set('X-Request-ID', randomUUID());
-    const token = session?.accessToken();
     if (token) config.headers.set('Authorization', bearer(token));
     const organizationId = session?.organizationId();
     if (organizationId && !config.headers.has('X-Organization-ID')) {

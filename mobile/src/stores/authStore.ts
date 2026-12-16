@@ -22,6 +22,8 @@ interface AuthState {
   accessToken: string | null;
   organizationId: string | null;
   lastEnd: SessionEnd | null;
+  /** How many changes went with it before they could be sent (D-105). */
+  unsentLost: number;
   mfaChallenge: MfaChallenge | null;
   /** The API refused this app version (`426`). */
   upgradeRequired: boolean;
@@ -43,6 +45,7 @@ export const useAuthStore = create<AuthState>()(() => ({
   accessToken: null,
   organizationId: null,
   lastEnd: null,
+  unsentLost: 0,
   mfaChallenge: null,
   upgradeRequired: false,
   biometricLock: false,
@@ -53,6 +56,6 @@ export function beginMfaChallenge(token: string, expiresIn: number): void {
   useAuthStore.setState({ mfaChallenge: { token, expiresAt: Date.now() + expiresIn * 1000 } });
 }
 
-export function resetAuthState(lastEnd: SessionEnd | null): void {
-  useAuthStore.setState({ ...SIGNED_OUT, lastEnd });
+export function resetAuthState(lastEnd: SessionEnd | null, unsentLost = 0): void {
+  useAuthStore.setState({ ...SIGNED_OUT, lastEnd, unsentLost });
 }

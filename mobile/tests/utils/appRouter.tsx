@@ -9,6 +9,7 @@ import { usePreferencesStore } from '@/stores/preferencesStore';
 
 import { ORG_ID, syntheticBootstrap, syntheticTokens } from './bootstrap';
 import { resetDeviceFiles } from './fakeFileSystem';
+import { resetOfflineFiles } from './fakeSqlite';
 import { FakeWebSocket } from './fakeWebSocket';
 import { answerApi } from './mockApi';
 import { envelope, type MockAnswer, type MockHandler } from './mockTransport';
@@ -77,11 +78,13 @@ export async function resetApp(): Promise<void> {
   // Ends the last test's session, so nothing it left running can save it again.
   await endSession('signed_out');
   (SecureStore as unknown as { __reset: () => void }).__reset();
-  useAuthStore.setState({ status: 'restoring', lastEnd: null, upgradeRequired: false });
+  const fresh = { lastEnd: null, unsentLost: 0, upgradeRequired: false };
+  useAuthStore.setState({ status: 'restoring', ...fresh });
   // The device's choices, as on a fresh install.
   usePreferencesStore.setState({ themePreference: 'system', language: null, digits: 'latn' });
   FakeWebSocket.opened.length = 0;
   resetDeviceFiles();
+  resetOfflineFiles();
   answerApi(apiWith());
 }
 

@@ -4,6 +4,7 @@ import { type ReactNode, useMemo } from 'react';
 import { queryClient, useAppFocus, useNetworkStatus } from '@/api';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { I18nProvider, scriptOf, useLanguage, useNativeLanguage } from '@/localization';
+import { useOfflineSync } from '@/offline';
 import { usePreferencesStore } from '@/stores/preferencesStore';
 import { type Branding, type ThemePreference, ThemeProvider } from '@/theme';
 
@@ -17,7 +18,7 @@ import { SystemBars } from './SystemBars';
  * The app's providers, outermost first (ARCHITECTURE §5): QueryClientProvider, I18nProvider,
  * ThemeProvider (with the organization's branding from the bootstrap), ToastProvider,
  * StepUpProvider, then AuthProvider. They also report the device's network to TanStack Query
- * (`useNetworkStatus`). While someone is signed in, their account's time zone and theme apply
+ * (`useNetworkStatus`), and send what was changed without one (`useOfflineSync`). While someone is signed in, their account's time zone and theme apply
  * (D-083).
  */
 export function AppProviders({ children }: { children: ReactNode }) {
@@ -36,6 +37,7 @@ function ThemedProviders({ children }: { children: ReactNode }) {
   const branding = useBranding();
   useAppFocus();
   useNetworkStatus();
+  useOfflineSync();
   useNativeLanguage();
   return (
     <I18nProvider language={language} timeZone={account?.timezone}>
