@@ -1,16 +1,14 @@
-import DateTimePicker, { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
+import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Platform, View } from 'react-native';
+import { Platform } from 'react-native';
 
-import { useFormatters, useLanguage } from '@/localization';
-import { createStyles, useTheme } from '@/theme';
+import { useFormatters } from '@/localization';
 import { fromCalendarDate, toCalendarDate } from '@/utils/calendarDate';
 import { fromClockTime, toClockTime } from '@/utils/clockTime';
 
-import { AppButton } from './AppButton';
-import { BottomSheet } from './BottomSheet';
 import { ChoiceButton } from './ChoiceButton';
+import { DatePickerSheet } from './DatePickerSheet';
 
 export interface DateFieldProps {
   /** Translated; also the sheet's title. */
@@ -35,7 +33,8 @@ export interface DateFieldProps {
 
 /**
  * A field for one day, such as a joining date, or a time of day: the system's own picker, a
- * dialog on Android and a sheet on iOS, in the interface language.
+ * dialog on Android and a sheet on iOS, in the interface language. Either starts from today or
+ * now, and confirming it takes what it shows.
  */
 export function DateField({
   label,
@@ -52,9 +51,6 @@ export function DateField({
 }: DateFieldProps) {
   const { t } = useTranslation();
   const format = useFormatters();
-  const language = useLanguage();
-  const styles = useStyles();
-  const { colors, mode: scheme } = useTheme();
   const [open, setOpen] = useState(false);
   const time = mode === 'time';
   const [toPicker, fromPicker] = time
@@ -72,10 +68,6 @@ export function DateField({
   };
   const pick = (date: Date) => onChange(fromPicker(date));
   const clearing = onClear !== undefined && value !== null;
-  const clear = () => {
-    onClear?.();
-    setOpen(false);
-  };
   const press = () => {
     if (Platform.OS !== 'android') return setOpen(true);
     DateTimePickerAndroid.open({
@@ -99,33 +91,18 @@ export function DateField({
         disabled={disabled}
       />
       {Platform.OS !== 'android' && (
-        <BottomSheet visible={open} onClose={() => setOpen(false)} title={label}>
-          <View style={styles.body}>
-            <DateTimePicker
-              testID="date-field-picker"
-              value={toPicker(value)}
-              mode={mode}
-              display={time ? 'spinner' : 'inline'}
-              locale={language}
-              themeVariant={scheme}
-              accentColor={colors.primary}
-              {...limits}
-              onValueChange={(_event, date) => pick(date)}
-              style={styles.picker}
-            />
-            <AppButton label={t('actions.done')} onPress={() => setOpen(false)} />
-            {clearing && (
-              <AppButton label={t('actions.clear')} onPress={clear} variant="tertiary" />
-            )}
-          </View>
-        </BottomSheet>
+        <DatePickerSheet
+          visible={open}
+          onClose={() => setOpen(false)}
+          title={label}
+          mode={mode}
+          value={value ? toPicker(value) : null}
+          suggested={() => toPicker(null)}
+          {...limits}
+          onPick={pick}
+          onClear={onClear}
+        />
       )}
     </>
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  body: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
-  // The system's month is narrower than the sheet.
-  picker: { alignSelf: 'center' },
-}));

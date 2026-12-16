@@ -1,9 +1,9 @@
 import { DateTimePickerAndroid } from '@react-native-community/datetimepicker';
-import { fireEvent, screen } from '@testing-library/react-native';
+import { cleanup, fireEvent, screen } from '@testing-library/react-native';
 import { useForm } from 'react-hook-form';
 import { Platform } from 'react-native';
 
-import { DateField, FormDateField } from '@/components';
+import { DateField, type DateFieldProps, FormDateField } from '@/components';
 import { formatCalendarDate } from '@/localization';
 import { fromCalendarDate, toCalendarDate } from '@/utils/calendarDate';
 import { pickOnIos } from '@tests/utils/datePicker';
@@ -39,6 +39,52 @@ describe('DateField', () => {
     expect(await screen.findByRole('header', { name: 'Joined on' })).toBeOnTheScreen();
     await pickOnIos(new Date(2026, 0, 15, 9));
     expect(onChange).toHaveBeenCalledWith('2026-01-15');
+  });
+
+  it('takes the day its calendar shows when Done is pressed, though none was tapped', async () => {
+    const today = toCalendarDate(new Date());
+    const onChange = jest.fn();
+    const open = async (props: Partial<DateFieldProps> = {}) => {
+      await cleanup();
+      onChange.mockClear();
+      await renderWithProviders(
+        <DateField label="Joined on" value={null} onChange={onChange} {...props} />,
+      );
+      await fireEvent.press(screen.getByRole('button', { name: /^Joined on/ }));
+    };
+    const press = (name: string) => fireEvent.press(screen.getByRole('button', { name }));
+
+    await open();
+    await press('Done');
+    expect(onChange.mock.calls).toEqual([[today]]);
+    expect(screen.queryByTestId('date-field-picker')).not.toBeOnTheScreen();
+    // Close leaves it empty, and there is nothing to clear yet.
+    await open({ onClear: jest.fn() });
+    expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeOnTheScreen();
+    await press('Close');
+    expect(onChange).not.toHaveBeenCalled();
+    // Today can't be picked: the nearest day that can, which is where the calendar stands.
+    await open({ minimumDate: '2999-02-01' });
+    await press('Done');
+    expect(onChange.mock.calls).toEqual([['2999-02-01']]);
+    await open({ maximumDate: '2001-02-01' });
+    await press('Done');
+    expect(onChange.mock.calls).toEqual([['2001-02-01']]);
+    // A day chosen before stays as it is.
+    await open({ value: '2026-02-01' });
+    await press('Done');
+    expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it('clears a chosen day from the sheet, and closes it', async () => {
+    const onClear = jest.fn();
+    await renderWithProviders(
+      <DateField label="Left on" value="2026-02-01" onChange={jest.fn()} onClear={onClear} />,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Left on: 1 Feb 2026' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Clear' }));
+    expect(onClear).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('date-field-picker')).not.toBeOnTheScreen();
   });
 
   it('uses the system dialog on Android, where a picked day may be cleared', async () => {
