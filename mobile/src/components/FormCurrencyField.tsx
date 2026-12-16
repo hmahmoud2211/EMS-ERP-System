@@ -1,6 +1,7 @@
+import { useRef } from 'react';
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
+import { type TextInputInstance, View } from 'react-native';
 
 import { createStyles } from '@/theme';
 import { nestedErrorMessage } from '@/validation/nestedError';
@@ -43,6 +44,7 @@ export function FormCurrencyField<Values extends FieldValues>({
   disabled = false,
 }: FormCurrencyFieldProps<Values>) {
   const { t } = useTranslation();
+  const input = useRef<TextInputInstance>(null);
   const styles = useStyles();
   const named = required ? t('forms.requiredLabel', { label }) : label;
   return (
@@ -54,10 +56,17 @@ export function FormCurrencyField<Values extends FieldValues>({
         const message = nestedErrorMessage(error);
         const change = (part: Partial<MoneyInput>) => field.onChange({ ...money, ...part });
         return (
-          <FormFieldFrame label={label} required={required} error={message} helper={helper}>
+          <FormFieldFrame
+            ref={field.ref}
+            input={input}
+            label={label}
+            required={required}
+            error={message}
+            helper={helper}
+          >
             <View style={styles.row}>
               <AppTextInput
-                ref={field.ref}
+                ref={input}
                 value={money.amount}
                 onChangeText={(amount) => change({ amount })}
                 onBlur={field.onBlur}

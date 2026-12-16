@@ -36,7 +36,13 @@ export function FormRadioGroup<Values extends FieldValues>({
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <FormFieldFrame label={label} required={required} error={error?.message} helper={helper}>
+        <FormFieldFrame
+          ref={field.ref}
+          label={label}
+          required={required}
+          error={error?.message}
+          helper={helper}
+        >
           <View accessibilityRole="radiogroup" accessibilityLabel={groupLabel}>
             {options.map((option) => (
               <ChoiceRow

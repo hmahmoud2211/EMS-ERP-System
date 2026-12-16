@@ -2,6 +2,7 @@ import { type Control, Controller, type FieldValues, type Path } from 'react-hoo
 
 import { AppSwitch, type AppSwitchProps } from './AppSwitch';
 import { FormErrorMessage } from './FormErrorMessage';
+import { FormFieldAnchor } from './FormFieldAnchor';
 
 export interface FormSwitchProps<Values extends FieldValues> extends Omit<
   AppSwitchProps,
@@ -25,7 +26,7 @@ export function FormSwitch<Values extends FieldValues>({
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <>
+        <FormFieldAnchor ref={field.ref}>
           <AppSwitch
             {...props}
             value={field.value === true}
@@ -35,7 +36,7 @@ export function FormSwitch<Values extends FieldValues>({
             }}
           />
           {error?.message && <FormErrorMessage message={error.message} />}
-        </>
+        </FormFieldAnchor>
       )}
     />
   );

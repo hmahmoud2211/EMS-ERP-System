@@ -28,7 +28,7 @@ export function FormSelect<Values extends FieldValues, Value extends string>({
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <FormFieldFrame label={label} required={required} error={error?.message}>
+        <FormFieldFrame ref={field.ref} label={label} required={required} error={error?.message}>
           <SelectField
             {...props}
             label={label}

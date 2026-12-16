@@ -49,7 +49,13 @@ export function FormDateRangeField<Values extends FieldValues>({
         };
         const common = { required, disabled, invalid: message !== undefined };
         return (
-          <FormFieldFrame label={label} required={required} error={message} helper={helper}>
+          <FormFieldFrame
+            ref={field.ref}
+            label={label}
+            required={required}
+            error={message}
+            helper={helper}
+          >
             <View style={styles.row}>
               <View style={styles.half}>
                 <DateField

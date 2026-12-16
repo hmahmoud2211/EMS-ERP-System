@@ -45,12 +45,14 @@ export function FormFileUpload<Values extends FieldValues>({
   const styles = useStyles();
   const [adding, setAdding] = useState(false);
   const { field, fieldState } = useController({ control, name });
+  const { ref, onChange } = field;
   const value: unknown = field.value;
   const items = isUploadList(value) ? value : [];
-  const uploads = useUploads(purpose, items, field.onChange);
+  const uploads = useUploads(purpose, items, onChange);
   const left = maxFiles - items.length;
   return (
     <FormFieldFrame
+      ref={ref}
       label={label}
       required={required}
       error={nestedErrorMessage(fieldState.error)}

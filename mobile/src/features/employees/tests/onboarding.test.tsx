@@ -2,6 +2,7 @@ import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/
 import { confirmWith } from '@tests/utils/confirm';
 import { pickDate } from '@tests/utils/datePicker';
 import { page } from '@tests/utils/fixtures';
+import { keyboardFocus, layOut, noLayout } from '@tests/utils/layout';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
 import { router as navigation } from 'expo-router';
@@ -19,6 +20,7 @@ jest.mock('@/api/client', () =>
 
 afterEach(settleApp);
 afterEach(() => jest.restoreAllMocks());
+afterEach(noLayout);
 beforeEach(async () => {
   await resetApp();
   await saveSession(SAVED_SESSION);
@@ -114,8 +116,12 @@ describe('onboarding', () => {
     expect(screen.getByRole('progressbar', { name: 'Step 1 of 4: Employee' })).toBeOnTheScreen();
 
     await fillEmployee();
+    const scrollTo = layOut({ top: 300 });
+    const focus = keyboardFocus();
     await press('Next');
     await step('Step 2 of 4: Contract');
+    // From its top, with nothing wrong on it to go to.
+    expect(scrollTo.mock.calls).toEqual([[{ y: 0, animated: false }]]);
     expect(screen.queryByLabelText('Employee code, required')).not.toBeOnTheScreen();
     // A first contract can't have ended early.
     expect(screen.queryByRole('button', { name: /^Ended early on/ })).not.toBeOnTheScreen();
@@ -124,6 +130,8 @@ describe('onboarding', () => {
     await press('Back');
     await step('Step 1 of 4: Employee');
     expect(screen.getByLabelText('Employee code, required')).toHaveDisplayValue('E-LINA');
+    await act(async () => jest.advanceTimersByTime(1));
+    expect(focus).not.toHaveBeenCalled();
     expect(requestsTo('post', ONBOARD)).toEqual([]);
   });
 
@@ -220,9 +228,12 @@ describe('onboarding', () => {
     await type('Name, required', 'Mona (synthetic)');
     await choose('Relationship, required: Not chosen', 'Parent');
     await type('Phone, required', '+20 100 000 0003');
+    const scrollTo = layOut({ top: 900, inContent: 1100 });
     await press('Create the employee');
 
     await step('Step 2 of 4: Contract');
+    // To its top, as every new step, then to the field.
+    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ y: 1084, animated: false }));
     expect(screen.getByText('This type needs an end date.')).toBeOnTheScreen();
     await pickDate('Ends on: Not chosen', new Date(2027, 11, 31, 12));
     await press('Next');

@@ -5,7 +5,7 @@ import { AccessDeniedScreen } from './AccessDeniedScreen';
 import { ActionBar } from './ActionBar';
 import { type ActionItem, ActionList } from './ActionList';
 import { AppButton } from './AppButton';
-import { FormErrorMessage } from './FormErrorMessage';
+import { FormProblem } from './FormProblem';
 import { ScreenContainer } from './ScreenContainer';
 import { QueryState, type QueryStateProps } from './states/QueryState';
 
@@ -68,7 +68,7 @@ export function FormScreen({
       }
     >
       {children}
-      {formError ? <FormErrorMessage message={formError} /> : null}
+      <FormProblem message={formError} />
       <ActionList title={t('actions.title')} items={actions} />
     </ScreenContainer>
   );

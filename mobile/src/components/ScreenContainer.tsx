@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
-import { type ReactNode, useEffect, useRef } from 'react';
+import { type ReactNode, useCallback, useEffect, useRef } from 'react';
 import {
+  type HostInstance,
   KeyboardAvoidingView,
   Platform,
   ScrollView,
@@ -9,7 +10,9 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { createStyles } from '@/theme';
+import { BringIntoViewContext } from '@/hooks/useBringIntoView';
+import { createStyles, useTheme } from '@/theme';
+import { bringIntoView } from '@/utils/bringIntoView';
 
 import { OfflineBanner } from './OfflineBanner';
 
@@ -52,6 +55,13 @@ export function ScreenContainer({
   const styles = useStyles();
   const scroller = useRef<ScrollViewInstance>(null);
   useEffect(() => scroller.current?.scrollTo({ y: 0, animated: false }), [scrollKey]);
+  const { layout } = useTheme();
+  const show = useCallback(
+    (part: HostInstance) => {
+      if (scroller.current) bringIntoView(scroller.current, part, layout.screenGutter);
+    },
+    [layout.screenGutter],
+  );
   const content = centered ? [styles.content, styles.centered] : styles.content;
   return (
     <SafeAreaView
@@ -70,7 +80,7 @@ export function ScreenContainer({
             contentContainerStyle={content}
             keyboardShouldPersistTaps="handled"
           >
-            {children}
+            <BringIntoViewContext value={show}>{children}</BringIntoViewContext>
           </ScrollView>
         ) : (
           <View style={[styles.fill, content]}>{children}</View>

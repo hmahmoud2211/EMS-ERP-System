@@ -1,5 +1,7 @@
+import { useRef } from 'react';
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import type { TextInputInstance } from 'react-native';
 
 import { AppTextInput, type AppTextInputProps } from './AppTextInput';
 import { FormFieldFrame } from './FormFieldFrame';
@@ -29,15 +31,23 @@ export function FormTextField<Values extends FieldValues>({
   ...inputProps
 }: FormTextFieldProps<Values>) {
   const { t } = useTranslation();
+  const input = useRef<TextInputInstance>(null);
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <FormFieldFrame label={label} required={required} error={error?.message} helper={helper}>
+        <FormFieldFrame
+          ref={field.ref}
+          input={input}
+          label={label}
+          required={required}
+          error={error?.message}
+          helper={helper}
+        >
           <AppTextInput
             {...inputProps}
-            ref={field.ref}
+            ref={input}
             value={typeof field.value === 'string' ? field.value : ''}
             onChangeText={field.onChange}
             onBlur={field.onBlur}

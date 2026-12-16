@@ -1,11 +1,9 @@
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
-
-import { createStyles } from '@/theme';
 
 import { ChoiceRow } from './ChoiceRow';
 import { FormErrorMessage } from './FormErrorMessage';
+import { FormFieldAnchor } from './FormFieldAnchor';
 
 export interface FormCheckboxProps<Values extends FieldValues> {
   control: Control<Values>;
@@ -29,13 +27,12 @@ export function FormCheckbox<Values extends FieldValues>({
   disabled = false,
 }: FormCheckboxProps<Values>) {
   const { t } = useTranslation();
-  const styles = useStyles();
   return (
     <Controller
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <View style={styles.field}>
+        <FormFieldAnchor ref={field.ref}>
           <ChoiceRow
             kind="checkbox"
             label={required ? `${label} *` : label}
@@ -50,12 +47,8 @@ export function FormCheckbox<Values extends FieldValues>({
             disabled={disabled}
           />
           {error?.message && <FormErrorMessage message={error.message} />}
-        </View>
+        </FormFieldAnchor>
       )}
     />
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  field: { gap: spacing.xs },
-}));

@@ -30,7 +30,13 @@ export function FormDateField<Values extends FieldValues>({
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <FormFieldFrame label={label} required={required} error={error?.message} helper={helper}>
+        <FormFieldFrame
+          ref={field.ref}
+          label={label}
+          required={required}
+          error={error?.message}
+          helper={helper}
+        >
           <DateField
             {...props}
             label={label}

@@ -51,6 +51,11 @@ function stepOf<Values extends FieldValues>(
         form.setError,
         fields,
       ),
+    /** Goes to the first field found wrong, if any: one can't be shown while its step isn't. */
+    showWrong: () => {
+      const wrong = fields.find((field) => form.getFieldState(field).invalid);
+      if (wrong !== undefined) form.setFocus(wrong);
+    },
   };
 }
 

@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react';
-import { View } from 'react-native';
-
-import { createStyles } from '@/theme';
 
 import { AppText } from './AppText';
 import { FormErrorMessage } from './FormErrorMessage';
+import { FormFieldAnchor, type FormFieldAnchorProps } from './FormFieldAnchor';
 
-export interface FormFieldFrameProps {
+export interface FormFieldFrameProps extends Omit<FormFieldAnchorProps, 'children'> {
   /** Translated. The control inside reads it out, so screen readers skip it here. */
   label: string;
   required?: boolean;
@@ -16,17 +14,20 @@ export interface FormFieldFrameProps {
   children: ReactNode;
 }
 
-/** A form control's frame (DESIGN_SYSTEM §9): the label above it, the error or helper below. */
+/**
+ * A form control's frame (DESIGN_SYSTEM §9): the label above it, the error or helper below. Give
+ * it `field.ref`, so the field comes into view when it is the first one wrong.
+ */
 export function FormFieldFrame({
   label,
   required = false,
   error,
   helper,
   children,
+  ...anchor
 }: FormFieldFrameProps) {
-  const styles = useStyles();
   return (
-    <View style={styles.field}>
+    <FormFieldAnchor {...anchor}>
       <AppText
         variant="label"
         accessibilityElementsHidden
@@ -44,10 +45,6 @@ export function FormFieldFrame({
           </AppText>
         )
       )}
-    </View>
+    </FormFieldAnchor>
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  field: { gap: spacing.xs },
-}));

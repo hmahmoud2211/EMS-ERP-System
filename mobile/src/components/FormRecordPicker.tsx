@@ -32,7 +32,13 @@ export function FormRecordPicker<Values extends FieldValues, Item>({
       control={control}
       name={name}
       render={({ field, fieldState: { error } }) => (
-        <FormFieldFrame label={label} required={required} error={error?.message} helper={helper}>
+        <FormFieldFrame
+          ref={field.ref}
+          label={label}
+          required={required}
+          error={error?.message}
+          helper={helper}
+        >
           <RecordPicker
             {...props}
             label={label}

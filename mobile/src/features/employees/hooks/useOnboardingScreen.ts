@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { apiProblemMessage } from '@/api';
@@ -35,6 +35,12 @@ export function useOnboardingScreen() {
   const [current, setCurrent] = useState(0);
   const [formError, setFormError] = useState<string | null>(null);
   const create = useStepUpMutation(profileApi.onboard, [employees.keys.all, directory.keys.all]);
+  // The last step may send the user back to one the API, or the check of them all, found wrong.
+  const showWrong = useEffectEvent((step: OnboardingStep | undefined) => {
+    if (step) forms[step].showWrong();
+  });
+  const shown = steps[current];
+  useEffect(() => showWrong(shown), [shown]);
   const letGo = useDiscardGuard(steps.some((step) => forms[step].touched));
 
   const finish = async () => {

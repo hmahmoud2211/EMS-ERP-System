@@ -7,7 +7,7 @@ import { createStyles } from '@/theme';
 import { AccessDeniedScreen } from './AccessDeniedScreen';
 import { ActionBar } from './ActionBar';
 import { AppButton } from './AppButton';
-import { FormErrorMessage } from './FormErrorMessage';
+import { FormProblem } from './FormProblem';
 import { ProgressIndicator } from './ProgressIndicator';
 import { ScreenContainer } from './ScreenContainer';
 
@@ -89,7 +89,7 @@ export function StepsScreen({
           {step.content}
         </View>
       ))}
-      {formError ? <FormErrorMessage message={formError} /> : null}
+      <FormProblem message={formError} />
     </ScreenContainer>
   );
 }
