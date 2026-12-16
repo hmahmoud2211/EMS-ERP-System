@@ -50,6 +50,8 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, 
     manager_employee_id: Mapped[uuid.UUID | None]
     # The person's sign-in account (D-062): an internal user, at most one employee per organization.
     user_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+    # A file of this record (D-092), which the directory shows.
+    photo_file_id: Mapped[uuid.UUID | None]
     is_department_head: Mapped[bool] = mapped_column(server_default=false())
     is_team_lead: Mapped[bool] = mapped_column(server_default=false())
     # What the directory shows of them, so never their code.
@@ -88,10 +90,12 @@ class Employee(TenantMixin, UuidPrimaryKeyMixin, AuthoredMixin, TimestampMixin, 
         same_organization("team_id", "teams"),
         same_organization("job_position_id", "job_positions"),
         same_organization("manager_employee_id", "employees"),
+        same_organization("photo_file_id", "stored_files"),
         # Employee codes are unique across the deployment (A-010, Q-011).
         UniqueConstraint("employee_code"),
         UniqueConstraint("organization_id", "id"),
         UniqueConstraint("organization_id", "user_id"),
+        UniqueConstraint("photo_file_id"),
         search_index(),
         Index(
             "uq_employees_department_head",

@@ -10,7 +10,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.employees.models import Employee
 from app.modules.employees.tests.endpoints import EMPLOYEES
-from tests.support.access import Caller
+from app.modules.employees.tests.factories import EmployeeFactory
+from app.modules.organizations.tests.factories import OrgRecords
+from tests.support.access import Caller, GrantTable, ensure_test_user
 
 
 async def read(client: httpx.AsyncClient, caller: Caller, employee_id: object) -> dict[str, Any]:
@@ -59,6 +61,28 @@ async def link_account(session: AsyncSession, employee_id: uuid.UUID, user_id: u
     code: str = (await session.execute(statement)).scalar_one()
     await session.commit()
     return code
+
+
+async def linked(
+    session: AsyncSession, employee_id: uuid.UUID, organization_id: uuid.UUID
+) -> Caller:
+    """The employee as a caller, with a synthetic account of their own and no permission."""
+    user_id = uuid.uuid7()
+    await ensure_test_user(session, user_id)
+    await link_account(session, employee_id, user_id)
+    return Caller(user_id, organization_id)
+
+
+async def colleague_with(
+    session: AsyncSession, records: OrgRecords, grants: GrantTable, *permissions: str, **grant: Any
+) -> Caller:
+    """Another employee, so a member of the organization, holding the permissions there."""
+    employee = await EmployeeFactory().placed_in(
+        session, records, employee_code=f"SYN-{uuid.uuid4().hex[:8].upper()}"
+    )
+    caller = await linked(session, employee.id, records.organization_id)
+    grants.grant(caller.user_id, records.organization_id, *permissions, **grant)
+    return caller
 
 
 def _json(value: Any) -> Any:

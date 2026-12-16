@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.modules.employees.models import EmergencyContact, PersonalDetails
 from app.modules.employees.models.personal import PERSONAL_FIELDS
-from app.modules.employees.services.national_ids import seal_national_id
+from app.modules.employees.services.sealed import NATIONAL_ID as SEALED_ID
 from app.modules.employees.tests.endpoints import EMPLOYEES
 from app.modules.employees.tests.profiles import NATIONAL_ID, PERSONAL, ProfileRecords
 from app.shared.models.audit import AuditEvent
@@ -145,7 +145,7 @@ class TestTheNationalId:
         assert stored.national_id_sealed is not None
         assert NATIONAL_ID.encode() not in stored.national_id_sealed
 
-        elsewhere = seal_national_id(secret_box_for(settings), profile_a.colleague_id, NATIONAL_ID)
+        elsewhere = SEALED_ID.seal(secret_box_for(settings), profile_a.colleague_id, NATIONAL_ID)
         await db_session.execute(update(PersonalDetails).values(national_id_sealed=elsewhere))
         await db_session.commit()
         refused = await profile.number()

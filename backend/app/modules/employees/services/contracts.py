@@ -24,6 +24,8 @@ from app.modules.employees.models import Employee, EmploymentContract, Employmen
 from app.modules.employees.models.contracts import earliest
 from app.modules.employees.schemas.contracts import ContractCreate, ContractUpdate
 from app.modules.employees.services.base import EmployeeServiceBase
+from app.modules.employees.services.files import PAPER, delete_with_papers, take_files
+from app.modules.employees.services.own import OwnRecord
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.records import ReferenceCheck, apply, found, merged
 from app.shared.services.versioning import ensure_version
@@ -35,8 +37,11 @@ _RULED: Final = ("employment_type_id", "starts_on", "ends_on", "ended_on", "prob
 def contracts_of(
     session: AsyncSession, organization_id: uuid.UUID
 ) -> RecordRepository[EmploymentContract]:
-    with_type = selectinload(EmploymentContract.employment_type)
-    return RecordRepository(session, EmploymentContract, organization_id, with_type)
+    loaded = (
+        selectinload(EmploymentContract.employment_type),
+        selectinload(EmploymentContract.files),
+    )
+    return RecordRepository(session, EmploymentContract, organization_id, *loaded)
 
 
 async def end_contracts(session: AsyncSession, employee: Employee, left_on: date) -> None:
@@ -51,14 +56,14 @@ async def end_contracts(session: AsyncSession, employee: Employee, left_on: date
 
 
 class ContractService(EmployeeServiceBase):
-    def __init__(self, session: AsyncSession, access: AccessContext) -> None:
+    def __init__(self, session: AsyncSession, access: AccessContext | OwnRecord) -> None:
         super().__init__(session, access)
         organization_id = self.scope.organization_id
         self.contracts = contracts_of(session, organization_id)
         self.types = RecordRepository(session, EmploymentType, organization_id)
 
     async def of(self, employee_id: uuid.UUID) -> list[EmploymentContract]:
-        await self.get(employee_id)
+        await self.ensure_reached(employee_id)
         latest_first = (EmploymentContract.starts_on.desc(),)
         contracts = await self.contracts.all(
             EmploymentContract.employee_id == employee_id, order_by=latest_first
@@ -66,11 +71,11 @@ class ContractService(EmployeeServiceBase):
         return list(contracts)
 
     async def contract(self, employee_id: uuid.UUID, contract_id: uuid.UUID) -> EmploymentContract:
-        await self.get(employee_id)
+        await self.ensure_reached(employee_id)
         return await self._contract(employee_id, contract_id)
 
     async def create(self, employee_id: uuid.UUID, payload: ContractCreate) -> EmploymentContract:
-        employee = found(await self.repository.lock(employee_id))
+        employee = await self.lock(employee_id)
         contract = await self.add(employee, payload.model_dump())
         return await self._saved(contract)
 
@@ -83,15 +88,14 @@ class ContractService(EmployeeServiceBase):
             id=contract_id,
             organization_id=employee.organization_id,
             employee_id=employee.id,
-            **values,
         )
-        self.session.add(contract)
+        await self._write(contract, values)
         return contract
 
     async def update(
         self, employee_id: uuid.UUID, contract_id: uuid.UUID, payload: ContractUpdate
     ) -> EmploymentContract:
-        employee = found(await self.repository.lock(employee_id))
+        employee = await self.lock(employee_id)
         contract = await self._contract(employee_id, contract_id)
         ensure_version(contract.version, payload.version)
         changes = payload.changes()
@@ -99,14 +103,27 @@ class ContractService(EmployeeServiceBase):
         if changed:
             values = merged(contract, changes, *_RULED)
             await self._check(employee, contract_id, values, changed)
-        apply(contract, changes)
+        await self._write(contract, changes)
         return await self._saved(contract)
 
     async def delete(self, employee_id: uuid.UUID, contract_id: uuid.UUID) -> None:
         """For one entered by mistake. One that has ended is kept, with the day it ended."""
-        found(await self.repository.lock(employee_id))
-        await self.session.delete(await self._contract(employee_id, contract_id))
+        await self.lock(employee_id)
+        await delete_with_papers(self.session, await self._contract(employee_id, contract_id))
         await self.session.commit()
+
+    async def _write(self, contract: EmploymentContract, changes: Mapping[str, Any]) -> None:
+        if "file_ids" in changes:
+            await take_files(
+                self.session,
+                contract,
+                "file_ids",
+                changes["file_ids"],
+                purpose=PAPER,
+                uploaded_by=self.user_id,
+            )
+        apply(contract, changes)
+        self.session.add(contract)
 
     async def _check(
         self,

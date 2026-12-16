@@ -8,12 +8,10 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.employees.permissions import CONTRACTS_VIEW
 from app.modules.employees.tests.api import act
 from app.modules.employees.tests.endpoints import CONTACTS, CONTRACTS, EMPLOYEES, TYPES
 from app.modules.employees.tests.profiles import ProfileFactories, ProfileRecords, terms
-from app.shared.services.scope import DataScope, Reach
-from tests.support.access import Caller, GrantTable
+from tests.support.access import Caller
 from tests.support.api import error_code, field_errors
 from tests.support.audit import audited_actions
 
@@ -286,20 +284,3 @@ async def test_one_entered_by_mistake_is_deleted(
     assert actions[-1] == "employees.contract.deleted"
     deleted = await contracts.client.delete(employee, headers=contracts.headers)
     assert deleted.status_code == 204
-
-
-async def test_a_narrow_grant_shows_the_contracts_of_the_employees_it_reaches(
-    client: httpx.AsyncClient, grants: GrantTable, profile_a: ProfileRecords
-) -> None:
-    caller = Caller(uuid.uuid7(), profile_a.organization_id)
-    for reached, status in ((profile_a.colleague_id, 200), (profile_a.employee_id, 404)):
-        reach = Reach(employee_ids=frozenset({reached}))
-        grants.grant(
-            caller.user_id,
-            caller.organization_id,
-            CONTRACTS_VIEW,
-            scope=DataScope.TEAM,
-            reach=reach,
-        )
-        url = CONTRACTS.format(parent=profile_a.colleague_id)
-        assert (await client.get(url, headers=caller.headers)).status_code == status

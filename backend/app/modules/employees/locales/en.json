@@ -9,7 +9,9 @@
       "contract_overlap": "The employee already has a contract on some of these days. End that one before this one starts.",
       "contract_outlasts_employment": "The employee has left, so the contract must end by their last day.",
       "national_id_unreadable": "This national ID can't be opened any more. Ask your administrator, or enter it again.",
-      "too_many_emergency_contacts": "An employee can have up to five emergency contacts. Remove one first."
+      "list_full": "This list is full. Remove an entry first.",
+      "bank_account_unreadable": "This account number can't be opened any more. Ask your administrator, or add the account again.",
+      "primary_bank_account": "The employee is paid to this account. Make another one primary first."
     }
   },
   "permissions": {
@@ -17,9 +19,9 @@
       "directory": {
         "view": "View the employee directory: names, positions, departments, work contacts"
       },
-      "view": "View full employee records, including placement and status",
+      "view": "View full employee records: placement, status, qualifications, certificates, experience, and skills",
       "create": "Create employee records",
-      "update": "Update employee records: placement, manager, head and lead flags, status",
+      "update": "Update employee records: placement, manager, head and lead flags, status, photo, qualifications, certificates, experience, and skills",
       "delete": "Delete employee records that nothing refers to",
       "contracts": {
         "view": "View employment contracts: type, dates, probation, and notice",
@@ -34,6 +36,37 @@
       },
       "national_id": {
         "view": "See employees' national ID numbers. Each time is recorded."
+      },
+      "skills": {
+        "manage": "Manage the list of specializations and skills"
+      },
+      "bank_accounts": {
+        "view": "View employees' bank accounts, and see an account's number. Each time is recorded.",
+        "manage": "Add, change, and remove employees' bank accounts"
+      }
+    }
+  },
+  "notifications": {
+    "employees": {
+      "contract_ending": {
+        "title": "Contract ending",
+        "body": "{name_en}'s contract ends on {date}.",
+        "preview": "An employee's contract is about to end"
+      },
+      "probation_ending": {
+        "title": "Probation ending",
+        "body": "{name_en}'s probation ends on {date}.",
+        "preview": "An employee's probation is about to end"
+      },
+      "certification_expiring": {
+        "title": "Certificate expiring",
+        "body": "{name_en}'s certificate expires on {date}: {certificate}.",
+        "preview": "An employee's certificate is about to expire"
+      },
+      "own_certification_expiring": {
+        "title": "Your certificate is expiring",
+        "body": "Your certificate expires on {date}: {certificate}.",
+        "preview": "One of your certificates is about to expire"
       }
     }
   }

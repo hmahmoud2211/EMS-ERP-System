@@ -14,6 +14,8 @@ class DirectoryEntry(ResponseSchema):
     id: uuid.UUID
     # Their account, to invite them to an event or delegate an approval to them. Null without one.
     user_id: uuid.UUID | None
+    # `/files/{photo_file_id}/download-url` gives it.
+    photo_file_id: uuid.UUID | None
     full_name_en: str | None
     full_name_ar: str | None
     work_email: str | None

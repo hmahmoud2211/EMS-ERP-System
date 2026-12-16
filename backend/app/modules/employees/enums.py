@@ -37,3 +37,32 @@ class Relationship(StrEnum):
     RELATIVE = "relative"
     FRIEND = "friend"
     OTHER = "other"
+
+
+class QualificationLevel(StrEnum):
+    SECONDARY = "secondary"
+    DIPLOMA = "diploma"
+    BACHELOR = "bachelor"
+    MASTER = "master"
+    DOCTORATE = "doctorate"
+    OTHER = "other"
+
+
+class SkillKind(StrEnum):
+    """A field of engineering, such as SCADA, or something one can do, such as ladder logic."""
+
+    SPECIALIZATION = "specialization"
+    SKILL = "skill"
+
+
+class SkillLevel(StrEnum):
+    BASIC = "basic"
+    INTERMEDIATE = "intermediate"
+    ADVANCED = "advanced"
+    EXPERT = "expert"
+
+
+class AccountNumberType(StrEnum):
+    IBAN = "iban"
+    # The bank's own number, where there is no IBAN.
+    LOCAL = "local"

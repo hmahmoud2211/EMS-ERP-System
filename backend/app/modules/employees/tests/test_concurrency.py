@@ -1,4 +1,4 @@
-"""Races, with real commits on separate connections (D-100).
+"""Races, with real commits on separate connections (D-100, D-101).
 
 These tests commit for real, so they delete what they create. The audit trail stays: it is
 append-only.
@@ -19,15 +19,32 @@ from app.core.config import Settings
 from app.core.exceptions import AppError
 from app.core.permissions import AccessContext, Grant
 from app.core.security import Principal
-from app.modules.employees.models import EmergencyContact, Employee, EmploymentContract
-from app.modules.employees.permissions import CONTRACTS_MANAGE, PERSONAL_DETAILS_MANAGE, UPDATE
+from app.modules.employees.models import (
+    BankAccount,
+    EmergencyContact,
+    Employee,
+    EmploymentContract,
+)
+from app.modules.employees.permissions import (
+    BANK_ACCOUNTS_MANAGE,
+    CONTRACTS_MANAGE,
+    PERSONAL_DETAILS_MANAGE,
+    UPDATE,
+)
+from app.modules.employees.schemas.bank_accounts import BankAccountCreate
 from app.modules.employees.schemas.contracts import ContractCreate
 from app.modules.employees.schemas.personal import EmergencyContactCreate, PersonalDetailsUpdate
+from app.modules.employees.services.bank_accounts import BankAccountService
 from app.modules.employees.services.contracts import ContractService
 from app.modules.employees.services.emergency_contacts import EmergencyContactService
 from app.modules.employees.services.employment import EmploymentService
 from app.modules.employees.services.personal import PersonalDetailsService
-from app.modules.employees.tests.profiles import CONTACT, ProfileFactories, ProfileRecords
+from app.modules.employees.tests.profiles import (
+    BANK_ACCOUNT,
+    CONTACT,
+    ProfileFactories,
+    ProfileRecords,
+)
 from app.modules.users.interface import User
 from app.shared.services.encryption import secret_box_for
 from app.shared.services.scope import DataScope
@@ -158,3 +175,43 @@ async def test_the_limit_of_contacts_holds(race: Race) -> None:
         of_employee = EmergencyContact.employee_id == race.records.employee_id
         kept = await session.execute(select(EmergencyContact.id).where(of_employee))
         assert len(kept.scalars().all()) == 5
+
+
+async def test_one_account_is_primary_whatever_happens_at_once(
+    race: Race, settings: Settings
+) -> None:
+    employee_id, box = race.records.employee_id, secret_box_for(settings)
+
+    def service(session: AsyncSession) -> BankAccountService:
+        return BankAccountService(session, race.access(BANK_ACCOUNTS_MANAGE), box)
+
+    async def add() -> None:
+        async with race.sessions() as session:
+            await service(session).create(employee_id, BankAccountCreate(**BANK_ACCOUNT))
+
+    async def make_primary(account_id: uuid.UUID) -> None:
+        async with race.sessions() as session:
+            await service(session).make_primary(employee_id, account_id, 1)
+
+    async def remove(account_id: uuid.UUID) -> None:
+        async with race.sessions() as session:
+            await service(session).delete(employee_id, account_id)
+
+    async def accounts() -> list[BankAccount]:
+        async with race.sessions() as session:
+            return await service(session).of(employee_id)
+
+    assert await _outcomes(*(add() for _ in range(3))) == ["done"] * 3
+    first, *others = await accounts()
+    assert [first.is_primary, *(other.is_primary for other in others)] == [True, False, False]
+
+    assert await _outcomes(*(make_primary(other.id) for other in others)) == ["done", "done"]
+    second, *others = await accounts()
+    assert second.id != first.id
+    assert [other.is_primary for other in others] == [False, False]
+
+    # Whichever is removed first, the one that stays is primary.
+    refused = "employees.primary_bank_account"
+    outcomes = await _outcomes(*(remove(each.id) for each in (second, *others)))
+    assert outcomes in (["done", "done", refused], ["done", "done", "done"])
+    assert all(each.is_primary for each in await accounts())

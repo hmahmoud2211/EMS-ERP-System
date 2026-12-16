@@ -12,18 +12,25 @@ from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.employees import permissions
-from app.modules.employees.models import Employee, EmploymentContract, EmploymentType
+from app.modules.employees.models import (
+    BankAccount,
+    Employee,
+    EmployeeSkill,
+    EmploymentContract,
+    EmploymentType,
+    Skill,
+)
 from app.modules.employees.routers import ROUTERS
 from app.modules.employees.tests.api import set_status
 from app.modules.employees.tests.conftest import ALL_PERMISSIONS
 from app.modules.employees.tests.endpoints import (
-    CONTACTS,
-    CONTRACTS,
     EMPLOYEES,
     ENDPOINTS,
     LISTS,
     ONBOARDINGS,
+    OWN_ENDPOINTS,
     OWNED,
+    PARTS,
     RECORD_ENDPOINTS,
     TYPES,
     StaffEndpoint,
@@ -32,7 +39,7 @@ from app.modules.employees.tests.endpoints import (
 )
 from app.modules.employees.tests.factories import StaffRecords
 from app.modules.employees.tests.profiles import ProfileRecords
-from app.shared.services.scope import DataScope
+from app.shared.services.scope import DataScope, Reach
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_with
 from tests.support.api import declared_routes, endpoint_id, error_code, field_errors, send
 
@@ -56,18 +63,25 @@ async def make_possible(
     """Some requests are valid only from another state than the fixtures'."""
     if endpoint.path.endswith("/reinstate"):
         await set_status(session, records.employee_id, "suspended")
-    elif endpoint.path.startswith(TYPES) and endpoint.path.endswith("/activate"):
-        chosen = EmploymentType.id == records.employment_type_id
-        await session.execute(update(EmploymentType).where(chosen).values(status="inactive"))
+    elif endpoint.path.endswith("/activate"):
+        model = EmploymentType if endpoint.path.startswith(TYPES) else Skill
+        await session.execute(update(model).values(status="inactive"))
+        await session.commit()
+    elif endpoint.path.endswith("/make-primary"):
+        await session.execute(update(BankAccount).values(is_primary=False))
         await session.commit()
     elif endpoint.name == f"DELETE {TYPES}/{{id}}":
         await session.delete(await session.get_one(EmploymentContract, records.contract_id))
         await session.commit()
+    elif (endpoint.method, endpoint.resource) in {("DELETE", "skill"), ("POST", "employee_skill")}:
+        await session.delete(await session.get_one(EmployeeSkill, records.employee_skill_id))
+        await session.commit()
 
 
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
-    assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 31
+    table = [*ENDPOINTS, *OWN_ENDPOINTS]
+    assert {e.route: e.permission for e in table} == declared_routes(ROUTERS)
+    assert (len(ENDPOINTS), len(OWN_ENDPOINTS)) == (60, 5)
 
 
 @each_endpoint
@@ -140,19 +154,38 @@ async def test_a_narrow_grant_reads_only_its_reach_and_changes_nothing(
     scope: DataScope,
 ) -> None:
     """Without a reach (the caller works nowhere) a narrow grant shows nobody, and nothing of
-    theirs. The employment types belong to no place, so it shows them. Changes need an
+    theirs. The organization's lists belong to no place, so it shows them. Changes need an
     organization-wide grant, whatever the reach (D-072). Reach itself: `test_data_scopes.py`."""
     caller = caller_with(grants, profile_a.organization_id, *ALL_PERMISSIONS, scope=scope)
     response = await send(client, endpoint, caller.headers, profile_a)
     if endpoint.method != "GET":
         assert error_code(response) == (403, "permission_denied")
-    elif endpoint.resource == "employment_type":
+    elif endpoint.resource in {"employment_type", "skill"}:
         assert response.status_code == 200
     elif endpoint.kind == "list" and endpoint.parent is None:
         assert response.status_code == 200
         assert response.json()["items"] == []
     else:
         assert error_code(response) == (404, "not_found")
+
+
+@pytest.mark.parametrize("resource", PARTS)
+async def test_a_narrow_grant_shows_what_belongs_to_the_employees_it_reaches(
+    client: httpx.AsyncClient, grants: GrantTable, profile_a: ProfileRecords, resource: str
+) -> None:
+    caller = Caller(uuid.uuid7(), profile_a.organization_id)
+    url = PARTS[resource].format(parent=profile_a.colleague_id)
+    for reached, status in ((profile_a.colleague_id, 200), (profile_a.employee_id, 404)):
+        reach = Reach(employee_ids=frozenset({reached}))
+        for permission in ALL_PERMISSIONS:
+            grants.grant(
+                caller.user_id,
+                caller.organization_id,
+                permission,
+                scope=DataScope.TEAM,
+                reach=reach,
+            )
+        assert (await client.get(url, headers=caller.headers)).status_code == status
 
 
 @pytest.mark.parametrize("endpoint", LISTS, ids=endpoint_id)
@@ -187,7 +220,7 @@ async def test_cannot_reach_another_organizations_record(
 
     employee = await client.get(f"{EMPLOYEES}/{profile_b.employee_id}", headers=hr_b.headers)
     assert (employee.json()["version"], employee.json()["status"]) == (1, "active")
-    for path, resource in ((CONTRACTS, "contract"), (CONTACTS, "contact")):
+    for resource, path in PARTS.items():
         url = path.format(parent=profile_b.colleague_id)
         (item,) = (await client.get(url, headers=hr_b.headers)).json()["items"]
         assert (item["id"], item["version"]) == (str(profile_b.id_of(resource)), 1)

@@ -14,7 +14,9 @@ class EmployeesError(StrEnum):
     CONTRACT_OVERLAP = "employees.contract_overlap"
     CONTRACT_OUTLASTS_EMPLOYMENT = "employees.contract_outlasts_employment"
     NATIONAL_ID_UNREADABLE = "employees.national_id_unreadable"
-    TOO_MANY_EMERGENCY_CONTACTS = "employees.too_many_emergency_contacts"
+    BANK_ACCOUNT_UNREADABLE = "employees.bank_account_unreadable"
+    PRIMARY_BANK_ACCOUNT = "employees.primary_bank_account"
+    LIST_FULL = "employees.list_full"
 
 
 _STATUS: dict[EmployeesError, int] = {
@@ -26,7 +28,9 @@ _STATUS: dict[EmployeesError, int] = {
     EmployeesError.CONTRACT_OVERLAP: 409,
     EmployeesError.CONTRACT_OUTLASTS_EMPLOYMENT: 409,
     EmployeesError.NATIONAL_ID_UNREADABLE: 409,
-    EmployeesError.TOO_MANY_EMERGENCY_CONTACTS: 409,
+    EmployeesError.BANK_ACCOUNT_UNREADABLE: 409,
+    EmployeesError.PRIMARY_BANK_ACCOUNT: 409,
+    EmployeesError.LIST_FULL: 409,
 }
 
 

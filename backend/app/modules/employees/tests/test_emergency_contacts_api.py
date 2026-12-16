@@ -51,7 +51,7 @@ async def test_there_are_five_at_most(contacts: Contacts) -> None:
     for _ in range(MAX_EMERGENCY_CONTACTS):
         last = await contacts.add()
         assert last.status_code == 201, last.text
-    refused = (409, "employees.too_many_emergency_contacts")
+    refused = (409, "employees.list_full")
     assert error_code(await contacts.add()) == refused
 
     url = f"{contacts.url}/{last.json()['id']}"

@@ -11,14 +11,15 @@ from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.permissions import AccessContext
 from app.modules.employees.models import PersonalDetails
-from app.modules.employees.schemas.personal import PersonalDetailsInput, PersonalDetailsUpdate
+from app.modules.employees.schemas.personal import ContactDetailsUpdate, PersonalDetailsInput
 from app.modules.employees.services.base import CONSTRAINTS, EmployeeServiceBase
-from app.modules.employees.services.national_ids import open_national_id, seal_national_id
+from app.modules.employees.services.own import OwnRecord
+from app.modules.employees.services.sealed import NATIONAL_ID
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.audit import record_event
 from app.shared.services.encryption import SecretBox
 from app.shared.services.integrity import guarded_write
-from app.shared.services.records import apply, found
+from app.shared.services.records import apply
 from app.shared.services.versioning import ensure_version
 
 # Anything earlier is a typing mistake.
@@ -32,35 +33,39 @@ def _check_birth(day: date | None) -> None:
 
 
 class PersonalDetailsService(EmployeeServiceBase):
-    def __init__(self, session: AsyncSession, access: AccessContext, box: SecretBox) -> None:
+    def __init__(
+        self, session: AsyncSession, access: AccessContext | OwnRecord, box: SecretBox
+    ) -> None:
         super().__init__(session, access)
         self.box = box
         self.records = RecordRepository(session, PersonalDetails, self.scope.organization_id)
 
     async def details(self, employee_id: uuid.UUID) -> PersonalDetails:
         """An empty record, not saved, for an employee with none."""
-        await self.get(employee_id)
+        await self.ensure_reached(employee_id)
         return await self._recorded(employee_id) or PersonalDetails(version=0)
 
     async def national_id(self, employee_id: uuid.UUID) -> str | None:
-        await self.get(employee_id)
+        await self.ensure_reached(employee_id)
         details = await self._recorded(employee_id)
-        number = open_national_id(self.box, details) if details is not None else None
-        if number is not None:
-            record_event(
-                self.session,
-                "employees.personal_details.national_id_viewed",
-                organization_id=self.scope.organization_id,
-                entity_type="employees.personal_details",
-                entity_id=employee_id,
-            )
-            await self.session.commit()
+        if details is None or details.national_id_sealed is None:
+            return None
+        number = NATIONAL_ID.open(self.box, employee_id, details.national_id_sealed)
+        record_event(
+            self.session,
+            "employees.personal_details.national_id_viewed",
+            organization_id=self.scope.organization_id,
+            entity_type="employees.personal_details",
+            entity_id=employee_id,
+        )
+        await self.session.commit()
         return number
 
     async def update(
-        self, employee_id: uuid.UUID, payload: PersonalDetailsUpdate
+        self, employee_id: uuid.UUID, payload: ContactDetailsUpdate
     ) -> PersonalDetails:
-        found(await self.repository.lock(employee_id))
+        """Any field, or only the contact details, which everyone may change of their own."""
+        await self.lock(employee_id)
         details = await self._recorded(employee_id)
         ensure_version(details.version if details is not None else 0, payload.version)
         details = await self._write(employee_id, details, payload.changes())
@@ -82,7 +87,7 @@ class PersonalDetailsService(EmployeeServiceBase):
         if "national_id" in changes:
             number = changes.pop("national_id")
             changes["national_id_sealed"] = (
-                None if number is None else seal_national_id(self.box, employee_id, number)
+                None if number is None else NATIONAL_ID.seal(self.box, employee_id, number)
             )
         if details is None:
             details = PersonalDetails(

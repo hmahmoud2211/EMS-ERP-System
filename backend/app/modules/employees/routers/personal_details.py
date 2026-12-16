@@ -4,16 +4,15 @@ Restricted data (SECURITY §7): the app keeps none of it on the device.
 """
 
 import uuid
-from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter
 
 from app.core.database import DbSession
 from app.core.permissions import AccessContext
-from app.core.resources import Resources
 from app.modules.employees.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
+    Box,
     CanManagePersonalDetails,
     CanViewNationalId,
     CanViewPersonalDetails,
@@ -24,16 +23,9 @@ from app.modules.employees.schemas.personal import (
     PersonalDetailsUpdate,
 )
 from app.modules.employees.services.personal import PersonalDetailsService
-from app.shared.services.encryption import SecretBox, secret_box_for
+from app.shared.services.encryption import SecretBox
 
 router = APIRouter(prefix="/employees/{employee_id}", tags=TAGS)
-
-
-def _box(resources: Resources) -> SecretBox:
-    return secret_box_for(resources.settings)
-
-
-Box = Annotated[SecretBox, Depends(_box)]
 
 
 def _service(session: DbSession, access: AccessContext, box: SecretBox) -> PersonalDetailsService:

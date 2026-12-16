@@ -16,6 +16,8 @@ from app.modules.organizations.interface import (
 from app.shared.schemas.base import ActionRequest, RequestSchema, ResponseSchema, UpdateSchema
 from app.shared.schemas.fields import Code, Email, Name, Phone
 
+_PHOTO = "The caller's upload for `employees.photo`"
+
 
 class EmployeeCreate(RequestSchema):
     """At least one name is required. The team and position must belong to the department."""
@@ -31,6 +33,7 @@ class EmployeeCreate(RequestSchema):
     job_position_id: uuid.UUID | None = None
     manager_employee_id: uuid.UUID | None = None
     user_id: uuid.UUID | None = Field(default=None, description="The person's internal account")
+    photo_file_id: uuid.UUID | None = Field(default=None, description=_PHOTO)
     is_department_head: bool = False
     is_team_lead: bool = False
     joined_on: date
@@ -61,6 +64,7 @@ class EmployeeUpdate(UpdateSchema):
     job_position_id: uuid.UUID | None = None
     manager_employee_id: uuid.UUID | None = None
     user_id: uuid.UUID | None = None
+    photo_file_id: uuid.UUID | None = Field(default=None, description=_PHOTO)
     is_department_head: bool | None = None
     is_team_lead: bool | None = None
     joined_on: date | None = None
@@ -95,6 +99,7 @@ class EmployeeRead(EmployeeSummary):
     job_position: JobPositionSummary | None
     manager: EmployeeSummary | None
     user_id: uuid.UUID | None
+    photo_file_id: uuid.UUID | None
     is_department_head: bool
     is_team_lead: bool
     joined_on: date

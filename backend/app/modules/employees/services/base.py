@@ -5,9 +5,11 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import AppError, ErrorCode
 from app.core.permissions import AccessContext
 from app.modules.employees.models import Employee
 from app.modules.employees.repositories.employees import EmployeeRepository
+from app.modules.employees.services.own import OwnRecord
 from app.shared.services.records import found, record_scope
 
 # Constraint name -> request field, for violations reported by the database.
@@ -27,13 +29,23 @@ CONSTRAINTS: Final = {
 
 
 class EmployeeServiceBase:
-    def __init__(self, session: AsyncSession, access: AccessContext) -> None:
+    def __init__(self, session: AsyncSession, access: AccessContext | OwnRecord) -> None:
         self.session = session
-        self.scope = record_scope(access)
+        self.scope = access.scope if isinstance(access, OwnRecord) else record_scope(access)
+        self.user_id = access.principal.user_id
         self.repository = EmployeeRepository(session, self.scope)
 
     async def get(self, employee_id: uuid.UUID) -> Employee:
         return found(await self.repository.get(employee_id))
+
+    async def ensure_reached(self, employee_id: uuid.UUID) -> None:
+        """For reading what belongs to the employee: `404` when the caller can't reach them."""
+        if not await self.repository.reaches(employee_id):
+            raise AppError(ErrorCode.NOT_FOUND)
+
+    async def lock(self, employee_id: uuid.UUID) -> Employee:
+        """For changing what belongs to the employee: one change at a time."""
+        return found(await self.repository.lock(employee_id))
 
     async def _committed(self, employee_id: uuid.UUID) -> Employee:
         await self.session.commit()

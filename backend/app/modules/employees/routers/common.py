@@ -4,9 +4,13 @@ from typing import Annotated, Any
 
 from fastapi import Depends
 
+from app.core.database import DbSession
 from app.core.exceptions import error_responses
-from app.core.permissions import AccessContext, require_permission
+from app.core.permissions import AccessContext, Member, require_membership, require_permission
+from app.core.resources import Resources
 from app.modules.employees import permissions
+from app.modules.employees.services.own import OwnRecord, own_record
+from app.shared.services.encryption import SecretBox, secret_box_for
 
 TAGS: list[str | Any] = ["employees"]
 CONFLICT_RESPONSES = error_responses(409)
@@ -32,3 +36,29 @@ CanManagePersonalDetails = Annotated[
 CanViewNationalId = Annotated[
     AccessContext, Depends(require_permission(permissions.NATIONAL_ID_VIEW))
 ]
+CanViewBankAccounts = Annotated[
+    AccessContext, Depends(require_permission(permissions.BANK_ACCOUNTS_VIEW))
+]
+CanManageBankAccounts = Annotated[
+    AccessContext, Depends(require_permission(permissions.BANK_ACCOUNTS_MANAGE))
+]
+CanManageSkills = Annotated[AccessContext, Depends(require_permission(permissions.SKILLS_MANAGE))]
+
+
+async def _own(
+    session: DbSession,
+    member: Annotated[Member, Depends(require_membership(permissions.MODULE_ID))],
+) -> OwnRecord:
+    return await own_record(session, member)
+
+
+# The signed-in person's own record, with no permission (PERMISSIONS §6.2).
+Own = Annotated[OwnRecord, Depends(_own)]
+
+
+def _box(resources: Resources) -> SecretBox:
+    return secret_box_for(resources.settings)
+
+
+# What seals and opens national IDs and account numbers.
+Box = Annotated[SecretBox, Depends(_box)]

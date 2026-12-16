@@ -8,12 +8,21 @@ import uuid
 from datetime import date
 from typing import Final
 
-from sqlalchemy import CheckConstraint, ColumnElement, Index, String, UniqueConstraint, false
+from sqlalchemy import (
+    CheckConstraint,
+    ColumnElement,
+    Index,
+    String,
+    UniqueConstraint,
+    false,
+)
 from sqlalchemy.dialects.postgresql import ExcludeConstraint
 from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 from sqlalchemy.sql import func, literal_column
 
+from app.modules.employees.models.papers import PapersMixin
+from app.modules.employees.models.reminders import REMIND_DAYS_RANGE, RemindersMixin
 from app.modules.organizations.interface import RecordStatus
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
@@ -68,10 +77,20 @@ def _no_overlap() -> ExcludeConstraint:
 
 
 class EmploymentContract(
-    UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, VersionMixin, Base
+    UuidPrimaryKeyMixin,
+    TenantMixin,
+    PapersMixin,
+    RemindersMixin,
+    AuthoredMixin,
+    TimestampMixin,
+    VersionMixin,
+    Base,
 ):
     __tablename__ = "employment_contracts"
-    __audit__ = AuditPolicy("employees.contract")
+    # The job's own bookkeeping isn't a change of the contract.
+    __audit__ = AuditPolicy(
+        "employees.contract", ignored=frozenset({"end_reminded_for", "probation_reminded_for"})
+    )
 
     employee_id: Mapped[uuid.UUID]
     employment_type_id: Mapped[uuid.UUID]
@@ -84,6 +103,9 @@ class EmploymentContract(
     ended_on: Mapped[date | None]
     probation_ends_on: Mapped[date | None]
     notice_days: Mapped[int | None]
+    # The agreed end and the end of the probation that were last reminded of.
+    end_reminded_for: Mapped[date | None]
+    probation_reminded_for: Mapped[date | None]
 
     employment_type: Mapped[EmploymentType] = relationship(
         primaryjoin=lambda: EmploymentType.id == foreign(EmploymentContract.employment_type_id),
@@ -114,4 +136,5 @@ class EmploymentContract(
         CheckConstraint("probation_ends_on >= starts_on", name="probation_after_start"),
         CheckConstraint("probation_ends_on <= ends_on", name="probation_by_agreed_end"),
         between("notice_days", NOTICE_DAYS_RANGE),
+        between("remind_days_before", REMIND_DAYS_RANGE),
     )

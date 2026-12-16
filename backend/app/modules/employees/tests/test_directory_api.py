@@ -20,6 +20,7 @@ ENTRY_FIELDS = {
     "work_phone",
     "department",
     "job_position",
+    "photo_file_id",
 }
 
 

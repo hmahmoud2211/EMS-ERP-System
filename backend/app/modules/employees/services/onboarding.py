@@ -48,7 +48,8 @@ class OnboardingService(EmployeeServiceBase):
                 with errors_under("personal_details"):
                     await details.add(employee.id, payload.personal_details)
             contacts = EmergencyContactService(self.session, personal)
-            contacts.add(employee.id, payload.emergency_contacts)
+            for contact in payload.emergency_contacts:
+                await contacts.add(employee.id, contact)
         await emit(
             self.session,
             EMPLOYEE_ONBOARDED,

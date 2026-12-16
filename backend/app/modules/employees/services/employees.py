@@ -13,10 +13,20 @@ from typing import Any, Final
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.modules.employees.exceptions import EmployeesError, employees_error
-from app.modules.employees.models import EmergencyContact, Employee, PersonalDetails
+from app.modules.employees.models import (
+    BankAccount,
+    Certification,
+    EmergencyContact,
+    Employee,
+    EmployeeSkill,
+    Experience,
+    PersonalDetails,
+    Qualification,
+)
 from app.modules.employees.schemas.employees import EmployeeCreate, EmployeeUpdate
 from app.modules.employees.services.accounts import check_account
 from app.modules.employees.services.base import CONSTRAINTS, EmployeeServiceBase
+from app.modules.employees.services.files import PHOTO, delete_with_papers, take_files
 from app.modules.employees.services.placement import PLACEMENT_FIELDS, check_placement
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.integrity import delete_unreferenced, guarded_write
@@ -25,6 +35,16 @@ from app.shared.services.records import ReferenceCheck, apply, ensure_named, mer
 from app.shared.services.versioning import ensure_version
 
 NAMES: Final = ("full_name_en", "full_name_ar")
+# What goes with an employee's record when it is deleted.
+PARTS: Final[tuple[Any, ...]] = (
+    PersonalDetails,
+    EmergencyContact,
+    BankAccount,
+    Qualification,
+    Certification,
+    Experience,
+    EmployeeSkill,
+)
 
 
 def _validation_error(field: str, code: FieldErrorCode) -> AppError:
@@ -58,7 +78,8 @@ class EmployeeService(EmployeeServiceBase):
         await check_placement(self.session, self.scope, values, changed=PLACEMENT_FIELDS)
         await self._check_manager(None, values["manager_employee_id"])
         await check_account(self.session, values["user_id"])
-        employee = Employee(organization_id=self.scope.organization_id, **values)
+        employee = Employee(id=uuid.uuid7(), organization_id=self.scope.organization_id, **values)
+        await self._take_photo(employee, values["photo_file_id"])
         async with guarded_write(self.session, CONSTRAINTS):
             self.session.add(employee)
         return employee
@@ -81,6 +102,8 @@ class EmployeeService(EmployeeServiceBase):
             await self._check_manager(employee.id, manager_id)
         if changes.get("user_id", employee.user_id) != employee.user_id:
             await check_account(self.session, changes["user_id"])
+        if "photo_file_id" in changes:
+            await self._take_photo(employee, changes["photo_file_id"])
         async with guarded_write(self.session, CONSTRAINTS):
             apply(employee, changes)
         return await self._committed(employee.id)
@@ -88,16 +111,30 @@ class EmployeeService(EmployeeServiceBase):
     async def delete(self, employee_id: uuid.UUID) -> None:
         """Deletes a record nothing refers to, such as one created by mistake.
 
-        Otherwise the employment is ended instead, which keeps the history. Their personal details
-        and emergency contacts are part of the record and go with it; a contract doesn't.
+        Otherwise the employment is ended instead, which keeps the history. What else HR recorded
+        about them is part of the record and goes with it; a contract doesn't.
         """
         employee = await self.get(employee_id)
-        for model in (PersonalDetails, EmergencyContact):
-            parts = RecordRepository(self.session, model, employee.organization_id)
+        for model in PARTS:
+            parts: RecordRepository[Any] = RecordRepository(
+                self.session, model, employee.organization_id
+            )
             for part in await parts.all(model.employee_id == employee_id):
-                await self.session.delete(part)
+                await delete_with_papers(self.session, part)
+        await self._take_photo(employee, None)
         await delete_unreferenced(self.session, employee)
         await self.session.commit()
+
+    async def _take_photo(self, employee: Employee, file_id: uuid.UUID | None) -> None:
+        file_ids = [file_id] if file_id is not None else []
+        await take_files(
+            self.session,
+            employee,
+            "photo_file_id",
+            file_ids,
+            purpose=PHOTO,
+            uploaded_by=self.user_id,
+        )
 
     async def _check_manager(
         self, employee_id: uuid.UUID | None, manager_id: uuid.UUID | None

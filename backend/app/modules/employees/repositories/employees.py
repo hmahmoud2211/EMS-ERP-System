@@ -7,6 +7,7 @@ each, and a depth limit that stops a corrupted chain.
 
 import uuid
 from collections.abc import Sequence
+from typing import Any
 
 from sqlalchemy import Select, exists, literal, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -61,6 +62,12 @@ class EmployeeRepository:
             .execution_options(populate_existing=True)
         )
         return (await self.session.execute(statement)).scalar_one_or_none()
+
+    async def reaches(self, employee_id: uuid.UUID, *conditions: Any) -> bool:
+        """Whether the employee is within the scope, and meets the conditions."""
+        statement = self.scoped().where(Employee.id == employee_id, *conditions)
+        found = await self.session.execute(statement.with_only_columns(Employee.id))
+        return found.scalar_one_or_none() is not None
 
     async def lock(self, employee_id: uuid.UUID) -> Employee | None:
         """The record without its summaries, which nobody else changes until the transaction ends.

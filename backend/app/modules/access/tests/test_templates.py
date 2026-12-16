@@ -55,7 +55,11 @@ STAFF_ADMIN: Final = (
 )
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
-RESTRICTED_PROFILE_VIEWS: Final = ("employees.personal_details.view", "employees.national_id.view")
+RESTRICTED_PROFILE_VIEWS: Final = (
+    "employees.personal_details.view",
+    "employees.national_id.view",
+    "employees.bank_accounts.view",
+)
 AUDIT_VIEWS: Final = ("audit.view", "audit.security_events.view", "audit.login_history.view")
 SETTINGS_ADMIN: Final = (
     "settings.view",
@@ -152,8 +156,10 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CONTRACTS_VIEW,
             CONTRACTS_MANAGE,
             "employees.employment_types.manage",
+            "employees.skills.manage",
             *RESTRICTED_PROFILE_VIEWS,
             "employees.personal_details.manage",
+            "employees.bank_accounts.manage",
             "audit.view",
             "approvals.workflows.view",
             "approvals.delegations.manage",
