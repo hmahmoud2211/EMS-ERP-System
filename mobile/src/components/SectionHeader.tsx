@@ -7,8 +7,9 @@ import { AppText } from './AppText';
 
 export interface SectionHeaderProps {
   title: string;
-  /** One low-emphasis action at the end edge, such as "See all". */
-  action?: { label: string; onPress: () => void };
+  /** One low-emphasis action at the end edge, such as "See all"; `accessibilityLabel` says what
+   * it is about where the label alone wouldn't, such as "Add". */
+  action?: { label: string; accessibilityLabel?: string; onPress: () => void };
 }
 
 /** The heading of a group of rows, cards, or fields. */
@@ -19,7 +20,7 @@ export function SectionHeader({ title, action }: SectionHeaderProps) {
       <AppText variant="subtitle" accessibilityRole="header" style={styles.title}>
         {title}
       </AppText>
-      {action && <AppButton label={action.label} onPress={action.onPress} variant="tertiary" />}
+      {action && <AppButton {...action} variant="tertiary" />}
     </View>
   );
 }

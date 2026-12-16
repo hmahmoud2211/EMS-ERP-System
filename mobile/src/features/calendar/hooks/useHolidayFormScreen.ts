@@ -1,10 +1,9 @@
-import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import type { ActionItem } from '@/components';
-import { useRecordAction } from '@/hooks/useRecordAction';
+import { useDeleteAction } from '@/hooks/useDeleteAction';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { useLocalizedName } from '@/localization';
+import { goBack } from '@/navigation/goBack';
 
 import { type HolidayCreate, holidaysApi } from '../api/workCalendarsApi';
 import { createHolidaySchema, type HolidayValues } from '../schemas/workCalendarSchemas';
@@ -22,9 +21,7 @@ export function useHolidayFormScreen() {
   const { t } = useTranslation();
   const name = useLocalizedName();
   const calendarId = useWorkCalendarId();
-  const { holidayId = '' } = useLocalSearchParams<{ holidayId?: string }>();
   const api = holidaysApi(calendarId);
-  const remove = useRecordAction((id: string) => api.remove(id), AFTER_WORK_CALENDAR_CHANGE);
   const form = useRecordForm({
     param: 'holidayId',
     permissions: { create: MANAGE, update: MANAGE },
@@ -47,28 +44,13 @@ export function useHolidayFormScreen() {
     },
   });
   const { record } = form;
-  const askToDelete = async () => {
-    const worked = await remove.run({
-      send: holidayId,
-      confirm: {
-        title: t('records.confirm.deleteTitle', { name: name(record?.name_en, record?.name_ar) }),
-        message: t('calendar.holidays.deleteMessage'),
-        confirmLabel: t('actions.delete'),
-        destructive: true,
-      },
-      done: t('records.done.deleted'),
-    });
-    if (worked && router.canGoBack()) router.back();
-  };
-  const actions: ActionItem[] = record
-    ? [
-        {
-          key: 'delete',
-          label: t('actions.delete'),
-          icon: 'delete-outline',
-          onPress: () => void askToDelete(),
-        },
-      ]
-    : [];
+  const actions = useDeleteAction({
+    send: api.remove,
+    refresh: AFTER_WORK_CALENDAR_CHANGE,
+    record,
+    name: name(record?.name_en, record?.name_ar),
+    message: t('calendar.holidays.deleteMessage'),
+    onDeleted: goBack,
+  });
   return { screen: { ...form.screen, actions }, control: form.form.control };
 }

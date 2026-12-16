@@ -1,6 +1,6 @@
 import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
 import type { TFunction } from 'i18next';
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 import type { DefaultValues, FieldValues, Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -8,6 +8,7 @@ import type { z } from 'zod';
 
 import { useToast } from '@/components';
 import type { TranslationKey } from '@/localization';
+import { goBack } from '@/navigation/goBack';
 import { usePermissions } from '@/permissions';
 import { useApiForm } from '@/validation/useApiForm';
 
@@ -21,8 +22,11 @@ export interface RecordFormOptions<
 > {
   /** The route parameter holding the edited record's id; absent on `/new`. */
   param: string;
-  /** The grant to create, and the one to edit (they may be the same). */
-  permissions: { create: string; update: string };
+  /** Instead, the id of a record the route doesn't name, such as one of the user's own. */
+  id?: string;
+  /** The grant to create, and the one to edit (they may be the same); null for a record of the
+   * user's own, which needs none. */
+  permissions: { create: string; update: string } | null;
   useRecord: (id: string, enabled: boolean) => UseQueryResult<Read>;
   send: {
     create: (body: Body) => Promise<Read>;
@@ -45,10 +49,6 @@ export interface RecordFormOptions<
   onSaved?: (record: Read, created: boolean) => void;
 }
 
-function goBack() {
-  if (router.canGoBack()) router.back();
-}
-
 /**
  * One record's create-or-edit form (Rule §14): the route says which, the record loads into the
  * fields, and saving sends the fields with the record's version (API_CONVENTIONS §8).
@@ -60,9 +60,10 @@ export function useRecordForm<Read extends { version: number }, Values extends F
   const toast = useToast();
   const { can } = usePermissions();
   const params = useLocalSearchParams<Record<string, string>>();
-  const id = params[options.param] ?? '';
+  const id = options.id ?? params[options.param] ?? '';
   const editing = id !== '';
-  const allowed = can(editing ? options.permissions.update : options.permissions.create);
+  const { permissions } = options;
+  const allowed = permissions === null || can(permissions[editing ? 'update' : 'create']);
   const record = options.useRecord(id, editing && allowed);
   const create = useStepUpMutation(options.send.create, options.refresh);
   const update = useStepUpMutation(
@@ -80,7 +81,7 @@ export function useRecordForm<Read extends { version: number }, Values extends F
     values,
     apiFields: options.apiFields,
   });
-  const onSaved = options.onSaved ?? goBack;
+  const onSaved = options.onSaved ?? (() => goBack());
   const save = submitWith(async (input) => {
     const body = options.toBody(input, record.data);
     if (record.data) {

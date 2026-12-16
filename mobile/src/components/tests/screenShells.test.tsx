@@ -4,7 +4,7 @@ import { fireEvent, renderRouter, screen } from 'expo-router/testing-library';
 import type { ReactElement } from 'react';
 
 import type { DataListQuery } from '@/api';
-import { AppText, FormScreen, HubScreen, ListScreen } from '@/components';
+import { AppText, FormScreen, HubScreen, ListScreen, StepsScreen } from '@/components';
 import { I18nProvider } from '@/localization';
 import { ThemeProvider } from '@/theme';
 import { createTestQueryClient } from '@tests/utils/renderWithProviders';
@@ -159,5 +159,56 @@ describe('HubScreen', () => {
     );
     expect(await screen.findByText(DENIED)).toBeOnTheScreen();
     expect(screen.queryByText('What happened.')).not.toBeOnTheScreen();
+  });
+});
+
+describe('StepsScreen', () => {
+  const steps = [
+    { key: 'who', title: 'Who', content: <AppText>Name</AppText> },
+    { key: 'where', title: 'Where', content: <AppText>Branch</AppText> },
+  ];
+  const base = {
+    title: 'New record',
+    allowed: true,
+    steps,
+    onBack: jest.fn(),
+    onNext: jest.fn(),
+    finishLabel: 'Create',
+    sending: false,
+  };
+
+  it('starts with the first step, with Next and no way back', async () => {
+    await renderInStack(<StepsScreen {...base} current={0} />);
+    expect(await screen.findByText('Name')).toBeOnTheScreen();
+    expect(screen.getByRole('progressbar', { name: 'Step 1 of 2: Who' })).toHaveAccessibilityValue({
+      min: 1,
+      max: 2,
+      now: 1,
+    });
+    await fireEvent.press(screen.getByRole('button', { name: 'Next' }));
+    expect(base.onNext).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('button', { name: 'Back' })).not.toBeOnTheScreen();
+  });
+
+  it('keeps the other steps, out of sight, and ends with what it does', async () => {
+    await renderInStack(<StepsScreen {...base} current={1} formError="The code is taken." />);
+    expect(await screen.findByText('Branch')).toBeOnTheScreen();
+    expect(screen.queryByText('Name')).not.toBeOnTheScreen();
+    expect(screen.getByText('Name', { includeHiddenElements: true })).toBeTruthy();
+    expect(screen.getByText('The code is taken.')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Back' }));
+    expect(base.onBack).toHaveBeenCalledTimes(1);
+    expect(screen.getByRole('button', { name: 'Create' })).toBeOnTheScreen();
+  });
+
+  it('can’t go back while it sends, and shows nothing without the grant', async () => {
+    const view = await renderInStack(<StepsScreen {...base} current={1} sending />);
+    expect(await screen.findByRole('button', { name: 'Back' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Create' })).toBeDisabled();
+    await view.unmount();
+
+    await renderInStack(<StepsScreen {...base} current={0} allowed={false} />);
+    expect(await screen.findByText(DENIED)).toBeOnTheScreen();
+    expect(screen.queryByText('Name')).not.toBeOnTheScreen();
   });
 });

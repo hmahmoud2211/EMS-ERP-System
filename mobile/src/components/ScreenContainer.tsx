@@ -1,6 +1,12 @@
 import { Stack } from 'expo-router';
-import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
+import { type ReactNode, useEffect, useRef } from 'react';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  type ScrollViewInstance,
+  View,
+} from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { createStyles } from '@/theme';
@@ -11,6 +17,8 @@ export interface ScreenContainerProps {
   children: ReactNode;
   /** Scrolls the content; forms and long details need it. */
   scroll?: boolean;
+  /** A new value scrolls the content back to the top, such as a form's next step. */
+  scrollKey?: string | number;
   /** Centers the content, for sign-in and for full-screen states. */
   centered?: boolean;
   /** A tab's screen: the tab bar already keeps clear of the bottom edge. */
@@ -35,12 +43,15 @@ const UNDER_HEADER_EDGES = ['bottom', 'left', 'right'] as const;
 export function ScreenContainer({
   children,
   scroll = false,
+  scrollKey,
   centered = false,
   inTabs = false,
   footer,
   title,
 }: ScreenContainerProps) {
   const styles = useStyles();
+  const scroller = useRef<ScrollViewInstance>(null);
+  useEffect(() => scroller.current?.scrollTo({ y: 0, animated: false }), [scrollKey]);
   const content = centered ? [styles.content, styles.centered] : styles.content;
   return (
     <SafeAreaView
@@ -54,7 +65,11 @@ export function ScreenContainer({
       >
         <OfflineBanner />
         {scroll ? (
-          <ScrollView contentContainerStyle={content} keyboardShouldPersistTaps="handled">
+          <ScrollView
+            ref={scroller}
+            contentContainerStyle={content}
+            keyboardShouldPersistTaps="handled"
+          >
             {children}
           </ScrollView>
         ) : (

@@ -162,6 +162,19 @@ describe('SectionHeader and FormSection', () => {
     await fireEvent.press(screen.getByRole('button', { name: 'See all' }));
     expect(onPress).toHaveBeenCalledTimes(1);
   });
+
+  it('says which group its action belongs to, when several have the same one', async () => {
+    const onPress = jest.fn();
+    await renderWithProviders(
+      <SectionHeader
+        title="Skills"
+        action={{ label: 'Add', accessibilityLabel: 'Add a skill', onPress }}
+      />,
+    );
+    expect(screen.getByText('Add')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Add a skill' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe('IdentityHeader', () => {
