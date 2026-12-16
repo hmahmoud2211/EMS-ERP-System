@@ -105,7 +105,8 @@ class ObjectStorage:
         )
 
     def download_url(self, key: str, file_name: str, content_type: str) -> str:
-        """Always a download, never shown inline (SECURITY §11)."""
+        """Always a download, never shown inline, and kept by no cache on the way or on the device
+        (SECURITY §11)."""
         return self._public.generate_presigned_url(
             "get_object",
             Params={
@@ -113,6 +114,7 @@ class ObjectStorage:
                 "Key": key,
                 "ResponseContentDisposition": content_disposition(file_name),
                 "ResponseContentType": content_type,
+                "ResponseCacheControl": "private, no-store",
             },
             ExpiresIn=URL_SECONDS,
         )

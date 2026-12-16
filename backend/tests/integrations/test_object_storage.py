@@ -61,6 +61,7 @@ async def test_a_download_url_always_saves_the_file_under_its_name(
         assert (await client.put(url, content=b"replaced")).status_code == 403
     assert (response.status_code, response.content) == (200, PDF_BYTES)
     assert response.headers["content-type"] == PDF
+    assert response.headers["cache-control"] == "private, no-store"
     assert response.headers["content-disposition"] == (
         "attachment; filename=\"_____ 1.pdf\"; filename*=UTF-8''"
         "%D8%AA%D9%82%D8%B1%D9%8A%D8%B1%201.pdf"
