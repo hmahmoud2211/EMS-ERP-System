@@ -1,6 +1,6 @@
 # Phase 2 Gate Report: Shared Business Infrastructure
 
-> **Status:** **Waiting for the owner's sign-off (§7).** Every acceptance criterion in DEVELOPMENT_ROADMAP §5 is met, with the evidence below. Phase 3 doesn't start before the sign-off.
+> **Status:** **Signed off by the owner on 2026-12-16.** Every acceptance criterion in DEVELOPMENT_ROADMAP §5 is met, with the evidence below. The six Phase 2 modules are on by default, and Phase 3 has started. The open items in §6 stay open.
 > **Date:** 2026-12-16 · **Item:** P2-11, on branch `chore/phase-2-gate`
 > **Related:** [DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md) §5 · [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md) · [ACCOUNTING_RULES.md](../ACCOUNTING_RULES.md) §1 · [SECURITY.md](../SECURITY.md) · [DECISIONS.md](../DECISIONS.md) D-087 to D-098
 > **Data:** every record and account shown here is synthetic and labelled as such.
@@ -212,7 +212,7 @@ None of these blocks the gate's criteria. The first group needs an answer before
 
 | Item | What is needed |
 |---|---|
-| Phase 2 sign-off | This gate (§7) |
+| ~~Phase 2 sign-off~~ | Signed off 2026-12-16 (§7) |
 | Q-018, push notifications | Which gateway: Expo's relay (free, a third party) or Apple's and Google's services directly. Until then push stays off, and phones hear nothing while the app is closed. Previews never hold details, either way. |
 | Q-003, the chart of accounts | EMS's own, from its accountant. The one in the demo data is synthetic and not a proposal. |
 | Q-006, the second person | The amount above which a journal entry must be posted by somebody other than its preparer. Until it is set, every entry needs two people. |
@@ -243,6 +243,6 @@ None of these blocks the gate's criteria. The first group needs an answer before
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
-| Owner | | | |
+| Owner | The owner | 2026-12-16 | Signed off; Phase 3 may start |
 
-Signing off means three things: Phase 2 is accepted, the six Phase 2 modules are switched on by default (they are off until their phase passes, MODULE_REGISTRY §5), and Phase 3 (human resources) may start.
+Signing off meant three things: Phase 2 is accepted, the six Phase 2 modules are switched on by default (they were off until their phase passed, MODULE_REGISTRY §5), and Phase 3 (human resources) may start.

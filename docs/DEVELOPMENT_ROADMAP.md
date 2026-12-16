@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 is built and waits for the owner's sign-off ([gate report](gates/PHASE_2_GATE.md)).
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 signed off 2026-12-16 ([gate report](gates/PHASE_2_GATE.md)). Phase 3 is in progress.
 > **Source:** Requirements §36, adjusted for the engineering rules: the web app is deferred (D-012) and the backend is FastAPI (D-011).
 > **Gate rule:** No phase starts until the previous phase meets its acceptance criteria **and** the owner has signed it off (requirements §38 rule 22). Unfinished or unvalidated modules stay behind feature flags (MODULE_REGISTRY §5).
 
@@ -128,7 +128,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | P2-08 | Should | Global search across modules, showing only what the caller may open, with Arabic-aware matching that list searches share. **Done** (D-094) |
 | P2-09 | Must | Finance structures: currencies, exchange rates, fiscal years and periods (locking), chart of accounts and control-account roles, journals, manual journal entries, `finance.interface.post` with I-1 to I-10 tests, analytic accounts, finance partners, cost centers. **Done** (D-095) |
 | P2-10 | Must | Mobile: Requests tab, Notifications tab, documents, calendar, search; admin screens for workflows, request types, forms, sequences, notification types, calendars, cost centers, and finance setup, with journal entries. **Done** (D-096) |
-| P2-11 | Must | Phase gate: all workflow-engine tests, posting invariant tests, screenshots, docs. **Done** (D-097, D-098); the owner's sign-off is pending. |
+| P2-11 | Must | Phase gate: all workflow-engine tests, posting invariant tests, screenshots, docs. **Done** (D-097, D-098); signed off 2026-12-16. |
 
 **Phase 2 acceptance criteria**
 
@@ -138,7 +138,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 - [x] Uploaded files are type-sniffed and size-limited. Access goes only through short-lived URLs. Access is logged.
 - [x] Posting invariants I-1 to I-10 are tested, including concurrent duplicate posting (P2-09).
 - [x] Everything else matches the Phase 1 criteria pattern (permissions, isolation, CI green, simulator verification, docs). The evidence is in the [gate report](gates/PHASE_2_GATE.md).
-- [ ] The owner has signed off.
+- [x] The owner has signed off. *The owner signed off Phase 2 on 2026-12-16.*
 
 ## 6. Phases 3–11: Scope and Acceptance Criteria
 

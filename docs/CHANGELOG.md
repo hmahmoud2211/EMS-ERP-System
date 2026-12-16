@@ -2,6 +2,11 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: Phase 2 signed off
+
+- The owner signed off Phase 2 ([gates/PHASE_2_GATE.md](gates/PHASE_2_GATE.md) §7). The gate report's open items (§6) stay open.
+- **Switched on by default:** approvals, notifications, documents, the calendar, search, and finance. An organization can still switch each one off, and a choice already stored for a flag stays. Push notifications and the malware scan stay off.
+
 ## 2026-12-16: P2-11, the Phase 2 gate
 
 On branch `chore/phase-2-gate` (D-097, D-098). The [gate report](gates/PHASE_2_GATE.md) has the evidence and the screenshots.
