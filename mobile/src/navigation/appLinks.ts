@@ -41,6 +41,17 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     route: (eventId) => ({ pathname: ROUTES.calendarEvent, params: { eventId } }),
   },
   { pattern: /^\/requests\/unassigned$/, route: () => ROUTES.unassignedTasks },
+  // What became of a correction or overtime one asked for.
+  {
+    pattern: new RegExp(`^/attendance/corrections/${ID}$`),
+    route: (correctionId) => ({ pathname: ROUTES.attendanceCorrection, params: { correctionId } }),
+  },
+  {
+    pattern: new RegExp(`^/attendance/overtime/${ID}$`),
+    route: (overtimeId) => ({ pathname: ROUTES.overtimeRequest, params: { overtimeId } }),
+  },
+  // A day of one's own that was closed without a check-out.
+  { pattern: /^\/attendance$/, route: () => ROUTES.attendance },
   { pattern: /^\/calendar$/, route: () => ROUTES.calendar },
 ];
 

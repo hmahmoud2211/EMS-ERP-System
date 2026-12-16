@@ -51,7 +51,17 @@
           "microphonePermission": false
         }
       ],
-      ["expo-sqlite", { "useSQLCipher": true }]
+      ["expo-sqlite", { "useSQLCipher": true }],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Your location is read only as you check in or out, if your organization asks for it. It is compared with its places of work and isn't kept.",
+          "locationAlwaysPermission": false,
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false
+        }
+      ]
     ],
     "scheme": "emserp",
     "locales": {

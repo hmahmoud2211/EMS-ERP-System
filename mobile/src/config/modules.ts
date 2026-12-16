@@ -113,6 +113,18 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'work',
   },
   {
+    id: 'attendance',
+    titleKey: 'modules.attendance.title',
+    icon: 'account-clock-outline',
+    route: ROUTES.attendance,
+    // Everybody checks in and out, and sees their own days (D-104).
+    entryPermissions: [],
+    featureFlag: 'module.attendance',
+    category: 'people',
+    order: 20,
+    placement: 'work',
+  },
+  {
     id: 'users',
     titleKey: 'modules.users.title',
     icon: 'account-multiple-outline',

@@ -81,6 +81,15 @@ jest.mock('expo-network', () => ({
   addNetworkStateListener: jest.fn(() => ({ remove: jest.fn() })),
 }));
 
+// Where the device is comes from native code: allowed, and at a synthetic place, unless a test says.
+jest.mock('expo-location', () => ({
+  Accuracy: { High: 4 },
+  requestForegroundPermissionsAsync: jest.fn(() => Promise.resolve({ granted: true })),
+  getCurrentPositionAsync: jest.fn(() =>
+    Promise.resolve({ coords: { latitude: 30.1, longitude: 31.2, accuracy: 12 } }),
+  ),
+}));
+
 // No test opens a real connection: `tests/utils/liveSocket.ts` answers for the server.
 globalThis.WebSocket = jest.requireActual<typeof import('./tests/utils/fakeWebSocket')>(
   './tests/utils/fakeWebSocket',

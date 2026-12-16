@@ -1,4 +1,5 @@
 import { appLinkRoute } from '../appLinks';
+import { recordRoute } from '../recordRoutes';
 
 const ID = '0199f0a0-0000-7000-8000-000000000001';
 
@@ -36,6 +37,18 @@ describe('links from the API', () => {
     });
   });
 
+  it('opens one’s own attendance, and what one asked for about it', () => {
+    expect(appLinkRoute('/attendance')).toBe('/attendance');
+    expect(appLinkRoute(`/attendance/corrections/${ID}`)).toEqual({
+      pathname: '/attendance/corrections/[correctionId]',
+      params: { correctionId: ID },
+    });
+    expect(appLinkRoute(`/attendance/overtime/${ID}`)).toEqual({
+      pathname: '/attendance/overtime/[overtimeId]',
+      params: { overtimeId: ID },
+    });
+  });
+
   it.each([
     null,
     undefined,
@@ -48,7 +61,23 @@ describe('links from the API', () => {
     `/directory/${ID}/bank-accounts`,
     `/directory/${ID}/contracts/${ID}`,
     '/profile/employment/contact-details',
+    '/attendance/board',
+    `/attendance/corrections/${ID}/edit`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
+  });
+});
+
+describe('the record a request is about', () => {
+  it('opens in its own screen where the app has one', () => {
+    expect(recordRoute('attendance.correction', ID)).toEqual({
+      pathname: '/attendance/corrections/[correctionId]',
+      params: { correctionId: ID },
+    });
+    expect(recordRoute('attendance.overtime_request', ID)).toEqual({
+      pathname: '/attendance/overtime/[overtimeId]',
+      params: { overtimeId: ID },
+    });
+    expect(recordRoute('synthetic.thing', ID)).toBeNull();
   });
 });

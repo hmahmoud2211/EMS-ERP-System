@@ -10,6 +10,10 @@ export function recordRoute(entityType: string, id: string): Href | null {
   switch (entityType) {
     case 'documents.document':
       return { pathname: ROUTES.document, params: { documentId: id } };
+    case 'attendance.correction':
+      return { pathname: ROUTES.attendanceCorrection, params: { correctionId: id } };
+    case 'attendance.overtime_request':
+      return { pathname: ROUTES.overtimeRequest, params: { overtimeId: id } };
     default:
       return null;
   }

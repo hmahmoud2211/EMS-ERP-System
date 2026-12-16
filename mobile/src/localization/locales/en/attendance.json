@@ -1,0 +1,277 @@
+{
+  "today": "Today",
+  "date": "{{weekday}}, {{date}}",
+  "hours": "{{start}} – {{end}}",
+  "noCheckOut": "no check-out",
+  "allDepartments": "All departments",
+  "allEmployees": "All employees",
+  "noEmployee": "No attendance of your own",
+  "noEmployeeMessage": "Your account isn't linked to an employee. Ask HR if it should be.",
+  "hub": {
+    "mine": "Mine",
+    "team": "The team",
+    "setUp": "Set-up"
+  },
+  "check": {
+    "in": "Check in",
+    "out": "Check out",
+    "elsewhere": "Check in from somewhere else",
+    "inToday": "Check in for today",
+    "forgot": "You're still checked in from a day before. Check out if you only leave now. If you forgot to, check in for today, and ask for a correction of that day once it is closed.",
+    "onDevice": "Not sent yet: only on this device",
+    "isIn": "You're checked in",
+    "isOut": "You're not checked in",
+    "since": "Since {{time}}",
+    "outAt": "Checked out at {{time}}",
+    "plan": "{{day}}: {{plan}}",
+    "clockAhead": "This phone's clock is ahead. Set its date and time automatically, then try again.",
+    "sent": {
+      "in": "Checked in",
+      "out": "Checked out"
+    },
+    "kept": {
+      "in": "Checked in on this device. It's sent once you're connected.",
+      "out": "Checked out on this device. It's sent once you're connected."
+    }
+  },
+  "location": {
+    "purpose": "Your organization compares where you are with its places of work. Your location is read only as you check in or out, and isn't kept.",
+    "denied": "Checking in here needs your location. Allow it in the settings of this phone.",
+    "unavailable": "Your location couldn't be found. Switch it on, move to where the signal is better, and try again.",
+    "openSettings": "Open settings"
+  },
+  "modes": {
+    "office": "Office",
+    "site": "Site",
+    "remote": "Remote"
+  },
+  "status": {
+    "open": "Under way",
+    "present": "Present",
+    "incomplete": "No check-out",
+    "absent": "Absent",
+    "off": "Worked",
+    "unrecorded": "Not recorded",
+    "planned": "Planned",
+    "holiday": "Holiday",
+    "day_off": "Day off",
+    "unplanned": "No plan"
+  },
+  "plan": {
+    "holiday": "Holiday: {{name}}",
+    "halfHoliday": "Half holiday: {{name}}",
+    "none": "Nothing planned",
+    "dayOff": "Day off"
+  },
+  "short": {
+    "late": "late {{duration}}",
+    "early": "left early {{duration}}",
+    "overtime": "overtime {{duration}}"
+  },
+  "figures": {
+    "worked": "Worked",
+    "late": "Late",
+    "early": "Left early",
+    "extra": "Beyond the plan",
+    "overtime": "Approved overtime"
+  },
+  "fields": {
+    "plan": "Plan",
+    "where": "Where",
+    "break": "Break",
+    "checkIn": "Check-in",
+    "checkOut": "Check-out",
+    "place": "Place of work",
+    "day": "Day",
+    "employee": "Employee",
+    "employees": "Employees",
+    "department": "Department"
+  },
+  "stays": {
+    "title": "Check-ins and check-outs",
+    "number": "Check-in {{number}}",
+    "entered": "entered afterwards",
+    "arrived": "sent {{time}}",
+    "add": "Add a check-in",
+    "remove": "Remove"
+  },
+  "places": {
+    "inside": "at a place of work",
+    "outside": "outside the places of work",
+    "outsideBy": "{{meters}} m outside the places of work",
+    "unknown": "location not known"
+  },
+  "days": {
+    "mine": "My days",
+    "title": "Attendance",
+    "recorded": "Recorded",
+    "planned": "Planned",
+    "empty": "No days here",
+    "notEmployed": "No attendance for this day"
+  },
+  "requests": {
+    "mine": "Mine",
+    "all": "Everyone's",
+    "search": "Search by name or number",
+    "reason": "Reason",
+    "type": "Kind of request",
+    "send": "Send for approval",
+    "sent": "Sent for approval",
+    "askedAt": "Asked",
+    "change": "Change and send again"
+  },
+  "corrections": {
+    "title": "Corrections",
+    "one": "Correction",
+    "new": "Correct a day",
+    "edit": "Change the correction",
+    "empty": "No corrections",
+    "asked": "Should be",
+    "should": "What the day should have",
+    "notThere": "Not at work that day",
+    "outOfRange": "This time doesn't belong to the day, comes before the one above it, or hasn't come yet.",
+    "day": "The day as it is recorded",
+    "before": "Before the correction"
+  },
+  "overtime": {
+    "title": "Overtime",
+    "one": "Overtime request",
+    "new": "Ask for overtime",
+    "edit": "Change the overtime request",
+    "empty": "No overtime requests",
+    "asked": "Overtime",
+    "hours": "Hours",
+    "minutes": "Minutes",
+    "howLong": "Enter how long.",
+    "tooLong": "A day has 24 hours at most.",
+    "explained": "What counts in the end is what was approved, as far as you worked it beyond your plan.",
+    "extra": "That day you worked {{duration}} beyond your plan."
+  },
+  "entries": {
+    "one": "Entered by HR",
+    "new": "Enter attendance",
+    "origin": "entered by HR",
+    "saved": "Attendance entered",
+    "enteredAt": "Entered"
+  },
+  "board": {
+    "title": "Team board",
+    "search": "Search employees",
+    "empty": "Nobody here",
+    "previousDay": "Previous day",
+    "nextDay": "Next day"
+  },
+  "report": {
+    "title": "Attendance report",
+    "attended": "{{days}} of {{planned}} days",
+    "absent": "absent: {{days}}",
+    "incomplete": "no check-out: {{days}}",
+    "unrecorded": "not recorded: {{days}}"
+  },
+  "shifts": {
+    "title": "Shifts",
+    "one": "Shift",
+    "new": "New shift",
+    "edit": "Edit shift",
+    "search": "Search shifts",
+    "empty": "No shifts yet",
+    "emptyMessage": "A shift is the hours of one day. Work schedules are made of them.",
+    "starts": "Starts at",
+    "ends": "Ends at",
+    "break": "Break in minutes",
+    "breakHelper": "Rest within the shift, which doesn't count as worked. A shift that doesn't end later than it starts ends on the next day.",
+    "withBreak": "break {{duration}}"
+  },
+  "schedules": {
+    "title": "Work schedules",
+    "one": "Work schedule",
+    "new": "New work schedule",
+    "edit": "Edit work schedule",
+    "search": "Search work schedules",
+    "empty": "No work schedules yet",
+    "emptyMessage": "Without one, employees work the hours of their work calendar.",
+    "weekly": "Weekly",
+    "cycle": "Starts again after {{days}} days",
+    "kind": "How it repeats",
+    "kinds": {
+      "weekly": "Every week",
+      "weeklyHelper": "The same days of each week.",
+      "cycle": "Another cycle",
+      "cycleHelper": "Such as four days on and four days off."
+    },
+    "days": "Days",
+    "daysFromTo": "Days {{first}}–{{last}}",
+    "worked": "Worked",
+    "howMany": "How many days",
+    "addDays": "Add days",
+    "removeDays": "Remove these days",
+    "startsOn": "First day of the cycle",
+    "startsOnHelper": "Any day on which the cycle starts. It is counted from there in both directions.",
+    "length": "Days in the cycle",
+    "noDays": "Switch on at least one day.",
+    "tooLong": "A cycle has {{max}} days at most.",
+    "holidays": "Holidays",
+    "holidaysOff": "Holidays are days off",
+    "holidaysWorked": "Holidays are worked",
+    "holidaysHelper": "The holidays of each employee's work calendar.",
+    "timeZone": "Time zone",
+    "timeZoneHelper": "Such as Africa/Cairo. Empty: the one of each employee's work calendar.",
+    "ownTimeZone": "The work calendar's"
+  },
+  "assignments": {
+    "title": "Who works what",
+    "schedules": "Schedules",
+    "shifts": "Other shifts",
+    "new": "Give a schedule",
+    "edit": "Change somebody's schedule",
+    "newShift": "Give another shift",
+    "period": "Period",
+    "current": "Now and to come",
+    "from": "From {{date}}",
+    "ahead": "{{days}} days ahead in the cycle",
+    "off": "Days off",
+    "empty": "Nobody has a work schedule",
+    "emptyMessage": "Employees without one work the hours of their work calendar.",
+    "emptyShifts": "No other shifts",
+    "emptyShiftsMessage": "Another shift replaces somebody's schedule for some days, such as to cover for a colleague.",
+    "startsOn": "From",
+    "startsOnHelper": "The schedule they have now ends the day before.",
+    "endsOn": "To",
+    "endsOnHelper": "Empty: for good.",
+    "sameDayHelper": "Empty: the same day.",
+    "offset": "Days ahead in the cycle",
+    "offsetHelper": "For another crew of the same rota. Empty: none.",
+    "placeHelper": "Where they work when they're neither at their branch nor remote.",
+    "shiftPlaceHelper": "Empty: where their schedule says.",
+    "shiftExplained": "It comes before their schedule and the holidays on those days, and replaces another shift given before.",
+    "what": "What they do",
+    "kinds": {
+      "shift": "Work a shift",
+      "off": "Have days off"
+    },
+    "tooLong": "At most {{max}} days at once.",
+    "removeMessage": "{{name}} goes back to their work calendar on those days. To end the schedule later, give it a last day instead.",
+    "removeShiftMessage": "{{name}} goes back to their own schedule on those days.",
+    "removeHint": "Takes it away"
+  },
+  "settings": {
+    "title": "Attendance settings",
+    "lateness": "On time",
+    "absences": "Absences",
+    "limits": "Time limits",
+    "location": "Location",
+    "late_grace_minutes": "Minutes late that are still on time",
+    "late_grace_minutes_helper": "Beyond them, every minute counts as late.",
+    "early_leave_grace_minutes": "Minutes early that are still on time",
+    "early_leave_grace_minutes_helper": "For leaving. Beyond them, every minute counts.",
+    "records_absences": "Record absences",
+    "records_absences_helper": "A planned day that nobody came to is recorded as an absence. Switch it on once everybody checks in.",
+    "absences_from": "From which day",
+    "correction_days": "Days back for corrections",
+    "correction_days_helper": "How long ago a day may be that somebody asks to correct, or asks overtime for.",
+    "offline_hours": "Hours without a connection",
+    "offline_hours_helper": "How long a check-in or check-out may wait on a phone before it is sent.",
+    "location_required": "Only at places of work",
+    "location_required_helper": "Nobody checks in elsewhere, except to work remotely on a day planned so."
+  }
+}

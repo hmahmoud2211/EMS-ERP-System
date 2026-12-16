@@ -108,6 +108,10 @@
       },
       "finance": {
         "journal_entry": "Journal entries"
+      },
+      "attendance": {
+        "correction": "Attendance corrections",
+        "overtime_request": "Overtime requests"
       }
     }
   },
@@ -465,6 +469,9 @@
     },
     "finance": {
       "title": "Finance"
+    },
+    "attendance": {
+      "title": "Attendance"
     }
   },
   "values": {

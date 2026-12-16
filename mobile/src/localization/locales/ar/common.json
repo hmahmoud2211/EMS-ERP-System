@@ -108,6 +108,10 @@
       },
       "finance": {
         "journal_entry": "قيود اليومية"
+      },
+      "attendance": {
+        "correction": "تصحيحات الحضور",
+        "overtime_request": "طلبات العمل الإضافي"
       }
     }
   },
@@ -465,6 +469,9 @@
     },
     "finance": {
       "title": "المالية"
+    },
+    "attendance": {
+      "title": "الحضور والانصراف"
     }
   },
   "values": {

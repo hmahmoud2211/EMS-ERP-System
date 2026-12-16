@@ -1,5 +1,6 @@
 import arAccess from './locales/ar/access.json';
 import arApprovals from './locales/ar/approvals.json';
+import arAttendance from './locales/ar/attendance.json';
 import arAudit from './locales/ar/audit.json';
 import arCalendar from './locales/ar/calendar.json';
 import arCommon from './locales/ar/common.json';
@@ -16,6 +17,7 @@ import arUsers from './locales/ar/users.json';
 import arWorkflows from './locales/ar/workflows.json';
 import enAccess from './locales/en/access.json';
 import enApprovals from './locales/en/approvals.json';
+import enAttendance from './locales/en/attendance.json';
 import enAudit from './locales/en/audit.json';
 import enCalendar from './locales/en/calendar.json';
 import enCommon from './locales/en/common.json';
@@ -45,6 +47,7 @@ export const resources = {
       ...enCommon,
       access: enAccess,
       approvals: enApprovals,
+      attendance: enAttendance,
       audit: enAudit,
       calendar: enCalendar,
       documents: enDocuments,
@@ -65,6 +68,7 @@ export const resources = {
       ...arCommon,
       access: arAccess,
       approvals: arApprovals,
+      attendance: arAttendance,
       audit: arAudit,
       calendar: arCalendar,
       documents: arDocuments,
