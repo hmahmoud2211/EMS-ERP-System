@@ -6,7 +6,7 @@ from collections.abc import Collection
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Caller
-from app.modules.approvals.interface import current_approval
+from app.modules.approvals.interface import RecordApproval, current_approval
 from app.modules.documents import permissions
 from app.modules.documents.enums import Confidentiality, DocumentStatus
 from app.modules.documents.models import (
@@ -20,7 +20,6 @@ from app.modules.documents.repositories.catalogs import CatalogRepository
 from app.modules.documents.repositories.folders import FolderRepository
 from app.modules.documents.schemas.catalogs import CatalogSummary, RetentionPolicySummary
 from app.modules.documents.schemas.documents import (
-    DocumentApproval,
     DocumentDownloadRead,
     DocumentListItem,
     DocumentRead,
@@ -91,7 +90,7 @@ class DocumentViews:
             effective_confidentiality=await self.repository.effective_level(document),
             retention_policy=await self._policy(document.retention_policy_id),
             retained_until=await retained_until(self.session, document),
-            approval=DocumentApproval.model_validate(approval) if approval else None,
+            approval=RecordApproval.model_validate(approval) if approval else None,
             can_update=await self.desk.allows(document.id, permissions.UPDATE),
             can_delete=await self.desk.allows(document.id, permissions.DELETE),
         )

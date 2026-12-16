@@ -8,8 +8,9 @@ A module that sends records for approval registers their entity type (`registry.
 - `cancel`: withdraws it, once returned, or in review where the workflow allows it;
 - `lock_approval`: locks the record's approval in progress, before the module locks the record;
 - `current_approval`: the record's latest approval, for its detail page;
+- `RecordApproval`: what the module's responses show of it;
 - `available_types`: the request types the organization raises such a record as, each with its
-  workflow;
+  workflow, and `chosen_type`: the one to submit a record as;
 - `reviews`: whether a user is one of the record's approvers now, who must be able to read it.
 
 The engine calls the type's hook with every outcome in the same transaction, and the module
@@ -25,7 +26,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.approvals.enums import InstanceStatus
 from app.modules.approvals.models import WorkflowInstance
 from app.modules.approvals.repositories.instances import InstanceRepository
-from app.modules.approvals.repositories.requests import RequestRepository
+from app.modules.approvals.schemas.record_approvals import RecordApproval
+from app.modules.approvals.services.available import AvailableType, available_types, chosen_type
 from app.modules.approvals.services.submissions import Submissions
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject
@@ -34,8 +36,10 @@ __all__ = [
     "ApprovalState",
     "AvailableType",
     "InstanceStatus",
+    "RecordApproval",
     "available_types",
     "cancel",
+    "chosen_type",
     "current_approval",
     "lock_approval",
     "resubmit",
@@ -115,25 +119,6 @@ async def current_approval(
     repository = InstanceRepository(session, organization_id)
     instance = await repository.latest_for(entity_type, entity_id)
     return _state(instance) if instance is not None else None
-
-
-@dataclass(frozen=True)
-class AvailableType:
-    id: uuid.UUID
-    workflow_definition_id: uuid.UUID
-
-
-async def available_types(
-    session: AsyncSession, organization_id: uuid.UUID, entity_type: str
-) -> list[AvailableType]:
-    """The active request types of the entity type that have a published workflow, in display
-    order."""
-    available = await RequestRepository(session, organization_id).available()
-    return [
-        AvailableType(request_type.id, request_type.workflow_definition_id)
-        for request_type, _ in available
-        if request_type.entity_type == entity_type
-    ]
 
 
 async def reviews(

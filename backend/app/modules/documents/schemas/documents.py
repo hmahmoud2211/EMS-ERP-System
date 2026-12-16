@@ -6,7 +6,7 @@ from typing import Annotated, ClassVar
 
 from pydantic import AfterValidator, Field, StringConstraints
 
-from app.modules.approvals.interface import InstanceStatus
+from app.modules.approvals.interface import RecordApproval
 from app.modules.documents.enums import Confidentiality, DocumentStatus
 from app.modules.documents.models.documents import (
     DESCRIPTION_MAX_LENGTH,
@@ -135,16 +135,6 @@ class DocumentListItem(ResponseSchema):
     updated_at: datetime
 
 
-class DocumentApproval(ResponseSchema):
-    """The document's latest approval."""
-
-    workflow_instance_id: uuid.UUID
-    status: InstanceStatus
-    current_step_order: int | None
-    submitted_at: datetime
-    completed_at: datetime | None
-
-
 class DocumentRead(DocumentListItem):
     description: str | None
     remind_days_before: int
@@ -154,7 +144,7 @@ class DocumentRead(DocumentListItem):
     retention_policy: RetentionPolicySummary | None
     # When its retention period ends; until then it can't be deleted.
     retained_until: datetime | None
-    approval: DocumentApproval | None
+    approval: RecordApproval | None
     # What the caller's scopes allow on this document, for the app's buttons. The API checks again.
     can_update: bool
     can_delete: bool

@@ -11,8 +11,7 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handlers import field_detail
-from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
+from app.core.exceptions import AppError, ErrorCode
 from app.core.permissions import Caller
 from app.modules.approvals import interface as approvals
 from app.modules.documents import permissions
@@ -33,7 +32,6 @@ from app.shared.services.approvables import (
     FactKind,
     Outcome,
 )
-from app.shared.services.configuration import ConfigurationSource
 from app.shared.services.files.attachments import files_by_id
 
 _ACTIONS: Final = {
@@ -92,31 +90,12 @@ class DocumentApprovals:
         return document
 
     async def _request_type(self, request_type_id: uuid.UUID | None) -> approvals.AvailableType:
-        available = {
-            kind.id: kind
-            for kind in await approvals.available_types(
-                self.session, self.organization_id, DOCUMENT_TYPE
-            )
-        }
-        if not available or not await self._approvals_on():
-            raise documents_error(DocumentsError.APPROVAL_UNAVAILABLE)
-        if request_type_id is None and len(available) == 1:
-            return next(iter(available.values()))
-        if request_type_id not in available:
-            missing = request_type_id is None
-            code = FieldErrorCode.REQUIRED if missing else FieldErrorCode.INVALID_REFERENCE
-            raise AppError(
-                ErrorCode.VALIDATION_ERROR, details=[field_detail("request_type_id", code)]
-            )
-        return available[request_type_id]
-
-    async def _approvals_on(self) -> bool:
-        """With the approvals module off, nobody could decide."""
-        source = ConfigurationSource(
-            self.registry.feature_flags, self.registry.configuration_reader
+        chosen = await approvals.chosen_type(
+            self.session, self.registry, self.organization_id, DOCUMENT_TYPE, request_type_id
         )
-        current = await source.for_organization(self.session, self.organization_id)
-        return current.module_enabled("approvals")
+        if chosen is None:
+            raise documents_error(DocumentsError.APPROVAL_UNAVAILABLE)
+        return chosen
 
     async def _resubmission(self, document: Document, uploader: uuid.UUID) -> ApprovalSubject:
         """The document as its approval in progress knows it: same requester, same request type."""
