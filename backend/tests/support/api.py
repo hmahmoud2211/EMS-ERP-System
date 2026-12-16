@@ -41,6 +41,8 @@ class Endpoint[RecordsT: Records]:
     parent: str | None = None  # The resource of `{parent}`.
     # The query string of an endpoint that requires one. It may name the record: `{id}`.
     query: str = ""
+    # The route refuses a request without an `Idempotency-Key`.
+    keyed: bool = False
 
     @property
     def kind(self) -> str:
@@ -98,6 +100,8 @@ async def send[RecordsT: Records](
     records: RecordsT,
 ) -> httpx.Response:
     """Calls `endpoint` on `records` with its valid request body."""
+    if endpoint.keyed:
+        headers = headers | {"Idempotency-Key": str(uuid.uuid7())}
     return await client.request(
         endpoint.method, endpoint.url(records), headers=headers, json=endpoint.payload(records)
     )

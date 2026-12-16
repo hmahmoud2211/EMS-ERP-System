@@ -1,7 +1,8 @@
 """Opaque keyset cursors (API_CONVENTIONS §5).
 
 A cursor is base64url-encoded JSON holding the last row's sort values, its id, and a fingerprint of
-the sort, filters, and search. A cursor used with a different query is rejected as invalid_cursor.
+the sort, filters, search, and whatever else the route reads. A cursor used with a different query
+is rejected as invalid_cursor.
 Cursors are not signed: the server re-applies organization and data-scope filters on every page,
 so an edited cursor can move the page window but never widen access.
 """
@@ -11,7 +12,7 @@ import binascii
 import hashlib
 import json
 import uuid
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import Any
 
 from app.core.exceptions import AppError, ErrorCode
@@ -22,7 +23,10 @@ MAX_CURSOR_LENGTH = 2048
 
 
 def query_fingerprint(
-    sort: Sequence[SortTerm], conditions: Sequence[FilterCondition], search: str | None
+    sort: Sequence[SortTerm],
+    conditions: Sequence[FilterCondition],
+    search: str | None,
+    others: Mapping[str, Sequence[str]],
 ) -> str:
     canonical = {
         "sort": [[term.field.name, term.descending] for term in sort],
@@ -35,6 +39,7 @@ def query_fingerprint(
             for condition in conditions
         ),
         "search": search,
+        "others": dict(others),
     }
     digest = hashlib.sha256(json.dumps(canonical, sort_keys=True).encode()).hexdigest()
     return digest[:16]

@@ -8,10 +8,12 @@ from datetime import UTC, date, datetime
 from decimal import Decimal
 
 import pytest
+from starlette.datastructures import QueryParams
 
 from app.core.exceptions import AppError
+from app.shared.services.query import ListQuery, parse_list_query
 from app.shared.services.query.cursor import MAX_CURSOR_LENGTH, decode_cursor, encode_cursor
-from tests.shared.query.item_spec import parse
+from tests.shared.query.item_spec import ITEM_SPEC, parse
 
 ROW_ID = uuid.uuid7()
 
@@ -36,6 +38,21 @@ def test_a_cursor_from_another_query_is_rejected() -> None:
     cursor = encode_cursor((datetime(2026, 12, 14, tzinfo=UTC),), ROW_ID, first.fingerprint)
     with pytest.raises(AppError) as caught:
         parse(("category", "beta"), ("cursor", cursor))
+    assert caught.value.code == "invalid_cursor"
+
+
+def test_a_cursor_belongs_to_what_else_the_route_reads() -> None:
+    """Such as the date of a board, which is no filter of the list."""
+
+    def of(on: str, *pairs: tuple[str, str]) -> ListQuery:
+        return parse_list_query(ITEM_SPEC, QueryParams([("date", on), *pairs]), ("date",))
+
+    first = of("2027-03-07")
+    assert first.conditions == ()
+    cursor = encode_cursor((datetime(2026, 12, 14, tzinfo=UTC),), ROW_ID, first.fingerprint)
+    assert of("2027-03-07", ("cursor", cursor)).after is not None
+    with pytest.raises(AppError) as caught:
+        of("2027-03-08", ("cursor", cursor))
     assert caught.value.code == "invalid_cursor"
 
 

@@ -3,7 +3,7 @@
 Every problem is collected and reported at once as 400 invalid_query_parameter.
 """
 
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 
 from starlette.datastructures import QueryParams
 
@@ -109,12 +109,16 @@ def _parse_filter(
     return FilterCondition(field=field, operator=operator, values=values)
 
 
-def _group(params: QueryParams) -> Iterable[tuple[str, list[str]]]:
-    keys = dict.fromkeys(key for key, _ in params.multi_items() if key not in RESERVED_PARAMETERS)
+def _group(params: QueryParams, besides: Collection[str]) -> Iterable[tuple[str, list[str]]]:
+    others = RESERVED_PARAMETERS.union(besides)
+    keys = dict.fromkeys(key for key, _ in params.multi_items() if key not in others)
     return ((key, params.getlist(key)) for key in keys)
 
 
-def parse_list_query(spec: QuerySpec, params: QueryParams) -> ListQuery:
+def parse_list_query(
+    spec: QuerySpec, params: QueryParams, besides: Collection[str] = ()
+) -> ListQuery:
+    """`besides`: parameters that the route reads itself. A cursor belongs to their values too."""
     errors = _Errors()
     limit = _parse_limit(_single("limit", params.getlist("limit"), errors), errors)
     sort = _parse_sort(spec, _single("sort", params.getlist("sort"), errors), errors)
@@ -122,12 +126,15 @@ def parse_list_query(spec: QuerySpec, params: QueryParams) -> ListQuery:
     raw_total = _single("include_total", params.getlist("include_total"), errors)
     include_total = _parse_include_total(spec, raw_total, errors)
     cursor = _single("cursor", params.getlist("cursor"), errors)
-    conditions = [_parse_filter(spec, key, values, errors) for key, values in _group(params)]
+    conditions = [
+        _parse_filter(spec, key, values, errors) for key, values in _group(params, besides)
+    ]
     if errors:
         raise AppError(ErrorCode.INVALID_QUERY_PARAMETER, details=errors)
 
     valid_conditions = tuple(condition for condition in conditions if condition is not None)
-    fingerprint = query_fingerprint(sort, valid_conditions, search)
+    others = {name: params.getlist(name) for name in besides}
+    fingerprint = query_fingerprint(sort, valid_conditions, search, others)
     return ListQuery(
         spec=spec,
         conditions=valid_conditions,

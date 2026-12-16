@@ -71,9 +71,11 @@ def _filter_parameters(field: FilterField) -> list[dict[str, Any]]:
 @dataclass(frozen=True)
 class ListQueryDependency:
     spec: QuerySpec
+    # Query parameters that the route declares itself, such as the date of a board.
+    besides: tuple[str, ...] = ()
 
     def __call__(self, request: Request) -> ListQuery:
-        return parse_list_query(self.spec, request.query_params)
+        return parse_list_query(self.spec, request.query_params, self.besides)
 
     @property
     def openapi_extra(self) -> dict[str, Any]:
