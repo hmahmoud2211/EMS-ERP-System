@@ -281,6 +281,9 @@ describe('the team', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'My days' })).toBeNull());
     expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Corrections' })).toBeOnTheScreen();
+    // They are others' corrections, so nothing here is called theirs.
+    expect(screen.queryByText('Mine')).toBeNull();
+    expect(screen.getAllByText('The team')).toHaveLength(1);
   });
 
   it('doesn’t lose one’s own days to an answer that failed', async () => {

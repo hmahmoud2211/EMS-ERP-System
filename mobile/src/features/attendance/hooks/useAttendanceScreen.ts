@@ -16,7 +16,8 @@ export function useAttendanceScreen() {
   const allowed = moduleOn('attendance');
   const employee = useIsEmployee(allowed);
   const { sections } = useHubSections(ATTENDANCE_LINKS);
-  const group = t('attendance.hub.mine');
+  // For somebody who is no employee, the same lists only have what others asked for.
+  const group = t(employee ? 'attendance.hub.mine' : 'attendance.hub.team');
   const mine: HubSection[] = [
     {
       key: 'days',
@@ -40,7 +41,6 @@ export function useAttendanceScreen() {
       onPress: () => router.push(ROUTES.overtimeRequests),
     },
   ];
-  // Whoever sees everyone's finds those of others in the same lists.
   const shown = employee ? mine : sections.length > 0 ? mine.slice(1) : [];
   return { allowed, employee, sections: [...shown, ...sections] };
 }
