@@ -2,6 +2,34 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: P3-03, the screens of the HR profile
+
+On branch `feature/hr-profile-screens` (D-102).
+
+### Added
+
+- **An employee's page in tabs:** the record, contracts, personal details with emergency contacts and bank accounts, and the career (qualifications, certificates, experience, and skills). Each tab shows only to whoever may open it.
+- **A form for each part,** to add, change, and delete. Contracts, qualifications, and certificates take papers. A contract says whether it is running, upcoming, ending soon, or ended; a certificate says when it has expired or soon will.
+- **The photo** on the employee's page and in their form.
+- **The national ID and account numbers in full,** only when asked for. The sheet forgets the number when it closes or when the app leaves the foreground.
+- **Onboarding in steps:** the employee, the first contract, the personal details, and the emergency contacts, sent as one. Leaving a half-filled form asks first.
+- **My employee record,** in the profile: what HR keeps about one, with one's own contact details and emergency contacts to change.
+- **Employment types and skills** in the organization's settings, under "People".
+
+### Changed
+
+- **Reminders** open the tab they are about.
+- **Files opened from storage** are kept by no cache (`Cache-Control: private, no-store`).
+- A file that the virus check refused says so, instead of "being checked".
+
+### Fixed
+
+- Copying the authenticator key or a recovery code also copied invisible characters around it, which other apps can refuse.
+- **In every form,** Save did nothing visible when a choice or a date further down was missing or wrong. The form now scrolls to the first wrong field, or to the reason it wasn't saved.
+- **In every date field on iPhone,** Done left the field empty while the calendar showed today as chosen. It now takes the day shown.
+- A long email in a form field was cut at its hyphen on iPhone. It now ends in "…".
+- Files on a request or a contract sit in a rounded list on their card, not as a square, darker box in dark mode.
+
 ## 2026-12-16: P3-02, bank accounts, certificates, skills, files, and one's own profile
 
 On branch `feature/hr-profile-records` (D-101). The API only; the screens come with P3-03.

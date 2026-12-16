@@ -178,13 +178,34 @@ As built in P2-10 (D-096). Every screen shows Access denied without its grant, a
 
 **Phase 2 total:** 88 new route files, for 151 in all, with 4 layouts.
 
-## 4. Later Phases (per module)
+## 4. Phase 3 So Far, and Later Phases (per module)
+
+### The HR Profile (`employees`, P3-03, D-102)
+
+The employee's page of Phase 1 became four tabs: Record, Contracts, Personal, and Career. A tab appears only with a permission to open it, and a link can name one (`?tab=contracts`). Each part opens in its form, which needs the grant to manage it.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Employee, with the photo | `/employees/[employeeId]` | D | Record: as in Phase 1. Contracts: `employees.contracts.view`. Personal: `employees.personal_details.view` for the details and emergency contacts, `employees.bank_accounts.view` for the accounts. Career: `employees.view`. The national ID in full needs `employees.national_id.view` too. |
+| New employee in steps | `/employees/onboarding` | S | `employees.create` and `employees.contracts.manage`. The last two steps need `employees.personal_details.manage`. "New employee" opens it, or `/employees/new` without the contracts grant. |
+| Contract | `/employees/[employeeId]/contracts/new`, `/[contractId]` | F | `employees.contracts.manage` |
+| Personal details | `/employees/[employeeId]/personal-details` | F | `employees.personal_details.manage` |
+| Emergency contact | `/employees/[employeeId]/emergency-contacts/new`, `/[contactId]` | F | The same |
+| Bank account | `/employees/[employeeId]/bank-accounts/new`, `/[bankAccountId]` | F | `employees.bank_accounts.manage`. The number is entered once and never changes. |
+| Qualification, certificate, experience, skill | `/employees/[employeeId]/qualifications`, `/certifications`, `/experiences`, `/skills` (each with `/new` and a record) | F | `employees.update` |
+| My employee record | `/profile/employment` | D | Self: whoever is an employee. The same four tabs. |
+| My contact details, my emergency contacts | `/profile/employment/contact-details`, `/profile/employment/emergency-contacts/new`, `/[contactId]` | F | Self |
+| Employment types | `/admin/settings/employment-types` (`/new`, `/[employmentTypeId]`) | L, F | `employees.contracts.view` / `employees.employment_types.manage` |
+| Skills and specializations | `/admin/settings/skills` (`/new`, `/[skillId]`) | L, F | `employees.view` / `employees.skills.manage` |
+
+**Phase 3 so far:** 26 new route files, for 177 in all, with 4 layouts.
+
+### To Come
 
 The "Generic reuse" column lists the parts each module gets from shared screens (G): requests, approvals, documents, and dynamic forms.
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 3 | `employees` | Adds the full HR profile to the Phase 1 screens: profile tabs for contracts, qualifications, certificates, experience, skills, and, each gated by its permission, restricted personal details and bank accounts; the photo, and papers on contracts, qualifications, and certificates; multi-step onboarding form; one's own profile, with contact details and emergency contacts to change; the lists of employment types and skills | Documents, approvals | — |
 | 3 | `attendance` | **Check-in/out** (S, location only with the flag on and consent shown), my attendance history, team attendance board, schedules and shifts admin, attendance report | Correction request (G) | Queued check-in (idempotent) |
 | 3 | `leave` | My balances, **leave request** (S: working-day calculation and balance preview), team leave calendar, leave types and policies admin | Approval (G) | — |
 | 3 | `timesheets` | **My week** (S), day entry, timesheet history | Approval (G) | Draft timesheets |
@@ -232,6 +253,7 @@ As built through P1-24 (D-080, D-081, D-083, D-084), some names differ from the 
 - P1-24 added the shells `ListScreen`, `FormScreen`, and `HubScreen`; the record pickers `RecordPicker` and `FormRecordPicker` (the employee and organization selectors' job); `DateField` and `FormDateField` (the planned `FormDatePicker`); and `ChoiceButton`, `FormFieldFrame`, `ActionList`, `IdentityHeader`, `QueryState`, and `AccessDeniedScreen`.
 - P2-04 added `DynamicForm`, `FormCheckbox` with `FormRadioGroup` (on `ChoiceRow`), `MultiSelectField` and `FormMultiSelect`, `FormCurrencyField` (the planned `FormCurrencyInput`, early), and `FormDateRangeField`. `FormDateField`'s `mode="time"` is the planned `FormTimePicker`; `SelectField`'s `searchable` is `FormSearchableDropdown`; `FormRecordPicker` is the user and department selectors; and `FormTextField`'s `multiline` is `FormTextArea`.
 - P2-10 added `AppTabs`, `FilterBar` (one row of chips, without a sheet), `FormFileUpload` with `AddFileSheet`, `UploadRow`, and `FileRow` (the planned `DocumentCard`), `FormRecordsPicker`, `LifecycleBadge`, `ReasonSheet`, `ChoiceSheet`, `IconButton`, `CodeAndNames`, the rows for set-up records (`RecordRow`, `RecordTreeRow`, `RecordStatusRow`), `VersionList`, and `FormCondition`. Requests, tasks, and notifications are `ListItem`s, so `RequestCard`, `ApprovalCard`, and `NotificationCard` aren't needed; the approval's steps and history belong to the `approvals` feature.
+- P3-03 added `StepsScreen` with `ProgressIndicator`, and photos in `AppAvatar` and `IdentityHeader`.
 - Still to come with their first screens: `AppModal`, `FilterSheet`, `SortSelector`, `FloatingActionButton`, and `KPICard`.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)

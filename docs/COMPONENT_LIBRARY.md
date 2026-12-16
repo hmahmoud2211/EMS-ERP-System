@@ -36,7 +36,7 @@ Every other React Native `Text` prop passes through. Headings take `accessibilit
 
 **Purpose:** shows a value that is always read left to right, such as a code, email, URL, phone number, IBAN, serial number, or document number, without its characters being reordered inside Arabic text (DESIGN_SYSTEM §7).
 
-It sets `writingDirection: 'ltr'` and wraps the value in Unicode isolates (U+2066 … U+2069). The line still aligns to the start edge of the current direction. It builds on `AppText`, so it takes the same `variant`, `tone`, and other props.
+It sets `writingDirection: 'ltr'` and wraps the value in Unicode isolates (U+2066 … U+2069). With `selectable`, for a value people copy, the isolates are left out, because they would be copied with it (D-102). The line still aligns to the start edge of the current direction. It builds on `AppText`, so it takes the same `variant`, `tone`, and other props.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -97,12 +97,15 @@ An icon draws a character from the icon font, and iOS reads every character insi
 
 ### AppAvatar
 
-**Purpose:** up to two initials in a circle, for people and organizations. It is decorative: the name beside it is what screen readers read. `initialsOf(name)` is exported for the same rule elsewhere.
+**Purpose:** a person's photo, or up to two initials, in a circle; for organizations too. It is decorative: the name beside it is what screen readers read. `initialsOf(name)` is exported for the same rule elsewhere.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
 | `name` | `string` | — | The display name; Arabic names work the same way |
-| `size` | `'sm' \| 'md'` | `md` | `iconSize.xl` or `iconSize.xxl` |
+| `size` | `'sm' \| 'md' \| 'lg'` | `md` | `iconSize.xl`, `iconSize.xxl`, or `iconSize.emptyState` |
+| `photoId` | `string \| null` | — | A stored file. The initials stay until the photo is there, or if it can't be. Not for lists: each photo asks the API for a URL of its own, which is recorded (D-102) |
+
+`useFileUrl(fileId)` (`@/hooks/useFileUrl`) gives the short-lived URL it is drawn from, held in memory only while something shows it.
 
 ### StatusBadge
 
@@ -187,7 +190,7 @@ const query = useInfiniteListQuery({ queryKey: usersKeys.list(filters), fetchPag
 | Prop | Type | Notes |
 |---|---|---|
 | `title` | `string` | Read out as a heading |
-| `action` | `{ label: string; onPress: () => void }` | A tertiary button at the end edge |
+| `action` | `{ label: string; accessibilityLabel?: string; onPress: () => void }` | A tertiary button at the end edge. Give `accessibilityLabel` when several groups have the same one: "Add" is read out as "Add a skill" |
 
 ### ListSeparator
 
@@ -253,7 +256,7 @@ const list = useRecordList({ view: 'finance.view', useList: journals.useList, de
 
 ### FileRow and UploadRow
 
-**Purpose:** a file (P2-10). `FileRow` is a stored one: its name and size, and why it can't be opened yet while it is being checked. Pressing it opens it in the system's viewer (`useOpenFile`, D-096). `UploadRow` is one being sent, with its progress, its problem, Retry, and Remove; `FormFileUpload` draws it.
+**Purpose:** a file (P2-10). `FileRow` is a stored one: its name and size, and why it can't be opened, while it is being checked or once the virus check refused it. Pressing it opens it in the system's viewer (`useOpenFile`, D-096). `UploadRow` is one being sent, with its progress, its problem, Retry, and Remove; `FormFileUpload` draws it.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -286,6 +289,7 @@ const list = useRecordList({ view: 'finance.view', useList: journals.useList, de
 |---|---|---|
 | `name` | `string` | Also the avatar's initials |
 | `detail` | `string \| null` | Optional; shown left to right |
+| `photoId` | `string \| null` | A person's photo, in the larger circle; null when they have none (`AppAvatar`) |
 | `children` | `ReactNode` | Badges under the name, such as a `StatusBadge` |
 
 ### RecordStatusRow
@@ -301,13 +305,13 @@ const list = useRecordList({ view: 'finance.view', useList: journals.useList, de
 | `title` | `string` | Translated, such as "Actions" |
 | `items` | `readonly ActionItem[]` | `{ key, label, icon, onPress }`; the label is a translated verb |
 
-`useStatusActions` (`@/hooks`) gives Activate, Deactivate, and Delete for a set-up record, each confirmed (P2-10).
+`useStatusActions` (`@/hooks`) gives Activate, Deactivate, and Delete for a set-up record, each confirmed (P2-10). `useDeleteAction` gives Delete alone, for a record that has no status, such as a holiday or a contract (P3-03).
 
 ## Forms
 
 ### AppTextInput
 
-**Purpose:** a themed text field. Forms use `FormTextField`, which adds the label and the error. While focused it shows the focus ring (`colors.focusRing` at `layout.borderWidth.focus`); an invalid field keeps its danger border.
+**Purpose:** a themed text field. Forms use `FormTextField`, which adds the label and the error. While focused it shows the focus ring (`colors.focusRing` at `layout.borderWidth.focus`); an invalid field keeps its danger border. A value too long for the field ends in an ellipsis on iOS too, until it is edited (P3-03).
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -342,6 +346,15 @@ A screen hook that sends a form to the API uses `useApiForm` (`@/validation/useA
 const { form, formError, submitWith } = useApiForm({ schema: createResetPasswordFormSchema, defaultValues: { new_password: '', confirm_password: '' }, apiFields: ['new_password'] });
 const submit = submitWith(async ({ new_password }) => { await reset.mutateAsync({ token, new_password }); });
 ```
+
+The checks that schemas share are in `@/validation`, each given `t`:
+
+| From | Checks |
+|---|---|
+| `fields` | Texts, emails, phones, codes, names, whole numbers, and `orNull` for a body |
+| `choices` | `requiredChoice` and `requiredOneOf`, for a picker that starts empty; `requireOrder`, for days that follow one another |
+| `codes` | `countryField` and `currencyField`, by their shape; the API knows which exist |
+| `uploads` | `uploadedFiles`: the form waits for files on their way |
 
 Name the form's fields as the API names them (`new_password`), so its field errors land on them.
 
@@ -450,10 +463,22 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 
 | Prop | Type | Notes |
 |---|---|---|
+| `ref` | `Ref<FormFieldHandle>` | **Pass `field.ref`.** The first field found wrong then comes into view, whatever its control (`FormFieldAnchor`, P3-03) |
+| `input` | `RefObject` | The text input inside, if there is one: it takes the keyboard too |
 | `label` | `string` | Translated. The control reads it out, so screen readers skip it here |
 | `required` | `boolean` | Marks the label |
 | `error`, `helper` | `string` | Translated; the error replaces the helper |
 | `children` | `ReactNode` | The control |
+
+### FormFieldAnchor
+
+**Purpose:** what brings a form field into view when Save finds it wrong (P3-03, DESIGN_SYSTEM §9). Only a text input can take the focus, so without this a missing choice or date further down left Save silent. `FormFieldFrame` is built on it, and so are `FormCheckbox` and `FormSwitch`, which have no frame. It takes `ref` (`field.ref`), `input`, and `children`.
+
+It asks the screen to scroll with `useBringIntoView` (`@/hooks/useBringIntoView`), which a scrolling `ScreenContainer` answers. A field that is in view already stays where it is.
+
+### FormProblem
+
+**Purpose:** why a form wasn't saved, after its fields: the API's error that names no field. It comes into view when it appears, because Save can be pressed from anywhere in the form (P3-03). `FormScreen` and `StepsScreen` use it for their `formError`; a screen doesn't need it itself.
 
 ### ChoiceButton
 
@@ -498,6 +523,8 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `placeholder` | `string` | Shown while it is empty; by default "Not chosen" (`forms.nothingChosen`), which is also what is read out |
 | `onClear` | `() => void` | `DateField`: offers to take the value out again. `FormDateField` takes `clearable` instead (P2-10) |
 | `invalid`, `disabled`, `required` | `boolean` | |
+
+**Done takes what the picker shows.** While nothing is chosen, the iOS sheet (`DatePickerSheet`) starts from today or now, or the nearest day allowed, and marks it as if it were chosen. Done then chooses it; Close leaves the field empty (P3-03). Android's dialog does the same with OK and Cancel.
 
 ### RecordsPicker and FormRecordsPicker
 
@@ -583,6 +610,9 @@ const { form, submitWith } = useApiForm({ schema: dynamicFormSchema(t, definitio
 | `inTabs` | `boolean` | `false` | A tab's screen: the tab bar keeps clear of the bottom edge |
 | `footer` | `ReactNode` | — | Stays under the content and above the keyboard, such as an `ActionBar`. Its colour goes on under it, to the bottom edge |
 | `title` | `string` | — | A pushed screen's title, shown in the native header with its back button (`useStackHeader`, D-083). The top edge is then the header's |
+| `scrollKey` | `string \| number` | — | Back to the top when it changes, such as the tab or the step in view |
+
+With `scroll`, it also brings a part of the screen into view when one asks through `useBringIntoView`: the first field a form finds wrong (`FormFieldAnchor`), or why it wasn't saved (`FormProblem`).
 
 ### ActionBar
 
@@ -655,7 +685,31 @@ Most administration screens are one of three shapes. Each shell shows `AccessDen
 | `actions` | `readonly ActionItem[]` | Such as Deactivate |
 | `children` | `ReactNode` | The fields |
 
-`useRecordForm` (`@/hooks/useRecordForm`) gives a record's form its `screen` props: the route's id, the grant, the record loaded into the fields, and saving with the record's `version` through step-up.
+`useRecordForm` (`@/hooks/useRecordForm`) gives a record's form its `screen` props: the route's id, the grant, the record loaded into the fields, and saving with the record's `version` through step-up. `permissions: null` is for a record of the user's own, which needs none.
+
+### StepsScreen
+
+**Purpose:** a long form in steps that is sent as one, such as onboarding (P3-03): where it stands, the step's fields, then Back and Next. Every step stays mounted, so going back loses nothing, files on their way included.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title`, `allowed`, `formError` | | As `FormScreen` |
+| `steps` | `readonly FormStep[]` | `{ key, title, content }` |
+| `current` | `number` | Counted from 0 |
+| `onBack`, `onNext` | `() => void` | `onNext` checks the step and goes on, or sends them all on the last one |
+| `finishLabel` | `string` | What the last step's button does |
+| `sending` | `boolean` | |
+
+Give each step a form of its own (`useApiForm`), so that each is checked by itself. `useDiscardGuard(unsaved)` (`@/hooks/useDiscardGuard`) asks before the screen is left with entries, whichever way. It returns the function that lets the screen go once they are sent.
+
+### ProgressIndicator
+
+**Purpose:** "Step 2 of 4: Contract" over a bar with a part for each step. Screen readers hear it when the step changes. `StepsScreen` draws it.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `step`, `count` | `number` | Counted from 1 |
+| `title` | `string` | Translated: what the step is about |
 
 ### HubScreen
 

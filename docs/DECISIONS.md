@@ -1974,6 +1974,46 @@ Four technical points were set aside for Phase 2 and were in none of its items.
 
 **Shared code it added:** `PartService`, for what an employee has a few of. The error `employees.too_many_emergency_contacts` became `employees.list_full`, for every such list; no released client knows the old one.
 
+### D-102 · 2026-12-16 · Accepted — The screens of the HR profile (P3-03)
+
+**One page, in tabs**
+
+- **Record, Contracts, Personal, Career.** A tab is there only for whoever may open something in it, and its part is read when the tab is opened, not before. So opening an employee never loads their private details on the way.
+- **A link can name the tab** (`?tab=contracts`). The reminders use it: HR's open the employee's contracts or certificates, and one's own certificate opens one's own record. Their paths (`/directory/{id}/contracts`, `/directory/{id}/career`, `/profile/employment/career`) are in the app's allowlist. An older app doesn't know them and opens nothing.
+- **One's own record uses the same tabs and cards,** from one request, with only the contact details and the emergency contacts to change.
+- **Every part has the same kind of form** (`usePartForm`). The API has no page for a single part, so the form takes it from the list it stands in.
+
+**The numbers the profile keeps back**
+
+- **The national ID and an account number are shown only when asked for.** The app says first that each time is recorded, then shows the number in a sheet. It is in no cache. Closing the sheet forgets it, and so does leaving the app, because the app switcher keeps a picture of the screen.
+- **One's own record has no such button** (D-101).
+- **The form never shows a recorded national ID.** It says that there is one. Left empty, the number stays; typing replaces it; a switch removes it.
+- *Not built:* blocking screenshots. SECURITY §15 leaves it to an organization's setting, which comes with the payslips (Phase 7).
+
+**Onboarding in steps**
+
+- **The employee, the contract, the personal details, the emergency contacts.** Each step is the form that part has anyway, and Next checks it. Nothing is sent until the last step sends it all as one request (D-100).
+- **What the API finds wrong goes to its own step:** the app opens the first step with an error, and the errors stand on their fields.
+- **Without `employees.personal_details.manage`** there are two steps, and nothing personal is asked or sent. Without `employees.contracts.manage`, "New employee" opens the plain employee form, as before.
+- **Nothing is kept on the device.** A half-filled form holds a national ID, and restricted data is never stored there (SECURITY §7). Leaving with something entered asks first, whichever way one leaves.
+
+**Photos**
+
+- **Only on the person's own page.** Lists keep the initials: each photo would need a signed URL of its own, and the API records every URL it hands out.
+- **Kept by no cache.** Storage now answers every signed download with `Cache-Control: private, no-store`, and the app asks for the photo afresh. React Native's own `Image` does this, so no image library was added.
+- **A photo that can't be shown gives way to the initials:** one still being checked, refused, or expired.
+- **Saving an employee doesn't send an unchanged photo again.** Otherwise one the virus check refused since would stop every other change. Papers that were refused are left out on the next save for the same reason.
+
+**Codes people copy have no invisible marks.** `LtrText` wraps a value in Unicode isolates, and copying it copied those too: an authenticator's key, the recovery codes, and now an IBAN would have been pasted with characters other apps refuse. A `selectable` value is shown without them.
+
+**What the simulator showed, and every form now has**
+
+- **The first field found wrong comes into view,** as DESIGN_SYSTEM §9 asks. Only text inputs can take the focus, so when a choice or a date further down was missing, Save and Next did nothing anybody could see. Each field's frame now registers with React Hook Form and asks the screen to scroll to it. The API's error that names no field does the same. The scroll jumps, with no animation, so there is nothing to turn off for reduced motion.
+- **Done on the date sheet takes the day it shows.** The calendar on iOS marks today while nothing is chosen, and tapping a marked day reports nothing. So "joined today" couldn't be entered without picking another day first. Close still leaves the field empty.
+- **A long value in a field ends in an ellipsis.** iOS broke an email at its hyphen and showed the first half as if it were all of it.
+
+**Shared code it added:** `FormFieldAnchor`, `FormProblem`, and `useBringIntoView`; `StepsScreen` with `ProgressIndicator`; `useDiscardGuard`; `useDeleteAction`, for a record that can only be deleted; `goBack` with a fallback; `useFileUrl`; `photoId` on `AppAvatar` and `IdentityHeader`; and the form checks several features had each written for themselves (`@/validation/choices`, `codes`, `uploads`).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
