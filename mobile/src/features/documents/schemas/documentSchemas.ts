@@ -1,7 +1,6 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
-import { isUploadList, type UploadItem, uploadProblem } from '@/utils/uploads';
 import {
   codeField,
   optionalText,
@@ -9,6 +8,7 @@ import {
   requireOneName,
   wholeNumber,
 } from '@/validation/fields';
+import { uploadedFiles } from '@/validation/uploads';
 
 import { splitTags } from '../utils/documentValues';
 
@@ -17,28 +17,12 @@ const MAX_TAG = 50;
 
 const level = z.enum(['internal', 'confidential', 'restricted']);
 
-/** One uploaded file, once it has arrived. */
-function uploadedFile(t: TFunction, required: boolean) {
-  return z.custom<UploadItem[]>(isUploadList).superRefine((items, context) => {
-    const problem = uploadProblem(items);
-    const message =
-      problem === 'uploading'
-        ? t('validation.uploading')
-        : problem === 'failed'
-          ? t('validation.uploadFailed')
-          : required && items.length === 0
-            ? t('validation.required')
-            : null;
-    if (message !== null) context.addIssue({ code: 'custom', message });
-  });
-}
-
 /** `DocumentCreate` and `DocumentUpdate`; only a new document takes its file here. */
 export function createDocumentSchema(t: TFunction) {
   return z
     .object({
       is_new: z.boolean(),
-      file_id: uploadedFile(t, false),
+      file_id: uploadedFiles(t),
       title: requiredText(t, 200),
       description: optionalText(t, 2000),
       folder_id: z.string().nullable(),
@@ -65,7 +49,10 @@ export type DocumentValues = z.infer<ReturnType<typeof createDocumentSchema>>;
 
 /** `VersionCreate`. */
 export function createVersionSchema(t: TFunction) {
-  return z.object({ file_id: uploadedFile(t, true), change_note: optionalText(t, 500) });
+  return z.object({
+    file_id: uploadedFiles(t, { required: true }),
+    change_note: optionalText(t, 500),
+  });
 }
 
 /** `FolderCreate` and `FolderUpdate`. */

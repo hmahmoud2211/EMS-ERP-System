@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
+import { requiredChoice } from '@/validation/choices';
+
 // Projects arrive in Phase 4; until then a role applies to the organization, a branch, or a
 // department (`AssignmentScope`).
 export const ASSIGNMENT_PLACES = ['organization', 'branch', 'department'] as const;
@@ -9,11 +11,7 @@ export const ASSIGNMENT_PLACES = ['organization', 'branch', 'department'] as con
 export function createAssignRoleSchema(t: TFunction) {
   return z
     .object({
-      // Not a type guard: the form's values and the schema's output keep one type.
-      role_id: z
-        .string()
-        .nullable()
-        .refine((id) => Boolean(id), t('validation.required')),
+      role_id: requiredChoice(t),
       scope_type: z.enum(ASSIGNMENT_PLACES),
       scope_id: z.string().nullable(),
     })

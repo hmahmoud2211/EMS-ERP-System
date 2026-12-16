@@ -1,6 +1,8 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
+import { requiredChoice } from '@/validation/choices';
+import { countryField } from '@/validation/codes';
 import {
   codeField,
   emailField,
@@ -8,19 +10,6 @@ import {
   phoneField,
   requireOneName,
 } from '@/validation/fields';
-
-const COUNTRY = /^[A-Za-z]{2}$/;
-
-/** A two-letter country code that may stay empty (`CountryCode`). */
-export function optionalCountry(t: TFunction) {
-  return z
-    .string()
-    .trim()
-    .refine(
-      (value) => value === '' || COUNTRY.test(value),
-      t('organizations.organizations.countryInvalid'),
-    );
-}
 
 /** The code and both names every structure record has (DATABASE_SCHEMA §3). */
 function named(t: TFunction) {
@@ -39,7 +28,7 @@ export function createBranchSchema(t: TFunction) {
       address_line: optionalText(t, 300),
       city: optionalText(t, 100),
       region: optionalText(t, 100),
-      country_code: optionalCountry(t),
+      country_code: countryField(t, { required: false }),
       phone: phoneField(t),
       email: emailField(t, { required: false }),
       is_headquarters: z.boolean(),
@@ -71,10 +60,7 @@ export function createTeamSchema(t: TFunction) {
   return z
     .object({
       ...named(t),
-      department_id: z
-        .string()
-        .nullable()
-        .refine((id) => Boolean(id), t('validation.required')),
+      department_id: requiredChoice(t),
     })
     .superRefine(requireOneName(t, 'name_en', 'name_ar'));
 }

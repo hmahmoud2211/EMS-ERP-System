@@ -18,7 +18,10 @@
     "deactivate": "Deactivate",
     "title": "Actions",
     "done": "Done",
-    "clear": "Clear"
+    "clear": "Clear",
+    "add": "Add",
+    "back": "Back",
+    "next": "Next"
   },
   "language": {
     "names": {
@@ -55,7 +58,12 @@
     "chosenCount": "Chosen: {{count}}",
     "currency": "{{label}}: currency",
     "amount": "{{label}}: amount",
-    "all": "All"
+    "all": "All",
+    "step": "Step {{step}} of {{count}}: {{title}}",
+    "discardTitle": "Leave without saving?",
+    "discardMessage": "What you entered here is lost.",
+    "discard": "Leave",
+    "notGiven": "Not given"
   },
   "records": {
     "status": {
@@ -237,7 +245,9 @@
     "uploadFailed": "A file wasn't uploaded. Try it again or remove it.",
     "tooManyFiles": "Attach up to {{max}} files.",
     "range": "Enter a whole number from {{min}} to {{max}}.",
-    "systemCode": "Use lower-case letters, digits, and _ only, starting with a letter."
+    "systemCode": "Use lower-case letters, digits, and _ only, starting with a letter.",
+    "country": "Use the two-letter code, such as EG.",
+    "currency": "Use the three-letter code, such as EGP."
   },
   "home": {
     "greeting": "Welcome, {{name}}",
@@ -501,7 +511,8 @@
     "empty": "This file is empty. Choose another one.",
     "cameraRefused": "The app can't use the camera. Allow it in the device's settings.",
     "waiting": "The file is being checked. Try again in a few minutes.",
-    "openHint": "Opens the file"
+    "openHint": "Opens the file",
+    "rejected": "The virus check refused this file. It can't be opened."
   },
   "conditions": {
     "match": {

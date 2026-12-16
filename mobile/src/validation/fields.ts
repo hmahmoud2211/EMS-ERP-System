@@ -41,12 +41,12 @@ export function emailField(t: TFunction, { required = true } = {}) {
     : field.refine((value) => value === '' || EMAIL.test(value), t('validation.email'));
 }
 
-/** A phone number that may stay empty: digits, spaces, ( ) -, and a leading +. */
-export function phoneField(t: TFunction) {
-  return optionalText(t, 30).refine(
-    (value) => value === '' || PHONE.test(value),
-    t('validation.phone'),
-  );
+/** A phone number: digits, spaces, ( ) -, and a leading +. It may stay empty unless `required`. */
+export function phoneField(t: TFunction, { required = false } = {}) {
+  const field = optionalText(t, 30);
+  return required
+    ? field.min(1, t('validation.required')).regex(PHONE, t('validation.phone'))
+    : field.refine((value) => value === '' || PHONE.test(value), t('validation.phone'));
 }
 
 /** A record named in English, Arabic, or both: at least one of the two (DATABASE_SCHEMA §3). */
