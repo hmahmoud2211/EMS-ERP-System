@@ -1339,7 +1339,9 @@ erDiagram
   employees ||--o{ employee_qualifications : holds
   employees ||--o{ employee_certifications : holds
   employees ||--o{ employee_bank_accounts : "restricted"
+  employees ||--o{ employee_experiences : had
   employees ||--o{ employee_skills : rated
+  skills ||--o{ employee_skills : "one of"
   employees ||--o{ shift_assignments : "works"
   shifts ||--o{ shift_assignments : "used in"
   work_schedules ||--o{ shifts : defines
@@ -1376,6 +1378,78 @@ erDiagram
     date ended_on "if it ended sooner"
     date probation_ends_on
     int notice_days "0-365"
+    int remind_days_before "0-365, default 30"
+    uuid_array file_ids "its papers"
+    date end_reminded_for
+    date probation_reminded_for
+    int version
+  }
+  employee_bank_accounts {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    string bank_name
+    string holder_name
+    string number_type "iban, local"
+    bytea number_sealed "AES-256-GCM"
+    string number_ending "last 4; null if under 8 characters"
+    string swift_code
+    string currency_code FK
+    bool is_primary "one per employee"
+    int version
+  }
+  employee_qualifications {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    string level "secondary, diploma, bachelor, master, doctorate, other"
+    string title
+    string institution
+    int completed_year "1950-2100"
+    uuid_array file_ids
+    int version
+  }
+  employee_certifications {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    string name
+    string issuer
+    string credential_number
+    date issued_on
+    date expires_on "null: doesn't expire"
+    int remind_days_before "0-365, default 30"
+    uuid_array file_ids
+    date reminded_for
+    int version
+  }
+  employee_experiences {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    string employer
+    string job_title
+    date starts_on
+    date ends_on
+    text summary "at most 1000 characters"
+    int version
+  }
+  skills {
+    uuid id PK
+    uuid organization_id FK
+    string code "uq per organization"
+    string kind "specialization, skill"
+    string name_en
+    string name_ar
+    string status "active, inactive"
+    int version
+  }
+  employee_skills {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    uuid skill_id FK "uq per employee"
+    string level "basic, intermediate, advanced, expert; null: not rated"
     int version
   }
   employee_personal_details {
@@ -1412,13 +1486,20 @@ erDiagram
 - The audit trail redacts every personal field, and every field of a contact. A contract's are recorded.
 - Deleting an employee's record, allowed only while nothing refers to it, takes the personal details and the contacts with it. A contract is in the way.
 
+**As built (P3-02, D-101; migration `ef46dcef6d20`):**
+
+- The six further tables above, each with the authorship columns. `employees.photo_file_id` references `stored_files` with the organization, and a photo is one employee's only.
+- **One primary account:** the partial unique index `uq_employee_bank_accounts_primary` over `employee_id`.
+- **`file_ids`** lists the papers a record was given. The files are the file service's, whose rows name the record (§8); an array has no foreign keys, so the service keeps the two together in one transaction.
+- **`*_reminded_for`** are the job's own: they are not in the audit trail, and setting one changes neither `version` nor `updated_at`.
+- The audit trail redacts an account's bank, holder, number, its last characters, and SWIFT code.
+- Deleting an employee's record takes all of these with it, and gives up their files. A contract is still in the way.
+
 Still proposed:
 
 | Entity | Key fields and rules |
 |---|---|
-| `employees` (P3-02 additions) | Profile photo (a file of the record) and engineering specializations. Assigned assets come from a view over `asset_assignments` (Phase 8). |
-| `employee_bank_accounts` (P3-02) | **Restricted** (`employees.bank_accounts.view`). IBAN or account number encrypted at application level. Only one primary account at a time. |
-| `employee_qualifications`, `employee_certifications`, `employee_skills` (P3-02) | Degrees, certificates with the day they expire, and rated skills. The files of contracts and certificates belong to the record through the file service (§8). |
+| Assigned assets | A view over `asset_assignments` (Phase 8) |
 | `work_schedules`, `shifts`, `shift_assignments` | Schedules, shift times, rotating assignments, remote and site flags |
 | `business_locations` | (`organizations`) Coordinates as `numeric(9,6)` and a geofence radius. Used only when `attendance.location_check` is on. |
 | `attendance_records` | Check-in and check-out timestamps (UTC), method (`mobile`, `device`, `manual`), work mode (`office`, `remote`, `site`), project site reference, location captured **only at check-in and check-out** (no tracking), lateness and early-leave minutes, status |

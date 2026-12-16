@@ -1936,6 +1936,44 @@ Four technical points were set aside for Phase 2 and were in none of its items.
 
 **Shared code it added:** `CatalogService`, for any list an organization keeps with a code, names, and a status (leave types and activity codes are next); `RecordRepository`, moved out of `finance`; `AccessContext.acting_under`; and `errors_under`.
 
+### D-101 · 2026-12-16 · Accepted — Bank accounts, certificates, skills, files, and one's own profile (P3-02)
+
+**Bank accounts**
+
+- **The number is sealed like the national ID** (D-100) and bound to its row. Lists show its last four characters, and nothing of a number under eight characters. `GET …/bank-accounts/{id}/number` gives it out under `employees.bank_accounts.view`, and each time is in the audit trail. The audit trail has no values of the others either: not the bank, not the holder.
+- **A number never changes.** Another number is another account, so payroll can always name the one it paid (Phase 7).
+- **One account is primary as long as there are any:** the first, until another is made so. It can't be removed while there are others. A partial unique index holds it in the database.
+- **An IBAN is checked by its own check digits** (ISO 13616), so a mistyped one is refused. Any other number is taken as typed. No bank is asked, and no country's format is assumed.
+- *Not built:* telling anyone that an account was added or changed. A second person's approval is planned for suppliers' bank details (SoD-09), not for employees'. Both are worth deciding before payroll pays anybody (Phase 7).
+
+**Qualifications, certificates, experience, and skills**
+
+- **They are part of the everyday record:** `employees.view` reads them and `employees.update` changes them. A permission of their own would have had the same holders.
+- **Specializations and skills are one list** the organization keeps (`skills`, with a kind), under `employees.skills.manage`. An employee has each one once, with a level if somebody rated it.
+
+**Files**
+
+- **They belong to the record through the file service** (D-092), not through `document_links`: a contract's, a qualification's, and a certificate's papers (up to ten; images and PDFs), and the employee's photo.
+- **A file is as open as its record.** The papers of a contract need `employees.contracts.view`, and the others `employees.view`. Whoever sees a person in the directory sees their photo. So `employees.documents.view` is dropped from the proposed catalogue.
+- **Nothing medical is kept,** so `employees.medical.view` is dropped too. A module that needs it, such as sick leave, will bring its own permission.
+- **`file_ids` is a column of the record,** so a change of its papers has a version and is audited. The files themselves stay the file service's.
+
+**One's own profile** (`/me/employee-profile`)
+
+- **It needs no permission.** Everyone reads what HR keeps about them, and changes their private contact details and emergency contacts. The rest is HR's to change.
+- **The national ID and the account numbers stay covered here too,** and there is no way to uncover one's own: whoever picks up an unlocked phone can't copy them.
+- It is there while the person is employed. A member of the organization who is no employee gets `404`.
+
+**Reminders** before a contract, a probation, or a certificate ends
+
+- **Each record says how many days before** (30 unless changed, at most 365). It is a default of the app and no statutory period.
+- **Once per last day,** by a daily job. A new last day is a new reminder. Nobody is reminded of a day that is past, of somebody who has left, or of a contract that was ended early or that another one follows.
+- **The end of a contract or a probation tells whoever manages contracts,** and neither the employee nor their manager, who sees no contracts. Whether they should hear of it is for the owner to confirm at the gate.
+- **A certificate tells the employee and whoever keeps the records.**
+- The app's text names the person and the day. Email and push name neither.
+
+**Shared code it added:** `PartService`, for what an employee has a few of. The error `employees.too_many_emergency_contacts` became `employees.list_full`, for every such list; no released client knows the old one.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

@@ -2,6 +2,24 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: P3-02, bank accounts, certificates, skills, files, and one's own profile
+
+On branch `feature/hr-profile-records` (D-101). The API only; the screens come with P3-03.
+
+### Added
+
+- **Bank accounts:** up to five for an employee, one of them primary. The number is encrypted and shown by its last four characters; the whole of it is a separate, recorded request. An IBAN's check digits are checked.
+- **Qualifications, certificates, and experience** on the employee's record.
+- **Specializations and skills:** one list the organization keeps, and a level for each skill an employee has.
+- **The photo,** which the directory shows, and papers on contracts, qualifications, and certificates. A file is as open as its record.
+- **One's own profile:** everyone reads what HR keeps about them, and changes their private contact details and emergency contacts.
+- **Reminders** before a contract, a probation, or a certificate ends, 30 days ahead unless the record says otherwise. The end of a contract or probation tells whoever manages contracts; a certificate tells its holder and whoever keeps the records.
+- **Demo data:** skills, qualifications, certificates, experience, and, when encryption keys are set, bank accounts.
+
+### Changed
+
+- The error for a full list of emergency contacts is now `employees.list_full`, shared with the new lists. No released app knew the old one.
+
 ## 2026-12-16: P3-01, contracts, personal details, and onboarding
 
 On branch `feature/hr-profile` (D-099, D-100). The API only; the screens come with P3-03.

@@ -147,7 +147,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | Id | Priority | Item |
 |---|---|---|
 | P3-01 | Must | HR profile, API part 1: employment types, contracts that never overlap, restricted personal details with the national ID encrypted, emergency contacts, and onboarding in one step (`employees.employee.onboarded`). **Done** (D-100) |
-| P3-02 | Must | HR profile, API part 2: bank accounts (encrypted), qualifications, certifications, skills and experience, the photo, files on contracts and certificates; everyone's own profile, with their own contact details to update; reminders before a contract, probation, or certificate ends |
+| P3-02 | Must | HR profile, API part 2: bank accounts (encrypted), qualifications, certifications, skills and experience, the photo, files on contracts and certificates; everyone's own profile, with their own contact details to update; reminders before a contract, probation, or certificate ends. **Done** (D-101) |
 | P3-03 | Must | Screens: the employee's HR profile, contracts, onboarding in steps, and one's own profile |
 | P3-04 | Must | Attendance setup, API: work schedules, shifts and their assignment, and business locations |
 | P3-05 | Must | Attendance, API: check-in and check-out (idempotent, `attendance.location_check` off by default), lateness, early departures, absence, corrections and overtime through the approval engine, and the attendance report |

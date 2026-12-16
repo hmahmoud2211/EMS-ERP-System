@@ -107,13 +107,16 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `organizations.cost_centers.manage` | Cost centers. Changes need an organization-wide grant; reading them needs `organizations.view`. **Built (P2-09, D-095).** |
 | | `organizations.locations.manage` (Phase 3) | |
 | `employees` (HR) | `employees.directory.view` | Basic directory: name, position, department, work contacts, and reporting lines, for active employees only. Every internal user holds it through the `employee` template. **Built (P1-08b).** |
-| | `employees.view` | The full employee record, excluding restricted fields, including suspended employees and leavers. **Built (P1-08b).** |
-| | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, and the login-account link (P1-09). `update` also covers the status actions: suspend, reinstate, end employment. **Built (P1-08b).** |
+| | `employees.view` | The full employee record, excluding restricted fields, including suspended employees and leavers. **Built (P1-08b).** With their qualifications, certificates, experience, and skills, and the papers of those (P3-02, D-101). |
+| | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, and the login-account link (P1-09). `update` also covers the status actions: suspend, reinstate, end employment. **Built (P1-08b).** Also the photo, and what an employee brings with them: qualifications, certificates, experience, and skills (P3-02). |
 | | `employees.delete` | Delete only records that nothing references yet; otherwise end the employment. **Built (P1-08b).** |
 | | `employees.contracts.view` | Employment contracts, and the types they choose from. They hold no salary (D-099). A narrow grant shows the contracts of the employees in its reach. **Built (P3-01, D-100).** |
 | | `employees.contracts.manage`, `employees.employment_types.manage` | Add, change, and delete contracts; the organization's list of employment types. **Built (P3-01).** |
 | | `employees.personal_details.view`, `employees.personal_details.manage` | **Sensitive.** Date of birth, gender, marital status, nationality, private contact details, and emergency contacts. The national ID can be written with `manage`, but is only shown as present or missing. **Built (P3-01).** |
 | | `employees.national_id.view` | **Sensitive.** The national ID itself, by a request of its own; each one is audited. **Built (P3-01).** |
+| | `employees.bank_accounts.view` | **Sensitive.** Employees' bank accounts. The number is shown by its last characters; the whole of it is a request of its own under the same permission, and each one is audited. **Built (P3-02, D-101).** |
+| | `employees.bank_accounts.manage` | **Sensitive.** Add, change, and remove accounts, and choose the primary one. **Built (P3-02).** |
+| | `employees.skills.manage` | The organization's list of specializations and skills. Reading it needs `employees.view`. **Built (P3-02).** |
 | | `employees.export` | Registered with the shared export service, which doesn't exist yet (D-062) |
 | `audit` | `audit.view` | **Sensitive**. The audit trail, and verifying the hash chains (organization-wide grants only; `all` verifies every chain). An organization-wide grant shows the organization's events and the account events of its members; a narrower one, what the accounts in its reach did (D-073). **Built (P1-13).** |
 | | `audit.export` | Requires step-up. Arrives with the shared export service. |
@@ -141,7 +144,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 
 | Module | Permissions (`*` = sensitive) |
 |---|---|
-| `employees` (P3-02 additions; the rest in §4.1) | `employees.documents.view` · `employees.bank_accounts.view`* · `employees.medical.view`*. Salaries are `payroll.compensation.view`'s (D-099). |
+| `employees` | Complete in §4.1. Salaries are `payroll.compensation.view`'s (D-099). A file is as open as the record it belongs to, and nothing medical is kept, so neither has a permission (D-101). |
 | `attendance` | view · `attendance.records.manage` · `attendance.schedules.manage` · `attendance.policies.manage` · export. Corrections are approved through workflows. |
 | `leave` | view · `leave.types.manage` · `leave.policies.manage` · `leave.balances.adjust`* · `leave.calendar.view` · export |
 | `timesheets` | view · `timesheets.activities.manage` · export. Approval goes through workflows. |
@@ -236,14 +239,14 @@ The three `access` views are `access.permissions.view`, `access.roles.view`, and
 
 The project roles reach their own documents until projects exist (Phase 5). Only `super_admin` manages folders, categories, and retention by default; an organization that wants someone else to do it makes a role for it.
 
-**HR profile (P3-01, D-100)**
+**HR profile (P3-01, P3-02; D-100, D-101)**
 
 | Grants | Templates |
 |---|---|
 | `employees.contracts.view` | `ceo` (`all`), `general_manager` (`organization`) |
 | `employees.contracts.view`, `employees.contracts.manage` | `hr_officer` (`organization`) |
-| the two above, `employees.employment_types.manage`, `employees.personal_details.view`, `employees.personal_details.manage`, `employees.national_id.view` | `hr_manager` (`organization`) |
-| `employees.contracts.view`, `employees.personal_details.view`, `employees.national_id.view` | `auditor` (`all`) |
+| the two above, `employees.employment_types.manage`, `employees.personal_details.view`, `employees.personal_details.manage`, `employees.national_id.view`, `employees.bank_accounts.view`, `employees.bank_accounts.manage`, `employees.skills.manage` | `hr_manager` (`organization`) |
+| `employees.contracts.view`, `employees.personal_details.view`, `employees.national_id.view`, `employees.bank_accounts.view` | `auditor` (`all`) |
 
 `department_manager` sees no contracts, and `hr_officer` no restricted details, until the owner says otherwise.
 
@@ -326,6 +329,8 @@ The finance manager posts entries, so by default they don't choose the amount ab
 | external roles | — | — | — | — | — | — | — | — |
 
 **Employees column:** from Phase 1 the employee record, including department, team and direct manager, is maintained **by HR directly** (`hr_manager`, `hr_officer`). Other roles read it through `employees.directory.view` (basic fields) or `employees.view` within their scope. The sensitive (\*) parts are the restricted personal details and the national ID (P3-01), and the bank accounts (P3-02).
+
+**Self:** everyone's own record is `/me/employee-profile`, which needs membership and no permission (P3-02, D-101). They read all of it, with the national ID and the account numbers covered, and change their private contact details and emergency contacts.
 
 ### 6.3 Commercial and Projects
 

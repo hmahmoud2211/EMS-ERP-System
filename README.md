@@ -87,8 +87,8 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    ```
 
    Set `DATA_ENCRYPTION_KEYS` in `.env` (see `.env.example`) to keep two-step sign-in working
-   and national IDs readable across API restarts. Without it, each API process seals them with a
-   random key, and `seed` leaves the national IDs out.
+   and national IDs and bank account numbers readable across API restarts. Without it, each API
+   process seals them with a random key, and `seed` leaves the national IDs and accounts out.
 
 6. Run the mobile app (Node.js 24). Press `i` to open the iOS simulator in Expo Go:
 

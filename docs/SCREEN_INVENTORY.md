@@ -184,7 +184,7 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 3 | `employees` | Adds the full HR profile to the Phase 1 screens: profile tabs for employment, qualifications, certifications, documents, assets, and restricted personal details gated by permission; contracts; multi-step onboarding form | Documents, approvals | — |
+| 3 | `employees` | Adds the full HR profile to the Phase 1 screens: profile tabs for contracts, qualifications, certificates, experience, skills, and, each gated by its permission, restricted personal details and bank accounts; the photo, and papers on contracts, qualifications, and certificates; multi-step onboarding form; one's own profile, with contact details and emergency contacts to change; the lists of employment types and skills | Documents, approvals | — |
 | 3 | `attendance` | **Check-in/out** (S, location only with the flag on and consent shown), my attendance history, team attendance board, schedules and shifts admin, attendance report | Correction request (G) | Queued check-in (idempotent) |
 | 3 | `leave` | My balances, **leave request** (S: working-day calculation and balance preview), team leave calendar, leave types and policies admin | Approval (G) | — |
 | 3 | `timesheets` | **My week** (S), day entry, timesheet history | Approval (G) | Draft timesheets |

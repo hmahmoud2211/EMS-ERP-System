@@ -45,7 +45,7 @@
 | State transitions are action endpoints, `POST /{resource}/{id}/actions/{action}` | `POST /api/v1/purchase-orders/{id}/actions/submit` |
 | Action names are kebab-case verbs | `submit`, `cancel`, `post`, `reverse`, `request-changes`, `issue`, `receive` |
 | Approval decisions go through the **shared approvals endpoints**, never per-module "approve" routes | `POST /api/v1/approval-tasks/{approval_task_id}/actions/approve` |
-| The current user's own resources sit under `/me` | `/api/v1/me`, `/api/v1/me/bootstrap`, `/api/v1/me/sessions` |
+| The current user's own resources sit under `/me` | `/api/v1/me`, `/api/v1/me/bootstrap`, `/api/v1/me/sessions`, `/api/v1/me/employee-profile` |
 | Authentication flows sit under `/auth` | `/api/v1/auth/login`, `/api/v1/auth/refresh`, `/api/v1/auth/logout` |
 | External (portal) users only call `/portal` routes, plus `/auth` and `/me` | `/api/v1/portal/quotations` |
 
@@ -351,6 +351,8 @@ Files never pass through the API as base64 or multipart in normal flows. The API
 - Completing twice is harmless: the second call gives the first one's answer.
 - Upload sessions refuse an `Idempotency-Key`, because the stored response would hold the signed URL.
 - A file nobody attaches is deleted after a day.
+
+- A record with several files takes them as `file_ids`, the whole list: the caller's new uploads, and those it has that stay. It gives up the others. It answers with `files` (D-101).
 
 **Downloads**
 

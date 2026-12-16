@@ -284,7 +284,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Backups | Encrypted, with keys held separately from the backups (§19) |
 | Specific application secrets: TOTP secrets, integration credentials, AI provider keys | Application-level encryption with a key from the secret manager. *As built (D-069):* AES-256-GCM with the `DATA_ENCRYPTION_KEYS` key ring (rotation by `kid`), each value bound to its owner. |
 | National IDs | *As built (P3-01, D-100):* sealed as above, and bound to the employee. The personal details only say whether there is one. The number is given out by a request of its own, with its own permission, and each time is audited. It can't be searched. |
-| Bank account numbers | Sealed in the same way (P3-02) |
+| Bank account numbers | *As built (P3-02, D-101):* sealed in the same way, and bound to the account. Lists show the last four characters, and none of a number under eight. The whole number is a request of its own, and each time is audited. |
 | Mobile device | Offline SQLite encrypted with SQLCipher; key and refresh token in SecureStore (Keychain / Keystore) |
 
 ## 9. Secrets Management
@@ -371,12 +371,12 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 **Redaction**
 
 - Restricted fields are recorded as `"[REDACTED]"`: the trail shows that they changed, never their values.
-- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted. Personal details and emergency contacts are redacted in every field (P3-01).
+- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted. Personal details and emergency contacts are redacted in every field (P3-01), and so is everything of a bank account that says whose or where it is (P3-02).
 
 **As built (P1-13, D-073)**
 
 - The kernel captures every insert, update, and delete of an audited model in the same transaction as the change. Updates record only the changed fields, before and after.
-- Reading a national ID is audited too (`employees.personal_details.national_id_viewed`, P3-01).
+- Reading a national ID or a bank account's number is audited too (`employees.personal_details.national_id_viewed`, P3-01; `employees.bank_account.number_viewed`, P3-02).
 - Audited in Phase 1: organizations, branches, departments, teams, job positions, employees, accounts, roles, role grants, and role assignments.
 - Each event records the actor (`user`, `anonymous`, or `system`), the request id, the client IP, and the user agent.
 - Account events, and events about group-wide roles, are in a deployment-level chain. Each organization's records are in its own chain.
