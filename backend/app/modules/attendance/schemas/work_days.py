@@ -2,7 +2,7 @@
 
 from datetime import date, datetime
 
-from app.modules.attendance.enums import PlanSource, WorkMode
+from app.modules.attendance.enums import DayPart, PlanSource, WorkMode
 from app.modules.attendance.schemas.shifts import ShiftSummary
 from app.modules.calendar.interface import DayKind
 from app.modules.employees.interface import EmployeeSummary
@@ -39,10 +39,13 @@ class WorkDay(ResponseSchema):
     date: date
     kind: DayKind | None
     source: PlanSource | None
-    # Null on a day off and on a whole holiday. On half a holiday, the hours of the whole day.
+    # Null on a day off, a whole holiday, and a whole day of leave. On half of either, the hours of
+    # the whole day.
     work: DayWork | None
     # Of the employee's work calendar, also when they work through it.
     holiday: DayHoliday | None
+    # The part of it they are on approved leave. Null: none.
+    time_off: DayPart | None
 
 
 class EmployeeWorkDays(ResponseSchema):

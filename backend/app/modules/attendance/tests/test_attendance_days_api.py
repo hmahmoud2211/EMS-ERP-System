@@ -139,6 +139,7 @@ async def test_the_report_adds_up(
         "planned_minutes": 5 * 480,
         "attended_days": 4,
         "absent_days": 0,
+        "leave_days": "0",
         "incomplete_days": 1,
         "unrecorded_days": 1,  # The Wednesday. The Thursday isn't over.
         "worked_minutes": 440 + 540 + 60,

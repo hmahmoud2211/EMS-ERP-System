@@ -9,26 +9,28 @@ from typing import Any, Final
 import pytest
 
 from app.modules.attendance.assessment import Assessment, Grace, Span, assess, expect
-from app.modules.attendance.enums import AttendanceStatus, PlanSource, WorkMode
+from app.modules.attendance.enums import AttendanceStatus, DayPart, PlanSource, WorkMode
 from app.modules.attendance.models import AttendanceRecord
 from app.modules.attendance.plan import PlannedDay, Work
 from app.modules.attendance.tests.support import SUNDAY, at
 from app.modules.calendar.interface import DayKind
 
-OPEN, PRESENT, INCOMPLETE, ABSENT, OFF = AttendanceStatus
+OPEN, PRESENT, INCOMPLETE, ABSENT, ON_LEAVE, OFF = AttendanceStatus
 NO_GRACE: Final = Grace()
 CAIRO: Final = "Africa/Cairo"
 
 
 def recorded(
-    kind: DayKind | None = DayKind.WORKING, hours: tuple[str, str] | None = ("0 08:00", "0 16:00")
+    kind: DayKind | None = DayKind.WORKING,
+    hours: tuple[str, str] | None = ("0 08:00", "0 16:00"),
+    time_off: DayPart | None = None,
 ) -> AttendanceRecord:
     work = None
     if hours is not None:
         work = Work(at(hours[0]), at(hours[1]), 60, WorkMode.OFFICE, None, None)
     source = PlanSource.SCHEDULE if kind is not None else None
     record = AttendanceRecord(work_date=SUNDAY)
-    expect(record, PlannedDay(SUNDAY, CAIRO, kind, source, work, None))
+    expect(record, PlannedDay(SUNDAY, CAIRO, kind, source, work, None, time_off))
     return record
 
 
@@ -167,3 +169,25 @@ def test_a_night_shift() -> None:
     result = came_to(record, ("0 22:05", "1 06:30"))
     assert (result.late_minutes, result.worked_minutes, result.extra_minutes) == (5, 445, 25)
     assert record.work_date == date(2027, 3, 7)
+
+
+def test_a_whole_day_off() -> None:
+    """They were excused, so not coming is leave, and coming anyway is all extra."""
+    record = recorded(hours=None, time_off=DayPart.FULL)
+    assert record.time_off == "full"
+    assert came_to(record) == Assessment(ON_LEAVE)
+    assert came_to(record, closed=False) == Assessment(ON_LEAVE)
+    came = came_to(record, ("0 10:00", "0 12:00"))
+    assert came == Assessment(PRESENT, worked_minutes=120, extra_minutes=120)
+
+
+@pytest.mark.parametrize("part", [DayPart.MORNING, DayPart.AFTERNOON])
+def test_half_a_day_off(part: DayPart) -> None:
+    """Half of the hours are to be worked. When, nobody says, so nobody is late or leaves early."""
+    record = recorded(time_off=part)
+    assert record.planned_minutes == 210
+    assert came_to(record, ("0 12:00", "0 16:00")) == Assessment(
+        PRESENT, worked_minutes=240, extra_minutes=30
+    )
+    # The other half was to be worked.
+    assert came_to(record).status is ABSENT

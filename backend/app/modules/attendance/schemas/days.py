@@ -18,6 +18,7 @@ from app.modules.employees.interface import EmployeeSummary
 from app.modules.organizations.interface import BusinessLocationSummary
 from app.shared.schemas.base import RequestSchema, ResponseSchema
 from app.shared.schemas.fields import Day
+from app.shared.schemas.money import PlainDecimal
 
 RECALCULATED_EMPLOYEES: Final = 100
 RECALCULATED_DAYS: Final = 31
@@ -101,6 +102,8 @@ class AttendanceReportItem(ResponseSchema):
     # Days they came.
     attended_days: int
     absent_days: int
+    # Days of leave that would have been worked: half a day counts as 0.5.
+    leave_days: PlainDecimal
     # They came and never checked out. A correction completes such a day.
     incomplete_days: int
     # They were to work, the day is over, and nothing was recorded.

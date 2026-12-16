@@ -4,11 +4,14 @@ no database of its own.
 - **Worked:** the time of every stay, less the shift's break for whoever was there for more than
   half of the shift. Time they were out during it counts towards the break first.
 - **Late and early:** against the planned hours, and only on a whole working day: on half a holiday
-  nobody says which half is worked. Within the grace it counts as nothing, and beyond it, all of
-  it counts. A stay that is over before the shift begins, or begins after it, changes neither.
+  nobody says which half is worked, and half a day off moves the hours. Within the grace it counts
+  as nothing, and beyond it, all of it counts. A stay that is over before the shift begins, or
+  begins after it, changes neither.
 - **Extra:** whatever was worked beyond the planned time, so staying on first makes up for being
   late. On a day off or a holiday, all of it. Nothing while no plan says what was expected.
 - **Absent:** they were to work, and no stay touches the planned hours. Only once the day is closed.
+- **On leave:** they were excused from the whole day, and didn't come. If they did, all of it is
+  extra.
 """
 
 from collections.abc import Sequence
@@ -17,7 +20,7 @@ from datetime import datetime, timedelta
 from itertools import pairwise
 from typing import Final
 
-from app.modules.attendance.enums import AttendanceStatus
+from app.modules.attendance.enums import AttendanceStatus, DayPart
 from app.modules.attendance.models import AttendanceRecord
 from app.modules.attendance.plan import PlannedDay, planned_minutes
 from app.modules.calendar.interface import DayKind
@@ -61,6 +64,7 @@ def expect(record: AttendanceRecord, day: PlannedDay) -> None:
     record.planned_work_mode = work.work_mode if work is not None else None
     record.planned_location_id = work.business_location_id if work is not None else None
     record.planned_minutes = planned_minutes(day)
+    record.time_off = day.time_off
 
 
 def assess(
@@ -74,7 +78,7 @@ def assess(
         planned = record.day_kind is not None
         return Assessment(status, worked, extra_minutes=worked if planned else 0)
     late = early = 0
-    if record.day_kind == DayKind.WORKING:
+    if record.day_kind == DayKind.WORKING and record.time_off is None:
         during = _during(stays, start, end)
         if during:
             late = _beyond(during[0].start - start, grace.late_minutes)
@@ -88,6 +92,8 @@ def _status(record: AttendanceRecord, stays: Sequence[Span], *, closed: bool) ->
     if any(stay.end is None for stay in stays):
         return AttendanceStatus.INCOMPLETE if closed else AttendanceStatus.OPEN
     start, end = record.planned_starts_at, record.planned_ends_at
+    if not stays and record.time_off == DayPart.FULL:
+        return AttendanceStatus.ON_LEAVE
     if start is None or end is None:
         return AttendanceStatus.PRESENT if stays else AttendanceStatus.OFF
     if closed and not _during(stays, start, end):

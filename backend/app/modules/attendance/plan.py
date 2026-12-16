@@ -2,16 +2,17 @@
 loaded, with no database of its own.
 
 A shift given for the day comes first, then the schedule in force, then the work calendar of their
-branch. Without any of them nothing says, and nothing is guessed.
+branch. Without any of them nothing says, and nothing is guessed. Time off, such as approved leave,
+then takes the day, or half of it, out of what was found (D-107).
 """
 
 import uuid
 from collections.abc import Iterator, Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, field, replace
 from datetime import UTC, date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-from app.modules.attendance.enums import PlanSource, WorkMode
+from app.modules.attendance.enums import DayPart, PlanSource, WorkMode
 from app.modules.attendance.models import ScheduleAssignment, Shift, ShiftAssignment, WorkSchedule
 from app.modules.calendar.interface import DayKind, Holiday
 from app.modules.calendar.interface import WorkSchedule as CalendarDays
@@ -48,19 +49,23 @@ class PlannedDay:
     # None while nothing says.
     kind: DayKind | None
     source: PlanSource | None
-    # None on a day off or a whole holiday. On half a holiday, the hours of the whole day.
+    # None on a day off, a whole holiday, or a whole day of time off. On half of either, the hours
+    # of the whole day.
     work: Work | None
     # Of the employee's work calendar, also when they work through it.
     holiday: Holiday | None
+    # What they are excused from.
+    time_off: DayPart | None = None
 
 
 def planned_minutes(day: PlannedDay) -> int:
-    """Without the break, and half of it on half a holiday. None to work: 0."""
+    """Without the break, and half of it on half a holiday or half a day off. None to work: 0."""
     if day.work is None:
         return 0
     length = int((day.work.ends_at - day.work.starts_at).total_seconds()) // 60
     whole = max(0, length - day.work.break_minutes)
-    return whole // 2 if day.kind is DayKind.HALF_HOLIDAY else whole
+    is_half = day.kind is DayKind.HALF_HOLIDAY or day.time_off is not None
+    return whole // 2 if is_half else whole
 
 
 @dataclass(frozen=True, slots=True)
@@ -86,12 +91,19 @@ class Roster:
     timezone: str
     schedules: Sequence[GivenSchedule]
     shifts: Sequence[GivenShift]
+    time_off: Mapping[date, DayPart] = field(default_factory=dict)
 
     def days(self, start: date, end: date) -> Iterator[PlannedDay]:
         for offset in range((end - start).days + 1):
             yield self.day(start + timedelta(days=offset))
 
     def day(self, on: date) -> PlannedDay:
+        planned, part = self._planned(on), self.time_off.get(on)
+        if part is DayPart.FULL:
+            return replace(planned, work=None, time_off=part)
+        return replace(planned, time_off=part)
+
+    def _planned(self, on: date) -> PlannedDay:
         in_calendar = self.calendar.day(on) if self.calendar is not None else None
         holiday = in_calendar.holiday if in_calendar is not None else None
         schedule = next((each for each in self.schedules if _covers(each.assignment, on)), None)

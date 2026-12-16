@@ -6,7 +6,7 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 from zoneinfo import ZoneInfo
 
-from app.modules.attendance.enums import AttendanceStatus, PlanSource, WorkMode
+from app.modules.attendance.enums import AttendanceStatus, DayPart, PlanSource, WorkMode
 from app.modules.attendance.models import AttendanceRecord, Shift, Stay
 from app.modules.attendance.plan import PlannedDay, Work
 from app.modules.attendance.schemas.days import DayAttendance, StayRead
@@ -43,6 +43,7 @@ def kept_plan(
         PlanSource(record.plan_source) if record.plan_source is not None else None,
         work,
         now.holiday,
+        DayPart(record.time_off) if record.time_off is not None else None,
     )
 
 
@@ -54,6 +55,7 @@ def work_day(day: PlannedDay, locations: Locations) -> dict[str, Any]:
         "source": day.source,
         "work": _work(day.work, day.timezone, locations) if day.work is not None else None,
         "holiday": DayHoliday.model_validate(day.holiday) if day.holiday else None,
+        "time_off": day.time_off,
     }
 
 

@@ -7,10 +7,12 @@ recorded as one.
 
 from collections.abc import Mapping, Sequence
 from datetime import date, datetime
+from decimal import Decimal
+from typing import Any, Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.attendance.enums import AttendanceStatus
+from app.modules.attendance.enums import AttendanceStatus, DayPart
 from app.modules.attendance.models import AttendanceRecord
 from app.modules.attendance.moments import is_over
 from app.modules.attendance.plan import PlannedDay, planned_minutes
@@ -22,6 +24,8 @@ from app.modules.employees.interface import Employment, employed_page
 from app.shared.schemas.period import Period
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.scope import OrgScope
+
+_HALF: Final = Decimal("0.5")
 
 
 async def report(
@@ -53,10 +57,12 @@ async def report(
 
 def _totals(
     days: Sequence[PlannedDay], records: Mapping[date, AttendanceRecord], now: datetime
-) -> dict[str, int]:
+) -> dict[str, Any]:
     kept = list(records.values())
     unrecorded = [day for day in days if day.date not in records and day.work is not None]
     to_work = [record for record in kept if record.planned_ends_at is not None]
+    excused = [record.time_off for record in kept]
+    excused += [day.time_off for day in days if day.date not in records]
     came = (AttendanceStatus.OPEN, AttendanceStatus.PRESENT, AttendanceStatus.INCOMPLETE)
 
     def count(*statuses: AttendanceStatus) -> int:
@@ -68,6 +74,10 @@ def _totals(
         + sum(planned_minutes(day) for day in unrecorded),
         "attended_days": count(*came),
         "absent_days": count(AttendanceStatus.ABSENT),
+        "leave_days": sum(
+            (Decimal(1) if part == DayPart.FULL else _HALF for part in excused if part is not None),
+            Decimal(0),
+        ),
         "incomplete_days": count(AttendanceStatus.INCOMPLETE),
         "unrecorded_days": sum(is_over(day, now) for day in unrecorded),
         "worked_minutes": sum(record.worked_minutes for record in kept),

@@ -11,6 +11,7 @@ from app.modules.attendance.models import ScheduleAssignment, Shift, ShiftAssign
 from app.modules.attendance.moments import day_of
 from app.modules.attendance.plan import GivenSchedule, GivenShift, PlannedDay, Roster
 from app.modules.attendance.repositories.schedules import ScheduleRepository
+from app.modules.attendance.repositories.time_off import TimeOffRepository
 from app.modules.calendar.interface import work_schedule
 from app.modules.employees.interface import Employment
 from app.modules.organizations.interface import Organization
@@ -23,11 +24,15 @@ async def plans(
     organization_id: uuid.UUID,
     employed: Mapping[uuid.UUID, Employment],
     period: Period,
+    *,
+    with_time_off: bool = True,
 ) -> dict[uuid.UUID, list[PlannedDay]]:
     """Each one's days within the period, from the day they joined to their last. A fixed number of
-    queries, and a few more for each branch."""
+    queries, and a few more for each branch. Without their time off, what they would have worked."""
     schedules = await _schedules(session, organization_id, employed, period)
     shifts = await _shifts(session, organization_id, employed, period)
+    time_off = TimeOffRepository(session, organization_id)
+    excused = await time_off.days(employed, period) if with_time_off else {}
     organization = await session.get_one(Organization, organization_id)
     calendars = {
         branch_id: await work_schedule(
@@ -44,6 +49,7 @@ async def plans(
             organization.timezone,
             schedules[employee_id],
             shifts[employee_id],
+            excused.get(employee_id, {}),
         )
         planned[employee_id] = list(roster.days(start, end))
     return planned

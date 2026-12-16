@@ -22,6 +22,14 @@ class PlanSource(StrEnum):
     SHIFT = "shift"
 
 
+class DayPart(StrEnum):
+    """How much of a day somebody is excused from. The halves meet at midday, whatever the hours."""
+
+    FULL = "full"
+    MORNING = "morning"
+    AFTERNOON = "afternoon"
+
+
 class AttendanceStatus(StrEnum):
     """What a recorded day came to."""
 
@@ -33,6 +41,8 @@ class AttendanceStatus(StrEnum):
     INCOMPLETE = "incomplete"
     # They were to work, and weren't there during any of it.
     ABSENT = "absent"
+    # Excused from the whole day, and they didn't come.
+    ON_LEAVE = "on_leave"
     # Nothing to work, and nothing worked: what they had was corrected away, or the plan changed.
     OFF = "off"
 

@@ -64,6 +64,7 @@ async def test_without_a_schedule_the_work_calendar_says(
             "shift": None,
         },
         "holiday": None,
+        "time_off": None,
     }
     assert (days[1]["work"], days[1]["holiday"]["name_en"]) == (None, "Synthetic holiday")
     # How much of half a holiday is worked is for P3-05: the hours are the whole day's.
@@ -97,7 +98,7 @@ async def test_nothing_is_guessed(
 ) -> None:
     """Without a work calendar and a schedule, nothing says whether a day is worked."""
     person, week = await workforce.person(), await workforce.week()
-    unknown = {"kind": None, "source": None, "work": None, "holiday": None}
+    unknown = {"kind": None, "source": None, "work": None, "holiday": None, "time_off": None}
     assert await planned(client, planner, person) == [{"date": SUNDAY.isoformat()} | unknown]
     await workforce.assigned(person, week, day(1), day(1))
     days = await planned(client, planner, person, day(0), day(2))

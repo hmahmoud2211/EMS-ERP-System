@@ -1,4 +1,4 @@
-"""Attendance tables (DATABASE_SCHEMA §15, D-103, D-104)."""
+"""Attendance tables (DATABASE_SCHEMA §15, D-103, D-104, D-107)."""
 
 from app.modules.attendance.models.assignments import (
     AssignedDays,
@@ -16,6 +16,7 @@ from app.modules.attendance.models.requests import (
 )
 from app.modules.attendance.models.schedules import Shift, WorkSchedule, WorkScheduleDay
 from app.modules.attendance.models.settings import AttendanceSettings
+from app.modules.attendance.models.time_off import TimeOff
 
 __all__ = [
     "CORRECTION",
@@ -31,6 +32,7 @@ __all__ = [
     "Shift",
     "ShiftAssignment",
     "Stay",
+    "TimeOff",
     "WorkSchedule",
     "WorkScheduleDay",
 ]

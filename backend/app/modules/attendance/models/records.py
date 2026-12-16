@@ -26,6 +26,7 @@ from sqlalchemy.sql import func, literal_column
 from app.modules.attendance.enums import (
     AttendanceStatus,
     CheckMethod,
+    DayPart,
     PlaceResult,
     PlanSource,
     WorkMode,
@@ -63,10 +64,12 @@ class AttendanceRecord(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Version
     planned_starts_at: Mapped[datetime | None]
     planned_ends_at: Mapped[datetime | None]
     planned_break_minutes: Mapped[int] = mapped_column(SmallInteger, server_default=_NONE)
-    # Without the break, and half of it on half a holiday.
+    # Without the break, and half of it on half a holiday or half a day off.
     planned_minutes: Mapped[int] = mapped_column(Integer, server_default=_NONE)
     planned_work_mode: Mapped[str | None] = mapped_column(String(20))
     planned_location_id: Mapped[uuid.UUID | None]
+    # What they were excused from (`TimeOff`).
+    time_off: Mapped[str | None] = mapped_column(String(20))
 
     # What came of it (`assessment`).
     status: Mapped[str] = mapped_column(String(20))
@@ -96,6 +99,7 @@ class AttendanceRecord(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Version
         enum_check("day_kind", DayKind),
         enum_check("plan_source", PlanSource),
         enum_check("planned_work_mode", WorkMode),
+        enum_check("time_off", DayPart),
         CheckConstraint(
             "(planned_starts_at IS NULL) = (planned_ends_at IS NULL)"
             " AND planned_ends_at > planned_starts_at",

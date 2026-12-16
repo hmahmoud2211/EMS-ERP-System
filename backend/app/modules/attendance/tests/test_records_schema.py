@@ -14,6 +14,7 @@ from app.modules.attendance.models import (
     CorrectionStay,
     OvertimeRequest,
     Stay,
+    TimeOff,
 )
 from app.modules.attendance.tests.support import Workforce, at, day
 from tests.support.constraints import insert, violated_constraint
@@ -64,6 +65,17 @@ def correction(workforce: Workforce, person: Person, **values: Any) -> Any:
         "number": f"COR-{uuid.uuid4()}",
     }
     return of(workforce, AttendanceCorrection, **(defaults | values))
+
+
+def time_off(workforce: Workforce, person: Person, **values: Any) -> Any:
+    defaults = {
+        "employee_id": person.employee_id,
+        "work_date": day(0),
+        "part": "full",
+        "source_type": "synthetic.record",
+        "source_id": uuid.uuid7(),
+    }
+    return of(workforce, TimeOff, **(defaults | values))
 
 
 def overtime(workforce: Workforce, person: Person, **values: Any) -> Any:
@@ -249,6 +261,23 @@ async def test_one_row_of_settings(workforce: Workforce) -> None:
     assert again == "uq_attendance_settings_organization_id"
 
 
+async def test_nobody_is_excused_twice_from_the_same_part_of_a_day(
+    workforce: Workforce, person: Person
+) -> None:
+    await insert(workforce.session, time_off(workforce, person, part="morning"))
+    again = await violated_constraint(
+        workforce.session, time_off(workforce, person, part="morning")
+    )
+    assert again.startswith("uq_attendance_time_off_organization_id_employee_id_work_")
+    for other in ({"part": "afternoon"}, {"part": "morning", "work_date": day(1)}):
+        await insert(workforce.session, time_off(workforce, person, **other))
+    for wrong, name in (
+        (time_off(workforce, person, part="evening", work_date=day(2)), "time_off_part"),
+        (record(workforce, person, 1, time_off="evening"), "records_time_off"),
+    ):
+        assert await violated_constraint(workforce.session, wrong) == f"ck_attendance_{name}"
+
+
 async def test_the_stays_asked_for(workforce: Workforce, person: Person) -> None:
     asked = correction(workforce, person)
     await insert(workforce.session, asked)
@@ -293,6 +322,7 @@ async def test_everything_belongs_to_one_organization(
         stay(workforce, own, "0 08:00", "0 09:00", replaced_by_id=their_correction.id),
         correction(workforce, stranger, work_date=day(1)),
         overtime(workforce, stranger),
+        time_off(workforce, stranger),
         CorrectionStay(
             organization_id=workforce.organization_id,
             correction_id=their_correction.id,
