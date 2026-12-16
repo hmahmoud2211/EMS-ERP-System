@@ -8,6 +8,7 @@ export { EmployeeScreen } from './screens/EmployeeScreen';
 export { EmployeeSkillFormScreen } from './screens/EmployeeSkillFormScreen';
 export { EmployeesScreen } from './screens/EmployeesScreen';
 export { ExperienceFormScreen } from './screens/ExperienceFormScreen';
+export { OnboardingScreen } from './screens/OnboardingScreen';
 export { PersonalDetailsFormScreen } from './screens/PersonalDetailsFormScreen';
 export { QualificationFormScreen } from './screens/QualificationFormScreen';
 export { ReportingLineScreen } from './screens/ReportingLineScreen';

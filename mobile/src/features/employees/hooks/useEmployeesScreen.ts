@@ -57,7 +57,14 @@ export function useEmployeesScreen() {
     searchLabel: t(hr ? 'employees.searchHr' : 'employees.search'),
     query: { ...(hr ? records : entries), items: rows },
     create: can('employees.create')
-      ? { label: t('employees.new'), onPress: () => router.push(ROUTES.newEmployee) }
+      ? {
+          label: t('employees.new'),
+          // With their contract and the rest at once, for whoever may record those too.
+          onPress: () =>
+            router.push(
+              can('employees.contracts.manage') ? ROUTES.onboardEmployee : ROUTES.newEmployee,
+            ),
+        }
       : null,
   };
 }
