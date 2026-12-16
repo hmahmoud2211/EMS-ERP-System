@@ -20,9 +20,17 @@ from app.cli.seed.people import email_of
 from app.core.config import Environment
 from app.modules.access.models import Role, RoleAssignment
 from app.modules.access.services.effective import effective_access
+from app.modules.approvals.interface import available_types
+from app.modules.approvals.models import RequestType, WorkflowDefinition
 from app.modules.attendance.enums import WorkMode
-from app.modules.attendance.models import ScheduleAssignment, Shift, WorkSchedule
-from app.modules.attendance.services.plans import work_days
+from app.modules.attendance.models import (
+    CORRECTION,
+    OVERTIME,
+    ScheduleAssignment,
+    Shift,
+    WorkSchedule,
+)
+from app.modules.attendance.services.days import work_days
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
 from app.modules.employees.models import (
@@ -79,6 +87,8 @@ EXPECTED = {
     Shift: 3,
     WorkSchedule: 2,
     ScheduleAssignment: 2,
+    WorkflowDefinition: 2,
+    RequestType: 2,
     CostCenter: 4,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -88,7 +98,7 @@ EXPECTED = {
 
 LABELLED: tuple[Any, ...] = (
     *(CostCenter, BusinessLocation, Account, Journal, EmploymentType, Skill),
-    *(Shift, WorkSchedule),
+    *(Shift, WorkSchedule, WorkflowDefinition, RequestType),
 )
 
 
@@ -192,7 +202,8 @@ async def test_every_record_is_labelled_synthetic(
     assert list((await db_session.execute(calendars)).scalars()) == ["Synthetic working week"]
     for statement in named:
         for code, name in await db_session.execute(statement):
-            assert code.startswith("SYN-"), code
+            # The codes of approvals are lower-case words.
+            assert code.startswith(("SYN-", "synthetic_")), code
             assert name is not None
             assert "Synthetic" in name, name
     employees = (
@@ -257,6 +268,16 @@ async def test_the_technician_works_a_rota_at_the_plant(
         None,
     ]
     assert all(work.shift is None for work in (await days("SYN-E001"))[:5])
+
+
+@pytest.mark.usefixtures("bootstrapped")
+@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME])
+async def test_corrections_and_overtime_have_somebody_to_approve_them(
+    runtime: Runtime, db_session: AsyncSession, entity_type: str
+) -> None:
+    """Without a request type and a published workflow, nobody could ask for either."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    assert len(await available_types(db_session, await demo_id(db_session), entity_type)) == 1
 
 
 @pytest.mark.usefixtures("bootstrapped")
