@@ -4,7 +4,7 @@ import { pickDate } from '@tests/utils/datePicker';
 import { page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import type { MockAnswer, MockHandler } from '@tests/utils/mockTransport';
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
 
@@ -204,6 +204,42 @@ describe('work schedules', () => {
     });
   });
 
+  it('keep a day’s own shift when it is switched off and on again', async () => {
+    answerApi(setUpApi());
+    await startApp('/attendance/schedules/new');
+    await screen.findByLabelText('Code, required');
+    await turn('Sunday', true);
+    await press('Shift, required: Not chosen');
+    await press(/^Day shift/);
+    await turn('Monday', true);
+    const [, monday] = await screen.findAllByRole('button', { name: 'Shift, required: Day shift' });
+    await fireEvent.press(monday!);
+    await press(/^Night shift/);
+    expect(await button('Shift, required: Night shift')).toBeOnTheScreen();
+    await turn('Monday', false);
+    await waitFor(() =>
+      expect(screen.queryByRole('button', { name: 'Shift, required: Night shift' })).toBeNull(),
+    );
+    await turn('Monday', true);
+    expect(await button('Shift, required: Night shift')).toBeOnTheScreen();
+  });
+
+  it('need the first day of a rota', async () => {
+    answerApi(setUpApi());
+    await startApp('/attendance/schedules/new');
+    await screen.findByLabelText('Code, required');
+    await type('Code, required', 'ROTA');
+    await type('Name in English', 'Rota');
+    await fireEvent.press(screen.getByRole('radio', { name: /^Another cycle/ }));
+    await press('Shift, required: Not chosen');
+    await press(/^Day shift/);
+    await press('Save');
+    expect(await screen.findByText('Fill in this field.')).toBeOnTheScreen();
+    await pickDate('First day of the cycle, required: Not chosen', december(20));
+    await waitFor(() => expect(screen.queryByText('Fill in this field.')).toBeNull());
+    expect(requestsTo('post', '/work-schedules')).toHaveLength(0);
+  });
+
   it('are a rota too, whose runs of days are changed', async () => {
     answerApi(setUpApi({ 'patch /work-schedules/w-rota': ok(ROTA) }));
     await startApp('/attendance/schedules/w-rota');
@@ -276,11 +312,20 @@ describe('who works what', () => {
     await press('Work schedule, required: Not chosen');
     await press(/^Office week/);
     await waitFor(() => expect(requestsTo('get', '/work-schedules/w-week')).not.toHaveLength(0));
+    await act(async () => jest.advanceTimersByTimeAsync(100));
     // A week has no crews.
     expect(screen.queryByLabelText('Days ahead in the cycle')).toBeNull();
     await press('Work schedule, required: Office week');
     await press(/^Two on, two off/);
     await screen.findByLabelText('Days ahead in the cycle');
+    await type('Days ahead in the cycle', '3');
+
+    // A crew of one schedule is none of the next.
+    await press('Work schedule, required: Two on, two off');
+    await press(/^Office week/);
+    await press('Work schedule, required: Office week');
+    await press(/^Two on, two off/);
+    expect((await screen.findByLabelText('Days ahead in the cycle')).props.value).toBe('');
     await type('Days ahead in the cycle', '2');
     await pickDate('From, required: Not chosen', december(20));
     await press('Save');
@@ -293,6 +338,28 @@ describe('who works what', () => {
       cycle_offset: 2,
       business_location_id: null,
     });
+  });
+
+  it('needs somebody to give a schedule to', async () => {
+    answerApi(setUpApi());
+    await startApp('/attendance/assignments/new');
+    await press('Work schedule, required: Not chosen');
+    await press(/^Office week/);
+    await pickDate('From, required: Not chosen', december(20));
+    await press('Save');
+    expect(await screen.findByText('Fill in this field.')).toBeOnTheScreen();
+    expect(requestsTo('post', '/schedule-assignments')).toHaveLength(0);
+  });
+
+  it('is only read without the permission', async () => {
+    answerApi(setUpApi({}, worker({ 'attendance.view': 'organization' })));
+    await startApp('/attendance/assignments');
+    expect(await screen.findByText('From 1 Dec 2026')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Sara/ })).toBeNull();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Other shifts' }));
+    expect(await screen.findByText('Night shift · Office')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Sara/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Give another shift' })).toBeNull();
   });
 
   it('changes when one ends, and not whose or which it is', async () => {

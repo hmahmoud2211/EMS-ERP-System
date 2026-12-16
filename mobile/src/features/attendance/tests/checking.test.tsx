@@ -160,6 +160,31 @@ describe('without a network', () => {
     expect(sent(OUT)).toEqual([{ occurred_at: expect.stringMatching(/^2026-12-16T13:00:/) }]);
     await waitFor(() => expect(screen.queryByText(/Not sent yet/)).toBeNull());
   });
+
+  it('shows what the server made of it once it was sent', async () => {
+    let arrive = () => {};
+    const arrived = new Promise<void>((resolve) => (arrive = resolve));
+    let current = now();
+    const taken = async (): Promise<MockAnswer> => {
+      await arrived;
+      current = CHECKED_IN;
+      return ok(CHECKED_IN);
+    };
+    const routes = { 'get /me/attendance': () => ok(current), [`post ${IN}`]: taken };
+    answerApi(attendanceApi(now(), now(), routes));
+    await startApp('/attendance');
+    await button('Check in');
+    await act(async () => onlineManager.setOnline(false));
+    await press('Check in');
+    expect(await screen.findByText('Since 11:00')).toBeOnTheScreen();
+    await act(async () => onlineManager.setOnline(true));
+    await waitFor(() => expect(sent(IN)).toHaveLength(1));
+    // Being online again asks for the day by itself, before the server has the check-in.
+    await act(async () => jest.advanceTimersByTimeAsync(100));
+    await act(async () => arrive());
+    expect(await screen.findByText('Since 08:05 · Office')).toBeOnTheScreen();
+    expect(screen.queryByText(/Not sent yet/)).toBeNull();
+  });
 });
 
 describe('the location', () => {

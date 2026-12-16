@@ -2,8 +2,9 @@ import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/
 import { page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
+import { queryClient } from '@/api';
 import { saveSession } from '@/storage/sessionStorage';
 
 import {
@@ -84,6 +85,8 @@ describe('one’s own days', () => {
         name: 'Wed, 16 Dec 2026, 08:00 – 16:00 · Day shift (synthetic), Planned',
       }),
     ).toBeOnTheScreen();
+    const dates = screen.getAllByText(/ Dec 2026$/).map((text) => String(text.props.children));
+    expect(dates).toEqual(['Wed, 16 Dec 2026', 'Tue, 15 Dec 2026']);
     expect(params(OWN)).toEqual([{ start_date: '2026-12-01', end_date: '2026-12-31' }]);
     // What is planned isn't listed as recorded, and nothing was recorded next month.
     expect(screen.queryByText('Thu, 17 Dec 2026')).toBeNull();
@@ -145,6 +148,31 @@ describe('one’s own days', () => {
     await startApp('/attendance/days/2026-13-45');
     expect(await screen.findByText('No attendance for this day')).toBeOnTheScreen();
     expect(params(OWN)).toHaveLength(1);
+  });
+});
+
+describe('on the device', () => {
+  const keptKeys = () =>
+    queryClient
+      .getQueryCache()
+      .findAll({ queryKey: ['attendance'] })
+      .filter((query) => query.meta?.offline === true)
+      .map((query) => query.queryKey.slice(1, 3));
+
+  it('are kept one’s own days and where today stands, and nobody else’s days', async () => {
+    const api = {
+      [`get ${OWN}`]: between(ME, LATE_DAY),
+      'get /attendance-days': between(SARA, LATE_DAY),
+    };
+    answerApi(attendanceApi(api, worker(MANAGER_GRANTS)));
+    await startApp('/attendance');
+    await press('My days');
+    await waitFor(() => expect(keptKeys()).toEqual([['now'], ['days', 'me']]));
+    await settleApp();
+    await startApp(`/attendance/employees/e-sara/${YESTERDAY}`);
+    expect(await screen.findByText('Sara (synthetic)')).toBeOnTheScreen();
+    expect(params('/attendance-days')).toHaveLength(1);
+    expect(keptKeys()).not.toContainEqual(['days', 'e-sara']);
   });
 });
 
@@ -253,5 +281,14 @@ describe('the team', () => {
     await waitFor(() => expect(screen.queryByRole('button', { name: 'My days' })).toBeNull());
     expect(screen.queryByRole('button', { name: 'Check in' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Corrections' })).toBeOnTheScreen();
+  });
+
+  it('doesn’t lose one’s own days to an answer that failed', async () => {
+    const failed = { status: 500, data: envelope('internal_error') };
+    answerApi(attendanceApi({ 'get /me/attendance': failed }, manager));
+    await startApp('/attendance');
+    await waitFor(() => expect(requestsTo('get', '/me/attendance').length).toBeGreaterThan(0));
+    await act(async () => jest.advanceTimersByTimeAsync(20_000));
+    expect(await button('My days')).toBeOnTheScreen();
   });
 });

@@ -3,7 +3,7 @@ import { pickDate } from '@tests/utils/datePicker';
 import { page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
 
@@ -164,7 +164,8 @@ describe('a correction', () => {
     await button('Check-in, required: 08:20');
     await type('Reason, required', 'Synthetic');
     await press('Send for approval');
-    expect(await screen.findByText(/This time doesn't belong to the day/)).toBeOnTheScreen();
+    // At the field, and not with the form's other problems.
+    expect(await screen.findByText(/^This time doesn't belong to the day/)).toBeOnTheScreen();
   });
 
   it('asks which kind of request it is only when there are several', async () => {
@@ -225,6 +226,16 @@ describe('a correction', () => {
     });
   });
 
+  it('in review stays where its workflow lets nobody withdraw it', async () => {
+    const fixed = { ...approval('in_review'), cancellable_in_review: false };
+    answerApi(requestsApi({ [`get ${INSTANCE}`]: ok(fixed) }));
+    await startApp('/attendance/corrections/c-1');
+    await waitFor(() => expect(requestsTo('get', INSTANCE).length).toBeGreaterThan(0));
+    await act(async () => jest.advanceTimersByTimeAsync(100));
+    expect(screen.getByText('The phone was empty')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Withdraw' })).toBeNull();
+  });
+
   it('in review is withdrawn by whoever asked, and by nobody else', async () => {
     const cancel = `${CORRECTIONS}/c-1/actions/cancel`;
     const cancelled = ok({ ...CORRECTION, status: 'cancelled' });
@@ -279,7 +290,11 @@ describe('the lists', () => {
     );
     await startApp('/attendance/corrections');
     await fireEvent.press(await screen.findByRole('tab', { name: "Everyone's" }));
-    await press(/^Sara \(synthetic\), Tue, 15 Dec 2026 · 08:00 – 17:00 · entered by HR/);
+    const row = /^Sara \(synthetic\), Tue, 15 Dec 2026 · 08:00 – 17:00 · entered by HR/;
+    expect(await button(row)).toBeOnTheScreen();
+    // Nobody asks for a correction of somebody else's day.
+    expect(screen.queryByRole('button', { name: 'Correct a day' })).toBeNull();
+    await press(row);
     // Nobody was asked, so there is no approval to show.
     expect(await screen.findByText('Entered')).toBeOnTheScreen();
     expect(requestsTo('get', INSTANCE)).toHaveLength(0);
