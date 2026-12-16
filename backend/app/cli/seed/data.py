@@ -37,6 +37,15 @@ DEPARTMENTS: Final = (
     ("SYN-FIN", "Synthetic Finance", "المالية التجريبية", "SYN-HQ", None),
     ("SYN-OPS", "Synthetic Field Operations", "العمليات الميدانية التجريبية", "SYN-ALX", None),
 )
+# A client's plant, of no branch. Its coordinates are round numbers, not those of any real site.
+LOCATION: Final = {
+    "code": "SYN-PLANT",
+    "name_en": "Synthetic Client Plant",
+    "name_ar": "محطة عميل تجريبية",
+    "latitude": "30.000000",
+    "longitude": "31.000000",
+    "radius_meters": 300,
+}
 # (code, English name, Arabic name, department)
 TEAMS: Final = (
     ("SYN-SCADA", "Synthetic SCADA Team", "فريق سكادا التجريبي", "SYN-AUT"),

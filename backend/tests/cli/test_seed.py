@@ -20,6 +20,9 @@ from app.cli.seed.people import email_of
 from app.core.config import Environment
 from app.modules.access.models import Role, RoleAssignment
 from app.modules.access.services.effective import effective_access
+from app.modules.attendance.enums import WorkMode
+from app.modules.attendance.models import ScheduleAssignment, Shift, WorkSchedule
+from app.modules.attendance.services.plans import work_days
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
 from app.modules.employees.models import (
@@ -40,6 +43,7 @@ from app.modules.finance.enums import AccountRole
 from app.modules.finance.models import Account, AccountRoleMapping, FiscalYear, Journal
 from app.modules.organizations.models import (
     Branch,
+    BusinessLocation,
     CostCenter,
     Department,
     JobPosition,
@@ -48,8 +52,9 @@ from app.modules.organizations.models import (
 )
 from app.modules.users.models import User
 from app.modules.users.services.passwords import passwords_for
+from app.shared.schemas.period import Period
 from app.shared.services.encryption import secret_box_for
-from app.shared.services.scope import DataScope
+from app.shared.services.scope import DataScope, OrgScope
 from tests.cli.conftest import ADMIN, ORGANIZATION, given
 
 SEED_PASSWORD = "pewter-orchard-73-kite"
@@ -59,6 +64,7 @@ EXPECTED = {
     Department: 6,
     Team: 2,
     JobPosition: 8,
+    BusinessLocation: 1,
     Employee: 9,
     EmploymentType: 3,
     EmploymentContract: 9,
@@ -70,12 +76,20 @@ EXPECTED = {
     Certification: 2,
     Experience: 3,
     WorkCalendar: 1,
+    Shift: 3,
+    WorkSchedule: 2,
+    ScheduleAssignment: 2,
     CostCenter: 4,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
     Journal: 8,
     FiscalYear: 1,
 }
+
+LABELLED: tuple[Any, ...] = (
+    *(CostCenter, BusinessLocation, Account, Journal, EmploymentType, Skill),
+    *(Shift, WorkSchedule),
+)
 
 
 async def seeded(session: AsyncSession, model: type[object]) -> int:
@@ -171,7 +185,7 @@ async def test_every_record_is_labelled_synthetic(
         ),
         *(
             select(model.code, model.name_en).where(model.organization_id == organization_id)
-            for model in (CostCenter, Account, Journal, EmploymentType, Skill)
+            for model in LABELLED
         ),
     )
     calendars = select(WorkCalendar.name_en).where(WorkCalendar.organization_id == organization_id)
@@ -216,6 +230,36 @@ async def test_the_working_week_has_no_holidays(runtime: Runtime, db_session: As
 
 
 @pytest.mark.usefixtures("bootstrapped")
+async def test_the_technician_works_a_rota_at_the_plant(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """A day, a night, and two days off. The others work the office week."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    scope = OrgScope(await demo_id(db_session), DataScope.ORGANIZATION)
+    codes = select(Employee.employee_code, Employee.id).where(
+        Employee.organization_id == scope.organization_id
+    )
+    ids = {row[0]: row[1] for row in await db_session.execute(codes)}
+    week = Period(date(2026, 1, 4), date(2026, 1, 10))
+
+    async def days(code: str) -> list[Any]:
+        return [each.work for each in (await work_days(db_session, scope, ids[code], week)).days]
+
+    rota = await days("SYN-E008")
+    nights = ["SYN-DAY", "SYN-NIGHT", None, None, "SYN-DAY", "SYN-NIGHT", None]
+    assert [work and work.shift.code for work in rota] == nights
+    assert rota[0].business_location.code == "SYN-PLANT"
+    hybrid = await days("SYN-E004")
+    assert [work and work.work_mode for work in hybrid] == [
+        *([WorkMode.OFFICE] * 4),
+        WorkMode.REMOTE,
+        None,
+        None,
+    ]
+    assert all(work.shift is None for work in (await days("SYN-E001"))[:5])
+
+
+@pytest.mark.usefixtures("bootstrapped")
 @pytest.mark.parametrize("with_key", [True, False])
 async def test_sealed_numbers_need_a_key_that_outlives_the_run(
     runtime: Runtime, db_session: AsyncSession, *, with_key: bool
@@ -249,7 +293,7 @@ async def test_a_leaver_gets_nothing_new(runtime: Runtime, db_session: AsyncSess
     leaver = Employee.employee_code == PEOPLE[-1].code
     await db_session.execute(update(Employee).where(leaver).values(**left))
     employee_id = (await db_session.execute(select(Employee.id).where(leaver))).scalar_one()
-    parts = (Qualification, Certification, Experience, EmployeeSkill)
+    parts = (Qualification, Certification, Experience, EmployeeSkill, ScheduleAssignment)
     for model in (EmploymentContract, PersonalDetails, EmergencyContact, *parts):
         await db_session.execute(delete(model).where(model.employee_id == employee_id))
 

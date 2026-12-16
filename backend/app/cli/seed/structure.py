@@ -4,12 +4,13 @@ from functools import partial
 
 from sqlalchemy import select
 
-from app.cli.seed.data import BRANCHES, DEPARTMENTS, ORGANIZATION, POSITIONS, TEAMS
+from app.cli.seed.data import BRANCHES, DEPARTMENTS, LOCATION, ORGANIZATION, POSITIONS, TEAMS
 from app.cli.seed.finance_data import COST_CENTERS, DEPARTMENT_COST_CENTERS
 from app.cli.seed.seeding import Seeding
 from app.modules.organizations import permissions
 from app.modules.organizations.interface import (
     Branch,
+    BusinessLocation,
     CostCenter,
     Department,
     JobPosition,
@@ -17,12 +18,14 @@ from app.modules.organizations.interface import (
     Team,
 )
 from app.modules.organizations.schemas.branches import BranchCreate
+from app.modules.organizations.schemas.business_locations import BusinessLocationCreate
 from app.modules.organizations.schemas.cost_centers import CostCenterCreate
 from app.modules.organizations.schemas.departments import DepartmentCreate
 from app.modules.organizations.schemas.organizations import OrganizationCreate
 from app.modules.organizations.schemas.positions import JobPositionCreate
 from app.modules.organizations.schemas.teams import TeamCreate
 from app.modules.organizations.services.branches import BranchService
+from app.modules.organizations.services.business_locations import BusinessLocationService
 from app.modules.organizations.services.cost_centers import CostCenterService
 from app.modules.organizations.services.departments import DepartmentService
 from app.modules.organizations.services.organizations import OrganizationService
@@ -65,6 +68,10 @@ async def seed_structure(seeding: Seeding) -> None:
         )
         add_position = partial(positions.create, position)
         await seeding.ensure("positions", code, JobPosition, add_position)
+    locations = BusinessLocationService(session, seeding.access(permissions.LOCATIONS_MANAGE))
+    plant = BusinessLocationCreate.model_validate(LOCATION)
+    add_plant = partial(locations.create, plant)
+    await seeding.ensure("business locations", plant.code, BusinessLocation, add_plant)
 
 
 async def _cost_centers(seeding: Seeding) -> None:
