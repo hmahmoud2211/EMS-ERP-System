@@ -13,11 +13,12 @@ from typing import Any, Final
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.modules.employees.exceptions import EmployeesError, employees_error
-from app.modules.employees.models import Employee
+from app.modules.employees.models import EmergencyContact, Employee, PersonalDetails
 from app.modules.employees.schemas.employees import EmployeeCreate, EmployeeUpdate
 from app.modules.employees.services.accounts import check_account
 from app.modules.employees.services.base import CONSTRAINTS, EmployeeServiceBase
 from app.modules.employees.services.placement import PLACEMENT_FIELDS, check_placement
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import ReferenceCheck, apply, ensure_named, merged
@@ -46,6 +47,11 @@ class EmployeeService(EmployeeServiceBase):
         return await self.repository.page(query)
 
     async def create(self, payload: EmployeeCreate) -> Employee:
+        employee = await self.add(payload)
+        return await self._committed(employee.id)
+
+    async def add(self, payload: EmployeeCreate) -> Employee:
+        """In the caller's transaction."""
         values = payload.model_dump()
         ensure_named(values, *NAMES)
         _check_team_lead(values)
@@ -55,7 +61,7 @@ class EmployeeService(EmployeeServiceBase):
         employee = Employee(organization_id=self.scope.organization_id, **values)
         async with guarded_write(self.session, CONSTRAINTS):
             self.session.add(employee)
-        return await self._committed(employee.id)
+        return employee
 
     async def update(self, employee_id: uuid.UUID, payload: EmployeeUpdate) -> Employee:
         employee = await self.get(employee_id)
@@ -82,9 +88,14 @@ class EmployeeService(EmployeeServiceBase):
     async def delete(self, employee_id: uuid.UUID) -> None:
         """Deletes a record nothing refers to, such as one created by mistake.
 
-        Otherwise the employment is ended instead, which keeps the history.
+        Otherwise the employment is ended instead, which keeps the history. Their personal details
+        and emergency contacts are part of the record and go with it; a contract doesn't.
         """
         employee = await self.get(employee_id)
+        for model in (PersonalDetails, EmergencyContact):
+            parts = RecordRepository(self.session, model, employee.organization_id)
+            for part in await parts.all(model.employee_id == employee_id):
+                await self.session.delete(part)
         await delete_unreferenced(self.session, employee)
         await self.session.commit()
 

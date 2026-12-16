@@ -4,7 +4,12 @@
       "reporting_cycle": "An employee can't report to themselves or to someone who reports to them.",
       "placement_mismatch": "The branch, team, or position doesn't belong to the employee's department.",
       "placement_inactive": "The employee's branch, department, team, position, or manager is inactive. Update the placement first.",
-      "has_direct_reports": "Assign the employee's direct reports to another manager first."
+      "has_direct_reports": "Assign the employee's direct reports to another manager first.",
+      "has_later_contract": "The employee has a contract that starts after this day. Remove it first, or choose a later last day.",
+      "contract_overlap": "The employee already has a contract on some of these days. End that one before this one starts.",
+      "contract_outlasts_employment": "The employee has left, so the contract must end by their last day.",
+      "national_id_unreadable": "This national ID can't be opened any more. Ask your administrator, or enter it again.",
+      "too_many_emergency_contacts": "An employee can have up to five emergency contacts. Remove one first."
     }
   },
   "permissions": {
@@ -15,7 +20,21 @@
       "view": "View full employee records, including placement and status",
       "create": "Create employee records",
       "update": "Update employee records: placement, manager, head and lead flags, status",
-      "delete": "Delete employee records that nothing refers to"
+      "delete": "Delete employee records that nothing refers to",
+      "contracts": {
+        "view": "View employment contracts: type, dates, probation, and notice",
+        "manage": "Add, change, and remove employment contracts"
+      },
+      "employment_types": {
+        "manage": "Manage the list of employment types"
+      },
+      "personal_details": {
+        "view": "View employees' personal details and emergency contacts, without the national ID number",
+        "manage": "Change employees' personal details, national ID, and emergency contacts"
+      },
+      "national_id": {
+        "view": "See employees' national ID numbers. Each time is recorded."
+      }
     }
   }
 }

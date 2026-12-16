@@ -1,7 +1,8 @@
 """List-endpoint specifications: allowlisted filters, sorts, and search (API_CONVENTIONS §6)."""
 
 from app.modules.employees.enums import EmployeeStatus
-from app.modules.employees.models import Employee
+from app.modules.employees.models import Employee, EmploymentType
+from app.modules.organizations.interface import RecordStatus
 from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
 
 _STRING = FieldType.STRING
@@ -51,4 +52,14 @@ DIRECTORY_SPEC = QuerySpec(
     ),
     sorts=_NAME_SORTS,
     search_columns=(Employee.full_name_en, Employee.full_name_ar, Employee.work_email),
+)
+
+EMPLOYMENT_TYPE_SPEC = QuerySpec(
+    tiebreaker=EmploymentType.id,
+    default_sort=("code",),
+    filters=(
+        FilterField("status", EmploymentType.status, FieldType.CHOICE, choices=tuple(RecordStatus)),
+    ),
+    sorts=(SortField("code", EmploymentType.code, _STRING),),
+    search_columns=(EmploymentType.code, EmploymentType.name_en, EmploymentType.name_ar),
 )

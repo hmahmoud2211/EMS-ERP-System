@@ -62,6 +62,13 @@ class EmployeeRepository:
         )
         return (await self.session.execute(statement)).scalar_one_or_none()
 
+    async def lock(self, employee_id: uuid.UUID) -> Employee | None:
+        """The record without its summaries, which nobody else changes until the transaction ends.
+        Changes to what belongs to one employee wait for each other here."""
+        statement = self.scoped().where(Employee.id == employee_id).with_for_update()
+        statement = statement.execution_options(populate_existing=True)
+        return (await self.session.execute(statement)).scalar_one_or_none()
+
     async def page(self, query: ListQuery) -> Page[Employee]:
         statement = self.scoped().options(*RECORD_SUMMARIES)
         return await paginate(self.session, statement, query)

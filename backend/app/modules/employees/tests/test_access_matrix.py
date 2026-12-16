@@ -8,34 +8,66 @@ import uuid
 
 import httpx
 import pytest
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.employees.models import Employee
+from app.modules.employees import permissions
+from app.modules.employees.models import Employee, EmploymentContract, EmploymentType
 from app.modules.employees.routers import ROUTERS
 from app.modules.employees.tests.api import set_status
 from app.modules.employees.tests.conftest import ALL_PERMISSIONS
 from app.modules.employees.tests.endpoints import (
+    CONTACTS,
+    CONTRACTS,
     EMPLOYEES,
     ENDPOINTS,
     LISTS,
+    ONBOARDINGS,
+    OWNED,
     RECORD_ENDPOINTS,
+    TYPES,
     StaffEndpoint,
     new_hire,
     placeholder_records,
 )
 from app.modules.employees.tests.factories import StaffRecords
+from app.modules.employees.tests.profiles import ProfileRecords
 from app.shared.services.scope import DataScope
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_with
 from tests.support.api import declared_routes, endpoint_id, error_code, field_errors, send
 
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "all"}]
-SUCCESS = {"POST /api/v1/employees": 201, "DELETE /api/v1/employees/{id}": 204}
+# Onboarding does what these guard too, so it needs them as well (D-100).
+ALSO_NEEDED = {
+    f"POST {ONBOARDINGS}": (permissions.CONTRACTS_MANAGE, permissions.PERSONAL_DETAILS_MANAGE)
+}
+
+
+def success_of(endpoint: StaffEndpoint) -> int:
+    if endpoint.method == "DELETE":
+        return 204
+    return 201 if endpoint.method == "POST" and "/actions/" not in endpoint.path else 200
+
+
+async def make_possible(
+    session: AsyncSession, endpoint: StaffEndpoint, records: ProfileRecords
+) -> None:
+    """Some requests are valid only from another state than the fixtures'."""
+    if endpoint.path.endswith("/reinstate"):
+        await set_status(session, records.employee_id, "suspended")
+    elif endpoint.path.startswith(TYPES) and endpoint.path.endswith("/activate"):
+        chosen = EmploymentType.id == records.employment_type_id
+        await session.execute(update(EmploymentType).where(chosen).values(status="inactive"))
+        await session.commit()
+    elif endpoint.name == f"DELETE {TYPES}/{{id}}":
+        await session.delete(await session.get_one(EmploymentContract, records.contract_id))
+        await session.commit()
 
 
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
-    assert {(e.method, e.path): e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 11
+    assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
+    assert len(ENDPOINTS) == 31
 
 
 @each_endpoint
@@ -62,35 +94,38 @@ async def test_the_endpoint_permission_alone_is_enough(
     client: httpx.AsyncClient,
     db_session: AsyncSession,
     grants: GrantTable,
-    org_a: StaffRecords,
+    profile_a: ProfileRecords,
     endpoint: StaffEndpoint,
 ) -> None:
     """The valid request succeeds, so the denials below are about access and nothing else."""
-    caller = caller_with(grants, org_a.organization_id, endpoint.permission)
-    if endpoint.path.endswith("/reinstate"):
-        await set_status(db_session, org_a.employee_id, "suspended")
-    response = await send(client, endpoint, caller.headers, org_a)
-    assert response.status_code == SUCCESS.get(endpoint.name, 200), response.text
+    needed = (endpoint.permission, *ALSO_NEEDED.get(endpoint.name, ()))
+    caller = caller_with(grants, profile_a.organization_id, *needed)
+    await make_possible(db_session, endpoint, profile_a)
+    response = await send(client, endpoint, caller.headers, profile_a)
+    assert response.status_code == success_of(endpoint), response.text
 
 
 @each_endpoint
 async def test_denies_a_caller_without_the_endpoint_permission(
-    client: httpx.AsyncClient, grants: GrantTable, org_a: StaffRecords, endpoint: StaffEndpoint
+    client: httpx.AsyncClient,
+    grants: GrantTable,
+    profile_a: ProfileRecords,
+    endpoint: StaffEndpoint,
 ) -> None:
     """Every other permission of the module, even group-wide, does not stand in for this one."""
     others = [code for code in ALL_PERMISSIONS if code != endpoint.permission]
-    caller = caller_with(grants, org_a.organization_id, *others, scope=DataScope.ALL)
-    response = await send(client, endpoint, caller.headers, org_a)
+    caller = caller_with(grants, profile_a.organization_id, *others, scope=DataScope.ALL)
+    response = await send(client, endpoint, caller.headers, profile_a)
     assert error_code(response) == (403, "permission_denied")
 
 
 @each_endpoint
 async def test_denies_an_organization_the_caller_has_no_role_in(
-    client: httpx.AsyncClient, admin: Caller, org_b: StaffRecords, endpoint: StaffEndpoint
+    client: httpx.AsyncClient, hr: Caller, profile_b: ProfileRecords, endpoint: StaffEndpoint
 ) -> None:
     """Naming another organization in `X-Organization-ID` grants nothing there."""
     response = await send(
-        client, endpoint, Caller(admin.user_id, org_b.organization_id).headers, org_b
+        client, endpoint, Caller(hr.user_id, profile_b.organization_id).headers, profile_b
     )
     assert error_code(response) == (403, "permission_denied")
 
@@ -100,17 +135,20 @@ async def test_denies_an_organization_the_caller_has_no_role_in(
 async def test_a_narrow_grant_reads_only_its_reach_and_changes_nothing(
     client: httpx.AsyncClient,
     grants: GrantTable,
-    org_a: StaffRecords,
+    profile_a: ProfileRecords,
     endpoint: StaffEndpoint,
     scope: DataScope,
 ) -> None:
-    """Without a reach (the caller works nowhere) a narrow grant shows nothing. Changes need an
+    """Without a reach (the caller works nowhere) a narrow grant shows nobody, and nothing of
+    theirs. The employment types belong to no place, so it shows them. Changes need an
     organization-wide grant, whatever the reach (D-072). Reach itself: `test_data_scopes.py`."""
-    caller = caller_with(grants, org_a.organization_id, *ALL_PERMISSIONS, scope=scope)
-    response = await send(client, endpoint, caller.headers, org_a)
+    caller = caller_with(grants, profile_a.organization_id, *ALL_PERMISSIONS, scope=scope)
+    response = await send(client, endpoint, caller.headers, profile_a)
     if endpoint.method != "GET":
         assert error_code(response) == (403, "permission_denied")
-    elif endpoint.kind == "list":
+    elif endpoint.resource == "employment_type":
+        assert response.status_code == 200
+    elif endpoint.kind == "list" and endpoint.parent is None:
         assert response.status_code == 200
         assert response.json()["items"] == []
     else:
@@ -120,31 +158,53 @@ async def test_a_narrow_grant_reads_only_its_reach_and_changes_nothing(
 @pytest.mark.parametrize("endpoint", LISTS, ids=endpoint_id)
 async def test_lists_show_only_the_active_organization(
     client: httpx.AsyncClient,
-    admin: Caller,
-    org_a: StaffRecords,
-    org_b: StaffRecords,
+    hr: Caller,
+    profile_a: ProfileRecords,
+    profile_b: ProfileRecords,
     endpoint: StaffEndpoint,
 ) -> None:
-    response = await client.get(endpoint.url(), headers=admin.headers, params={"limit": 100})
+    params = {"limit": 100} if endpoint.parent is None else None
+    response = await client.get(endpoint.url(profile_a), headers=hr.headers, params=params)
     assert response.status_code == 200
-    assert {item["id"] for item in response.json()["items"]} == {str(org_a.employee_id)}
+    expected = {profile_a.id_of(endpoint.resource)}
+    if endpoint.resource == "employee":
+        expected.add(profile_a.colleague_id)
+    assert {uuid.UUID(item["id"]) for item in response.json()["items"]} == expected
 
 
-@pytest.mark.parametrize("endpoint", RECORD_ENDPOINTS, ids=endpoint_id)
+@pytest.mark.parametrize("endpoint", [*RECORD_ENDPOINTS, *OWNED], ids=endpoint_id)
 async def test_cannot_reach_another_organizations_record(
     client: httpx.AsyncClient,
-    admin: Caller,
-    admin_b: Caller,
-    org_b: StaffRecords,
+    hr: Caller,
+    hr_b: Caller,
+    profile_b: ProfileRecords,
     endpoint: StaffEndpoint,
 ) -> None:
-    """Another organization's employee is `404`, as if they did not exist, and stays unchanged."""
-    response = await send(client, endpoint, admin.headers, org_b)
+    """Another organization's employee is `404`, as if they did not exist, and so is what belongs
+    to them. Nothing changes."""
+    response = await send(client, endpoint, hr.headers, profile_b)
     assert error_code(response) == (404, "not_found")
 
-    record = await client.get(f"{EMPLOYEES}/{org_b.employee_id}", headers=admin_b.headers)
-    assert record.status_code == 200
-    assert (record.json()["version"], record.json()["status"]) == (1, "active")
+    employee = await client.get(f"{EMPLOYEES}/{profile_b.employee_id}", headers=hr_b.headers)
+    assert (employee.json()["version"], employee.json()["status"]) == (1, "active")
+    for path, resource in ((CONTRACTS, "contract"), (CONTACTS, "contact")):
+        url = path.format(parent=profile_b.colleague_id)
+        (item,) = (await client.get(url, headers=hr_b.headers)).json()["items"]
+        assert (item["id"], item["version"]) == (str(profile_b.id_of(resource)), 1)
+
+
+@pytest.mark.parametrize(
+    "endpoint", [endpoint for endpoint in OWNED if endpoint.kind == "record"], ids=endpoint_id
+)
+async def test_a_record_is_reached_only_through_its_own_employee(
+    client: httpx.AsyncClient, hr: Caller, profile_a: ProfileRecords, endpoint: StaffEndpoint
+) -> None:
+    """Naming another employee of the same organization finds nothing of the colleague's."""
+    url = endpoint.url(profile_a).replace(str(profile_a.colleague_id), str(profile_a.employee_id))
+    response = await client.request(
+        endpoint.method, url, headers=hr.headers, json=endpoint.payload(profile_a)
+    )
+    assert error_code(response) == (404, "not_found")
 
 
 async def test_creates_place_the_employee_in_the_active_organization(

@@ -10,6 +10,11 @@ class EmployeesError(StrEnum):
     PLACEMENT_MISMATCH = "employees.placement_mismatch"
     PLACEMENT_INACTIVE = "employees.placement_inactive"
     HAS_DIRECT_REPORTS = "employees.has_direct_reports"
+    HAS_LATER_CONTRACT = "employees.has_later_contract"
+    CONTRACT_OVERLAP = "employees.contract_overlap"
+    CONTRACT_OUTLASTS_EMPLOYMENT = "employees.contract_outlasts_employment"
+    NATIONAL_ID_UNREADABLE = "employees.national_id_unreadable"
+    TOO_MANY_EMERGENCY_CONTACTS = "employees.too_many_emergency_contacts"
 
 
 _STATUS: dict[EmployeesError, int] = {
@@ -17,6 +22,11 @@ _STATUS: dict[EmployeesError, int] = {
     EmployeesError.PLACEMENT_MISMATCH: 422,
     EmployeesError.PLACEMENT_INACTIVE: 409,
     EmployeesError.HAS_DIRECT_REPORTS: 409,
+    EmployeesError.HAS_LATER_CONTRACT: 409,
+    EmployeesError.CONTRACT_OVERLAP: 409,
+    EmployeesError.CONTRACT_OUTLASTS_EMPLOYMENT: 409,
+    EmployeesError.NATIONAL_ID_UNREADABLE: 409,
+    EmployeesError.TOO_MANY_EMERGENCY_CONTACTS: 409,
 }
 
 

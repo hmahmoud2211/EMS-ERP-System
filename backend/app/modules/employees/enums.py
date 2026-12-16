@@ -13,3 +13,27 @@ class EmployeeStatus(StrEnum):
 
 # Employees who are still employed: they keep their branch, department, team, and position in use.
 CURRENT_STATUSES = (EmployeeStatus.ACTIVE, EmployeeStatus.SUSPENDED)
+
+
+class Gender(StrEnum):
+    FEMALE = "female"
+    MALE = "male"
+
+
+class MaritalStatus(StrEnum):
+    SINGLE = "single"
+    MARRIED = "married"
+    DIVORCED = "divorced"
+    WIDOWED = "widowed"
+
+
+class Relationship(StrEnum):
+    """Who an emergency contact is to the employee."""
+
+    SPOUSE = "spouse"
+    PARENT = "parent"
+    CHILD = "child"
+    SIBLING = "sibling"
+    RELATIVE = "relative"
+    FRIEND = "friend"
+    OTHER = "other"

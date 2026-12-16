@@ -1,5 +1,6 @@
 """Registers the `employees` module with the kernel (ARCHITECTURE §6.3)."""
 
+from app.modules.employees.events import EVENT_TYPES
 from app.modules.employees.permissions import MODULE_ID, PERMISSIONS
 from app.modules.employees.placement import EmployeePlacements, memberships
 from app.modules.employees.repositories.usage import USAGE_CHECKS
@@ -13,6 +14,7 @@ def register(registry: ModuleRegistry) -> None:
     registry.add_permissions(MODULE_ID, *PERMISSIONS)
     # Phase 1 ships the basic employee record, so the module starts on (MODULE_REGISTRY §5).
     registry.add_feature_flags(MODULE_ID, FeatureFlagDefinition("module.employees", default=True))
+    registry.events.add_types(MODULE_ID, *EVENT_TYPES)
     for router in ROUTERS:
         registry.add_router(router)
     # Structure records stay active while anyone still employed is placed in them.

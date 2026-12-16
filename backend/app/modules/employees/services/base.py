@@ -22,6 +22,7 @@ CONSTRAINTS: Final = {
     "fk_employees_organization_id_manager_employee_id_employees": "manager_employee_id",
     "uq_employees_organization_id_user_id": "user_id",
     "fk_employees_user_id_users": "user_id",
+    "fk_employee_personal_details_nationality_code_countries": "nationality_code",
 }
 
 

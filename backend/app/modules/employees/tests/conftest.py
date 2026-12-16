@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.modules.employees.permissions import MODULE_ID, PERMISSIONS
-from app.modules.employees.tests.factories import StaffFactories, StaffRecords
+from app.modules.employees.tests.factories import StaffRecords
+from app.modules.employees.tests.profiles import ProfileFactories, ProfileRecords
 from app.modules.organizations.tests.conftest import ALL_PERMISSIONS as STRUCTURE_PERMISSIONS
 from app.shared.services.scope import DataScope
 from tests.support.access import Caller, GrantTable, caller_with
@@ -24,17 +25,17 @@ ALL_PERMISSIONS = tuple(definition.code for definition in PERMISSIONS)
 
 
 @pytest.fixture
-def factories() -> StaffFactories:
-    return StaffFactories()
+def factories() -> ProfileFactories:
+    return ProfileFactories()
 
 
 @pytest.fixture
-async def org_a(db_session: AsyncSession, factories: StaffFactories) -> StaffRecords:
+async def org_a(db_session: AsyncSession, factories: ProfileFactories) -> StaffRecords:
     return await factories.organization_with_staff(db_session)
 
 
 @pytest.fixture
-async def org_b(db_session: AsyncSession, factories: StaffFactories) -> StaffRecords:
+async def org_b(db_session: AsyncSession, factories: ProfileFactories) -> StaffRecords:
     return await factories.organization_with_staff(db_session)
 
 
@@ -81,7 +82,9 @@ class Chain:
 
 
 @pytest.fixture
-async def chain(db_session: AsyncSession, factories: StaffFactories, org_a: StaffRecords) -> Chain:
+async def chain(
+    db_session: AsyncSession, factories: ProfileFactories, org_a: StaffRecords
+) -> Chain:
     """`top` is org A's employee. Names sort `low` before `mid` before `top`."""
     employees = factories.employees
     mid = await employees.placed_in(
@@ -93,3 +96,25 @@ async def chain(db_session: AsyncSession, factories: StaffFactories, org_a: Staf
     records = Chain(org_a.employee_id, mid.id, low.id)
     await db_session.commit()
     return records
+
+
+@pytest.fixture
+async def profile_a(db_session: AsyncSession, factories: ProfileFactories) -> ProfileRecords:
+    return await factories.organization_with_profiles(db_session)
+
+
+@pytest.fixture
+async def profile_b(db_session: AsyncSession, factories: ProfileFactories) -> ProfileRecords:
+    return await factories.organization_with_profiles(db_session)
+
+
+@pytest.fixture
+def hr(grants: GrantTable, profile_a: ProfileRecords) -> Caller:
+    """Every employees permission in profile A's organization, organization-wide."""
+    return caller_with(grants, profile_a.organization_id, *ALL_PERMISSIONS)
+
+
+@pytest.fixture
+def hr_b(grants: GrantTable, profile_b: ProfileRecords) -> Caller:
+    """Every employees permission in profile B's organization, organization-wide."""
+    return caller_with(grants, profile_b.organization_id, *ALL_PERMISSIONS)

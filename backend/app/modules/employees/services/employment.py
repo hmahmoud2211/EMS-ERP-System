@@ -4,7 +4,8 @@
 - `reinstate`: suspended or left -> active. The branch, department, team, position, and manager
   must all be active again.
 - `end-employment`: active or suspended -> left, on `left_on`. Their direct reports must be
-  assigned to another manager first, so no one reports to someone who has left.
+  assigned to another manager first, so no one reports to someone who has left. The contract in
+  force ends with it (`contracts.py`).
 
 Reinstating and ending take the same locks as placement and manager changes, so these rules hold
 under concurrent requests too.
@@ -20,6 +21,7 @@ from app.modules.employees.enums import EmployeeStatus
 from app.modules.employees.exceptions import EmployeesError, employees_error
 from app.modules.employees.models import Employee
 from app.modules.employees.services.base import CONSTRAINTS, EmployeeServiceBase
+from app.modules.employees.services.contracts import end_contracts
 from app.shared.services.integrity import guarded_write
 from app.shared.services.records import ACTIVE, apply
 from app.shared.services.state_machine import StateMachine, Transition
@@ -63,12 +65,14 @@ class EmploymentService(EmployeeServiceBase):
 
     async def end_employment(self, employee_id: uuid.UUID, version: int, left_on: date) -> Employee:
         await self.repository.lock_reporting_lines()
+        await self.repository.lock(employee_id)  # No contract is added meanwhile.
         employee, target = await self._transition(employee_id, version, "end-employment")
         if left_on < employee.joined_on:
             detail = field_detail("left_on", FieldErrorCode.OUT_OF_RANGE)
             raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
         if await self.repository.has_current_reports(employee.id):
             raise employees_error(EmployeesError.HAS_DIRECT_REPORTS)
+        await end_contracts(self.session, employee, left_on)
         return await self._move(employee, target, left_on=left_on)
 
     async def _transition(
