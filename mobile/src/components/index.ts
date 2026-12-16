@@ -27,6 +27,7 @@ export {
   toConditionValues,
   useConditionText,
 } from './condition-editor';
+export { ConnectionBanner } from './ConnectionBanner';
 export { DASHBOARD_COLUMNS, DashboardGrid, type DashboardGridProps } from './DashboardGrid';
 export { DashboardWidget, type DashboardWidgetProps } from './DashboardWidget';
 export { DataList, type DataListProps } from './DataList';
@@ -89,7 +90,6 @@ export { ListSeparator } from './ListSeparator';
 export { LtrText, type LtrTextProps } from './LtrText';
 export { MultiSelectField, type MultiSelectFieldProps } from './MultiSelectField';
 export { NoticeCard, type NoticeCardProps, type NoticeTone } from './NoticeCard';
-export { OfflineBanner } from './OfflineBanner';
 export { ProgressIndicator, type ProgressIndicatorProps } from './ProgressIndicator';
 export { ReasonSheet, type ReasonSheetProps } from './ReasonSheet';
 export { RecordPicker, type RecordPickerProps } from './RecordPicker';

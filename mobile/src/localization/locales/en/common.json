@@ -178,7 +178,8 @@
       "expired": "Your session ended. Sign in again.",
       "revoked": "You were signed out on this device. Sign in again.",
       "suspended": "Your account is suspended. Contact your administrator.",
-      "biometricsChanged": "The face or fingerprints on this device changed, so biometric unlock is off. Sign in with your password."
+      "biometricsChanged": "The face or fingerprints on this device changed, so biometric unlock is off. Sign in with your password.",
+      "unsentLost": "Changes that were never sent were removed from this device: {{count}}"
     },
     "backToSignIn": "Back to sign in",
     "link": {
@@ -283,7 +284,8 @@
   },
   "signOut": {
     "title": "Sign out?",
-    "message": "You'll need your password to sign in again on this device."
+    "message": "You'll need your password to sign in again on this device.",
+    "unsentMessage": "Changes made on this device that aren't sent yet will be lost: {{count}}. You'll need your password to sign in again."
   },
   "stepUp": {
     "title": "Confirm it's you",

@@ -14,7 +14,7 @@ import { BringIntoViewContext } from '@/hooks/useBringIntoView';
 import { createStyles, useTheme } from '@/theme';
 import { bringIntoView } from '@/utils/bringIntoView';
 
-import { OfflineBanner } from './OfflineBanner';
+import { ConnectionBanner } from './ConnectionBanner';
 
 export interface ScreenContainerProps {
   children: ReactNode;
@@ -41,7 +41,7 @@ const UNDER_HEADER_EDGES = ['bottom', 'left', 'right'] as const;
 
 /**
  * The frame of every screen (DESIGN_SYSTEM §9): safe areas, background, gutter, keyboard, and
- * the offline banner.
+ * what the connection holds back.
  */
 export function ScreenContainer({
   children,
@@ -73,7 +73,7 @@ export function ScreenContainer({
         style={styles.page}
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
-        <OfflineBanner />
+        <ConnectionBanner />
         {scroll ? (
           <ScrollView
             ref={scroller}

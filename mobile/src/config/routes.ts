@@ -36,6 +36,8 @@ export const ROUTES = {
   newOwnEmergencyContact: '/profile/employment/emergency-contacts/new',
   ownEmergencyContact: '/profile/employment/emergency-contacts/[contactId]',
   about: '/about',
+  // The changes made without a network that haven't arrived: from the banner on every screen.
+  sync: '/sync',
   preferences: '/settings/preferences',
   timeZone: '/settings/preferences/time-zone',
   notificationPreferences: '/settings/notifications',

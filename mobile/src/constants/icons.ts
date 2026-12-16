@@ -120,6 +120,8 @@ export const APP_ICONS = [
   'sitemap-outline',
   'star-outline',
   'swap-horizontal',
+  'sync',
+  'sync-alert',
   'tablet',
   'tag-outline',
   'theme-light-dark',

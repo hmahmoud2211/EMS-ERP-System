@@ -1,0 +1,31 @@
+{
+  "title": "Changes to send",
+  "intro": "Changes you made on this device that haven't reached the server yet. They are sent by themselves when the connection is back.",
+  "emptyTitle": "Everything is sent",
+  "emptyMessage": "Nothing waits on this device.",
+  "banner": {
+    "offline": "You're offline. Changes to send later: {{count}}",
+    "waiting": "Changes waiting to be sent: {{count}}",
+    "attention": "Changes the server didn't accept: {{count}}",
+    "hint": "Opens the list of them"
+  },
+  "madeAt": "Made {{when}}",
+  "state": {
+    "waiting": "Waiting",
+    "conflict": "Changed by somebody else",
+    "refused": "Not accepted"
+  },
+  "conflictMessage": "Somebody changed this since you opened it. Keep what is there now, or send yours in its place.",
+  "sendNow": "Send now",
+  "sendAgain": "Send again",
+  "sendMine": "Send mine anyway",
+  "sendMineTitle": "Send yours in its place?",
+  "sendMineMessage": "What somebody else changed since is replaced by yours.",
+  "keepTheirs": "Keep theirs",
+  "remove": "Remove",
+  "removeTitle": "Remove this change?",
+  "removeMessage": "It is deleted from this device and never sent.",
+  "removed": "Change removed",
+  "sent": "Sent",
+  "stillWaiting": "Couldn't send it yet. It is tried again by itself."
+}
