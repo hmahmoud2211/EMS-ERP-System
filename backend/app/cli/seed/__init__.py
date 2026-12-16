@@ -12,6 +12,7 @@ from app.cli.seed.calendar import seed_calendar
 from app.cli.seed.data import ORGANIZATION, PEOPLE
 from app.cli.seed.finance import seed_finance
 from app.cli.seed.people import email_of, seed_people
+from app.cli.seed.profiles import seed_profiles
 from app.cli.seed.seeding import Seeding
 from app.cli.seed.structure import seed_structure
 from app.core.config import Environment
@@ -31,6 +32,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     await seed_calendar(seeding)
     await seed_finance(seeding)
     await seed_people(seeding)
+    await seed_profiles(seeding)
     return _summary(seeding)
 
 

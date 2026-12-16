@@ -5,7 +5,8 @@ from collections import Counter
 from datetime import date
 
 import pytest
-from sqlalchemy import func, select, update
+from pydantic import SecretStr
+from sqlalchemy import delete, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.cli.bootstrap_admin import bootstrap_admin
@@ -19,7 +20,14 @@ from app.modules.access.models import Role, RoleAssignment
 from app.modules.access.services.effective import effective_access
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
-from app.modules.employees.models import Employee
+from app.modules.employees.models import (
+    EmergencyContact,
+    Employee,
+    EmploymentContract,
+    EmploymentType,
+    PersonalDetails,
+)
+from app.modules.employees.services.national_ids import open_national_id
 from app.modules.finance.enums import AccountRole
 from app.modules.finance.models import Account, AccountRoleMapping, FiscalYear, Journal
 from app.modules.organizations.models import (
@@ -32,6 +40,7 @@ from app.modules.organizations.models import (
 )
 from app.modules.users.models import User
 from app.modules.users.services.passwords import passwords_for
+from app.shared.services.encryption import secret_box_for
 from app.shared.services.scope import DataScope
 from tests.cli.conftest import ADMIN, ORGANIZATION, given
 
@@ -43,6 +52,10 @@ EXPECTED = {
     Team: 2,
     JobPosition: 8,
     Employee: 9,
+    EmploymentType: 3,
+    EmploymentContract: 9,
+    PersonalDetails: 9,
+    EmergencyContact: 9,
     WorkCalendar: 1,
     CostCenter: 4,
     Account: 39,
@@ -145,7 +158,7 @@ async def test_every_record_is_labelled_synthetic(
         ),
         *(
             select(model.code, model.name_en).where(model.organization_id == organization_id)
-            for model in (CostCenter, Account, Journal)
+            for model in (CostCenter, Account, Journal, EmploymentType)
         ),
     )
     calendars = select(WorkCalendar.name_en).where(WorkCalendar.organization_id == organization_id)
@@ -167,6 +180,11 @@ async def test_every_record_is_labelled_synthetic(
         assert "Synthetic" in name, name
         assert email is not None
         assert email.endswith(".example"), email
+    contacts = select(EmergencyContact.name).where(
+        EmergencyContact.organization_id == organization_id
+    )
+    for name in (await db_session.execute(contacts)).scalars():
+        assert "Synthetic" in name, name
     assert EMAIL_DOMAIN.endswith(".example")
     organization = await db_session.get(Organization, organization_id)
     assert organization is not None
@@ -182,6 +200,39 @@ async def test_the_working_week_has_no_holidays(runtime: Runtime, db_session: As
     schedule = await work_schedule(db_session, await demo_id(db_session), None, start, end)
     assert schedule is not None
     assert (sorted(schedule.week), schedule.holidays) == ([1, 2, 3, 4, 7], ())
+
+
+@pytest.mark.usefixtures("bootstrapped")
+@pytest.mark.parametrize("with_key", [True, False])
+async def test_national_ids_need_a_key_that_outlives_the_run(
+    runtime: Runtime, db_session: AsyncSession, *, with_key: bool
+) -> None:
+    """Sealed with the key of this process alone, the API could never open them."""
+    key = SecretStr(f"synthetic:{'A' * 43}") if with_key else None
+    settings = runtime.settings.model_copy(update={"data_encryption_keys": key})
+    runtime = Runtime(settings, runtime.session, runtime.registry)
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+
+    of_demo = PersonalDetails.organization_id == await demo_id(db_session)
+    details = (await db_session.execute(select(PersonalDetails).where(of_demo))).scalars().all()
+    assert {record.has_national_id for record in details} == {with_key}
+    numbers = {open_national_id(secret_box_for(settings), record) for record in details}
+    assert numbers == ({f"SYN000000{n}" for n in range(1, 10)} if with_key else {None})
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_a_leaver_gets_nothing_new(runtime: Runtime, db_session: AsyncSession) -> None:
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    left = {"status": "left", "left_on": date(2026, 6, 30)}
+    leaver = Employee.employee_code == PEOPLE[-1].code
+    await db_session.execute(update(Employee).where(leaver).values(**left))
+    employee_id = (await db_session.execute(select(Employee.id).where(leaver))).scalar_one()
+    for model in (EmploymentContract, PersonalDetails, EmergencyContact):
+        await db_session.execute(delete(model).where(model.employee_id == employee_id))
+
+    message = await seed(runtime, given())
+
+    assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
 
 
 @pytest.mark.usefixtures("bootstrapped")

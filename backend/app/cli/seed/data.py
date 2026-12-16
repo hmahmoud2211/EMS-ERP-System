@@ -4,9 +4,10 @@ Every code starts with `SYN-`, every English name says "Synthetic", and every em
 reserved `.example` domain, so no record can be mistaken for real data.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass, field
 from datetime import date
-from typing import Final
+from typing import Any, Final
 
 EMAIL_DOMAIN: Final = "ems-demo.example"
 JOINED_ON: Final = date(2026, 1, 4)
@@ -62,6 +63,20 @@ WORKING_WEEK: Final = {
         {"weekday": day, "start_time": "09:00", "end_time": "17:00"} for day in (7, 1, 2, 3, 4)
     ],
 }
+# (code, English name, Arabic name, whether a contract of the type needs the day it ends). Examples
+# too, as the periods below are: neither says what any law requires.
+EMPLOYMENT_TYPES: Final = (
+    ("SYN-PERM", "Synthetic permanent", "دائم تجريبي", False),
+    ("SYN-FIXED", "Synthetic fixed term", "محدد المدة تجريبي", True),
+    ("SYN-INTERN", "Synthetic internship", "تدريب تجريبي", True),
+)
+PERMANENT: Final = {"employment_type": "SYN-PERM", "notice_days": 60}
+FIXED_TERM: Final = {
+    "employment_type": "SYN-FIXED",
+    "ends_on": date(2027, 1, 3),
+    "probation_ends_on": date(2026, 4, 3),
+    "notice_days": 30,
+}
 
 
 @dataclass(frozen=True)
@@ -86,6 +101,7 @@ class Person:
     head: bool = False
     lead: bool = False
     roles: tuple[Role, ...] = field(default_factory=tuple)
+    contract: Mapping[str, Any] = field(default_factory=lambda: PERMANENT)
 
 
 # Managers come before their reports.
@@ -193,5 +209,6 @@ PEOPLE: Final = (
         "SYN-TECH",
         team="SYN-FIELD",
         manager="SYN-E001",
+        contract=FIXED_TERM,
     ),
 )
