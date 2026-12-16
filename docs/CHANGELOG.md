@@ -2,6 +2,28 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: P3-05, checking in and out, corrections, and overtime
+
+On branch `feature/attendance` (D-104). The API only; the screens come with P3-07. Attendance stays off until it is switched on for an organization.
+
+### Added
+
+- **Checking in and out,** as often as somebody comes and goes, also over midnight and from a phone that had no connection then. Sending the same one twice counts once.
+- **What a day comes to:** worked, late, left early, and worked beyond the plan, against the plan as it was that day. No rate is built in.
+- **Corrections** that an employee asks for and their approver decides. What was recorded before is kept.
+- **Overtime** asked for before or afterwards. What was approved counts, as far as it was worked.
+- **Attendance that HR enters** for somebody else, with a reason, never for oneself.
+- **The board** of a day, **the report** of up to 31 days, and everyone's own history.
+- **An hourly job** that closes the days that are over, records absences from the day the organization chooses, and tells whoever forgot to check out.
+- **The location check,** off by default: the position is compared with the business locations at check-in and check-out, and never kept. Nobody is kept from checking out.
+- **Settings:** the grace for coming late and leaving early, the day absences count from, how far back corrections go, and how long a phone may be offline.
+- **Permissions:** `attendance.records.manage` for `hr_manager` and `hr_officer`, and `attendance.policies.manage` for `hr_manager`.
+- **Demo data:** approvals by the direct manager for corrections and overtime, all synthetic.
+
+### Changed
+
+- A list's cursor now also belongs to what its endpoint reads besides filters, such as the date of the board.
+
 ## 2026-12-16: P3-04, work schedules, shifts, and business locations
 
 On branch `feature/attendance-setup` (D-103). The API only; the screens come with P3-07. Attendance is off until it is switched on for an organization; business locations are part of its structure, and always there.

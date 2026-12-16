@@ -164,7 +164,7 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 
 Each module declares its flags in code with their defaults (`registry.add_feature_flags`). `feature_flags` stores only the choices that differ: the deployment's and each organization's. The organization's choice wins, then the deployment's, then the default. The result is cached in Redis for 60 seconds and delivered in the bootstrap response. Flag keys are typed constants on both ends (D-074).
 
-Declared so far: `module.employees`, `auth.employee_id_login` and `auth.biometric_unlock` (P1-14); `module.approvals` (P2-03); `module.notifications`, `notifications.email`, and `notifications.push` (P2-05); `module.documents` and `documents.malware_scan` (P2-06); `module.calendar` (P2-07); `module.search` (P2-08); `module.finance` (P2-09); and `module.attendance`, off until Phase 3 is signed off (P3-04). The six Phase 2 module flags are on since the owner signed that phase off (2026-12-16). The rest of this catalogue is declared by each module when it is built.
+Declared so far: `module.employees`, `auth.employee_id_login` and `auth.biometric_unlock` (P1-14); `module.approvals` (P2-03); `module.notifications`, `notifications.email`, and `notifications.push` (P2-05); `module.documents` and `documents.malware_scan` (P2-06); `module.calendar` (P2-07); `module.search` (P2-08); `module.finance` (P2-09); `module.attendance`, off until Phase 3 is signed off (P3-04); and `attendance.location_check` (P3-05). The six Phase 2 module flags are on since the owner signed that phase off (2026-12-16). The rest of this catalogue is declared by each module when it is built.
 
 ### Module Flags (`module.<id>`)
 
@@ -179,7 +179,7 @@ There is one flag per module with a "Flag" value in §4.
 |---|---|---|
 | `auth.employee_id_login` | on | Allow login by employee ID as well as email |
 | `auth.biometric_unlock` | on | Allow opt-in local biometric unlock on devices. Read by the app since P1-25: off hides the choice, and a device that turned it on drops it after its next unlock (D-085). |
-| `attendance.location_check` | off | Location-based attendance validation, with transparent consent and no continuous tracking |
+| `attendance.location_check` | off | The location is compared with the business locations at check-in and check-out only, and never kept. The app says so first. **Built (P3-05, D-104)** |
 | `attendance.biometric_devices` | off | Biometric attendance device integration |
 | `documents.malware_scan` | off | Scan uploads with ClamAV before anyone can download them. Needs `CLAMAV_HOST`; without a working scanner, files wait (D-092). |
 | `communication.direct_messages` | off | Direct messages between users |

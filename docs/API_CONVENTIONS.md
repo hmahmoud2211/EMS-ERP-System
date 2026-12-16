@@ -111,7 +111,7 @@ A status field is **never** changed through `PATCH`. Status changes only happen 
 | `limit` | Default `25`, maximum `100`. A larger value gets `400 invalid_query_parameter`. |
 | `cursor` | The opaque value from the previous response's `page.next_cursor`. Omit it for the first page. |
 
-- The cursor is base64url-encoded JSON. It holds the last row's sort-key values, its `id`, and a fingerprint of the sort and filter parameters. Clients must not build or parse cursors.
+- The cursor is base64url-encoded JSON. It holds the last row's sort-key values, its `id`, and a fingerprint of the sort, the filters, and whatever else the endpoint reads, such as the date of the attendance board (`ListQueryDependency(besides=…)`, D-104). Clients must not build or parse cursors.
 - `id` is always added as the final sort key, so ordering is stable even when sort values tie.
 - Changing the sort or filters while passing an old cursor returns `400 invalid_cursor`.
 - The server re-applies organization and data-scope filters to every page. Tampering with a cursor can therefore never widen access.
@@ -305,7 +305,7 @@ Idempotency keys work alongside database unique constraints; they do not replace
 | Timestamp | ISO 8601 UTC with `Z` | `"2026-12-14T09:30:00Z"` |
 | Calendar date | `YYYY-MM-DD`, no timezone | `"2027-03-31"` |
 | Time of day | `HH:MM` in 24-hour format, interpreted in the timezone its record or calendar names. An end that isn't later than the start is the next day's where a record allows it, as a shift does (D-103) | `"08:30"` |
-| Range of days | `start_date` and `end_date`, both included, with a limit each endpoint states (`GET /calendar-days`, `GET /work-days`; `period_of` in `app/shared/schemas/period.py`) | `start_date=2027-03-01&end_date=2027-03-31` |
+| Range of days | `start_date` and `end_date`, both included, with a limit each endpoint states (`GET /calendar-days`, `GET /work-days`, `GET /attendance-report`; `period_of` and, for a body, `checked_period` in `app/shared/schemas/period.py`) | `start_date=2027-03-01&end_date=2027-03-31` |
 | Timezone | IANA name | `"Africa/Cairo"` |
 | Duration | Integer minutes, with the unit in the name | `"labor_minutes": 450` |
 | Enums | Lowercase snake_case strings | `"pending_approval"` |

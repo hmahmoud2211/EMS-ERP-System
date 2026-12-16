@@ -529,8 +529,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - An on-premises deployment keeps the data local.
 - **Attendance location data.** Location is collected **only at the moment of check-in or check-out**, only when the organization has enabled location-based attendance, and only after the employee is told in the app what is collected and why.
   - **No background or continuous location tracking.**
-  - Coordinates are kept according to a configurable retention policy.
-  - Reports show the geofence result rather than raw coordinates wherever possible.
+  - **The coordinates are never kept** (P3-05, D-104): not in the records, the audit trail, or the log. They are compared with the business locations in memory. What is kept is whether the person was inside one, which one, and how far from the nearest one otherwise.
+  - Nobody is kept from checking out over a location.
 - **Minimization and access:**
   - Employees can view their own personal data.
   - Retention policies are configurable for each data class (Rule §13).

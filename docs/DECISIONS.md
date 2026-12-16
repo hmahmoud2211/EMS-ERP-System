@@ -2058,6 +2058,65 @@ Without any of them the day's `kind` is null, and nothing is guessed. Only days 
 
 **Shared code it added:** `CatalogService` has one place to override for entries with rules or parts of their own (`_write`); `Period` and `period_of`, for a range of days in a query; `ClockTime`, `ClockTimeRead`, and `Day` field types; and `employees_in`, `of_employees_in`, and `employed_from` in the interface of `employees`, for any module that keeps records about employees.
 
+### D-104 · 2026-12-16 · Accepted — Checking in and out, corrections, and overtime (P3-05)
+
+**Context:** P3-05 records what people worked. The plan it is compared with is D-103's. What it is worth is payroll's, and no rate or legal limit is built in (D-099).
+
+**Records and stays**
+
+- **A record** (`attendance_records`) is one employee's day. It keeps the plan as it was when the day was recorded, so a shift changed later makes nobody late afterwards.
+- **A stay** (`attendance_stays`) runs from a check-in to its check-out. There can be several a day.
+- **Nothing recorded is edited or deleted.** A correction gives the day stays of its own, and the ones before name the correction that took their place.
+- An exclusion constraint keeps anybody from being in two places at once.
+
+**Which day a check-in belongs to**
+
+1. The shift under way. Of two at once, the one that began later.
+2. Or else the shift that begins within the next four hours.
+3. Or else the date it is there.
+
+So somebody on nights who checks in at 01:00 is late for yesterday's shift, and not early for tonight's. A day stays open until the latest of: the end of its date, 12 hours after the planned end, and 16 hours after the last check-in. After that only a correction completes it.
+
+**Checking in and out**
+
+- Nobody needs a permission for it, and nobody does it for somebody else.
+- Both need an `Idempotency-Key`, because a phone that was offline sends them until it hears they arrived.
+- A phone may say when it happened (`occurred_at`): up to two minutes ahead counts as now, and nothing older than `offline_hours` is taken. When the server heard of it is kept beside it.
+- Coming again without having checked out closes the earlier day as `incomplete`.
+- A check-out may still arrive for a day that was closed meanwhile, if it happened in time.
+
+**What a day comes to**
+
+| Figure | Rule |
+|---|---|
+| Worked | Every stay, less the shift's break for whoever was there for more than half of the shift. Time out during the shift counts towards the break first. |
+| Late, left early | Against the planned hours, only on a whole working day. Within the grace it counts as nothing; beyond it, all of it counts. |
+| Extra | Worked beyond the planned time, so staying on first makes up for being late. On a day off or a holiday, all of it. |
+| Status | `open`, `present`, `incomplete` (never checked out), `absent`, or `off` |
+
+**Absences** are recorded only once the organization chooses the day they count from (`absences_from`). An hourly job records one when somebody was to work, the day is over, and nothing was recorded. It looks back three days and skips whoever is suspended. The system doesn't keep since when somebody is suspended, so looking further back could make a reinstated employee absent for those days. Days it didn't see show in the report as *not recorded*, and never as absences.
+
+**The location check** (`attendance.location_check`, off by default; R-010)
+
+- Off, whatever a phone sends is ignored. On, `GET /me/attendance` tells the app whether the location is `asked` for or `required`, and it is asked for at check-in and check-out only.
+- **The position is compared and thrown away.** Kept are whether it was inside a business location, which one, and how far from the nearest one it was otherwise.
+- A phone's own doubt, up to 100 meters, is given to the person. One that doubts more is `unknown`, not outside.
+- With `location_required`, nobody checks in elsewhere, except on a day planned as remote. **Nobody is ever kept from checking out.**
+
+**Corrections and overtime** go through the approval engine (D-089) as `attendance.correction` and `attendance.overtime_request`. Without a request type for them, nobody can ask: `409 attendance.approval_unavailable`.
+
+- A correction names all the stays the day should have, only once the day is over, and at most `correction_days` back. One day has one open request.
+- `attendance.records.manage` enters attendance directly, such as for somebody without a phone. It counts at once and is kept as a correction, with its reason. **Never for oneself.**
+- Overtime is asked for up to 31 days ahead, or afterwards. What counts is what was approved, as far as it was worked beyond the plan. Once the day is closed, nobody asks for more than that.
+
+**Reading.** `attendance.view` shows the days, the board of a date, and the report of at most 31 days, all for the employees in reach. `POST /attendance-days/actions/recalculate` reads the plan of recorded days again, such as after a holiday that was declared late.
+
+**Told:** the employee who didn't check out, once the day is closed. Their manager isn't told and sees it on the board.
+
+**For the owner at the gate:** who needn't check in at all (such as the chief executive: today their schedule decides), and whether the break should be deducted the way it is. Nothing here claims to follow a labour law.
+
+**Shared code it added:** `available_types` and `chosen_type` in the interface of `approvals`, with `RecordApproval`, which documents use too; `employed_page`, `employed_during`, and `employee_account` in that of `employees`; `mapped_locations` in that of `organizations`; `checked_period`, for a range of days in a body; and `ListQueryDependency(besides=…)`, for a list whose route reads parameters of its own, such as the date of the board. A cursor belongs to those too.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

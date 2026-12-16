@@ -1371,10 +1371,9 @@ erDiagram
   shifts |o--o{ shift_assignments : "given as"
   business_locations |o--o{ schedule_assignments : "worked at"
   business_locations |o--o{ shift_assignments : "worked at"
-  employees ||--o{ attendance_records : logs
-  attendance_records ||--o{ attendance_corrections : corrected_by
-  business_locations ||--o{ attendance_records : "validated at"
-  employees ||--o{ overtime_records : accrues
+  employees ||--o{ attendance_records : "one a day"
+  employees ||--o{ attendance_corrections : asks_for
+  employees ||--o{ overtime_requests : asks_for
   leave_types ||--o{ leave_policies : governed_by
   employees ||--o{ leave_balances : holds
   leave_balances ||--o{ leave_ledger_entries : "changed by"
@@ -1581,17 +1580,125 @@ erDiagram
 - **A day of a schedule without a row is off.** The rows go with their schedule.
 - **Nobody has two of a kind on one day:** the exclusion constraints `ex_schedule_assignments_no_overlap` and `ex_shift_assignments_no_overlap`, over `employee_id` and `daterange(starts_on, ends_on, '[]')`. A range without an end goes on for good.
 - Checks: a schedule without a day 1 has seven days; a given shift has a work mode, and a day off has none; and nobody is at a location on a day off or a remote one.
-- What somebody is to work on a day isn't stored: it is worked out from these, the work calendar, and the employment (`services/plans.py`). P3-05 keeps the expected hours of each day that has attendance.
+- What somebody is to work on a day isn't stored: it is worked out from these, the work calendar, and the employment (`services/plans.py`). A day's record keeps it as it was then.
 - A shift, schedule, or location in use can't be deleted, and neither can an employee who was ever given one.
+
+```mermaid
+erDiagram
+  employees ||--o{ attendance_records : "one a day"
+  attendance_records ||--o{ attendance_stays : "check-in to check-out"
+  shifts ||--o{ attendance_records : "planned then"
+  business_locations ||--o{ attendance_stays : "where"
+  employees ||--o{ attendance_corrections : asks_for
+  attendance_corrections ||--o{ attendance_correction_stays : "the day should have"
+  attendance_corrections ||--o{ attendance_stays : "gives, and replaces"
+  employees ||--o{ overtime_requests : asks_for
+  organizations ||--o| attendance_settings : counts_by
+
+  attendance_records {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK "unique with the date"
+    date work_date "the day its shift begins on"
+    varchar timezone "the plan as it was then"
+    varchar day_kind "null: nothing said"
+    varchar plan_source
+    uuid shift_id FK
+    timestamptz planned_starts_at
+    timestamptz planned_ends_at
+    smallint planned_break_minutes
+    int planned_minutes
+    varchar planned_work_mode
+    uuid planned_location_id FK
+    varchar status "open, present, incomplete, absent, off"
+    int worked_minutes
+    int late_minutes
+    int early_leave_minutes
+    int extra_minutes
+    timestamptz closes_at
+    timestamptz closed_at
+    int version
+  }
+  attendance_stays {
+    uuid id PK
+    uuid organization_id FK
+    uuid attendance_record_id FK
+    uuid employee_id FK
+    timestamptz check_in_at
+    timestamptz check_out_at "null: still there"
+    timestamptz check_in_received_at
+    timestamptz check_out_received_at
+    varchar check_in_method "mobile, device, manual"
+    varchar check_out_method
+    varchar work_mode
+    uuid business_location_id FK
+    varchar check_in_place "inside, outside, unknown"
+    varchar check_out_place
+    int check_in_distance_meters
+    int check_out_distance_meters
+    uuid correction_id FK
+    uuid replaced_by_id FK "counts no more"
+  }
+  attendance_corrections {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    date work_date
+    varchar origin "request, entry"
+    varchar number UK "of a request"
+    varchar reason
+    varchar status "the approval's"
+    timestamptz decided_at
+    int version
+  }
+  attendance_correction_stays {
+    uuid correction_id PK
+    smallint position PK
+    uuid organization_id FK
+    timestamptz check_in_at
+    timestamptz check_out_at
+    varchar work_mode
+    uuid business_location_id FK
+  }
+  overtime_requests {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    date work_date
+    varchar number UK
+    smallint minutes
+    varchar reason
+    varchar status "the approval's"
+    timestamptz decided_at
+    int version
+  }
+  attendance_settings {
+    uuid id PK
+    uuid organization_id FK "one row"
+    smallint late_grace_minutes
+    smallint early_leave_grace_minutes
+    date absences_from "null: none are recorded"
+    smallint correction_days
+    smallint offline_hours
+    boolean location_required
+  }
+```
+
+**As built (P3-05, D-104; migration `19f89c6181e0`):**
+
+- The six tables above. The corrections, the overtime, and the settings have the authorship columns; every reference includes `organization_id`.
+- **One record a day, and nobody in two places at once:** the exclusion constraint `ex_attendance_stays_no_overlap`, over `employee_id` and `tstzrange(check_in_at, check_out_at)`, for the stays that count and have an end. The partial unique index `uq_attendance_stays_open` allows one stay without an end in a record.
+- **Nothing is edited or deleted.** A stay that a correction took the place of keeps its times and names the correction in `replaced_by_id`. Totals leave it out.
+- **No position is stored**, and none reaches the audit trail: only what the comparison found (SECURITY §20).
+- **One open request a day** of a kind: the partial unique indexes `uq_attendance_corrections_open` and `uq_overtime_requests_open`. A correction that HR entered has no number.
+- `attendance_settings` has a row only once the organization chooses something.
+- Overtime has no rate. What somebody's hours are worth is payroll's (§16).
 
 Still proposed:
 
 | Entity | Key fields and rules |
 |---|---|
 | Assigned assets | A view over `asset_assignments` (Phase 8) |
-| `attendance_records` | The expected hours of the day as they were then, check-in and check-out timestamps (UTC), method (`mobile`, `device`, `manual`), work mode (`office`, `remote`, `site`), project site reference, location captured **only at check-in and check-out** (no tracking), lateness and early-leave minutes, status |
-| `attendance_corrections` | Through the approval engine. The original record is preserved. |
-| `overtime_records` | Minutes, rate category, approval link, payroll period link |
 | `leave_types`, `leave_policies` | Configurable types (annual, sick, emergency, unpaid, maternity, custom). Effective-dated accrual, carryover, caps, and document requirements. |
 | `leave_balances`, `leave_ledger_entries` | The balance is **derived from the ledger** (accrual, usage, adjustment, carryover, expiry). No direct edits. |
 | `leave_requests` | Dates, half-day flags, working days computed from the calendar and holidays, workflow instance, supporting documents |
