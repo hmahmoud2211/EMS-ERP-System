@@ -8,6 +8,7 @@ first, so a second run adds only what is missing. The accounts share one passwor
 
 from app.cli.inputs import CliError, Inputs
 from app.cli.runtime import Operator, Runtime
+from app.cli.seed.background import seed_background
 from app.cli.seed.calendar import seed_calendar
 from app.cli.seed.data import ORGANIZATION, PEOPLE
 from app.cli.seed.finance import seed_finance
@@ -33,6 +34,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     await seed_finance(seeding)
     await seed_people(seeding)
     await seed_profiles(seeding)
+    await seed_background(seeding)
     return _summary(seeding)
 
 

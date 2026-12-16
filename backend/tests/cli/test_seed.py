@@ -2,7 +2,9 @@
 
 import uuid
 from collections import Counter
+from collections.abc import Sequence
 from datetime import date
+from typing import Any
 
 import pytest
 from pydantic import SecretStr
@@ -21,13 +23,19 @@ from app.modules.access.services.effective import effective_access
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
 from app.modules.employees.models import (
+    BankAccount,
+    Certification,
     EmergencyContact,
     Employee,
+    EmployeeSkill,
     EmploymentContract,
     EmploymentType,
+    Experience,
     PersonalDetails,
+    Qualification,
+    Skill,
 )
-from app.modules.employees.services.national_ids import open_national_id
+from app.modules.employees.services.sealed import ACCOUNT_NUMBER, NATIONAL_ID
 from app.modules.finance.enums import AccountRole
 from app.modules.finance.models import Account, AccountRoleMapping, FiscalYear, Journal
 from app.modules.organizations.models import (
@@ -56,6 +64,11 @@ EXPECTED = {
     EmploymentContract: 9,
     PersonalDetails: 9,
     EmergencyContact: 9,
+    Skill: 5,
+    EmployeeSkill: 7,
+    Qualification: 4,
+    Certification: 2,
+    Experience: 3,
     WorkCalendar: 1,
     CostCenter: 4,
     Account: 39,
@@ -158,7 +171,7 @@ async def test_every_record_is_labelled_synthetic(
         ),
         *(
             select(model.code, model.name_en).where(model.organization_id == organization_id)
-            for model in (CostCenter, Account, Journal, EmploymentType)
+            for model in (CostCenter, Account, Journal, EmploymentType, Skill)
         ),
     )
     calendars = select(WorkCalendar.name_en).where(WorkCalendar.organization_id == organization_id)
@@ -204,7 +217,7 @@ async def test_the_working_week_has_no_holidays(runtime: Runtime, db_session: As
 
 @pytest.mark.usefixtures("bootstrapped")
 @pytest.mark.parametrize("with_key", [True, False])
-async def test_national_ids_need_a_key_that_outlives_the_run(
+async def test_sealed_numbers_need_a_key_that_outlives_the_run(
     runtime: Runtime, db_session: AsyncSession, *, with_key: bool
 ) -> None:
     """Sealed with the key of this process alone, the API could never open them."""
@@ -213,11 +226,19 @@ async def test_national_ids_need_a_key_that_outlives_the_run(
     runtime = Runtime(settings, runtime.session, runtime.registry)
     await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
 
-    of_demo = PersonalDetails.organization_id == await demo_id(db_session)
-    details = (await db_session.execute(select(PersonalDetails).where(of_demo))).scalars().all()
+    async def all_of(model: Any) -> Sequence[Any]:
+        of_demo = model.organization_id == await demo_id(db_session)
+        return (await db_session.execute(select(model).where(of_demo))).scalars().all()
+
+    box = secret_box_for(settings)
+    details, accounts = await all_of(PersonalDetails), await all_of(BankAccount)
     assert {record.has_national_id for record in details} == {with_key}
-    numbers = {open_national_id(secret_box_for(settings), record) for record in details}
-    assert numbers == ({f"SYN000000{n}" for n in range(1, 10)} if with_key else {None})
+    assert len(accounts) == (9 if with_key else 0)
+    if with_key:
+        ids = {NATIONAL_ID.open(box, each.employee_id, each.national_id_sealed) for each in details}
+        assert ids == {f"SYN000000{n}" for n in range(1, 10)}
+        numbers = {ACCOUNT_NUMBER.open(box, each.id, each.number_sealed) for each in accounts}
+        assert numbers == {f"SYN000000000{n}" for n in range(1, 10)}
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -227,7 +248,8 @@ async def test_a_leaver_gets_nothing_new(runtime: Runtime, db_session: AsyncSess
     leaver = Employee.employee_code == PEOPLE[-1].code
     await db_session.execute(update(Employee).where(leaver).values(**left))
     employee_id = (await db_session.execute(select(Employee.id).where(leaver))).scalar_one()
-    for model in (EmploymentContract, PersonalDetails, EmergencyContact):
+    parts = (Qualification, Certification, Experience, EmployeeSkill)
+    for model in (EmploymentContract, PersonalDetails, EmergencyContact, *parts):
         await db_session.execute(delete(model).where(model.employee_id == employee_id))
 
     message = await seed(runtime, given())
