@@ -239,6 +239,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Authorization engine (permissions, data scopes, field masking) | `core/permissions.py`, `modules/access`                       | 1     |
 | Organization isolation (`OrgScope`)                          | `shared/services/scope.py`                                      | 1     |
 | Shared record rules (scope, lookups, names, references, status) | `shared/services/records.py` (D-061)                           | 1     |
+| Lists an organization keeps (code, names, status), and queries for one kind of record | `shared/services/catalogs.py`, `shared/repositories/records.py` (D-100) | 3 (built) |
 | Usage checks across modules                                    | `shared/services/usage.py`, `registries.usage_checks` (D-058)   | 1     |
 | Advisory locks for rules that span records                     | `shared/services/locks.py` (D-060)                              | 1     |
 | Audit logging, hash chains, security events                    | `shared/services/audit/` (writer, D-073), `modules/audit` (reader) | 1     |
@@ -320,7 +321,7 @@ flowchart TB
 - Inside L1 the order is `users → organizations → access → employees`. `access` needs placement data for the `team` and `department` scopes, so `employees` registers a **placement provider** in the kernel registry (§6.3). This avoids an `access ↔ employees` import cycle.
 - `settings` comes last in L1: it reads `users`, `organizations`, and `access` through their interfaces for the bootstrap. Lower modules reach its flags and security policies only through the kernel registry (the configuration reader and `SecurityPolicies`), never by importing it (D-074).
 - `app/cli` sits above every module, like the app factory: the command-line tools call the modules' services directly, and no module imports them (D-075, checked by `tests/core/test_module_boundaries.py`).
-- The full HR profile (contracts, qualifications, restricted personal details, bank accounts) is added to the same module in Phase 3.
+- The HR profile is added to the same module in Phase 3: contracts, restricted personal details, emergency contacts, and onboarding (P3-01, D-100), then bank accounts, qualifications, and certifications (P3-02).
 
 See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §3.
 

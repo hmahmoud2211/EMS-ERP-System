@@ -140,11 +140,44 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 - [x] Everything else matches the Phase 1 criteria pattern (permissions, isolation, CI green, simulator verification, docs). The evidence is in the [gate report](gates/PHASE_2_GATE.md).
 - [x] The owner has signed off. *The owner signed off Phase 2 on 2026-12-16.*
 
-## 6. Phases 3–11: Scope and Acceptance Criteria
+## 6. Phase 3: HR and Employee Services (prioritized backlog)
+
+Each module gets its API first and its screens next, so it can be tried before the following one starts (D-099).
+
+| Id | Priority | Item |
+|---|---|---|
+| P3-01 | Must | HR profile, API part 1: employment types, contracts that never overlap, restricted personal details with the national ID encrypted, emergency contacts, and onboarding in one step (`employees.employee.onboarded`). **Done** (D-100) |
+| P3-02 | Must | HR profile, API part 2: bank accounts (encrypted), qualifications, certifications, skills and experience, the photo, files on contracts and certificates; everyone's own profile, with their own contact details to update; reminders before a contract, probation, or certificate ends |
+| P3-03 | Must | Screens: the employee's HR profile, contracts, onboarding in steps, and one's own profile |
+| P3-04 | Must | Attendance setup, API: work schedules, shifts and their assignment, and business locations |
+| P3-05 | Must | Attendance, API: check-in and check-out (idempotent, `attendance.location_check` off by default), lateness, early departures, absence, corrections and overtime through the approval engine, and the attendance report |
+| P3-06 | Must | Offline foundation in the app: an encrypted local store, its key in SecureStore, the sync queue with retries and conflicts, a visible sync status, and a wipe at sign-out |
+| P3-07 | Must | Attendance screens: check-in and check-out (offline too), one's history, corrections, the team's board, schedules and shifts |
+| P3-08 | Must | Leave, API: types, effective-dated policies, accrual, carryover, and the ledger the balances come from; requests through the approval engine, counted in working days; the team's leave calendar |
+| P3-09 | Must | Leave screens: balances, a request with its balance preview, the team's calendar, types and policies |
+| P3-10 | Must | Timesheets, API: activity codes, weekly sheets with cost centers, and approval through the engine (Q-015) |
+| P3-11 | Must | Timesheet screens: the week, a day's entries, history, and drafts offline |
+| P3-12 | Should | Employee services and announcements, API and screens: the self-service hub, document, equipment, and IT requests with their fulfilment, request types for an audience, announcements to the organization or a department, and the HR widgets on Home |
+| P3-13 | Should | Importing employees from a file, checked before anything is written (Q-013) |
+| P3-14 | Must | Phase gate: Workflow D part 1 end to end, the full suites, screenshots (EN/AR × light/dark), docs |
+
+**Phase 3 acceptance criteria**
+
+- [ ] Employee onboarding completes the employee record, restricted personal details, and contract with no duplicate entry.
+- [ ] Check-in/out works offline (queued, idempotent).
+- [ ] Location is captured only at check-in and check-out, and only with the flag on.
+- [ ] The leave balance always equals the sum of its ledger, and approval and cancellation update it atomically.
+- [ ] Timesheet approval runs through the engine.
+- [ ] Sensitive HR fields are masked without the permission (tested).
+- [ ] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs.
+- [ ] The owner has signed off.
+
+**Not in this phase:** salaries and payslips (payroll, Phase 7), assigned assets (Phase 8), project and task links on timesheets (Phase 5), expenses and salary advances (Phase 7), biometric attendance devices (Q-019), and direct messages and discussions (Phase 9).
+
+## 7. Phases 4–11: Scope and Acceptance Criteria
 
 | Phase | Acceptance criteria (in addition to the module definition of done for every module) |
 |---|---|
-| **3 HR** | Employee onboarding completes the employee record, restricted personal details, and contract with no duplicate entry. Check-in/out works offline (queued, idempotent). Location is captured only at check-in and check-out, and only with the flag on. The leave balance always equals the sum of its ledger, and approval and cancellation update it atomically. Timesheet approval runs through the engine. Sensitive HR fields are masked without the permission (tested). |
 | **4 CRM / sales** | Pipeline stages are configurable and mapped to won or lost. Approved quotation revisions are immutable, and a new revision preserves the history. The bilingual branded quotation PDF renders Arabic correctly (WeasyPrint verified, R-006). Quotation → contract conversion is unique and approval-gated (Workflow A steps 1–7). |
 | **5 Projects** | Contract → project → budget → milestones works (A8–A10). Variations follow Workflow G. Budget vs committed vs actual reconciles (ACCOUNTING_RULES §6). Offline site reports with photos sync, with conflict handling. Engineering-document approvals are versioned. |
 | **6 Procurement / inventory** | Workflow B through goods receipt, and Workflow C, pass. Duplicate supplier invoices are blocked. Negative stock is blocked unless an audited exception exists. Quants equal the sum of moves after concurrent tests. Barcode scanning works on the device. |
@@ -154,7 +187,7 @@ This follows requirements §35 and the rules. A module is **done** only when eve
 | **10 AI and BI** | Every KPI has a documented formula and a drill-down to its records. Reports respect permissions. The AI assistant answers only through permission-aware read-only tools, cites its records, makes no external calls unless authorized, and the ERP works fully with AI disabled. Forecasts are shown only when enough data exists, and are labelled. |
 | **11 Production readiness** | Workflows A–G are re-verified end to end. Performance tests at 10× A-004 pass. The security review is done (the owner may commission a penetration test, Q-024). The backup → restore procedure has been **executed and timed** against the RPO/RTO targets (Q-008). DEPLOYMENT.md, the user guide, and the admin guide are written. Android has been verified (D-020). User acceptance testing has been signed off. |
 
-## 7. Ongoing Work in Every Phase
+## 8. Ongoing Work in Every Phase
 
 | Area | What happens each phase |
 |---|---|

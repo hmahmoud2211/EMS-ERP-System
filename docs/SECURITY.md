@@ -21,7 +21,7 @@
 | Asset | Main threats | Key controls |
 |---|---|---|
 | Credentials and tokens | **S**poofing through credential stuffing or phishing; token theft from a device or logs | Argon2id; rate limits and backoff; MFA for privileged roles; short-lived access JWT; rotating refresh tokens with reuse detection; SecureStore; log redaction |
-| Payroll and HR personal data | **I**nformation disclosure to colleagues, managers outside scope, or portal users; leaks through notifications | Field-level permissions (`employees.salary.view`); data scopes; restricted classification; no restricted data in push, logs, or caches; access audit |
+| Payroll and HR personal data | **I**nformation disclosure to colleagues, managers outside scope, or portal users; leaks through notifications | Field-level permissions (`employees.national_id.view`, `payroll.compensation.view`); data scopes; restricted classification; no restricted data in push, logs, or caches; access audit |
 | Financial records | **T**ampering with posted entries; **R**epudiation of approvals; duplicate postings | Immutable posted entries with reversal only; separation of duties; idempotent posting; period locks; audit hash chain |
 | Documents and drawings | **I**nformation disclosure through guessable URLs or public buckets; malicious uploads | Private buckets; 5-minute presigned URLs after a permission check; random keys; type sniffing; optional ClamAV; no inline HTML or SVG |
 | Audit log | **T**ampering or deletion by an admin or an attacker | Append-only trigger; restricted database grants; hash chain with a nightly verification job |
@@ -283,7 +283,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Object storage | Server-side encryption (S3 SSE, or MinIO SSE with KMS) |
 | Backups | Encrypted, with keys held separately from the backups (§19) |
 | Specific application secrets: TOTP secrets, integration credentials, AI provider keys | Application-level encryption with a key from the secret manager. *As built (D-069):* AES-256-GCM with the `DATA_ENCRYPTION_KEYS` key ring (rotation by `kid`), each value bound to its owner. |
-| Bank account numbers and national IDs | Field-level encryption is an **open decision** (cost: harder search and reporting) |
+| National IDs | *As built (P3-01, D-100):* sealed as above, and bound to the employee. The personal details only say whether there is one. The number is given out by a request of its own, with its own permission, and each time is audited. It can't be searched. |
+| Bank account numbers | Sealed in the same way (P3-02) |
 | Mobile device | Offline SQLite encrypted with SQLCipher; key and refresh token in SecureStore (Keychain / Keystore) |
 
 ## 9. Secrets Management
@@ -313,7 +314,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Error handling | Standard error envelope with generic messages. Internals are logged with the `request_id` and never returned (API_CONVENTIONS §7). |
 | Deserialization and code execution | No `eval` or `pickle` on untrusted data. Configuration is schema-validated and allowlisted (Rule §4). |
 | Static analysis | Ruff security rules (`S`, bandit-equivalent) are enabled in CI. |
-| Retries and duplicates | *As built (P2-01, D-087):* a POST may carry an `Idempotency-Key` (API_CONVENTIONS §9). The completed 2xx response is kept for 24 hours in `idempotency_keys`, for the same user only, and is replayed only after the route's access rule has authorized the caller again. A route whose request or response carries credentials is marked `x-idempotency: unsupported` and never stores anything, not even a hash: user creation, password change, TOTP enrollment and confirmation, recovery codes, and re-authentication. A test fails when a POST route with a credential field takes a key. |
+| Retries and duplicates | *As built (P2-01, D-087):* a POST may carry an `Idempotency-Key` (API_CONVENTIONS §9). The completed 2xx response is kept for 24 hours in `idempotency_keys`, for the same user only, and is replayed only after the route's access rule has authorized the caller again. A route whose request or response carries credentials is marked `x-idempotency: unsupported` and never stores anything, not even a hash: user creation, password change, TOTP enrollment and confirmation, recovery codes, and re-authentication. A test fails when a POST route with a credential field takes a key. *P3-01 (D-100):* what is stored of the request itself is a keyed hash (HMAC-SHA256, its key derived from `DATA_ENCRYPTION_KEYS`), so a copy of the database can't be used to guess the one part of a body that isn't stored readable, such as a national ID. |
 
 ## 11. File Upload Pipeline
 
@@ -370,11 +371,12 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 **Redaction**
 
 - Restricted fields are recorded as `"[REDACTED]"`: the trail shows that they changed, never their values.
-- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted.
+- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted. Personal details and emergency contacts are redacted in every field (P3-01).
 
 **As built (P1-13, D-073)**
 
 - The kernel captures every insert, update, and delete of an audited model in the same transaction as the change. Updates record only the changed fields, before and after.
+- Reading a national ID is audited too (`employees.personal_details.national_id_viewed`, P3-01).
 - Audited in Phase 1: organizations, branches, departments, teams, job positions, employees, accounts, roles, role grants, and role assignments.
 - Each event records the actor (`user`, `anonymous`, or `system`), the request id, the client IP, and the user agent.
 - Account events, and events about group-wide roles, are in a deployment-level chain. Each organization's records are in its own chain.
@@ -578,7 +580,6 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Topic | Options | Decide by |
 |---|---|---|
 | PostgreSQL Row-Level Security as defense in depth | Enable for tenant tables, or rely on application scoping alone | Before Phase 9 (D-098) |
-| Field-level encryption for bank accounts and national IDs | Encrypt (harder to search), or rely on volume encryption plus field permissions | Phase 3 (HR) |
 | Secret manager | Docker secrets, Vault, or a cloud provider's manager | Phase 11 (depends on hosting) |
 | Certificate pinning (mobile) | Pin, or don't (rotation risk) | Before the first production release |
 | Jailbreak and root detection | Use as a risk signal only, or skip | Before the first production release |

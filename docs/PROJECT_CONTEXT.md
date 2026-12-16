@@ -112,7 +112,7 @@ The ERP must serve:
 | Q-026 | Hijri dates needed? In Arabic customer documents, show the ISO currency code or a local symbol (ج.م)? | Gregorian only; ISO code | 4 |
 | Q-027 | Tablet support priority? Should charts mirror in RTL? | **Accepted:** phone first, layouts that still work on tablets; charts are not mirrored in RTL | 1 · **default accepted 2026-12-14** |
 | Q-028 | Is an external crash-reporting or monitoring service acceptable, or self-hosted only? | Self-hosted only | 11 |
-| Q-029 | Confirm application-level encryption of bank-account and national-ID fields | Yes (SECURITY) | 3 |
+| Q-029 | Confirm application-level encryption of bank-account and national-ID fields | Yes (SECURITY). Built with this default (D-100). | 3 |
 | Q-030 | Secret manager for each deployment target (cloud and on-prem) | Environment variables plus the platform's secret store | 11 |
 | Q-031 | Accounting policies: unrealized FX revaluation, rounding mode | Monthly revaluation; ROUND_HALF_UP | 7 |
 | Q-032 | Does EMS use Microsoft 365 / Outlook or Google Workspace? Which accounting software and BI tools are in use today, to integrate or replace? | Ask before Phase 2 (email and calendar adapters) | 2 |

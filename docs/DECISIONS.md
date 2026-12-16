@@ -1891,6 +1891,51 @@ Four technical points were set aside for Phase 2 and were in none of its items.
   - *Why Phase 9:* outsiders then read the same tables for the first time. Policies can be added by a migration at any time, without changing a table.
 - **Detecting bursts of permission denials: waits for security alerts.** Denials are logged. An alarm needs somebody to tell, and notifications that belong to no organization are a question for the owner at this gate (D-091).
 
+### D-099 · 2026-12-16 · Accepted — The Phase 3 plan and the defaults it uses (P3-01)
+
+- **Order.** Each module gets its API, then its screens, instead of every screen at the end as in Phase 2. People can try attendance before leave is built. The employee profile comes first because attendance, leave, and timesheets read it; the offline store comes just before check-in, the first screen that needs it.
+- **Open questions, answered with their written defaults** (PROJECT_CONTEXT §6) until the owner says otherwise:
+  - **Q-013:** EMS's employees come in through an import with validation (P3-13).
+  - **Q-015:** timesheets use activity codes and cost centers until projects exist.
+  - **Q-019:** location at check-in is off by default, and biometric devices come later.
+  - **Q-029:** national IDs and bank account numbers are encrypted by the application. This closes SECURITY's open decision on field-level encryption.
+- **Nothing statutory is built in.** Leave days, notice periods, probation, and overtime rates are each organization's to enter. The app suggests none, and claims no compliance.
+- **Salaries stay in payroll.** `employee_compensations` (Phase 7) holds them, effective-dated. A salary on the contract now would be a second copy to keep right. `employees.salary.view` is therefore dropped from the catalogue in favour of `payroll.compensation.view`.
+- **The new modules' flags** (`attendance`, `leave`, `timesheets`, `employee_services`, `communication`) start off until the owner signs Phase 3 off. `employees` has been on since Phase 1, so its new parts are protected by their permissions.
+
+### D-100 · 2026-12-16 · Accepted — Contracts, personal details, and onboarding (P3-01)
+
+**Contracts**
+
+- **The type of employment is the contract's,** not the employee's: it changes when the terms do. The types are each organization's own list (`employment_types`), and a type can require a contract to name its last day.
+- **Two last days.** `ends_on` is the day agreed, and `ended_on` the day it ended if that was sooner. Both are kept, because "ended early" is a fact of its own.
+- **An employee's contracts never overlap,** so on any day there is at most one. New terms start the day after the old ones end. The service says so in the user's language, and an exclusion constraint holds it in the database.
+- **None outlasts the employment.** Ending the employment ends the contract in force the same day. A contract that would start later is in the way: HR deletes it first. Somebody reinstated gets a new contract.
+- **Changes to one employee's contracts wait for each other** and for the end of the employment, on the employee's row.
+- **No salary** (D-099), and no suggested probation or notice period.
+
+**Personal details and emergency contacts**
+
+- **Kept apart from the employee's record,** in tables and permissions of their own. The audit trail records that they changed and never their values.
+- **The national ID is sealed** with `DATA_ENCRYPTION_KEYS` (D-069) and bound to its employee. This is the owner's question Q-029 with its written default.
+  - The details only say whether there is one. Not even its last digits are shown: beside a date of birth they leave few numbers to guess from.
+  - `GET /employees/{id}/national-id` gives it out, under a permission of its own, and each time is in the audit trail.
+  - *What it costs:* it can't be searched, and two employees with the same number aren't noticed. A keyed hash beside it could do both, if HR needs it.
+  - If its key is lost, the number answers `409` and can be typed in again. Nothing else is affected.
+- **Who reads what** follows the role matrix (PERMISSIONS §6.2): `hr_officer` manages contracts and gets no restricted permission, and neither does `department_manager`. Both are for the owner to confirm at the gate.
+
+**What is kept of a request is now a keyed hash** (changes D-087). `idempotency_keys` held a plain SHA-256 of the request's body for a day. Onboarding's body has a national ID in it, and everything else in that body can be read in the database, so whoever had a copy of it could try numbers until the hash matched. The hash is now an HMAC with a key derived from `DATA_ENCRYPTION_KEYS`; every key in the ring is tried, so a rotation doesn't break a retry.
+
+**Onboarding** (`POST /employee-onboardings`) adds the employee, the first contract, the personal details, and the contacts in one transaction.
+
+- It needs every permission those steps need one by one: `employees.create`, `employees.contracts.manage`, and, only when the request has them, `employees.personal_details.manage` for the details and contacts.
+- An error names the field as it was sent, such as `contract.ends_on`.
+- The event `employees.employee.onboarded` carries the employee's id and nothing else.
+
+**Files of the HR record** (P3-02) will belong to it through the kernel's file service (D-092), so `document_links` goes on waiting for a module that attaches library documents.
+
+**Shared code it added:** `CatalogService`, for any list an organization keeps with a code, names, and a status (leave types and activity codes are next); `RecordRepository`, moved out of `finance`; `AccessContext.acting_under`; and `errors_under`.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

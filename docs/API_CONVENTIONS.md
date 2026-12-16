@@ -260,7 +260,7 @@ The branch is not a header. Users act at the organization level, and the branch 
   - routes whose request or response carries credentials: passwords, codes, tokens, TOTP secrets, recovery codes. None of these may be stored, even as a hash.
 - **Scope:** user + HTTP method + route template + key. The key is a client-generated UUID; anything else gets `400 malformed_request` (`"code": "invalid_format"`). Keys are kept for **24 hours**.
 - **What is stored:**
-  - a SHA-256 hash of the request: method, concrete path, sorted query string, `X-Organization-ID`, and the exact body bytes. A retry must resend the same bytes.
+  - a keyed hash of the request (HMAC-SHA256, D-100): method, concrete path, sorted query string, `X-Organization-ID`, and the exact body bytes. A retry must resend the same bytes.
   - the response status, its JSON body, and its `Location` header.
 - **Only a 2xx is stored.** It is written in the same transaction as the request's changes, and the client receives it only after that commit. Emails the request sends go out after it too. A failed request stores nothing, so the client may retry it with the same key. Whatever the request changed before it failed is kept, as without a key.
 - **The key is claimed after authorization**, so a replay still needs the permission.

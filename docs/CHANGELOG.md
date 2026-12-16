@@ -2,6 +2,24 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: P3-01, contracts, personal details, and onboarding
+
+On branch `feature/hr-profile` (D-099, D-100). The API only; the screens come with P3-03.
+
+### Added
+
+- **Employment types:** each organization's own list. A type can require a contract to name its last day.
+- **Contracts:** start, agreed end, actual end, probation, and notice period. An employee's contracts never overlap, and none outlasts the employment.
+- **Personal details:** date of birth, gender, marital status, nationality, private contact details, and the national ID, with permissions of their own. The national ID is encrypted, and reading it is a separate, recorded request.
+- **Emergency contacts:** up to five for each employee.
+- **Onboarding:** the employee, the first contract, the personal details, and the contacts in one request, or none of them.
+- **Demo data:** employment types, contracts, personal details, and contacts, all synthetic.
+
+### Changed
+
+- **Ending an employment** also ends the contract in force. It is refused while a later contract waits.
+- **Repeated requests** (`Idempotency-Key`) are recognized by a keyed hash, so a copy of the database can't be used to guess what a request contained.
+
 ## 2026-12-16: Phase 2 signed off
 
 - The owner signed off Phase 2 ([gates/PHASE_2_GATE.md](gates/PHASE_2_GATE.md) §7). The gate report's open items (§6) stay open.

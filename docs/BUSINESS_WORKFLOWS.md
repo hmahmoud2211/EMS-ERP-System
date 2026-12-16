@@ -97,7 +97,7 @@ flowchart LR
 
 | # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
 |---|---|---|---|---|---|---|
-| D1 | Onboard (HR): create the employee record with placement and direct manager, the restricted personal details, and the contract (from a candidate in Phase 9, with no re-entry) | employees | `employees.create`, `employees.contracts.manage` | Employee `active`. Contract `active`. | Tx. Unique `employee_code`. | Event `employees.employee_onboarded` (asset custody, accounts, …) |
+| D1 | Onboard (HR): create the employee record with placement and direct manager, the restricted personal details, and the contract (from a candidate in Phase 9, with no re-entry) | employees | `employees.create`, `employees.contracts.manage`; `employees.personal_details.manage` for the details | Employee `active`, with a contract in force from its first day | Tx. Unique `employee_code`. Contracts never overlap. Idem key. | Event `employees.employee.onboarded` (asset custody, accounts, …) |
 | D2 | Attendance, leave, overtime, and timesheets are approved over the period | attendance, leave, timesheets | Employee self-service plus the manager through workflows | Records `approved` | Tx per record | — |
 | D3 | Open the period and calculate | payroll | `payroll.runs.prepare` | Run `draft → calculated`. Inputs are **snapshotted**. | Tx. Unique run per `(organization, period, run_type)` | Uses only the **validated, effective-dated** rule versions (requirements §10, Q-004) |
 | D4 | Review | payroll | `payroll.runs.review` (**SoD-04**) | `reviewed`, or `returned` back to the preparer | Tx | — |

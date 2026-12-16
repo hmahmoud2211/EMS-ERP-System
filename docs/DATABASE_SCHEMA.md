@@ -66,7 +66,7 @@ There are two modules here.
 - **`organizations`** owns the *structure*: companies, branches, the department tree, teams, and job positions.
 - **`employees`** (HR) owns the *people*. Each employee record holds the person's branch, department, team, position, **direct manager**, and whether they head a department or lead a team. **HR maintains this record directly** (D-036).
 
-The basic employee record ships in Phase 1, because approval routing and data scopes need it from Phase 2. The full HR profile follows in Phase 3 (§15).
+The basic employee record shipped in Phase 1, because approval routing and data scopes need it from Phase 2. The HR profile is added to it in Phase 3 (§15).
 
 ```mermaid
 erDiagram
@@ -664,7 +664,7 @@ erDiagram
     uuid user_id
     string endpoint "POST /api/v1/<route template>"
     uuid key "the client's Idempotency-Key"
-    bytea request_hash "SHA-256 of the request (API_CONVENTIONS §9)"
+    bytea request_hash "HMAC-SHA256 of the request (API_CONVENTIONS §9)"
     smallint response_status "2xx only"
     jsonb response_body "null for an empty body"
     jsonb response_headers "the headers a replay repeats: Location"
@@ -1332,8 +1332,9 @@ Every table except the lines also has the timestamp columns, and all but `analyt
 
 ```mermaid
 erDiagram
-  employees ||--|| employee_personal_details : "restricted, 1:1"
+  employees ||--o| employee_personal_details : "restricted"
   employees ||--o{ employment_contracts : has
+  employment_types ||--o{ employment_contracts : "of type"
   employees ||--o{ emergency_contacts : lists
   employees ||--o{ employee_qualifications : holds
   employees ||--o{ employee_certifications : holds
@@ -1353,14 +1354,71 @@ erDiagram
   leave_requests }o--|| leave_types : "of type"
   employees ||--o{ timesheets : submits
   timesheets ||--|{ timesheet_entries : contains
+
+  employment_types {
+    uuid id PK
+    uuid organization_id FK
+    string code "uq per organization"
+    string name_en
+    string name_ar
+    bool requires_end_date
+    string status "active, inactive"
+    int version
+  }
+  employment_contracts {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    uuid employment_type_id FK
+    string reference
+    date starts_on
+    date ends_on "as agreed; null: open-ended"
+    date ended_on "if it ended sooner"
+    date probation_ends_on
+    int notice_days "0-365"
+    int version
+  }
+  employee_personal_details {
+    uuid employee_id PK
+    uuid organization_id FK
+    bytea national_id_sealed "AES-256-GCM"
+    date date_of_birth
+    string gender "female, male"
+    string marital_status "single, married, divorced, widowed"
+    string nationality_code FK
+    string personal_email
+    string personal_phone
+    string home_address
+    int version
+  }
+  emergency_contacts {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    string name
+    string relationship "spouse, parent, child, sibling, relative, friend, other"
+    string phone
+    string other_phone
+    int version
+  }
 ```
+
+**As built (P3-01, D-100; migration `0dd5d0082cf1`):**
+
+- The four tables above, each with the authorship columns (§1). Every reference to an employee or a type includes `organization_id`.
+- **No overlap:** the exclusion constraint `ex_employment_contracts_no_overlap` over `employee_id` and `daterange(starts_on, least(ends_on, ended_on), '[]')`. `LEAST` ignores nulls, so a contract without a last day runs on for good.
+- Checks: every day of a contract within the agreed ones, and a name in at least one language for a type.
+- `employee_personal_details` has a row only once something is recorded. Its `version` is 0 until then.
+- The audit trail redacts every personal field, and every field of a contact. A contract's are recorded.
+- Deleting an employee's record, allowed only while nothing refers to it, takes the personal details and the contacts with it. A contract is in the way.
+
+Still proposed:
 
 | Entity | Key fields and rules |
 |---|---|
-| `employee_personal_details` | PK and FK `employee_id`. **Restricted** (`employees.national_id.view`, `employees.medical.view`): national ID (encrypted at application level), date of birth, gender, nationality, marital status. Kept apart from `employees` so that the everyday employee record never carries restricted data. |
-| `employees` (Phase 3 additions) | Employment type, profile photo (a document link), engineering specializations. Assigned assets come from a view over `asset_assignments`. |
-| `employment_contracts` | Effective-dated: `starts_on` / `ends_on`, contract type, probation, notice period, linked document. No overlapping active contracts, enforced with an exclusion constraint on the date range. |
-| `employee_bank_accounts` | **Restricted** (`employees.bank_accounts.view`). IBAN or account number encrypted at application level. Only one primary account at a time. |
+| `employees` (P3-02 additions) | Profile photo (a file of the record) and engineering specializations. Assigned assets come from a view over `asset_assignments` (Phase 8). |
+| `employee_bank_accounts` (P3-02) | **Restricted** (`employees.bank_accounts.view`). IBAN or account number encrypted at application level. Only one primary account at a time. |
+| `employee_qualifications`, `employee_certifications`, `employee_skills` (P3-02) | Degrees, certificates with the day they expire, and rated skills. The files of contracts and certificates belong to the record through the file service (§8). |
 | `work_schedules`, `shifts`, `shift_assignments` | Schedules, shift times, rotating assignments, remote and site flags |
 | `business_locations` | (`organizations`) Coordinates as `numeric(9,6)` and a geofence radius. Used only when `attendance.location_check` is on. |
 | `attendance_records` | Check-in and check-out timestamps (UTC), method (`mobile`, `device`, `manual`), work mode (`office`, `remote`, `site`), project site reference, location captured **only at check-in and check-out** (no tracking), lateness and early-leave minutes, status |

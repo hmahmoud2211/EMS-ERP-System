@@ -46,7 +46,7 @@ permission  (code in the form module[.resource].action, declared in each module'
 |---|---|
 | Primary resource: `<module>.<action>` | `projects.view`, `projects.create` |
 | Sub-resource: `<module>.<resource>.<action>` (resource plural) | `projects.tasks.update`, `finance.journal_entries.post` |
-| Field-level or confidential: `<module>.<field_group>.view` | `employees.salary.view` |
+| Field-level or confidential: `<module>.<field_group>.view` | `employees.national_id.view` |
 | Standard actions | `view`, `create`, `update`, `delete`, `approve`, `export`, `manage` (configuration) |
 | Domain actions | `post`, `reverse`, `submit`, `assign`, `issue`, `receive`, `authorize`, `lock`, `suspend`, `unlock`, `sign_off` |
 
@@ -110,6 +110,10 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `employees.view` | The full employee record, excluding restricted fields, including suspended employees and leavers. **Built (P1-08b).** |
 | | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, and the login-account link (P1-09). `update` also covers the status actions: suspend, reinstate, end employment. **Built (P1-08b).** |
 | | `employees.delete` | Delete only records that nothing references yet; otherwise end the employment. **Built (P1-08b).** |
+| | `employees.contracts.view` | Employment contracts, and the types they choose from. They hold no salary (D-099). A narrow grant shows the contracts of the employees in its reach. **Built (P3-01, D-100).** |
+| | `employees.contracts.manage`, `employees.employment_types.manage` | Add, change, and delete contracts; the organization's list of employment types. **Built (P3-01).** |
+| | `employees.personal_details.view`, `employees.personal_details.manage` | **Sensitive.** Date of birth, gender, marital status, nationality, private contact details, and emergency contacts. The national ID can be written with `manage`, but is only shown as present or missing. **Built (P3-01).** |
+| | `employees.national_id.view` | **Sensitive.** The national ID itself, by a request of its own; each one is audited. **Built (P3-01).** |
 | | `employees.export` | Registered with the shared export service, which doesn't exist yet (D-062) |
 | `audit` | `audit.view` | **Sensitive**. The audit trail, and verifying the hash chains (organization-wide grants only; `all` verifies every chain). An organization-wide grant shows the organization's events and the account events of its members; a narrower one, what the accounts in its reach did (D-073). **Built (P1-13).** |
 | | `audit.export` | Requires step-up. Arrives with the shared export service. |
@@ -137,7 +141,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 
 | Module | Permissions (`*` = sensitive) |
 |---|---|
-| `employees` (Phase 3 additions; Phase 1 set in §4.1) | `employees.contracts.manage` · `employees.documents.view` · `employees.salary.view`* · `employees.bank_accounts.view`* · `employees.national_id.view`* · `employees.medical.view`* |
+| `employees` (P3-02 additions; the rest in §4.1) | `employees.documents.view` · `employees.bank_accounts.view`* · `employees.medical.view`*. Salaries are `payroll.compensation.view`'s (D-099). |
 | `attendance` | view · `attendance.records.manage` · `attendance.schedules.manage` · `attendance.policies.manage` · export. Corrections are approved through workflows. |
 | `leave` | view · `leave.types.manage` · `leave.policies.manage` · `leave.balances.adjust`* · `leave.calendar.view` · export |
 | `timesheets` | view · `timesheets.activities.manage` · export. Approval goes through workflows. |
@@ -196,7 +200,7 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), the documents migration the `documents` grants (P2-06), the calendar migration the `calendar` grants (P2-07), and the cost-center, currency, and finance migrations theirs (P2-09). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), the documents migration the `documents` grants (P2-06), the calendar migration the `calendar` grants (P2-07), the cost-center, currency, and finance migrations theirs (P2-09), and the HR-profile migration the new `employees` grants (P3-01). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
@@ -231,6 +235,17 @@ The three `access` views are `access.permissions.view`, `access.roles.view`, and
 | all, including folders and retention | `super_admin` |
 
 The project roles reach their own documents until projects exist (Phase 5). Only `super_admin` manages folders, categories, and retention by default; an organization that wants someone else to do it makes a role for it.
+
+**HR profile (P3-01, D-100)**
+
+| Grants | Templates |
+|---|---|
+| `employees.contracts.view` | `ceo` (`all`), `general_manager` (`organization`) |
+| `employees.contracts.view`, `employees.contracts.manage` | `hr_officer` (`organization`) |
+| the two above, `employees.employment_types.manage`, `employees.personal_details.view`, `employees.personal_details.manage`, `employees.national_id.view` | `hr_manager` (`organization`) |
+| `employees.contracts.view`, `employees.personal_details.view`, `employees.national_id.view` | `auditor` (`all`) |
+
+`department_manager` sees no contracts, and `hr_officer` no restricted details, until the owner says otherwise.
 
 **Calendar (P2-07, D-093)**
 
@@ -310,7 +325,7 @@ The finance manager posts entries, so by default they don't choose the amount ab
 | auditor | VX·all\* | VX·all | VX·all | VX·all | VX·all\* | V·all | V·all | V·all |
 | external roles | — | — | — | — | — | — | — | — |
 
-**Employees column:** from Phase 1 the employee record, including department, team and direct manager, is maintained **by HR directly** (`hr_manager`, `hr_officer`). Other roles read it through `employees.directory.view` (basic fields) or `employees.view` within their scope. The sensitive (\*) parts arrive in Phase 3.
+**Employees column:** from Phase 1 the employee record, including department, team and direct manager, is maintained **by HR directly** (`hr_manager`, `hr_officer`). Other roles read it through `employees.directory.view` (basic fields) or `employees.view` within their scope. The sensitive (\*) parts are the restricted personal details and the national ID (P3-01), and the bank accounts (P3-02).
 
 ### 6.3 Commercial and Projects
 
