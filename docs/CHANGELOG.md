@@ -2,6 +2,24 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-16: P3-04, work schedules, shifts, and business locations
+
+On branch `feature/attendance-setup` (D-103). The API only; the screens come with P3-07. Attendance is off until it is switched on for an organization; business locations are part of its structure, and always there.
+
+### Added
+
+- **Shifts:** the hours of one day with their break, also overnight.
+- **Work schedules:** a week, or a cycle of up to 112 days, with a shift and a way of working (office, remote, or site) for each day of it. Shifts of neighbouring days never overlap.
+- **Who works what:** a schedule for up to 200 people at once, for good or for some days, with an offset so that several crews share one rota.
+- **A shift for some days:** another shift than the schedule's, or days off, for up to 31 days.
+- **Work days:** what somebody is expected to work, day by day, with holidays. Everyone reads their own; managers read their people's.
+- **Business locations:** offices and clients' sites, with coordinates and a radius. Nobody's position is compared with them yet.
+- **Demo data:** a site, three shifts, two schedules, and two people who work them, all synthetic.
+
+### Changed
+
+- A branch can't be deactivated while it has active business locations.
+
 ## 2026-12-16: P3-03, the screens of the HR profile
 
 On branch `feature/hr-profile-screens` (D-102).

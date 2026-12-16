@@ -300,11 +300,12 @@ Idempotency keys work alongside database unique constraints; they do not replace
 |---|---|---|
 | Money | Object holding a decimal string and an ISO 4217 code (`app/shared/schemas/money.py`, built in P2-03) | `{"amount": "1250.50", "currency": "EGP"}` |
 | Decimal / quantity / percentage / rate | Plain decimal string: no exponent, no thousands separators | `"12.500"`, `"42.50"` (percent), `"48.25000000"` (exchange rate) |
+| Coordinates | Decimal degrees (WGS 84) as decimal strings, six decimals at most (D-103) | `"30.044420"` |
 | Integer counts | JSON number | `"quantity_lines": 3` |
 | Timestamp | ISO 8601 UTC with `Z` | `"2026-12-14T09:30:00Z"` |
 | Calendar date | `YYYY-MM-DD`, no timezone | `"2027-03-31"` |
-| Time of day | `HH:MM` in 24-hour format, interpreted in the referenced calendar's timezone | `"08:30"` |
-| Range of days | `start_date` and `end_date`, both included (`GET /calendar-days`, D-093) | `start_date=2027-03-01&end_date=2027-03-31` |
+| Time of day | `HH:MM` in 24-hour format, interpreted in the timezone its record or calendar names. An end that isn't later than the start is the next day's where a record allows it, as a shift does (D-103) | `"08:30"` |
+| Range of days | `start_date` and `end_date`, both included, with a limit each endpoint states (`GET /calendar-days`, `GET /work-days`; `period_of` in `app/shared/schemas/period.py`) | `start_date=2027-03-01&end_date=2027-03-31` |
 | Timezone | IANA name | `"Africa/Cairo"` |
 | Duration | Integer minutes, with the unit in the name | `"labor_minutes": 450` |
 | Enums | Lowercase snake_case strings | `"pending_approval"` |

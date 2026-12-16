@@ -75,7 +75,8 @@ erDiagram
   organizations ||--o{ job_positions : defines
   organizations ||--o{ employees : employs
   organizations ||--o{ cost_centers : "has (P2-09)"
-  organizations ||--o{ business_locations : "has (Phase 3)"
+  organizations ||--o{ business_locations : has
+  branches |o--o{ business_locations : "has"
   organizations }o--o| organizations : "parent (group structure)"
   branches ||--o{ departments : "may scope"
   departments ||--o{ departments : "parent of"
@@ -143,6 +144,20 @@ erDiagram
     string code "uq per organization"
     string name_en
     string name_ar
+    string status "active, inactive"
+    int version
+  }
+  business_locations {
+    uuid id PK
+    uuid organization_id FK
+    uuid branch_id FK "nullable: a client's site"
+    string code "uq per organization"
+    string name_en
+    string name_ar
+    string address_line
+    decimal latitude "numeric(9,6)"
+    decimal longitude "numeric(9,6)"
+    int radius_meters "20-5000"
     string status "active, inactive"
     int version
   }
@@ -218,6 +233,12 @@ Every structure table has `id`, `code`, `status`, `created_at`, `updated_at`, an
 
 - `cost_centers` follows the departments: the same path, the same checks, and the keys `uq_cost_centers_organization_id_code` and `uq_cost_centers_organization_id_id`. At least one name is required.
 - `departments.cost_center_id` is where a department's costs usually go (`fk_departments_organization_id_cost_center_id_cost_centers`). A cost center can't be deactivated while an active department uses it or an active one is under it.
+
+**Business locations** (P3-04, migration `042b1cae80a3`, D-103)
+
+- `business_locations` is where people work: an office of a branch, or a client's site of no branch. Its keys and checks follow the branches'.
+- The coordinates and the radius are all there or none is (`ck_business_locations_position_together`), within the map and 20 to 5000 meters.
+- A branch can't be deactivated while it has active locations. A location can't while somebody who hasn't left is to work there today or later, which `attendance` answers through the usage checks (D-058).
 
 **Employee table as built in P1-08b** (migration `2499a9f43182`)
 
@@ -1342,9 +1363,14 @@ erDiagram
   employees ||--o{ employee_experiences : had
   employees ||--o{ employee_skills : rated
   skills ||--o{ employee_skills : "one of"
-  employees ||--o{ shift_assignments : "works"
-  shifts ||--o{ shift_assignments : "used in"
-  work_schedules ||--o{ shifts : defines
+  work_schedules ||--|{ work_schedule_days : repeats
+  shifts ||--o{ work_schedule_days : "worked on"
+  employees ||--o{ schedule_assignments : "works"
+  work_schedules ||--o{ schedule_assignments : "given as"
+  employees ||--o{ shift_assignments : "works instead"
+  shifts |o--o{ shift_assignments : "given as"
+  business_locations |o--o{ schedule_assignments : "worked at"
+  business_locations |o--o{ shift_assignments : "worked at"
   employees ||--o{ attendance_records : logs
   attendance_records ||--o{ attendance_corrections : corrected_by
   business_locations ||--o{ attendance_records : "validated at"
@@ -1475,6 +1501,60 @@ erDiagram
     string other_phone
     int version
   }
+  shifts {
+    uuid id PK
+    uuid organization_id FK
+    string code "uq per organization"
+    string name_en
+    string name_ar
+    time start_time
+    time end_time "of the next day, unless later than the start"
+    int break_minutes "0-720"
+    string status "active, inactive"
+    int version
+  }
+  work_schedules {
+    uuid id PK
+    uuid organization_id FK
+    string code "uq per organization"
+    string name_en
+    string name_ar
+    int cycle_days "1-112"
+    date cycle_starts_on "any day 1; null: weekly"
+    string timezone "null: the work calendar's"
+    bool follows_holidays
+    string status "active, inactive"
+    int version
+  }
+  work_schedule_days {
+    uuid work_schedule_id PK
+    int day PK "from 1; weekly: the ISO weekday"
+    uuid organization_id FK
+    uuid shift_id FK
+    string work_mode "office, remote, site"
+  }
+  schedule_assignments {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    uuid work_schedule_id FK
+    int cycle_offset "0-111, days ahead of the cycle"
+    date starts_on
+    date ends_on "null: for good"
+    uuid business_location_id FK
+    int version
+  }
+  shift_assignments {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    uuid shift_id FK "null: days off"
+    string work_mode "null on a day off"
+    date starts_on
+    date ends_on "at most 31 days"
+    uuid business_location_id FK
+    int version
+  }
 ```
 
 **As built (P3-01, D-100; migration `0dd5d0082cf1`):**
@@ -1495,14 +1575,21 @@ erDiagram
 - The audit trail redacts an account's bank, holder, number, its last characters, and SWIFT code.
 - Deleting an employee's record takes all of these with it, and gives up their files. A contract is still in the way.
 
+**As built (P3-04, D-103; migration `042b1cae80a3`):**
+
+- The five tables from `shifts` on, and `business_locations` (§3). All but `work_schedule_days` have the authorship columns, and every reference includes `organization_id`.
+- **A day of a schedule without a row is off.** The rows go with their schedule.
+- **Nobody has two of a kind on one day:** the exclusion constraints `ex_schedule_assignments_no_overlap` and `ex_shift_assignments_no_overlap`, over `employee_id` and `daterange(starts_on, ends_on, '[]')`. A range without an end goes on for good.
+- Checks: a schedule without a day 1 has seven days; a given shift has a work mode, and a day off has none; and nobody is at a location on a day off or a remote one.
+- What somebody is to work on a day isn't stored: it is worked out from these, the work calendar, and the employment (`services/plans.py`). P3-05 keeps the expected hours of each day that has attendance.
+- A shift, schedule, or location in use can't be deleted, and neither can an employee who was ever given one.
+
 Still proposed:
 
 | Entity | Key fields and rules |
 |---|---|
 | Assigned assets | A view over `asset_assignments` (Phase 8) |
-| `work_schedules`, `shifts`, `shift_assignments` | Schedules, shift times, rotating assignments, remote and site flags |
-| `business_locations` | (`organizations`) Coordinates as `numeric(9,6)` and a geofence radius. Used only when `attendance.location_check` is on. |
-| `attendance_records` | Check-in and check-out timestamps (UTC), method (`mobile`, `device`, `manual`), work mode (`office`, `remote`, `site`), project site reference, location captured **only at check-in and check-out** (no tracking), lateness and early-leave minutes, status |
+| `attendance_records` | The expected hours of the day as they were then, check-in and check-out timestamps (UTC), method (`mobile`, `device`, `manual`), work mode (`office`, `remote`, `site`), project site reference, location captured **only at check-in and check-out** (no tracking), lateness and early-leave minutes, status |
 | `attendance_corrections` | Through the approval engine. The original record is preserved. |
 | `overtime_records` | Minutes, rate category, approval link, payroll period link |
 | `leave_types`, `leave_policies` | Configurable types (annual, sick, emergency, unpaid, maternity, custom). Effective-dated accrual, carryover, caps, and document requirements. |

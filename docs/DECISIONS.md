@@ -2014,6 +2014,50 @@ Four technical points were set aside for Phase 2 and were in none of its items.
 
 **Shared code it added:** `FormFieldAnchor`, `FormProblem`, and `useBringIntoView`; `StepsScreen` with `ProgressIndicator`; `useDiscardGuard`; `useDeleteAction`, for a record that can only be deleted; `goBack` with a fallback; `useFileUrl`; `photoId` on `AppAvatar` and `IdentityHeader`; and the form checks several features had each written for themselves (`@/validation/choices`, `codes`, `uploads`).
 
+### D-103 · 2026-12-16 · Accepted — Work schedules, shifts, and business locations (P3-04)
+
+Nothing here is statutory: no working time, break, or rest period is built in or checked (D-099). Each organization enters its own.
+
+**What decides a day, in this order**
+
+1. **What somebody was given for that day:** another shift, or a day off. It also comes before a holiday, because somebody asked for it.
+2. **Their schedule,** if they have one on that day.
+3. **The work calendar of their branch.** So an office that works the same week needs no schedules at all.
+
+Without any of them the day's `kind` is null, and nothing is guessed. Only days of their employment are answered. A holiday of the work calendar is always shown, also to whoever works through it.
+
+**Shifts and schedules**
+
+- **A shift is hours on one day,** and belongs to the day it begins on. An end that isn't later than the start is the next day's, so 20:00 to 08:00 is one night and 08:00 to 08:00 is 24 hours.
+- **A schedule is a cycle that repeats:** a week, or 1 to 112 days from a day 1 that it names. Each day of it has a shift and a work mode (`office`, `remote`, `site`), or is off.
+- **Crews share one rota.** Each person's `cycle_offset` says how many days ahead of it they are, so four crews need one schedule and not four.
+- **Shifts of neighbouring days never overlap.** This is checked when a schedule changes and when a shift's hours do, also from the cycle's last day to its first.
+- **Holidays are off unless the schedule says otherwise** (`follows_holidays`). A plant that works around the clock turns it off.
+- **Times are local.** The hours are in the schedule's time zone, or the work calendar's, or the organization's. A night in which the clocks change has 11 or 13 hours.
+- **Changing a shift or a schedule changes it for everybody who has it,** for past days too. P3-05 therefore keeps the expected hours with each day's attendance. For new hours from a given day, there is a new shift or schedule.
+
+**Who works what**
+
+- **A new schedule takes the place of the one before,** on its days only. The earlier one ends the day before, and goes on afterwards if the new one is for some days. Up to 200 people get it at once, all of them or nobody.
+- **One given for good never ends what is planned for later:** `409 attendance.later_assignment` names the people. Giving it until that day works.
+- **A correction (`PATCH`) moves nothing else:** `409 attendance.assignment_overlap`.
+- **A shift given for some days** lasts at most 31, so that a lasting change is a schedule. There is no `PATCH`: to change one, give another.
+- **Not checked:** whether a shift given for a day overlaps the one of the day before or after, or the last shift of one schedule the first of the next. Whoever plans it may be about to change that day too. So two planned days can share an hour, and P3-05 must decide which of them a check-in belongs to.
+- **Two exclusion constraints** hold in the database that nobody has two schedules, or two given shifts, on one day. Changes to the setup of one organization wait for each other on one advisory lock, taken before any row is locked.
+
+**Business locations** belong to `organizations`, because they are part of its structure: an office of a branch, or a client's site of no branch.
+
+- The coordinates have six decimals and travel as decimal strings. They come with a radius of 20 to 5000 meters, all three or none.
+- **Nothing compares anybody's position with them yet.** That is P3-05, behind `attendance.location_check`, and only at check-in and check-out.
+- A branch stays active while it has active locations, and a location while somebody who is still employed is to work there.
+- Whoever has `organizations.view` sees them. A narrow grant shows those of its branches and those of no branch.
+
+**Access** (PERMISSIONS §5.1). `attendance.view` shows the days of the employees its scope reaches. `attendance.schedules.manage` needs an organization-wide grant, like every change (D-072), and by default only `hr_manager` has it. One's own days need no permission (`GET /me/work-days`).
+
+**For the owner at the gate:** whether `hr_officer` should assign schedules too, whether department managers should plan their own people's shifts, and whether somebody should be told when their schedule changes. Nobody is told today.
+
+**Shared code it added:** `CatalogService` has one place to override for entries with rules or parts of their own (`_write`); `Period` and `period_of`, for a range of days in a query; `ClockTime`, `ClockTimeRead`, and `Day` field types; and `employees_in`, `of_employees_in`, and `employed_from` in the interface of `employees`, for any module that keeps records about employees.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

@@ -330,7 +330,8 @@ See [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md) §3.
 ```text
 Deployment (the EMS group)
 └── organizations              companies and legal entities: base currency, fiscal settings, branding
-    ├── branches               business locations
+    ├── branches               offices and sites of its own
+    ├── business_locations     where people work: an office of a branch, or a client's site
     ├── departments (tree)     may be limited to one branch
     │   └── teams
     ├── job_positions

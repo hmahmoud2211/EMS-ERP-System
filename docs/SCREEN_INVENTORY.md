@@ -206,7 +206,7 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 3 | `attendance` | **Check-in/out** (S, location only with the flag on and consent shown), my attendance history, team attendance board, schedules and shifts admin, attendance report | Correction request (G) | Queued check-in (idempotent) |
+| 3 | `attendance` | **Check-in/out** (S, location only with the flag on and consent shown), my attendance history, team attendance board, schedules and shifts admin (with who works them), business locations admin, attendance report | Correction request (G) | Queued check-in (idempotent) |
 | 3 | `leave` | My balances, **leave request** (S: working-day calculation and balance preview), team leave calendar, leave types and policies admin | Approval (G) | — |
 | 3 | `timesheets` | **My week** (S), day entry, timesheet history | Approval (G) | Draft timesheets |
 | 3 | `employee_services` | Self-service hub (S), service catalogue | Document, equipment, and IT requests (G) | — |

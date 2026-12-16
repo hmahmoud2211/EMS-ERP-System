@@ -101,11 +101,11 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | | `access.roles.view`, `access.roles.create`, `access.roles.update`, `access.roles.delete` | `view` has no data scope. `super_admin` is a system role and cannot be changed. Changing a template needs `all`, templates are never deleted, and a custom role that was ever assigned can't be deleted. Custom roles can't grant `all`. **Built (P1-12).** |
 | | `access.assignments.view` | A narrow grant shows the assignments of the accounts in its reach. **Built (P1-12).** |
 | | `access.assignments.manage` | **Sensitive**, requires step-up. Users can never grant roles to themselves (SoD-06). **Built (P1-12).** |
-| `organizations` | `organizations.view` | The organization structure: companies, branches, departments, teams, positions. **Built (P1-08).** |
+| `organizations` | `organizations.view` | The organization structure: companies, branches, departments, teams, positions, cost centers, and business locations. **Built (P1-08).** A narrow grant shows the locations of its branches and those of no branch (P3-04). |
 | | `organizations.create`, `organizations.update` | Companies and legal entities. `create` needs the `all` scope. With `update`, changing the parent organization or the status also needs `all` (D-052). |
 | | `organizations.branches.manage`, `organizations.departments.manage`, `organizations.teams.manage`, `organizations.positions.manage` | Create, update, activate, deactivate, and delete (when unreferenced) |
 | | `organizations.cost_centers.manage` | Cost centers. Changes need an organization-wide grant; reading them needs `organizations.view`. **Built (P2-09, D-095).** |
-| | `organizations.locations.manage` (Phase 3) | |
+| | `organizations.locations.manage` | Business locations, with their coordinates. Changes need an organization-wide grant; reading them needs `organizations.view`. **Built (P3-04, D-103).** |
 | `employees` (HR) | `employees.directory.view` | Basic directory: name, position, department, work contacts, and reporting lines, for active employees only. Every internal user holds it through the `employee` template. **Built (P1-08b).** |
 | | `employees.view` | The full employee record, excluding restricted fields, including suspended employees and leavers. **Built (P1-08b).** With their qualifications, certificates, experience, and skills, and the papers of those (P3-02, D-101). |
 | | `employees.create`, `employees.update` | **Maintained by HR:** placement (branch, department, team, position), direct manager, department-head and team-lead flags, and the login-account link (P1-09). `update` also covers the status actions: suspend, reinstate, end employment. **Built (P1-08b).** Also the photo, and what an employee brings with them: qualifications, certificates, experience, and skills (P3-02). |
@@ -145,7 +145,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | Module | Permissions (`*` = sensitive) |
 |---|---|
 | `employees` | Complete in §4.1. Salaries are `payroll.compensation.view`'s (D-099). A file is as open as the record it belongs to, and nothing medical is kept, so neither has a permission (D-101). |
-| `attendance` | view · `attendance.records.manage` · `attendance.schedules.manage` · `attendance.policies.manage` · export. Corrections are approved through workflows. |
+| `attendance` | view · `attendance.schedules.manage` (shifts, work schedules, and who works them). **Built (P3-04, D-103).** `attendance.view` shows the days of the employees in its reach, and the shifts and schedules, which are nobody's, at any scope. With P3-05: `attendance.records.manage` · `attendance.policies.manage` · export. Corrections are approved through workflows. |
 | `leave` | view · `leave.types.manage` · `leave.policies.manage` · `leave.balances.adjust`* · `leave.calendar.view` · export |
 | `timesheets` | view · `timesheets.activities.manage` · export. Approval goes through workflows. |
 | `employee_services` | view · `employee_services.requests.fulfil` · `employee_services.catalogue.manage` |
@@ -203,7 +203,7 @@ MFA defaults follow [SECURITY.md](SECURITY.md) §3. "Required" is seeded as `req
 
 ### 5.1 Seeded Phase 1 Grants
 
-The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), the documents migration the `documents` grants (P2-06), the calendar migration the `calendar` grants (P2-07), the cost-center, currency, and finance migrations theirs (P2-09), and the HR-profile migration the new `employees` grants (P3-01). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
+The migration that creates the roles seeds these grants (P1-12); the audit migration adds the `audit` grants (P1-13), the settings migration the `settings` grants (P1-14), the sequences migration `settings.sequences.manage` (P2-02), the approval-engine migration the `approvals` grants (P2-03), the request-types migration `approvals.requests.create`, `approvals.request_types.manage`, and `approvals.forms.manage` (P2-04), the documents migration the `documents` grants (P2-06), the calendar migration the `calendar` grants (P2-07), the cost-center, currency, and finance migrations theirs (P2-09), the HR-profile migration the new `employees` grants (P3-01), and the attendance-setup migration the `attendance` grants and `organizations.locations.manage` (P3-04). Each later phase adds its modules' grants through a data migration, following §6. `app/modules/access/tests/test_templates.py` holds the same table and fails if the seed drifts.
 
 | Template | Grants (scope) |
 |---|---|
@@ -249,6 +249,15 @@ The project roles reach their own documents until projects exist (Phase 5). Only
 | `employees.contracts.view`, `employees.personal_details.view`, `employees.national_id.view`, `employees.bank_accounts.view` | `auditor` (`all`) |
 
 `department_manager` sees no contracts, and `hr_officer` no restricted details, until the owner says otherwise.
+
+**Attendance setup (P3-04, D-103)**
+
+| Grants | Templates |
+|---|---|
+| `attendance.view` | `ceo`, `auditor` (`all`); `general_manager`, `hr_officer` (`organization`); `department_manager` (`department`) |
+| `attendance.view`, `attendance.schedules.manage`, `organizations.locations.manage` | `hr_manager` (`organization`), `super_admin` (`all`) |
+
+One's own days need no permission (§6.2). The project roles get theirs with the projects (Phase 5).
 
 **Calendar (P2-07, D-093)**
 
@@ -330,7 +339,7 @@ The finance manager posts entries, so by default they don't choose the amount ab
 
 **Employees column:** from Phase 1 the employee record, including department, team and direct manager, is maintained **by HR directly** (`hr_manager`, `hr_officer`). Other roles read it through `employees.directory.view` (basic fields) or `employees.view` within their scope. The sensitive (\*) parts are the restricted personal details and the national ID (P3-01), and the bank accounts (P3-02).
 
-**Self:** everyone's own record is `/me/employee-profile`, which needs membership and no permission (P3-02, D-101). They read all of it, with the national ID and the account numbers covered, and change their private contact details and emergency contacts.
+**Self:** everyone's own record is `/me/employee-profile`, which needs membership and no permission (P3-02, D-101). They read all of it, with the national ID and the account numbers covered, and change their private contact details and emergency contacts. What they are to work, day by day, is `/me/work-days`, also with no permission (P3-04, D-103).
 
 ### 6.3 Commercial and Projects
 
