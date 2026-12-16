@@ -33,6 +33,13 @@ const FIXED: Schema<'EmploymentTypeRead'> = {
   created_at: AT,
   updated_at: AT,
 };
+const PERMANENT = {
+  ...FIXED,
+  id: 'type-1',
+  code: 'PERM',
+  name_en: 'Permanent (synthetic)',
+  requires_end_date: false,
+};
 const SCADA: Schema<'SkillRead'> = {
   id: 'skill-2',
   code: 'SCADA',
@@ -62,7 +69,7 @@ function setupApi(
   );
   return apiRoutes(
     {
-      'get /employment-types': page([FIXED]),
+      'get /employment-types': page([FIXED, PERMANENT]),
       'get /employment-types/type-2': ok(FIXED),
       'get /skills': page([SCADA]),
       'get /skills/skill-2': ok(SCADA),
@@ -79,6 +86,9 @@ describe('employment types', () => {
     const router = await startApp('/admin/settings');
     await fireEvent.press(await screen.findByRole('button', { name: 'Employment types' }));
     await waitFor(() => expect(router.getPathname()).toBe(TYPES));
+    expect(
+      await screen.findByRole('button', { name: 'Permanent (synthetic), PERM' }),
+    ).toBeOnTheScreen();
     await fireEvent.press(
       await screen.findByRole('button', {
         name: 'Fixed term (synthetic), FIXED · Needs an end date',

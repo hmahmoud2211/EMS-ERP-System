@@ -263,13 +263,29 @@ describe('an emergency contact', () => {
     await fireEvent.press(await screen.findByRole('button', { name: /^Adel \(synthetic\)/ }));
     await waitFor(() => expect(router.getPathname()).toBe(url));
     confirmWith('Delete');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Delete' }));
+    const button = await screen.findByRole('button', { name: 'Delete' });
+    const list = () => requestsTo('get', `${HANA}/emergency-contacts`);
+    const before = list().length;
+    await fireEvent.press(button);
     await waitFor(() => expect(requestsTo('delete', url)).toHaveLength(1));
     await waitFor(() => expect(router.getPathname()).toBe(HANA));
+    // The list behind the form is read again.
+    expect(list().length).toBeGreaterThan(before);
   });
 });
 
 describe('a bank account', () => {
+  it('that can’t be deleted stays open, with the reason', async () => {
+    const url = `${HANA}/bank-accounts/bank-1`;
+    const primary = envelope('employees.primary_bank_account', 'Make another account primary.');
+    answerApi(formsApi({ [`delete ${url}`]: { status: 409, data: primary } }));
+    const router = await startApp(url);
+    confirmWith('Delete');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Delete' }));
+    expect(await screen.findByText('Make another account primary.')).toBeOnTheScreen();
+    expect(router.getPathname()).toBe(url);
+  });
+
   it('takes its number once, and the API’s check of it', async () => {
     const url = `${HANA}/bank-accounts`;
     const wrong = envelope('validation_error', 'Check the fields.', [

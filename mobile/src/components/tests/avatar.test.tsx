@@ -29,6 +29,10 @@ describe('a person’s photo', () => {
     expect(requestsTo('get', DOWNLOAD)).toHaveLength(1);
     // Still decorative: the name beside it is read, never the picture.
     expect(screen.queryByTestId('avatar-photo')).toBeNull();
+    expect(image.parent?.props).toMatchObject({
+      accessibilityElementsHidden: true,
+      importantForAccessibility: 'no-hide-descendants',
+    });
   });
 
   it('gives way to the initials when it can’t be drawn', async () => {

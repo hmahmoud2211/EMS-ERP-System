@@ -38,7 +38,7 @@ export function useOnboardingScreen() {
   const letGo = useDiscardGuard(steps.some((step) => forms[step].touched));
 
   const finish = async () => {
-    // Every step once more, as a file an earlier one took may still be on its way.
+    // Each step's values as its form gives them: once they are right.
     const employee = await forms.employee.check();
     const contract = await forms.contract.check();
     const personal = await forms.personal.check();

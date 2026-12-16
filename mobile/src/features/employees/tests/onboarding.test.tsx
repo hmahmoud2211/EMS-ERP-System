@@ -191,8 +191,11 @@ describe('onboarding', () => {
     expect(sent()).toEqual({ employee: EMPLOYEE, contract: FIRST_CONTRACT });
   });
 
-  it('needs both grants', async () => {
-    answerApi(onboardingApi({}, grants('create')));
+  it.each([
+    ['employees.create', grants('create')],
+    ['employees.contracts.manage', grants('contracts.view', 'contracts.manage')],
+  ])('needs both grants, not only %s', async (_only, permissions) => {
+    answerApi(onboardingApi({}, permissions));
     await startApp(URL);
     expect(await screen.findByText('No access')).toBeOnTheScreen();
   });
@@ -234,6 +237,19 @@ describe('onboarding', () => {
     await waitFor(() => expect(router.getPathname()).toBe('/employees/lina'));
     expect(requestsTo('post', ONBOARD)).toHaveLength(3);
   });
+});
+
+it('takes up to five emergency contacts', async () => {
+  answerApi(onboardingApi());
+  await startApp(URL);
+  await reachThird();
+  await step('Step 3 of 4: Personal details');
+  await press('Next');
+  await step('Step 4 of 4: Emergency contacts');
+  expect(screen.getByText(/up to 5 people/)).toBeOnTheScreen();
+  for (let count = 0; count < 5; count += 1) await press('Add an emergency contact');
+  expect(screen.getByText('Emergency contact 5')).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Add an emergency contact' })).not.toBeOnTheScreen();
 });
 
 describe('leaving it', () => {
