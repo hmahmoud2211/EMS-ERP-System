@@ -27,6 +27,15 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/directory/${ID}$`),
     route: (employeeId) => ({ pathname: ROUTES.employee, params: { employeeId } }),
   },
+  // A reminder to HR, about an employee's contract or certificate, and to the employee.
+  ...(['contracts', 'career'] as const).map((tab) => ({
+    pattern: new RegExp(`^/directory/${ID}/${tab}$`),
+    route: (employeeId: string) => ({ pathname: ROUTES.employee, params: { employeeId, tab } }),
+  })),
+  {
+    pattern: /^\/profile\/employment\/career$/,
+    route: () => ({ pathname: ROUTES.ownEmployment, params: { tab: 'career' } }),
+  },
   {
     pattern: new RegExp(`^/calendar/${ID}$`),
     route: (eventId) => ({ pathname: ROUTES.calendarEvent, params: { eventId } }),

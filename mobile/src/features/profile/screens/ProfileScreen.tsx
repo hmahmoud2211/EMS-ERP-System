@@ -8,6 +8,8 @@ import {
   DetailRow,
   IdentityHeader,
   FormErrorMessage,
+  ListGroup,
+  ListItem,
   LoadingState,
   ScreenContainer,
   StatusBadge,
@@ -35,6 +37,16 @@ export function ProfileScreen() {
       }
     >
       <IdentityHeader name={profile.name} detail={profile.email} />
+      {profile.openEmployment && (
+        <ListGroup>
+          <ListItem
+            title={t('employees.own.open')}
+            subtitle={t('employees.own.openHint')}
+            icon="badge-account-horizontal-outline"
+            onPress={profile.openEmployment}
+          />
+        </ListGroup>
+      )}
       <AppCard title={t('profile.contact')}>
         <DetailRow label={t('profile.email')} value={profile.email} ltr />
         <DetailRow label={t('profile.emailStatus')}>

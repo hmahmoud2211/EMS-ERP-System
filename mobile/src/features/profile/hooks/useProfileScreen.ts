@@ -8,6 +8,7 @@ import { useRequestEmailVerificationMutation } from '@/features/auth';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { accountTypeKey } from '@/constants/accountTypes';
 import { useFormatters } from '@/localization';
+import { usePermissions } from '@/permissions';
 
 /**
  * The signed-in user's own account (SCREEN_INVENTORY §2), from the bootstrap. The name and the
@@ -19,6 +20,7 @@ export function useProfileScreen() {
   const toast = useToast();
   const user = useBootstrapQuery().data?.user;
   const resend = useRequestEmailVerificationMutation();
+  const { moduleOn } = usePermissions();
   if (!user) return null;
   const typeKey = accountTypeKey(user.user_type);
   return {
@@ -34,6 +36,11 @@ export function useProfileScreen() {
     timeZone: user.timezone,
     lastSignIn: user.last_login_at ? format.dateTime(user.last_login_at) : null,
     passwordChanged: user.password_changed_at ? format.date(user.password_changed_at) : null,
+    /** Their employee record, for staff where the organization keeps such records. */
+    openEmployment:
+      user.user_type === 'internal' && moduleOn('employees')
+        ? () => router.push(ROUTES.ownEmployment)
+        : null,
     editContact: () => router.push(ROUTES.editContact),
     resendVerification: () =>
       resend.mutate(undefined, { onSuccess: () => toast(t('auth.verify.resent')) }),

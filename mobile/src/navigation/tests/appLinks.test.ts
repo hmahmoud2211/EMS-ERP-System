@@ -19,6 +19,23 @@ describe('links from the API', () => {
     expect(appLinkRoute('/requests/unassigned')).toBe('/requests/unassigned');
   });
 
+  it('opens the part of an employee’s profile a reminder is about', () => {
+    expect(appLinkRoute(`/directory/${ID}`)).toEqual({
+      pathname: '/employees/[employeeId]',
+      params: { employeeId: ID },
+    });
+    for (const tab of ['contracts', 'career']) {
+      expect(appLinkRoute(`/directory/${ID}/${tab}`)).toEqual({
+        pathname: '/employees/[employeeId]',
+        params: { employeeId: ID, tab },
+      });
+    }
+    expect(appLinkRoute('/profile/employment/career')).toEqual({
+      pathname: '/profile/employment',
+      params: { tab: 'career' },
+    });
+  });
+
   it.each([
     null,
     undefined,
@@ -28,6 +45,9 @@ describe('links from the API', () => {
     `/requests/${ID}?then=/admin/users`,
     `https://example.test/requests/${ID}`,
     '/requests/../admin/users',
+    `/directory/${ID}/bank-accounts`,
+    `/directory/${ID}/contracts/${ID}`,
+    '/profile/employment/contact-details',
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });
