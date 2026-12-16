@@ -7,7 +7,7 @@ import type {
   WorkCalendarRead,
 } from '../api/workCalendarsApi';
 import type { HolidayValues, WorkCalendarValues } from '../schemas/workCalendarSchemas';
-import { WEEKDAYS } from './month';
+import { WEEKDAYS } from '@/utils/month';
 
 /** A new calendar: no day is worked until it is switched on (A-003). */
 export const EMPTY_WORK_CALENDAR: WorkCalendarValues = {

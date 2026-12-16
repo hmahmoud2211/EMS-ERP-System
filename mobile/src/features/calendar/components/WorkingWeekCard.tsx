@@ -4,7 +4,7 @@ import { AppCard, DetailRow, StatusBadge } from '@/components';
 import { timeZoneLabel, useFormatters, useLocalizedName } from '@/localization';
 
 import type { WorkCalendarRead } from '../api/workCalendarsApi';
-import { WEEKDAYS } from '../utils/month';
+import { WEEKDAYS } from '@/utils/month';
 
 /** The hours of each weekday, whose clock they are on, and the branches that keep them. */
 export function WorkingWeekCard({ calendar }: { calendar: WorkCalendarRead }) {

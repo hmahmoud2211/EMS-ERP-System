@@ -5,7 +5,7 @@ import { useTimeZone } from '@/localization';
 import { wallTimeOf } from '@/utils/zonedTime';
 
 import { eventsByDay } from '../utils/eventDays';
-import { addMonths, monthOf, weeksOf } from '../utils/month';
+import { addMonths, monthOf, weeksOf } from '@/utils/month';
 import { useCalendarDaysQuery, useEventsBetweenQuery } from './useCalendarQueries';
 
 /** A month of the calendar, and the events of the day chosen in it. */

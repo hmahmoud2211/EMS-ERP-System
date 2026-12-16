@@ -1,12 +1,12 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { AppText, IconButton } from '@/components';
+import { AppText, PeriodSwitcher } from '@/components';
 import { useFormatters } from '@/localization';
 import { createStyles } from '@/theme';
 
 import type { useMonth } from '../hooks/useMonth';
-import { monthOf, WEEKDAYS } from '../utils/month';
+import { monthOf, WEEKDAYS } from '@/utils/month';
 import { MonthDay } from './MonthDay';
 
 export interface MonthGridProps {
@@ -22,27 +22,13 @@ export function MonthGrid({ grid, day }: MonthGridProps) {
   const styles = useStyles();
   return (
     <View style={styles.month}>
-      <View style={styles.row}>
-        <IconButton
-          icon="chevron-left"
-          label={t('calendar.previousMonth')}
-          onPress={() => grid.turn(-1)}
-        />
-        <AppText
-          variant="subtitle"
-          align="center"
-          accessibilityRole="header"
-          accessibilityLiveRegion="polite"
-          style={styles.title}
-        >
-          {format.month(grid.month)}
-        </AppText>
-        <IconButton
-          icon="chevron-right"
-          label={t('calendar.nextMonth')}
-          onPress={() => grid.turn(1)}
-        />
-      </View>
+      <PeriodSwitcher
+        title={format.month(grid.month)}
+        previousLabel={t('calendar.previousMonth')}
+        nextLabel={t('calendar.nextMonth')}
+        onPrevious={() => grid.turn(-1)}
+        onNext={() => grid.turn(1)}
+      />
       <View style={styles.row} accessibilityElementsHidden importantForAccessibility="no">
         {WEEKDAYS.map((weekday) => (
           <AppText

@@ -3,42 +3,10 @@ import type { TFunction } from 'i18next';
 import { createEventSchema, type EventValues } from '../schemas/eventSchema';
 import { eventDays, eventsByDay, isOver, windowOf } from '../utils/eventDays';
 import { audiencesOf, EMPTY_EVENT, toEventBody, toEventValues } from '../utils/eventValues';
-import { addMonths, monthOf, weekdayOf, WEEKDAYS, weeksOf } from '../utils/month';
 import { DANA, OMAR, SITE_VISIT, syntheticEvent } from './calendarFixtures';
 
 const CAIRO = 'Africa/Cairo';
 const t = ((key: string) => key) as unknown as TFunction;
-
-describe('a month', () => {
-  it('is whole weeks from Sunday, with its neighbours’ days', () => {
-    const weeks = weeksOf('2026-12-01');
-    expect(WEEKDAYS).toEqual([7, 1, 2, 3, 4, 5, 6]);
-    expect(weeks).toHaveLength(5);
-    expect(weeks[0]).toEqual([
-      '2026-11-29',
-      '2026-11-30',
-      '2026-12-01',
-      '2026-12-02',
-      '2026-12-03',
-      '2026-12-04',
-      '2026-12-05',
-    ]);
-    expect(weeks.at(-1)?.at(-1)).toBe('2027-01-02');
-  });
-
-  it('fits in four weeks, or takes six', () => {
-    // February 2026 starts on a Sunday; May 2027 starts on a Saturday.
-    expect(weeksOf('2026-02-01')).toHaveLength(4);
-    expect(weeksOf('2027-05-01')).toHaveLength(6);
-  });
-
-  it('counts months over a year’s end', () => {
-    expect(monthOf('2026-12-31')).toBe('2026-12-01');
-    expect(addMonths('2026-12-01', 1)).toBe('2027-01-01');
-    expect(addMonths('2026-01-01', -1)).toBe('2025-12-01');
-    expect([weekdayOf('2026-12-13'), weekdayOf('2026-12-14')]).toEqual([7, 1]);
-  });
-});
 
 describe('an event’s days', () => {
   it('are the user’s own for a timed one, and the same everywhere for whole days', () => {

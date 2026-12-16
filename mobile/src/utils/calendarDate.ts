@@ -18,3 +18,10 @@ export function fromCalendarDate(value: string | null | undefined): Date {
   }
   return new Date(year, month - 1, day, 12);
 }
+
+/** A calendar date from outside the app's own code, such as a link's, or '' for anything else. */
+export function readCalendarDate(value: string | undefined): string {
+  const [date = ''] = /^\d{4}-\d{2}-\d{2}$/.exec(value ?? '') ?? [];
+  const at = new Date(`${date}T00:00:00Z`);
+  return !Number.isNaN(at.getTime()) && at.toISOString().startsWith(date) ? date : '';
+}

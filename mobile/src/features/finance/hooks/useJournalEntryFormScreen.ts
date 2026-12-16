@@ -8,7 +8,7 @@ import { useRecordOption } from '@/hooks/useRecordOption';
 import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { toCalendarDate } from '@/utils/calendarDate';
-import { renameApiFields } from '@/validation/renameApiFields';
+import { withRenamedFields } from '@/validation/renameApiFields';
 
 import { entriesApi, type EntryRead } from '../api/entriesApi';
 import { createEntrySchema, ENTRY_API_NAMES, entryField } from '../schemas/entrySchema';
@@ -18,13 +18,7 @@ import { entries, journals, useFinanceSettingsQuery } from './useFinanceQueries'
 const CREATE = 'finance.journal_entries.create';
 type Body = ReturnType<typeof toEntryBody>;
 
-async function renamed<Result>(request: Promise<Result>): Promise<Result> {
-  try {
-    return await request;
-  } catch (error) {
-    throw renameApiFields(error, entryField);
-  }
-}
+const renamed = <Result>(request: Promise<Result>) => withRenamedFields(request, entryField);
 const send = {
   create: (body: Body, headers?: Record<string, string>) =>
     renamed(entriesApi.create(body, headers)),

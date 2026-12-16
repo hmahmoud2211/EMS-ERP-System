@@ -2,6 +2,7 @@ import {
   type FormatContext,
   formatDate,
   formatDateTime,
+  formatDuration,
   formatDecimal,
   formatFileSize,
   formatMoney,
@@ -73,6 +74,19 @@ describe('decimal strings and money', () => {
     expect(formatMoney('1234.50', 'EGP', english)).toBe('EGP 1,234.50');
     expect(formatMoney('1234.50', 'EGP', arabic)).toBe('\u20671,234.50 EGP\u2069');
     expect(formatMoney('1234.50', 'SAR', arabicDigits)).toBe('\u2067١٬٢٣٤٫٥٠ SAR\u2069');
+  });
+});
+
+describe('durations', () => {
+  it('are hours and minutes, without the part there is none of', () => {
+    const texts = [0, 45, 60, 465, 1500 * 60].map((minutes) => formatDuration(minutes, english));
+    expect(texts).toEqual(['0 min', '45 min', '1 h', '7 h 45 min', '1,500 h']);
+    expect(formatDuration(-30, english)).toBe('-30 min');
+  });
+
+  it('read from right to left in Arabic, in the chosen digits', () => {
+    expect(formatDuration(465, arabic)).toBe('\u20677 س 45 د\u2069');
+    expect(formatDuration(465, arabicDigits)).toBe('\u2067٧ س ٤٥ د\u2069');
   });
 });
 

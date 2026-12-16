@@ -37,3 +37,8 @@ export function weeksOf(month: string): string[][] {
   }
   return weeks;
 }
+
+/** The first and last day of a month. */
+export function monthWindow(month: string): { first: string; last: string } {
+  return { first: month, last: addDays(addMonths(month, 1), -1) };
+}

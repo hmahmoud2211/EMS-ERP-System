@@ -9,17 +9,24 @@ export interface IconButtonProps {
   /** Translated: what it does, as nothing else says it. */
   label: string;
   onPress: () => void;
+  disabled?: boolean;
 }
 
 /** A button that is only an icon, where the icon is a familiar one, such as an arrow. */
-export function IconButton({ icon, label, onPress }: IconButtonProps) {
+export function IconButton({ icon, label, onPress, disabled = false }: IconButtonProps) {
   const styles = useStyles();
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={label}
-      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      style={({ pressed }) => [
+        styles.button,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
     >
       <AppIcon name={icon} size="lg" />
     </Pressable>
@@ -35,4 +42,5 @@ const useStyles = createStyles(({ radius, layout }) => ({
     borderRadius: radius.pill,
   },
   pressed: { opacity: layout.opacity.pressed },
+  disabled: { opacity: layout.opacity.disabled },
 }));

@@ -10,4 +10,4 @@ export type { SyncChange, SyncEntry, SyncProblem, SyncState } from './syncEntrie
 export { syncNow } from './syncRunner';
 export { unsentCount } from './syncStore';
 export { useOfflineSync } from './useOfflineSync';
-export { type SyncStatus, useSyncStatus } from './useSyncStatus';
+export { type SyncStatus, useSyncStatus, useWaitingChanges } from './useSyncStatus';

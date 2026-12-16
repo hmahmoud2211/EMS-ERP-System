@@ -6,7 +6,7 @@ import { type MoneyInput, normalDecimal, useToast } from '@/components';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { useStepUpMutation } from '@/hooks/useStepUpMutation';
 import { usePermissions } from '@/permissions';
-import { renameApiFields } from '@/validation/renameApiFields';
+import { withRenamedFields } from '@/validation/renameApiFields';
 import { useApiForm } from '@/validation/useApiForm';
 
 import { financeSettingsApi } from '../api/structuresApi';
@@ -58,11 +58,8 @@ export function useFinanceSettingsScreen() {
   });
   const submit = submitWith(async ({ threshold: { amount } }) => {
     const typed = normalDecimal(amount);
-    try {
-      await replace.mutateAsync({ dual_control_threshold: typed === '' ? null : typed });
-    } catch (error) {
-      throw renameApiFields(error, toAmount);
-    }
+    const sent = replace.mutateAsync({ dual_control_threshold: typed === '' ? null : typed });
+    await withRenamedFields(sent, toAmount);
     toast(t('records.done.saved'));
   }, isStepUpCancelled);
   return {

@@ -110,6 +110,26 @@ export function formatFileSize(bytes: number, context: FormatContext): string {
   return `${number} ${SIZE_UNITS[step]}`;
 }
 
+// Hours and minutes as people write them beside a number.
+const DURATION_UNITS: Record<Language, { hours: string; minutes: string }> = {
+  en: { hours: 'h', minutes: 'min' },
+  ar: { hours: 'س', minutes: 'د' },
+};
+
+/** A length of time from whole minutes, such as "7 h 45 min": attendance and timesheets. */
+export function formatDuration(minutes: number, context: FormatContext): string {
+  const units = DURATION_UNITS[context.language];
+  const whole = Math.round(Math.abs(minutes));
+  const hours = Math.floor(whole / 60);
+  const rest = whole % 60;
+  const parts = [
+    hours > 0 && `${formatNumber(hours, context)} ${units.hours}`,
+    (rest > 0 || hours === 0) && `${formatNumber(rest, context)} ${units.minutes}`,
+  ].filter(Boolean);
+  const text = `${minutes < 0 ? '-' : ''}${parts.join(' ')}`;
+  return context.language === 'ar' ? isolateRtl(text) : text;
+}
+
 function formatInstant(
   value: string | Date,
   context: FormatContext,
