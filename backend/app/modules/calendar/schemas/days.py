@@ -1,20 +1,11 @@
 """Schemas for the days of a work calendar (D-093)."""
 
-from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
 
 from app.modules.calendar.enums import DayKind
 from app.modules.calendar.schemas.work_calendars import WorkCalendarSummary
 from app.shared.schemas.base import ResponseSchema
-
-
-@dataclass(frozen=True, slots=True)
-class Period:
-    """From one day to another, both included."""
-
-    start: date
-    end: date
 
 
 class HolidaySummary(ResponseSchema):

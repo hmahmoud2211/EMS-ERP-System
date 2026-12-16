@@ -66061,7 +66061,7 @@
           "end_time"
         ],
         "title": "WorkingHours",
-        "description": "A day that is worked. It ends on the same day: shifts over midnight are attendance's."
+        "description": "A day that is worked, in the calendar's time zone. It ends on the same day: shifts over\nmidnight are attendance's."
       },
       "WorkingWeek": {
         "items": {

@@ -11216,7 +11216,8 @@ export interface components {
         };
         /**
          * WorkingHours
-         * @description A day that is worked. It ends on the same day: shifts over midnight are attendance's.
+         * @description A day that is worked, in the calendar's time zone. It ends on the same day: shifts over
+         *     midnight are attendance's.
          */
         WorkingHours: {
             weekday: components["schemas"]["Weekday"];

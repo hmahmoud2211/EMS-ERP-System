@@ -10,6 +10,8 @@ chosen, and stays on the records that already have it. A module declares its lis
 
 A list is the whole organization's. Whoever may read it at any scope reads all of it, and changing
 it needs an organization-wide grant.
+
+A list whose entries have rules or parts of their own overrides `_write`, where the changes are.
 """
 
 import uuid
@@ -60,11 +62,8 @@ class CatalogService[ModelT]:
         scope = organization_wide_scope(self.access)
         values = payload.model_dump()
         ensure_named(values, *NAMES)
-        record: ModelT = self.model(
-            id=uuid.uuid7(), organization_id=scope.organization_id, **values
-        )
-        async with guarded_write(self.session, self.constraints):
-            self.session.add(record)
+        record: ModelT = self.model(id=uuid.uuid7(), organization_id=scope.organization_id)
+        await self._write(record, values)
         return await self._committed(record)
 
     async def update(self, record_id: uuid.UUID, payload: UpdateSchema) -> ModelT:
@@ -72,8 +71,7 @@ class CatalogService[ModelT]:
         ensure_version(record.version, payload.version)
         changes = payload.changes()
         ensure_named(merged(record, changes, *NAMES), *NAMES)
-        async with guarded_write(self.session, self.constraints):
-            apply(record, changes)
+        await self._write(record, changes)
         return await self._committed(record)
 
     async def activate(self, record_id: uuid.UUID, version: int) -> ModelT:
@@ -91,6 +89,11 @@ class CatalogService[ModelT]:
         record = await self._to_change(record_id)
         await delete_unreferenced(self.session, record)
         await self.session.commit()
+
+    async def _write(self, record: ModelT, changes: Mapping[str, Any]) -> None:
+        async with guarded_write(self.session, self.constraints):
+            apply(record, changes)
+            self.session.add(record)
 
     async def _to_change(self, record_id: uuid.UUID) -> Any:
         organization_wide_scope(self.access)

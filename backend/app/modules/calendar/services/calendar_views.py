@@ -2,14 +2,13 @@
 
 import uuid
 from collections.abc import Collection
-from datetime import time
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import AccessContext
 from app.modules.calendar.models import WorkCalendar
 from app.modules.calendar.repositories.work_calendars import WorkCalendarRepository
-from app.modules.calendar.schemas.days import CalendarDay, CalendarDays, HolidaySummary, Period
+from app.modules.calendar.schemas.days import CalendarDay, CalendarDays, HolidaySummary
 from app.modules.calendar.schemas.work_calendars import (
     WorkCalendarRead,
     WorkCalendarSummary,
@@ -18,11 +17,9 @@ from app.modules.calendar.schemas.work_calendars import (
 from app.modules.calendar.working_time import WorkDay
 from app.modules.organizations.interface import Branch, BranchSummary, find_all
 from app.shared.registries import ModuleRegistry
+from app.shared.schemas.fields import clock
+from app.shared.schemas.period import Period
 from app.shared.services.records import found
-
-
-def _clock(value: time) -> str:
-    return value.strftime("%H:%M")
 
 
 class WorkCalendarViews:
@@ -46,8 +43,8 @@ class WorkCalendarViews:
                 days=[
                     WorkingHours(
                         weekday=day.weekday,
-                        start_time=_clock(day.start_time),
-                        end_time=_clock(day.end_time),
+                        start_time=clock(day.start_time),
+                        end_time=clock(day.end_time),
                     )
                     for day in days.get(calendar.id, [])
                 ],
@@ -101,7 +98,7 @@ def _day(day: WorkDay) -> CalendarDay:
     return CalendarDay(
         date=day.date,
         kind=day.kind,
-        start_time=_clock(day.hours.start_time) if day.hours else None,
-        end_time=_clock(day.hours.end_time) if day.hours else None,
+        start_time=clock(day.hours.start_time) if day.hours else None,
+        end_time=clock(day.hours.end_time) if day.hours else None,
         holiday=HolidaySummary.model_validate(day.holiday) if day.holiday else None,
     )

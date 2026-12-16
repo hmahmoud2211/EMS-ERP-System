@@ -1,10 +1,11 @@
 """Reusable request field types. Validation failures map to field codes in error_handlers.py."""
 
+from datetime import date, time
 from functools import cache
 from typing import Annotated
 from zoneinfo import available_timezones
 
-from pydantic import AfterValidator, StringConstraints
+from pydantic import AfterValidator, BeforeValidator, Field, StringConstraints
 
 # A business code, such as a branch code: letters, digits, and . _ -, stored in upper case.
 Code = Annotated[
@@ -46,3 +47,23 @@ def _check_timezone(value: str) -> str:
 
 # An IANA time zone name such as Africa/Cairo (Rule §18: stored times are UTC).
 Timezone = Annotated[str, AfterValidator(_check_timezone)]
+
+
+def clock(value: time) -> str:
+    """A time of day as the API writes it: `HH:MM`."""
+    return value.strftime("%H:%M")
+
+
+def _as_clock(value: object) -> object:
+    return clock(value) if isinstance(value, time) else value
+
+
+# A time of day, `HH:MM`, where its record says it is (API_CONVENTIONS §3).
+type ClockTime = Annotated[
+    str, StringConstraints(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$"), Field(examples=["08:30"])
+]
+# The same in a response, which reads it from its record's `time`.
+ClockTimeRead = Annotated[ClockTime, BeforeValidator(_as_clock)]
+
+# A date to plan with. The bounds leave room to count days from it, in any time zone.
+Day = Annotated[date, Field(ge=date(1900, 1, 1), le=date(2199, 12, 31))]

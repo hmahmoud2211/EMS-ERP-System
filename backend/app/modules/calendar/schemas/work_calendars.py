@@ -4,12 +4,12 @@ import uuid
 from datetime import date, datetime
 from typing import Annotated, ClassVar, Final
 
-from pydantic import Field, StringConstraints
+from pydantic import Field
 
 from app.modules.calendar.models.work_calendars import WEEKDAY_RANGE
 from app.modules.organizations.interface import BranchSummary
 from app.shared.schemas.base import RequestSchema, ResponseSchema, UpdateSchema
-from app.shared.schemas.fields import Name, Timezone
+from app.shared.schemas.fields import ClockTime, Name, Timezone
 
 MAX_BRANCHES: Final = 200
 
@@ -19,16 +19,11 @@ type Weekday = Annotated[
         ge=WEEKDAY_RANGE[0], le=WEEKDAY_RANGE[1], description="ISO 8601: Monday is 1, Sunday is 7"
     ),
 ]
-# `HH:MM`, in the calendar's time zone (API_CONVENTIONS §3).
-type ClockTime = Annotated[
-    str,
-    StringConstraints(pattern=r"^([01][0-9]|2[0-3]):[0-5][0-9]$"),
-    Field(examples=["08:30"]),
-]
 
 
 class WorkingHours(RequestSchema):
-    """A day that is worked. It ends on the same day: shifts over midnight are attendance's."""
+    """A day that is worked, in the calendar's time zone. It ends on the same day: shifts over
+    midnight are attendance's."""
 
     weekday: Weekday
     start_time: ClockTime

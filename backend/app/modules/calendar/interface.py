@@ -2,7 +2,7 @@
 
 - `work_schedule`: the work calendar a branch uses, from one date to another: which days are
   worked, with which hours, and how many there are. For attendance, leave, and service levels.
-- `WorkSchedule`, `WorkDay`, and `DayKind`: what it answers with.
+- `WorkSchedule`, `WorkDay`, `Holiday`, and `DayKind`: what it answers with.
 """
 
 import uuid
@@ -12,9 +12,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.calendar.enums import DayKind
 from app.modules.calendar.repositories.work_calendars import WorkCalendarRepository
-from app.modules.calendar.working_time import WorkDay, WorkSchedule
+from app.modules.calendar.working_time import Holiday, WorkDay, WorkSchedule
 
-__all__ = ["DayKind", "WorkDay", "WorkSchedule", "work_schedule"]
+__all__ = ["DayKind", "Holiday", "WorkDay", "WorkSchedule", "work_schedule"]
 
 
 async def work_schedule(
