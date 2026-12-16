@@ -1,6 +1,7 @@
 """Onboarding (Workflow D, D1; D-100): the whole profile in one request, or none of it."""
 
 import uuid
+from datetime import date
 from typing import Any
 
 import httpx
@@ -80,7 +81,10 @@ async def test_adds_the_whole_profile(
 
 
 async def test_only_the_record_and_the_contract_are_needed(
-    client: httpx.AsyncClient, grants: GrantTable, profile_a: ProfileRecords
+    client: httpx.AsyncClient,
+    grants: GrantTable,
+    profile_a: ProfileRecords,
+    db_session: AsyncSession,
 ) -> None:
     """So it works without the permission for personal details, and the contract may start later."""
     caller = caller_with(grants, profile_a.organization_id, CREATE, CONTRACTS_MANAGE)
@@ -88,6 +92,10 @@ async def test_only_the_record_and_the_contract_are_needed(
     body = {"employee": new_hire(profile_a), "contract": contract}
     added = await _onboard(client, caller, body)
     assert added.status_code == 201, added.text
+    starts = select(EmploymentContract.starts_on).where(
+        EmploymentContract.employee_id == uuid.UUID(added.json()["id"])
+    )
+    assert (await db_session.execute(starts)).scalar_one() == date(2026, 4, 1)
 
     without_contract = await _onboard(client, caller, {"employee": new_hire(profile_a)})
     assert field_errors(without_contract) == {("contract", "required")}

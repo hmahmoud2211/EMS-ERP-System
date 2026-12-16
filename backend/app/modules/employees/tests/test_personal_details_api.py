@@ -13,7 +13,8 @@ from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
-from app.modules.employees.models import PersonalDetails
+from app.modules.employees.models import EmergencyContact, PersonalDetails
+from app.modules.employees.models.personal import PERSONAL_FIELDS
 from app.modules.employees.services.national_ids import seal_national_id
 from app.modules.employees.tests.endpoints import EMPLOYEES
 from app.modules.employees.tests.profiles import NATIONAL_ID, PERSONAL, ProfileRecords
@@ -25,6 +26,7 @@ from tests.support.audit import audited_actions
 
 ENTITY = "employees.personal_details"
 VIEWED = f"{ENTITY}.national_id_viewed"
+RESTRICTED = {*PERSONAL_FIELDS, "national_id_sealed"}
 
 
 class Profile:
@@ -194,7 +196,10 @@ async def test_the_audit_trail_has_no_values(profile: Profile, db_session: Async
     assert "2 Synthetic Street" not in recorded
     assert "female" not in recorded
     assert "single" not in recorded
-    assert "home_address" in recorded
+    for event in events:
+        for values in (event.changes or {}).values():  # Before and after.
+            shown = {values[name] for name in RESTRICTED & set(values)}
+            assert shown <= {"[REDACTED]", None}, event.action
 
 
 @pytest.mark.parametrize(
@@ -218,14 +223,20 @@ async def test_refuses_what_cant_be_right(
 
 
 async def test_they_go_with_a_record_entered_by_mistake(
-    profile: Profile, db_session: AsyncSession, profile_a: ProfileRecords
+    profile: Profile, hr: Caller, db_session: AsyncSession, profile_a: ProfileRecords
 ) -> None:
+    """Nobody else's do."""
+    colleague = Profile(profile.client, hr, profile_a.colleague_id)
+    await colleague.edit(version=0, **PERSONAL)
     contacts = f"{EMPLOYEES}/{profile_a.employee_id}/emergency-contacts"
     contact = {"name": "Synthetic Friend", "relationship": "friend", "phone": "+20 100 000 0005"}
     added = await profile.client.post(contacts, headers=profile.headers, json=contact)
     assert added.status_code == 201, added.text
-    await profile.edit(version=0, **PERSONAL)
+    assert (await profile.edit(version=0, **PERSONAL)).status_code == 200
 
     url = f"{EMPLOYEES}/{profile.employee_id}"
     assert (await profile.client.delete(url, headers=profile.headers)).status_code == 204
     assert await _stored(db_session, profile.employee_id) is None
+    assert await _stored(db_session, profile_a.colleague_id) is not None
+    left = await db_session.execute(select(EmergencyContact.id))
+    assert profile_a.contact_id in left.scalars().all()

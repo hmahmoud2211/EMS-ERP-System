@@ -31,6 +31,7 @@ from app.modules.employees.tests.profiles import CONTACT, ProfileFactories, Prof
 from app.modules.users.interface import User
 from app.shared.services.encryption import secret_box_for
 from app.shared.services.scope import DataScope
+from tests.support.locks import until_someone_waits
 from tests.support.purge import purge
 
 
@@ -95,16 +96,35 @@ async def test_two_contracts_at_once_never_overlap(race: Race) -> None:
     assert sum(c.employee_id == employee_id for c in await race.contracts()) == 1
 
 
+async def _end_employment(race: Race, employee_id: uuid.UUID, left_on: date) -> None:
+    async with race.sessions() as session:
+        service = EmploymentService(session, race.access(UPDATE))
+        await service.end_employment(employee_id, 1, left_on)
+
+
+async def test_the_end_of_an_employment_waits_for_a_contract_being_added(race: Race) -> None:
+    """Otherwise it would end the contracts it sees, and miss the one that is saved next."""
+    employee_id, left_on = race.records.employee_id, date(2026, 6, 30)
+    async with race.sessions() as adding:
+        service = ContractService(adding, race.access(CONTRACTS_MANAGE))
+        employee = await service.repository.lock(employee_id)
+        assert employee is not None
+        terms = {"employment_type_id": race.records.employment_type_id}
+        await service.add(employee, terms | {"starts_on": date(2026, 1, 1)})
+        await adding.flush()
+        ending = asyncio.create_task(_end_employment(race, employee_id, left_on))
+        await until_someone_waits(adding)
+        await adding.commit()
+    await ending
+    (contract,) = [c for c in await race.contracts() if c.employee_id == employee_id]
+    assert contract.ended_on == left_on
+
+
 async def test_no_contract_slips_past_the_end_of_the_employment(race: Race) -> None:
     """Whichever comes first, nobody who has left has a contract in force."""
     employee_id, left_on = race.records.employee_id, date(2026, 6, 30)
-
-    async def end() -> None:
-        async with race.sessions() as session:
-            service = EmploymentService(session, race.access(UPDATE))
-            await service.end_employment(employee_id, 1, left_on)
-
-    outcomes = await _outcomes(end(), _add_contract(race, employee_id, date(2026, 1, 1)))
+    end = _end_employment(race, employee_id, left_on)
+    outcomes = await _outcomes(end, _add_contract(race, employee_id, date(2026, 1, 1)))
     async with race.sessions() as session:
         assert (await session.get_one(Employee, employee_id)).left_on == left_on
     contracts = [c for c in await race.contracts() if c.employee_id == employee_id]

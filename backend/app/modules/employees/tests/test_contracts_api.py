@@ -113,11 +113,14 @@ async def test_new_terms_follow_the_day_the_old_ones_ended(contracts: Contracts)
     assert moved.json()["starts_on"] == "2026-08-01"
 
 
-async def test_another_employees_contract_never_stands_in_the_way(
-    contracts: Contracts, profile_a: ProfileRecords
+async def test_an_employees_contracts_have_nothing_to_do_with_anothers(
+    contracts: Contracts, client: httpx.AsyncClient, hr: Caller, profile_a: ProfileRecords
 ) -> None:
     contracts.url = CONTRACTS.format(parent=profile_a.employee_id)
-    assert (await contracts.add()).status_code == 201
+    added = await contracts.add()
+    assert added.status_code == 201, added.text
+    await act(client, hr, profile_a.colleague_id, "end-employment", left_on="2026-06-30")
+    assert await contracts.all() == [added.json()]
 
 
 @pytest.mark.parametrize(
@@ -213,6 +216,17 @@ class TestTheEndOfTheEmployment:
         (contract,) = await contracts.all()
         assert (contract["ends_on"], contract["ended_on"]) == ("2026-12-31", "2026-06-30")
 
+    async def test_it_may_end_on_a_contracts_first_day(
+        self, contracts: Contracts, client: httpx.AsyncClient, hr: Caller
+    ) -> None:
+        await contracts.edit(ended_on="2026-06-29")
+        await contracts.add(starts_on="2026-06-30")
+        colleague = contracts.records.colleague_id
+        ended = await act(client, hr, colleague, "end-employment", left_on="2026-06-30")
+        assert ended.status_code == 200, ended.text
+        days = [(contract["starts_on"], contract["ended_on"]) for contract in await contracts.all()]
+        assert days == [("2026-06-30", "2026-06-30"), ("2026-01-04", "2026-06-29")]
+
     async def test_one_that_was_over_stays_as_it_was(
         self, contracts: Contracts, client: httpx.AsyncClient, hr: Caller
     ) -> None:
@@ -246,7 +260,9 @@ class TestTheEndOfTheEmployment:
         assert error_code(await contracts.edit(version=2, ended_on=None)) == outlasting
         corrected = await contracts.edit(version=2, ended_on="2026-06-15")
         assert corrected.status_code == 200, corrected.text
-        assert error_code(await contracts.add(starts_on="2026-06-16")) == outlasting
+        restored = await contracts.edit(version=3, ended_on="2026-06-30")
+        assert restored.status_code == 200, restored.text
+        assert error_code(await contracts.add(starts_on="2026-07-01")) == outlasting
 
         await act(client, hr, colleague, "reinstate")
         assert (await contracts.add(starts_on="2026-09-01")).status_code == 201
