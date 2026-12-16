@@ -8,12 +8,13 @@ export interface LtrTextProps extends Omit<AppTextProps, 'children'> {
   children: string;
 }
 
-/** Keeps left-to-right values in order inside Arabic text (DESIGN_SYSTEM §7). */
+/** Keeps left-to-right values in order inside Arabic text (DESIGN_SYSTEM §7). `selectable`, it is
+ * there to copy, so without the invisible marks, which another app may take as part of it. */
 export function LtrText({ children, style, ...props }: LtrTextProps) {
   const styles = useStyles();
   return (
     <AppText {...props} style={[styles.ltr, style]}>
-      {isolateLtr(children)}
+      {props.selectable ? children : isolateLtr(children)}
     </AppText>
   );
 }

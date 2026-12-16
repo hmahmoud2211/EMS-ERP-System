@@ -24,4 +24,16 @@ describe('LtrText', () => {
     expect(text.props.numberOfLines).toBe(1);
     expect(screen.getByLabelText('email')).toBeOnTheScreen();
   });
+
+  it('leaves the invisible marks out of what is there to copy', async () => {
+    await renderWithProviders(
+      <LtrText testID="key" selectable>
+        JBSW-Y3DP
+      </LtrText>,
+      { language: 'ar' },
+    );
+    const text = screen.getByTestId('key');
+    expect(text.props.children).toBe('JBSW-Y3DP');
+    expect(StyleSheet.flatten(text.props.style).writingDirection).toBe('ltr');
+  });
 });

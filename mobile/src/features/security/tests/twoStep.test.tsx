@@ -100,7 +100,7 @@ describe('setting up two-step verification', () => {
     await startApp(URL);
     await enterPassword();
 
-    expect(await screen.findByText('⁦JBSW Y3DP EHPK 3PXP JBSW Y3DP⁩')).toBeOnTheScreen();
+    expect(await screen.findByText('JBSW Y3DP EHPK 3PXP JBSW Y3DP')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Open in authenticator app' }));
     expect(open).toHaveBeenCalledWith(OTPAUTH);
     await fireEvent.changeText(screen.getByLabelText('Code, required'), ' 123456 ');
@@ -109,13 +109,13 @@ describe('setting up two-step verification', () => {
     expect(
       await screen.findByRole('header', { name: 'Save your recovery codes' }),
     ).toBeOnTheScreen();
-    for (const code of CODES) expect(screen.getByText(`⁦${code}⁩`)).toBeOnTheScreen();
+    for (const code of CODES) expect(screen.getByText(code)).toBeOnTheScreen();
     expect(bodyOf('post', '/me/mfa/totp')).toEqual([{ current_password: 'amber-harbor-lantern' }]);
     expect(bodyOf('post', '/me/mfa/totp/confirm')).toEqual([{ code: '123456' }]);
 
     await fireEvent.press(screen.getByRole('button', { name: "I've saved them" }));
     expect(await screen.findByLabelText('Status: On')).toBeOnTheScreen();
-    expect(screen.queryByText(`⁦${CODES[0]}⁩`)).not.toBeOnTheScreen();
+    expect(screen.queryByText(CODES[0]!)).not.toBeOnTheScreen();
   });
 
   it("shows the API's answer to a wrong password on its field", async () => {
