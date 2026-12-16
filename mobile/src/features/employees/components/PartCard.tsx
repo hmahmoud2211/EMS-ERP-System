@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { FileRead } from '@/api';
-import { AppCard, DetailRow, FileRow, SectionHeader } from '@/components';
+import { AppCard, DetailRow, FileRow, ListGroup, SectionHeader } from '@/components';
 
 export interface PartRow {
   /** Translated. */
@@ -48,9 +48,11 @@ export function PartCard({ title, badge, rows, files = [], edit, children }: Par
       )}
       {files.length > 0 && (
         <DetailRow label={t('employees.parts.papers')}>
-          {files.map((file) => (
-            <FileRow key={file.id} file={file} />
-          ))}
+          <ListGroup>
+            {files.map((file) => (
+              <FileRow key={file.id} file={file} />
+            ))}
+          </ListGroup>
         </DetailRow>
       )}
       {children}

@@ -5,6 +5,7 @@ import {
   DetailRow,
   type DynamicField,
   FileRow,
+  ListGroup,
   parseFormDefinition,
   walkFields,
 } from '@/components';
@@ -51,9 +52,13 @@ export function RequestValues({ request }: RequestValuesProps) {
             value={shownValue(field, request.values[field.key], request.names)}
             ltr={LTR_TYPES.has(field.type)}
           >
-            {filesOf(field).length > 0
-              ? filesOf(field).map((file) => <FileRow key={file.id} file={file} />)
-              : undefined}
+            {filesOf(field).length > 0 ? (
+              <ListGroup>
+                {filesOf(field).map((file) => (
+                  <FileRow key={file.id} file={file} />
+                ))}
+              </ListGroup>
+            ) : undefined}
           </DetailRow>
         ))}
       </AppCard>
