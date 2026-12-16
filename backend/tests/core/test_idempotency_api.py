@@ -5,6 +5,7 @@ transaction its middleware opened. Each test uses its own callers and record cod
 deletes what they created.
 """
 
+import hashlib
 import uuid
 from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
@@ -36,6 +37,7 @@ from app.shared.models.idempotency import IdempotencyKey
 from app.shared.services import email as email_service
 from app.shared.services import idempotency
 from app.shared.services.email import Email, Emails, Mailer
+from app.shared.services.encryption import secret_box_for
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_with
 from tests.support.http import running_client
 from tests.support.models import AuditedItem, FixtureParent
@@ -270,6 +272,21 @@ async def test_a_repeated_create_runs_once_and_is_replayed(
     assert stored.response_headers == {"location": first.headers["location"]}
     lifetime = stored.expires_at - stored.created_at
     assert lifetime == timedelta(hours=24)
+
+
+async def test_what_is_kept_of_the_request_cant_be_guessed_without_a_key(
+    client: httpx.AsyncClient, probe: Probe, db_engine: AsyncEngine, settings: Settings
+) -> None:
+    """A body may hold a national ID (D-100): whoever reads the table can't try numbers on it."""
+    caller, url = probe.caller(), "/api/v1/probes/widgets"
+    body = f'{{"code": "{probe.code("H")}"}}'.encode()
+    headers = _keyed(caller, uuid.uuid4()) | {"Content-Type": "application/json"}
+    assert (await client.post(url, content=body, headers=headers)).status_code == 201
+
+    [stored] = await _stored_keys(db_engine, caller)
+    identity = idempotency.request_identity("POST", url, "", str(caller.organization_id), body)
+    assert secret_box_for(settings).is_hash_of(stored.request_hash, identity)
+    assert stored.request_hash != hashlib.sha256(identity).digest()
 
 
 async def test_the_same_key_with_another_body_is_a_conflict(

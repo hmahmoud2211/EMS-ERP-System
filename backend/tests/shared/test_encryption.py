@@ -1,6 +1,8 @@
 """Application-level encryption of stored secrets (SECURITY §8, D-069)."""
 
 import base64
+import hashlib
+import hmac
 import logging
 import os
 
@@ -48,6 +50,22 @@ def test_a_rotation_keeps_old_values_readable() -> None:
     rotated = SecretBox((NEW, OLD))
     assert rotated.open(sealed_before, CONTEXT) == b"synthetic secret"
     assert rotated.seal(b"x", CONTEXT).startswith(b"k2026\x00")
+
+
+def test_a_keyed_hash_needs_the_key() -> None:
+    """Someone without it can't try a guess, and a rotation keeps the old hashes usable."""
+    before = SecretBox((OLD,))
+    digest = before.keyed_hash(b"synthetic message")
+    assert digest == before.keyed_hash(b"synthetic message")
+    assert len(digest) == 32
+    assert digest != hashlib.sha256(b"synthetic message").digest()
+    assert digest != hmac.digest(OLD[1], b"synthetic message", "sha256")
+    assert SecretBox((NEW,)).keyed_hash(b"synthetic message") != digest
+    assert not SecretBox((NEW,)).is_hash_of(digest, b"synthetic message")
+
+    rotated = SecretBox((NEW, OLD))
+    assert rotated.is_hash_of(digest, b"synthetic message")
+    assert not rotated.is_hash_of(digest, b"another message")
 
 
 def test_parses_keys_and_never_echoes_them() -> None:

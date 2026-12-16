@@ -4,8 +4,12 @@ AES-256-GCM with a key ring from `DATA_ENCRYPTION_KEYS`. A sealed value is
 `kid ‖ 0x00 ‖ 12-byte nonce ‖ ciphertext and tag`, so a key rotation can still open old values.
 Each value is bound to a context, such as the owning row's id: a sealed value copied to another
 row does not open there.
+
+The same keys make keyed hashes: a plain SHA-256 of something with few possible values, such as a
+national ID, gives it away to whoever tries them all.
 """
 
+import hmac
 import logging
 import os
 from functools import cache
@@ -19,6 +23,8 @@ logger = logging.getLogger("ems.encryption")
 
 _NONCE_BYTES = 12
 _SEPARATOR = b"\x00"
+# Encryption and hashing never use the same key: each hash key is derived with this label.
+_HASH_KEY_LABEL = b"ems:keyed-hash"
 
 
 class SealedValueError(Exception):
@@ -32,6 +38,7 @@ class SecretBox:
             raise ValueError(msg)
         self._current = keys[0][0]
         self._keys = {kid: AESGCM(key) for kid, key in keys}
+        self._hash_keys = [hmac.digest(key, _HASH_KEY_LABEL, "sha256") for _, key in keys]
 
     def seal(self, plaintext: bytes, context: bytes) -> bytes:
         nonce = os.urandom(_NONCE_BYTES)
@@ -47,6 +54,15 @@ class SecretBox:
             return cipher.decrypt(rest[:_NONCE_BYTES], rest[_NONCE_BYTES:], context)
         except InvalidTag as error:
             raise SealedValueError from error
+
+    def keyed_hash(self, message: bytes) -> bytes:
+        """An HMAC-SHA256 with the current key: 32 bytes."""
+        return hmac.digest(self._hash_keys[0], message, "sha256")
+
+    def is_hash_of(self, digest: bytes, message: bytes) -> bool:
+        """With any key of the ring, so a rotation keeps old hashes usable."""
+        hashes = [hmac.digest(key, message, "sha256") for key in self._hash_keys]
+        return any(hmac.compare_digest(digest, candidate) for candidate in hashes)
 
 
 @cache

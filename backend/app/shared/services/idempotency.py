@@ -11,10 +11,11 @@ The policies and the request context are in `app.core.idempotency`. A keyed POST
 4. The middleware stores a 2xx response under the claim and commits it with the route's changes.
 
 A failed request stores nothing, so the client may retry it with the same key.
+
+What is stored of a request is a keyed hash (D-100): with a plain one, whoever can read the
+database could guess the one part of a body that isn't stored readable, such as a national ID.
 """
 
-import hashlib
-import hmac
 import json
 import logging
 import uuid
@@ -39,7 +40,9 @@ from app.core.idempotency import (
     idempotency_context,
     route_policy,
 )
+from app.core.resources import get_resources
 from app.shared.repositories import idempotency as repository
+from app.shared.services.encryption import secret_box_for
 from app.shared.services.locks import lock_key
 
 logger = logging.getLogger("ems.idempotency")
@@ -60,18 +63,14 @@ class IdempotentReplay(Exception):  # noqa: N818  # Not an error: it carries a s
         self.headers = headers
 
 
-def request_hash(
+def request_identity(
     method: str, path: str, query: str, organization: str | None, body: bytes
 ) -> bytes:
-    """SHA-256 of what makes two requests the same: method, path, sorted query, organization
-    header, and the exact body. Each part is length-prefixed, so no two requests run together."""
-    digest = hashlib.sha256()
+    """What makes two requests the same: method, path, sorted query, organization header, and the
+    exact body. Each part is length-prefixed, so no two requests run together."""
     canonical_query = urlencode(sorted(parse_qsl(query, keep_blank_values=True)))
-    for part in (method, path, canonical_query, organization or ""):
-        encoded = part.encode()
-        digest.update(len(encoded).to_bytes(8, "big") + encoded)
-    digest.update(body)
-    return digest.digest()
+    parts = [part.encode() for part in (method, path, canonical_query, organization or "")]
+    return b"".join([*(len(part).to_bytes(8, "big") + part for part in parts), body])
 
 
 async def try_lock(connection: AsyncConnection, key: uuid.UUID) -> bool:
@@ -94,7 +93,8 @@ async def claim_idempotency_key(
     if route_policy(route) not in _CLAIMING_POLICIES:
         return
     endpoint = f"{request.method} {API_V1_PREFIX}{route.path}"
-    digest = request_hash(
+    box = secret_box_for(get_resources(request.app).settings)
+    identity = request_identity(
         request.method,
         request.url.path,
         request.url.query,
@@ -103,12 +103,12 @@ async def claim_idempotency_key(
     )
     stored = await repository.find_active(session, user_id, endpoint, context.key)
     if stored is not None:
-        if not hmac.compare_digest(stored.request_hash, digest):
+        if not box.is_hash_of(stored.request_hash, identity):
             raise AppError(ErrorCode.IDEMPOTENCY_CONFLICT)
         raise IdempotentReplay(
             stored.response_status, stored.response_body, stored.response_headers
         )
-    context.claim = Claim(user_id, endpoint, digest)
+    context.claim = Claim(user_id, endpoint, box.keyed_hash(identity))
 
 
 async def store_response(

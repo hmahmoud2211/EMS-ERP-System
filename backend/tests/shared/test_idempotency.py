@@ -1,4 +1,4 @@
-"""The idempotency-key service: the request hash, the key's lock, storing and expiry (D-087)."""
+"""The idempotency-key service: what identifies a request, the lock, storing and expiry (D-087)."""
 
 import uuid
 from datetime import UTC, datetime, timedelta
@@ -10,19 +10,16 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 from app.core.idempotency import Claim
 from app.shared.models.idempotency import IdempotencyKey
 from app.shared.repositories import idempotency as repository
-from app.shared.services.idempotency import delete_expired, request_hash, try_lock
+from app.shared.services.idempotency import delete_expired, request_identity, try_lock
 
 REQUEST = ("POST", "/api/v1/widgets", "b=2&a=1", "0193a1b2-0000-7000-8000-000000000001", b"{}")
 
 
-def test_the_same_request_has_the_same_hash() -> None:
-    assert request_hash(*REQUEST) == request_hash(*REQUEST)
-    assert len(request_hash(*REQUEST)) == 32
-
-
 def test_the_query_order_does_not_matter() -> None:
     method, path, _, organization, body = REQUEST
-    assert request_hash(method, path, "a=1&b=2", organization, body) == request_hash(*REQUEST)
+    assert request_identity(method, path, "a=1&b=2", organization, body) == request_identity(
+        *REQUEST
+    )
 
 
 @pytest.mark.parametrize(
@@ -33,12 +30,12 @@ def test_the_query_order_does_not_matter() -> None:
         (*REQUEST[:2], "a=1", *REQUEST[3:]),
         (*REQUEST[:3], None, REQUEST[4]),
         (*REQUEST[:4], b'{"a": 1}'),
-        # The parts are length-prefixed, so moving text from one to the next changes the hash.
+        # The parts are length-prefixed, so moving text from one to the next changes it.
         ("POS", "T/api/v1/widgets", *REQUEST[2:]),
     ],
 )
 def test_every_part_of_the_request_counts(changed: tuple[str, str, str, str | None, bytes]) -> None:
-    assert request_hash(*changed) != request_hash(*REQUEST)
+    assert request_identity(*changed) != request_identity(*REQUEST)
 
 
 async def test_a_key_is_held_by_one_transaction_at_a_time(db_engine: AsyncEngine) -> None:
@@ -55,7 +52,7 @@ async def test_a_key_is_held_by_one_transaction_at_a_time(db_engine: AsyncEngine
 
 
 def _claim(endpoint: str = "POST /api/v1/widgets") -> Claim:
-    return Claim(uuid.uuid7(), endpoint, request_hash(*REQUEST))
+    return Claim(uuid.uuid7(), endpoint, b"\x00" * 32)
 
 
 async def _rows(session: AsyncSession, claim: Claim) -> list[IdempotencyKey]:
