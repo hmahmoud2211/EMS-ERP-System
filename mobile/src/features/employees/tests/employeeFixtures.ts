@@ -27,6 +27,7 @@ export function syntheticEmployee(
     job_position: { id: 'engineer', code: 'ENG', title_en: 'Engineer', title_ar: null },
     manager: null,
     user_id: null,
+    photo_file_id: null,
     is_department_head: false,
     is_team_lead: false,
     joined_on: '2025-09-01',
@@ -42,10 +43,11 @@ export function syntheticEmployee(
 /** The directory's view of the same employee: basic fields, and the account to choose. */
 export function directoryEntry(employee: Schema<'EmployeeRead'>): Schema<'DirectoryEntry'> {
   const { id, user_id, full_name_en, full_name_ar, work_email, work_phone } = employee;
-  const { department, job_position } = employee;
+  const { photo_file_id, department, job_position } = employee;
   return {
     id,
     user_id,
+    photo_file_id,
     full_name_en,
     full_name_ar,
     work_email,
