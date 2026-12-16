@@ -14,7 +14,7 @@ from app.modules.approvals.tests.support import Person, approval_of, published_w
 from app.modules.documents.enums import Confidentiality, DocumentStatus
 from app.modules.documents.models import DOCUMENT_TYPE, DocumentVersion
 from app.modules.documents.permissions import UPDATE, VIEW
-from app.modules.documents.tests.support import DOCUMENTS, Library, switched_on
+from app.modules.documents.tests.support import DOCUMENTS, Library
 from app.shared.models.files import FileStatus
 from app.shared.registries import ModuleRegistry
 from app.shared.services.configuration import FeatureFlagDefinition
@@ -235,10 +235,10 @@ async def test_without_a_request_type_there_is_no_approval(desk: Desk) -> None:
 async def test_with_approvals_off_there_is_no_approval(desk: Desk) -> None:
     await desk.library.approved_by(desk.approver)
     registry: ModuleRegistry = app_of(desk.client).state.registry
-    off = FeatureFlagDefinition("module.approvals", default=False)
-    registry.feature_flags[off.key] = off
+    flag = registry.feature_flags["module.approvals"]
+    registry.feature_flags[flag.key] = FeatureFlagDefinition(flag.key, default=False)
     assert error_code(await desk.act("submit")) == (409, "documents.approval_unavailable")
-    switched_on(registry)
+    registry.feature_flags[flag.key] = flag
     assert (await desk.act("submit")).status_code == 200
 
 

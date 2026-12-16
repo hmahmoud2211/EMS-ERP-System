@@ -28,4 +28,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(HOLIDAYS_MANAGE, scoped=False),
 )
 
-MODULE_FLAG: Final = FeatureFlagDefinition("module.calendar", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.calendar", default=True)

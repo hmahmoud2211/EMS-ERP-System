@@ -32,6 +32,6 @@ PERMISSIONS: Final = (
     PermissionDefinition(RETENTION_MANAGE, scoped=False),
 )
 
-MODULE_FLAG: Final = FeatureFlagDefinition("module.documents", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.documents", default=True)
 # Whether the organization's uploads wait for a malware scan before anyone can download them.
 SCAN_FLAG: Final = FeatureFlagDefinition("documents.malware_scan", default=False)

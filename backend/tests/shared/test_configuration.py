@@ -51,13 +51,13 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "auth.biometric_unlock": True,
         "auth.employee_id_login": True,
         "module.employees": True,
-        # Phase 1-2 modules stay off until their phase gate (MODULE_REGISTRY §5).
-        "module.approvals": False,
-        "module.calendar": False,
-        "module.search": False,
-        "module.documents": False,
-        "module.finance": False,
-        "module.notifications": False,
+        # On since Phase 2 passed its gate (MODULE_REGISTRY §5).
+        "module.approvals": True,
+        "module.calendar": True,
+        "module.search": True,
+        "module.documents": True,
+        "module.finance": True,
+        "module.notifications": True,
         "notifications.email": True,
         # Off until the owner chooses a push gateway (Q-018).
         "notifications.push": False,

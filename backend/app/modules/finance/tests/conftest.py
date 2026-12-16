@@ -12,7 +12,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.modules.finance.permissions import PERMISSIONS
-from app.modules.finance.tests.support import MODULES, Books, Ledger, open_ledger, switched_on
+from app.modules.finance.tests.support import MODULES, Books, Ledger, open_ledger
 from app.modules.organizations.tests.factories import StructureFactories
 from tests.support.access import Caller, GrantTable
 from tests.support.http import module_client
@@ -60,7 +60,5 @@ def accountant(books: Books) -> Caller:
 async def client(
     settings: Settings, db_session: AsyncSession, grants: GrantTable
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async with module_client(
-        settings, db_session, grants, *MODULES, extend=switched_on
-    ) as test_client:
+    async with module_client(settings, db_session, grants, *MODULES) as test_client:
         yield test_client

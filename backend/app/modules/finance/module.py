@@ -1,7 +1,6 @@
 """Registers the `finance` module with the kernel (ARCHITECTURE §6.3, D-095).
 
-It declares its permissions, flag, numbered document type, posting kinds, and events. Its module
-flag starts off until Phase 2 passes its gate.
+It declares its permissions, flag, numbered document type, posting kinds, and events.
 """
 
 from app.modules.finance.events import EVENT_TYPES

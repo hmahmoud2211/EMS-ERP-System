@@ -2,8 +2,7 @@
 
 It declares its permissions and events, its built-in approver resolvers, the escalation job, and
 its own approvable record, the generic request, with its number sequence (D-090) and who may read
-its files (D-092), and the notifications its events raise (D-091). Its module flag starts off until
-Phase 2 passes its gate (MODULE_REGISTRY §5).
+its files (D-092), and the notifications its events raise (D-091).
 """
 
 from app.modules.approvals.events import EVENT_TYPES
@@ -19,7 +18,7 @@ from app.modules.approvals.services.search import GENERIC_REQUESTS
 from app.shared.registries import ModuleRegistry
 from app.shared.services.configuration import FeatureFlagDefinition
 
-MODULE_FLAG = FeatureFlagDefinition("module.approvals", default=False)
+MODULE_FLAG = FeatureFlagDefinition("module.approvals", default=True)
 
 
 def register(registry: ModuleRegistry) -> None:

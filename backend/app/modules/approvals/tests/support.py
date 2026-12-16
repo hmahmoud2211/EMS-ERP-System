@@ -45,7 +45,6 @@ from app.shared.services.approvables import (
     FactKind,
     Outcome,
 )
-from app.shared.services.configuration import FeatureFlagDefinition
 from tests.support.access import Caller, GrantTable
 
 TEST_TYPE: Final = "approvals.test_request"
@@ -72,7 +71,7 @@ class HookLog:
 
 
 def extend_with(log: HookLog) -> Callable[[ModuleRegistry], None]:
-    """Registers the synthetic types, and switches the module on: its flag starts off."""
+    """Registers the synthetic types."""
 
     def extend(registry: ModuleRegistry) -> None:
         registry.approvals.add_types(
@@ -80,8 +79,6 @@ def extend_with(log: HookLog) -> Callable[[ModuleRegistry], None]:
             ApprovableType(TEST_TYPE, hook=log, facts=FACTS),
             ApprovableType(OTHER_TYPE, hook=log),
         )
-        flag = FeatureFlagDefinition("module.approvals", default=True)
-        registry.feature_flags[flag.key] = flag
 
     return extend
 

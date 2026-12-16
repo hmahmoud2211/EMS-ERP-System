@@ -41,4 +41,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(SETTINGS_MANAGE, scoped=False, sensitive=True),
 )
 
-MODULE_FLAG: Final = FeatureFlagDefinition("module.finance", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.finance", default=True)

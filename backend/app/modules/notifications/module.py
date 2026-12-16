@@ -1,8 +1,8 @@
 """Registers the `notifications` module with the kernel (ARCHITECTURE §6.3, D-091).
 
 It sets the sink that records what other modules' notification types describe, declares its
-permission and flags, and schedules delivery every minute and retention daily. Its module flag
-starts off until Phase 2 passes its gate; push stays off until a gateway is chosen (Q-018).
+permission and flags, and schedules delivery every minute and retention daily. Push stays off until
+a gateway is chosen (Q-018).
 """
 
 from app.modules.notifications.permissions import MODULE_ID, PERMISSIONS

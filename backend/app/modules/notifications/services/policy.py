@@ -15,7 +15,7 @@ from app.modules.notifications.models import NotificationTypeSetting
 from app.shared.services.configuration import Configuration, FeatureFlagDefinition
 from app.shared.services.notification_types import NotificationType
 
-MODULE_FLAG: Final = FeatureFlagDefinition("module.notifications", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.notifications", default=True)
 EMAIL_FLAG: Final = FeatureFlagDefinition("notifications.email", default=True)
 # Off until the owner chooses a push gateway (Q-018); no gateway is built in yet either.
 PUSH_FLAG: Final = FeatureFlagDefinition("notifications.push", default=False)

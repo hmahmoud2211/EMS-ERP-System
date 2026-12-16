@@ -31,8 +31,6 @@ from app.modules.calendar.models import (
 )
 from app.modules.organizations.interface import Department
 from app.shared.models.outbox import OutboxEvent
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import Reach
 from tests.support.access import Caller, GrantTable
 
@@ -46,13 +44,6 @@ DAYS: Final = "/api/v1/calendar-days"
 # A synthetic working week, Sunday to Thursday.
 WEEK: Final = (7, 1, 2, 3, 4)
 NINE, FIVE = time(9), time(17)
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The modules' flags start off until Phase 2 passes its gate."""
-    for module_id in ("approvals", "notifications", "calendar"):
-        flag = FeatureFlagDefinition(f"module.{module_id}", default=True)
-        registry.feature_flags[flag.key] = flag
 
 
 def ahead(days: int = 7, hour: int = 10) -> datetime:

@@ -32,8 +32,6 @@ from app.modules.documents.models import (
 from app.modules.documents.services.files import VERSION_FILE
 from app.modules.organizations.interface import Department
 from app.shared.models.files import StoredFile
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import Reach
 from tests.support.access import Caller, GrantTable
 from tests.support.files import stored_file
@@ -43,13 +41,6 @@ MODULES: Final = (
     *("approvals", "notifications", "documents"),
 )
 DOCUMENTS: Final = "/api/v1/documents"
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The modules' flags start off until Phase 2 passes its gate."""
-    for module_id in ("approvals", "notifications", "documents"):
-        flag = FeatureFlagDefinition(f"module.{module_id}", default=True)
-        registry.feature_flags[flag.key] = flag
 
 
 def reach_of(*people: Person) -> Reach:

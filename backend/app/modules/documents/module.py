@@ -2,9 +2,8 @@
 
 It declares its permissions, flags, and events; documents as an approvable record, with their
 number sequence, who may read their files, and how search finds them; its notification types; and
-its jobs, with those of the kernel's files, which it is the module to schedule. Its module flag
-starts off until Phase 2 passes its gate, and the malware scan until an organization with a scanner
-turns it on.
+its jobs, with those of the kernel's files, which it is the module to schedule. The malware scan
+starts off until an organization with a scanner turns it on.
 """
 
 from datetime import timedelta

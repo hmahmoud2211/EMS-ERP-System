@@ -1,8 +1,7 @@
 """Registers the `calendar` module with the kernel (ARCHITECTURE §6.3, §14, D-093).
 
 It declares its permissions, flag, events, notification types, the reminder job, and its source for
-global search. Its module
-flag starts off until Phase 2 passes its gate.
+global search.
 """
 
 from app.modules.calendar.events import EVENT_TYPES

@@ -33,8 +33,6 @@ from app.modules.finance.services.fiscal_years import month_starts
 from app.modules.finance.services.posting import PostingService
 from app.modules.finance.services.source_postings import SourceRef
 from app.modules.organizations.tests.factories import OrgRecords, StructureFactories
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.postings import JournalType
 from app.shared.services.tree import path_under
 from tests.support.access import Caller, GrantTable, ensure_test_user
@@ -59,12 +57,6 @@ SUBTYPES: Final = {
     AccountType.INCOME: "revenue",
     AccountType.EXPENSE: "operating_expense",
 }
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 2 passes its gate."""
-    flag = FeatureFlagDefinition("module.finance", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 @dataclass(frozen=True)
