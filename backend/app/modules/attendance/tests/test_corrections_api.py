@@ -188,6 +188,23 @@ async def test_one_that_is_returned(timeclock: Timeclock, person: Person, approv
     assert await timeclock.came_to(person) == ("present", 540, 0, 0, 60)
 
 
+async def test_what_is_sent_again_is_checked_again(
+    timeclock: Timeclock, person: Person, approver: Person
+) -> None:
+    correction = await asked(timeclock, person, asking(0, WHOLE))
+    await timeclock.decide(approver, "return")
+    returned = (await read(timeclock, person, correction)).json()
+    await timeclock.checked(person, "1 01:00", "1 02:00")
+    timeclock.now = at("3 10:00")
+    for wrong, code in (
+        (stay("0 16:00", "0 08:00"), (422, "validation_error")),
+        (stay("0 20:00", "1 01:30"), (409, "attendance.stays_overlap")),
+    ):
+        refused = await act(timeclock, person, returned, "resubmit", stays=[wrong], reason="Again")
+        assert error_code(refused) == code
+    assert (await read(timeclock, person, correction)).json() == returned
+
+
 async def test_without_a_step_that_applies_it_counts_at_once(
     timeclock: Timeclock, person: Person
 ) -> None:
