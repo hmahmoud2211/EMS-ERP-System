@@ -13,11 +13,17 @@ jest.mock('react-native/Libraries/Settings/NativeSettingsManager', () => ({
   },
 }));
 
-// expo-crypto's UUIDs come from native code; Node's Web Crypto makes the same kind in tests.
+// expo-crypto's UUIDs and random bytes come from native code; Node's Web Crypto makes them here.
 jest.mock('expo-crypto', () => ({
   ...jest.requireActual<object>('expo-crypto'),
   randomUUID: () => globalThis.crypto.randomUUID(),
+  getRandomBytesAsync: (count: number) =>
+    Promise.resolve(globalThis.crypto.getRandomValues(new Uint8Array(count))),
 }));
+
+// The encrypted database of the device is native; Node's SQLite answers in tests, reset by
+// `resetOfflineFiles` (`tests/utils/fakeSqlite.ts`).
+jest.mock('expo-sqlite', () => jest.requireActual<object>('./tests/utils/fakeSqlite'));
 
 // SecureStore lives in the device keychain; tests keep it in memory, reset by `__reset`. An item
 // stored with `requireAuthentication` answers as the device's biometrics do, set by

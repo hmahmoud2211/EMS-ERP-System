@@ -50,7 +50,8 @@
           "photosPermission": "You choose which photos to attach to a request or a document.",
           "microphonePermission": false
         }
-      ]
+      ],
+      ["expo-sqlite", { "useSQLCipher": true }]
     ],
     "scheme": "emserp",
     "locales": {
