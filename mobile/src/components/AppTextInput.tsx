@@ -31,6 +31,8 @@ export function AppTextInput({
       placeholderTextColor={colors.textSecondary}
       maxFontSizeMultiplier={layout.maxFontScale.default}
       accessibilityState={{ disabled: !editable }}
+      // A long email says there is more of it: iOS would break the line and show its first half.
+      lineBreakModeIOS={props.multiline ? undefined : 'tail'}
       {...props}
       onFocus={(event) => {
         setFocused(true);

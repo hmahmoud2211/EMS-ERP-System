@@ -19,6 +19,19 @@ const STATUSES = [
   { value: 'suspended', label: 'Suspended', description: 'Cannot sign in' },
 ] as const;
 
+describe('AppTextInput', () => {
+  it('ends a long value in an ellipsis on iOS, and wraps it where there are more lines', async () => {
+    await renderWithProviders(
+      <>
+        <AppTextInput accessibilityLabel="Email" value="somebody@ems-demo.example" />
+        <AppTextInput accessibilityLabel="Notes" multiline />
+      </>,
+    );
+    expect(screen.getByLabelText('Email').props.lineBreakModeIOS).toBe('tail');
+    expect(screen.getByLabelText('Notes').props.lineBreakModeIOS).toBeUndefined();
+  });
+});
+
 describe('SearchBar', () => {
   function Search() {
     const [text, setText] = useState('');
