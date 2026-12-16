@@ -31,8 +31,11 @@ from app.shared.services.notification_types import (
 )
 from app.shared.services.outbox import Event
 
-# Their page in the directory, which the app opens as their record for whoever may see that.
-LINK: Final = "/directory/{id}"
+# Parts of their page in the directory, which the app opens at their record for whoever may see
+# that, and of one's own profile.
+CONTRACTS_LINK: Final = "/directory/{id}/contracts"
+CAREER_LINK: Final = "/directory/{id}/career"
+OWN_CAREER_LINK: Final = "/profile/employment/career"
 
 
 async def _still_true[ModelT](
@@ -108,21 +111,27 @@ async def _certificate_for_its_holder(
 
 NOTIFICATION_TYPES: Final[tuple[NotificationType[Any], ...]] = (
     NotificationType(
-        "employees.contract_ending", CONTRACT_ENDING, _contract_day("ends_on"), link=LINK
+        "employees.contract_ending",
+        CONTRACT_ENDING,
+        _contract_day("ends_on"),
+        link=CONTRACTS_LINK,
     ),
     NotificationType(
         "employees.probation_ending",
         PROBATION_ENDING,
         _contract_day("probation_ends_on"),
-        link=LINK,
+        link=CONTRACTS_LINK,
     ),
     NotificationType(
-        "employees.certification_expiring", CERTIFICATION_EXPIRING, _certificate_for_hr, link=LINK
+        "employees.certification_expiring",
+        CERTIFICATION_EXPIRING,
+        _certificate_for_hr,
+        link=CAREER_LINK,
     ),
     NotificationType(
         "employees.own_certification_expiring",
         CERTIFICATION_EXPIRING,
         _certificate_for_its_holder,
-        link=LINK,
+        link=OWN_CAREER_LINK,
     ),
 )

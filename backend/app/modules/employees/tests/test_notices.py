@@ -102,6 +102,9 @@ class Office:
         )
         return await self.registry.notifications.types[code].describe(self.session, event)
 
+    def link_of(self, code: str, message: NotificationMessage) -> str | None:
+        return self.registry.notifications.types[code].link_for(message)
+
 
 @pytest.fixture
 async def office(
@@ -133,8 +136,7 @@ async def test_whoever_manages_contracts_hears_of_the_end_of_one(office: Office,
     assert message.params == NAMES | {"date": "2026-12-16"}
     colleague_id = office.records.colleague_id
     assert (message.entity_type, message.entity_id) == ("employees.employee", colleague_id)
-    link = office.registry.notifications.types[code].link_for(message)
-    assert link == f"/directory/{colleague_id}"
+    assert office.link_of(code, message) == f"/directory/{colleague_id}/contracts"
 
 
 async def test_a_certificate_is_its_holders_and_the_record_keepers(office: Office) -> None:
@@ -145,6 +147,8 @@ async def test_a_certificate_is_its_holders_and_the_record_keepers(office: Offic
     assert message is not None
     assert message.recipient_user_ids == {keeper.user_id}
     assert message.params == params
+    career = f"/directory/{office.records.colleague_id}/career"
+    assert office.link_of(FOR_HR, message) == career
     assert await office.says(FOR_ITS_HOLDER) is None  # They have no account yet.
 
     organization_id = office.records.organization_id
@@ -153,6 +157,8 @@ async def test_a_certificate_is_its_holders_and_the_record_keepers(office: Offic
     assert message is not None
     assert message.recipient_user_ids == {holder.user_id}
     assert message.params == params
+    # Their own profile, which they may open without a permission.
+    assert office.link_of(FOR_ITS_HOLDER, message) == "/profile/employment/career"
 
 
 async def test_a_record_keeper_hears_of_their_own_certificate_once(office: Office) -> None:
