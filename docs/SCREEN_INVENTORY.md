@@ -204,7 +204,26 @@ The employee's page of Phase 1 became four tabs: Record, Contracts, Personal, an
 |---|---|---|---|
 | Changes that haven't been sent | `/sync` | L | Self: what was changed on this device. The strip at the top of every screen opens it. A change that wasn't accepted is sent again or removed here, and a conflict is decided. |
 
-**Phase 3 so far:** 27 new route files, for 178 in all, with 4 layouts.
+### Attendance (P3-07, D-106)
+
+Everyone who is an employee has the module, for their own days. The rest of its home appears by permission.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Attendance, with check-in and check-out | `/attendance` | S | Self. Works without a network. |
+| My days, and one of them | `/attendance/days`, `/[date]` | L, D | Self |
+| Corrections | `/attendance/corrections` (`/new`, `/[correctionId]`, `/edit`) | L, D, F | Self: one's own. Everyone's: `attendance.view`. |
+| Overtime | `/attendance/overtime` (`/new`, `/[overtimeId]`, `/edit`) | L, D, F | The same |
+| Team board, attendance report | `/attendance/board`, `/attendance/report` | L | `attendance.view` |
+| An employee's days, and one of them | `/attendance/employees/[employeeId]`, `/[date]` | L, D | `attendance.view` |
+| Enter attendance | `/attendance/employees/[employeeId]/[date]/entry` | F | `attendance.records.manage` |
+| Shifts | `/attendance/shifts` (`/new`, `/[shiftId]`) | L, F | `attendance.view` / `attendance.schedules.manage` |
+| Work schedules | `/attendance/schedules` (`/new`, `/[scheduleId]`, `/edit`) | L, D, F | The same |
+| Who works what | `/attendance/assignments` (`/new`, `/[assignmentId]`, `/shifts/new`) | L, F | The same |
+| Attendance settings | `/attendance/settings` | F | `attendance.view` / `attendance.policies.manage` |
+| Places of work | `/admin/business-locations` (`/new`, `/[locationId]`) | L, F | `organizations.view` / `organizations.locations.manage` |
+
+**Phase 3 so far:** 58 new route files, for 209 in all, with 4 layouts.
 
 ### To Come
 
@@ -212,7 +231,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 3 | `attendance` | **Check-in/out** (S, location only with the flag on and consent shown), my attendance history, team attendance board, schedules and shifts admin (with who works them), business locations admin, attendance report | Correction request (G) | Queued check-in (idempotent) |
 | 3 | `leave` | My balances, **leave request** (S: working-day calculation and balance preview), team leave calendar, leave types and policies admin | Approval (G) | — |
 | 3 | `timesheets` | **My week** (S), day entry, timesheet history | Approval (G) | Draft timesheets |
 | 3 | `employee_services` | Self-service hub (S), service catalogue | Document, equipment, and IT requests (G) | — |

@@ -2161,6 +2161,42 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 *Not built until a workflow needs them:* drafts (P3-11), and files waiting to be uploaded.
 
+### D-106 · 2026-12-17 · Accepted — The attendance screens (P3-07)
+
+**Context.** The screens for D-103 and D-104, on the offline foundation of D-105: checking in and out, one's own days, corrections, overtime, the team's board and report, and the set-up.
+
+**Checking in and out**
+
+- The check-in is sent with the phone's own time at the moment the button was pressed, not when it arrives. Without a network it is kept and sent later (`sendOrKeep`, lane `attendance`), so a check-in and its check-out arrive in their order. Until then the card shows where the user stands, and says that this is only on the device.
+- Without a network and without any earlier answer, both buttons are offered, and the API decides once it is reached.
+- **The location** is asked for only when the API says that the organization compares it. The card says so before the button is pressed. It is read once, waits 15 seconds at most, and is never kept or logged. A check-in that waits for the network holds its position in the encrypted queue until it is sent.
+- Where the location is required and can't be read, a check-in stops with the reason, and the way to the phone's settings if it isn't allowed. A check-out always goes through.
+- `expo-location` reads it, with the foreground permission only. The Android and iOS background permissions are switched off in `app.json`. It is part of the native app, so a development build has to be made again.
+- Somebody still checked in from a day before can check out, or check in for today.
+
+**Corrections and overtime**
+
+- One form serves a correction, a returned correction, and HR's own entry for somebody else.
+- **Times are never filled in from the plan.** A correction starts from what was recorded, or else empty, because it says when somebody was really there.
+- Only clock times are entered. The dates follow from them: a time that isn't later than the one before it is on the next day, and a night shift decides the date of the first one, as in the API. The form shows a date where it isn't the day itself.
+- "New correction" leads to one's own days, as a correction is always of one day. A day is corrected once it is over.
+- Whoever may not see the organization's structure isn't asked for a place of work.
+
+**The team**
+
+- The board shows one day, and the report one month. Both can be narrowed to a department by whoever may see the departments.
+- A planned day that is over with nothing recorded says "Not recorded", and not "Absent": only the organization's own rule records absences (D-104).
+
+**The set-up**
+
+- A work schedule is entered as a week, or as a cycle of runs of days that are alike, such as four on and four off. The API's numbered days are made from those.
+- A weekday that is switched on takes the shift of the day before it.
+- Another shift for some days isn't changed: it is taken away, or another one given.
+- A place of work takes its coordinates in one field, as a map app copies them.
+- The settings say something about the location only where the organization asks for it.
+
+**Everyone has the module.** `attendance` needs no permission to open (MODULE_REGISTRY), because everyone checks in. An account without an employee sees only what its permissions open.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

@@ -531,6 +531,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - **No background or continuous location tracking.**
   - **The coordinates are never kept** (P3-05, D-104): not in the records, the audit trail, or the log. They are compared with the business locations in memory. What is kept is whether the person was inside one, which one, and how far from the nearest one otherwise.
   - Nobody is kept from checking out over a location.
+  - *In the app (P3-07, D-106):* the check-in card says what is compared and why before anything is read. The phone is asked once, as the button is pressed, with the foreground permission only. A check-in made without a network holds its position in the encrypted queue until it is sent, and nowhere else.
 - **Minimization and access:**
   - Employees can view their own personal data.
   - Retention policies are configurable for each data class (Rule §13).

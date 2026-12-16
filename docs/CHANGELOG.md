@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-07, the attendance screens
+
+On branch `feature/attendance-screens` (D-106). No change of the API. Attendance stays off until it is switched on for an organization.
+
+### Added
+
+- **Checking in and out,** with or without a network. What wasn't sent yet says so.
+- **My days:** what was recorded, month by month, and what is planned for the next 31 days.
+- **Corrections and overtime:** asking, following the approval, changing one that was returned, and withdrawing it.
+- **The team:** the board of a day, the report of a month, and each employee's days. HR enters attendance for somebody else.
+- **Set-up:** shifts, work schedules by the week or as a rota, who works them, other shifts and days off for some days, and the attendance settings.
+- **Places of work** in the organization's structure, with their coordinates and how far around them counts.
+- **The location,** only at check-in and check-out, only if the organization asks for it, and said beforehand.
+
+### Changed
+
+- Notifications and requests about a correction or overtime open it.
+- A development build has to be made again, for the location.
+
 ## 2026-12-16: P3-06, working without a network
 
 On branch `feature/offline-foundation` (D-105). What the offline parts of attendance (P3-07) and timesheets (P3-11) stand on. No change of the API.

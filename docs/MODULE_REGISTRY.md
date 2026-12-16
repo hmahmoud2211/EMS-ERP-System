@@ -117,7 +117,7 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 | id | Title key | Icon | Route | Entry permission | Flag | Category / placement | Phase |
 |---|---|---|---|---|---|---|---|
 | `employees` | `modules.employees.title` | `badge-account-horizontal-outline` | `/employees` | `employees.directory.view` | `module.employees` | people / work | 1 (employee record and reporting lines, maintained by HR), 3 (full HR profile) |
-| `attendance` | `modules.attendance.title` | `clock-check-outline` | `/attendance` | `attendance.view` | `module.attendance` | people / work | 3 |
+| `attendance` | `modules.attendance.title` | `account-clock-outline` | `/attendance` | — (everyone checks in; the rest by permission, D-106) | `module.attendance` | people / work | 3 |
 | `leave` | `modules.leave.title` | `beach` | `/leave` | `leave.view` | `module.leave` | people / work | 3 |
 | `timesheets` | `modules.timesheets.title` | `timetable` | `/timesheets` | `timesheets.view` | `module.timesheets` | people / work | 3 |
 | `employee_services` | `modules.employeeServices.title` | `account-heart-outline` | `/employee-services` | `employee_services.view` | `module.employee_services` | self_service / more | 3 |

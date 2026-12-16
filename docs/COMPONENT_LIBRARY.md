@@ -134,6 +134,20 @@ An icon draws a character from the icon font, and iOS reads every character insi
 | `icon` | `AppIconName` | |
 | `label` | `string` | Translated |
 | `onPress` | `() => void` | |
+| `disabled` | `boolean` | Such as an arrow at the last month there is (P3-07) |
+
+### PeriodSwitcher
+
+**Purpose:** a month, a week, or a day, with the arrows to the one before and after (P3-07). Its title is a heading that screen readers hear when it changes.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title` | `string` | The period, formatted already: `format.month(…)` |
+| `previousLabel`, `nextLabel` | `string` | Translated: "Previous month" |
+| `onPrevious` | `() => void` | |
+| `onNext` | `() => void` | Leave it out at the last period there is: the arrow is disabled |
+
+`@/utils/month` has what goes with it: `monthOf`, `addMonths`, `monthWindow`, and `weeksOf`.
 
 ## Lists
 
@@ -721,6 +735,14 @@ Give each step a form of its own (`useApiForm`), so that each is checked by itse
 | `allowed` | `boolean` | Whether any section is open to the user |
 | `sections` | `readonly HubSection[]` | `{ key, title, icon, onPress, group? }`; sections with the same `group` stand under its heading (P2-10) |
 
+### HubSections
+
+**Purpose:** the sections of a hub without the screen around them, for a module's home that shows something else first, such as checking in (P3-07). `HubScreen` is made of it.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `sections` | `readonly HubSection[]` | As for `HubScreen` |
+
 ## Feedback
 
 ### ConnectionBanner
@@ -729,7 +751,7 @@ Give each step a form of its own (`useApiForm`), so that each is checked by itse
 
 With changes that wait or weren't accepted, it says how many, and pressing it opens the list of them (`/sync`). A change on its way for the first time isn't counted.
 
-The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanStack Query when the network comes and goes. `useIsOnline()` reads that state. Unknown reachability counts as online: only a known loss is offline. Reads pause offline and resume on reconnecting. Writes fail at once with the network error instead of being held (D-081), except those of an approved offline workflow, which are sent with `sendOrKeep` (`@/offline`, D-105).
+The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanStack Query when the network comes and goes. `useIsOnline()` reads that state. Unknown reachability counts as online: only a known loss is offline. Reads pause offline and resume on reconnecting. Writes fail at once with the network error instead of being held (D-081), except those of an approved offline workflow, which are sent with `sendOrKeep` (`@/offline`, D-105). `useWaitingChanges(lane)` gives a screen those of its own that haven't arrived, so that it can show them as done and say that they wait (P3-07).
 
 ### NoticeCard
 
