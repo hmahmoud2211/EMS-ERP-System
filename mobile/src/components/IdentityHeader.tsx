@@ -10,6 +10,8 @@ import { LtrText } from './LtrText';
 export interface IdentityHeaderProps {
   /** A person's or an account's name; also the avatar's initials. */
   name: string;
+  /** Their photo, a stored file (`AppAvatar`); pass null for a person who may have one. */
+  photoId?: string | null;
   /** A second line, such as an email address, shown left to right. */
   detail?: string | null;
   /** Badges under the name, such as a status. */
@@ -17,11 +19,11 @@ export interface IdentityHeaderProps {
 }
 
 /** The top of a person's details (DESIGN_SYSTEM §9): the avatar, the name as the heading, and more. */
-export function IdentityHeader({ name, detail, children }: IdentityHeaderProps) {
+export function IdentityHeader({ name, photoId, detail, children }: IdentityHeaderProps) {
   const styles = useStyles();
   return (
     <View style={styles.identity}>
-      <AppAvatar name={name} size="md" />
+      <AppAvatar name={name} size={photoId === undefined ? 'md' : 'lg'} photoId={photoId} />
       <View style={styles.names}>
         <AppText variant="title" accessibilityRole="header">
           {name}

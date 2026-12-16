@@ -14,18 +14,19 @@ export interface FileRowProps {
   note?: string | null;
 }
 
-/** A stored file that opens in the system's viewer once it is checked (D-092). */
+/** A stored file that opens in the system's viewer once it is checked (D-092); one the check
+ * refused says so. */
 export function FileRow({ file, caption, note }: FileRowProps) {
   const { t } = useTranslation();
   const format = useFormatters();
   const { open, openingId } = useOpenFile();
   const ready = file.status === 'available';
   const detail = caption ?? format.fileSize(file.size_bytes);
-  const waiting = ready ? t('files.opening') : t('files.waiting');
+  const closed = file.status === 'rejected' ? t('files.rejected') : t('files.waiting');
   return (
     <ListItem
       title={file.file_name}
-      subtitle={ready && openingId === null ? detail : waiting}
+      subtitle={!ready ? closed : openingId === null ? detail : t('files.opening')}
       meta={note ?? undefined}
       icon="file-document-outline"
       accessibilityHint={ready ? t('files.openHint') : undefined}

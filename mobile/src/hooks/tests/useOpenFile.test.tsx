@@ -100,4 +100,10 @@ describe('opening a file', () => {
     expect(screen.getByText(/^The file is being checked/)).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
   });
+
+  it('says when the scan refused it, and never opens it', async () => {
+    await show(syntheticFile('plan', { status: 'rejected' }));
+    expect(screen.getByText("The virus check refused this file. It can't be opened.")).toBeTruthy();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
 });
