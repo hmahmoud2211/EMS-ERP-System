@@ -10,8 +10,10 @@ import pytest
 from fastapi import APIRouter, Depends, WebSocket
 
 from app.core.config import Settings
+from app.core.exceptions import AppError
 from app.core.permissions import (
     AccessContext,
+    Grant,
     PermissionDefinition,
     public_access,
     require_authenticated,
@@ -116,6 +118,26 @@ async def test_a_grant_in_another_organization_does_not_count(
     async with _client(settings, _registry(authenticated=True, grants=grants)) as client:
         response = await client.get("/api/v1/probes/scoped", headers=caller.headers)
         assert response.status_code == 403
+
+
+async def test_a_request_acts_under_another_permission_only_with_its_grant() -> None:
+    """The scope is that grant's own, however wide the one that admitted the request is."""
+    other = Grant("probes.others.view", DataScope.BRANCH)
+
+    async def lookup(permission: str) -> Grant | None:
+        return other if permission == other.permission else None
+
+    organization_id = uuid.uuid7()
+    admitted = AccessContext(
+        Principal(uuid.uuid7()), organization_id, Grant(PERMISSION, DataScope.ALL), lookup
+    )
+    acting = await admitted.acting_under(other.permission)
+    assert (acting.organization_id, acting.principal) == (organization_id, admitted.principal)
+    assert acting.scope.data_scope is DataScope.BRANCH
+    assert await acting.acting_under(other.permission) == acting
+    with pytest.raises(AppError) as refused:
+        await admitted.acting_under("probes.secrets.view")
+    assert refused.value.code == "permission_denied"
 
 
 async def test_the_organization_header_is_required_and_validated(

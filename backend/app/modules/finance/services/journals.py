@@ -9,10 +9,10 @@ from app.core.exceptions import AppError, ErrorCode
 from app.core.permissions import AccessContext
 from app.modules.finance.exceptions import FinanceError, finance_error
 from app.modules.finance.models import Journal, JournalEntry
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.schemas.journals import JournalCreate, JournalUpdate
 from app.modules.finance.services.common import NAMES, FinanceService, changes_any
 from app.modules.organizations.interface import RecordStatus
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import apply, change_status, ensure_named, found, merged

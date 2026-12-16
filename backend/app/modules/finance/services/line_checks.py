@@ -15,11 +15,11 @@ from app.core.exceptions import AppError, FieldErrorCode
 from app.modules.finance.exceptions import FinanceError, finance_error
 from app.modules.finance.models import Account, AnalyticAccount, FinancePartner, JournalLine
 from app.modules.finance.repositories.entries import PostingReads
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.services.common import problem
 from app.modules.finance.services.conversion import fits
 from app.modules.organizations.interface import CostCenter, find_all
 from app.shared.models.reference import Currency
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.postings import Dimension, PostingKind
 from app.shared.services.records import ReferenceCheck
 

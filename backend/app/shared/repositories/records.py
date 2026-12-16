@@ -1,11 +1,11 @@
-"""Queries for one kind of finance record. Repositories never commit (Rule §11).
+"""Queries for one kind of record an organization keeps. Repositories never commit (Rule §11).
 
 Every query starts from `scoped()`, which applies the organization filter, so a record of another
 organization is never found.
 """
 
 import uuid
-from collections.abc import Collection
+from collections.abc import Collection, Sequence
 from typing import Any
 
 from sqlalchemy import Select, exists, select
@@ -42,6 +42,12 @@ class RecordRepository[ModelT]:
         if lock:
             statement = statement.with_for_update()
         return (await self.session.execute(statement)).scalar_one_or_none()
+
+    async def all(self, *conditions: Any, order_by: Sequence[Any] = ()) -> Sequence[ModelT]:
+        """Every one that matches, with fresh values: for a record's own few, never for a list."""
+        statement = self.scoped(*conditions).order_by(*order_by)
+        statement = statement.execution_options(populate_existing=True)
+        return (await self.session.execute(statement)).scalars().all()
 
     async def among(
         self, ids: Collection[uuid.UUID], *, share: bool = False

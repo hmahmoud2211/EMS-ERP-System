@@ -14,7 +14,6 @@ from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.permissions import AccessContext
 from app.modules.finance.enums import AccountRole, AccountType
 from app.modules.finance.models import Account, AccountRoleMapping
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.roles import ROLE_TYPES
 from app.modules.finance.schemas.accounts import (
     AccountRoleRead,
@@ -22,6 +21,7 @@ from app.modules.finance.schemas.accounts import (
     AccountSummary,
 )
 from app.modules.finance.services.common import FinanceService, invalid, problem
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.records import ReferenceCheck
 
 

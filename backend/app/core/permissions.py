@@ -25,7 +25,7 @@ may answer with a stored response instead (API_CONVENTIONS §9, D-087).
 import re
 import uuid
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import UTC, datetime, timedelta
 from typing import Annotated, Any, Protocol
 
@@ -120,6 +120,14 @@ class AccessContext:
         if permission == self.grant.permission:
             return self.grant
         return await self.lookup(permission)
+
+    async def acting_under(self, permission: str) -> AccessContext:
+        """The same caller under another permission, for a request that also does what that one
+        guards: `403 permission_denied` without it."""
+        grant = await self.grant_for(permission)
+        if grant is None:
+            raise AppError(ErrorCode.PERMISSION_DENIED)
+        return replace(self, grant=grant)
 
 
 async def get_active_organization_id(

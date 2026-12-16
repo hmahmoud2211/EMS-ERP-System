@@ -19,10 +19,10 @@ from app.modules.finance.exceptions import FinanceError, finance_error
 from app.modules.finance.models import AccountingPeriod, Journal, JournalEntry, JournalLine
 from app.modules.finance.postings import REVERSAL
 from app.modules.finance.repositories.entries import EntryRepository, PostingReads
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.services.common import invalid
 from app.modules.finance.services.posting import PostingService
 from app.modules.organizations.interface import Organization
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.audit.events import record_event
 from app.shared.services.outbox import emit
 from app.shared.services.records import found

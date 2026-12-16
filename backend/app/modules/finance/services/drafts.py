@@ -19,7 +19,6 @@ from app.modules.finance.enums import EntryStatus
 from app.modules.finance.models import Journal, JournalEntry, JournalLine
 from app.modules.finance.postings import MANUAL
 from app.modules.finance.repositories.entries import EntryRepository
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.schemas.entries import (
     JournalEntryCreate,
     JournalEntryUpdate,
@@ -27,6 +26,7 @@ from app.modules.finance.schemas.entries import (
 )
 from app.modules.finance.services.common import FinanceService, changes_any, invalid, problem
 from app.modules.finance.services.line_checks import LineChecks
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.audit.events import record_event
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import ReferenceCheck, apply, found

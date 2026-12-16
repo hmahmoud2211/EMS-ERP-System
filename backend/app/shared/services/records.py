@@ -4,7 +4,8 @@ They were first written for the organization structure (P1-08). Every module reu
 of keeping its own copy (Rule §12).
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterator, Mapping
+from contextlib import contextmanager
 from typing import Any, Final, Protocol
 
 from app.core.error_handlers import field_detail
@@ -13,8 +14,9 @@ from app.core.permissions import AccessContext
 from app.shared.services.scope import OrgScope
 from app.shared.services.versioning import ensure_version
 
-# The status value that every record type uses for "in use and selectable".
+# The status value that every record type uses for "in use and selectable", and its opposite.
 ACTIVE: Final = "active"
+INACTIVE: Final = "inactive"
 
 
 class StatusRecord(Protocol):
@@ -97,6 +99,20 @@ class ReferenceCheck:
     def raise_if_any(self) -> None:
         if self.details:
             raise AppError(ErrorCode.VALIDATION_ERROR, details=self.details)
+
+
+@contextmanager
+def errors_under(prefix: str) -> Iterator[None]:
+    """Names the fields of a part of the request as the client sent them: a service's `ends_on`
+    becomes `contract.ends_on`."""
+    try:
+        yield
+    except AppError as error:
+        error.details = [
+            detail.model_copy(update={"field": f"{prefix}.{detail.field}"})
+            for detail in error.details
+        ]
+        raise
 
 
 def change_status(

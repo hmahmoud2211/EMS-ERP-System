@@ -9,7 +9,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.exceptions import FieldErrorCode
 from app.core.permissions import AccessContext
 from app.modules.finance.models import ExchangeRate
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.schemas.journals import ExchangeRateCreate, ExchangeRateUpdate
 from app.modules.finance.services.common import (
     FinanceService,
@@ -18,6 +17,7 @@ from app.modules.finance.services.common import (
     problem,
 )
 from app.modules.organizations.interface import Organization
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import apply, found

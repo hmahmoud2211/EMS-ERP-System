@@ -18,8 +18,8 @@ from app.modules.finance.models import (
     JournalEntry,
     JournalLine,
 )
-from app.modules.finance.repositories.records import RecordRepository
 from app.shared.models.reference import Currency
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.postings import JournalType
 
 

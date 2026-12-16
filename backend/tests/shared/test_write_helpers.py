@@ -9,10 +9,12 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import AppError
+from app.core.error_handlers import field_detail
+from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.request_context import locale_var
 from app.shared.schemas.base import UpdateSchema
 from app.shared.services.integrity import delete_unreferenced, guarded_write
+from app.shared.services.records import errors_under
 from app.shared.services.versioning import ensure_version
 from tests.support.models import FixtureChild, FixtureParent
 
@@ -129,3 +131,20 @@ def test_patch_requires_a_positive_version() -> None:
         SyntheticUpdate.model_validate({"code": "SYN"})
     with pytest.raises(ValidationError):
         SyntheticUpdate.model_validate({"version": 0})
+
+
+def test_a_part_of_a_request_names_its_fields_as_they_were_sent() -> None:
+    details = [field_detail("ends_on", FieldErrorCode.REQUIRED, {"n": 1})]
+    with pytest.raises(AppError) as caught, errors_under("contract"):
+        raise AppError(ErrorCode.VALIDATION_ERROR, details=details)
+    (detail,) = caught.value.details
+    assert (detail.field, detail.code, detail.params) == (
+        "contract.ends_on",
+        "required",
+        {"n": 1},
+    )
+    assert caught.value.code == "validation_error"
+
+    with pytest.raises(AppError) as plain, errors_under("contract"):
+        raise AppError(ErrorCode.NOT_FOUND)
+    assert plain.value.details == []

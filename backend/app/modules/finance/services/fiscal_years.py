@@ -20,7 +20,6 @@ from app.modules.finance.enums import PeriodStatus
 from app.modules.finance.exceptions import FinanceError, finance_error
 from app.modules.finance.models import AccountingPeriod, FiscalYear
 from app.modules.finance.models.fiscal import PERIODS_PER_YEAR
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.schemas.journals import (
     AccountingPeriodRead,
     FiscalYearCreate,
@@ -29,6 +28,7 @@ from app.modules.finance.schemas.journals import (
 from app.modules.finance.services.common import FinanceService
 from app.modules.organizations.interface import Organization
 from app.modules.users.interface import UserSummary, user_summaries
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.audit.events import record_event
 from app.shared.services.integrity import delete_unreferenced
 from app.shared.services.query import ListQuery, Page

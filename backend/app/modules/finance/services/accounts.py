@@ -18,7 +18,6 @@ from app.core.permissions import AccessContext
 from app.modules.finance.enums import SUBTYPES, AccountType
 from app.modules.finance.exceptions import FinanceError, finance_error
 from app.modules.finance.models import Account, AccountRoleMapping, JournalLine
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.schemas.accounts import AccountCreate, AccountUpdate
 from app.modules.finance.services.common import (
     NAMES,
@@ -29,6 +28,7 @@ from app.modules.finance.services.common import (
     problem,
 )
 from app.modules.organizations.interface import RecordStatus
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import (

@@ -15,7 +15,6 @@ from app.modules.finance.models import (
     JournalLine,
 )
 from app.modules.finance.repositories.entries import EntryRepository
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.schemas.accounts import AccountSummary
 from app.modules.finance.schemas.entries import (
     AnalyticAccountSummary,
@@ -37,6 +36,7 @@ from app.modules.organizations.interface import (
     find_all,
 )
 from app.modules.users.interface import user_summaries
+from app.shared.repositories.records import RecordRepository
 
 
 class EntryViews(FinanceService):

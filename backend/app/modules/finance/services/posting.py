@@ -27,12 +27,12 @@ from app.modules.finance.exceptions import FinanceError, finance_error
 from app.modules.finance.models import AccountingPeriod, Journal, JournalEntry, JournalLine
 from app.modules.finance.numbering import JOURNAL_ENTRY
 from app.modules.finance.repositories.entries import PostingReads
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.services.common import problem
 from app.modules.finance.services.conversion import ZERO, to_base
 from app.modules.finance.services.line_checks import LineChecks
 from app.modules.organizations.interface import Organization
 from app.modules.settings.interface import allocate_number
+from app.shared.repositories.records import RecordRepository
 from app.shared.repositories.reference import get_currency
 from app.shared.services.audit.events import record_event
 from app.shared.services.outbox import emit

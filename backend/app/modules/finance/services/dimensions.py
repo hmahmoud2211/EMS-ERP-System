@@ -9,10 +9,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.finance.enums import PartnerKind
 from app.modules.finance.models import AnalyticAccount, FinancePartner, SourcedRecord
-from app.modules.finance.repositories.records import RecordRepository
 from app.modules.finance.services.common import FinanceService
 from app.modules.finance.services.source_postings import SourceRef
 from app.modules.organizations.interface import RecordStatus
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.locks import lock_for_transaction
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import apply, ensure_named
