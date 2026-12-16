@@ -16,13 +16,13 @@ from sqlalchemy import (
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 
 from app.modules.employees.enums import QualificationLevel, SkillKind, SkillLevel
-from app.modules.employees.models.papers import PapersMixin
 from app.modules.employees.models.reminders import REMIND_DAYS_RANGE, RemindersMixin
 from app.modules.organizations.interface import RecordStatus
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import any_present, between, enum_check, same_organization
+from app.shared.models.papers import PapersMixin
 from app.shared.models.tenant import TenantMixin
 
 COMPLETED_YEARS: Final = (1950, 2100)

@@ -21,12 +21,13 @@ from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.permissions import AccessContext
 from app.modules.employees.exceptions import EmployeesError, employees_error
-from app.modules.employees.models.papers import PapersMixin
 from app.modules.employees.services.base import EmployeeServiceBase
-from app.modules.employees.services.files import PAPER, delete_with_papers, take_files
+from app.modules.employees.services.files import PAPER
 from app.modules.employees.services.own import OwnRecord
+from app.shared.models.papers import PapersMixin
 from app.shared.repositories.records import RecordRepository
 from app.shared.schemas.base import RequestSchema, UpdateSchema
+from app.shared.services.files.papers import delete_with_papers, take_files
 from app.shared.services.integrity import guarded_write
 from app.shared.services.records import apply, found, merged
 from app.shared.services.versioning import ensure_version

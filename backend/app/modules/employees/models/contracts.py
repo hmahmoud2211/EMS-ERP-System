@@ -21,13 +21,13 @@ from sqlalchemy.ext.hybrid import hybrid_property
 from sqlalchemy.orm import Mapped, foreign, mapped_column, relationship
 from sqlalchemy.sql import func, literal_column
 
-from app.modules.employees.models.papers import PapersMixin
 from app.modules.employees.models.reminders import REMIND_DAYS_RANGE, RemindersMixin
 from app.modules.organizations.interface import RecordStatus
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import any_present, between, enum_check, same_organization
+from app.shared.models.papers import PapersMixin
 from app.shared.models.tenant import TenantMixin
 
 NOTICE_DAYS_RANGE: Final = (0, 365)

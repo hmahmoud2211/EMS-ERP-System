@@ -1,14 +1,12 @@
 """Fields that several of the module's schemas share (D-101)."""
 
 import unicodedata
-import uuid
-from typing import Annotated, Final
+from typing import Annotated
 
-from pydantic import AfterValidator, BeforeValidator, Field, StringConstraints
+from pydantic import BeforeValidator, Field, StringConstraints
 
 from app.modules.employees.models.reminders import REMIND_DAYS_RANGE
-
-MAX_PAPERS: Final = 10
+from app.shared.schemas.files import PaperIds
 
 
 def _plain(value: object) -> object:
@@ -23,15 +21,9 @@ def _plain(value: object) -> object:
 PlainNumber = Annotated[str, BeforeValidator(_plain), StringConstraints(to_upper=True)]
 
 
-def _once_each(file_ids: list[uuid.UUID]) -> list[uuid.UUID]:
-    return list(dict.fromkeys(file_ids))
-
-
 Papers = Annotated[
-    list[uuid.UUID],
-    AfterValidator(_once_each),
+    PaperIds,
     Field(
-        max_length=MAX_PAPERS,
         description="Every file it has: the caller's uploads for `employees.paper`, and those it"
         " already has that stay. It gives up the others",
     ),

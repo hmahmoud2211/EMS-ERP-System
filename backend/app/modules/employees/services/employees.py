@@ -26,9 +26,10 @@ from app.modules.employees.models import (
 from app.modules.employees.schemas.employees import EmployeeCreate, EmployeeUpdate
 from app.modules.employees.services.accounts import check_account
 from app.modules.employees.services.base import CONSTRAINTS, EmployeeServiceBase
-from app.modules.employees.services.files import PHOTO, delete_with_papers, take_files
+from app.modules.employees.services.files import PHOTO
 from app.modules.employees.services.placement import PLACEMENT_FIELDS, check_placement
 from app.shared.repositories.records import RecordRepository
+from app.shared.services.files.papers import delete_with_papers, take_files
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import ReferenceCheck, apply, ensure_named, merged

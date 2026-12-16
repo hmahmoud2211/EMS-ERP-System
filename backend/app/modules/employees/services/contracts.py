@@ -24,9 +24,10 @@ from app.modules.employees.models import Employee, EmploymentContract, Employmen
 from app.modules.employees.models.contracts import earliest
 from app.modules.employees.schemas.contracts import ContractCreate, ContractUpdate
 from app.modules.employees.services.base import EmployeeServiceBase
-from app.modules.employees.services.files import PAPER, delete_with_papers, take_files
+from app.modules.employees.services.files import PAPER
 from app.modules.employees.services.own import OwnRecord
 from app.shared.repositories.records import RecordRepository
+from app.shared.services.files.papers import delete_with_papers, take_files
 from app.shared.services.records import ReferenceCheck, apply, found, merged
 from app.shared.services.versioning import ensure_version
 
