@@ -63,6 +63,7 @@ async def test_reads_a_role_with_its_grants_in_code_order(
         grant("approvals.requests.create"),
         grant("approvals.tasks.act"),
         grant("calendar.view"),
+        grant("communication.announcements.view"),
         grant("documents.view"),
         grant("employees.directory.view"),
         grant("organizations.view"),
