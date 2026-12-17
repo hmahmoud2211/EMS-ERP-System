@@ -517,6 +517,7 @@ ScreenContainer    backdrop, safe areas, gutter, keyboard
 - **Submit:**
   - A sticky action bar holds the submit button.
   - The button shows a loading state and is disabled while the request is in flight, which prevents double submission (idempotency).
+- **Leaving:** a form with entries that weren't sent asks before it is left, by the back button, a swipe, or Android's. It doesn't ask when everything is as it was, or after saving or deleting.
 
 ### Buttons (AppButton)
 

@@ -15,6 +15,7 @@ On branch `feature/premium-redesign` (D-114 to D-119). Only the app changed: no 
 - A notification can be marked as read by swiping it, and a sheet closed by pulling it down.
 - A password can be shown while it is typed.
 - "Back" from a screen that a link opened goes Home.
+- Every form asks before it is left with changes that weren't saved. Until now only onboarding did.
 - Pulling down refreshes Home too, not only lists.
 
 ### Changed

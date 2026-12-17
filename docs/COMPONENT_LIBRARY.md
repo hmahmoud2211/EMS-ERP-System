@@ -441,7 +441,7 @@ Every `AppTextInput` prop passes through, except `value`, `onChangeText`, `onBlu
 
 Errors come from the form's Zod schema or, through `applyApiFieldErrors` (`@/validation`), from the API's field details.
 
-A screen hook that sends a form to the API uses `useApiForm` (`@/validation/useApiForm`, D-082). It takes the schema, the defaults, and the fields the API may name. It returns the form, `formError`, and `submitWith(send, handled?)`:
+A screen hook that sends a form to the API uses `useApiForm` (`@/validation/useApiForm`, D-082). It takes the schema, the defaults, and the fields the API may name. It returns the form, `formError`, `unsaved`, and `submitWith(send, handled?)`:
 
 ```tsx
 const { form, formError, submitWith } = useApiForm({ schema: createResetPasswordFormSchema, defaultValues: { new_password: '', confirm_password: '' }, apiFields: ['new_password'] });
@@ -837,6 +837,7 @@ Most administration screens are one of three shapes. Each shell shows `AccessDen
 | `allowed` | `boolean` | The grant to create or edit |
 | `loading` | query \| `null` | An edited record still loading or failed; the fields wait for it |
 | `onSave`, `saving` | `() => void`, `boolean` | |
+| `unsaved` | `boolean` | From `useApiForm`: something was entered and isn't sent yet, so leaving asks first |
 | `saveLabel` | `string` | A verb instead of "Save" when the button does more than save, such as "Reverse", which posts an entry |
 | `readOnly` | `boolean` | No Save, for a user who may read but not change; the fields take `editable={false}` or `disabled` |
 | `formError` | `string \| null` | The error that names no field |
@@ -859,6 +860,10 @@ Most administration screens are one of three shapes. Each shell shows `AccessDen
 | `sending` | `boolean` | |
 
 Give each step a form of its own (`useApiForm`), so that each is checked by itself. `useDiscardGuard(unsaved)` (`@/hooks/useDiscardGuard`) asks before the screen is left with entries, whichever way. It returns the function that lets the screen go once they are sent.
+
+### UnsavedEntries
+
+**Purpose:** asks "Leave without saving?" before its screen is left, for as long as it is drawn. `FormScreen` draws it while `unsaved`; a form built by hand does it itself: `{form.unsaved && <UnsavedEntries />}`. After an action that takes the record away, call `leaveWithoutAsking()` (`@/hooks/useDiscardGuard`) before navigating; `useStatusActions` and `useDeleteAction` already do.
 
 ### ProgressIndicator
 

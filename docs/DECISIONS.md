@@ -2519,6 +2519,7 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **The app's own `BottomSheet` stays,** now with a drag, instead of `@gorhom/bottom-sheet`. Every picker is built on it and tested, and it already handles the keyboard, the screen reader's escape, and right to left.
 - **Nothing else was replaced:** the router, the forms, the queries, and the stores are as they were.
 - **A password can be shown while it is typed,** on every field that hides it. People type it on small keyboards, and a wrong password counts towards the lock (SECURITY §3).
+- **Every form asks before it is left with unsaved entries.** `useApiForm` knows whether there are any, and `FormScreen` requires to be told, so a new form can't forget it. The sign-in screens and the short forms on sheets don't ask.
 - **The sign-in screens show a mark drawn from the theme,** because the project has no logo: its icon is still Expo's template artwork.
 - **In tests,** Reanimated's mock gets a shared value that React sees (`tests/utils/sharedValue.ts`), because the mock's own doesn't (TESTING).
 
