@@ -61,6 +61,7 @@ def test_the_installed_modules_declare_their_flags() -> None:
         # Off until Phase 3 passes its gate (D-099).
         "module.attendance": False,
         "module.leave": False,
+        "module.timesheets": False,
         # Nobody's location is asked for unless the organization turns it on (D-104).
         "attendance.location_check": False,
         "notifications.email": True,

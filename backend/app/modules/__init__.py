@@ -20,4 +20,5 @@ INSTALLED_MODULES: tuple[str, ...] = (
     "finance",
     "attendance",
     "leave",
+    "timesheets",
 )

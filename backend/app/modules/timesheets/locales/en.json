@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "timesheets": {
+      "view": "View the timesheets that others sent",
+      "activities": {
+        "manage": "Set up activity codes, and the day a timesheet week begins"
+      },
+      "reopen": "Open other people's approved timesheets again"
+    }
+  },
+  "errors": {
+    "timesheets": {
+      "empty": "There is nothing to send: enter some time first.",
+      "approval_unavailable": "This can't be sent for approval: no active request type does that here.",
+      "week_in_use": "The first day of the week can't change any more: there are timesheets already.",
+      "own_sheet": "You can't open your own approved timesheet again. Ask somebody else who may."
+    }
+  },
+  "notifications": {
+    "timesheets": {
+      "reopened": {
+        "title": "Timesheet opened again",
+        "body": "Your timesheet {number}, for the week from {week}, was opened again. Correct it, and send it once more.",
+        "preview": "A timesheet was opened again"
+      }
+    }
+  }
+}

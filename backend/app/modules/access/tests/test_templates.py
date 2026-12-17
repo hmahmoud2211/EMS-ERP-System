@@ -57,6 +57,7 @@ ATTENDANCE_VIEW: Final = "attendance.view"
 ATTENDANCE_RECORDS: Final = "attendance.records.manage"
 LEAVE_VIEWS: Final = ("leave.view", "leave.calendar.view")
 LEAVE_REQUESTS: Final = "leave.requests.manage"
+TIMESHEETS_VIEW: Final = "timesheets.view"
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
 RESTRICTED_PROFILE_VIEWS: Final = (
@@ -105,6 +106,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CONTRACTS_VIEW,
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
+            TIMESHEETS_VIEW,
             "audit.view",
             "approvals.requests.view",
             "approvals.workflows.view",
@@ -126,6 +128,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CONTRACTS_VIEW,
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
+            TIMESHEETS_VIEW,
             "audit.view",
             "settings.view",
             "approvals.requests.view",
@@ -145,6 +148,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.view",
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
+            TIMESHEETS_VIEW,
             "approvals.requests.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
@@ -173,6 +177,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "employees.bank_accounts.manage",
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
+            TIMESHEETS_VIEW,
             "attendance.schedules.manage",
             ATTENDANCE_RECORDS,
             "attendance.policies.manage",
@@ -181,6 +186,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             LEAVE_REQUESTS,
             "leave.balances.adjust",
             "leave.documents.view",
+            "timesheets.activities.manage",
+            "timesheets.reopen",
             "audit.view",
             "approvals.workflows.view",
             "approvals.delegations.manage",
@@ -205,6 +212,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CONTRACTS_MANAGE,
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
+            TIMESHEETS_VIEW,
             ATTENDANCE_RECORDS,
             LEAVE_REQUESTS,
             *DOCUMENT_WRITES,
@@ -218,6 +226,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "users.view",
             "organizations.view",
             "employees.directory.view",
+            TIMESHEETS_VIEW,
             "audit.view",
             "approvals.workflows.view",
             COST_CENTERS,
@@ -302,6 +311,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *RESTRICTED_PROFILE_VIEWS,
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
+            TIMESHEETS_VIEW,
             *AUDIT_VIEWS,
             "settings.view",
             "approvals.requests.view",
