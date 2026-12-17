@@ -33,4 +33,13 @@ describe.each(NAMESPACES)('the %s namespace', (namespace) => {
       expect([key, variables(arabic[key] ?? '')]).toEqual([key, variables(text)]);
     }
   });
+
+  // Beside Arabic letters the parts of a date or of two numbers trade places: 2026-01-31 is read
+  // as 31-01-2026, unless it is isolated (U+2066 to U+2069).
+  it('keeps dates and pairs of numbers in their order in Arabic', () => {
+    const open = Object.entries(arabic).filter(([, text]) =>
+      /\d-\d+-\d|\d\.\d+, \d/.test(text.replace(/\u2066[^\u2069]*\u2069/g, '')),
+    );
+    expect(open).toEqual([]);
+  });
 });
