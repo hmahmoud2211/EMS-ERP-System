@@ -12,6 +12,7 @@ import { goBack } from '@/navigation/goBack';
 import { usePermissions } from '@/permissions';
 import { readCalendarDate } from '@/utils/calendarDate';
 import { addDays } from '@/utils/zonedTime';
+import { durationField, durationMinutes } from '@/validation/duration';
 import { withRenamedFields } from '@/validation/renameApiFields';
 
 import { type OvertimeRead, overtimeApi } from '../api/requestsApi';
@@ -19,8 +20,6 @@ import { REQUEST_KINDS } from '../constants/requestKinds';
 import {
   createOvertimeSchema,
   OVERTIME_API_NAMES,
-  overtimeField,
-  overtimeMinutes,
   type OvertimeValues,
 } from '../schemas/requestSchemas';
 import { toOvertimeValues } from '../utils/requestValues';
@@ -34,17 +33,17 @@ function toBody(values: OvertimeValues) {
   return {
     // The schema has checked that there is a day.
     work_date: values.work_date ?? '',
-    minutes: overtimeMinutes(values),
+    minutes: durationMinutes(values),
     reason: values.reason,
     request_type_id: values.request_type_id,
   };
 }
 const send = {
   create: (body: Body, headers?: Record<string, string>) =>
-    withRenamedFields(overtimeApi.create(body, headers), overtimeField),
+    withRenamedFields(overtimeApi.create(body, headers), durationField),
   // A returned one keeps its day and its request type.
   update: (id: string, { minutes, reason, version }: Body & { version: number }) =>
-    withRenamedFields(overtimeApi.act(id, 'resubmit', { minutes, reason, version }), overtimeField),
+    withRenamedFields(overtimeApi.act(id, 'resubmit', { minutes, reason, version }), durationField),
 };
 
 /** Overtime to ask for, on a day to come or one that has passed, or to change once returned. */

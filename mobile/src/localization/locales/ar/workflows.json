@@ -77,7 +77,15 @@
     "requester_department_id": "إدارة مقدم الطلب",
     "request_type": "نوع الطلب",
     "confidentiality": "السرية",
-    "category": "رمز الفئة"
+    "category": "رمز الفئة",
+    "days": "عدد الأيام",
+    "days_ago": "عدد الأيام المنقضية",
+    "days_late": "أيام التأخر",
+    "day_kind": "نوع اليوم",
+    "is_paid": "مدفوعة الأجر",
+    "leave_type_id": "نوع الإجازة",
+    "minutes": "عدد الدقائق",
+    "notice_days": "أيام الإخطار المسبق"
   },
   "choices": {
     "confidentiality": {

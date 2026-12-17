@@ -63,7 +63,13 @@
     "discardTitle": "المغادرة دون حفظ؟",
     "discardMessage": "سيُفقد ما أدخلته هنا.",
     "discard": "مغادرة",
-    "notGiven": "غير محدد"
+    "notGiven": "غير محدد",
+    "duration": {
+      "hours": "ساعات",
+      "minutes": "دقائق",
+      "required": "أدخل المدة.",
+      "tooLong": "اليوم 24 ساعة على الأكثر."
+    }
   },
   "records": {
     "status": {
@@ -115,6 +121,9 @@
       },
       "leave": {
         "request": "طلبات الإجازة"
+      },
+      "timesheets": {
+        "timesheet": "سجلات ساعات العمل"
       }
     }
   },
@@ -478,6 +487,9 @@
     },
     "leave": {
       "title": "الإجازات"
+    },
+    "timesheets": {
+      "title": "سجلات ساعات العمل"
     }
   },
   "values": {
@@ -485,7 +497,8 @@
     "off": "غير مفعّل",
     "yes": "نعم",
     "no": "لا",
-    "range": "{{start}} – {{end}}"
+    "range": "{{start}} – {{end}}",
+    "weekdayDate": "{{weekday}} {{date}}"
   },
   "lifecycle": {
     "draft": "مسودة",

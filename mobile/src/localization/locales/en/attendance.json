@@ -1,6 +1,5 @@
 {
   "today": "Today",
-  "date": "{{weekday}}, {{date}}",
   "hours": "{{start}} – {{end}}",
   "noCheckOut": "no check-out",
   "allEmployees": "All employees",
@@ -136,10 +135,6 @@
     "edit": "Change the overtime request",
     "empty": "No overtime requests",
     "asked": "Overtime",
-    "hours": "Hours",
-    "minutes": "Minutes",
-    "howLong": "Enter how long.",
-    "tooLong": "A day has 24 hours at most.",
     "explained": "What counts in the end is what was approved, as far as you worked it beyond your plan.",
     "extra": "That day you worked {{duration}} beyond your plan."
   },

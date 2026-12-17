@@ -67,6 +67,7 @@ export {
   FormDateRangeField,
   type FormDateRangeFieldProps,
 } from './FormDateRangeField';
+export { FormDuration, type FormDurationProps } from './FormDuration';
 export { FormErrorMessage, type FormErrorMessageProps } from './FormErrorMessage';
 export { FormFieldFrame, type FormFieldFrameProps } from './FormFieldFrame';
 export { FormFileUpload, type FormFileUploadProps } from './FormFileUpload';

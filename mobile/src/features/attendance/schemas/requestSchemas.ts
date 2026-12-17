@@ -2,13 +2,12 @@ import type { TFunction } from 'i18next';
 import type { Path } from 'react-hook-form';
 import { z } from 'zod';
 
-import { toWesternDigits } from '@/localization';
 import { requiredChoice } from '@/validation/choices';
-import { requiredText, wholeNumber } from '@/validation/fields';
+import { durationFields, requireDuration } from '@/validation/duration';
+import { requiredText } from '@/validation/fields';
 
 export const MAX_STAYS = 10;
 const MAX_REASON = 1000;
-const MAX_OVERTIME_HOURS = 24;
 
 const stay = (t: TFunction) =>
   z.object({
@@ -48,31 +47,16 @@ export function correctionField(name: string): string {
   return name.replace(/^(stays\.\d+\.check_(?:in|out))_at$/, '$1');
 }
 
-const minutesOf = (text: string) => Number(toWesternDigits(text.trim()) || 0);
-
-/** A duration typed as hours and minutes, in minutes. */
-export function overtimeMinutes(values: { hours: string; minutes: string }): number {
-  return minutesOf(values.hours) * 60 + minutesOf(values.minutes);
-}
-
 /** Overtime on a day that has passed or is to come. */
 export function createOvertimeSchema(t: TFunction) {
   return z
     .object({
       work_date: requiredChoice(t),
-      hours: wholeNumber(t, 0, MAX_OVERTIME_HOURS, { optional: true }),
-      minutes: wholeNumber(t, 0, 59, { optional: true }),
+      ...durationFields(t),
       reason: requiredText(t, MAX_REASON),
       request_type_id: z.string().nullable(),
     })
-    .superRefine((values, context) => {
-      const total = overtimeMinutes(values);
-      const wrong =
-        total === 0
-          ? t('attendance.overtime.howLong')
-          : total > MAX_OVERTIME_HOURS * 60 && t('attendance.overtime.tooLong');
-      if (wrong) context.addIssue({ code: 'custom', path: ['hours'], message: wrong });
-    });
+    .superRefine(requireDuration(t));
 }
 export type OvertimeValues = z.infer<ReturnType<typeof createOvertimeSchema>>;
 
@@ -82,8 +66,3 @@ export const OVERTIME_API_NAMES: Path<OvertimeValues>[] = [
   'reason',
   'request_type_id',
 ];
-
-/** The API knows only minutes. */
-export function overtimeField(name: string): string {
-  return name === 'minutes' ? 'hours' : name;
-}

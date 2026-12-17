@@ -7,14 +7,13 @@ import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
 import { useListSearch } from '@/hooks/useListSearch';
 import { useStatusFilter } from '@/hooks/useStatusFilter';
 
-import type { ApprovalStatus } from '../api/approvalsApi';
 import { APPROVAL_FILTERS } from '../utils/approvalStatuses';
 
 type View = 'mine' | 'all';
 
 export interface SentRecordItem {
   id: string;
-  status: ApprovalStatus;
+  status: string;
 }
 
 export interface SentRecordTexts {
@@ -37,6 +36,8 @@ export interface SentRecordListOptions<Item extends SentRecordItem> {
   /** A row's words: the employee's name isn't needed among one's own. */
   describe: (item: Item, own: boolean) => SentRecordTexts;
   open: (item: Item) => void;
+  /** The statuses to choose from, where they aren't the engine's own. */
+  statuses?: readonly string[];
   /** Asking for one, under one's own; null when there is nobody to ask. */
   create: { label: string; onPress: () => void } | null;
 }
@@ -48,7 +49,7 @@ export function useSentRecordList<Item extends SentRecordItem>(
 ) {
   const { t } = useTranslation();
   const label = useLifecycleLabel();
-  const { enabled, views, lists, describe, open, create } = options;
+  const { enabled, views, lists, describe, open, create, statuses = APPROVAL_FILTERS } = options;
   const tabs: AppTab<View>[] = [];
   if (views.mine) tabs.push({ value: 'mine', label: t('approvals.records.mine') });
   if (views.all) tabs.push({ value: 'all', label: t('approvals.records.all') });
@@ -57,7 +58,7 @@ export function useSentRecordList<Item extends SentRecordItem>(
   const own = view === 'mine';
   const allowed = enabled && view !== null;
   const search = useListSearch();
-  const status = useStatusFilter<ApprovalStatus>(APPROVAL_FILTERS);
+  const status = useStatusFilter<string>(statuses);
   const list = lists[view ?? 'mine'];
   return {
     allowed,

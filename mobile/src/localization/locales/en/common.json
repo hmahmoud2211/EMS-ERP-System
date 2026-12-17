@@ -63,7 +63,13 @@
     "discardTitle": "Leave without saving?",
     "discardMessage": "What you entered here is lost.",
     "discard": "Leave",
-    "notGiven": "Not given"
+    "notGiven": "Not given",
+    "duration": {
+      "hours": "Hours",
+      "minutes": "Minutes",
+      "required": "Enter how long.",
+      "tooLong": "A day has 24 hours at most."
+    }
   },
   "records": {
     "status": {
@@ -115,6 +121,9 @@
       },
       "leave": {
         "request": "Leave requests"
+      },
+      "timesheets": {
+        "timesheet": "Timesheets"
       }
     }
   },
@@ -478,6 +487,9 @@
     },
     "leave": {
       "title": "Leave"
+    },
+    "timesheets": {
+      "title": "Timesheets"
     }
   },
   "values": {
@@ -485,7 +497,8 @@
     "off": "Off",
     "yes": "Yes",
     "no": "No",
-    "range": "{{start}} – {{end}}"
+    "range": "{{start}} – {{end}}",
+    "weekdayDate": "{{weekday}}, {{date}}"
   },
   "lifecycle": {
     "draft": "Draft",

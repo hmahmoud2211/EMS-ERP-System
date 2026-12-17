@@ -7,14 +7,14 @@ import type { ActionHeaders } from '@/hooks/useActionKey';
 import { useSessionSummary } from '@/hooks/useSessionSummary';
 import { useStepUpMutation } from '@/hooks/useStepUpMutation';
 
-import type { ApprovalStatus } from '../api/approvalsApi';
 import { useApprovalQuery } from './useApprovalQueries';
 
 /** Another module's record that an employee sends for approval, such as leave (D-107). */
 export interface SentRecord {
   id: string;
   version: number;
-  status: ApprovalStatus;
+  /** The engine's, or the module's own, such as a draft. */
+  status: string;
   /** None when nobody was asked: HR entered it, for one. */
   approval: { workflow_instance_id: string } | null;
 }

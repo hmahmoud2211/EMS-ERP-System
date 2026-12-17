@@ -1,8 +1,8 @@
 import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { useDayTitle } from '@/hooks/useDayTitle';
 import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
-import { weekdayOf } from '@/utils/month';
 
 import type { AttendanceDay, Stay } from '../api/attendanceApi';
 import { dayFigures } from '../utils/dayStatus';
@@ -12,13 +12,9 @@ export function useDayText() {
   const { t } = useTranslation();
   const format = useFormatters();
   const name = useLocalizedName();
+  const date = useDayTitle();
   return useMemo(() => {
     const hours = (start: string, end: string) => t('attendance.hours', { start, end });
-    const date = (value: string) =>
-      t('attendance.date', {
-        weekday: format.weekday(weekdayOf(value), 'short'),
-        date: format.calendarDate(value),
-      });
     const plan = (day: AttendanceDay): string => {
       const { work, holiday, time_off: timeOff } = day;
       const leave = timeOff && t(`attendance.plan.leave.${timeOff}`);
@@ -64,5 +60,5 @@ export function useDayText() {
         ]);
       },
     };
-  }, [t, format, name]);
+  }, [t, format, name, date]);
 }

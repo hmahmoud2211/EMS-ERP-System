@@ -1,3 +1,4 @@
+import { toDuration } from '@/validation/duration';
 import { instantOf, wallTimeOf } from '@/utils/zonedTime';
 
 import type { AttendanceDay, Stay } from '../api/attendanceApi';
@@ -66,11 +67,9 @@ export function toCorrectedStays(
 }
 
 export function toOvertimeValues(request: OvertimeRead): OvertimeValues {
-  const minutes = request.minutes % 60;
   return {
     work_date: request.work_date,
-    hours: String((request.minutes - minutes) / 60),
-    minutes: String(minutes),
+    ...toDuration(request.minutes),
     reason: request.reason,
     request_type_id: null,
   };

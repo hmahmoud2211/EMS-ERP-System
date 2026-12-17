@@ -77,7 +77,15 @@
     "requester_department_id": "Requester’s department",
     "request_type": "Request type",
     "confidentiality": "Confidentiality",
-    "category": "Category code"
+    "category": "Category code",
+    "days": "Days",
+    "days_ago": "Days since then",
+    "days_late": "Days late",
+    "day_kind": "Kind of day",
+    "is_paid": "Paid",
+    "leave_type_id": "Type of leave",
+    "minutes": "Minutes",
+    "notice_days": "Days of notice"
   },
   "choices": {
     "confidentiality": {
