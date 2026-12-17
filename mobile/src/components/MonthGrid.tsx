@@ -1,22 +1,25 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { AppText, PeriodSwitcher } from '@/components';
+import type { MonthWeeks } from '@/hooks/useMonthWeeks';
 import { useFormatters } from '@/localization';
 import { createStyles } from '@/theme';
-
-import type { useMonth } from '../hooks/useMonth';
 import { monthOf, WEEKDAYS } from '@/utils/month';
-import { MonthDay } from './MonthDay';
+
+import { AppText } from './AppText';
+import { MonthDay, type MonthDayLook } from './MonthDay';
+import { PeriodSwitcher } from './PeriodSwitcher';
 
 export interface MonthGridProps {
-  grid: ReturnType<typeof useMonth>;
+  /** From `useMonthWeeks`: the month shown, its weeks, and how to turn to another. */
+  grid: MonthWeeks;
   /** The chosen day. */
   day: string;
+  lookOf: (date: string) => MonthDayLook;
 }
 
 /** A month as a table of days, with the arrows to the one before and after. */
-export function MonthGrid({ grid, day }: MonthGridProps) {
+export function MonthGrid({ grid, day, lookOf }: MonthGridProps) {
   const { t } = useTranslation();
   const format = useFormatters();
   const styles = useStyles();
@@ -49,8 +52,7 @@ export function MonthGrid({ grid, day }: MonthGridProps) {
             <MonthDay
               key={date}
               date={date}
-              count={grid.planned.get(date)?.length ?? 0}
-              kind={grid.kinds.get(date)}
+              look={lookOf(date)}
               selected={date === day}
               today={date === grid.today}
               outside={monthOf(date) !== grid.month}

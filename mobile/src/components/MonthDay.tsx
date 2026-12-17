@@ -1,18 +1,25 @@
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { AppText } from '@/components';
-import { useFormatters, useLocalizedName } from '@/localization';
+import { useFormatters } from '@/localization';
 import { createStyles } from '@/theme';
 
-import type { CalendarDay } from '../api/calendarApi';
+import { AppText } from './AppText';
+
+/** What a day of a month shows beside its number. */
+export interface MonthDayLook {
+  /** A dot: something is on that day. */
+  marked: boolean;
+  /** Shaded: nobody works. */
+  off: boolean;
+  holiday: boolean;
+  /** Read out after the date, translated: the holiday's name, or how many events. */
+  notes: readonly string[];
+}
 
 export interface MonthDayProps {
   date: string;
-  /** How many events are on it. */
-  count: number;
-  /** What the day is in the work calendar, once known. */
-  kind: CalendarDay | undefined;
+  look: MonthDayLook;
   selected: boolean;
   today: boolean;
   /** A neighbouring month's day, filling the week. */
@@ -21,19 +28,12 @@ export interface MonthDayProps {
 }
 
 /** One day of a month: its number, shaded when nobody works, with a dot when something is on. */
-export function MonthDay({ date, count, kind, selected, today, outside, onPress }: MonthDayProps) {
+export function MonthDay({ date, look, selected, today, outside, onPress }: MonthDayProps) {
   const { t } = useTranslation();
   const format = useFormatters();
-  const name = useLocalizedName();
   const styles = useStyles();
-  const holiday = kind?.holiday;
-  const off = kind?.kind === 'day_off' || kind?.kind === 'holiday';
-  const label = [
-    format.calendarDate(date, 'long'),
-    today && t('calendar.today'),
-    holiday ? name(holiday.name_en, holiday.name_ar) : off && t('calendar.dayOff'),
-    count > 0 && t('calendar.eventCount', { count }),
-  ];
+  const { marked, off, holiday, notes } = look;
+  const label = [format.calendarDate(date, 'long'), today && t('calendar.today'), ...notes];
   return (
     <Pressable
       onPress={onPress}
@@ -49,7 +49,7 @@ export function MonthDay({ date, count, kind, selected, today, outside, onPress 
       >
         {format.number(Number(date.slice(8)))}
       </AppText>
-      <View style={[styles.dot, count > 0 && (selected ? styles.dotSelected : styles.dotShown)]} />
+      <View style={[styles.dot, marked && (selected ? styles.dotSelected : styles.dotShown)]} />
     </Pressable>
   );
 }

@@ -89,6 +89,8 @@ export { ListItem, type ListItemProps } from './ListItem';
 export { ListScreen, type ListScreenProps } from './ListScreen';
 export { ListSeparator } from './ListSeparator';
 export { LtrText, type LtrTextProps } from './LtrText';
+export type { MonthDayLook } from './MonthDay';
+export { MonthList, type MonthListProps } from './MonthList';
 export { MultiSelectField, type MultiSelectFieldProps } from './MultiSelectField';
 export { NoticeCard, type NoticeCardProps, type NoticeTone } from './NoticeCard';
 export { PeriodSwitcher, type PeriodSwitcherProps } from './PeriodSwitcher';

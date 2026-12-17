@@ -1,3 +1,4 @@
+export { useDayLooks } from './hooks/useDayLooks';
 export { CalendarScreen } from './screens/CalendarScreen';
 export { EventFormScreen } from './screens/EventFormScreen';
 export { EventScreen } from './screens/EventScreen';
