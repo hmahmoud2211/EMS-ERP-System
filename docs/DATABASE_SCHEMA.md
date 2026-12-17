@@ -1374,8 +1374,8 @@ erDiagram
   employees ||--o{ attendance_records : "one a day"
   employees ||--o{ attendance_corrections : asks_for
   employees ||--o{ overtime_requests : asks_for
-  employees ||--o{ timesheets : submits
-  timesheets ||--|{ timesheet_entries : contains
+  employees ||--o{ timesheets : "one a week"
+  timesheets ||--o{ timesheet_entries : contains
 
   employment_types {
     uuid id PK
@@ -1799,12 +1799,67 @@ erDiagram
 - `leave_days` is what the request came to when it was last counted. Attendance keeps its own copy of the days somebody is excused from.
 - `leave_settings` has a row only once the organization chooses a month, or the job completes a year.
 
+**Timesheets**
+
+```mermaid
+erDiagram
+  employees ||--o{ timesheets : "one a week"
+  timesheets ||--o{ timesheet_entries : contains
+  activity_codes ||--o{ timesheet_entries : "spent on"
+  cost_centers |o--o{ timesheet_entries : "charged to"
+  organizations ||--o| timesheet_settings : counts_by
+
+  activity_codes {
+    uuid id PK
+    uuid organization_id FK
+    varchar code UK
+    varchar name_en
+    varchar name_ar
+    varchar status
+    int version
+  }
+  timesheets {
+    uuid id PK
+    uuid organization_id FK
+    varchar number UK "from the first time it is sent"
+    uuid employee_id FK
+    date week_starts_on
+    varchar status "draft, in_review, returned, rejected, approved"
+    timestamptz decided_at
+    varchar reopen_reason "until it is sent once more"
+    int version
+  }
+  timesheet_entries {
+    uuid timesheet_id PK
+    smallint position PK
+    uuid organization_id FK
+    date work_date
+    uuid activity_code_id FK
+    uuid cost_center_id FK "null: the employee's department's"
+    smallint minutes
+    varchar note
+  }
+  timesheet_settings {
+    uuid id PK
+    uuid organization_id FK "one row"
+    smallint week_start "ISO weekday, 7 until chosen"
+  }
+```
+
+**As built (P3-10, D-109; migration `3f16b5ede9e3`):**
+
+- The four tables above. All but the entries have the authorship columns. Every reference includes `organization_id`.
+- **A week has one sheet:** unique on the organization, the employee, and `week_starts_on`.
+- A sheet without a number is a draft (`ck_timesheets_number_once_sent`). One with a number can be a draft again.
+- An entry is at least a minute and at most a day. That a day's entries come to no more than 24 hours is the service's rule.
+- Entries go with their sheet. An activity code or a cost center that an entry names can't be deleted.
+- `project_id` and `task_id` join the entries in Phase 5 (Q-015).
+
 Still proposed:
 
 | Entity | Key fields and rules |
 |---|---|
 | Assigned assets | A view over `asset_assignments` (Phase 8) |
-| `timesheets`, `timesheet_entries` | A weekly sheet with entries per day carrying an activity code or cost center. `project_id` and `task_id` are added in Phase 5 (Q-015). Approval through the workflow engine. |
 
 ## 16. Payroll (Phase 7)
 

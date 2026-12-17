@@ -2290,6 +2290,53 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Everyone has the module,** as with attendance (D-106): `leave` needs no permission to open.
 
+### D-109 · 2026-12-17 · Accepted — Timesheets: one sheet a week (P3-10)
+
+**Context.** Requirements §10 ask for weekly timesheets that record time against activities, cost centers, projects, and tasks, with approval. Projects come in Phase 5, so for now an entry has an activity code and, if it matters, a cost center (Q-015).
+
+**The week**
+
+- An employee has one sheet for each week. It begins when they save their first entry, and it stays the only one, whatever becomes of it.
+- The organization chooses the day its weeks begin, Sunday until it does. The day is fixed once there is a sheet, because another one would cut through its week.
+- A week is asked for by any of its days, so the app never has to work out where a week begins.
+
+**The entries**
+
+- An entry is a day, an activity, some minutes, and optionally a cost center and a note. No cost center means the employee's own department's.
+- Minutes are whole. A day has at most 24 hours over all its entries, and a week at most 100 entries.
+- Time can be entered up to today, by the organization's clock, and only for days the person works here. There is no limit on how late a week can be filled in. The workflow and the approver see how late it is instead.
+- Activity codes are the organization's own, and everybody can read them. One that a sheet uses can't be deleted, only deactivated. Sheets that have it keep it.
+
+**Saving**
+
+- A save replaces the whole week. It names the version it was based on, and a week that changed elsewhere since gives `409 version_conflict`.
+- **Saving the same entries again changes nothing and is never a conflict,** whatever the version. A draft kept on a device may arrive late, or twice when the answer was lost.
+- Only entries that changed are written, so the audit trail says what did.
+
+**Approval**
+
+- A sheet goes through the approval engine with the facts `minutes` and `days_late`. It gets its number, `TSH-2026-00001`, the first time it is sent, and keeps it.
+- A returned sheet goes back to whoever returned it. A rejected one can be corrected and sent as well, in a new approval: the week still needs a sheet, and has no other. A withdrawn one is a draft again.
+- **An approved sheet is opened again only by somebody else,** who holds `timesheets.reopen`, and with a reason. It becomes a draft, and needs a new approval. The employee is told, without the reason, which is in the app. Payroll will read approved sheets only (Phase 7).
+
+**Who sees what**
+
+- **A draft is its employee's alone.** Nobody else can open it or see that it exists. The team's board says only that the week wasn't sent.
+- A sheet that was sent is read by its employee, by holders of `timesheets.view` in reach, and by whoever is asked to approve it while they are.
+
+**Order of locks:** the approval, then the employee's sheets, then the week's first day.
+
+**Not built, and why**
+
+- **Comparing hours with attendance.** The API doesn't. Somebody can work at a client's without checking in, so a difference isn't an error. The app can show both.
+- **Filling in somebody else's sheet,** for workers without an account. Who does it is for the owner to decide (asked at the Phase 3 gate).
+- **Reminders** for weeks that weren't sent. The board shows who they are.
+- **`timesheets.export`** comes with the export service (Phase 10).
+
+**Why:** one sheet a week, replaced as a whole, is what a person fills in and what an approver reads. It also makes offline drafts simple: the last one saved is the whole truth.
+
+**Shared code it added:** an employee's request of any module may have statuses of its own (`decided_request`, `EmployeeRequestService`), and the list of employees can leave some out (`employed_page`).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

@@ -98,7 +98,7 @@ flowchart LR
 | # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
 |---|---|---|---|---|---|---|
 | D1 | Onboard (HR): create the employee record with placement and direct manager, the restricted personal details, and the contract (from a candidate in Phase 9, with no re-entry) | employees | `employees.create`, `employees.contracts.manage`; `employees.personal_details.manage` for the details | Employee `active`, with a contract in force from its first day | Tx. Unique `employee_code`. Contracts never overlap. Idem key. | Event `employees.employee.onboarded` (asset custody, accounts, …) |
-| D2 | Attendance, leave, overtime, and timesheets are approved over the period | attendance, leave, timesheets | Employee self-service plus the manager through workflows. HR can also enter attendance and leave for somebody else (`attendance.records.manage`, `leave.requests.manage`) | Records `approved`. Approved leave comes off the balance, and attendance no longer expects the employee (D-107) | Tx per record | — |
+| D2 | Attendance, leave, overtime, and timesheets are approved over the period | attendance, leave, timesheets | Employee self-service plus the manager through workflows. HR can also enter attendance and leave for somebody else (`attendance.records.manage`, `leave.requests.manage`) | Records `approved`. Approved leave comes off the balance, and attendance no longer expects the employee (D-107). Payroll reads approved timesheets only (D-109) | Tx per record | — |
 | D3 | Open the period and calculate | payroll | `payroll.runs.prepare` | Run `draft → calculated`. Inputs are **snapshotted**. | Tx. Unique run per `(organization, period, run_type)` | Uses only the **validated, effective-dated** rule versions (requirements §10, Q-004) |
 | D4 | Review | payroll | `payroll.runs.review` (**SoD-04**) | `reviewed`, or `returned` back to the preparer | Tx | — |
 | D5 | Approve | payroll → approvals | `payroll.runs.approve` (step-up, **SoD-04**) | `approved`. Payslips become **immutable**. | Tx | Employees notified that payslips are available (generic text only) |
@@ -155,6 +155,7 @@ Ticket lifecycle (requirements §17): `open → assigned → in_progress → wai
 | Journal entry | `draft → posted → reversed`. A reversal creates a new linked entry. |
 | Payroll run | `draft → calculated → reviewed → approved → payment_authorized → paid → posted`. Any step may return to `draft` before approval. |
 | Leave request | `in_review → approved / rejected / returned / cancelled`; a returned one is sent again. Leave that HR enters is `approved` at once. Approved leave becomes `cancelled` when the employee takes it back before it begins, or HR later on. The ledger gives the days back (D-107). |
+| Timesheet | `draft → in_review → approved / returned / rejected`. One for each week, so it is never a dead end: a returned or rejected one is corrected and sent again, and a withdrawn one is a `draft` again. An approved one becomes a `draft` only when somebody else opens it again, with a reason (D-109). |
 | Service ticket | §6 |
 | Document (DMS) | `draft → pending_approval → approved → archived`. A new version re-enters approval if its folder requires it. |
 

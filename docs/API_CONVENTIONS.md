@@ -59,7 +59,7 @@ A status field is **never** changed through `PATCH`. Status changes only happen 
 | `POST` (collection) | Create | `201`, with the created resource and a `Location` header |
 | `POST` (action) | State transition or command | `200` with the updated resource, or `202` for async jobs |
 | `PATCH` | Partial update. An omitted field is unchanged; `null` clears a nullable field. `null` for a field that can't be cleared is `422`, field code `required` (D-056). | `200` with the updated resource |
-| `PUT` | Replace a singleton settings document, such as user preferences | `200` |
+| `PUT` | Replace a singleton settings document, such as user preferences, or all of one's own week (`PUT /me/timesheet-weeks/{day}`, D-109). The week carries its `version`, as a `PATCH` does, and the same content again changes nothing. | `200` |
 | `DELETE` | Delete or soft-delete, where business rules allow it | `204` |
 
 | Status | Meaning |

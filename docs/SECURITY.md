@@ -537,6 +537,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - Everyone else who sees leave gets the kind and the days, without them. Lists never carry them, and nobody can search by them.
   - The audit trail records that a reason changed, and never its text. Notifications don't name the type of leave.
   - The team's calendar shows who is away, and neither the type nor the reason.
+- **Timesheets** that weren't sent are their employee's alone (P3-10, D-109). Nobody else can open a draft or learn that there is one. The notification that a sheet was opened again doesn't say why.
 - **Minimization and access:**
   - Employees can view their own personal data.
   - Retention policies are configurable for each data class (Rule §13).

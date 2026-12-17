@@ -2,6 +2,23 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-10, timesheets (API)
+
+On branch `feature/timesheets` (D-109). The API only: the screens come with P3-11. Timesheets stay off until they are switched on for an organization.
+
+### Added
+
+- **Activity codes,** the organization's own words for what time is spent on.
+- **A sheet for each week,** saved as a whole: which day, on what, how long, and for which cost center. The organization chooses the day its weeks begin.
+- **Approval** through the approval engine. A returned or rejected sheet can be corrected and sent again, and one can be withdrawn.
+- **Opening an approved sheet again,** by somebody else and with a reason. The employee is told.
+- **The board** of who sent a week and who didn't. Drafts stay private.
+- Saving the same week twice changes nothing, so drafts kept on a device can arrive late.
+
+### Changed
+
+- An employee's request of any module can have statuses of its own.
+
 ## 2026-12-17: P3-09, the leave screens
 
 On branch `feature/leave-screens` (D-108). No change of the API. Leave stays off until it is switched on for an organization.
