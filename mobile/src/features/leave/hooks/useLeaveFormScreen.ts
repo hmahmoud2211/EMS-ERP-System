@@ -104,7 +104,7 @@ export function useLeaveFormScreen() {
     preview: asked ? preview : null,
     documentsHelper:
       after === null ? undefined : t('leave.documents.after', { days: format.days(`${after}`) }),
-    types: useRequestTypeChoice(LEAVE_REQUEST, allowed && !editing),
+    types: useRequestTypeChoice(LEAVE_REQUEST, allowed && !editing).options,
     nothingToAsk: account.data !== undefined && types.length === 0,
   };
 }

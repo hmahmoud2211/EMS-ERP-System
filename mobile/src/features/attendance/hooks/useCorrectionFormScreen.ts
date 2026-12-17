@@ -44,7 +44,7 @@ export function useCorrectionFormScreen() {
   const returned = corrections.useOne(correctionId, allowed && editing);
   const date = readCalendarDate(params.date);
   const days = useAttendanceDaysQuery(employeeId, date, date, allowed && !editing && date !== '');
-  const types = useRequestTypeChoice(
+  const { options: types } = useRequestTypeChoice(
     REQUEST_KINDS.corrections.entityType,
     allowed && !entry && !editing,
   );

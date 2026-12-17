@@ -95,6 +95,6 @@ export function useOvertimeFormScreen() {
     editing,
     latest: addDays(today, DAYS_AHEAD),
     extra: extra > 0 ? t('attendance.overtime.extra', { duration: format.duration(extra) }) : null,
-    types: useRequestTypeChoice(REQUEST_KINDS.overtime.entityType, allowed && !editing),
+    types: useRequestTypeChoice(REQUEST_KINDS.overtime.entityType, allowed && !editing).options,
   };
 }

@@ -34,8 +34,8 @@ export interface SentRecordOptions {
   withdraw: (withdrawal: Withdrawal, headers: ActionHeaders) => Promise<unknown>;
   /** Everything the withdrawal changes, the approval included. */
   refresh: readonly QueryKey[];
-  /** Opens the form of one that was returned. */
-  onChange: (id: string) => void;
+  /** Opens the form of one that was returned; none where it is changed on the page itself. */
+  onChange?: (id: string) => void;
 }
 
 /**
@@ -56,7 +56,7 @@ export function useSentRecord({ record, withdraw, refresh, onChange }: SentRecor
   const items: ActionItem[] = [];
   if (record && approval && approval.requester?.id === userId) {
     const returned = record.status === 'returned';
-    if (returned) {
+    if (returned && onChange) {
       items.push({
         key: 'edit',
         label: t('approvals.records.change'),
