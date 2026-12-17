@@ -243,7 +243,22 @@ Everyone who is an employee has the module, for their own leave. The rest of its
 | Leave policies | `/leave/policies` (`/new`, `/[leavePolicyId]`) | L, F | `leave.view` / `leave.policies.manage` |
 | Leave settings | `/leave/settings` | F | `leave.view` / `leave.policies.manage` |
 
-**Phase 3 so far:** 78 new route files, for 229 in all, with 4 layouts.
+### Timesheets (P3-11, D-110)
+
+Everyone who is an employee has the module, for their own weeks. The rest of its home appears by permission.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Timesheets, with this week | `/timesheets` | S | Self |
+| A week of one's own. Works offline. | `/timesheets/weeks/[day]` | S | Self |
+| Add time, or change it. Works offline. | `/timesheets/weeks/[day]/entries/new`, `/entries/[position]` | F | Self. Another cost center: also `organizations.view`. |
+| Timesheets so far | `/timesheets/list` | L | Self: one's own. Everyone's: `timesheets.view`. |
+| A timesheet | `/timesheets/[timesheetId]` | D | Self, whoever is asked to approve it, or `timesheets.view`. Opening it again: `timesheets.reopen`, never one's own. |
+| Who has sent theirs | `/timesheets/board` | L | `timesheets.view` |
+| Activities | `/timesheets/activities` (`/new`, `/[activityCodeId]`) | L, F | `timesheets.view` / `timesheets.activities.manage` |
+| The weeks' first day | `/timesheets/settings` | F | `timesheets.view` / `timesheets.activities.manage` |
+
+**Phase 3 so far:** 89 new route files, for 240 in all, with 4 layouts.
 
 ### To Come
 
@@ -251,7 +266,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 3 | `timesheets` | **My week** (S), day entry, timesheet history | Approval (G) | Draft timesheets |
 | 3 | `employee_services` | Self-service hub (S), service catalogue | Document, equipment, and IT requests (G) | — |
 | 3 | `communication` | Announcements list, detail, compose | — | — |
 | 4 | `crm` | Customers (L, D, F), contacts, leads (L, D, F), **opportunity Kanban** (S), opportunity list and calendar, opportunity detail with activities, pipeline stage admin | Documents | — |

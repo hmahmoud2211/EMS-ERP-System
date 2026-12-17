@@ -2337,6 +2337,36 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Shared code it added:** an employee's request of any module may have statuses of its own (`decided_request`, `EmployeeRequestService`), and the list of employees can leave some out (`employed_page`).
 
+### D-110 · 2026-12-17 · Accepted — The timesheet screens (P3-11)
+
+**Context.** The screens for D-109: one's own week and its entries, what was sent before, the team's board, and the set-up. Draft timesheets are one of the two workflows that Phase 3 approves for work without a network (Rule §21, D-105).
+
+**One's own week**
+
+- A week is shown by its days, each with its entries. Days to come aren't shown until they begin, because nothing can be entered for them.
+- An entry opens by its place in the week. If the week changed meanwhile and the entry isn't in it any more, the app says so and changes nothing.
+- **How long somebody was at work is shown under each day,** where attendance is switched on. It is there to compare with, and nothing depends on it (D-109). On somebody else's sheet it needs `attendance.view`.
+- A day's 24 hours are checked on the device, so a mistake shows before the week is sent. The API checks them again.
+- Only whoever sees the organization's structure is asked for a cost center.
+
+**Without a network**
+
+- **Each change sends the whole week, and a later draft takes the place of one that still waits.** Only the last one goes out. An earlier draft is dropped once the later one is stored, so nothing is lost in between.
+- A draft made while an earlier one was on its way is based on the version that came of it, so one's own two changes are never a conflict.
+- The weeks that were opened, and the activities, are kept on the device for 7 days. A week that was never opened begins on the same weekday as those that were, and is taken as empty. If it wasn't, the API answers with a conflict, and nothing is overwritten.
+- **If the week was changed elsewhere, the user decides first,** under "Changes to send". Until then the week shows what the API has and can't be changed.
+- A week can't be sent for approval while it is only on the device. The approver must see what the employee sees.
+
+**Sending.** Before the week is over, the app asks first, because nothing can be added while somebody decides. The button waits until it is known whether there is a kind of request to choose.
+
+**The team.** The board opens on the week that has just ended, the one that is due. The app offers to open an approved sheet again only to whoever may, and never for their own.
+
+**The set-up.** The first day of the week can be changed only until there is a timesheet. The screen says so.
+
+**Everyone has the module,** as with attendance and leave: `timesheets` needs no permission to open.
+
+**Shared code it added:** `FormDuration` with its schema, which overtime uses too; a day's title; `useAttendedMinutes` of attendance; and in the queue, changes that replace each other, answers that update the screen, and reading a record again when the API says that it changed (COMPONENT_LIBRARY).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

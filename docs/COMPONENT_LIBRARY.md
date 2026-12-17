@@ -466,6 +466,18 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 | `label` | `string` | Translated |
 | `required`, `helper`, `disabled` | | |
 
+### FormDuration
+
+**Purpose:** a length of time, typed as hours and minutes side by side, such as overtime or an entry of a timesheet (P3-11). The form has the fields `hours` and `minutes`. In the schema, `durationFields(t)` adds them and `requireDuration(t)` checks them together: more than nothing, and at most a day. `durationMinutes` and `toDuration` (`@/validation/duration`) turn them into the API's minutes and back, and `durationField` puts the API's error about `minutes` on the hours.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `control` | `Control<Values>` | Of a form with `hours` and `minutes` |
+
+```tsx
+<FormDuration control={control} />
+```
+
 ### FormSection
 
 **Purpose:** a group of fields in a longer form: a `SectionHeader`, when it has a title, over its children.
@@ -767,6 +779,8 @@ With changes that wait or weren't accepted, it says how many, and pressing it op
 
 The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanStack Query when the network comes and goes. `useIsOnline()` reads that state. Unknown reachability counts as online: only a known loss is offline. Reads pause offline and resume on reconnecting. Writes fail at once with the network error instead of being held (D-081), except those of an approved offline workflow, which are sent with `sendOrKeep` (`@/offline`, D-105). `useWaitingChanges(lane)` gives a screen those of its own that haven't arrived, so that it can show them as done and say that they wait (P3-07).
 
+**A record that is saved whole** is sent with `PUT`, and a later change of it takes the place of one that still waits (P3-11). `sendOrKeep` takes three more things for it: `answers`, the queries whose new data is the API's answer; `shown`, what the screen shows until then; and `about`, the date it is about, for the list of changes. `useKeptChange(lane, path)` gives the last change that waits, and one the user still has to decide about. After a `409`, the record is read again by itself.
+
 ### NoticeCard
 
 **Purpose:** something the user should know or do, inside a screen: a status tone with an icon, a heading, the message, and at most one action. Home and Two-step verification use it while the role needs MFA; the recovery codes use it to say they are shown once.
@@ -949,7 +963,8 @@ For a module's own records that an employee sends and somebody decides, such as 
 
 - **`SentRecordList`** is the whole list screen: one's own and everybody's as tabs, the search, the status filter, and each record with where it stands. The module gives the two lists, what a row says, and where it leads.
 - **`useSentRecord({ record, withdraw, refresh, onChange })`** with **`SentRecordOutcome`** is the end of a record's page: who decides, what happened, changing one that was returned, and withdrawing it. `more` adds the module's own actions.
-- **`useRequestTypeChoice(entityType, needed)`** with **`RequestTypeField`** asks for the request type only when the organization has several.
+- **`useRequestTypeChoice(entityType, needed)`** with **`RequestTypeField`** asks for the request type only when the organization has several. `isLoading` says that this isn't known yet, for a page that sends with one press.
+- A record can have statuses of its own (`statuses` of the list), and can be changed on its page itself: then `useSentRecord` gets no `onChange` (P3-11).
 - `RECORD_TEXT_MAX` is the longest reason or comment that such a record keeps.
 
 In tests, `@tests/utils/approvals` has an approval in each status (`syntheticApproval`).
@@ -960,3 +975,5 @@ In tests, `@tests/utils/approvals` has an approval in each status (`syntheticApp
 - **`useMonthNames()`** (`@/localization`) gives the twelve months' names, such as for choosing one.
 - **`plainDecimal` and `isZeroDecimal`** (`@/utils/decimals`) read the API's decimals as text, without making floats of them.
 - **`DepartmentPicker`** and **`useDepartmentFilter`** narrow a list to a department.
+- **`useDayTitle()`** (`@/hooks`) names a day with its weekday, "Sun, 6 Dec 2026", where a row stands for a day (P3-11).
+- **`useAttendedMinutes(employeeId, first, last)`** (`@/features/attendance`) says how long somebody was at work on each day of a period, for another module to show beside its own figures (P3-11).

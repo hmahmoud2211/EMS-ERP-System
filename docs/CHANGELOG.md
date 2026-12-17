@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-11, the timesheet screens
+
+On branch `feature/timesheet-screens` (D-110). No change of the API. Timesheets stay off until they are switched on for an organization.
+
+### Added
+
+- **My week:** what each day's time went into, beside how long one was at work. Entries are added, changed, and removed.
+- **Without a network,** the week is kept on the device and sent later. Only the last draft goes out. If the week was changed elsewhere, the user decides which one stays.
+- **Sending a week** for approval, withdrawing it, and correcting one that was returned or rejected.
+- **What was sent before,** one's own and the team's.
+- **The team:** who has sent a week and who hasn't, and opening an approved sheet again.
+- **Set-up:** the activities, and the day a week begins.
+
+### Changed
+
+- When the API says that a record was changed elsewhere, the app reads it again by itself, for every offline change.
+- Typing a length of time is a shared field, which overtime uses as well.
+- Notifications and requests about timesheets open them.
+
 ## 2026-12-17: P3-10, timesheets (API)
 
 On branch `feature/timesheets` (D-109). The API only: the screens come with P3-11. Timesheets stay off until they are switched on for an organization.
