@@ -45,8 +45,9 @@ class FileDownloads:
     async def _may_read(self, file: StoredFile) -> bool:
         if file.entity_type is None or file.entity_id is None:
             return file.uploaded_by_id == self.member.principal.user_id
-        may_read = self.registry.owners.get(file.entity_type)
-        return may_read is not None and await may_read(self.session, self.member, file.entity_id)
+        return await self.registry.may_read(
+            self.session, self.member, file.entity_type, file.entity_id
+        )
 
     async def url(self, file_id: uuid.UUID) -> Download:
         """`409 conflict` unless the file is available."""

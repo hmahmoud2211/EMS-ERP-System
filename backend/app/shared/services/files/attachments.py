@@ -6,6 +6,7 @@ up is `released`: nobody can read it any more, and the cleanup job deletes it.
 """
 
 import uuid
+from collections import defaultdict
 from collections.abc import Collection
 from dataclasses import dataclass
 
@@ -33,6 +34,25 @@ async def files_of(session: AsyncSession, owner: FileOwner) -> list[StoredFile]:
         StoredFile.entity_id == owner.entity_id,
     )
     return list((await session.execute(statement.order_by(StoredFile.id))).scalars())
+
+
+async def files_of_each(
+    session: AsyncSession, owners: Collection[FileOwner]
+) -> dict[uuid.UUID, list[StoredFile]]:
+    """The files of several records of one type in one organization, by the record's id."""
+    if not owners:
+        return {}
+    [(organization_id, entity_type)] = {(each.organization_id, each.entity_type) for each in owners}
+    statement = select(StoredFile).where(
+        StoredFile.organization_id == organization_id,
+        StoredFile.entity_type == entity_type,
+        StoredFile.entity_id.in_([each.entity_id for each in owners]),
+    )
+    files = defaultdict(list)
+    for file in (await session.execute(statement.order_by(StoredFile.id))).scalars():
+        if file.entity_id is not None:
+            files[file.entity_id].append(file)
+    return files
 
 
 async def files_by_id(

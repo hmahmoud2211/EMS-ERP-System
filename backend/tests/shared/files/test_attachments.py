@@ -3,7 +3,14 @@
 import uuid
 
 from app.shared.models.files import FileStatus
-from app.shared.services.files.attachments import attach, files_by_id, files_of, release
+from app.shared.services.files.attachments import (
+    FileOwner,
+    attach,
+    files_by_id,
+    files_of,
+    files_of_each,
+    release,
+)
 from tests.shared.files.conftest import OTHER_PURPOSE, PURPOSE, FileDesk
 
 
@@ -17,6 +24,21 @@ async def test_the_uploader_gives_a_file_to_one_record(desk: FileDesk) -> None:
     assert {file.id for file in await files_of(desk.session, owner)} == ids
     taken = await attach(desk.session, desk.owner(), ids, uploaded_by=desk.user_id, purpose=PURPOSE)
     assert taken == frozenset()
+
+
+async def test_the_files_of_several_records_at_once(desk: FileDesk) -> None:
+    first, second, other = [await desk.stored() for _ in range(3)]
+    one, none = desk.owner(), desk.owner()
+    namesake = FileOwner(desk.organization_id, "probes.other", one.entity_id)
+    for owner, ids in ((one, [first.id, second.id]), (namesake, [other.id])):
+        await attach(desk.session, owner, ids, uploaded_by=desk.user_id, purpose=PURPOSE)
+    await desk.session.commit()
+    found = await files_of_each(desk.session, [one, none])
+    assert {key: [file.id for file in files] for key, files in found.items()} == {
+        one.entity_id: [first.id, second.id]
+    }
+    assert found[none.entity_id] == []
+    assert await files_of_each(desk.session, []) == {}
 
 
 async def test_another_editor_keeps_what_the_record_has(desk: FileDesk) -> None:

@@ -6,11 +6,13 @@ from datetime import UTC, datetime, timedelta
 import httpx
 import pytest
 from sqlalchemy import select
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError, ErrorCode
+from app.core.permissions import Member
 from app.shared.models.files import FileDownload, StoredFile
 from app.shared.services.files.attachments import FileOwner, attach, release
-from tests.shared.files.conftest import PURPOSE, FileDesk
+from tests.shared.files.conftest import PURPOSE, RECORD, FileDesk
 from tests.support.files import PDF_BYTES
 
 
@@ -48,6 +50,24 @@ async def test_a_records_rules_decide_even_for_the_uploader(desk: FileDesk) -> N
     assert (await desk.downloads(desk.other_id).url(file.id)).url
     elsewhere = {"user_id": desk.other_id, "organization_id": uuid.uuid7()}
     assert await _refused(desk, file.id, **elsewhere) == ErrorCode.NOT_FOUND
+
+
+async def test_another_module_lets_its_own_people_read_them_too(desk: FileDesk) -> None:
+    """Those who go on with a record, such as whoever does what a request asked for (D-111)."""
+    file = await _attached(desk)
+    doing: set[uuid.UUID] = set()
+
+    async def may_do(_: AsyncSession, member: Member, entity_id: uuid.UUID) -> bool:
+        return entity_id == file.entity_id and member.principal.user_id in doing
+
+    desk.registry.add_reader(RECORD, may_do)
+    assert await _refused(desk, file.id, user_id=desk.other_id) == ErrorCode.NOT_FOUND
+    doing.add(desk.other_id)
+    assert (await desk.downloads(desk.other_id).url(file.id)).url
+    assert await _refused(desk, file.id) == ErrorCode.NOT_FOUND
+    assert file.entity_id is not None
+    desk.readable[desk.user_id] = {file.entity_id}  # Its own module's people still read it.
+    assert (await desk.downloads().url(file.id)).url
 
 
 async def test_nobody_reads_the_files_of_an_unknown_record_type(desk: FileDesk) -> None:

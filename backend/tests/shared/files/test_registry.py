@@ -54,6 +54,15 @@ def test_each_module_registers_its_own_once() -> None:
         registry.add_owner("other", "probes.other", _nobody)
 
 
+def test_only_a_record_with_an_owner_gets_more_readers() -> None:
+    registry = FileRegistry()
+    registry.add_owner("probes", "probes.record", _nobody)
+    registry.add_reader("probes.record", _nobody)  # Any module's, unlike the rest.
+    assert registry.readers == {"probes.record": [_nobody]}
+    with pytest.raises(FileRegistryError, match="has no owner"):
+        registry.add_reader("probes.other", _nobody)
+
+
 def test_the_size_limit_follows_the_category(settings: Settings) -> None:
     limited = settings.model_copy(
         update={
