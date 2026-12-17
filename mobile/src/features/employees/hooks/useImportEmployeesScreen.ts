@@ -32,7 +32,6 @@ export function useImportEmployeesScreen() {
     enabled: fileId !== null,
     // Only the user asks again: it takes a while, and nothing changes the file.
     staleTime: Infinity,
-    gcTime: 0,
     retry: false,
   });
   const { run, sending } = useRecordAction(

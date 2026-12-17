@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { LocalFile } from '@/api';
@@ -10,17 +10,17 @@ import { CameraRefusedError, type FileSource, pickFiles } from '@/utils/pickFile
 export function usePickFiles(limit: number) {
   const { t } = useTranslation();
   const toast = useToast();
-  const [picking, setPicking] = useState(false);
+  const picking = useRef(false);
   return async (source: FileSource): Promise<LocalFile[] | null> => {
-    if (picking) return null;
-    setPicking(true);
+    if (picking.current) return null;
+    picking.current = true;
     try {
       return await pickFiles(source, limit);
     } catch (error) {
       toast(t(error instanceof CameraRefusedError ? 'files.cameraRefused' : 'files.pickFailed'));
       return null;
     } finally {
-      setPicking(false);
+      picking.current = false;
     }
   };
 }

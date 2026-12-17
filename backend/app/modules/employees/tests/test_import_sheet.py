@@ -38,6 +38,11 @@ def test_headings_may_be_written_freely() -> None:
     assert row.cells[ImportColumn.JOINED_ON] == "2024-05-01"
 
 
+def test_the_headings_decide_the_separator() -> None:
+    ((row),) = read_sheet(f"{HEADINGS},full_name_en\n{ROW},{'A; ' * 20}\n".encode()).rows
+    assert row.cells[ImportColumn.FULL_NAME_EN] == " ".join(["A;"] * 20)
+
+
 def test_rows_keep_their_number_in_the_sheet() -> None:
     """Blank rows and cells with line breaks count as a spreadsheet counts them."""
     text = (

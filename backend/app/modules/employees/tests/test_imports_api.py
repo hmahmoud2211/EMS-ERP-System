@@ -72,6 +72,7 @@ async def test_adds_everyone_in_the_file(
     lead |= {"employment_type": importer.employment_type.lower(), "contract_reference": "SYN-C7"}
     lead |= {"contract_starts_on": "2024-06-01", "contract_ends_on": "2027/5/31"}
     plain = importer.person(3, team=None, job_position=None, manager=None, is_team_lead="لا")
+    plain["full_name_ar"] = plain.pop("full_name_en")
     file_id = await importer.upload(engineer, lead, plain)
 
     response = await importer.send(IMPORTS, file_id)
@@ -183,6 +184,7 @@ async def test_names_the_cell_with_a_problem(
     [
         ({"notice_days": "a month"}, "notice_days", "employees.import.not_a_number"),
         ({"notice_days": "9999"}, "notice_days", "out_of_range"),
+        ({"notice_days": "9" * 5000}, "notice_days", "employees.import.not_a_number"),
         ({"contract_ends_on": "2024-04-30"}, "contract_ends_on", "out_of_range"),
         ({"probation_ends_on": "2024-04-30"}, "probation_ends_on", "out_of_range"),
         ({"contract_reference": "x" * 51}, "contract_reference", "too_long"),
@@ -207,6 +209,12 @@ async def test_finds_every_unreadable_cell_of_a_row_at_once(importer: Importer) 
         (2, "employment_type", "employees.import.unknown_code"),
         (2, "contract_ends_on", "employees.import.not_a_date"),
     }
+
+
+async def test_what_cant_be_read_isnt_blamed_twice(importer: Importer) -> None:
+    """Such as a team lead without a team, when it is the team's code that is wrong."""
+    row = importer.person(1, team="NOWHERE", is_team_lead="yes")
+    assert await importer.problems(row) == [(2, "team", "employees.import.unknown_code")]
 
 
 async def test_follows_the_rules_of_the_form(
@@ -297,12 +305,14 @@ async def test_lists_the_first_hundred_problems(importer: Importer) -> None:
 
 
 async def test_problems_are_in_the_callers_language(importer: Importer) -> None:
-    file_id = await importer.upload(importer.person(branch="NOWHERE", work_email="no"))
+    row = importer.person(branch="NOWHERE", work_email="no", manager="SYN-I001")
+    file_id = await importer.upload(row)
     answer = await importer.send(CHECK, file_id, headers={"Accept-Language": "ar"})
     messages = {issue["column"]: issue["message"] for issue in answer.json()["issues"]}
     assert messages == {
         "work_email": "صيغة هذه القيمة غير صحيحة.",
         "branch": "لا يوجد في المؤسسة سجل بهذا الكود.",
+        "manager": "لا يمكن أن يتبع الموظف نفسه أو أحد الموظفين التابعين له.",
     }
 
 
@@ -357,6 +367,8 @@ async def test_takes_only_the_callers_own_upload_for_this(
     files = [
         str(uuid.uuid7()),
         await importer.upload(row, caller=hr_b),
+        # Their own, for another organization they work in.
+        await importer.upload(row, caller=Caller(importer.hr.user_id, hr_b.organization_id)),
         await importer.upload(row, caller=Caller(admin.user_id, profile_a.organization_id)),
         await importer.upload(row, purpose="employees.paper"),
         await importer.upload(row, **contract),

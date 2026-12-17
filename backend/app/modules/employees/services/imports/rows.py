@@ -60,7 +60,7 @@ def read_rows(rows: Sequence[Row], references: References) -> list[Entry]:
     for entry in entries:
         if entry.manager is not None and entry.manager not in managers:
             entry.issues.add(ImportProblem.UNKNOWN_CODE, ImportColumn.MANAGER)
-    _cut_loops(by_code)
+    _find_loops(by_code)
     return sorted(entries, key=lambda entry: len(_chain(entry, by_code)))
 
 
@@ -120,10 +120,9 @@ def _chain(entry: Entry, by_code: Mapping[str, Entry]) -> dict[str, Entry]:
     return chain
 
 
-def _cut_loops(by_code: Mapping[str, Entry]) -> None:
+def _find_loops(by_code: Mapping[str, Entry]) -> None:
     looped = [entry for code, entry in by_code.items() if code in _chain(entry, by_code)]
     field = field_detail("manager_employee_id", FieldErrorCode.INVALID_CHOICE)
     for entry in looped:
         error = employees_error(EmployeesError.REPORTING_CYCLE, [field])
         entry.issues.add_error(error, EMPLOYEE_FIELDS)
-        entry.manager = None

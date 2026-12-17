@@ -1,11 +1,13 @@
+import { focusManager } from '@tanstack/react-query';
 import { getDocumentAsync } from 'expo-document-picker';
+import { router as app } from 'expo-router';
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
 import { confirmWith } from '@tests/utils/confirm';
 import { completing, uploadRoutes } from '@tests/utils/files';
 import { adminBootstrap, page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { Share } from 'react-native';
 
 import { saveSession } from '@/storage/sessionStorage';
@@ -63,9 +65,9 @@ function importApi(
   );
 }
 
-/** Chooses the synthetic file, which is uploaded at once. */
-async function addFile() {
-  const asset = { uri: `file:///cache/${FILE}`, name: FILE, size: 10, lastModified: 0 };
+/** Chooses a synthetic file, which is uploaded at once. */
+async function addFile(name = FILE) {
+  const asset = { uri: `file:///cache/${name}`, name, size: 10, lastModified: 0 };
   jest.mocked(getDocumentAsync).mockResolvedValueOnce({ canceled: false, assets: [asset] });
   await press('Add a file: CSV file');
 }
@@ -85,6 +87,7 @@ describe('importing employees', () => {
     const router = await startApp(URL);
     expect(await screen.findByText(/^Add many employees at once/)).toBeOnTheScreen();
     expect(screen.queryByRole('button', IMPORT)).toBeNull();
+    expect(screen.queryByLabelText('Loading')).toBeNull();
 
     // A spreadsheet is never a photo, so the device's files open right away.
     await addFile();
@@ -95,6 +98,7 @@ describe('importing employees', () => {
       content_type: 'text/csv',
     });
     expect(body(CHECK)).toEqual({ file_id: `file-${FILE}` });
+    expect(requestsTo('post', CHECK)[0]?.timeout).toBe(120_000);
     expect(requestsTo('post', RUN)).toHaveLength(0);
 
     const alert = confirmWith('Import');
@@ -105,6 +109,25 @@ describe('importing employees', () => {
     expect(body(RUN)).toEqual({ file_id: `file-${FILE}` });
     expect(requestsTo('post', RUN)[0]?.headers?.['Idempotency-Key']).toBeTruthy();
     expect(requestsTo('post', CHECK)).toHaveLength(1);
+  });
+
+  it("opens the device's files once, however often it is pressed", async () => {
+    const asset = { uri: `file:///cache/${FILE}`, name: FILE, size: 10, lastModified: 0 };
+    let choose: () => void = () => undefined;
+    jest.mocked(getDocumentAsync).mockClear();
+    jest.mocked(getDocumentAsync).mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          choose = () => resolve({ canceled: false, assets: [asset] });
+        }),
+    );
+    answerApi(importApi());
+    await startApp(URL);
+    await press('Add a file: CSV file');
+    await press('Add a file: CSV file');
+    expect(getDocumentAsync).toHaveBeenCalledTimes(1);
+    await act(async () => choose());
+    expect(await screen.findByText('No problems found')).toBeOnTheScreen();
   });
 
   it('adds nobody without the confirmation', async () => {
@@ -138,15 +161,48 @@ describe('importing employees', () => {
     expect(screen.queryByText('Problems: 240')).toBeNull();
   });
 
-  it('forgets what it found with the file', async () => {
-    const all = { ...PROBLEMS, issue_count: 3 };
-    answerApi(importApi({ [`post ${CHECK}`]: ok(all) }));
+  it('forgets what it found with the file, and checks the next one', async () => {
+    let answer = { ...PROBLEMS, issue_count: 3 };
+    answerApi(importApi({ [`post ${CHECK}`]: () => ok(answer), ...completing('corrected.csv') }));
     await startApp(URL);
     await addFile();
     expect(await screen.findByText('Problems: 3')).toBeOnTheScreen();
     expect(screen.queryByText(/^Only the first/)).toBeNull();
     await press(`Remove ${FILE}`);
     await waitFor(() => expect(screen.queryByText('Problems: 3')).toBeNull());
+
+    answer = found();
+    await addFile('corrected.csv');
+    expect(await screen.findByText('No problems found')).toBeOnTheScreen();
+    expect(body(CHECK, 1)).toEqual({ file_id: 'file-corrected.csv' });
+  });
+
+  it('checks only when asked, however often the app is opened again', async () => {
+    answerApi(importApi());
+    await startApp(URL);
+    await addFile();
+    await screen.findByText('No problems found');
+    await act(async () => focusManager.setFocused(false));
+    await act(async () => focusManager.setFocused(true));
+    focusManager.setFocused(undefined);
+    expect(requestsTo('post', CHECK)).toHaveLength(1);
+  });
+
+  it.each([
+    ['the records', '/employees', { 'employees.view': 'organization' }],
+    ['the directory', '/employee-directory', { 'employees.directory.view': 'organization' }],
+  ])('shows everyone in %s afterwards', async (_, url, view) => {
+    const bootstrap = employeesBootstrap({ 'employees.create': 'organization', ...view });
+    answerApi(importApi({ [`get ${url}`]: page([]) }, bootstrap));
+    const router = await startApp('/employees');
+    await waitFor(() => expect(requestsTo('get', url)).toHaveLength(1));
+    await act(() => app.push(URL));
+    await addFile();
+    await screen.findByRole('button', IMPORT);
+    confirmWith('Import');
+    await press('Import');
+    await waitFor(() => expect(router.getPathname()).toBe('/employees'));
+    await waitFor(() => expect(requestsTo('get', url).length).toBeGreaterThan(1));
   });
 
   it('looks again when something changed since the check', async () => {
@@ -167,6 +223,22 @@ describe('importing employees', () => {
     expect(router.getPathname()).toBe(URL);
   });
 
+  it('keeps the file while everyone is added', async () => {
+    let finish: (answer: MockAnswer) => void = () => undefined;
+    const answer = new Promise<MockAnswer>((resolve) => (finish = resolve));
+    answerApi(importApi({ [`post ${RUN}`]: () => answer }));
+    const router = await startApp(URL);
+    await addFile();
+    await screen.findByRole('button', IMPORT);
+    const remove = { name: `Remove ${FILE}` };
+    expect(screen.getByRole('button', remove)).toBeEnabled();
+    confirmWith('Import');
+    await press('Import');
+    await waitFor(() => expect(screen.getByRole('button', remove)).toBeDisabled());
+    await act(async () => finish({ status: 201, data: { employees: 1200, contracts: 3 } }));
+    await waitFor(() => expect(router.getPathname()).toBe('/employees'));
+  });
+
   it('can be tried again when it fails, without checking anew', async () => {
     const failed = { status: 403, data: envelope('permission_denied', 'Not allowed.') };
     answerApi(importApi({ [`post ${RUN}`]: failed }));
@@ -181,15 +253,16 @@ describe('importing employees', () => {
   });
 
   it('can be checked again when the check fails', async () => {
-    let failed = true;
-    const answer = () => {
-      const now = failed;
-      failed = false;
-      return now ? { status: 403, data: envelope('permission_denied') } : ok(found());
-    };
-    answerApi(importApi({ [`post ${CHECK}`]: answer }));
+    const failed = { status: 403, data: envelope('permission_denied') };
+    const answers = [failed, ok(PROBLEMS), failed, ok(found())];
+    answerApi(importApi({ [`post ${CHECK}`]: () => answers.shift() ?? failed }));
     await startApp(URL);
     await addFile();
+    await press('Try again');
+    expect(await screen.findByText('Problems: 240')).toBeOnTheScreen();
+
+    // What it found before may not be so any more.
+    await press('Check again');
     await press('Try again');
     expect(await screen.findByText('No problems found')).toBeOnTheScreen();
   });
@@ -229,9 +302,16 @@ describe('the headings', () => {
   });
 });
 
-it('is found among the settings', async () => {
+it('is found among the settings, and leads back there', async () => {
   answerApi(importApi({}, adminBootstrap(GRANTS, ['settings', 'employees'])));
   const router = await startApp('/admin/settings');
   await press('Import employees');
   await waitFor(() => expect(router.getPathname()).toBe(URL));
+  await addFile();
+  await screen.findByRole('button', IMPORT);
+  confirmWith('Import');
+  await press('Import');
+  await waitFor(() => expect(router.getPathname()).toBe('/employees'));
+  await act(() => app.back());
+  await waitFor(() => expect(router.getPathname()).toBe('/admin/settings'));
 });
