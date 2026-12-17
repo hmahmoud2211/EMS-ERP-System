@@ -8,6 +8,8 @@ export const darkTokens: ModeTokens = {
     surface: p.ink900,
     surfaceElevated: p.ink850,
     surfaceMuted: p.ink800,
+    track: p.ink850,
+    thumb: p.ink700,
     border: p.ink700,
     borderStrong: p.ink500,
     textPrimary: p.ink50,

@@ -8,6 +8,8 @@ export const lightTokens: ModeTokens = {
     surface: p.neutral0,
     surfaceElevated: p.neutral0,
     surfaceMuted: p.neutral50,
+    track: p.neutral100,
+    thumb: p.neutral0,
     border: p.neutral100,
     borderStrong: p.neutral450,
     textPrimary: p.neutral900,

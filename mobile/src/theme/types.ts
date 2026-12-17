@@ -31,6 +31,9 @@ export interface ColorTokens {
   surface: string;
   surfaceElevated: string;
   surfaceMuted: string;
+  /** What a mark slides or fills along, such as behind the tabs, and the mark itself. */
+  track: string;
+  thumb: string;
   border: string;
   borderStrong: string;
   textPrimary: string;

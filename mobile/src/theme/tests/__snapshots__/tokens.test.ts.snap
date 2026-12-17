@@ -101,6 +101,8 @@ exports[`design tokens keeps the light and dark colours 1`] = `
     "textInverse": "#FFFFFF",
     "textPrimary": "#0F172A",
     "textSecondary": "#56647A",
+    "thumb": "#FFFFFF",
+    "track": "#DDE5EF",
   },
   "status": {
     "accent": {
@@ -170,6 +172,8 @@ exports[`design tokens keeps the light and dark colours 2`] = `
     "textInverse": "#080D17",
     "textPrimary": "#F8FAFC",
     "textSecondary": "#94A3B8",
+    "thumb": "#26334A",
+    "track": "#151E2F",
   },
   "status": {
     "accent": {
@@ -286,6 +290,7 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
     },
     "chartHeight": 132,
     "controlHeight": 50,
+    "fab": 54,
     "maxFontScale": {
       "default": 1.6,
       "dense": 1.3,

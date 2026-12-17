@@ -135,7 +135,6 @@ export { ScreenContainer, type ScreenContainerProps } from './ScreenContainer';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
 export { SelectField, type SelectFieldProps, type SelectOption } from './SelectField';
-export { StatCard, type StatCardProps } from './StatCard';
 export { FloatingActionButton, type FloatingActionButtonProps } from './FloatingActionButton';
 export { type SwipeAction, SwipeRow, type SwipeRowProps } from './SwipeRow';
 export { AccessDeniedState } from './states/AccessDeniedState';

@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
-import { BentoCell, BentoGrid, DashboardRow, DashboardWidget, StatCard } from '@/components';
+import { BentoCell, BentoGrid, DashboardRow, DashboardWidget } from '@/components';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 afterEach(() => jest.restoreAllMocks());
@@ -147,12 +147,5 @@ describe('DashboardRow', () => {
     expect(onPress).toHaveBeenCalledTimes(1);
     expect(screen.getByText('Only says')).toBeOnTheScreen();
     expect(screen.getAllByRole('button')).toHaveLength(1);
-  });
-});
-
-describe('StatCard', () => {
-  it('reads the figure and its label together', async () => {
-    await renderWithProviders(<StatCard label="Active users" value="1,204" />);
-    expect(screen.getByLabelText('Active users: 1,204')).toBeOnTheScreen();
   });
 });

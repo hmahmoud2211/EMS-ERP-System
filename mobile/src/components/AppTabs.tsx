@@ -66,7 +66,7 @@ const useStyles = createStyles(({ colors, spacing, radius, layout, elevation }) 
   box: {
     padding: spacing.xs,
     borderRadius: radius.lg,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.track,
   },
   row: { flexDirection: 'row', gap: spacing.xxs },
   mark: {
@@ -75,8 +75,8 @@ const useStyles = createStyles(({ colors, spacing, radius, layout, elevation }) 
     bottom: 0,
     start: 0,
     borderRadius: radius.md,
-    backgroundColor: colors.surfaceElevated,
     ...elevation.level1,
+    backgroundColor: colors.thumb,
   },
   tab: {
     flex: 1,

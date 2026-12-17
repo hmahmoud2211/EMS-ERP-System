@@ -46,7 +46,7 @@ const useStyles = createStyles(({ colors, spacing, radius }) => ({
     flex: 1,
     height: spacing.sm - spacing.xxs,
     borderRadius: radius.pill,
-    backgroundColor: colors.surfaceMuted,
+    backgroundColor: colors.track,
   },
   reached: { backgroundColor: colors.primary },
 }));

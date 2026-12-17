@@ -31,6 +31,8 @@ const SURFACES: (keyof ColorTokens)[] = [
   'surface',
   'surfaceElevated',
   'surfaceMuted',
+  'track',
+  'thumb',
   'primaryMuted',
 ];
 
