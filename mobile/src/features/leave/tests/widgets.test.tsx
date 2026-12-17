@@ -41,7 +41,8 @@ const home = (routes: Record<string, MockAnswer | MockHandler>, grants = {}) =>
 it('Home shows what is left of one’s own leave, and opens it', async () => {
   answerApi(home({}));
   const router = await startApp('/home');
-  expect(await screen.findByText('18.5 days left')).toBeOnTheScreen();
+  expect(await screen.findByText('18.5 days')).toBeOnTheScreen();
+  expect(screen.getByText(/^Left of /)).toBeOnTheScreen();
   // What isn't counted has no balance to show.
   expect(screen.queryByText("No balance: it isn't counted")).toBeNull();
   // Who is away is for those who may see the calendar.

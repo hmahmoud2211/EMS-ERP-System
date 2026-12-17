@@ -1,36 +1,41 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, DashboardWidget, LifecycleBadge } from '@/components';
+import { KPICard, LifecycleBadge, MiniBars } from '@/components';
 import { ROUTES } from '@/config/routes';
+import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
 import { useToday } from '@/hooks/useToday';
+import { useFormatters } from '@/localization';
 
 import { useOwnWeek } from '../hooks/useOwnWeek';
 import { useTimesheetText } from '../hooks/useTimesheetText';
-import { totalMinutes } from '../utils/weeks';
+import { daysOf, totalMinutes } from '../utils/weeks';
 
 /** On Home: what the user's own week adds up to so far, also what isn't sent yet. */
 export function TimesheetWidget() {
   const { t } = useTranslation();
+  const format = useFormatters();
   const text = useTimesheetText();
-  const own = useOwnWeek(useToday(), true);
-  const { week } = own;
-  const { fetchStatus, error, refetch } = own.query;
-  const query = { data: week ?? undefined, fetchStatus, error, refetch };
+  const label = useLifecycleLabel();
+  const { week, query } = useOwnWeek(useToday(), true);
+  const { fetchStatus, error, refetch } = query;
+  const minutes = totalMinutes(week?.entries ?? []);
+  const status = week?.sheet?.status;
   return (
-    <DashboardWidget
-      title={t('timesheets.widget')}
+    <KPICard
+      label={t('timesheets.widget')}
       icon="clipboard-text-clock-outline"
+      tone="accent"
+      value={minutes === 0 ? t('timesheets.days.none') : format.duration(minutes)}
+      detail={week ? text.week(week.startsOn, week.endsOn) : undefined}
+      note={status && label(status)}
       onPress={() => router.push(ROUTES.timesheets)}
-      query={query}
+      query={{ data: week ?? undefined, fetchStatus, error, refetch }}
     >
-      {week && (
-        <>
-          {week.sheet && <LifecycleBadge status={week.sheet.status} />}
-          <AppText variant="title">{text.total(totalMinutes(week.entries))}</AppText>
-          <AppText tone="secondary">{text.week(week.startsOn, week.endsOn)}</AppText>
-        </>
+      {week && minutes > 0 && (
+        <MiniBars values={daysOf(week.startsOn, week.entries).map((day) => day.minutes)} />
       )}
-    </DashboardWidget>
+      {status && <LifecycleBadge status={status} />}
+    </KPICard>
   );
 }

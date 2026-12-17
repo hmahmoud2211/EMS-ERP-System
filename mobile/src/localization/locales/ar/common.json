@@ -280,7 +280,11 @@
     "currency": "استخدم الرمز المكوّن من ثلاثة أحرف، مثل EGP."
   },
   "home": {
-    "greeting": "مرحبًا، {{name}}",
+    "greeting": {
+      "morning": "صباح الخير",
+      "afternoon": "طاب يومك",
+      "evening": "مساء الخير"
+    },
     "noOrganization": "لم تُعيَّن لك أي شركة بعد",
     "notices": {
       "mfaEnrollment": "يتطلبه دورك. وحتى تفعّله، يبقى معظم التطبيق مغلقًا أمامك.",
@@ -288,13 +292,20 @@
     },
     "widgets": {
       "profile": "ملفي الشخصي",
-      "security": "الأمان",
-      "organization": "المؤسسة"
+      "security": "الأمان"
     },
     "stats": {
       "users": "المستخدمون النشطون",
       "departments": "الأقسام النشطة",
       "employees": "الموظفون النشطون"
+    },
+    "overview": {
+      "waiting": "في انتظار قرارك"
+    },
+    "activity": {
+      "title": "آخر النشاط",
+      "all": "عرض الكل",
+      "allLabel": "عرض كل الإشعارات"
     }
   },
   "more": {
@@ -532,7 +543,8 @@
     "yes": "نعم",
     "no": "لا",
     "range": "{{start}} – {{end}}",
-    "weekdayDate": "{{weekday}} {{date}}"
+    "weekdayDate": "{{weekday}} {{date}}",
+    "todayAt": "اليوم {{time}}"
   },
   "lifecycle": {
     "draft": "مسودة",

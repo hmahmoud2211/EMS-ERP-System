@@ -3,11 +3,10 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ModuleCardProps } from '@/components';
+import { CATEGORY_TONES } from '@/config/categoryTones';
 import type { NavigationCategory } from '@/config/modules';
 import { useAccessibleModules } from '@/permissions';
 import { matchesTerm } from '@/utils/matchesTerm';
-
-import { CATEGORY_TONES } from '../constants/categoryTones';
 
 export interface ModuleGroup {
   category: NavigationCategory;

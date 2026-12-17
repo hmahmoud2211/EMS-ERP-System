@@ -4,6 +4,7 @@ import { answerApi, apiRequests } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer } from '@tests/utils/mockTransport';
 import { router as appRouter } from 'expo-router';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import type { ReactElement } from 'react';
 
 import { canShowEntry, type EntryRequirement } from '@/permissions';
 import { saveSession } from '@/storage/sessionStorage';
@@ -43,8 +44,16 @@ const bootstrapWith = (overrides: Parameters<typeof syntheticBootstrap>[0]): Moc
 });
 const sentTo = (url: string) => apiRequests.filter((request) => request.url === url);
 
+// React Native's mock of the spinner drops what it is given, so this is what the screen gave it.
+async function pullDown(inside: ReturnType<typeof screen.getByText>) {
+  let node: typeof inside | null = inside;
+  while (node && !node.props.refreshControl) node = node.parent;
+  const spinner = node?.props.refreshControl as ReactElement<{ onRefresh: () => Promise<void> }>;
+  await spinner.props.onRefresh();
+}
+
 describe('Home', () => {
-  it('shows the profile and the security status to every account', async () => {
+  it('shows the company and the security status to every account', async () => {
     const user = syntheticUser({ mfa_enabled: true, email_verified_at: null });
     answerApi(apiWith({ '/me/bootstrap': bootstrapWith({ user }), '/me/sessions': SESSIONS }));
     await startApp('/home');
@@ -54,13 +63,13 @@ describe('Home', () => {
     expect(await screen.findByText('2')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: On')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: Not verified')).toBeOnTheScreen();
-    // Without the lists' permissions, no organization widget and no requests for its figures.
-    expect(screen.queryByRole('header', { name: /Demo Company/ })).not.toBeOnTheScreen();
+    expect(screen.getByText(/Demo Company/)).toBeOnTheScreen();
+    // Without the lists' permissions, none of their figures, and no requests for them.
     expect(screen.queryByText('Active users')).not.toBeOnTheScreen();
     expect(sentTo('/users')).toHaveLength(0);
   });
 
-  it('opens the profile and security from their widgets', async () => {
+  it('opens the profile from the photo, and security from its widget', async () => {
     answerApi(apiWith({ '/me/sessions': SESSIONS }));
     const router = await startApp('/home');
     await fireEvent.press(await screen.findByRole('button', { name: 'My profile' }));
@@ -84,7 +93,6 @@ describe('Home', () => {
     await startApp('/home');
 
     expect(await screen.findByLabelText('Active users: 12')).toBeOnTheScreen();
-    expect(screen.getByRole('header', { name: /Demo Company/ })).toBeOnTheScreen();
     expect(screen.getByLabelText('Active employees: 1,204')).toBeOnTheScreen();
     expect(screen.queryByText('Active departments')).not.toBeOnTheScreen();
     expect(sentTo('/departments')).toHaveLength(0);
@@ -95,7 +103,7 @@ describe('Home', () => {
     });
   });
 
-  it('shows a failed count in its widget, with Retry', async () => {
+  it('says why a count is missing, with Retry', async () => {
     const permissions = { 'organizations.view': 'organization' };
     const limited = envelope('rate_limited', 'Too many requests. Try again in a minute.');
     answerApi(
@@ -118,6 +126,18 @@ describe('Home', () => {
     );
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(await screen.findByLabelText('Active departments: 5')).toBeOnTheScreen();
+  });
+
+  it('asks for everything on it again when it is pulled down', async () => {
+    answerApi(apiWith({ '/me/sessions': SESSIONS }));
+    await startApp('/home');
+    expect(await screen.findByText('2')).toBeOnTheScreen();
+    const more = {
+      items: [session('session-1', true), session('session-2'), session('session-3')],
+    };
+    answerApi(apiWith({ '/me/sessions': { status: 200, data: more } }));
+    await act(() => pullDown(screen.getByText('Security')));
+    expect(await screen.findByText('3')).toBeOnTheScreen();
   });
 
   it('asks an account whose role needs MFA to set it up, and takes it there', async () => {

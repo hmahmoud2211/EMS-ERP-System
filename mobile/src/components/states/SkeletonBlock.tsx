@@ -7,16 +7,19 @@ export interface SkeletonBlockProps {
   shape?: 'line' | 'metric' | 'icon' | 'area';
   /** How much of the width it takes. */
   width?: 'full' | 'wide' | 'half' | 'short';
+  /** On the overview card's gradient. */
+  onHero?: boolean;
 }
 
 /** One grey shape of a `SkeletonLoader`. */
-export function SkeletonBlock({ shape = 'line', width = 'full' }: SkeletonBlockProps) {
+export function SkeletonBlock({ shape = 'line', width = 'full', onHero }: SkeletonBlockProps) {
   const styles = useStyles();
-  return <View style={[styles.block, styles[width], styles[shape]]} />;
+  return <View style={[styles.block, styles[width], styles[shape], onHero && styles.onHero]} />;
 }
 
-const useStyles = createStyles(({ colors, radius, typography, spacing, layout }) => ({
+const useStyles = createStyles(({ colors, hero, radius, typography, spacing, layout }) => ({
   block: { borderRadius: radius.sm, backgroundColor: colors.surfaceMuted },
+  onHero: { backgroundColor: hero.fill },
   full: { width: '100%' },
   wide: { width: '72%' },
   half: { width: '48%' },

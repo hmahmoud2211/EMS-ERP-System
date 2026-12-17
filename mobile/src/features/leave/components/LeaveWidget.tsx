@@ -1,35 +1,30 @@
-import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { AppText, DashboardWidget, DetailRow } from '@/components';
-import { ROUTES } from '@/config/routes';
+import { AppText, KPICard, MeterBar } from '@/components';
 
-import { useBalanceText } from '../hooks/useBalanceText';
-import { useOwnBalancesQuery } from '../hooks/useLeaveQueries';
-import { useLeaveText } from '../hooks/useLeaveText';
+import { useLeaveWidget } from '../hooks/useLeaveWidget';
 
 /** On Home: what is left of the user's own leave. */
 export function LeaveWidget() {
   const { t } = useTranslation();
-  const text = useBalanceText();
-  const { type } = useLeaveText();
-  const query = useOwnBalancesQuery(true);
-  const counted = (query.data?.balances ?? []).filter(({ figures }) => figures !== null);
+  const { query, value, detail, share, others, open } = useLeaveWidget();
   return (
-    <DashboardWidget
-      title={t('leave.widgets.mine')}
+    <KPICard
+      label={t('leave.widgets.mine')}
       icon="beach"
-      onPress={() => router.push(ROUTES.leave)}
+      tone="success"
+      value={value}
+      detail={detail}
+      note={others.join(t('app.listSeparator'))}
+      onPress={open}
       query={query}
     >
-      {counted.length === 0 && <AppText tone="secondary">{t('leave.balances.empty')}</AppText>}
-      {counted.map((balance) => (
-        <DetailRow
-          key={balance.leave_type.id}
-          label={type(balance.leave_type)}
-          value={text.remaining(balance)}
-        />
+      {share !== null && <MeterBar share={share} />}
+      {others.map((line) => (
+        <AppText key={line} variant="caption" tone="secondary">
+          {line}
+        </AppText>
       ))}
-    </DashboardWidget>
+    </KPICard>
   );
 }

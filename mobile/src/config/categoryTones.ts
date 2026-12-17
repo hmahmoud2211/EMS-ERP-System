@@ -1,5 +1,6 @@
-import type { IconTileProps } from '@/components';
-import type { NavigationCategory } from '@/config/modules';
+import type { IconTileProps } from '@/components/IconTile';
+
+import type { NavigationCategory } from './modules';
 
 /** Each category's colour, so a module is found by its place and not only by its name. */
 export const CATEGORY_TONES: Record<NavigationCategory, NonNullable<IconTileProps['tone']>> = {

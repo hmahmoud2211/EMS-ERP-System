@@ -2,6 +2,7 @@ import type { ReactElement } from 'react';
 import { SectionList, View } from 'react-native';
 
 import { ListSeparator, type SelectOption, SectionHeader } from '@/components';
+import { useListFrame } from '@/hooks/useScreenFrame';
 import { createStyles } from '@/theme';
 
 import type { DataScope } from '../api/accessApi';
@@ -24,6 +25,7 @@ export function PermissionSectionList({
   empty,
 }: PermissionSectionListProps) {
   const styles = useStyles();
+  const frame = useListFrame();
   return (
     <SectionList
       sections={sections}
@@ -35,12 +37,14 @@ export function PermissionSectionList({
       ListEmptyComponent={empty}
       stickySectionHeadersEnabled={false}
       keyboardShouldPersistTaps="handled"
-      contentContainerStyle={styles.content}
+      style={frame.style}
+      contentContainerStyle={[styles.content, frame.content]}
+      scrollIndicatorInsets={frame.indicator}
     />
   );
 }
 
 const useStyles = createStyles(({ spacing }) => ({
-  content: { flexGrow: 1, paddingBottom: spacing.xxl },
+  content: { flexGrow: 1 },
   header: { gap: spacing.sm, paddingBottom: spacing.sm },
 }));

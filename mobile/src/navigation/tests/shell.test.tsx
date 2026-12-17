@@ -35,7 +35,7 @@ describe('the app shell', () => {
     const router = await startApp();
 
     await waitFor(() => expect(router.getPathname()).toBe('/home'));
-    expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Test User (synthetic)' })).toBeOnTheScreen();
     expect(screen.getByText('Demo Company')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Profile' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Modules' })).toBeNull();
@@ -62,19 +62,19 @@ describe('the app shell', () => {
     expect(apiRequests.some((request) => request.url === '/me/bootstrap')).toBe(false);
 
     await act(async () => network()({ isConnected: true, isInternetReachable: true }));
-    expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Test User (synthetic)' })).toBeOnTheScreen();
     expect(screen.queryByRole('alert')).toBeNull();
   });
 
   it('shows the offline banner over Home when the network drops, and keeps what it shows', async () => {
     await saveSession(SAVED_SESSION);
     await startApp();
-    expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
+    expect(await screen.findByRole('header', { name: 'Test User (synthetic)' })).toBeOnTheScreen();
 
     const network = jest.mocked(addNetworkStateListener).mock.calls.at(-1)![0];
     await act(async () => network({ isConnected: false }));
     expect(screen.getByRole('alert')).toHaveAccessibleName(/You're offline/);
-    expect(screen.getByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
+    expect(screen.getByRole('header', { name: 'Test User (synthetic)' })).toBeOnTheScreen();
 
     await act(async () => network({ isConnected: true, isInternetReachable: true }));
     expect(screen.queryByRole('alert')).toBeNull();

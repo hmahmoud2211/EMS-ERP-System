@@ -4,7 +4,7 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 
 import type { DataListQuery } from '@/api';
 import type { ListSearch } from '@/hooks/useListSearch';
-import { useScreenInsets } from '@/hooks/useScreenFrame';
+import { useListFrame } from '@/hooks/useScreenFrame';
 import { createStyles, useTheme } from '@/theme';
 
 import { AppButton } from './AppButton';
@@ -54,9 +54,8 @@ export function DataList<Item>({
 }: DataListProps<Item>) {
   const { t } = useTranslation();
   const styles = useStyles();
-  const { colors, spacing } = useTheme();
-  const insets = useScreenInsets();
-  const ends = { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.xxl };
+  const { colors } = useTheme();
+  const frame = useListFrame();
   const loadMore = () => {
     if (query.hasNextPage && !query.isFetchingNextPage && !query.isFetchNextPageError) {
       void query.fetchNextPage();
@@ -115,14 +114,15 @@ export function DataList<Item>({
       ItemSeparatorComponent={ListGap}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}
-      contentContainerStyle={[styles.content, ends]}
-      scrollIndicatorInsets={insets}
+      style={frame.style}
+      contentContainerStyle={[styles.content, frame.content]}
+      scrollIndicatorInsets={frame.indicator}
       keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl
           refreshing={query.isRefetching && !query.isFetchingNextPage && !query.isPending}
           onRefresh={retry}
-          progressViewOffset={insets.top}
+          progressViewOffset={frame.top}
           tintColor={colors.primary}
           colors={[colors.primary]}
         />

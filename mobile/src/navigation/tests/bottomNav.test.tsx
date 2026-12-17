@@ -101,7 +101,8 @@ describe('the floating navigation', () => {
 describe('quick actions', () => {
   it('offers what the user may start, and starts it', async () => {
     answerApi(navigationApi());
-    const router = await startApp('/home');
+    // From anywhere; Home also has the first few of them beside its widgets.
+    const router = await startApp('/more');
     await fireEvent.press(await screen.findByRole('button', { name: 'Quick actions' }));
 
     expect(await screen.findByRole('button', { name: 'New request' })).toBeOnTheScreen();
@@ -122,7 +123,7 @@ describe('quick actions', () => {
       );
     answerApi(leaveApi({ status: 404, data: envelope('not_found') }));
     await startApp('/home');
-    expect(await screen.findByText(/^Welcome/)).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'My profile' })).toBeOnTheScreen();
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Quick actions' })).toBeNull());
     await settleApp();
 
@@ -130,7 +131,7 @@ describe('quick actions', () => {
     await saveSession(SAVED_SESSION);
     answerApi(leaveApi(ok({ leave_year: null, balances: [] })));
     const router = await startApp('/home');
-    await fireEvent.press(await screen.findByRole('button', { name: 'Quick actions' }));
+    // Home offers it by itself too, once the API says that there is one.
     await fireEvent.press(await screen.findByRole('button', { name: 'Ask for leave' }));
     await waitFor(() => expect(router.getPathname()).toBe('/leave/requests/new'));
   });

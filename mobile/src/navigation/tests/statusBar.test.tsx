@@ -1,4 +1,5 @@
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
+import { isRunningInExpoGo } from 'expo';
 import { Stack } from 'expo-router';
 
 import { useAuthStore } from '@/stores/authStore';
@@ -15,6 +16,11 @@ jest.mock('expo-router', () => ({
     jest.fn(() => null),
     { Screen: () => null },
   ),
+}));
+
+jest.mock('expo', () => ({
+  ...jest.requireActual<object>('expo'),
+  isRunningInExpoGo: jest.fn(() => false),
 }));
 
 const stackOptions = () => jest.mocked(Stack).mock.lastCall?.[0].screenOptions;
@@ -48,4 +54,11 @@ describe.each<[ThemePreference, 'light' | 'dark']>([
     await renderWithProviders(<HeaderStack />, { preference });
     expect(stackOptions()).toMatchObject({ headerShown: true, statusBarStyle: style });
   });
+});
+
+// There, a screen that sets it is an error on iOS.
+it('leaves the status bar to the app in Expo Go', async () => {
+  jest.mocked(isRunningInExpoGo).mockReturnValueOnce(true);
+  await renderWithProviders(<HeaderStack />, { preference: 'dark' });
+  expect(stackOptions()).not.toHaveProperty('statusBarStyle');
 });

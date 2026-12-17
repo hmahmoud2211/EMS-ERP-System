@@ -36,10 +36,9 @@ export function GlassBottomNav({ items, action }: GlassBottomNavProps) {
   const { sliding, onLayout } = useSlidingPill(index, items.length + (action ? 1 : 0), 0);
   const { normal } = theme.motion.duration;
   const away = navBarSpace(safeBottom, theme);
-  const leaving = useAnimatedStyle(
-    () => ({ transform: [{ translateY: withTiming(hidden ? away : 0, { duration: normal }) }] }),
-    [hidden, away, normal],
-  );
+  const leaving = useAnimatedStyle(() => ({
+    transform: [{ translateY: withTiming(hidden ? away : 0, { duration: normal }) }],
+  }));
   const place = { bottom: navBarOffset(safeBottom, theme) };
   const row = (part: readonly NavItem[]) =>
     part.map((item) => <GlassBottomNavItem key={item.key} item={item} />);

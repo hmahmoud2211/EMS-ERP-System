@@ -1,8 +1,11 @@
 import { useTranslation } from 'react-i18next';
 
-import { AppText, DashboardGrid, LoadingState, NoticeCard, ScreenContainer } from '@/components';
-import { TabHeader } from '@/navigation/TabHeader';
+import { BentoCell, BentoGrid, LoadingState, NoticeCard, ScreenContainer } from '@/components';
+import { RecentActivity } from '@/features/notifications';
+import { QuickActionsRow } from '@/features/quick-actions';
 
+import { HomeHeader } from '../components/HomeHeader';
+import { OverviewCard } from '../components/OverviewCard';
 import { useHomeScreen } from '../hooks/useHomeScreen';
 
 export function HomeScreen() {
@@ -10,9 +13,12 @@ export function HomeScreen() {
   const home = useHomeScreen();
   if (!home) return <LoadingState />;
   return (
-    <ScreenContainer scroll inTabs>
-      <TabHeader title={home.greeting} />
-      <AppText tone="secondary">{home.organizationName ?? t('home.noOrganization')}</AppText>
+    <ScreenContainer
+      scroll
+      inTabs
+      onRefresh={home.refresh}
+      header={<HomeHeader greeting={home.greeting} name={home.name} />}
+    >
       {home.mfaRequired && (
         <NoticeCard
           tone="warning"
@@ -21,11 +27,16 @@ export function HomeScreen() {
           action={{ label: t('home.notices.mfaAction'), onPress: home.setUpMfa }}
         />
       )}
-      <DashboardGrid>
-        {home.widgets.map(({ id, Component }) => (
-          <Component key={id} />
+      <OverviewCard attends={home.attends} />
+      <QuickActionsRow />
+      <BentoGrid>
+        {home.widgets.map(({ id, wide, Component }) => (
+          <BentoCell key={id} wide={wide}>
+            <Component />
+          </BentoCell>
         ))}
-      </DashboardGrid>
+      </BentoGrid>
+      {home.notifies && <RecentActivity />}
     </ScreenContainer>
   );
 }

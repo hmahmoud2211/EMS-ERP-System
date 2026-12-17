@@ -26,10 +26,9 @@ export function GlassBottomNavItem({ item }: { item: NavItem }) {
   const { selected } = item;
   const { snappy } = motion.spring;
   const rise = -spacing.xxs;
-  const lifted = useAnimatedStyle(
-    () => ({ transform: [{ translateY: withSpring(selected ? rise : 0, snappy) }] }),
-    [selected, rise, snappy],
-  );
+  const lifted = useAnimatedStyle(() => ({
+    transform: [{ translateY: withSpring(selected ? rise : 0, snappy) }],
+  }));
   return (
     <Pressable
       onPress={item.onPress}
@@ -38,7 +37,7 @@ export function GlassBottomNavItem({ item }: { item: NavItem }) {
       accessibilityState={{ selected }}
       style={styles.item}
     >
-      <Animated.View style={lifted}>
+      <Animated.View style={[styles.icon, lifted]}>
         <AppIcon
           name={item.icon}
           size="lg"
@@ -64,13 +63,14 @@ export function GlassBottomNavItem({ item }: { item: NavItem }) {
   );
 }
 
-const useStyles = createStyles(({ colors, status, spacing, radius, layout }) => ({
+const useStyles = createStyles(({ colors, status, spacing, radius, layout, iconSize }) => ({
   item: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.xxs },
+  icon: { width: iconSize.lg },
   badge: {
     position: 'absolute',
     top: -spacing.xs,
     // Over the icon's end corner, and growing away from it.
-    start: '55%',
+    start: iconSize.lg / 2 + spacing.xxs,
     minWidth: spacing.lg + spacing.xxs,
     alignItems: 'center',
     paddingHorizontal: spacing.xs,

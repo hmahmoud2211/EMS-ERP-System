@@ -1,19 +1,19 @@
 import type { ComponentType } from 'react';
 
-import { AttendanceWidget } from '@/features/attendance';
+import { HoursWidget, TeamWidget } from '@/features/attendance';
 import { AnnouncementsWidget } from '@/features/communication';
 import { OpenOrdersWidget } from '@/features/employee-services';
 import { AwayWidget, LeaveWidget } from '@/features/leave';
 import { TimesheetWidget } from '@/features/timesheets';
 import type { EntryRequirement } from '@/permissions';
 
-import { OrganizationWidget } from '../components/OrganizationWidget';
-import { ProfileWidget } from '../components/ProfileWidget';
 import { SecurityWidget } from '../components/SecurityWidget';
 
 export interface HomeWidget {
   id: string;
   requires?: EntryRequirement;
+  /** The whole width of a phone; otherwise half of it, for a single figure. */
+  wide?: boolean;
   Component: ComponentType;
 }
 
@@ -23,42 +23,46 @@ export interface HomeWidget {
  */
 export const HOME_WIDGETS: readonly HomeWidget[] = [
   {
-    id: 'announcements',
-    requires: {
-      module: 'communication',
-      permissions: { permission: 'communication.announcements.view' },
-    },
-    Component: AnnouncementsWidget,
-  },
-  {
-    id: 'attendance',
-    requires: { module: 'attendance', own: 'attendance' },
-    Component: AttendanceWidget,
-  },
-  {
     id: 'timesheet',
     requires: { module: 'timesheets', own: 'timesheets' },
     Component: TimesheetWidget,
   },
   { id: 'leave', requires: { module: 'leave', own: 'leave' }, Component: LeaveWidget },
   {
+    id: 'hours',
+    requires: { module: 'attendance', own: 'attendance' },
+    wide: true,
+    Component: HoursWidget,
+  },
+  {
+    id: 'team',
+    requires: { module: 'attendance', permissions: { permission: 'attendance.view' } },
+    wide: true,
+    Component: TeamWidget,
+  },
+  {
+    id: 'away',
+    requires: { module: 'leave', permissions: { permission: 'leave.calendar.view' } },
+    wide: true,
+    Component: AwayWidget,
+  },
+  {
     id: 'service-orders',
     requires: {
       module: 'employee_services',
       permissions: { allOf: ['employee_services.view', 'employee_services.requests.fulfil'] },
     },
+    wide: true,
     Component: OpenOrdersWidget,
   },
   {
-    id: 'away',
-    requires: { module: 'leave', permissions: { permission: 'leave.calendar.view' } },
-    Component: AwayWidget,
+    id: 'announcements',
+    requires: {
+      module: 'communication',
+      permissions: { permission: 'communication.announcements.view' },
+    },
+    wide: true,
+    Component: AnnouncementsWidget,
   },
-  { id: 'profile', Component: ProfileWidget },
-  { id: 'security', Component: SecurityWidget },
-  {
-    id: 'organization',
-    requires: { permissions: { anyOf: ['users.view', 'organizations.view', 'employees.view'] } },
-    Component: OrganizationWidget,
-  },
+  { id: 'security', wide: true, Component: SecurityWidget },
 ];

@@ -6,6 +6,7 @@ import { live, liveSocket } from '@tests/utils/liveSocket';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
 import { focusManager } from '@tanstack/react-query';
+import { router as navigation } from 'expo-router';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
@@ -112,9 +113,41 @@ describe('notifications', () => {
   it('has no tab and no live connection while the module is off', async () => {
     answerApi(notificationsApi({}, adminBootstrap({})));
     await startApp('/home');
-    expect(await screen.findByText(/^Welcome/)).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'My profile' })).toBeOnTheScreen();
+    expect(screen.queryByText('Recent activity')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Activity/ })).toBeNull();
     expect(FakeWebSocket.opened).toHaveLength(0);
+  });
+});
+
+describe('recent activity on Home', () => {
+  it('has the latest, each a press away, and the way to all of them', async () => {
+    const left = synthetic('n-2', {
+      type_code: 'attendance.day_left_open',
+      title: 'You didn’t check out',
+      priority: 'high',
+      link: null,
+      read_at: '2026-12-15T09:00:00Z',
+    });
+    answerApi(notificationsApi({ 'get /notifications': page([synthetic('n-1'), left]) }));
+    const router = await startApp('/home');
+    const row = await screen.findByRole('button', { name: /^New, Your request was approved, REQ/ });
+    expect(screen.getByRole('button', { name: /^You didn’t check out, REQ/ })).toBeOnTheScreen();
+    expect(requestsTo('get', '/notifications')[0]?.params).toMatchObject({ limit: 5 });
+    await fireEvent.press(row);
+    await waitFor(() => expect(router.getPathname()).toBe(`/requests/${REQUEST_ID}`));
+    expect(requestsTo('post', '/notifications/n-1/actions/read')).toHaveLength(1);
+    await act(() => navigation.back());
+    await fireEvent.press(await screen.findByRole('button', { name: 'See all notifications' }));
+    await waitFor(() => expect(router.getPathname()).toBe('/notifications'));
+  });
+
+  it('says so when there is nothing yet, and what waits is said of the bell', async () => {
+    answerApi(notificationsApi({ 'get /notifications': page([]) }));
+    const router = await startApp('/home');
+    expect(await screen.findByText('No notifications yet')).toBeOnTheScreen();
+    await fireEvent.press(await screen.findByRole('button', { name: 'Notifications, 1 waiting' }));
+    await waitFor(() => expect(router.getPathname()).toBe('/notifications'));
   });
 });
 

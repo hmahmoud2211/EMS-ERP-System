@@ -48,6 +48,7 @@ export const APP_ICONS = [
   'cancel',
   'cash-multiple',
   'cellphone',
+  'chart-bar',
   'chart-box-outline',
   'chart-tree',
   'check',

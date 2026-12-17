@@ -2,6 +2,7 @@ import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
+import { useScreenInsets } from '@/hooks/useScreenFrame';
 import { createStyles, useTheme } from '@/theme';
 
 import { FilterChip } from './FilterChip';
@@ -17,8 +18,9 @@ export interface FilterBarProps<Value extends string> {
 }
 
 /**
- * A row of chips that narrows a list to one option, "All" first (DESIGN_SYSTEM §9). The choice
- * belongs in the list's query, so the API filters.
+ * A row of chips that narrows a list to one option, "All" first (DESIGN_SYSTEM §9), scrolling
+ * through the gutter to the screen's edge. The choice belongs in the list's query, so the API
+ * filters.
  */
 export function FilterBar<Value extends string>({
   label,
@@ -29,6 +31,9 @@ export function FilterBar<Value extends string>({
   const { t } = useTranslation();
   const styles = useStyles();
   const { direction } = useTheme();
+  const { side } = useScreenInsets();
+  const bleed = { marginHorizontal: -side };
+  const gutter = { paddingHorizontal: side };
   const bar = useRef<ComponentRef<typeof ScrollView>>(null);
   // Right to left, iOS opens a scroll view it reuses at its far end (React Native 0.88). What
   // `scrollToEnd` calls the end is where the row starts.
@@ -44,8 +49,8 @@ export function FilterBar<Value extends string>({
       onContentSizeChange={direction === 'rtl' ? toStart : undefined}
       showsHorizontalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
-      style={styles.bar}
-      contentContainerStyle={styles.row}
+      style={[styles.bar, bleed]}
+      contentContainerStyle={[styles.row, gutter]}
       accessibilityRole="radiogroup"
     >
       {chips.map((chip) => (

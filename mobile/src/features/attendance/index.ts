@@ -1,4 +1,6 @@
-export { AttendanceWidget } from './components/AttendanceWidget';
+export { HoursWidget } from './components/HoursWidget';
+export { TeamWidget } from './components/TeamWidget';
+export { TodayPanel } from './components/TodayPanel';
 export {
   AFTER_ATTENDANCE_CHANGE,
   useIsEmployee as useHasAttendance,

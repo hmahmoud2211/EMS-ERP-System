@@ -7,14 +7,14 @@ import { type AppTab, useToast } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useStepUpMutation } from '@/hooks/useStepUpMutation';
 import { useFormatters } from '@/localization';
-import { appLinkRoute } from '@/navigation/appLinks';
 
-import { type NotificationRead, notificationsApi } from '../api/notificationsApi';
+import { notificationsApi } from '../api/notificationsApi';
 import {
   notificationKeys,
   notifications,
   useUnreadNotificationsQuery,
 } from './useNotificationQueries';
+import { useOpenNotification } from './useOpenNotification';
 
 type View = 'unread' | 'all';
 
@@ -27,10 +27,7 @@ export function useNotificationsScreen() {
   const unread = useUnreadNotificationsQuery(true).data ?? 0;
   const query = notifications.useList('', true, view === 'unread' ? { read_at__isnull: true } : {});
   const failed = (error: unknown) => toast(apiErrorMessage(error, t));
-  const read = useStepUpMutation(
-    (id: string, headers) => notificationsApi.act(id, 'read', {}, headers),
-    [notificationKeys.all],
-  );
+  const open = useOpenNotification();
   const readAll = useStepUpMutation(
     (_: 'all', headers) => notificationsApi.readAll(headers),
     [notificationKeys.all],
@@ -48,11 +45,7 @@ export function useNotificationsScreen() {
     view,
     setView,
     query,
-    open: (notification: NotificationRead) => {
-      if (notification.read_at === null) read.mutate(notification.id, { onError: failed });
-      const route = appLinkRoute(notification.link);
-      if (route) router.push(route);
-    },
+    open,
     readAll: unread > 0 ? () => readAll.mutate('all', { onError: failed }) : null,
     openPreferences: () => router.push(ROUTES.notificationPreferences),
   };

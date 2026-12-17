@@ -1,6 +1,7 @@
 export { AccessDeniedScreen, type AccessDeniedScreenProps } from './AccessDeniedScreen';
 export { ActionBar, type ActionBarProps } from './ActionBar';
 export { type ActionItem, ActionList, type ActionListProps } from './ActionList';
+export { ActivityItem, type ActivityItemProps } from './ActivityItem';
 export { AddFileSheet, type AddFileSheetProps } from './AddFileSheet';
 export { AppAvatar, type AppAvatarProps, initialsOf } from './AppAvatar';
 export { AppButton, type AppButtonProps, type ButtonVariant } from './AppButton';
@@ -13,6 +14,11 @@ export { AppTextInput, type AppTextInputProps } from './AppTextInput';
 export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
 export { BentoCell, type BentoCellProps, BentoGrid, type BentoGridProps } from './BentoGrid';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
+export { BarChart, type BarChartProps, type ChartBar } from './charts/BarChart';
+export { MeterBar, type MeterBarProps } from './charts/MeterBar';
+export { MiniBars, type MiniBarsProps } from './charts/MiniBars';
+export { ProgressRing, type ProgressRingProps } from './charts/ProgressRing';
+export { type BarPart, SegmentedBar, type SegmentedBarProps } from './charts/SegmentedBar';
 export { ChoiceButton, type ChoiceButtonProps } from './ChoiceButton';
 export { ChoiceRow, type ChoiceRowProps } from './ChoiceRow';
 export { ChoiceSheet, type ChoiceSheetProps, type SheetChoice } from './ChoiceSheet';
@@ -29,7 +35,6 @@ export {
   useConditionText,
 } from './condition-editor';
 export { ConnectionBanner } from './ConnectionBanner';
-export { DASHBOARD_COLUMNS, DashboardGrid, type DashboardGridProps } from './DashboardGrid';
 export { DashboardRow, type DashboardRowProps } from './DashboardRow';
 export { DashboardWidget, type DashboardWidgetProps } from './DashboardWidget';
 export { DataList, type DataListProps } from './DataList';
@@ -95,11 +100,14 @@ export {
 export { GlassHeader, type GlassHeaderProps } from './GlassHeader';
 export { GlassSurface, type GlassSurfaceProps } from './GlassSurface';
 export { HeroCard, type HeroCardProps } from './HeroCard';
+export { HeroMessage, type HeroMessageProps } from './HeroMessage';
+export { HeroTile, type HeroTileProps } from './HeroTile';
 export { HubScreen, type HubScreenProps } from './HubScreen';
 export { type HubSection, HubSections, type HubSectionsProps } from './HubSections';
 export { IconButton, type IconButtonProps } from './IconButton';
 export { IconTile, type IconTileProps } from './IconTile';
 export { IdentityHeader, type IdentityHeaderProps } from './IdentityHeader';
+export { KPICard, type KPICardProps } from './KPICard';
 export { LifecycleBadge, type LifecycleBadgeProps } from './LifecycleBadge';
 export { ListCard, ListGap } from './ListCard';
 export { ListGroup, type ListGroupProps } from './ListGroup';
@@ -115,6 +123,7 @@ export { NoticeCard, type NoticeCardProps, type NoticeTone } from './NoticeCard'
 export { PeriodSwitcher, type PeriodSwitcherProps } from './PeriodSwitcher';
 export { PressableScale, type PressableScaleProps } from './PressableScale';
 export { ProgressIndicator, type ProgressIndicatorProps } from './ProgressIndicator';
+export { PullToRefresh, type PullToRefreshProps } from './PullToRefresh';
 export { QuickActionButton, type QuickActionButtonProps } from './QuickActionButton';
 export { ReasonSheet, type ReasonSheetProps } from './ReasonSheet';
 export { RecordPicker, type RecordPickerProps } from './RecordPicker';
@@ -141,5 +150,7 @@ export { UpgradeRequiredState } from './states/UpgradeRequiredState';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 export { type FormStep, StepsScreen, type StepsScreenProps } from './StepsScreen';
 export { StepUpSheet, type StepUpSecret, type StepUpSheetProps } from './StepUpSheet';
+export { TrendText, type TrendTextProps } from './TrendText';
 export { VersionList, type VersionListProps } from './VersionList';
 export { UploadRow, type UploadRowProps } from './UploadRow';
+export { WidgetBody, type WidgetBodyProps, type WidgetRequest } from './WidgetBody';

@@ -280,7 +280,11 @@
     "currency": "Use the three-letter code, such as EGP."
   },
   "home": {
-    "greeting": "Welcome, {{name}}",
+    "greeting": {
+      "morning": "Good morning",
+      "afternoon": "Good afternoon",
+      "evening": "Good evening"
+    },
     "noOrganization": "No organization assigned yet",
     "notices": {
       "mfaEnrollment": "Your role requires it. Until it is on, most of the app stays closed to you.",
@@ -288,13 +292,20 @@
     },
     "widgets": {
       "profile": "My profile",
-      "security": "Security",
-      "organization": "Organization"
+      "security": "Security"
     },
     "stats": {
       "users": "Active users",
       "departments": "Active departments",
       "employees": "Active employees"
+    },
+    "overview": {
+      "waiting": "Waiting for your decision"
+    },
+    "activity": {
+      "title": "Recent activity",
+      "all": "See all",
+      "allLabel": "See all notifications"
     }
   },
   "more": {
@@ -532,7 +543,8 @@
     "yes": "Yes",
     "no": "No",
     "range": "{{start}} – {{end}}",
-    "weekdayDate": "{{weekday}}, {{date}}"
+    "weekdayDate": "{{weekday}}, {{date}}",
+    "todayAt": "Today, {{time}}"
   },
   "lifecycle": {
     "draft": "Draft",

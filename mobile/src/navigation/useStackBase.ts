@@ -1,6 +1,12 @@
+import { isRunningInExpoGo } from 'expo';
 import { useMemo } from 'react';
+import { Platform } from 'react-native';
 
 import { useTheme } from '@/theme';
+
+// Expo Go's own Info.plist leaves the status bar to the app, where a screen that sets it is an
+// error; `SystemBars` draws it there.
+const screensSetStatusBar = () => !(Platform.OS === 'ios' && isRunningInExpoGo());
 
 /**
  * What every native stack's screens share: the theme's background, so no frame flashes white, and
@@ -13,7 +19,9 @@ export function useStackBase() {
   return useMemo(
     () => ({
       contentStyle: { backgroundColor: colors.background },
-      statusBarStyle: mode === 'dark' ? ('light' as const) : ('dark' as const),
+      ...(screensSetStatusBar() && {
+        statusBarStyle: mode === 'dark' ? ('light' as const) : ('dark' as const),
+      }),
     }),
     [mode, colors.background],
   );

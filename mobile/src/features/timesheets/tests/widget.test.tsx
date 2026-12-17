@@ -29,7 +29,7 @@ it('Home adds up one’s own week, and opens the timesheets', async () => {
   const entries = [entry({ minutes: 480 }), entry({ work_date: MONDAY, minutes: 90 })];
   answerApi(home({ [THIS_WEEK]: ok(ownWeek(sheet({ entries, status: 'returned' }))) }));
   const router = await startApp('/home');
-  expect(await screen.findByText('9 h 30 min in all')).toBeOnTheScreen();
+  expect(await screen.findByText('9 h 30 min')).toBeOnTheScreen();
   expect(screen.getByText('13 Dec 2026 – 19 Dec 2026')).toBeOnTheScreen();
   expect(screen.getByLabelText('Status: Returned for changes')).toBeOnTheScreen();
   await fireEvent.press(screen.getByRole('button', { name: 'My week' }));

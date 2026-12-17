@@ -168,12 +168,12 @@ exports[`design tokens keeps the light and dark colours 1`] = `
 exports[`design tokens keeps the light and dark colours 2`] = `
 {
   "chart": [
-    "#60A5FA",
-    "#2DD4BF",
-    "#FBBF24",
-    "#A78BFA",
-    "#F472B6",
-    "#A3E635",
+    "#3B82F6",
+    "#14A394",
+    "#CA7A12",
+    "#9163F2",
+    "#E64C93",
+    "#6B9E16",
   ],
   "colors": {
     "background": "#080D17",
@@ -306,6 +306,7 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
       "largeTablet": 900,
       "tablet": 600,
     },
+    "chartHeight": 132,
     "controlHeight": 50,
     "maxFontScale": {
       "default": 1.6,
@@ -324,6 +325,10 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
       "pressed": 0.8,
     },
     "pressedScale": 0.97,
+    "ring": {
+      "size": 84,
+      "stroke": 9,
+    },
     "rowHeight": {
       "compact": 44,
       "default": 56,

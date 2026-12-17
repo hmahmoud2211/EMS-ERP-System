@@ -224,6 +224,7 @@
     "mine": "My leave",
     "away": "Away today",
     "nobodyAway": "Nobody is away today.",
-    "more": "And {{number}} more"
+    "more": "And {{number}} more",
+    "left": "Left of {{type}}"
   }
 }

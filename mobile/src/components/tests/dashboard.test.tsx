@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
-import { DashboardGrid, DashboardRow, DashboardWidget, StatCard } from '@/components';
+import { BentoCell, BentoGrid, DashboardRow, DashboardWidget, StatCard } from '@/components';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 afterEach(() => jest.restoreAllMocks());
@@ -12,23 +12,29 @@ function windowOf(width: number) {
     .mockReturnValue({ width, height: 1000, scale: 2, fontScale: 1 });
 }
 
-const widgets = ['One', 'Two', 'Three'].map((title) => (
-  <DashboardWidget key={title} title={title} />
+const cards = ['One', 'Two', 'Three', 'Four'].map((title, index) => (
+  // The third one is wide.
+  <BentoCell key={title} wide={index === 2}>
+    <DashboardWidget title={title} />
+  </BentoCell>
 ));
 
-describe('DashboardGrid', () => {
+describe('BentoGrid', () => {
   it.each([
-    [390, [['One'], ['Two'], ['Three']]],
-    [700, [['One', 'Two'], ['Three']]],
-    [1024, [['One', 'Two', 'Three']]],
-  ])('puts the widgets in rows to fit a %i-point window', async (width, rows) => {
+    [390, [['One', 'Two'], ['Three'], ['Four']]],
+    [700, [['One', 'Two', 'Three'], ['Four']]],
+  ])('fills rows of cards of two sizes in a %i-point window', async (width, rows) => {
     windowOf(width);
     const hidden = false as boolean;
     await renderWithProviders(
-      <DashboardGrid testID="grid">
-        {widgets}
-        {hidden && <DashboardWidget title="Hidden" />}
-      </DashboardGrid>,
+      <BentoGrid testID="grid">
+        {cards}
+        {hidden && (
+          <BentoCell>
+            <DashboardWidget title="Hidden" />
+          </BentoCell>
+        )}
+      </BentoGrid>,
     );
 
     const grid = screen.getByTestId('grid');

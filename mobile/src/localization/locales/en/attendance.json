@@ -265,5 +265,27 @@
     "offline_hours_helper": "How long a check-in or check-out may wait on a phone before it is sent.",
     "location_required": "Only at places of work",
     "location_required_helper": "Nobody checks in elsewhere, except to work remotely on a day planned so."
+  },
+  "panel": {
+    "progress": "{{done}} of {{planned}}, with breaks"
+  },
+  "hoursChart": {
+    "title": "Hours at work",
+    "period": "The last {{days}}, until yesterday",
+    "none": "Nothing was recorded in this time.",
+    "up": "{{duration}} more than in the {{days}} before",
+    "down": "{{duration}} less than in the {{days}} before",
+    "flat": "As much as in the {{days}} before"
+  },
+  "team": {
+    "title": "Team today",
+    "working": "At work now",
+    "done": "Finished",
+    "expected": "Not checked in yet",
+    "absent": "Absent",
+    "leave": "On leave",
+    "free": "Day off",
+    "nobody": "There is nobody to show.",
+    "tooMany": "There are too many people to add up here. Open the list to see them by department."
   }
 }

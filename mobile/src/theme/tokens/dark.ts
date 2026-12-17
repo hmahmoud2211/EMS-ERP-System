@@ -29,5 +29,5 @@ export const darkTokens: ModeTokens = {
     danger: { fg: p.red400, bg: p.redDeep, border: p.redDeep, solid: p.red400 },
     accent: { fg: p.indigo300, bg: p.indigoDeep, border: p.indigoDeep, solid: p.indigo400 },
   },
-  chart: [p.blue400, p.teal400, p.amber400, p.violet400, p.pink400, p.lime400],
+  chart: [p.blue500, p.teal500, p.amber600, p.violet500, p.pink500, p.lime600],
 };

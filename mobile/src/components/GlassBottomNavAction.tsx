@@ -24,10 +24,9 @@ export function GlassBottomNavAction({ action }: { action: NavAction }) {
   const { hero, motion } = useTheme();
   const { open } = action;
   const { snappy } = motion.spring;
-  const turning = useAnimatedStyle(
-    () => ({ transform: [{ rotate: withSpring(open ? '45deg' : '0deg', snappy) }] }),
-    [open, snappy],
-  );
+  const turning = useAnimatedStyle(() => ({
+    transform: [{ rotate: withSpring(open ? '45deg' : '0deg', snappy) }],
+  }));
   return (
     <View style={styles.slot}>
       <PressableScale

@@ -8,6 +8,7 @@
  */
 export const palette = {
   blue600: '#2563EB',
+  blue500: '#3B82F6',
   blue400: '#60A5FA',
   blue50: '#EDF3FF',
   blueDeep: '#22374D',
@@ -39,15 +40,16 @@ export const palette = {
   sky50: '#E5F3FC',
   skyDeep: '#0D2A3D',
 
-  // Chart series beyond the blue and the amber (DESIGN_SYSTEM §3.5).
+  // Chart series beyond the blue (DESIGN_SYSTEM §3.5), each mode's own steps.
+  amber600: '#CA7A12',
   teal600: '#0D9488',
-  teal400: '#2DD4BF',
+  teal500: '#14A394',
   violet600: '#7C3AED',
-  violet400: '#A78BFA',
+  violet500: '#9163F2',
   pink600: '#DB2777',
-  pink400: '#F472B6',
+  pink500: '#E64C93',
   lime700: '#4D7C0F',
-  lime400: '#A3E635',
+  lime600: '#6B9E16',
 
   neutral0: '#FFFFFF',
   neutral25: '#F4F7FB',

@@ -6,12 +6,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { BringIntoViewContext } from '@/hooks/useBringIntoView';
 import { useConnectionNotice } from '@/hooks/useConnectionNotice';
-import { ScreenInsetsContext, useScreenFrame } from '@/hooks/useScreenFrame';
+import { NO_INSETS, ScreenInsetsContext, useScreenFrame } from '@/hooks/useScreenFrame';
 import { useScreenScroll } from '@/hooks/useScreenScroll';
-import { createStyles } from '@/theme';
+import { createStyles, useTheme } from '@/theme';
 
 import { ConnectionBanner } from './ConnectionBanner';
 import { GlassHeader } from './GlassHeader';
+import { PullToRefresh } from './PullToRefresh';
 import { ScreenBackdrop } from './ScreenBackdrop';
 
 export interface ScreenContainerProps {
@@ -20,6 +21,8 @@ export interface ScreenContainerProps {
   scroll?: boolean;
   /** A new value scrolls the content back to the top, such as a form's next step. */
   scrollKey?: string | number;
+  /** With `scroll`: pulling down asks for everything on the screen again. */
+  onRefresh?: () => Promise<unknown>;
   /** The content is one `DataList`, which scrolls under the glass by itself. */
   list?: boolean;
   /** Centers the content, for sign-in and for full-screen states. */
@@ -45,6 +48,7 @@ export function ScreenContainer({
   children,
   scroll = false,
   scrollKey,
+  onRefresh,
   list = false,
   centered = false,
   inTabs = false,
@@ -53,6 +57,7 @@ export function ScreenContainer({
   title,
 }: ScreenContainerProps) {
   const styles = useStyles();
+  const { layout } = useTheme();
   const notice = useConnectionNotice();
   const frame = useScreenFrame({ titled: title !== undefined, inTabs });
   const [headerHeight, setHeaderHeight] = useState(0);
@@ -66,7 +71,9 @@ export function ScreenContainer({
   const ends = { paddingTop: styles.content.padding + inset };
   const scrolling = [styles.content, centered && styles.centered, ends];
   const clear = { paddingBottom: styles.content.padding + bottom };
-  const reach = { top: list ? ends.paddingTop : 0, bottom };
+  // Content that scrolls by itself already ends clear of the glass.
+  const side = layout.screenGutter;
+  const reach = scroll ? { ...NO_INSETS, side } : { top: list ? ends.paddingTop : 0, bottom, side };
   return (
     <View style={styles.screen}>
       <ScreenBackdrop />
@@ -84,8 +91,11 @@ export function ScreenContainer({
               contentContainerStyle={[scrolling, clear]}
               scrollIndicatorInsets={{ top: inset, bottom }}
               keyboardShouldPersistTaps="handled"
+              refreshControl={onRefresh && <PullToRefresh onRefresh={onRefresh} top={inset} />}
             >
-              <BringIntoViewContext value={show}>{children}</BringIntoViewContext>
+              <BringIntoViewContext value={show}>
+                <ScreenInsetsContext value={reach}>{children}</ScreenInsetsContext>
+              </BringIntoViewContext>
             </Animated.ScrollView>
           ) : (
             <ScreenInsetsContext value={reach}>

@@ -1,6 +1,7 @@
 import type { SyncEntry } from '@/offline';
 
 import {
+  ME,
   now,
   plannedDay,
   recordedDay,
@@ -13,6 +14,8 @@ import { ALL_FIGURES, dayFigures, dayStatus, isOver } from '../utils/dayStatus';
 import { emptyStay, firstStays, toCorrectedStays, toOvertimeValues } from '../utils/requestValues';
 import { stayDates } from '../utils/stayDates';
 import { arrivedLate } from '../utils/stays';
+import { countTeam } from '../utils/teamParts';
+import { workdayProgress } from '../utils/workday';
 
 const CAIRO = 'Africa/Cairo';
 const english = (en: string | null, ar: string | null) => en ?? ar ?? '';
@@ -221,5 +224,56 @@ describe('where somebody stands', () => {
     expect(forgotToCheckOut({ ...open, day: plannedDay(YESTERDAY) }, TODAY)).toBe(true);
     expect(forgotToCheckOut(now({ day: plannedDay(YESTERDAY) }), TODAY)).toBe(false);
     expect(forgotToCheckOut(undefined, TODAY)).toBe(false);
+  });
+});
+
+describe('how much of today is over', () => {
+  // Planned from eight to four in Cairo, and it is eleven.
+  const AT = Date.parse(`${TODAY}T09:00:00Z`);
+  const ELEVEN = `${TODAY}T09:00:00Z`;
+  const morning = syntheticStay(`${TODAY}T06:00:00Z`, `${TODAY}T07:30:00Z`);
+  const back = syntheticStay(`${TODAY}T08:00:00Z`, null);
+  const today = recordedDay(TODAY, { status: 'open', stays: [morning, back] });
+  const progress = (...args: [ReturnType<typeof now>, SyncEntry[]?]) =>
+    workdayProgress(args[0], checkState(args[0], args[1] ?? []), TODAY, AT);
+
+  it('adds up the stays, the open one until now', () => {
+    expect(progress(now({ day: today, open_stay: back }))).toEqual({ minutes: 150, planned: 480 });
+  });
+
+  it('ends with a check-out that is only on this device', () => {
+    const out = {
+      path: '/me/attendance/actions/check-out',
+      body: { occurred_at: `${TODAY}T08:30:00Z` },
+      madeAt: Date.parse(ELEVEN),
+    } as unknown as SyncEntry;
+    expect(progress(now({ day: today, open_stay: back }), [out])?.minutes).toBe(120);
+  });
+
+  it('says nothing before they check in, of a day without planned hours, or of another day', () => {
+    expect(progress(now({ day: plannedDay(TODAY) }))).toBeNull();
+    expect(progress(now({ day: plannedDay(TODAY, { work: null }) }))).toBeNull();
+    expect(progress(now({ day: plannedDay(YESTERDAY), open_stay: back }))).toBeNull();
+    expect(progress(now({ day: null }))).toBeNull();
+  });
+});
+
+it('puts everybody in one part of the team', () => {
+  const at = (day: Parameters<typeof dayStatus>[0]) => ({ employee: ME, day });
+  const people = [
+    at(plannedDay(TODAY)),
+    at(plannedDay(TODAY, { time_off: 'full' })),
+    at(plannedDay(TODAY, { kind: 'holiday', work: null })),
+    at(recordedDay(TODAY, { status: 'open' })),
+    at(recordedDay(TODAY, { status: 'present' })),
+    at(recordedDay(TODAY, { status: 'absent' })),
+  ];
+  expect(countTeam(people, TODAY)).toEqual({
+    working: 1,
+    done: 1,
+    expected: 1,
+    absent: 1,
+    leave: 1,
+    free: 1,
   });
 });
