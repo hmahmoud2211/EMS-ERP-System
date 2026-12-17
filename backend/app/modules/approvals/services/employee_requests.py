@@ -10,7 +10,7 @@ A module subclasses `EmployeeRequestService` for each kind, whose model has the 
 """
 
 import uuid
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from datetime import date, datetime
 from typing import Any, ClassVar, Final, Protocol
 from zoneinfo import ZoneInfo
@@ -102,8 +102,10 @@ class EmployeeRequestService[ModelT: EmployeeRequest]:
         await self.lock(self.session, employee_id)
         return employee_id
 
-    async def _to_change(self, request_id: uuid.UUID, version: int) -> ModelT:
-        """One's own, still to be decided, and at the version they read. Locked after its
+    async def _to_change(
+        self, request_id: uuid.UUID, version: int, statuses: Collection[str] = OPEN_STATUSES
+    ) -> ModelT:
+        """One's own, in one of the statuses, and at the version they read. Locked after its
         approval, the order an approver's decision takes too."""
         request = await self.get(request_id)
         await self.instances.open_for(self.entity_type, request_id, lock=True)
@@ -112,7 +114,7 @@ class EmployeeRequestService[ModelT: EmployeeRequest]:
         if request.employee_id != employee_id:
             raise AppError(ErrorCode.PERMISSION_DENIED)
         ensure_version(request.version, version)
-        if request.status not in OPEN_STATUSES:
+        if request.status not in statuses:
             raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
         return request
 

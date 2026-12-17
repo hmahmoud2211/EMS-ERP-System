@@ -16,13 +16,8 @@ from typing import Any, Final
 import httpx
 from sqlalchemy import select
 
-from app.modules.approvals.tests.requests import request_type
-from app.modules.approvals.tests.support import (
-    Person,
-    latest_task,
-    published_workflow,
-    user_step,
-)
+from app.modules.approvals.tests.requests import approved_through, decide_latest
+from app.modules.approvals.tests.support import Person
 from app.modules.attendance.tests import support as attendance
 from app.modules.attendance.tests.support import Workforce, at, day
 from app.modules.leave.enums import LeaveAccrual
@@ -55,7 +50,6 @@ OWN_REQUESTS: Final = "/api/v1/me/leave-requests"
 PREVIEW: Final = f"{REQUESTS}/actions/preview"
 ENTRIES: Final = "/api/v1/leave-entries"
 CALENDAR: Final = "/api/v1/leave-calendar"
-TASKS: Final = "/api/v1/approval-tasks"
 NEW_YEAR: Final = date(2027, 1, 1)
 
 
@@ -150,21 +144,10 @@ class Desk:
 
     async def approved_by(self, *approvers: Person, cancellable: bool = True) -> uuid.UUID:
         """Sets up the approval of leave. Returns the request type."""
-        session = self.workforce.session
-        steps = [user_step(number, each) for number, each in enumerate(approvers, start=1)]
-        workflow_id = await published_workflow(
-            session,
-            self.organization_id,
-            steps,
-            entity_type=LEAVE_REQUEST,
-            cancellable_in_review=cancellable,
+        session, organization_id = self.workforce.session, self.organization_id
+        return await approved_through(
+            session, organization_id, LEAVE_REQUEST, *approvers, cancellable=cancellable
         )
-        kind = await request_type(
-            session, self.organization_id, workflow_id, None, entity_type=LEAVE_REQUEST
-        )
-        kind_id = kind.id
-        await session.commit()
-        return kind_id
 
     async def post(
         self, url: str, caller: Caller | Person, body: dict[str, Any], **headers: str
@@ -197,9 +180,8 @@ class Desk:
     async def decide(self, approver: Person, action: str = "approve") -> httpx.Response:
         """Their latest approval task."""
         caller = self.workforce.caller(approver, "approvals.tasks.act")
-        task_id = await latest_task(self.workforce.session, approver)
-        body = {"comment": "Synthetic reason"}
-        return await self.post(f"{TASKS}/{task_id}/actions/{action}", caller, body)
+        session = self.workforce.session
+        return await decide_latest(self.client, session, approver, caller, action)
 
     async def approved(
         self, person: Person, approver: Person, body: dict[str, Any]

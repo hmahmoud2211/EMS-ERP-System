@@ -13,13 +13,8 @@ from typing import Any, Final
 import httpx
 from sqlalchemy import select
 
-from app.modules.approvals.tests.requests import request_type
-from app.modules.approvals.tests.support import (
-    Person,
-    latest_task,
-    published_workflow,
-    user_step,
-)
+from app.modules.approvals.tests.requests import approved_through, decide_latest
+from app.modules.approvals.tests.support import Person
 from app.modules.attendance.models import CORRECTION, AttendanceRecord, AttendanceSettings, Stay
 from app.modules.attendance.tests.support import Workforce, at, day
 from tests.support.access import Caller
@@ -33,7 +28,6 @@ SETTINGS: Final = "/api/v1/attendance-settings"
 CORRECTIONS: Final = "/api/v1/attendance-corrections"
 ENTRIES: Final = "/api/v1/attendance-entries"
 OVERTIME_REQUESTS: Final = "/api/v1/overtime-requests"
-TASKS: Final = "/api/v1/approval-tasks"
 
 
 def stay(start: str, end: str, **values: Any) -> dict[str, Any]:
@@ -139,24 +133,12 @@ class Timeclock:
     ) -> uuid.UUID:
         """Sets up the approval of corrections, or of overtime. Returns the request type."""
         session, organization_id = self.workforce.session, self.workforce.organization_id
-        steps = [user_step(number, each) for number, each in enumerate(approvers, start=1)]
-        workflow_id = await published_workflow(
-            session,
-            organization_id,
-            steps,
-            entity_type=entity_type,
-            cancellable_in_review=cancellable,
+        return await approved_through(
+            session, organization_id, entity_type, *approvers, cancellable=cancellable
         )
-        kind = await request_type(
-            session, organization_id, workflow_id, None, entity_type=entity_type
-        )
-        kind_id = kind.id
-        await session.commit()
-        return kind_id
 
     async def decide(self, approver: Person, action: str = "approve") -> httpx.Response:
         """Their latest approval task."""
         caller = self.workforce.caller(approver, "approvals.tasks.act")
-        task_id = await latest_task(self.workforce.session, approver)
-        body = {"comment": "Synthetic reason"}
-        return await self.post(f"{TASKS}/{task_id}/actions/{action}", caller, body)
+        session = self.workforce.session
+        return await decide_latest(self.client, session, approver, caller, action)

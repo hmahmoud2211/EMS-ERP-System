@@ -1,4 +1,5 @@
-"""Generic-request records for tests: forms, request types, and requests (D-090).
+"""Generic-request records for tests: forms, request types, and requests (D-090); and the approval
+of another module's records, over the API (D-104).
 
 The records are made directly, as the services would leave them, so a test of one endpoint does not
 depend on the others.
@@ -8,6 +9,7 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any, Final
 
+import httpx
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.approvals.enums import RequestStatus, VersionStatus
@@ -20,9 +22,10 @@ from app.modules.approvals.models import (
 )
 from app.modules.approvals.services.generic_hook import REQUEST_TYPE_FACT
 from app.modules.approvals.services.submissions import Submissions
-from app.modules.approvals.tests.support import Person, published_workflow, user_step
+from app.modules.approvals.tests.support import Person, latest_task, published_workflow, user_step
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject
+from tests.support.access import Caller
 
 PURPOSE: Final = {"key": "purpose", "type": "text", "label_en": "Purpose", "required": True}
 VALUES: Final = {"purpose": "Synthetic purpose"}
@@ -158,3 +161,35 @@ async def submitted_request(
     )
     await Submissions(session, registry).submit(subject, kind.workflow_definition_id)
     return record
+
+
+async def approved_through(
+    session: AsyncSession,
+    organization_id: uuid.UUID,
+    entity_type: str,
+    *approvers: Person,
+    cancellable: bool = True,
+) -> uuid.UUID:
+    """Sets up, and commits, the approval of a module's records by each approver in turn. Returns
+    the request type."""
+    steps = [user_step(number, each) for number, each in enumerate(approvers, start=1)]
+    workflow_id = await published_workflow(
+        session, organization_id, steps, entity_type=entity_type, cancellable_in_review=cancellable
+    )
+    kind = await request_type(session, organization_id, workflow_id, None, entity_type=entity_type)
+    kind_id = kind.id
+    await session.commit()
+    return kind_id
+
+
+async def decide_latest(
+    client: httpx.AsyncClient,
+    session: AsyncSession,
+    approver: Person,
+    caller: Caller,
+    action: str = "approve",
+) -> httpx.Response:
+    """The approver decides their latest task, as `caller`, who may act on tasks."""
+    task_id = await latest_task(session, approver)
+    url = f"/api/v1/approval-tasks/{task_id}/actions/{action}"
+    return await client.post(url, headers=caller.headers, json={"comment": "Synthetic reason"})

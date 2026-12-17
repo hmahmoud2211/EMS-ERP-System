@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from sqlalchemy import ColumnElement, or_, select, true
+from sqlalchemy import ColumnElement, Select, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.employees.enums import EmployeeStatus
@@ -43,11 +43,19 @@ async def employees_in(
 
 
 async def employed_page(
-    session: AsyncSession, scope: OrgScope, query: ListQuery, first: date, last: date
+    session: AsyncSession,
+    scope: OrgScope,
+    query: ListQuery,
+    first: date,
+    last: date,
+    *,
+    but: Select[uuid.UUID] | None = None,
 ) -> Page[Employment]:
     """Those the scope reaches who were employed on any day from `first` to `last`, listed by
-    `EMPLOYED_SPEC`."""
+    `EMPLOYED_SPEC`. `but` selects the ids of those to leave out."""
     statement = EmployeeRepository(session, scope).scoped().where(*_employed(first, last))
+    if but is not None:
+        statement = statement.where(Employee.id.not_in(but))
     page = await paginate(session, statement, query)
     return Page(
         items=[_employment(employee) for employee in page.items],
