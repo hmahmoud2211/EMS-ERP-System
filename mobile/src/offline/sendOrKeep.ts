@@ -1,13 +1,7 @@
 import { ApiError, newIdempotencyKey } from '@/api';
 import { useAuthStore } from '@/stores/authStore';
 
-import {
-  addEntry,
-  listEntries,
-  removeEntry,
-  type SyncChange,
-  type SyncEntry,
-} from './syncEntries';
+import { addEntry, listEntries, removeEntry, type SyncChange, type SyncEntry } from './syncEntries';
 import { replaces } from './syncOutcome';
 import { syncNow, transmit, watchers } from './syncRunner';
 import { publishEntries } from './syncStore';

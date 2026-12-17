@@ -35,8 +35,12 @@ export async function transmit(entry: SyncEntry): Promise<unknown> {
   if (entry.organizationId === useAuthStore.getState().organizationId) {
     for (const queryKey of entry.answers ?? []) queryClient.setQueryData(queryKey, data);
   }
-  for (const queryKey of entry.refreshes) void queryClient.invalidateQueries({ queryKey });
+  refresh(entry);
   return data;
+}
+
+function refresh(entry: SyncEntry): void {
+  for (const queryKey of entry.refreshes) void queryClient.invalidateQueries({ queryKey });
 }
 
 async function attempt(entry: SyncEntry, held: Set<string>): Promise<'go_on' | 'stop'> {
@@ -47,6 +51,8 @@ async function attempt(entry: SyncEntry, held: Set<string>): Promise<'go_on' | '
     const error = toApiError(caught);
     const outcome = outcomeOf(error);
     await saveEntry(afterFailure(entry, error, Date.now()));
+    // The record isn't what this device took it for: shown as it is, to decide by.
+    if (error.status === 409) refresh(entry);
     if (outcome === 'conflict' || outcome === 'refused') watchers.get(entry.id)?.(error);
     else held.add(entry.lane);
     return outcome === 'unreachable' ? 'stop' : 'go_on';

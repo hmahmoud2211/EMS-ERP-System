@@ -68,6 +68,17 @@ describe('a change of an offline workflow', () => {
     expect(storedRows('sync_entries')).toEqual([]);
   });
 
+  it.each([
+    ['is out of date', CONFLICT, [{ queryKey: ['visits'] }]],
+    ['is in another state', REFUSED, [{ queryKey: ['visits'] }]],
+    ["isn't valid", { status: 422, data: envelope('validation_error') }, []],
+  ])('has the record read again when the API says that it %s', async (_, answer, read) => {
+    const refetch = jest.spyOn(queryClient, 'invalidateQueries');
+    answerApi(() => answer);
+    await expect(sendOrKeep(syntheticChange())).rejects.toMatchObject({ status: answer.status });
+    expect(refetch.mock.calls.map(([filters]) => filters)).toEqual(read);
+  });
+
   it('is on the device before it is sent', async () => {
     let stored = 0;
     answerApi(() => {
