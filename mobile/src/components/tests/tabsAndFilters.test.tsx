@@ -113,6 +113,15 @@ describe('ReasonSheet', () => {
     await waitFor(() => expect(onSubmit).toHaveBeenCalledWith('Too costly'));
   });
 
+  it('takes no more than the API does', async () => {
+    const onSubmit = jest.fn().mockResolvedValue(undefined);
+    await renderWithProviders(<ReasonSheet {...sheet} maxLength={5} onSubmit={onSubmit} />);
+    await fireEvent.changeText(screen.getByLabelText('Reason'), 'longer');
+    await fireEvent.press(screen.getByRole('button', { name: 'Reject' }));
+    expect(await screen.findByText(/5 characters/)).toBeOnTheScreen();
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
   it('sends nothing as null when the reason is optional, and says when it failed', async () => {
     const onSubmit = jest.fn().mockRejectedValue(new Error('synthetic'));
     await renderWithProviders(<ReasonSheet {...sheet} onSubmit={onSubmit} />);

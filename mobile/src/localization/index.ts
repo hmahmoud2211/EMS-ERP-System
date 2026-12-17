@@ -7,6 +7,7 @@ export type { TranslationKey } from './keys';
 export { localizedName, useLocalizedName } from './names';
 export { timeZoneLabel, useTimeZone } from './timeZone';
 export { NAMESPACES, type Namespace } from './resources';
+export { monthNames, useMonthNames } from './monthNames';
 export { useFormatters } from './useFormatters';
 export { currentLanguage, useLanguage } from './useLanguage';
 export { useNativeLanguage } from './useNativeLanguage';

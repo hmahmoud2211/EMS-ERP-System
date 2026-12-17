@@ -159,6 +159,23 @@ export function formatDays(value: string, context: FormatContext, { signed = fal
     : `${number} ${unit}`;
 }
 
+function monthUnit(count: number, language: Language): string {
+  if (language === 'en') return count === 1 ? 'month' : 'months';
+  const last = count % 100;
+  if (last >= 3 && last <= 10) return 'أشهر';
+  return last >= 11 ? 'شهرًا' : 'شهر';
+}
+
+/** A whole number of months, such as "6 months" of service. */
+export function formatMonths(count: number, context: FormatContext): string {
+  if (context.language === 'ar') {
+    if (count === 1) return 'شهر واحد';
+    if (count === 2) return 'شهران';
+  }
+  const text = `${formatNumber(count, context)} ${monthUnit(count, context.language)}`;
+  return context.language === 'ar' ? isolateRtl(text) : text;
+}
+
 function formatInstant(
   value: string | Date,
   context: FormatContext,

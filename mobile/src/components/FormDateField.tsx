@@ -13,6 +13,8 @@ export interface FormDateFieldProps<Values extends FieldValues> extends Omit<
   helper?: string;
   /** Offers to take the date out again, for one that may stay empty. */
   clearable?: boolean;
+  /** Told once the user has chosen, such as to fill in what usually follows. */
+  onChosen?: (value: string) => void;
 }
 
 /** A React Hook Form date or time (`DateField`), with its label and error. */
@@ -23,6 +25,7 @@ export function FormDateField<Values extends FieldValues>({
   required = false,
   helper,
   clearable = false,
+  onChosen,
   ...props
 }: FormDateFieldProps<Values>) {
   return (
@@ -45,6 +48,7 @@ export function FormDateField<Values extends FieldValues>({
             onChange={(value) => {
               field.onChange(value);
               field.onBlur();
+              onChosen?.(value);
             }}
             onClear={clearable ? () => field.onChange(null) : undefined}
             invalid={error !== undefined}

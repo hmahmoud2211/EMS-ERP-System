@@ -1,16 +1,20 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { ActionItem } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useStatusActions } from '@/hooks/useStatusActions';
-import { isolateLtr, timeZoneLabel, useLanguage, useLocalizedName } from '@/localization';
+import {
+  isolateLtr,
+  timeZoneLabel,
+  useLanguage,
+  useLocalizedName,
+  useMonthNames,
+} from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { organizationsApi } from '../api/structureApi';
-import { monthNames } from '../utils/monthNames';
 import { organizations } from './useStructureQueries';
 
 /** One organization of the group: its registration and settings (`organizations.view`). */
@@ -25,7 +29,7 @@ export function useOrganizationScreen() {
   const update = can('organizations.update');
   const query = organizations.useOne(organizationId, allowed);
   const organization = query.data;
-  const months = useMemo(() => monthNames(language), [language]);
+  const months = useMonthNames();
   const title = organization ? name(organization.legal_name_en, organization.legal_name_ar) : '';
   const status = useStatusActions({
     api: organizationsApi,

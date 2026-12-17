@@ -19,6 +19,9 @@ export interface SentRecord {
   approval: { workflow_instance_id: string } | null;
 }
 
+/** The longest comment or reason that such a record keeps. */
+export const RECORD_TEXT_MAX = 1000;
+
 export interface Withdrawal {
   id: string;
   version: number;
@@ -76,6 +79,7 @@ export function useSentRecord({ record, withdraw, refresh, onChange }: SentRecor
     withdraw: {
       visible: withdrawing,
       onClose: () => setWithdrawing(false),
+      maxLength: RECORD_TEXT_MAX,
       onSubmit: async (comment: string | null) => {
         if (!record) return;
         await withdrawal.mutateAsync({ id: record.id, version: record.version, comment });

@@ -1,3 +1,4 @@
+import { RECORD_APPROVAL } from '@tests/utils/approvals';
 import { syntheticBootstrap, syntheticUser } from '@tests/utils/bootstrap';
 import type { MockAnswer } from '@tests/utils/mockTransport';
 
@@ -200,14 +201,6 @@ export const REPORT: ReportItem[] = [
   },
 ];
 
-const APPROVAL = {
-  workflow_instance_id: 'inst-1',
-  status: 'in_review',
-  current_step_order: 1,
-  submitted_at: '2026-12-16T08:00:00Z',
-  completed_at: null,
-} as const;
-
 /** The user's own correction of yesterday: there from eight to five. */
 export const CORRECTION: CorrectionRead = {
   id: 'c-1',
@@ -231,7 +224,7 @@ export const CORRECTION: CorrectionRead = {
   ],
   day: LATE_DAY,
   replaced_stays: [],
-  approval: APPROVAL,
+  approval: RECORD_APPROVAL,
 };
 
 /** And their overtime of that day. */
@@ -248,5 +241,5 @@ export const OVERTIME: OvertimeRead = {
   number: 'OVT-2026-0001',
   minutes: 60,
   day: LATE_DAY,
-  approval: APPROVAL,
+  approval: RECORD_APPROVAL,
 };

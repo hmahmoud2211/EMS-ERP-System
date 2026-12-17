@@ -1,3 +1,4 @@
+import { INSTANCE, syntheticApproval } from '@tests/utils/approvals';
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
 import { pickDate } from '@tests/utils/datePicker';
 import { page } from '@tests/utils/fixtures';
@@ -28,7 +29,6 @@ jest.mock('@/api/client', () =>
 
 const CORRECTIONS = '/attendance-corrections';
 const OVERTIMES = '/overtime-requests';
-const INSTANCE = '/workflow-instances/inst-1';
 const ok = (data: unknown): MockAnswer => ({ status: 200, data });
 const created = (data: unknown): MockAnswer => ({ status: 201, data });
 const sent = (url: string) => JSON.parse(String(requestsTo('post', url)[0]?.data)) as unknown;
@@ -37,29 +37,6 @@ const press = async (name: string | RegExp) => fireEvent.press(await button(name
 const clock = (hours: number, minutes = 0) => new Date(2026, 11, 13, hours, minutes);
 const type = (label: string, text: string) =>
   fireEvent.changeText(screen.getByLabelText(label), text);
-
-/** An approval whose requester is the signed-in test user, unless another id is given. */
-const approval = (status: string, requester = '00000000-0000-4000-8000-0000000000aa') => ({
-  id: 'inst-1',
-  workflow_definition_id: 'wf-1',
-  workflow_name_en: 'Attendance',
-  workflow_name_ar: null,
-  workflow_version_id: 'wfv-1',
-  entity_type: 'attendance.correction',
-  entity_id: 'c-1',
-  reference: 'COR-2026-0001',
-  status,
-  requester: { id: requester, email: 'test.user@ems-demo.example', display_name: 'Test User' },
-  prepared_by_user_id: null,
-  current_step_order: 1,
-  cancellable_in_review: true,
-  amount: null,
-  submitted_at: '2026-12-16T08:00:00Z',
-  completed_at: null,
-  tasks: [],
-  actions: [],
-  generic_request: null,
-});
 
 function requestsApi(
   routes: Record<string, MockAnswer | MockHandler>,
@@ -72,7 +49,7 @@ function requestsApi(
       'get /request-catalog': ok({ items: [] }),
       [`get ${CORRECTIONS}/c-1`]: ok(CORRECTION),
       [`get ${OVERTIMES}/o-1`]: ok(OVERTIME),
-      [`get ${INSTANCE}`]: ok(approval('in_review')),
+      [`get ${INSTANCE}`]: ok(syntheticApproval('in_review')),
       ...routes,
     },
     { '/me/bootstrap': bootstrap },
@@ -200,7 +177,7 @@ describe('a correction', () => {
     answerApi(
       requestsApi({
         [`get ${CORRECTIONS}/c-1`]: ok(returned),
-        [`get ${INSTANCE}`]: ok(approval('returned')),
+        [`get ${INSTANCE}`]: ok(syntheticApproval('returned')),
         [`post ${resubmit}`]: ok(CORRECTION),
       }),
     );
@@ -227,7 +204,7 @@ describe('a correction', () => {
   });
 
   it('in review stays where its workflow lets nobody withdraw it', async () => {
-    const fixed = { ...approval('in_review'), cancellable_in_review: false };
+    const fixed = syntheticApproval('in_review', { cancellable_in_review: false });
     answerApi(requestsApi({ [`get ${INSTANCE}`]: ok(fixed) }));
     await startApp('/attendance/corrections/c-1');
     await waitFor(() => expect(requestsTo('get', INSTANCE).length).toBeGreaterThan(0));
@@ -248,7 +225,11 @@ describe('a correction', () => {
     expect(sent(cancel)).toEqual({ version: 2, comment: null });
 
     await settleApp();
-    answerApi(requestsApi({ [`get ${INSTANCE}`]: ok(approval('in_review', 'u-other')) }));
+    answerApi(
+      requestsApi({
+        [`get ${INSTANCE}`]: ok(syntheticApproval('in_review', { requesterId: 'u-other' })),
+      }),
+    );
     await startApp('/attendance/corrections/c-1');
     expect(await screen.findByText('The phone was empty')).toBeOnTheScreen();
     await waitFor(() => expect(requestsTo('get', INSTANCE).length).toBeGreaterThan(0));
@@ -349,7 +330,7 @@ describe('overtime', () => {
     answerApi(
       requestsApi({
         [`get ${OVERTIMES}/o-1`]: ok(returned),
-        [`get ${INSTANCE}`]: ok(approval('returned')),
+        [`get ${INSTANCE}`]: ok(syntheticApproval('returned')),
         [`post ${resubmit}`]: ok(OVERTIME),
       }),
     );

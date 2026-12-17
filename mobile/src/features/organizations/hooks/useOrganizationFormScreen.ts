@@ -1,10 +1,9 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordForm } from '@/hooks/useRecordForm';
-import { useLanguage, useLocalizedName } from '@/localization';
+import { useLanguage, useLocalizedName, useMonthNames } from '@/localization';
 
 import { type OrganizationRead, organizationsApi } from '../api/structureApi';
 import {
@@ -19,7 +18,6 @@ import {
   toOrganizationBody,
   toOrganizationValues,
 } from '../utils/organizationValues';
-import { monthNames } from '../utils/monthNames';
 import { organizations } from './useStructureQueries';
 import { useOrganizationSource } from './useStructureSources';
 
@@ -61,7 +59,7 @@ export function useOrganizationFormScreen() {
     onSaved: afterSave,
   });
   const parent = form.record?.parent_organization;
-  const months = useMemo(() => monthNames(language), [language]);
+  const months = useMonthNames();
   return {
     ...form.screen,
     editing: form.editing,

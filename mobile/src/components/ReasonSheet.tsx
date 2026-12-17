@@ -25,6 +25,8 @@ export interface ReasonSheetProps {
   label: string;
   /** Whether the reason must be filled in. */
   required?: boolean;
+  /** The most characters that the API takes; 2000 unless given. */
+  maxLength?: number;
   /** A verb for the action: "Reject". */
   confirmLabel: string;
   destructive?: boolean;
@@ -42,6 +44,7 @@ export function ReasonSheet({
   message,
   label,
   required = false,
+  maxLength = MAX_LENGTH,
   confirmLabel,
   destructive = false,
   onSubmit,
@@ -50,11 +53,11 @@ export function ReasonSheet({
   const schema = useCallback(
     (translate: TFunction) => {
       const text = required
-        ? requiredText(translate, MAX_LENGTH)
-        : optionalText(translate, MAX_LENGTH);
+        ? requiredText(translate, maxLength)
+        : optionalText(translate, maxLength);
       return z.object({ text });
     },
-    [required],
+    [required, maxLength],
   );
   const { form, formError, submitWith } = useApiForm({
     schema,

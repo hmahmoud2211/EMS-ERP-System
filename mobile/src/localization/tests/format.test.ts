@@ -8,6 +8,7 @@ import {
   formatFileSize,
   formatMoney,
   formatMonth,
+  formatMonths,
   formatNumber,
   formatTime,
   formatWeekday,
@@ -164,5 +165,25 @@ describe('days', () => {
 
   it('keep a sign before its number in Arabic', () => {
     expect(formatDays('-5.00', arabic)).toBe('\u2067\u2066-5\u2069 أيام\u2069');
+  });
+});
+
+describe('months', () => {
+  it('are counted in either language', () => {
+    expect([0, 1, 2, 18].map((count) => formatMonths(count, english))).toEqual([
+      '0 months',
+      '1 month',
+      '2 months',
+      '18 months',
+    ]);
+    expect([1, 2].map((count) => formatMonths(count, arabic))).toEqual(['شهر واحد', 'شهران']);
+    const unmarked = (count: number) => formatMonths(count, arabic).replace(/[\u2066-\u2069]/g, '');
+    expect([6, 11, 24, 100, 103].map(unmarked)).toEqual([
+      '6 أشهر',
+      '11 شهرًا',
+      '24 شهرًا',
+      '100 شهر',
+      '103 أشهر',
+    ]);
   });
 });
