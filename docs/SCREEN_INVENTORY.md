@@ -36,7 +36,7 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 
 | Screen | Route | Type | Phase-1 behaviour |
 |---|---|---|---|
-| Home | `/home` | S | Dashboard grid showing the permitted widgets: my profile summary, security status (MFA, email, signed-in devices), and the organization's active users, departments, and employees, each for whoever may see that list. Phase 1 has no invitations, so no pending-invite count. A notice while the role needs MFA (D-083). |
+| Home | `/home` | S | Dashboard grid showing the permitted widgets: my profile summary, security status (MFA, email, signed-in devices), and the organization's active users, departments, and employees, each for whoever may see that list. Since P3-12 also announcements, one's own attendance, week, and leave, the orders waiting for one's department, and who is away (D-111). Phase 1 has no invitations, so no pending-invite count. A notice while the role needs MFA (D-083). |
 | Work | `/work` | S | Module grid from the registry, grouped by category. In Phase 1 only the Administration entries exist. |
 | Requests | `/requests` | S | Joined in Phase 2 (§3). Shown while `module.approvals` is on and the user may open it. |
 | Notifications | `/notifications` | L | Joined in Phase 2 (§3). Shown while `module.notifications` is on. |
@@ -258,7 +258,27 @@ Everyone who is an employee has the module, for their own weeks. The rest of its
 | Activities | `/timesheets/activities` (`/new`, `/[activityCodeId]`) | L, F | `timesheets.view` / `timesheets.activities.manage` |
 | The weeks' first day | `/timesheets/settings` | F | `timesheets.view` / `timesheets.activities.manage` |
 
-**Phase 3 so far:** 89 new route files, for 240 in all, with 4 layouts.
+### Employee Services (P3-12, D-111)
+
+Everyone has the module, to ask for things and follow them. What somebody asks for is a request, so it is asked for and followed on the requests' screens (§3): the page of an approved one shows what the department does about it. The rest appears by permission.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Employee services: what is being done, what one can ask for, and one's own records | `/employee-services` | S | Self. Asking: `approvals.requests.create`. |
+| What employees asked for | `/employee-services/orders` | L | `employee_services.view` |
+| One of them, with what was asked | `/employee-services/orders/[orderId]` | D | `employee_services.view`. Taking and declining it: `employee_services.requests.fulfil`, never one's own. |
+| It is done | `/employee-services/orders/[orderId]/complete` | F | `employee_services.requests.fulfil` |
+| The services | `/employee-services/catalogue` (`/new`, `/[serviceId]`) | L, F | `employee_services.view` / `employee_services.catalogue.manage` |
+
+### Announcements (P3-12, D-111)
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Announcements: those for the user, and those they may write | `/communication` | L | `communication.announcements.view` / `communication.announcements.publish` |
+| An announcement | `/communication/[announcementId]` | D | The same |
+| Write one, or correct it | `/communication/new`, `/communication/[announcementId]/edit` | F | `communication.announcements.publish` |
+
+**Phase 3 so far:** 100 new route files, for 251 in all, with 4 layouts.
 
 ### To Come
 
@@ -266,8 +286,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 3 | `employee_services` | Self-service hub (S), service catalogue | Document, equipment, and IT requests (G) | — |
-| 3 | `communication` | Announcements list, detail, compose | — | — |
 | 4 | `crm` | Customers (L, D, F), contacts, leads (L, D, F), **opportunity Kanban** (S), opportunity list and calendar, opportunity detail with activities, pipeline stage admin | Documents | — |
 | 4 | `sales` | Quotations list, **quotation builder with BOQ sections** (S), revision history and compare, PDF preview | Approval (G) | — |
 | 4 | `tenders` | Tenders list, detail, form, deadlines calendar, tender documents | Documents, approval | — |

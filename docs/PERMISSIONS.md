@@ -148,8 +148,8 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `attendance` | view · `attendance.schedules.manage` (shifts, work schedules, and who works them). **Built (P3-04, D-103).** `attendance.view` shows the days of the employees in its reach, and the shifts and schedules, which are nobody's, at any scope. · `attendance.records.manage` (attendance entered for an employee in reach, never for oneself, and recorded days counted again) · `attendance.policies.manage` (the grace, the absences, and the limits; organization-wide grants only). **Built (P3-05, D-104).** Corrections and overtime are approved through workflows, and asking for one needs no permission. |
 | `leave` | view (balances, the ledger, and requests of the employees in its reach, without what they are for; types and policies at any scope) · `leave.types.manage` · `leave.policies.manage` (the rules and the leave year; like the types, organization-wide grants only) · `leave.requests.manage` (leave entered for an employee in reach, never for oneself, and approved leave cancelled) · `leave.balances.adjust`* · `leave.calendar.view` (who is away, never what for) · `leave.documents.view`* (the reason and the documents). **Built (P3-08, D-107).** Asking for leave needs no permission, and it is approved through workflows. |
 | `timesheets` | view (sheets that employees in its reach sent, and who sent none; never a draft) · `timesheets.activities.manage` (activity codes, and the day a week begins; organization-wide grants only) · `timesheets.reopen` (approved sheets of employees in reach, never one's own) · export (with the export service). **Built (P3-10, D-109).** Filling in one's own needs no permission, and approval goes through workflows. |
-| `employee_services` | view · `employee_services.requests.fulfil` · `employee_services.catalogue.manage` |
-| `communication` | `communication.announcements.view`, `communication.announcements.publish` · `communication.discussions.participate` · `communication.messages.use` |
+| `employee_services` | view (the services, and what was asked of the departments in its reach, with the files) · `employee_services.requests.fulfil` (doing it for a department in reach, never what one asked for oneself) · `employee_services.catalogue.manage` (organization-wide grants only). **Built (P3-12, D-111).** Seeing what one can ask for, asking (with `approvals.requests.create`), and following it need no permission of this module. |
+| `communication` | `communication.announcements.view` (the audience decides who reads one, not a scope) · `communication.announcements.publish` (writing, publishing, correcting, and withdrawing: for a department in reach, and for everybody with an organization-wide grant). **Built (P3-12, D-111).** · `communication.discussions.participate` · `communication.messages.use` (Phase 9) |
 | `payroll` | view · `payroll.compensation.view`*, `payroll.compensation.manage`* · `payroll.runs.prepare` · `payroll.runs.review` · `payroll.runs.approve`* (step-up) · `payroll.payments.authorize`* (step-up) · `payroll.payslips.view_all`* · `payroll.rules.manage`* · `payroll.loans.manage` · `payroll.export`* |
 | `recruitment` | view · `recruitment.vacancies.manage` · `recruitment.candidates.manage` · `recruitment.interviews.feedback` · `recruitment.offers.approve` · `recruitment.hire` |
 | `performance` | view · `performance.evaluations.manage` · `performance.objectives.manage` · `performance.kpis.manage` |
@@ -285,6 +285,21 @@ What leave is for may be medical, so a manager sees it only while they are asked
 | `timesheets.view` | `ceo`, `auditor` (`all`), `general_manager`, `hr_manager`, `hr_officer`, `finance_manager` (`organization`), `department_manager` (`department`), `super_admin` (`all`) |
 | `timesheets.activities.manage`, `timesheets.reopen` | `hr_manager` (`organization`), `super_admin` (`all`) |
 
+**Employee services (P3-12, D-111)**
+
+| Grants | Templates |
+|---|---|
+| `employee_services.view`, `employee_services.requests.fulfil` | `hr_manager` (`organization`), `hr_officer`, `it_admin` (`department`), `super_admin` (`all`) |
+| `employee_services.view` | `auditor` (`all`) |
+| `employee_services.catalogue.manage` | `hr_manager` (`organization`), `super_admin` (`all`) |
+
+**Announcements (P3-12, D-111)**
+
+| Grants | Templates |
+|---|---|
+| `communication.announcements.view` | Every internal template |
+| `communication.announcements.publish` | `super_admin`, `ceo` (`all`), `general_manager`, `hr_manager` (`organization`), `department_manager` (`department`) |
+
 **Calendar (P2-07, D-093)**
 
 | Grants | Templates |
@@ -351,21 +366,21 @@ The finance manager posts entries, so by default they don't choose the amount ab
 | ceo | V·all | V·all | V·all | V·all | VA·all\* | VA·all | V·all | self |
 | general_manager | V·org | V·org | VA·org | V·org | VA·org\* (final approval) | VA·org | VA·org | self |
 | department_manager | V·dept | VA·dept | VA·dept | VA·dept | self | VC·dept (vacancy requests, interviews) | VCEA·dept | self |
-| hr_manager | VCEDX·org\* (including placement and managers) | VCEDAXM·org | VCEDAXM·org\* | VX·org | VEX·org\* (review) | VCEDAXM·org | VCEDAXM·org | VCEA·org (fulfil) |
-| hr_officer | VCEX·org (including placement and managers) | VCEX·org | VCEX·org | V·org | VC·org\* (prepare) | VCE·org | VCE·org | VCE·org (fulfil) |
+| hr_manager | VCEDX·org\* (including placement and managers) | VCEDAXM·org | VCEDAXM·org\* | VX·org | VEX·org\* (review) | VCEDAXM·org | VCEDAXM·org | VCE·org (fulfil, and the catalogue) |
+| hr_officer | VCEX·org (including placement and managers) | VCEX·org | VCEX·org | V·org | VC·org\* (prepare) | VCE·org | VCE·org | V·dept (fulfil their department's, D-111) |
 | finance_manager | V·org (basic) | — | — | V·org | VAX·org\* (approve, authorize payment) | — | — | self |
 | accountant | — | — | — | — | V·org (journal aggregates only) | — | — | self |
 | sales_manager, procurement_manager, warehouse_manager | † | † | † | † | self | — | † | self |
 | project_manager | V·proj (basic) | V·proj | V·proj | VA·proj | self | — | † | self |
 | sales_engineer, project_engineer, site_engineer, purchasing_officer, warehouse_keeper, maintenance_engineer | self | self | self | self | self | — | self | self |
-| it_admin | V·org (basic) | self | self | self | self | — | self | VCEA·org (IT tickets, equipment) |
+| it_admin | V·org (basic) | self | self | self | self | — | self | V·dept (fulfil their department's, D-111) |
 | employee | self (view; edit contact fields) + directory·org | self (check in and out, history, correction requests) | self | self | self (own payslips) | — | self | self |
 | auditor | VX·all\* | VX·all | VX·all | VX·all | VX·all\* | V·all | V·all | V·all |
 | external roles | — | — | — | — | — | — | — | — |
 
 **Employees column:** from Phase 1 the employee record, including department, team and direct manager, is maintained **by HR directly** (`hr_manager`, `hr_officer`). Other roles read it through `employees.directory.view` (basic fields) or `employees.view` within their scope. The sensitive (\*) parts are the restricted personal details and the national ID (P3-01), and the bank accounts (P3-02).
 
-**Self:** everyone's own record is `/me/employee-profile`, which needs membership and no permission (P3-02, D-101). They read all of it, with the national ID and the account numbers covered, and change their private contact details and emergency contacts. What they are to work, day by day, is `/me/work-days`, also with no permission (P3-04, D-103). So are checking in and out (`/me/attendance`), what they worked (`/me/attendance-days`), asking for a correction or for overtime (P3-05, D-104), one's leave balances with their ledger (`/me/leave-balances`, `/me/leave-ledger-entries`), asking for leave (P3-08, D-107), and filling in and sending one's timesheets (`/me/timesheet-weeks`, `/me/timesheets`, P3-10, D-109). Such a request is read by the employee, by whoever sees their attendance, their leave, or their timesheets, and by whoever was asked to approve it. A timesheet that wasn't sent is read by its employee alone.
+**Self:** everyone's own record is `/me/employee-profile`, which needs membership and no permission (P3-02, D-101). They read all of it, with the national ID and the account numbers covered, and change their private contact details and emergency contacts. What they are to work, day by day, is `/me/work-days`, also with no permission (P3-04, D-103). So are checking in and out (`/me/attendance`), what they worked (`/me/attendance-days`), asking for a correction or for overtime (P3-05, D-104), one's leave balances with their ledger (`/me/leave-balances`, `/me/leave-ledger-entries`), asking for leave (P3-08, D-107), and filling in and sending one's timesheets (`/me/timesheet-weeks`, `/me/timesheets`, P3-10, D-109). What one can ask for and what became of it are `/me/employee-services` and `/me/service-orders` (P3-12, D-111). Such a request is read by the employee, by whoever sees their attendance, their leave, or their timesheets, and by whoever was asked to approve it. A timesheet that wasn't sent is read by its employee alone.
 
 ### 6.3 Commercial and Projects
 

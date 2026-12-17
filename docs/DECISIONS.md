@@ -2367,6 +2367,47 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Shared code it added:** `FormDuration` with its schema, which overtime uses too; a day's title; `useAttendedMinutes` of attendance; and in the queue, changes that replace each other, answers that update the screen, and reading a record again when the API says that it changed (COMPONENT_LIBRARY).
 
+### D-111 · 2026-12-17 · Accepted — Employee services and announcements (P3-12)
+
+**Context.** Employees ask HR and IT for things: a letter, a laptop, an account. They should ask in one place, see what became of it, and read what the organization tells them. The approval engine and its forms exist already (D-089, D-090).
+
+**Who may ask for what**
+
+- **A request type can be for one department and those under it.** Without one it is for everyone. Whoever is outside doesn't see it and can't create or send a request of that type. A request that was returned can always be sent again, even if its requester has moved since.
+- **Some requests need nobody's approval.** A workflow for requests with a form can be published without steps, but only when whoever publishes it says so (`without_approval`). Otherwise the API refuses an empty version, as before, and other kinds of record always need a step. Such a request is approved the moment it is sent, and its requester isn't told what they can see already.
+
+**Services and orders** (`employee_services`)
+
+- **A service is a request type and what happens after approval:** a category, the department that does it, and optionally within how many days. So asking is the request flow that exists, with no second one.
+- **An approved request becomes an order** for that department. The outbox does it, so it happens once, and nothing is lost if the server stops in between. It keeps the request's number.
+- The days count from the day of the approval, in the organization's time zone. They are calendar days, and the organization's own promise. The app suggests none.
+- An order is waiting, in progress, then done or declined. Anybody of the department who may do it can take it, also from a colleague. Declining needs a reason. Something can be handed over with it, such as the letter.
+- **Nobody does what they asked for themselves.** A colleague does, or somebody with the permission for the whole organization.
+- Whoever sees an order can open the files that came with its request. They need them to do it.
+- A new order is told to those of the department who may do it. If there is nobody, it goes to those who may for the whole organization. The notification never contains the note.
+- `employee_services.view` and `employee_services.requests.fulfil` reach one's own department for `hr_officer` and `it_admin`, so IT doesn't read what people asked HR for. The HR manager sees all of them.
+
+**Announcements** (`communication`)
+
+- An announcement has a title and a text in English, in Arabic, or in both. It is for the whole organization, or for a department and those under it.
+- It is a draft, published, or withdrawn. It can have a last day. A draft can be deleted. **A published one is kept:** it can be corrected, but not given to somebody else, because its readers were already told.
+- Its readers get a notification with the title only. Email is off unless the organization switches it on.
+- **Who has read it isn't recorded.** Nobody asked for it, and it is about people's behaviour.
+
+**The app**
+
+- The employee services page shows what is being done for the user, what they can ask for, and the way to their own record, attendance, leave, and timesheets.
+- **An order is shown on the page of its request,** so there is one place to look. Nothing is shown for a request that only had to be approved.
+- **Home** shows announcements, one's attendance today, this week's time, one's leave, the orders waiting for one's department, and who is away. Each shows only to whoever has it: an account that is no employee's has no widgets about their own work, and no empty places for them.
+- Everyone has the employee services module. The entry needs no permission, as with attendance, leave, and timesheets.
+
+**Not built, and why**
+
+- **IT tickets with response times.** An order with a day to be done by is enough until maintenance brings tickets (Phase 8).
+- **Comments on announcements, discussions, and messages** come in Phase 9.
+
+**Shared code it added:** `permission_holders_among` and `accounts_in`, for telling those of a department who may do something; more than one module can let people open a record's files (`add_reader`); `department_path_of`; on mobile `FormAnswers`, `DashboardRow`, the `query` of `DashboardWidget`, `knownIcon`, and `filesAs` (COMPONENT_LIBRARY).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

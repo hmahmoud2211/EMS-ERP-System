@@ -537,6 +537,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - Everyone else who sees leave gets the kind and the days, without them. Lists never carry them, and nobody can search by them.
   - The audit trail records that a reason changed, and never its text. Notifications don't name the type of leave.
   - The team's calendar shows who is away, and neither the type nor the reason.
+- **What an employee asked a department for** is read by the employee, by whoever was asked to approve it, and by those with `employee_services.view` over that department (P3-12, D-111). IT doesn't read what HR was asked for. The note about what came of it isn't in the notification.
+- **Announcements** reach only their audience (P3-12, D-111). A draft, and one that was withdrawn or is over, is read only by those who could publish it. Who has read one isn't recorded.
 - **Timesheets** that weren't sent are their employee's alone (P3-10, D-109). Nobody else can open a draft or learn that there is one. The notification that a sheet was opened again doesn't say why.
 - **Minimization and access:**
   - Employees can view their own personal data.

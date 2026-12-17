@@ -156,6 +156,8 @@ Ticket lifecycle (requirements §17): `open → assigned → in_progress → wai
 | Payroll run | `draft → calculated → reviewed → approved → payment_authorized → paid → posted`. Any step may return to `draft` before approval. |
 | Leave request | `in_review → approved / rejected / returned / cancelled`; a returned one is sent again. Leave that HR enters is `approved` at once. Approved leave becomes `cancelled` when the employee takes it back before it begins, or HR later on. The ledger gives the days back (D-107). |
 | Timesheet | `draft → in_review → approved / returned / rejected`. One for each week, so it is never a dead end: a returned or rejected one is corrected and sent again, and a withdrawn one is a `draft` again. An approved one becomes a `draft` only when somebody else opens it again, with a reason (D-109). |
+| Service order (what an employee asked a department for) | `open → in_progress → done / declined`, after the request is approved. It can be closed without being started, and a colleague can take it over. Whoever asked never does it themselves (D-111). |
+| Announcement | `draft → published → withdrawn`. Past its last day a published one is no longer shown. Only a draft is deleted (D-111). |
 | Service ticket | §6 |
 | Document (DMS) | `draft → pending_approval → approved → archived`. A new version re-enters approval if its folder requires it. |
 

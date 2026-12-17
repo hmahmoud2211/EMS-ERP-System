@@ -2,6 +2,25 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-12, employee services and announcements
+
+On branch `feature/employee-services` (D-111), API and screens. Both modules stay off until they are switched on for an organization.
+
+### Added
+
+- **Employee services:** one page with what an employee can ask for, what is being done for them, and their own record, attendance, leave, and timesheets.
+- **Services** that the organization sets up: a form, its approval if it needs one, the department that does it, and within how many days.
+- **Orders:** an approved request goes to that department. They take it, hand over the result with files, or decline it with a reason. The employee sees all of it on their request.
+- **Announcements** to the whole organization or to a department, in English, Arabic, or both, with files and a last day.
+- **Home** shows announcements, attendance today, this week's time, leave, the orders waiting for one's department, and who is away.
+- **Request types for one department** and those under it.
+- **Requests that nobody has to approve,** when whoever publishes the workflow says so.
+
+### Changed
+
+- What somebody filled in is shown by a shared component, for requests, approvals, and orders.
+- Widgets on Home say when they wait for a network.
+
 ## 2026-12-17: P3-11, the timesheet screens
 
 On branch `feature/timesheet-screens` (D-110). No change of the API. Timesheets stay off until they are switched on for an organization.

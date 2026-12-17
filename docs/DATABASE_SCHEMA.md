@@ -770,6 +770,7 @@ erDiagram
     string entity_type "approvals.generic_request or a module's registered type"
     uuid form_definition_id FK "set exactly for generic requests"
     uuid workflow_definition_id FK "routes the same entity type"
+    uuid department_id FK "whom it is for, null = everyone (P3-12)"
     string icon
     smallint display_order "0-999"
     bool active
@@ -2054,12 +2055,70 @@ Each can link to a project, work order, employee, or installed equipment through
 
 | Module | Entities |
 |---|---|
-| `communication` | `announcements` (organization- or department-targeted; Phase 3), `discussion_threads` and `comments` (on entities, with mentions), `comment_mentions`, `conversations` and `messages` (direct messages, flag-controlled) |
-| `employee_services` | `service_request_types` are generic request types (§9) seeded for document requests, equipment requests, and IT support. `it_tickets` is a typed table if IT support needs SLA tracking (Phase 3). |
+| `communication` | `announcements` (**as built** below; Phase 3), `discussion_threads` and `comments` (on entities, with mentions), `comment_mentions`, `conversations` and `messages` (direct messages, flag-controlled) |
+| `employee_services` | `employee_services` and `service_orders` (**as built** below; Phase 3). What an employee asks for is a generic request (§9). |
 | `restaurant` | `restaurants`, `menus`, `menu_items`, `daily_selections`, `restaurant_votes`, `food_orders`, `food_order_items`, `meal_subsidy_rules`. **Isolated:** no foreign keys into finance unless `restaurant.finance_integration` is on (Q-list). |
 | `portals` | `portal_accounts` link `users` (with an external `user_type`) to `customer_contacts` or `supplier_contacts`. Every portal query is filtered to that party's records (PERMISSIONS §7). |
 | `recruitment` (Phase 9) | `job_vacancies`, `candidates`, `applications`, `interviews`, `interview_feedback`, `job_offers`, `onboarding_checklists`. `candidates → employees` conversion copies data once, keeps a reference, and never re-enters it. |
 | `performance` (Phase 9) | `evaluation_periods`, `objectives`, `department_kpis`, `evaluations`, `feedback_entries`, `training_records`, `skill_matrices`, `promotion_history`, `development_plans` |
+
+```mermaid
+erDiagram
+  request_types ||--o| employee_services : "asked for with"
+  departments ||--o{ employee_services : does
+  employee_services ||--o{ service_orders : "asked for as"
+  generic_requests ||--o| service_orders : becomes
+  departments ||--o{ service_orders : does
+  departments |o--o{ announcements : "are for"
+
+  employee_services {
+    uuid id PK
+    uuid organization_id FK
+    uuid request_type_id FK "uq per organization"
+    varchar category "documents, equipment, it_support, other"
+    uuid department_id FK
+    smallint target_days "0-365, null = no date promised"
+    bool active
+    int version
+  }
+  service_orders {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_service_id FK
+    uuid generic_request_id FK "uq per organization"
+    varchar number "the request's"
+    uuid requester_user_id FK
+    uuid department_id FK "the service's when it was asked for"
+    varchar status "open, in_progress, done, declined"
+    uuid assignee_user_id FK "null while open"
+    date due_on
+    timestamptz closed_at
+    text note "to the requester"
+    int version
+  }
+  announcements {
+    uuid id PK
+    uuid organization_id FK
+    varchar title_en
+    varchar title_ar
+    text body_en
+    text body_ar
+    uuid department_id FK "null = the whole organization"
+    varchar status "draft, published, withdrawn"
+    timestamptz published_at
+    uuid published_by_id FK
+    date expires_on "the last day it is shown"
+    int version
+  }
+```
+
+**As built (P3-12, D-111; migration `fb7f090700d3`):**
+
+- The three tables above, each with the authorship columns. Every reference includes `organization_id`. `request_types` gained `department_id`: whom a type is for, null for everyone.
+- **A request becomes one order at most:** unique on the organization and the request.
+- The database keeps an order whole: `assignee_user_id` is null exactly while it is open, `closed_at` is set exactly when it is done or declined, and a declined one has a note.
+- An announcement has a title and a text in at least one language, and both or neither in each. `published_at` is null exactly for a draft.
+- The files of an order's result and of an announcement are `files` of the record (D-092).
 
 ## 25. Reporting, AI, Integrations (Phases 2 and 10)
 

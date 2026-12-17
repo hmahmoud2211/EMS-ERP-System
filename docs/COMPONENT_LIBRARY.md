@@ -636,6 +636,14 @@ const { form, submitWith } = useApiForm({ schema: dynamicFormSchema(t, definitio
 <DynamicForm definition={definition} control={form.control} sources={sources} />
 ```
 
+### FormAnswers
+
+**Purpose:** a form as somebody filled it in: each section with the values given, as a reader sees them, and the files. It reads them under the form's version that they were given in. A request's page, an approval, and an order of employee services show it (P3-12).
+
+| Prop | Type | Notes |
+|---|---|---|
+| `filled` | `FilledForm` | `form`, `values`, `names` (of people and departments), and `files`, as the API's request has them |
+
 ## Layout
 
 ### ScreenContainer
@@ -837,8 +845,18 @@ onSuccess: () => toast(t('users.saved'));
 | `title` | `string` | Translated |
 | `icon` | `AppIconName` | |
 | `onPress` | `() => void` | Opens the widget's screen from the heading |
-| `loading` | `boolean` | |
+| `query` | a TanStack Query result | The one request behind the content. It gives the skeleton, the error with Retry, and "This loads when you are back online." What was loaded stays if a later request fails (P3-12). |
+| `loading` | `boolean` | With `error` and `onRetry`, for a widget with several requests |
 | `error`, `onRetry` | `unknown`, `() => void` | The message comes from `apiErrorMessage` |
+
+### DashboardRow
+
+**Purpose:** one line of a widget that lists a few things, such as an announcement: a title and what there is to say about it. It is a button when it opens something (P3-12).
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title`, `detail` | `string` | Read out together |
+| `onPress` | `() => void` | |
 
 ### StatCard
 
@@ -850,7 +868,7 @@ onSuccess: () => toast(t('users.saved'));
 | `value` | `string` | Formatted with `useFormatters` |
 | `icon` | `AppIconName` | |
 
-A widget is added to Home's registry (`features/home/constants/homeWidgets.ts`) with its requirement: permissions, a module, a flag (D-083). Widgets used only by one feature stay in that feature.
+A widget is added to Home's registry (`features/home/constants/homeWidgets.ts`) with its requirement: permissions, a module (which must be on), a flag (D-083), or `own`, records of the user's own work, which an account that is no employee's has none of (P3-12). A widget never returns nothing: Home decides first, so no place stays empty. Widgets used only by one feature stay in that feature.
 
 ## Screen States (Rule §19)
 
@@ -951,6 +969,8 @@ These live in `@/permissions`, not here, because they read the session (D-080):
 
 - **`useRecordAction(send, refreshKeys)`** (`@/hooks/useRecordAction`) is the way to act on a record: `run({ send, confirm?, done })` asks first when told to, sends it once, refreshes the queries, and says in a toast that it worked or why it didn't. It resolves `true` only when it worked. `send` is plain data: a repeat of the same carries the same `Idempotency-Key` (`useActionKey`).
 - **`apiProblemMessage(error, t)`** (`@/api`) is the API's message with its first detail.
+- **`knownIcon(name, fallback)`** (`@/constants/icons`) takes an icon from the API only when the app has it (P3-12).
+- **`filesAs(field)`** (`@/validation/uploads`), with `withRenamedFields`, puts the API's errors about `file_ids` on the form's own field. `MAX_FILES` is the most files that a record takes (P3-12).
 - **`filesApi`** (`@/api`) uploads a file for a purpose and gives its short-lived download URL.
 - **`TabHeader`** (`@/navigation/TabHeader`) is the top of a tab's screen: its title, and the search through everything where it is on.
 - **`appLinkRoute(link)`** (`@/navigation/appLinks`) turns a link from the API into a route, or `null` for one that isn't allowlisted; **`recordRoute(type, id)`** does the same for a record named by its type.
