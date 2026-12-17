@@ -1,9 +1,9 @@
 """`seed`: the synthetic demo organization, for development and demos (Rule §24, D-075).
 
 It refuses to run in production and needs a super admin, whose authority it acts with, so every
-record goes through its module's rules. Each record is looked up by its code (accounts by email)
-first, so a second run adds only what is missing. The accounts share one password, from
-`EMS_SEED_PASSWORD` or a prompt; it is never printed.
+record goes through its module's rules. Each record is looked up by its code (accounts by email,
+those without a code by name) first, so a second run adds only what is missing. The accounts share
+one password, from `EMS_SEED_PASSWORD` or a prompt; it is never printed.
 """
 
 from app.cli.inputs import CliError, Inputs
@@ -13,6 +13,7 @@ from app.cli.seed.attendance import seed_attendance
 from app.cli.seed.background import seed_background
 from app.cli.seed.calendar import seed_calendar
 from app.cli.seed.communication import seed_communication
+from app.cli.seed.crm import seed_crm
 from app.cli.seed.data import ORGANIZATION, PEOPLE
 from app.cli.seed.employee_services import seed_employee_services
 from app.cli.seed.finance import seed_finance
@@ -47,6 +48,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     await seed_approvals(seeding)
     await seed_employee_services(seeding)
     await seed_communication(seeding)
+    await seed_crm(seeding)
     return _summary(seeding)
 
 

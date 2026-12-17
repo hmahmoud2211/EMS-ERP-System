@@ -20,7 +20,8 @@ class Seeding:
     inputs: Inputs
     operator: Operator
     organization_id: uuid.UUID = NO_ORGANIZATION
-    # Every record by its code (accounts by their email), whether found or created.
+    # Every record by its code (accounts by their email, those without a code by their name),
+    # whether found or created.
     ids: dict[str, uuid.UUID] = field(default_factory=dict)
     created: Counter[str] = field(default_factory=Counter)
     _password: str | None = None
@@ -41,11 +42,21 @@ class Seeding:
         return self._password
 
     async def ensure(
-        self, kind: str, key: str, model: Any, create: Callable[[], Awaitable[Any]]
+        self,
+        kind: str,
+        key: str,
+        model: Any,
+        create: Callable[[], Awaitable[Any]],
+        *,
+        by: str = "code",
     ) -> uuid.UUID:
-        """The organization's record with this code, created if it is missing."""
-        statement = select(model.id).where(
-            model.organization_id == self.organization_id, model.code == key
+        """The organization's record with this code, created if it is missing. Records without one
+        are found `by` their name: nothing keeps that unique, so the first one counts."""
+        statement = (
+            select(model.id)
+            .where(model.organization_id == self.organization_id, getattr(model, by) == key)
+            .order_by(model.id)
+            .limit(1)
         )
         found: uuid.UUID | None = (await self.session.execute(statement)).scalar_one_or_none()
         if found is None:

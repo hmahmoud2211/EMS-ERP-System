@@ -3,7 +3,7 @@
 import uuid
 from collections import Counter
 from collections.abc import Sequence
-from datetime import date
+from datetime import UTC, date, datetime
 from typing import Any
 
 import pytest
@@ -36,6 +36,15 @@ from app.modules.attendance.services.days import work_days
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
 from app.modules.communication.models import Announcement
+from app.modules.crm.enums import ActivityStatus, StageOutcome
+from app.modules.crm.models import (
+    CrmActivity,
+    Customer,
+    CustomerContact,
+    CustomerSegment,
+    Lead,
+    Opportunity,
+)
 from app.modules.employee_services.models import EmployeeService
 from app.modules.employees.models import (
     BankAccount,
@@ -66,6 +75,7 @@ from app.modules.organizations.models import (
 from app.modules.timesheets.models import TIMESHEET, ActivityCode
 from app.modules.users.models import User
 from app.modules.users.services.passwords import passwords_for
+from app.shared.models.outbox import OutboxEvent
 from app.shared.schemas.period import Period
 from app.shared.services.encryption import secret_box_for
 from app.shared.services.scope import DataScope, OrgScope
@@ -75,15 +85,15 @@ SEED_PASSWORD = "pewter-orchard-73-kite"
 EXPECTED = {
     Organization: 1,
     Branch: 2,
-    Department: 7,
+    Department: 8,
     Team: 2,
-    JobPosition: 9,
+    JobPosition: 11,
     BusinessLocation: 1,
-    Employee: 10,
+    Employee: 12,
     EmploymentType: 3,
-    EmploymentContract: 10,
-    PersonalDetails: 10,
-    EmergencyContact: 10,
+    EmploymentContract: 12,
+    PersonalDetails: 12,
+    EmergencyContact: 12,
     Skill: 5,
     EmployeeSkill: 7,
     Qualification: 4,
@@ -102,7 +112,13 @@ EXPECTED = {
     RequestType: 7,
     EmployeeService: 3,
     Announcement: 1,
-    CostCenter: 4,
+    CustomerSegment: 3,
+    Customer: 4,
+    CustomerContact: 4,
+    Lead: 3,
+    Opportunity: 7,
+    CrmActivity: 5,
+    CostCenter: 5,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
     Journal: 8,
@@ -178,6 +194,8 @@ async def test_builds_the_synthetic_organization(
             "finance_manager": 1,
             "accountant": 1,
             "it_admin": 1,
+            "sales_manager": 1,
+            "sales_engineer": 1,
         }
     )
     accounts = (
@@ -233,11 +251,15 @@ async def test_every_record_is_labelled_synthetic(
         assert "Synthetic" in name, name
         assert email is not None
         assert email.endswith(".example"), email
-    contacts = select(EmergencyContact.name).where(
-        EmergencyContact.organization_id == organization_id
-    )
-    for name in (await db_session.execute(contacts)).scalars():
-        assert "Synthetic" in name, name
+    for column in (
+        EmergencyContact.name,
+        *(CustomerSegment.name_en, Customer.name_en, CustomerContact.name),
+        *(Lead.subject, Lead.contact_name, Opportunity.title, CrmActivity.subject),
+    ):
+        of_demo = select(column).where(column.class_.organization_id == organization_id)
+        for name in (await db_session.execute(of_demo)).scalars():
+            assert name is not None
+            assert "Synthetic" in name, name
     assert EMAIL_DOMAIN.endswith(".example")
     organization = await db_session.get(Organization, organization_id)
     assert organization is not None
@@ -321,6 +343,48 @@ async def test_engineers_are_offered_one_service_more(
 
 
 @pytest.mark.usefixtures("bootstrapped")
+async def test_the_sales_team_has_a_pipeline_of_its_own(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """Open deals in several stages, one won and one lost, and an activity that is late. Whoever
+    follows a record up is one of the two, and isn't notified of what the seed made for them."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+
+    async def rows_of(*columns: Any) -> list[Any]:
+        model = columns[0].class_
+        statement = select(*columns).where(model.organization_id == organization_id)
+        return list(await db_session.execute(statement))
+
+    deals = await rows_of(
+        Opportunity.outcome, Opportunity.stage_id, Opportunity.closed_at, Opportunity.lost_reason_id
+    )
+    assert Counter(deal[0] for deal in deals) == {
+        StageOutcome.OPEN: 5,
+        StageOutcome.WON: 1,
+        StageOutcome.LOST: 1,
+    }
+    assert len({stage for outcome, stage, *_ in deals if outcome == StageOutcome.OPEN}) == 5
+    for outcome, _, closed_at, reason in deals:
+        assert (closed_at is None) == (outcome == StageOutcome.OPEN)
+        assert (reason is None) == (outcome != StageOutcome.LOST)
+
+    now = datetime.now(UTC)
+    activities = await rows_of(CrmActivity.status, CrmActivity.scheduled_at, CrmActivity.result)
+    planned = [at for status, at, _ in activities if status == ActivityStatus.PLANNED]
+    assert (len(planned), sum(at < now for at in planned)) == (4, 1)
+    assert [bool(result) for status, _, result in activities if status == "done"] == [True]
+
+    sales = {f"{name}@{EMAIL_DOMAIN}" for name in ("sales.manager", "sales.engineer")}
+    for owner in (Customer, Lead, Opportunity, CrmActivity):
+        names = select(User.email).join(owner, owner.owner_user_id == User.id)
+        found = await db_session.execute(names.where(owner.organization_id == organization_id))
+        assert set(found.scalars()) == sales, owner.__name__
+    told = select(OutboxEvent.event_type).where(OutboxEvent.event_type.like("crm.%"))
+    assert list((await db_session.execute(told)).scalars()) == []
+
+
+@pytest.mark.usefixtures("bootstrapped")
 @pytest.mark.parametrize("with_key", [True, False])
 async def test_sealed_numbers_need_a_key_that_outlives_the_run(
     runtime: Runtime, db_session: AsyncSession, *, with_key: bool
@@ -339,12 +403,12 @@ async def test_sealed_numbers_need_a_key_that_outlives_the_run(
     box = secret_box_for(settings)
     details, accounts = await all_of(PersonalDetails), await all_of(BankAccount)
     assert {record.has_national_id for record in details} == {with_key}
-    assert len(accounts) == (10 if with_key else 0)
+    assert len(accounts) == (12 if with_key else 0)
     if with_key:
         ids = {NATIONAL_ID.open(box, each.employee_id, each.national_id_sealed) for each in details}
-        assert ids == {f"SYN{n:07d}" for n in range(1, 11)}
+        assert ids == {f"SYN{n:07d}" for n in range(1, 13)}
         numbers = {ACCOUNT_NUMBER.open(box, each.id, each.number_sealed) for each in accounts}
-        assert numbers == {f"SYN{n:010d}" for n in range(1, 11)}
+        assert numbers == {f"SYN{n:010d}" for n in range(1, 13)}
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -374,7 +438,7 @@ async def test_a_second_run_changes_nothing_and_asks_for_no_password(
 
     assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
     assert [await seeded(db_session, model) for model in EXPECTED] == counts
-    assert sum((await demo_assignments(db_session)).values()) == 7
+    assert sum((await demo_assignments(db_session)).values()) == 9
 
 
 @pytest.mark.usefixtures("bootstrapped")

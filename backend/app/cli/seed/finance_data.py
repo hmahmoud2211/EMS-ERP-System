@@ -16,6 +16,7 @@ from app.shared.services.postings import JournalType
 COST_CENTERS: Final = (
     ("SYN-CC-1", "Synthetic Overheads", "المصروفات العامة التجريبية", None),
     ("SYN-CC-MGT", "Synthetic Management Costs", "تكاليف الإدارة التجريبية", "SYN-CC-1"),
+    ("SYN-CC-SAL", "Synthetic Sales Costs", "تكاليف المبيعات التجريبية", "SYN-CC-1"),
     ("SYN-CC-ENG", "Synthetic Engineering Costs", "تكاليف الهندسة التجريبية", None),
     ("SYN-CC-OPS", "Synthetic Field Costs", "تكاليف العمل الميداني التجريبية", None),
 )
@@ -28,6 +29,7 @@ DEPARTMENT_COST_CENTERS: Final = {
     "SYN-FIN": "SYN-CC-MGT",
     "SYN-OPS": "SYN-CC-OPS",
     "SYN-IT": "SYN-CC-MGT",
+    "SYN-SALES": "SYN-CC-SAL",
 }
 
 
