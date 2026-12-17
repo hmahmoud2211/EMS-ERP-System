@@ -59,6 +59,21 @@ def test_dates_keep_their_order_in_arabic_texts(directory: Path) -> None:
     assert not DATE.search(ISOLATED.sub("", texts))
 
 
+@pytest.mark.parametrize(
+    ("locale", "shown"),
+    [
+        ("en", "from 2026-12-27 to 2026-12-29"),
+        ("ar", "من \u20662026-12-27\u2069 إلى \u20662026-12-29\u2069"),
+    ],
+    ids=["en", "ar"],
+)
+def test_a_date_put_into_a_message_keeps_its_order(locale: str, shown: str) -> None:
+    values = {"number": "LVE-2026-00004", "starts_on": "2026-12-27", "ends_on": "2026-12-29"}
+    text = translate("notifications.leave.entered.body", locale, values)
+    assert shown in text
+    assert " LVE-2026-00004 " in text, "a number that starts with letters needs no help"
+
+
 def test_module_messages_are_merged_under_their_own_namespace() -> None:
     assert MODULE_CATALOG_DIRS, "the organizations module ships a catalog"
     for directory in MODULE_CATALOG_DIRS:

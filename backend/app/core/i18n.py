@@ -8,6 +8,7 @@ declares, keyed by its code), in its `locales/<locale>.json`.
 """
 
 import json
+import re
 import string
 from collections.abc import Mapping
 from functools import cache
@@ -16,6 +17,8 @@ from typing import Any, Final
 
 SUPPORTED_LOCALES: Final = ("en", "ar")
 DEFAULT_LOCALE: Final = "en"
+RIGHT_TO_LEFT_LOCALES: Final = frozenset({"ar"})
+_ISO_DATE: Final = re.compile(r"\d{4}-\d{2}-\d{2}")
 _CORE_LOCALES_DIR = Path(__file__).parent / "locales"
 _MODULES_DIR = Path(__file__).parents[1] / "modules"
 
@@ -71,19 +74,26 @@ def _lookup(catalog: dict[str, Any], key: str) -> str | None:
     return node if isinstance(node, str) else None
 
 
-def _format(message: str, params: Mapping[str, Any]) -> str:
+def _placed(value: Any, locale: str) -> Any:
+    """Beside Arabic letters the parts of 2026-01-31 trade places, unless the date is isolated."""
+    if locale in RIGHT_TO_LEFT_LOCALES and _ISO_DATE.fullmatch(str(value)):
+        return f"\u2066{value}\u2069"
+    return value
+
+
+def _format(message: str, params: Mapping[str, Any], locale: str) -> str:
     """Fills `{name}` placeholders. A message whose placeholders lack values is returned as is."""
     names = {name for _, name, _, _ in string.Formatter().parse(message) if name}
     if not names or not names <= params.keys():
         return message
-    return message.format_map({name: params[name] for name in names})
+    return message.format_map({name: _placed(params[name], locale) for name in names})
 
 
 def translate(key: str, locale: str, params: Mapping[str, Any] | None = None) -> str:
     """Returns the message for a dotted key, falling back to the default locale, then the key."""
     for candidate in (locale, DEFAULT_LOCALE):
         if candidate in SUPPORTED_LOCALES and (message := _lookup(_catalog(candidate), key)):
-            return _format(message, params or {})
+            return _format(message, params or {}, candidate)
     return key
 
 
