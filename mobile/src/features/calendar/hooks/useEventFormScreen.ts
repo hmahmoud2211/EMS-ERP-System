@@ -15,7 +15,7 @@ import { type EventRead, eventsApi } from '../api/calendarApi';
 import { createEventSchema, type EventValues } from '../schemas/eventSchema';
 import { audiencesOf, EMPTY_EVENT, toEventBody, toEventValues } from '../utils/eventValues';
 import { events } from './useCalendarQueries';
-import { REMINDERS, useReminderLabel } from './useReminderLabel';
+import { useReminderOptions } from './useReminderLabel';
 
 const CREATE = 'calendar.events.create';
 const MANAGE = 'calendar.events.manage';
@@ -33,7 +33,6 @@ export function useEventFormScreen() {
   const { t } = useTranslation();
   const name = useLocalizedName();
   const timeZone = useTimeZone();
-  const reminder = useReminderLabel();
   const { can, scopeOf } = usePermissions();
   const userId = useSessionSummary()?.userId;
   const { date } = useLocalSearchParams<{ date?: string }>();
@@ -62,8 +61,6 @@ export function useEventFormScreen() {
   const own = !record || record.organizer?.id === userId;
   const audiences = new Set(audiencesOf(scopeOf(own ? CREATE : MANAGE)));
   if (record) audiences.add(record.visibility);
-  const set = record?.remind_minutes_before;
-  const odd = set != null && !REMINDERS.some((value) => Number(value) === set) ? [set] : [];
   return {
     screen: form.screen,
     fields: {
@@ -80,13 +77,7 @@ export function useEventFormScreen() {
       departmentLabel: record?.department
         ? name(record.department.name_en, record.department.name_ar)
         : null,
-      reminders: [
-        { value: '', label: reminder(null) },
-        ...[...REMINDERS.map(Number), ...odd].map((minutes) => ({
-          value: String(minutes),
-          label: reminder(minutes),
-        })),
-      ],
+      reminders: useReminderOptions(record?.remind_minutes_before),
       people: usePeopleSource(),
       // Inviting reads the staff directory; whoever can't read it keeps who is invited already.
       canInvite: can('employees.directory.view'),

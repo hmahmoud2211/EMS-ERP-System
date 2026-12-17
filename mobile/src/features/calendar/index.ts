@@ -1,4 +1,5 @@
 export { useDayLooks } from './hooks/useDayLooks';
+export { useReminderLabel, useReminderOptions } from './hooks/useReminderLabel';
 export { CalendarScreen } from './screens/CalendarScreen';
 export { EventFormScreen } from './screens/EventFormScreen';
 export { EventScreen } from './screens/EventScreen';
