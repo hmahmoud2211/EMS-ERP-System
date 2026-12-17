@@ -61,6 +61,9 @@ TIMESHEETS_VIEW: Final = "timesheets.view"
 SERVICES_VIEW: Final = "employee_services.view"
 SERVICES_FULFIL: Final = "employee_services.requests.fulfil"
 ANNOUNCES: Final = "communication.announcements.publish"
+CRM_VIEW: Final = "crm.view"
+CRM_ACTIVITIES: Final = "crm.activities.manage"
+CRM_WRITES: Final = (CRM_VIEW, "crm.create", "crm.update")
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
 RESTRICTED_PROFILE_VIEWS: Final = (
@@ -113,6 +116,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEAVE_VIEWS,
             TIMESHEETS_VIEW,
             ANNOUNCES,
+            CRM_VIEW,
             "audit.view",
             "approvals.requests.view",
             "approvals.workflows.view",
@@ -136,6 +140,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEAVE_VIEWS,
             TIMESHEETS_VIEW,
             ANNOUNCES,
+            CRM_VIEW,
             "audit.view",
             "settings.view",
             "approvals.requests.view",
@@ -157,6 +162,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEAVE_VIEWS,
             TIMESHEETS_VIEW,
             ANNOUNCES,
+            CRM_VIEW,
             "approvals.requests.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
@@ -249,6 +255,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CONFIDENTIAL,
             *FINANCE_VIEWS,
             *LEDGER_WRITES,
+            CRM_VIEW,
             "finance.accounts.manage",
             "finance.fiscal_years.manage",
             "finance.periods.lock",
@@ -258,18 +265,38 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "accountant": (
         True,
         "internal",
-        at(ORG, "organizations.view", *DOCUMENT_WRITES, *FINANCE_VIEWS, *LEDGER_WRITES),
+        at(
+            ORG,
+            "organizations.view",
+            *DOCUMENT_WRITES,
+            *FINANCE_VIEWS,
+            *LEDGER_WRITES,
+            CRM_VIEW,
+        ),
     ),
     "sales_manager": (
         False,
         "internal",
-        at(ORG, "users.view", "organizations.view", *DOCUMENT_WRITES),
+        at(
+            ORG,
+            "users.view",
+            "organizations.view",
+            *DOCUMENT_WRITES,
+            *CRM_WRITES,
+            "crm.delete",
+            "crm.pipeline.manage",
+            CRM_ACTIVITIES,
+        ),
     ),
-    "sales_engineer": (False, "internal", OWN_DOCUMENTS),
+    "sales_engineer": (
+        False,
+        "internal",
+        {**OWN_DOCUMENTS, **at("own", *CRM_WRITES, CRM_ACTIVITIES)},
+    ),
     "project_manager": (
         False,
         "internal",
-        {**OWN_DOCUMENTS, **at("own", "calendar.events.create")},
+        {**OWN_DOCUMENTS, **at("own", "calendar.events.create"), **at(ORG, CRM_VIEW)},
     ),
     "project_engineer": (False, "internal", OWN_DOCUMENTS),
     "site_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
@@ -281,7 +308,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
         "internal",
         at("branch", "organizations.view", "documents.view", "documents.create"),
     ),
-    "maintenance_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
+    "maintenance_engineer": (False, "internal", {**ADDS_OWN_DOCUMENTS, **at("own", CRM_VIEW)}),
     "it_admin": (
         True,
         "internal",
@@ -339,6 +366,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CONFIDENTIAL,
             "documents.restricted.view",
             *FINANCE_VIEWS,
+            CRM_VIEW,
         ),
     ),
     "external_customer": (False, "external_customer", {}),

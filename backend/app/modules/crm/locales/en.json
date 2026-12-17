@@ -1,0 +1,54 @@
+{
+  "permissions": {
+    "crm": {
+      "view": "View customers and what is in the pipeline",
+      "create": "Add customers, leads, and opportunities",
+      "update": "Change customers, leads, and opportunities",
+      "delete": "Delete customers, leads, and opportunities",
+      "pipeline": {
+        "manage": "Set up stages, segments, lead sources, and reasons for losing"
+      },
+      "activities": {
+        "manage": "Plan calls, meetings, and follow-ups, and write down what came of them"
+      }
+    }
+  },
+  "errors": {
+    "crm": {
+      "customer_exists": "A customer with this name is kept already.",
+      "list_full": "This list is as long as it can be.",
+      "open_business": "Somebody still works on a lead or an opportunity of this customer.",
+      "stage_required": "The pipeline needs a stage of each kind in use: open, won, and lost.",
+      "stage_occupied": "There are open opportunities in this stage. Move them first."
+    }
+  },
+  "notifications": {
+    "crm": {
+      "customer_assigned": {
+        "title": "New customer",
+        "body": "You are now the account manager of {name}.",
+        "preview": "You are the account manager of a customer"
+      },
+      "lead_assigned": {
+        "title": "New lead",
+        "body": "You follow up this lead from now on: {name}.",
+        "preview": "You have a new lead to follow up"
+      },
+      "opportunity_assigned": {
+        "title": "New opportunity",
+        "body": "This opportunity is yours from now on: {name}.",
+        "preview": "You have a new opportunity"
+      },
+      "activity_assigned": {
+        "title": "New activity",
+        "body": "This was planned for you: {name}.",
+        "preview": "Something was planned for you"
+      },
+      "activity_due": {
+        "title": "Reminder",
+        "body": "Coming up soon: {name}.",
+        "preview": "One of your activities is coming up"
+      }
+    }
+  }
+}

@@ -1895,7 +1895,14 @@ erDiagram
   leads }o--o| lead_sources : from
   customers ||--o{ opportunities : pursues
   opportunities }o--|| pipeline_stages : "at stage"
+  opportunities ||--o{ opportunity_stage_changes : "moved by"
   opportunities ||--o{ crm_activities : "calls, meetings, follow-ups"
+  leads ||--o| opportunities : "qualified into"
+  leads ||--o{ crm_activities : "followed up by"
+  customers ||--o{ crm_activities : "history"
+  customers ||--o{ customer_ratings : "satisfaction"
+  customers }o--o| customer_segments : "kind of"
+  opportunities }o--o| lost_reasons : "lost for"
   opportunities ||--o{ quotations : quoted_by
   tenders ||--o{ tender_documents : includes
   tenders }o--o| opportunities : "tracks"
@@ -1912,14 +1919,26 @@ erDiagram
 
 | Entity | Notes |
 |---|---|
-| `customers` | Company or individual, segment, tax ID, `finance_partner_id`, soft delete |
-| `pipeline_stages` | Configurable stages, each mapped to a core outcome (`open`, `won`, `lost`). Default stages per requirements §11 (D-034). |
-| `opportunities` | Probability `numeric(5,2)`, estimated value and currency, expected close date, owner, lost reason |
+| `customers`, `leads`, `pipeline_stages`, `opportunities`, `crm_activities`, and their lists | **As built** below (P4-01, P4-02) |
 | `quotations` / `quotation_revisions` | **Each revision is immutable once submitted.** Lines cover equipment, labor, installation, engineering, subcontractor, shipping and customs, discount, and margin. Cost and margin columns are restricted (`sales.quotations.cost_view`). |
 | `contracts` | Created through the approved conversion workflow (Workflow A). Value, retention %, advance payment, warranty period, status. |
 | `variation_orders` | Workflow G. Approved variations create a contract amendment and adjust the budget and milestones. |
 | `payment_milestones` | Percentage or amount, due trigger, invoice link |
 | `performance_guarantees` | Type, bank, amount, expiry, plus reminders |
+
+**CRM as built (P4-01 and P4-02, D-121, D-122; migration `603406dffff1`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `customer_segments`, `lead_sources`, `lost_reasons` | `name_en`, `name_ar`, `active` | A name in at least one language, each unique in the organization |
+| `pipeline_stages` | The same, with `outcome`, `position`, and `probability numeric(5,2)` | Won is 100 and lost is 0. Unique on `(organization_id, id, outcome)`, which an opportunity refers to |
+| `customers` | `number`, `kind`, the names, `segment_id`, `owner_user_id` (the account manager), `tax_registration_no`, `commercial_registration_no`, `email`, `phone`, `website`, `country_code`, `city`, `address`, `currency_code`, `notes`, `finance_partner_id`, `status`, `search_text` | Number and tax number unique in the organization |
+| `customer_contacts` | `customer_id`, `name`, `job_title`, `email`, `phone`, `mobile`, `is_primary`, `active` | One primary contact for each customer, who is active. Deleted with the customer |
+| `customer_ratings` | `customer_id`, `contact_id`, `rated_on`, `score`, `comment` | A score from 1 to 5. Deleted with the customer |
+| `leads` | `number`, `subject`, `status`, `company_name`, `contact_name`, `job_title`, `email`, `phone`, `city`, `source_id`, `owner_user_id`, `estimated_value numeric(19,4)` with `currency_code`, `notes`, `customer_id`, `disqualified_reason`, `search_text` | It names somebody. A qualified lead has a customer, and one given up has a reason. A value has a currency |
+| `opportunities` | `number`, `title`, `customer_id`, `contact_id`, `owner_user_id`, `stage_id` with `outcome`, `probability`, `estimated_value` with `currency_code`, `expected_close_on`, `source_id`, `lead_id`, `description`, `lost_reason_id`, `closed_at`, `search_text` | The outcome is its stage's, the contact its customer's (composite foreign keys). One for each lead. Lost has a reason, and what is closed has a time |
+| `opportunity_stage_changes` | `opportunity_id`, `from_stage_id`, `to_stage_id`, `note` | To another stage. Added to, never changed. Deleted with the opportunity |
+| `crm_activities` | `kind`, `subject`, `status`, `scheduled_at`, `owner_user_id`, `customer_id`, `contact_id`, `lead_id`, `opportunity_id`, `notes`, `result`, `done_at`, `remind_minutes_before`, `reminded_for` | With a customer or a lead. Its opportunity and contact are its customer's. What is done has a time |
 
 ## 18. Projects (Phase 5)
 

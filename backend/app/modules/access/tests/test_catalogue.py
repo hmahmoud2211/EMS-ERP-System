@@ -1,6 +1,7 @@
 """The permission catalogue follows the code registry (PERMISSIONS §4, DATABASE_SCHEMA §5)."""
 
 import dataclasses
+from typing import Any
 
 import httpx
 from sqlalchemy import select
@@ -94,9 +95,14 @@ async def test_the_catalogue_lists_current_permissions_with_descriptions(
     await sync_permissions(db_session, trimmed)
     caller = caller_with(grants, org_a.organization_id, permissions.PERMISSIONS_VIEW)
 
-    response = await client.get(PERMISSIONS, headers=caller.headers, params={"limit": 100})
-
-    items = {item["code"]: item for item in response.json()["items"]}
+    items: dict[str, Any] = {}
+    cursor: str | None = ""
+    while cursor is not None:
+        params = {"limit": 100} | ({"cursor": cursor} if cursor else {})
+        response = await client.get(PERMISSIONS, headers=caller.headers, params=params)
+        body = response.json()
+        items |= {item["code"]: item for item in body["items"]}
+        cursor = body["page"]["next_cursor"]
     assert set(items) == set(trimmed)
     reset = items["users.reset_mfa"]
     assert (reset["is_sensitive"], reset["scope_applicable"]) == (True, True)

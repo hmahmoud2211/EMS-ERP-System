@@ -84,6 +84,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
   | `access` | The role assignments of those accounts. The catalogue and the roles have no data scope. |
   | `documents` | The documents whose owner is in reach, and the caller's own. Here a narrow grant also allows changes (`update`, `delete`) to the documents it reaches, because a document is its owner's, not the organization's setup (D-092). Folders have no data scope: whoever holds a level's permission sees its folders. |
   | `calendar` | For `calendar.events.create`, the audience one may address: `own` means only people one invites, `department` also one's department, `organization` everyone. For `calendar.events.manage`, the departments whose events one sees and changes (D-093). Nobody's grant opens a meeting that only its invitees see. `calendar.view` has no data scope: each event has its own audience. |
+  | `crm` | The customers whose account manager is in reach, the leads and opportunities whose sales representative is, and the activities of whoever does them. Here a narrow grant also allows changes to what it reaches, as with documents. Whoever sees a lead or an opportunity sees its customer, and whoever sees any of them sees its activities. The lists of §4.3 are the organization's (D-121, D-122). |
 
 ## 4. Permission Catalogue
 
@@ -153,7 +154,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `payroll` | view · `payroll.compensation.view`*, `payroll.compensation.manage`* · `payroll.runs.prepare` · `payroll.runs.review` · `payroll.runs.approve`* (step-up) · `payroll.payments.authorize`* (step-up) · `payroll.payslips.view_all`* · `payroll.rules.manage`* · `payroll.loans.manage` · `payroll.export`* |
 | `recruitment` | view · `recruitment.vacancies.manage` · `recruitment.candidates.manage` · `recruitment.interviews.feedback` · `recruitment.offers.approve` · `recruitment.hire` |
 | `performance` | view · `performance.evaluations.manage` · `performance.objectives.manage` · `performance.kpis.manage` |
-| `crm` | view, create, update, delete, export · `crm.pipeline.manage` · `crm.activities.manage` |
+| `crm` | view, create, update, delete (customers, leads, and opportunities of the people in its reach; `create` also qualifies a lead) · `crm.pipeline.manage` (stages, segments, lead sources, and reasons for losing; organization-wide grants only, and `crm.view` at any scope reads them) · `crm.activities.manage` (calls, meetings, and follow-ups of the people in its reach). Seeing a lead or an opportunity shows its customer too. · export (with the export service). **Built (P4-01 and P4-02, D-121, D-122).** |
 | `sales` | view, create, update, export · `sales.quotations.submit` · `sales.quotations.approve` · `sales.quotations.cost_view`* (costs and margins) · `sales.boq.manage` |
 | `tenders` | view, create, update · `tenders.submit` · `tenders.documents.manage` |
 | `contracts` | view, create, update · `contracts.approve` · `contracts.amendments.manage` · `contracts.variations.manage` · `contracts.financials.view`* |
@@ -393,7 +394,7 @@ The finance manager posts entries, so by default they don't choose the amount ab
 | finance_manager | V·org | V·org\* | V·org | VA·org\* (financial terms) | V·org\* (costs) |
 | accountant | V·org | V·org | — | V·org\* | V·org\* |
 | sales_manager | VCEDAXM·org | VCEDAX·org\* | VCEDAX·org | VCEX·org\* | V·org |
-| sales_engineer | VCE·own | VCE·own\* | VCE·team | V·own | V·own (their customers) |
+| sales_engineer | VCE·own (with their activities) | VCE·own\* | VCE·team | V·own | V·own (their customers) |
 | project_manager | V·org | V·org | — | V·proj\* | VCEAX·proj\* |
 | project_engineer | — | — | — | V·proj | VCE·proj |
 | site_engineer | — | — | — | — | VE·proj (tasks, site reports, inspections) |

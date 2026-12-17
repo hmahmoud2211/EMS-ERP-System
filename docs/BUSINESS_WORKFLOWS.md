@@ -39,7 +39,7 @@ flowchart LR
 
 | # | Step | Module | Who (permission) | State change | Tx / Idem | Posting / Event |
 |---|---|---|---|---|---|---|
-| A1 | Capture a lead; qualify it into an opportunity | crm | `crm.create` | Lead `new → … → qualified`. Opportunity created at stage *New Lead* | Tx. Unique on `(organization_id, lead_id)` for the conversion | Event `crm.opportunity_created` |
+| A1 | Capture a lead; qualify it into an opportunity | crm | `crm.create` | Lead `new → … → qualified`. Opportunity created at stage *New Lead* | Tx. Unique on `(organization_id, lead_id)` for the conversion | **Built (P4-02, D-122).** Its customer, contact, and opportunity are made together; who is put in charge is told (`crm.opportunity.assigned`) |
 | A2 | Build the quotation: BOQ, costs, margin | sales | `sales.create`, `sales.quotations.cost_view` | Revision `draft` | Tx | — |
 | A3 | Submit for internal approval | sales → approvals | `sales.quotations.submit` | `draft → submitted → in_review` | Tx. One active workflow instance per revision | Audit `sales.quotation.submitted` |
 | A4 | Approve | approvals | Resolver routing (e.g. sales manager, then GM above a threshold). **SoD-07** | `approved`. **The revision is locked**, and later changes need a new revision. | Tx | Event `sales.quotation_approved` |
