@@ -51,7 +51,7 @@ export function useEntryFormScreen() {
     () => (opened ? toEntryValues(opened.entry, firstDay, name) : undefined),
     [opened, firstDay, name],
   );
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: createEntrySchema,
     defaultValues: toEntryValues(null, null, name),
     values,
@@ -94,6 +94,7 @@ export function useEntryFormScreen() {
       readOnly: problem !== null,
       onSave: () => void save(),
       saving,
+      unsaved,
       formError,
       actions: isEditing && problem === null ? [removal] : [],
     },

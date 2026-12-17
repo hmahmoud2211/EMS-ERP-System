@@ -38,7 +38,7 @@ export function useTimesheetSettingsScreen() {
     timesheetSettingsKey,
     weekKeys.all,
   ]);
-  const { form, formError, submitWith } = useApiForm<TimesheetSettingsValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<TimesheetSettingsValues>({
     schema: createTimesheetSettingsSchema,
     defaultValues: { week_start: '' },
     values: useMemo(() => data && { week_start: String(data.week_start) }, [data]),
@@ -65,6 +65,7 @@ export function useTimesheetSettingsScreen() {
       readOnly: !editable,
       onSave: () => void save(),
       saving: replace.isPending,
+      unsaved,
       formError,
     },
   };

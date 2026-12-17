@@ -3,6 +3,7 @@ import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type ActionItem, useToast } from '@/components';
+import { leaveWithoutAsking } from '@/hooks/useDiscardGuard';
 import { useRecordAction } from '@/hooks/useRecordAction';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { useStepUpMutation } from '@/hooks/useStepUpMutation';
@@ -51,7 +52,7 @@ export function useStepFormScreen() {
   const replace = (list: StepWrite[]) => workflowVersionsApi.replaceSteps(versionId, list);
   const save = useStepUpMutation(replace, [versionKeys.all]);
   const removal = useRecordAction(replace, [versionKeys.all]);
-  const { form, formError, submitWith } = useApiForm<StepValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<StepValues>({
     schema: useMemo(() => createStepSchema(facts ?? []), [facts]),
     defaultValues: EMPTY_STEP,
     values: useMemo(() => {
@@ -85,7 +86,9 @@ export function useStepFormScreen() {
       },
       done: t('workflows.steps.removed'),
     });
-    if (removed) goBack();
+    if (!removed) return;
+    leaveWithoutAsking();
+    goBack();
   };
   const actions: ActionItem[] = [
     {
@@ -107,6 +110,7 @@ export function useStepFormScreen() {
       loading: ready ? null : workflow.error ? workflow : query,
       onSave: () => void submit(),
       saving: save.isPending,
+      unsaved,
       formError,
       actions: step ? actions : [],
     },

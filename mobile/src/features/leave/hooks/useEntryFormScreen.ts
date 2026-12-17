@@ -40,7 +40,7 @@ export function useEntryFormScreen() {
     (body: EntryBody, headers) => withRenamedFields(enterLeave(body, headers), leaveField),
     AFTER_LEAVE_CHANGE,
   );
-  const { form, formError, submitWith } = useApiForm<EntryValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<EntryValues>({
     schema: createEntrySchema,
     defaultValues: { ...EMPTY_ENTRY, employee_id: employeeId },
     apiFields: ENTRY_API_NAMES,
@@ -68,6 +68,7 @@ export function useEntryFormScreen() {
       loading: !query.data ? query : employeeId !== null && !account.data ? account : null,
       onSave: () => void save(),
       saving: send.isPending,
+      unsaved,
       formError,
     },
   };

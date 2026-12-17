@@ -15,7 +15,7 @@ export function useEditContactScreen() {
   const toast = useToast();
   const phone = useBootstrapQuery().data?.user.phone ?? '';
   const update = useUpdateMeMutation();
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: createContactFormSchema,
     defaultValues: { phone },
     apiFields: ['phone'],
@@ -31,6 +31,7 @@ export function useEditContactScreen() {
     control: form.control,
     save: () => void save(),
     saving: update.isPending,
+    unsaved,
     formError,
   };
 }

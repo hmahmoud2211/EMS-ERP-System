@@ -40,7 +40,7 @@ export function useFieldFormScreen() {
   const facts = useFieldFacts(earlier);
   const ready = draft.query.data !== undefined && facts !== undefined;
   const replace = useStepUpMutation(draft.replace, draft.refresh);
-  const { form, formError, submitWith } = useApiForm<FieldValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<FieldValues>({
     schema: useMemo(() => createFieldSchema(facts ?? []), [facts]),
     defaultValues: { ...EMPTY_FIELD, options: [EMPTY_OPTION] },
     values: useMemo(
@@ -86,6 +86,7 @@ export function useFieldFormScreen() {
       loading: ready ? null : draft.query,
       onSave: () => void submit(),
       saving: replace.isPending,
+      unsaved,
       formError,
       actions,
     },

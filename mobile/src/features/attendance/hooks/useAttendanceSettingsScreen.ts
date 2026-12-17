@@ -43,7 +43,7 @@ export function useAttendanceSettingsScreen() {
     attendanceSettingsKey,
     ...AFTER_ATTENDANCE_CHANGE,
   ]);
-  const { form, formError, submitWith } = useApiForm<SettingsValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<SettingsValues>({
     schema: createSettingsSchema,
     defaultValues: EMPTY,
     values: useMemo(() => data && toSettingsValues(data), [data]),
@@ -67,6 +67,7 @@ export function useAttendanceSettingsScreen() {
       readOnly: !editable,
       onSave: () => void submit(),
       saving: replace.isPending,
+      unsaved,
       formError,
     },
   };

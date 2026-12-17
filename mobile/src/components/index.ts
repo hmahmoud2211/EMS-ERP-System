@@ -155,5 +155,6 @@ export { StepUpSheet, type StepUpSecret, type StepUpSheetProps } from './StepUpS
 export { TimelineItem, type TimelineItemProps } from './TimelineItem';
 export { TrendText, type TrendTextProps } from './TrendText';
 export { VersionList, type VersionListProps } from './VersionList';
+export { UnsavedEntries } from './UnsavedEntries';
 export { UploadRow, type UploadRowProps } from './UploadRow';
 export { WidgetBody, type WidgetBodyProps, type WidgetRequest } from './WidgetBody';

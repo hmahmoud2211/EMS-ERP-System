@@ -32,7 +32,13 @@ function renderInStack(ui: ReactElement) {
 }
 
 describe('FormScreen', () => {
-  const base = { title: 'Edit record', allowed: true, onSave: jest.fn(), saving: false };
+  const base = {
+    title: 'Edit record',
+    allowed: true,
+    onSave: jest.fn(),
+    saving: false,
+    unsaved: false,
+  };
   const field = <AppText>Field</AppText>;
 
   it('shows access denied without the grant, and nothing of the form', async () => {

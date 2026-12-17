@@ -32,7 +32,7 @@ export function useDelegationFormScreen() {
     delegations.keys.all,
     approvalTasks.keys.all,
   ]);
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: createDelegationSchema,
     defaultValues: EMPTY_DELEGATION,
     apiFields: ['delegator_user_id', 'delegate_user_id', 'request_type_id'],
@@ -48,6 +48,7 @@ export function useDelegationFormScreen() {
       allowed,
       onSave: () => void save(),
       saving: form.formState.isSubmitting,
+      unsaved,
       formError,
     },
     control: form.control,

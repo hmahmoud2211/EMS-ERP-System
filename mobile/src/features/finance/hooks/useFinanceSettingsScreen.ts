@@ -32,7 +32,7 @@ export function useFinanceSettingsScreen() {
   const { data } = query;
   const base = data?.base_currency_code ?? '';
   const replace = useStepUpMutation(financeSettingsApi.replace, [financeSettingsKeys]);
-  const { form, formError, submitWith } = useApiForm<Values>({
+  const { form, formError, submitWith, unsaved } = useApiForm<Values>({
     schema: (translate) =>
       z.object({
         threshold: z.object({
@@ -75,6 +75,7 @@ export function useFinanceSettingsScreen() {
       readOnly: !editable,
       onSave: () => void submit(),
       saving: replace.isPending,
+      unsaved,
       formError,
     },
   };

@@ -31,7 +31,7 @@ export function useAccountRoleScreen() {
     [accountRoleKeys],
   );
   const clear = useRecordAction(() => accountRolesApi.assign(code, null), [accountRoleKeys]);
-  const { form, formError, submitWith } = useApiForm<{ account_id: string | null }>({
+  const { form, formError, submitWith, unsaved } = useApiForm<{ account_id: string | null }>({
     schema: (translate) =>
       z.object({
         account_id: z
@@ -92,6 +92,7 @@ export function useAccountRoleScreen() {
       loading: role ? null : query,
       onSave: () => void submit(),
       saving: assign.isPending,
+      unsaved,
       formError,
       actions,
     },

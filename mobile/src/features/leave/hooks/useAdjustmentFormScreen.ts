@@ -32,7 +32,7 @@ export function useAdjustmentFormScreen() {
   const account = useBalancesQuery(employeeId, allowed && employeeId !== '');
   const types = leaveTypes.useAll(allowed, { status: 'active', has_balance: true });
   const adjust = useStepUpMutation(adjustBalance, AFTER_BALANCE_CHANGE);
-  const { form, formError, submitWith } = useApiForm<AdjustmentValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<AdjustmentValues>({
     schema: createAdjustmentSchema,
     defaultValues: {
       leave_type_id: null,
@@ -67,6 +67,7 @@ export function useAdjustmentFormScreen() {
       loading: !account.data ? account : types.data ? null : types,
       onSave: () => void save(),
       saving: adjust.isPending,
+      unsaved,
       formError,
     },
   };

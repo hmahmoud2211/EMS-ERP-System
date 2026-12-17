@@ -6,6 +6,7 @@ import {
   FormErrorMessage,
   FormTextField,
   ScreenContainer,
+  UnsavedEntries,
 } from '@/components';
 
 import { useEditContactScreen } from '../hooks/useEditContactScreen';
@@ -23,6 +24,7 @@ export function EditContactScreen() {
         </ActionBar>
       }
     >
+      {edit.unsaved && <UnsavedEntries />}
       <FormTextField
         control={edit.control}
         name="phone"

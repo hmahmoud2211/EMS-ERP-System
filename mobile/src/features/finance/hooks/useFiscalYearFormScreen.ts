@@ -24,7 +24,7 @@ export function useFiscalYearFormScreen() {
     (start_year: number, headers) => fiscalYearsApi.create({ start_year }, headers),
     [fiscalYears.keys.all],
   );
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: (translate) => z.object({ start_year: wholeNumber(translate, FIRST, LAST) }),
     defaultValues: { start_year: '' },
     apiFields: ['start_year'],
@@ -41,6 +41,7 @@ export function useFiscalYearFormScreen() {
       allowed: can('finance.fiscal_years.manage'),
       onSave: () => void submit(),
       saving: create.isPending,
+      unsaved,
       formError,
     },
   };

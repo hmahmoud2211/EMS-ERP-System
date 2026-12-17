@@ -36,7 +36,7 @@ export function useShiftAssignmentFormScreen() {
   const toast = useToast();
   const { can } = usePermissions();
   const assign = useStepUpMutation(assignShift, AFTER_PLAN_CHANGE);
-  const { form, formError, submitWith } = useApiForm<ShiftAssignmentValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<ShiftAssignmentValues>({
     schema: createShiftAssignmentSchema,
     defaultValues: EMPTY,
     apiFields: ['shift_id', 'work_mode', 'starts_on', 'ends_on', 'business_location_id'],
@@ -69,6 +69,7 @@ export function useShiftAssignmentFormScreen() {
       allowed: can(MANAGE_SCHEDULES),
       onSave: () => void submit(),
       saving: assign.isPending,
+      unsaved,
       formError,
     },
   };

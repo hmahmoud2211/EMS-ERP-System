@@ -56,7 +56,7 @@ export function useUserFormScreen() {
   const create = useCreateUserMutation();
   const update = useUpdateUserMutation(userId);
   const values = useMemo(() => (user.data ? toValues(user.data) : undefined), [user.data]);
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: editing ? EDIT_USER_SCHEMA : NEW_USER_SCHEMA,
     defaultValues: EMPTY,
     values,
@@ -92,6 +92,7 @@ export function useUserFormScreen() {
     ],
     save: () => void save(),
     saving: create.isPending || update.isPending,
+    unsaved,
     formError,
   };
 }

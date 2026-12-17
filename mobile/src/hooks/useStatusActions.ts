@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import type { ResourceApi } from '@/api';
 import type { ActionItem } from '@/components';
 
+import { leaveWithoutAsking } from './useDiscardGuard';
 import { useRecordAction } from './useRecordAction';
 
 type StatusApi = Pick<ResourceApi<unknown, unknown, unknown, unknown>, 'act' | 'remove'>;
@@ -60,7 +61,9 @@ export function useStatusActions(options: StatusActionsOptions): ActionItem[] {
       },
       done: t(`records.done.${DONE[change]}`),
     });
-    if (worked && change === 'delete') onDeleted();
+    if (!worked || change !== 'delete') return;
+    leaveWithoutAsking();
+    onDeleted();
   };
   const item = (change: Change, icon: ActionItem['icon']): ActionItem => {
     const label = t(`actions.${change}`);

@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import type { ActionItem } from '@/components';
+import { leaveWithoutAsking } from '@/hooks/useDiscardGuard';
 import { useRecordAction } from '@/hooks/useRecordAction';
 
 import type { FormSectionData } from '../api/formsApi';
@@ -37,7 +38,9 @@ export function useFieldActions(
       },
       done: t('formBuilder.removed'),
     });
-    if (worked && router.canGoBack()) router.back();
+    if (!worked || !router.canGoBack()) return;
+    leaveWithoutAsking();
+    router.back();
   };
   const items: (ActionItem | null)[] = [
     earlier && {

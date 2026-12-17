@@ -25,7 +25,7 @@ export interface ApiFormOptions<Values extends FieldValues> {
 /**
  * A form that sends to the API (Rule §14, DESIGN_SYSTEM §9): validated on blur, then on every
  * change. On submit, the API's field errors land on their fields and anything else shows above
- * the button as `formError`.
+ * the button as `formError`. `unsaved` says that something was entered and isn't sent yet.
  */
 export function useApiForm<Values extends FieldValues>({
   schema,
@@ -44,6 +44,7 @@ export function useApiForm<Values extends FieldValues>({
     reValidateMode: 'onChange',
   });
   const [formError, setFormError] = useState<string | null>(null);
+  const [sent, setSent] = useState(false);
 
   /**
    * Submits through `send`. `handled` may take an error first, such as an expired link that
@@ -55,8 +56,10 @@ export function useApiForm<Values extends FieldValues>({
   ) =>
     form.handleSubmit(async (values) => {
       setFormError(null);
+      setSent(false);
       try {
         await send(values);
+        setSent(true);
       } catch (error) {
         if (handled?.(error)) return;
         if (!applyApiFieldErrors(error, form.setError, apiFields)) {
@@ -65,5 +68,9 @@ export function useApiForm<Values extends FieldValues>({
       }
     });
 
-  return { form, formError, submitWith };
+  // `send` may go to another screen, so what is on its way counts as saved. It doesn't when `send`
+  // found something wrong itself, and no longer once the form has the saved record's values.
+  const { isDirty, isSubmitting, isSubmitSuccessful } = form.formState;
+  const unsaved = isDirty && !isSubmitting && !(sent && isSubmitSuccessful);
+  return { form, formError, submitWith, unsaved };
 }

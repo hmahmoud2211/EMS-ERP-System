@@ -75,7 +75,7 @@ export function useRecordForm<Read extends { version: number }, Values extends F
     () => (record.data ? toValues(record.data) : undefined),
     [record.data, toValues],
   );
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: options.schema,
     defaultValues: options.empty as DefaultValues<Values>,
     values,
@@ -103,6 +103,7 @@ export function useRecordForm<Read extends { version: number }, Values extends F
       loading: editing && !record.data ? record : null,
       onSave: () => void save(),
       saving: create.isPending || update.isPending,
+      unsaved,
       formError,
     },
   };

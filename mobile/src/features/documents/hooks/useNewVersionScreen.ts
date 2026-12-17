@@ -28,7 +28,7 @@ export function useNewVersionScreen() {
       documentsApi.addVersion(documentId, body, headers),
     [documents.keys.all],
   );
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: createVersionSchema,
     defaultValues: { file_id: [], change_note: '' },
     apiFields: ['file_id', 'change_note'],
@@ -51,6 +51,7 @@ export function useNewVersionScreen() {
       loading: document ? null : record,
       onSave: () => void save(),
       saving: form.formState.isSubmitting,
+      unsaved,
       formError,
     },
   };

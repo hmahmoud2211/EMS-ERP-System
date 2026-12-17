@@ -7,6 +7,7 @@ import {
   DynamicForm,
   FormErrorMessage,
   ScreenContainer,
+  UnsavedEntries,
 } from '@/components';
 
 import { useRequestForm } from '../hooks/useRequestForm';
@@ -44,6 +45,7 @@ export function RequestForm({ title, intro, draft }: RequestFormProps) {
         </ActionBar>
       }
     >
+      {form.unsaved && <UnsavedEntries />}
       {intro ? <AppText tone="secondary">{intro}</AppText> : null}
       <DynamicForm
         definition={draft.definition}

@@ -58,7 +58,7 @@ export function useRequestForm(draft: RequestDraft) {
   const [defaultValues] = useState(() => ({
     values: initialValues(definition, draft.stored, draft.files),
   }));
-  const { form, formError, submitWith } = useApiForm<DynamicFormValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<DynamicFormValues>({
     schema,
     defaultValues,
     apiFields: useMemo(() => dynamicApiFields(definition), [definition]),
@@ -103,6 +103,7 @@ export function useRequestForm(draft: RequestDraft) {
       filePurpose: 'approvals.attachment',
     },
     valueLabels: useValueLabels(draft),
+    unsaved,
     formError,
     save: () => void save(),
     submit: () => void submit(),

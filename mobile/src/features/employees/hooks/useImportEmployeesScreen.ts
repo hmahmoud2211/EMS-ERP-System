@@ -72,6 +72,8 @@ export function useImportEmployeesScreen() {
       saveLabel: t('employees.import.run'),
       readOnly: found?.issue_count !== 0,
       saving: sending,
+      // Nothing typed is lost with the file, which is on the device.
+      unsaved: false,
     },
     control,
     check: fileId === null ? null : check,

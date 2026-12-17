@@ -50,7 +50,7 @@ export function useCorrectionForm(options: CorrectionFormOptions) {
   // What it began with. A refresh in between doesn't take the place of what they typed.
   const [initial] = useState(options.initial);
   const mutation = useStepUpMutation(options.send, AFTER_REQUEST_CHANGE);
-  const { form, formError, submitWith } = useApiForm<CorrectionValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<CorrectionValues>({
     schema: createCorrectionSchema,
     defaultValues: initial,
     apiFields: CORRECTION_API_NAMES,
@@ -78,6 +78,7 @@ export function useCorrectionForm(options: CorrectionFormOptions) {
       onSave: () => void submit(),
       saveLabel: options.employee === null ? t('approvals.records.send') : undefined,
       saving: mutation.isPending,
+      unsaved,
       formError,
     },
   };

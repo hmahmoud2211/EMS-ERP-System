@@ -32,7 +32,7 @@ export function useReverseEntryScreen() {
       entriesApi.act(entryId, 'reverse', { ...body }, headers),
     [entries.keys.all],
   );
-  const { form, formError, submitWith } = useApiForm<Values>({
+  const { form, formError, submitWith, unsaved } = useApiForm<Values>({
     schema: (translate) =>
       z.object({ reason: requiredText(translate, 500), reversal_date: z.string().nullable() }),
     defaultValues: { reason: '', reversal_date: null },
@@ -53,6 +53,7 @@ export function useReverseEntryScreen() {
       loading: query.data ? null : query,
       onSave: () => void submit(),
       saving: reverse.isPending,
+      unsaved,
       formError,
     },
   };

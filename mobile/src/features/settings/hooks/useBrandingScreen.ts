@@ -62,7 +62,7 @@ export function useBrandingScreen() {
     () => (query.data ? toBrandingValues(query.data) : undefined),
     [query.data],
   );
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: brandingSchema,
     defaultValues: EMPTY_BRANDING,
     values,
@@ -87,6 +87,7 @@ export function useBrandingScreen() {
       readOnly: !editable,
       onSave: () => void save(),
       saving: replace.isPending,
+      unsaved,
       formError,
     },
   };

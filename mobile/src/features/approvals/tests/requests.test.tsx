@@ -206,6 +206,19 @@ describe('a new request', () => {
     expect(requestsTo('post', '/generic-requests')).toHaveLength(0);
   });
 
+  it('asks before it is left with entries, also after a submission that wasn’t complete', async () => {
+    answerApi(requestsApi());
+    const router = await startApp('/requests/new');
+    await fireEvent.press(await screen.findByRole('button', { name: /^Business trip/ }));
+    await fireEvent(await screen.findByRole('switch', { name: 'Urgent' }), 'valueChange', true);
+    await fireEvent.press(screen.getByRole('button', { name: 'Submit' }));
+    expect(await screen.findByText('Fill in this field.')).toBeOnTheScreen();
+    const asked = confirmWith('Cancel');
+    await fireEvent.press(screen.getByRole('button', { name: 'Go back' }));
+    await waitFor(() => expect(asked.mock.lastCall?.[0]).toBe('Leave without saving?'));
+    expect(router.getPathname()).toBe('/requests/new/type-trip');
+  });
+
   it('keeps its draft when the submission fails, and changes that one the next time', async () => {
     const submit = '/generic-requests/req-1/actions/submit';
     let refused = false;

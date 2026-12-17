@@ -26,7 +26,7 @@ export function useNextNumberScreen() {
     (body: NextNumber) => sequencesApi.setNextNumber(documentType, body),
     [settingsKeys.sequences],
   );
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: useMemo(() => createNextNumberSchema(bySeries), [bySeries]),
     defaultValues: { series: '', next_number: '' },
     apiFields: ['series', 'next_number'],
@@ -46,6 +46,7 @@ export function useNextNumberScreen() {
       loading: sequence ? null : query,
       onSave: () => void save(),
       saving: change.isPending,
+      unsaved,
       formError,
     },
   };

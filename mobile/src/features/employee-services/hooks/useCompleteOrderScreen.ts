@@ -37,7 +37,7 @@ export function useCompleteOrderScreen() {
       withRenamedFields(ordersApi.act(id, 'complete', body, headers), filesAs('files')),
     AFTER_ORDER_CHANGE,
   );
-  const { form, formError, submitWith } = useApiForm<CompleteValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<CompleteValues>({
     schema: createCompleteSchema,
     defaultValues: { note: '', files: [] },
     apiFields: ['note', 'files'],
@@ -58,6 +58,7 @@ export function useCompleteOrderScreen() {
       onSave: () => void save(),
       saveLabel: t('employeeServices.orders.complete'),
       saving: complete.isPending,
+      unsaved,
       formError,
     },
   };

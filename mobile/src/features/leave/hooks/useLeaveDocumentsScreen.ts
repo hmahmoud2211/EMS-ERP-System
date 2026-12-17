@@ -36,7 +36,7 @@ export function useLeaveDocumentsScreen() {
       withRenamedFields(leaveRequestsApi.act(id, 'add-documents', body, headers), leaveField),
     [leaveRequests.keys.all],
   );
-  const { form, formError, submitWith } = useApiForm<DocumentsValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<DocumentsValues>({
     schema: createDocumentsSchema,
     defaultValues: { documents: [] },
     apiFields: ['documents'],
@@ -58,6 +58,7 @@ export function useLeaveDocumentsScreen() {
       loading: request ? null : query,
       onSave: () => void save(),
       saving: add.isPending,
+      unsaved,
       formError,
     },
   };

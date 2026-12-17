@@ -31,7 +31,7 @@ export function useDocumentRetentionScreen() {
     [documents.keys.all],
   );
   const policy = document?.retention_policy;
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema,
     defaultValues: { retention_policy_id: null },
     values: useMemo(
@@ -56,6 +56,7 @@ export function useDocumentRetentionScreen() {
       loading: document ? null : record,
       onSave: () => void save(),
       saving: form.formState.isSubmitting,
+      unsaved,
       formError,
     },
   };

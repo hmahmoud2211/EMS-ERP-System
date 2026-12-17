@@ -53,7 +53,7 @@ export function useRoleFormScreen() {
   const create = useCreateRoleMutation();
   const update = useUpdateRoleMutation(roleId);
   const values = useMemo(() => (role.data ? toValues(role.data) : undefined), [role.data]);
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: editing ? EDIT_ROLE_SCHEMA : NEW_ROLE_SCHEMA,
     defaultValues: EMPTY,
     values,
@@ -95,6 +95,7 @@ export function useRoleFormScreen() {
     })),
     save: () => void save(),
     saving: create.isPending || update.isPending,
+    unsaved,
     formError,
   };
 }

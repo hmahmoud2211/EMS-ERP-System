@@ -26,7 +26,7 @@ export function useSectionFormScreen() {
   const { sectionKey = '' } = params;
   const section = sections.find((each) => each.key === sectionKey);
   const replace = useStepUpMutation(draft.replace, draft.refresh);
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema,
     defaultValues: { title_en: '', title_ar: '' },
     values: useMemo(
@@ -64,6 +64,7 @@ export function useSectionFormScreen() {
       loading: draft.query.data ? null : draft.query,
       onSave: () => void submit(),
       saving: replace.isPending,
+      unsaved,
       formError,
       actions,
     },

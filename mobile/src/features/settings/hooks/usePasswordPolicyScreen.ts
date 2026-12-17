@@ -34,7 +34,7 @@ export function usePasswordPolicyScreen() {
     refreshAfter(settingsKeys.passwordPolicy),
   );
   const values = useMemo(() => (query.data ? toPolicyValues(query.data) : undefined), [query.data]);
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: passwordPolicySchema,
     defaultValues: EMPTY_POLICY,
     values,
@@ -55,6 +55,7 @@ export function usePasswordPolicyScreen() {
       readOnly: !editable,
       onSave: () => void save(),
       saving: replace.isPending,
+      unsaved,
       formError,
     },
   };

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import type { ActionItem } from '@/components';
 
+import { leaveWithoutAsking } from './useDiscardGuard';
 import { useRecordAction } from './useRecordAction';
 
 export interface DeleteActionOptions {
@@ -38,7 +39,9 @@ export function useDeleteAction(options: DeleteActionOptions): ActionItem[] {
       },
       done: t('records.done.deleted'),
     });
-    if (worked) onDeleted();
+    if (!worked) return;
+    leaveWithoutAsking();
+    onDeleted();
   };
   return [
     { key: 'delete', label, icon: 'delete-outline', destructive: true, onPress: () => void run() },

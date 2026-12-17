@@ -34,7 +34,7 @@ export function useSequenceFormatScreen() {
     (body: SequenceUpdate) => sequencesApi.replace(documentType, body),
     [settingsKeys.sequences],
   );
-  const { form, formError, submitWith } = useApiForm({
+  const { form, formError, submitWith, unsaved } = useApiForm({
     schema: createSequenceFormatSchema,
     defaultValues: EMPTY_FORMAT,
     values: useMemo(() => sequence && toFormatValues(sequence), [sequence]),
@@ -55,6 +55,7 @@ export function useSequenceFormatScreen() {
       loading: sequence ? null : query,
       onSave: () => void save(),
       saving: replace.isPending,
+      unsaved,
       formError,
     },
   };

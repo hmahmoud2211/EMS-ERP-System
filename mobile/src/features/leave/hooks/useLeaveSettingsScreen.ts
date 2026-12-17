@@ -25,7 +25,7 @@ export function useLeaveSettingsScreen() {
   const { data } = query;
   const editable = can(MANAGE_POLICIES) && data?.is_locked === false;
   const replace = useStepUpMutation(leaveSettingsApi.replace, AFTER_RULES_CHANGE);
-  const { form, formError, submitWith } = useApiForm<LeaveSettingsValues>({
+  const { form, formError, submitWith, unsaved } = useApiForm<LeaveSettingsValues>({
     schema: createLeaveSettingsSchema,
     defaultValues: { year_start_month: '1' },
     values: useMemo(() => data && { year_start_month: String(data.year_start_month) }, [data]),
@@ -48,6 +48,7 @@ export function useLeaveSettingsScreen() {
       readOnly: !editable,
       onSave: () => void save(),
       saving: replace.isPending,
+      unsaved,
       formError,
     },
   };

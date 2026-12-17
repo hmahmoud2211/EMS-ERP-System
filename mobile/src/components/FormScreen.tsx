@@ -8,6 +8,7 @@ import { AppButton } from './AppButton';
 import { FormProblem } from './FormProblem';
 import { ScreenContainer } from './ScreenContainer';
 import { QueryState, type QueryStateProps } from './states/QueryState';
+import { UnsavedEntries } from './UnsavedEntries';
 
 export interface FormScreenProps {
   /** Translated, such as "New branch" or "Edit branch". */
@@ -22,6 +23,8 @@ export interface FormScreenProps {
   /** Shows the fields without Save, for a user who may read but not change them. */
   readOnly?: boolean;
   saving: boolean;
+  /** Something was entered and isn't sent yet (`useApiForm`): leaving the screen asks first. */
+  unsaved: boolean;
   /** The API's error that names no field (API_CONVENTIONS §7). */
   formError?: string | null;
   /** What else may be done to the record, such as Deactivate, under the fields. */
@@ -42,6 +45,7 @@ export function FormScreen({
   saveLabel,
   readOnly = false,
   saving,
+  unsaved,
   formError,
   actions = [],
   children,
@@ -67,6 +71,7 @@ export function FormScreen({
         )
       }
     >
+      {unsaved && <UnsavedEntries />}
       {children}
       <FormProblem message={formError} />
       <ActionList title={t('actions.title')} items={actions} />
