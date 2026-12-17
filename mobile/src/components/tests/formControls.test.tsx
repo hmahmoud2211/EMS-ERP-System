@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { type FieldValues, type Path, useForm, type UseFormReturn } from 'react-hook-form';
 
 import {
+  AppSwitch,
   DateField,
   FormCurrencyField,
   FormDateRangeField,
@@ -135,5 +136,24 @@ describe('nestedErrorMessage', () => {
     expect(nestedErrorMessage({ message: 'Whole' })).toBe('Whole');
     expect(nestedErrorMessage({ amount: { message: 'Part', ref: {} } })).toBe('Part');
     expect(nestedErrorMessage(undefined)).toBeUndefined();
+  });
+});
+
+describe('AppSwitch', () => {
+  it.each(['field', 'row', 'plain'] as const)('is one named switch as a %s', async (variant) => {
+    const onValueChange = jest.fn();
+    await renderWithProviders(
+      <AppSwitch
+        label="Half days"
+        description="Leave can start or end at midday."
+        value={false}
+        onValueChange={onValueChange}
+        variant={variant}
+      />,
+    );
+    const control = screen.getByRole('switch', { name: 'Half days' });
+    expect(control.props.accessibilityHint).toBe('Leave can start or end at midday.');
+    await fireEvent(control, 'valueChange', true);
+    expect(onValueChange).toHaveBeenCalledWith(true);
   });
 });

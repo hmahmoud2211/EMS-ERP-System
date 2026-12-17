@@ -33,6 +33,16 @@
       "auth": {
         "employee_id_login": "Sign-in with an employee ID",
         "biometric_unlock": "Biometric unlock"
+      },
+      "attendance": {
+        "location_check": "Location asked for at check-in and check-out"
+      },
+      "documents": {
+        "malware_scan": "Uploaded files scanned for malware"
+      },
+      "notifications": {
+        "email": "Notifications by email",
+        "push": "Push notifications"
       }
     }
   },

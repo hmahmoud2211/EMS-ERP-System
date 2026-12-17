@@ -1,8 +1,8 @@
 import { type Control, Controller, type FieldValues, type Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { View } from 'react-native';
 
 import { ChoiceRow } from './ChoiceRow';
+import { FieldSurface } from './FieldSurface';
 import { FormFieldFrame } from './FormFieldFrame';
 import type { SelectOption } from './SelectField';
 
@@ -43,7 +43,11 @@ export function FormRadioGroup<Values extends FieldValues>({
           error={error?.message}
           helper={helper}
         >
-          <View accessibilityRole="radiogroup" accessibilityLabel={groupLabel}>
+          <FieldSurface
+            accessibilityRole="radiogroup"
+            accessibilityLabel={groupLabel}
+            invalid={error !== undefined}
+          >
             {options.map((option) => (
               <ChoiceRow
                 key={option.value}
@@ -59,7 +63,7 @@ export function FormRadioGroup<Values extends FieldValues>({
                 disabled={disabled}
               />
             ))}
-          </View>
+          </FieldSurface>
         </FormFieldFrame>
       )}
     />

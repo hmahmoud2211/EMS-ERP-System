@@ -2,7 +2,7 @@ import type { ReactElement } from 'react';
 import { SectionList, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { ListSeparator, type SelectOption, SectionHeader } from '@/components';
+import { ListGap, type SelectOption, SectionHeader } from '@/components';
 import { useListFrame } from '@/hooks/useScreenFrame';
 import { createStyles } from '@/theme';
 
@@ -36,8 +36,12 @@ export function PermissionSectionList({
       sections={sections}
       keyExtractor={(row) => row.code}
       renderItem={({ item }) => <PermissionRow row={item} reaches={reaches} />}
-      renderSectionHeader={({ section }) => <SectionHeader title={section.title} />}
-      ItemSeparatorComponent={ListSeparator}
+      renderSectionHeader={({ section }) => (
+        <View style={styles.heading}>
+          <SectionHeader title={section.title} />
+        </View>
+      )}
+      ItemSeparatorComponent={ListGap}
       ListHeaderComponent={<View style={styles.header}>{header}</View>}
       ListEmptyComponent={empty}
       stickySectionHeadersEnabled={false}
@@ -52,5 +56,6 @@ export function PermissionSectionList({
 
 const useStyles = createStyles(({ spacing }) => ({
   content: { flexGrow: 1 },
+  heading: { paddingTop: spacing.lg, paddingBottom: spacing.sm },
   header: { gap: spacing.sm, paddingBottom: spacing.sm },
 }));

@@ -5,6 +5,7 @@ import {
   AppSwitch,
   AppText,
   EmptyState,
+  ListGroup,
   QueryState,
   ScreenContainer,
 } from '@/components';
@@ -29,16 +30,19 @@ export function ModuleSettingsScreen() {
       {screen.rows.length === 0 ? (
         <EmptyState title={t('settings.modules.empty')} />
       ) : (
-        screen.rows.map((row) => (
-          <AppSwitch
-            key={row.key}
-            label={row.label}
-            value={row.enabled}
-            description={row.description}
-            disabled={row.disabled}
-            onValueChange={row.onValueChange}
-          />
-        ))
+        <ListGroup>
+          {screen.rows.map((row) => (
+            <AppSwitch
+              key={row.key}
+              variant="row"
+              label={row.label}
+              value={row.enabled}
+              description={row.description}
+              disabled={row.disabled}
+              onValueChange={row.onValueChange}
+            />
+          ))}
+        </ListGroup>
       )}
     </ScreenContainer>
   );

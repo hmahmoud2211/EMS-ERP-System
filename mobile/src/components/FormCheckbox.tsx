@@ -2,6 +2,7 @@ import { type Control, Controller, type FieldValues, type Path } from 'react-hoo
 import { useTranslation } from 'react-i18next';
 
 import { ChoiceRow } from './ChoiceRow';
+import { FieldSurface } from './FieldSurface';
 import { FormErrorMessage } from './FormErrorMessage';
 import { FormFieldAnchor } from './FormFieldAnchor';
 
@@ -33,19 +34,21 @@ export function FormCheckbox<Values extends FieldValues>({
       name={name}
       render={({ field, fieldState: { error } }) => (
         <FormFieldAnchor ref={field.ref}>
-          <ChoiceRow
-            kind="checkbox"
-            label={required ? `${label} *` : label}
-            accessibilityLabel={required ? t('forms.requiredLabel', { label }) : label}
-            description={description}
-            selected={field.value === true}
-            onPress={() => {
-              field.onChange(field.value !== true);
-              field.onBlur();
-            }}
-            invalid={error !== undefined}
-            disabled={disabled}
-          />
+          <FieldSurface invalid={error !== undefined}>
+            <ChoiceRow
+              kind="checkbox"
+              label={required ? `${label} *` : label}
+              accessibilityLabel={required ? t('forms.requiredLabel', { label }) : label}
+              description={description}
+              selected={field.value === true}
+              onPress={() => {
+                field.onChange(field.value !== true);
+                field.onBlur();
+              }}
+              invalid={error !== undefined}
+              disabled={disabled}
+            />
+          </FieldSurface>
           {error?.message && <FormErrorMessage message={error.message} />}
         </FormFieldAnchor>
       )}

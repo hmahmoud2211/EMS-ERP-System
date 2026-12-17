@@ -26,7 +26,7 @@ export function NotificationPreferencesScreen() {
             <AppText tone="secondary">{t('notifications.preferences.appOnly')}</AppText>
           )}
           {kind.channels.map(({ channel, enabled, ...control }) => (
-            <AppSwitch key={channel} value={enabled} {...control} />
+            <AppSwitch key={channel} value={enabled} {...control} variant="plain" />
           ))}
         </AppCard>
       ))}

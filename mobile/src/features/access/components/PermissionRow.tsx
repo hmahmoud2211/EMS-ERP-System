@@ -1,11 +1,9 @@
-import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 
-import { AppSwitch, SelectField, type SelectOption } from '@/components';
-import { createStyles } from '@/theme';
+import { AppSwitch, ListCard, ListSeparator, SelectField, type SelectOption } from '@/components';
+import { joinDetails } from '@/localization';
 
 import type { DataScope } from '../api/accessApi';
-import { joinDetails } from '@/localization';
 
 export interface PermissionRowModel {
   code: string;
@@ -27,29 +25,28 @@ export interface PermissionRowProps {
 /** A permission in the role editor: on or off, then how far it reaches. */
 export function PermissionRow({ row, reaches }: PermissionRowProps) {
   const { t } = useTranslation();
-  const styles = useStyles();
   const detail = row.sensitive ? joinDetails([row.code, t('access.editor.sensitive')]) : row.code;
   return (
-    <View style={styles.row}>
+    <ListCard>
       <AppSwitch
         label={row.title}
         description={detail}
         value={row.granted}
         onValueChange={row.toggle}
+        variant="row"
       />
       {row.reach !== null && (
-        <SelectField
-          variant="row"
-          label={t('access.editor.reach')}
-          value={row.reach}
-          options={reaches}
-          onChange={row.setReach}
-        />
+        <>
+          <ListSeparator />
+          <SelectField
+            variant="row"
+            label={t('access.editor.reach')}
+            value={row.reach}
+            options={reaches}
+            onChange={row.setReach}
+          />
+        </>
       )}
-    </View>
+    </ListCard>
   );
 }
-
-const useStyles = createStyles(({ spacing }) => ({
-  row: { gap: spacing.xs, paddingVertical: spacing.sm },
-}));

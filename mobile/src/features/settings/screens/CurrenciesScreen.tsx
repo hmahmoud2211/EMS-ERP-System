@@ -28,7 +28,7 @@ export function CurrenciesScreen() {
       filtered={screen.filtered}
       onClearFilters={screen.clear}
       keyExtractor={(currency) => currency.code}
-      renderItem={(currency) => <AppSwitch {...screen.row(currency)} />}
+      renderItem={(currency) => <AppSwitch {...screen.row(currency)} variant="row" />}
       empty={{ title: t('settings.currencies.empty'), icon: 'cash-multiple' }}
       twoLine
     />
