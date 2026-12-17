@@ -1,7 +1,7 @@
 import { fireEvent, screen, within } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
-import { DashboardGrid, DashboardWidget, StatCard } from '@/components';
+import { DashboardGrid, DashboardRow, DashboardWidget, StatCard } from '@/components';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
 afterEach(() => jest.restoreAllMocks());
@@ -77,6 +77,70 @@ describe('DashboardWidget', () => {
     );
     expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
     expect(screen.queryByText('Content')).not.toBeOnTheScreen();
+  });
+});
+
+describe('a widget behind one request', () => {
+  type Query = NonNullable<React.ComponentProps<typeof DashboardWidget>['query']>;
+  const widget = (query: Partial<Query>) => (
+    <DashboardWidget
+      title="My leave"
+      query={{
+        data: undefined,
+        fetchStatus: 'fetching',
+        error: null,
+        refetch: jest.fn(),
+        ...query,
+      }}
+    >
+      <ReactNative.Text>Content</ReactNative.Text>
+    </DashboardWidget>
+  );
+
+  it('waits for the answer, then shows its content', async () => {
+    await renderWithProviders(widget({}));
+    expect(screen.getByRole('progressbar', { name: 'Loading' })).toBeOnTheScreen();
+    expect(screen.queryByText('Content')).not.toBeOnTheScreen();
+    await screen.unmount();
+    await renderWithProviders(widget({ data: {}, fetchStatus: 'idle' }));
+    expect(screen.getByText('Content')).toBeOnTheScreen();
+  });
+
+  it('keeps what was loaded, whatever becomes of the next request', async () => {
+    const failed = { data: {}, fetchStatus: 'idle', error: new Error('failed') } as const;
+    await renderWithProviders(widget(failed));
+    expect(screen.getByText('Content')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Try again' })).not.toBeOnTheScreen();
+  });
+
+  it('says that it loads once there is a network again', async () => {
+    await renderWithProviders(widget({ fetchStatus: 'paused' }));
+    expect(screen.getByText('This loads when you are back online.')).toBeOnTheScreen();
+    expect(screen.queryByRole('progressbar')).not.toBeOnTheScreen();
+    expect(screen.queryByText('Content')).not.toBeOnTheScreen();
+  });
+
+  it('offers to ask again once it failed', async () => {
+    const refetch = jest.fn();
+    await renderWithProviders(widget({ fetchStatus: 'idle', error: new Error('failed'), refetch }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
+    expect(refetch).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('DashboardRow', () => {
+  it('reads its lines together, and is a button only when it opens something', async () => {
+    const onPress = jest.fn();
+    await renderWithProviders(
+      <>
+        <DashboardRow title="Opens" detail="14 Dec 2026" onPress={onPress} />
+        <DashboardRow title="Only says" />
+      </>,
+    );
+    await fireEvent.press(screen.getByRole('button', { name: 'Opens, 14 Dec 2026' }));
+    expect(onPress).toHaveBeenCalledTimes(1);
+    expect(screen.getByText('Only says')).toBeOnTheScreen();
+    expect(screen.getAllByRole('button')).toHaveLength(1);
   });
 });
 

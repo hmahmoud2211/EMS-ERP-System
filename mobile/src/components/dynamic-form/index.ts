@@ -13,6 +13,7 @@ export {
 } from './definition';
 export { DynamicFieldInput, type DynamicFormSources } from './DynamicFieldInput';
 export { DynamicForm, type DynamicFormProps } from './DynamicForm';
+export { type FilledForm, FormAnswers, type FormAnswersProps } from './FormAnswers';
 export { dynamicApiFields, dynamicFormSchema, type DynamicFormValues } from './schema';
 export {
   type FieldState,

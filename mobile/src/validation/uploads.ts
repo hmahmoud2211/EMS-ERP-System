@@ -3,6 +3,15 @@ import { z } from 'zod';
 
 import { isUploadList, type UploadItem, uploadProblem } from '@/utils/uploads';
 
+/** The most files that the API takes for one record. */
+export const MAX_FILES = 10;
+
+/** The API's errors about `file_ids`, or one of them, as those of the form's field with the
+ * files (`withRenamedFields`). */
+export function filesAs(field: string): (name: string) => string {
+  return (name) => (name.startsWith('file_ids') ? field : name);
+}
+
 /** The files of a `FormFileUpload`: the form waits for those on their way, and one that failed
  * has to be tried again or taken out. `required` asks for one at least. */
 export function uploadedFiles(t: TFunction, { required = false } = {}) {

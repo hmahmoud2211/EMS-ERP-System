@@ -8,15 +8,11 @@ import { goBack } from '@/navigation/goBack';
 import { usePermissions } from '@/permissions';
 import { uploadedIds } from '@/utils/uploads';
 import { withRenamedFields } from '@/validation/renameApiFields';
+import { MAX_FILES } from '@/validation/uploads';
 import { useApiForm } from '@/validation/useApiForm';
 
 import { leaveRequestsApi } from '../api/leaveApi';
-import {
-  createDocumentsSchema,
-  type DocumentsValues,
-  leaveField,
-  MAX_DOCUMENTS,
-} from '../schemas/leaveSchemas';
+import { createDocumentsSchema, type DocumentsValues, leaveField } from '../schemas/leaveSchemas';
 import { leaveRequests } from './useLeaveQueries';
 
 interface Addition {
@@ -55,7 +51,7 @@ export function useLeaveDocumentsScreen() {
   return {
     control: form.control,
     /** Room for as many as one leave can have, beside those it has. */
-    maxFiles: MAX_DOCUMENTS - (request?.confidential?.files.length ?? 0),
+    maxFiles: MAX_FILES - (request?.confidential?.files.length ?? 0),
     screen: {
       title: t('leave.documents.add'),
       allowed,

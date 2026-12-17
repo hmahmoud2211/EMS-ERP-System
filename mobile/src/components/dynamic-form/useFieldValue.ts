@@ -1,18 +1,18 @@
 import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { DynamicField } from '@/components';
+import type { Schema } from '@/api';
 import { useFormatters, useLocalizedName } from '@/localization';
 
-import type { RequestRead } from '../api/approvalsApi';
+import type { DynamicField } from './definition';
 
-type Names = RequestRead['names'];
+type Names = Schema<'GenericRequestDetail'>['names'];
 
 const text = (value: unknown): string | null =>
   typeof value === 'string' && value !== '' ? value : null;
 
 /**
- * A request's stored value as its reader sees it: an option's label, a person's name, an amount
+ * A form's stored value as its reader sees it: an option's label, a person's name, an amount
  * or a date in the user's own format. Null when the field was left empty.
  */
 export function useFieldValue(): (

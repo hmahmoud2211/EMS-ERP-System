@@ -1,38 +1,40 @@
 import { useMemo } from 'react';
 
-import {
-  AppCard,
-  DetailRow,
-  type DynamicField,
-  FileRow,
-  ListGroup,
-  parseFormDefinition,
-  walkFields,
-} from '@/components';
+import type { Schema } from '@/api';
 import { useLocalizedName } from '@/localization';
 
-import type { RequestRead } from '../api/approvalsApi';
-import { useFieldValue } from '../hooks/useFieldValue';
+import { AppCard } from '../AppCard';
+import { DetailRow } from '../DetailRow';
+import { FileRow } from '../FileRow';
+import { ListGroup } from '../ListGroup';
+import { type DynamicField, parseFormDefinition } from './definition';
+import { walkFields } from './state';
+import { useFieldValue } from './useFieldValue';
 
-export interface RequestValuesProps {
-  /** The request, or the one an approval carries: its values under the form they were given in. */
-  request: Pick<RequestRead, 'form' | 'values' | 'names' | 'files'>;
+/** What somebody filled in: the values, under the form's version that they were given in. */
+export type FilledForm = Pick<
+  Schema<'GenericRequestDetail'>,
+  'form' | 'values' | 'names' | 'files'
+>;
+
+export interface FormAnswersProps {
+  filled: FilledForm;
 }
 
 const LTR_TYPES: ReadonlySet<string> = new Set(['email', 'phone']);
 
-/** What was asked for: each section of the form with the values given, as a reader sees them. */
-export function RequestValues({ request }: RequestValuesProps) {
+/** A form as it was filled in: each section with the values given, as a reader sees them. */
+export function FormAnswers({ filled }: FormAnswersProps) {
   const name = useLocalizedName();
   const shownValue = useFieldValue();
-  const definition = useMemo(() => parseFormDefinition(request.form), [request.form]);
+  const definition = useMemo(() => parseFormDefinition(filled.form), [filled.form]);
   if (definition === null) return null;
   const filesOf = (field: DynamicField) => {
-    const ids: unknown = request.values[field.key];
-    return request.files.filter((file) => Array.isArray(ids) && ids.includes(file.id));
+    const ids: unknown = filled.values[field.key];
+    return filled.files.filter((file) => Array.isArray(ids) && ids.includes(file.id));
   };
   const visible = new Set(
-    walkFields(definition, request.values)
+    walkFields(definition, filled.values)
       .filter((state) => state.visible)
       .map((state) => state.field.key),
   );
@@ -49,7 +51,7 @@ export function RequestValues({ request }: RequestValuesProps) {
           <DetailRow
             key={field.key}
             label={name(field.label_en ?? field.key, field.label_ar)}
-            value={shownValue(field, request.values[field.key], request.names)}
+            value={shownValue(field, filled.values[field.key], filled.names)}
             ltr={LTR_TYPES.has(field.type)}
           >
             {filesOf(field).length > 0 ? (

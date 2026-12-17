@@ -3,8 +3,9 @@ import { useTranslation } from 'react-i18next';
 
 import { FormFileUpload } from '@/components';
 import { useFormatters } from '@/localization';
+import { MAX_FILES } from '@/validation/uploads';
 
-import { MAX_PAPERS, PAPER } from '../constants/choices';
+import { PAPER } from '../constants/choices';
 
 export interface PapersFieldProps<Values extends FieldValues> {
   control: Control<Values>;
@@ -24,9 +25,9 @@ export function PapersField<Values extends FieldValues>({
       control={control}
       name={name}
       label={t('employees.parts.papers')}
-      helper={t('employees.parts.papersHelper', { max: format.number(MAX_PAPERS) })}
+      helper={t('employees.parts.papersHelper', { max: format.number(MAX_FILES) })}
       purpose={PAPER}
-      maxFiles={MAX_PAPERS}
+      maxFiles={MAX_FILES}
     />
   );
 }

@@ -6,13 +6,12 @@ import { compareDecimals, normalDecimal } from '@/components';
 import { requiredChoice, requireOrder } from '@/validation/choices';
 import { isDecimal, isPositiveDecimal } from '@/validation/decimals';
 import { optionalText, requiredText } from '@/validation/fields';
-import { uploadedFiles } from '@/validation/uploads';
+import { filesAs, uploadedFiles } from '@/validation/uploads';
 
 import { DAY_PARTS } from '../utils/leaveDays';
 
 export const MAX_REASON = 1000;
-/** The API's most papers of one leave, and most days of anything. */
-export const MAX_DOCUMENTS = 10;
+/** The API's most days of anything. */
 export const MAX_DAYS = 366;
 
 const span = (t: TFunction) => ({
@@ -74,9 +73,7 @@ export const ENTRY_API_NAMES: Path<EntryValues>[] = [
 ];
 
 /** The form's field for one the API names. */
-export function leaveField(name: string): string {
-  return name.startsWith('file_ids') ? 'documents' : name;
-}
+export const leaveField = filesAs('documents');
 
 /** A certificate that came later. */
 export function createDocumentsSchema(t: TFunction) {

@@ -29,6 +29,7 @@ export {
 } from './condition-editor';
 export { ConnectionBanner } from './ConnectionBanner';
 export { DASHBOARD_COLUMNS, DashboardGrid, type DashboardGridProps } from './DashboardGrid';
+export { DashboardRow, type DashboardRowProps } from './DashboardRow';
 export { DashboardWidget, type DashboardWidgetProps } from './DashboardWidget';
 export { DataList, type DataListProps } from './DataList';
 export { DateField, type DateFieldProps } from './DateField';
@@ -47,6 +48,9 @@ export {
   factKindOf,
   FIELD_TYPES,
   type FieldType,
+  type FilledForm,
+  FormAnswers,
+  type FormAnswersProps,
   initialValues,
   normalDecimal,
   parseFormDefinition,

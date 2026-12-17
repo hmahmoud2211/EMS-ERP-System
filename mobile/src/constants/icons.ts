@@ -6,6 +6,7 @@ export const APP_ICONS = [
   'account-check-outline',
   'account-clock-outline',
   'account-group-outline',
+  'account-heart-outline',
   'account-multiple-outline',
   'account-off-outline',
   'account-outline',
@@ -32,6 +33,7 @@ export const APP_ICONS = [
   'book-cog-outline',
   'book-open-variant-outline',
   'briefcase-outline',
+  'bullhorn-outline',
   'calendar',
   'calendar-account-outline',
   'calendar-check-outline',
@@ -152,6 +154,12 @@ export const APP_ICONS = [
 ] as const;
 
 export type AppIconName = (typeof APP_ICONS)[number];
+
+/** An icon chosen on the server, such as a request type's: `fallback` stands in for one that this
+ * version of the app doesn't have. */
+export function knownIcon(name: string | null, fallback: AppIconName): AppIconName {
+  return (APP_ICONS as readonly string[]).includes(name ?? '') ? (name as AppIconName) : fallback;
+}
 
 // Directional glyphs flip in right-to-left layouts; everything else keeps its shape.
 export const MIRRORED_ICONS: ReadonlySet<AppIconName> = new Set([

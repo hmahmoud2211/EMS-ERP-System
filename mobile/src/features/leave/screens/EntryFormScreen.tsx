@@ -8,10 +8,10 @@ import {
   FormTextField,
   SectionHeader,
 } from '@/components';
+import { MAX_FILES } from '@/validation/uploads';
 
 import { SpanFields } from '../components/SpanFields';
 import { useEntryFormScreen } from '../hooks/useEntryFormScreen';
-import { MAX_DOCUMENTS } from '../schemas/leaveSchemas';
 
 /** Leave entered by HR for somebody else. */
 export function EntryFormScreen() {
@@ -45,7 +45,7 @@ export function EntryFormScreen() {
         name="documents"
         label={t('leave.documents.title')}
         purpose="leave.document"
-        maxFiles={MAX_DOCUMENTS}
+        maxFiles={MAX_FILES}
       />
     </FormScreen>
   );

@@ -2,11 +2,11 @@ import { useTranslation } from 'react-i18next';
 
 import { FormFileUpload, FormScreen, FormTextField, NoticeCard } from '@/components';
 import { RequestTypeField } from '@/features/approvals';
+import { MAX_FILES } from '@/validation/uploads';
 
 import { PreviewCard } from '../components/PreviewCard';
 import { SpanFields } from '../components/SpanFields';
 import { useLeaveFormScreen } from '../hooks/useLeaveFormScreen';
-import { MAX_DOCUMENTS } from '../schemas/leaveSchemas';
 
 /** Asking for leave: which, when, what it would come to, and what it is for. */
 export function LeaveFormScreen() {
@@ -33,7 +33,7 @@ export function LeaveFormScreen() {
         label={t('leave.documents.title')}
         purpose="leave.document"
         helper={form.documentsHelper}
-        maxFiles={MAX_DOCUMENTS}
+        maxFiles={MAX_FILES}
       />
       <RequestTypeField control={control} types={form.types} />
     </FormScreen>

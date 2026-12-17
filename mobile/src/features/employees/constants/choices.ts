@@ -43,5 +43,4 @@ export const NUMBER_TYPES = [
 /** What an upload is for (D-092): the papers of the HR record, and the employee's photo. */
 export const PAPER = 'employees.paper';
 export const PHOTO = 'employees.photo';
-export const MAX_PAPERS = 10;
 export const MAX_EMERGENCY_CONTACTS = 5;
