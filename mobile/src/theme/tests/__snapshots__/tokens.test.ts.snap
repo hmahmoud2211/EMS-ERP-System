@@ -1,63 +1,165 @@
 // Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
 
+exports[`design tokens keeps the glass, the backdrop, and the overview card of both modes 1`] = `
+{
+  "backdrop": {
+    "colors": [
+      "#E3EBFA",
+      "#EBEEFA",
+      "#F4F7FB",
+    ],
+    "locations": [
+      0,
+      0.22,
+      0.52,
+    ],
+  },
+  "glass": {
+    "blur": {
+      "regular": 44,
+      "strong": 70,
+      "subtle": 24,
+    },
+    "border": "rgba(255,255,255,0.85)",
+    "fill": {
+      "regular": "rgba(255,255,255,0.66)",
+      "strong": "rgba(255,255,255,0.8)",
+      "subtle": "rgba(255,255,255,0.5)",
+    },
+    "highlight": [
+      "rgba(255,255,255,0.7)",
+      "rgba(255,255,255,0.08)",
+    ],
+    "selected": "rgba(37,99,235,0.12)",
+    "shadow": "0px 2px 6px rgba(15,23,42,0.05), 0px 14px 34px rgba(15,23,42,0.13)",
+    "solid": "rgba(255,255,255,0.97)",
+  },
+  "hero": {
+    "border": "rgba(255,255,255,0.2)",
+    "colors": [
+      "#225AD6",
+      "#5154C5",
+    ],
+    "fill": "rgba(255,255,255,0.14)",
+    "text": "#FFFFFF",
+    "textMuted": "#E9EFFB",
+    "track": "rgba(255,255,255,0.24)",
+  },
+}
+`;
+
+exports[`design tokens keeps the glass, the backdrop, and the overview card of both modes 2`] = `
+{
+  "backdrop": {
+    "colors": [
+      "#132135",
+      "#151B30",
+      "#080D17",
+    ],
+    "locations": [
+      0,
+      0.22,
+      0.52,
+    ],
+  },
+  "glass": {
+    "blur": {
+      "regular": 44,
+      "strong": 70,
+      "subtle": 24,
+    },
+    "border": "rgba(255,255,255,0.14)",
+    "fill": {
+      "regular": "rgba(17,24,39,0.58)",
+      "strong": "rgba(17,24,39,0.74)",
+      "subtle": "rgba(17,24,39,0.42)",
+    },
+    "highlight": [
+      "rgba(255,255,255,0.1)",
+      "rgba(255,255,255,0.02)",
+    ],
+    "selected": "rgba(96,165,250,0.2)",
+    "shadow": "0px 12px 32px rgba(8,13,23,0.7)",
+    "solid": "rgba(17,24,39,0.97)",
+  },
+  "hero": {
+    "border": "rgba(255,255,255,0.2)",
+    "colors": [
+      "#1C48A8",
+      "#3F439B",
+    ],
+    "fill": "rgba(255,255,255,0.14)",
+    "text": "#FFFFFF",
+    "textMuted": "#E8EDF6",
+    "track": "rgba(255,255,255,0.24)",
+  },
+}
+`;
+
 exports[`design tokens keeps the light and dark colours 1`] = `
 {
   "chart": [
-    "#1E5AA8",
-    "#0F766E",
-    "#B45309",
+    "#2563EB",
+    "#0D9488",
+    "#A84B08",
     "#7C3AED",
-    "#BE185D",
+    "#DB2777",
     "#4D7C0F",
   ],
   "colors": {
-    "background": "#F5F7FA",
-    "border": "#D9E0E8",
-    "borderStrong": "#788799",
-    "focusRing": "#1E5AA8",
+    "background": "#F4F7FB",
+    "border": "#DDE5EF",
+    "borderStrong": "#7B899E",
+    "focusRing": "#2563EB",
     "onPrimary": "#FFFFFF",
-    "overlay": "rgba(15,23,42,0.48)",
-    "primary": "#1E5AA8",
-    "primaryMuted": "#E6EEF9",
-    "secondary": "#0F766E",
+    "overlay": "rgba(15,23,42,0.42)",
+    "primary": "#2563EB",
+    "primaryMuted": "#E8EFFE",
+    "secondary": "#6366F1",
     "surface": "#FFFFFF",
     "surfaceElevated": "#FFFFFF",
-    "surfaceMuted": "#EEF2F6",
+    "surfaceMuted": "#EAF0F7",
     "textDisabled": "#94A3B8",
     "textInverse": "#FFFFFF",
     "textPrimary": "#0F172A",
-    "textSecondary": "#475569",
+    "textSecondary": "#56647A",
   },
   "status": {
     "accent": {
-      "bg": "#E3F4F2",
-      "border": "#0F766E",
-      "fg": "#0F766E",
+      "bg": "#EDEEFE",
+      "border": "#EDEEFE",
+      "fg": "#4F46E5",
+      "solid": "#6366F1",
     },
     "danger": {
-      "bg": "#FCEBEB",
-      "border": "#B91C1C",
-      "fg": "#B91C1C",
+      "bg": "#FDECEC",
+      "border": "#FDECEC",
+      "fg": "#C81E1E",
+      "solid": "#EF4444",
     },
     "info": {
-      "bg": "#E6F2FA",
-      "border": "#0369A1",
+      "bg": "#E5F3FC",
+      "border": "#E5F3FC",
       "fg": "#0369A1",
+      "solid": "#0EA5E9",
     },
     "neutral": {
-      "bg": "#EEF2F6",
-      "border": "#475569",
-      "fg": "#475569",
+      "bg": "#EAF0F7",
+      "border": "#DDE5EF",
+      "fg": "#4B5A70",
+      "solid": "#94A3B8",
     },
     "success": {
-      "bg": "#E8F5EC",
-      "border": "#147A3A",
-      "fg": "#147A3A",
+      "bg": "#E6F7F0",
+      "border": "#E6F7F0",
+      "fg": "#047857",
+      "solid": "#10B981",
     },
     "warning": {
-      "bg": "#FDF3E3",
-      "border": "#B45309",
-      "fg": "#B45309",
+      "bg": "#FEF4E2",
+      "border": "#FEF4E2",
+      "fg": "#A84B08",
+      "solid": "#F59E0B",
     },
   },
 }
@@ -66,7 +168,7 @@ exports[`design tokens keeps the light and dark colours 1`] = `
 exports[`design tokens keeps the light and dark colours 2`] = `
 {
   "chart": [
-    "#6EA8F5",
+    "#60A5FA",
     "#2DD4BF",
     "#FBBF24",
     "#A78BFA",
@@ -74,53 +176,59 @@ exports[`design tokens keeps the light and dark colours 2`] = `
     "#A3E635",
   ],
   "colors": {
-    "background": "#0B1220",
-    "border": "#2A3A52",
-    "borderStrong": "#61789A",
-    "focusRing": "#6EA8F5",
-    "onPrimary": "#0B1220",
-    "overlay": "rgba(0,0,0,0.6)",
-    "primary": "#6EA8F5",
-    "primaryMuted": "#16304F",
-    "secondary": "#2DD4BF",
-    "surface": "#111A2B",
-    "surfaceElevated": "#172338",
-    "surfaceMuted": "#1C2A40",
-    "textDisabled": "#5F6F86",
-    "textInverse": "#0B1220",
-    "textPrimary": "#E8EDF4",
-    "textSecondary": "#A9B6C8",
+    "background": "#080D17",
+    "border": "#26334A",
+    "borderStrong": "#667892",
+    "focusRing": "#60A5FA",
+    "onPrimary": "#080D17",
+    "overlay": "rgba(2,6,14,0.66)",
+    "primary": "#60A5FA",
+    "primaryMuted": "#22374D",
+    "secondary": "#818CF8",
+    "surface": "#111827",
+    "surfaceElevated": "#151E2F",
+    "surfaceMuted": "#1C2739",
+    "textDisabled": "#5B6B83",
+    "textInverse": "#080D17",
+    "textPrimary": "#F8FAFC",
+    "textSecondary": "#94A3B8",
   },
   "status": {
     "accent": {
-      "bg": "#0F2E2B",
-      "border": "#2DD4BF",
-      "fg": "#2DD4BF",
+      "bg": "#20244A",
+      "border": "#20244A",
+      "fg": "#A5B4FC",
+      "solid": "#818CF8",
     },
     "danger": {
-      "bg": "#3B1616",
-      "border": "#F87171",
+      "bg": "#371A20",
+      "border": "#371A20",
       "fg": "#F87171",
+      "solid": "#F87171",
     },
     "info": {
-      "bg": "#0E2C40",
-      "border": "#38BDF8",
+      "bg": "#0D2A3D",
+      "border": "#0D2A3D",
       "fg": "#38BDF8",
+      "solid": "#38BDF8",
     },
     "neutral": {
-      "bg": "#1C2A40",
-      "border": "#A9B6C8",
-      "fg": "#A9B6C8",
+      "bg": "#1C2739",
+      "border": "#26334A",
+      "fg": "#94A3B8",
+      "solid": "#667892",
     },
     "success": {
-      "bg": "#12301F",
-      "border": "#4ADE80",
-      "fg": "#4ADE80",
+      "bg": "#0D2B24",
+      "border": "#0D2B24",
+      "fg": "#34D399",
+      "solid": "#34D399",
     },
     "warning": {
-      "bg": "#3A2A0E",
-      "border": "#FBBF24",
+      "bg": "#33260D",
+      "border": "#33260D",
       "fg": "#FBBF24",
+      "solid": "#FBBF24",
     },
   },
 }
@@ -143,41 +251,41 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
       "elevation": 1,
       "shadowColor": "#0F172A",
       "shadowOffset": {
-        "height": 1,
+        "height": 4,
         "width": 0,
       },
-      "shadowOpacity": 0.06,
-      "shadowRadius": 3,
+      "shadowOpacity": 0.05,
+      "shadowRadius": 14,
     },
     "level2": {
       "elevation": 3,
       "shadowColor": "#0F172A",
       "shadowOffset": {
-        "height": 2,
+        "height": 8,
         "width": 0,
       },
       "shadowOpacity": 0.08,
-      "shadowRadius": 8,
+      "shadowRadius": 20,
     },
     "level3": {
       "elevation": 8,
       "shadowColor": "#0F172A",
       "shadowOffset": {
-        "height": 6,
+        "height": 12,
         "width": 0,
       },
       "shadowOpacity": 0.12,
-      "shadowRadius": 16,
+      "shadowRadius": 28,
     },
     "level4": {
       "elevation": 12,
       "shadowColor": "#0F172A",
       "shadowOffset": {
-        "height": 8,
+        "height": 16,
         "width": 0,
       },
       "shadowOpacity": 0.16,
-      "shadowRadius": 24,
+      "shadowRadius": 36,
     },
   },
   "iconSize": {
@@ -198,16 +306,24 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
       "largeTablet": 900,
       "tablet": 600,
     },
+    "controlHeight": 50,
     "maxFontScale": {
       "default": 1.6,
       "dense": 1.3,
     },
     "maxFormWidth": 640,
     "minTouchTarget": 44,
+    "navBar": {
+      "action": 52,
+      "height": 66,
+      "margin": 16,
+      "maxWidth": 520,
+    },
     "opacity": {
       "disabled": 0.5,
       "pressed": 0.8,
     },
+    "pressedScale": 0.97,
     "rowHeight": {
       "compact": 44,
       "default": 56,
@@ -218,9 +334,9 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
   "motion": {
     "duration": {
       "deliberate": 400,
-      "fast": 120,
+      "fast": 150,
       "instant": 0,
-      "normal": 200,
+      "normal": 220,
       "slow": 300,
     },
     "easing": {
@@ -243,14 +359,27 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
         1,
       ],
     },
+    "spring": {
+      "gentle": {
+        "damping": 26,
+        "mass": 0.9,
+        "stiffness": 240,
+      },
+      "snappy": {
+        "damping": 24,
+        "mass": 0.8,
+        "stiffness": 340,
+      },
+    },
   },
   "radius": {
-    "lg": 12,
-    "md": 8,
+    "lg": 20,
+    "md": 14,
     "none": 0,
     "pill": 999,
-    "sm": 4,
-    "xl": 16,
+    "sm": 8,
+    "xl": 24,
+    "xxl": 32,
   },
   "spacing": {
     "huge": 48,
@@ -271,19 +400,19 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
 {
   "level0": {},
   "level1": {
-    "borderColor": "#2A3A52",
+    "borderColor": "#26334A",
     "borderWidth": 1,
   },
   "level2": {
-    "borderColor": "#2A3A52",
+    "borderColor": "#26334A",
     "borderWidth": 1,
   },
   "level3": {
-    "borderColor": "#2A3A52",
+    "borderColor": "#26334A",
     "borderWidth": 1,
   },
   "level4": {
-    "borderColor": "#2A3A52",
+    "borderColor": "#26334A",
     "borderWidth": 1,
   },
 }
@@ -292,48 +421,70 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
 exports[`design tokens keeps the type scale for both scripts 1`] = `
 {
   "body": {
-    "fontFamily": "IBMPlexSans_400Regular",
+    "fontFamily": "Inter_400Regular",
     "fontSize": 15,
     "lineHeight": 22,
   },
   "bodyStrong": {
-    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontFamily": "Inter_600SemiBold",
     "fontSize": 15,
     "lineHeight": 22,
   },
   "caption": {
-    "fontFamily": "IBMPlexSans_400Regular",
+    "fontFamily": "Inter_400Regular",
     "fontSize": 12,
     "lineHeight": 16,
   },
   "display": {
-    "fontFamily": "IBMPlexSans_700Bold",
+    "fontFamily": "Inter_700Bold",
     "fontSize": 32,
+    "letterSpacing": -0.8,
     "lineHeight": 40,
   },
   "headline": {
-    "fontFamily": "IBMPlexSans_600SemiBold",
-    "fontSize": 24,
+    "fontFamily": "Inter_700Bold",
+    "fontSize": 26,
+    "letterSpacing": -0.6,
     "lineHeight": 32,
   },
   "label": {
-    "fontFamily": "IBMPlexSans_500Medium",
+    "fontFamily": "Inter_500Medium",
     "fontSize": 14,
     "lineHeight": 20,
   },
+  "metric": {
+    "fontFamily": "Inter_700Bold",
+    "fontSize": 26,
+    "fontVariant": [
+      "tabular-nums",
+    ],
+    "letterSpacing": -0.6,
+    "lineHeight": 32,
+  },
+  "metricLarge": {
+    "fontFamily": "Inter_700Bold",
+    "fontSize": 36,
+    "fontVariant": [
+      "tabular-nums",
+    ],
+    "letterSpacing": -1,
+    "lineHeight": 44,
+  },
   "micro": {
-    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontFamily": "Inter_600SemiBold",
     "fontSize": 11,
     "lineHeight": 16,
   },
   "subtitle": {
-    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontFamily": "Inter_600SemiBold",
     "fontSize": 17,
+    "letterSpacing": -0.2,
     "lineHeight": 24,
   },
   "title": {
-    "fontFamily": "IBMPlexSans_600SemiBold",
+    "fontFamily": "Inter_600SemiBold",
     "fontSize": 20,
+    "letterSpacing": -0.4,
     "lineHeight": 28,
   },
 }
@@ -362,14 +513,30 @@ exports[`design tokens keeps the type scale for both scripts 2`] = `
     "lineHeight": 48,
   },
   "headline": {
-    "fontFamily": "IBMPlexSansArabic_600SemiBold",
-    "fontSize": 24,
-    "lineHeight": 38,
+    "fontFamily": "IBMPlexSansArabic_700Bold",
+    "fontSize": 26,
+    "lineHeight": 40,
   },
   "label": {
     "fontFamily": "IBMPlexSansArabic_500Medium",
     "fontSize": 14,
     "lineHeight": 24,
+  },
+  "metric": {
+    "fontFamily": "IBMPlexSansArabic_700Bold",
+    "fontSize": 26,
+    "fontVariant": [
+      "tabular-nums",
+    ],
+    "lineHeight": 38,
+  },
+  "metricLarge": {
+    "fontFamily": "IBMPlexSansArabic_700Bold",
+    "fontSize": 36,
+    "fontVariant": [
+      "tabular-nums",
+    ],
+    "lineHeight": 52,
   },
   "micro": {
     "fontFamily": "IBMPlexSansArabic_600SemiBold",

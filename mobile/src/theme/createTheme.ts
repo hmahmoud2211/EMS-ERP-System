@@ -2,6 +2,7 @@ import type { ColorSchemeName } from 'react-native';
 
 import { applyBranding, type BrandColor, type Branding } from './branding';
 import { elevationFor } from './elevation';
+import { backdropFor, glassFor, heroFor } from './glass';
 import { motion } from './motion';
 import { iconSize, layout, radius, spacing } from './spacing';
 import { darkTokens } from './tokens/dark';
@@ -31,6 +32,8 @@ export function createTheme({ mode, direction, script, branding = null }: ThemeO
 } {
   const tokens = mode === 'dark' ? darkTokens : lightTokens;
   const { colors, rejected } = applyBranding(tokens.colors, mode, branding);
+  const lightColors =
+    mode === 'light' ? colors : applyBranding(lightTokens.colors, 'light', branding).colors;
   const theme: Theme = {
     mode,
     direction,
@@ -42,6 +45,9 @@ export function createTheme({ mode, direction, script, branding = null }: ThemeO
     spacing,
     radius,
     elevation: elevationFor(mode, colors),
+    glass: glassFor(mode, colors),
+    backdrop: backdropFor(mode, colors),
+    hero: heroFor(mode, lightColors),
     iconSize,
     motion,
     layout,

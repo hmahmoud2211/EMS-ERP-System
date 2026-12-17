@@ -40,3 +40,8 @@ export function mix(from: string, to: string, amount: number): string {
     .join('')
     .toUpperCase()}`;
 }
+
+/** The colour at an opacity, for glass and for shadows: `rgba(…)`. */
+export function alpha(hex: string, opacity: number): string {
+  return `rgba(${channels(hex).join(',')},${opacity})`;
+}

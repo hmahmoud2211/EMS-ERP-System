@@ -107,3 +107,17 @@ jest.mock('expo-image-picker', () => ({
   launchCameraAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
   launchImageLibraryAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
 }));
+
+// Animations jump to their end, so a test sees what the user sees once they finish.
+jest.mock('react-native-reanimated', () =>
+  jest.requireActual<object>('react-native-reanimated/mock'),
+);
+
+// The device's vibrator.
+jest.mock('expo-haptics', () => ({
+  ImpactFeedbackStyle: { Light: 'light', Medium: 'medium' },
+  NotificationFeedbackType: { Success: 'success' },
+  selectionAsync: jest.fn(() => Promise.resolve()),
+  impactAsync: jest.fn(() => Promise.resolve()),
+  notificationAsync: jest.fn(() => Promise.resolve()),
+}));

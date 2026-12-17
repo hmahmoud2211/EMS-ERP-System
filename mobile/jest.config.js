@@ -2,7 +2,9 @@
 /** @type {import('jest').Config} */
 module.exports = {
   preset: 'jest-expo',
-  setupFiles: ['<rootDir>/jest.setup.ts'],
+  // Reanimated's worklets run on the UI thread of a device; its resolver picks the JS ones.
+  resolver: 'react-native-worklets/jest/resolver',
+  setupFiles: ['react-native-gesture-handler/jestSetup', '<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
     '^@tests/(.*)$': '<rootDir>/tests/$1',

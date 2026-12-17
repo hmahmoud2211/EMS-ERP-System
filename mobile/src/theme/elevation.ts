@@ -8,10 +8,10 @@ const SHADOWS: Record<
   [opacity: number, radius: number, offsetY: number, android: number]
 > = {
   level0: [0, 0, 0, 0],
-  level1: [0.06, 3, 1, 1],
-  level2: [0.08, 8, 2, 3],
-  level3: [0.12, 16, 6, 8],
-  level4: [0.16, 24, 8, 12],
+  level1: [0.05, 14, 4, 1],
+  level2: [0.08, 20, 8, 3],
+  level3: [0.12, 28, 12, 8],
+  level4: [0.16, 36, 16, 12],
 };
 
 /**

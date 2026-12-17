@@ -1,4 +1,5 @@
-import { contrastRatio, isHexColor, mix } from '../contrast';
+import { alpha, contrastRatio, isHexColor, mix } from '../contrast';
+import { createTheme } from '../createTheme';
 import { darkTokens } from '../tokens/dark';
 import { lightTokens } from '../tokens/light';
 import type { ColorTokens, ModeTokens } from '../types';
@@ -16,6 +17,7 @@ describe('contrast arithmetic', () => {
     expect(mix('#000000', '#FFFFFF', 1)).toBe('#FFFFFF');
     expect(mix('#000000', '#FFFFFF', 0.5)).toBe('#808080');
     expect(isHexColor('#1E5AA8')).toBe(true);
+    expect(alpha('#1E5AA8', 0.5)).toBe('rgba(30,90,168,0.5)');
     for (const bad of ['1E5AA8', '#1E5AA', '#1E5AA8FF', 'blue', null, 42]) {
       expect(isHexColor(bad)).toBe(false);
     }
@@ -60,5 +62,27 @@ describe.each([
     const { fg, bg } = status[tone as keyof typeof status];
     expect(contrastRatio(fg, bg)).toBeGreaterThanOrEqual(TEXT);
     expect(contrastRatio(fg, colors.surface)).toBeGreaterThanOrEqual(TEXT);
+  });
+});
+
+// What the redesign lays text on besides the surfaces: the backdrop and the overview card, with the
+// default brand and with an organization's own (DESIGN_SYSTEM §11).
+describe.each(['light', 'dark'] as const)('gradients in the %s theme', (mode) => {
+  it.each([
+    ['the default brand', null],
+    ['a dark brand', { primaryColor: '#7A1F5C', secondaryColor: '#0B6E4F' }],
+    ['a bright brand', { primaryColor: '#B45309', secondaryColor: '#DB2777' }],
+  ])('reads text on the backdrop and the overview card with %s', (_, branding) => {
+    const { theme } = createTheme({ mode, direction: 'ltr', script: 'latin', branding });
+    const { colors, backdrop, hero } = theme;
+    for (const stop of backdrop.colors) {
+      expect(contrastRatio(colors.textPrimary, stop)).toBeGreaterThanOrEqual(TEXT);
+      expect(contrastRatio(colors.textSecondary, stop)).toBeGreaterThanOrEqual(TEXT);
+      expect(contrastRatio(colors.primary, stop)).toBeGreaterThanOrEqual(UI);
+    }
+    for (const stop of hero.colors) {
+      expect(contrastRatio(hero.text, stop)).toBeGreaterThanOrEqual(TEXT);
+      expect(contrastRatio(hero.textMuted, stop)).toBeGreaterThanOrEqual(TEXT);
+    }
   });
 });

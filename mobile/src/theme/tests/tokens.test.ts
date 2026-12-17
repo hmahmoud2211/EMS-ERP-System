@@ -25,6 +25,17 @@ describe('design tokens', () => {
     expect(dark.elevation).toMatchSnapshot();
   });
 
+  it('keeps the glass, the backdrop, and the overview card of both modes', () => {
+    for (const mode of ['light', 'dark'] as const) {
+      const { glass, backdrop, hero } = createTheme({
+        mode,
+        direction: 'ltr',
+        script: 'latin',
+      }).theme;
+      expect({ glass, backdrop, hero }).toMatchSnapshot();
+    }
+  });
+
   it('uses only fonts the app loads', () => {
     for (const script of ['latin', 'arabic'] as const) {
       for (const style of Object.values(typographyFor(script))) {
