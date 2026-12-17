@@ -19,6 +19,7 @@ from app.modules.approvals.services.versions import VersionService
 from app.modules.approvals.services.workflows import WorkflowService
 from app.modules.attendance.models import CORRECTION, OVERTIME
 from app.modules.leave.models import LEAVE_REQUEST
+from app.modules.timesheets.models import TIMESHEET
 
 # (code of the workflow and of the request type, what it is for, English name, Arabic name, icon)
 APPROVED_BY_THE_MANAGER: Final = (
@@ -37,6 +38,13 @@ APPROVED_BY_THE_MANAGER: Final = (
         "clock-plus-outline",
     ),
     ("synthetic_leave", LEAVE_REQUEST, "Synthetic leave", "إجازة تجريبية", "beach"),
+    (
+        "synthetic_timesheet",
+        TIMESHEET,
+        "Synthetic timesheet",
+        "كشف ساعات تجريبي",
+        "timetable",
+    ),
 )
 
 

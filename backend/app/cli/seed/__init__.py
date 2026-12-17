@@ -19,6 +19,7 @@ from app.cli.seed.people import email_of, seed_people
 from app.cli.seed.profiles import seed_profiles
 from app.cli.seed.seeding import Seeding
 from app.cli.seed.structure import seed_structure
+from app.cli.seed.timesheets import seed_timesheets
 from app.core.config import Environment
 from app.modules.access.services.provisioning import system_role_holders
 
@@ -40,6 +41,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     await seed_background(seeding)
     await seed_attendance(seeding)
     await seed_leave(seeding)
+    await seed_timesheets(seeding)
     await seed_approvals(seeding)
     return _summary(seeding)
 

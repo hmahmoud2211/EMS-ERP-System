@@ -59,6 +59,7 @@ from app.modules.organizations.models import (
     Organization,
     Team,
 )
+from app.modules.timesheets.models import TIMESHEET, ActivityCode
 from app.modules.users.models import User
 from app.modules.users.services.passwords import passwords_for
 from app.shared.schemas.period import Period
@@ -91,8 +92,9 @@ EXPECTED = {
     LeaveType: 4,
     LeavePolicy: 4,
     LeavePolicyStep: 3,
-    WorkflowDefinition: 3,
-    RequestType: 3,
+    ActivityCode: 5,
+    WorkflowDefinition: 4,
+    RequestType: 4,
     CostCenter: 4,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -102,7 +104,7 @@ EXPECTED = {
 
 LABELLED: tuple[Any, ...] = (
     *(CostCenter, BusinessLocation, Account, Journal, EmploymentType, Skill),
-    *(Shift, WorkSchedule, LeaveType, WorkflowDefinition, RequestType),
+    *(Shift, WorkSchedule, LeaveType, ActivityCode, WorkflowDefinition, RequestType),
 )
 
 
@@ -275,7 +277,7 @@ async def test_the_technician_works_a_rota_at_the_plant(
 
 
 @pytest.mark.usefixtures("bootstrapped")
-@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME, LEAVE_REQUEST])
+@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME, LEAVE_REQUEST, TIMESHEET])
 async def test_what_employees_ask_for_has_somebody_to_approve_it(
     runtime: Runtime, db_session: AsyncSession, entity_type: str
 ) -> None:
