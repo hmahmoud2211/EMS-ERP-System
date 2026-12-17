@@ -52,7 +52,7 @@ function calendarApi(routes: Record<string, MockAnswer | MockHandler> = {}, boot
 
 /** Opens a page of the app on the fixtures' day: the app starts elsewhere, so its clock is set. */
 async function openOn(title: 'Calendar', now = NOW) {
-  const router = await startApp('/more');
+  const router = await startApp('/work');
   await screen.findByRole('button', { name: title });
   jest.setSystemTime(now);
   await fireEvent.press(screen.getByRole('button', { name: title }));

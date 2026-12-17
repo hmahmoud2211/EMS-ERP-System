@@ -30,15 +30,17 @@ describe('the app shell', () => {
     expect(screen.getByRole('header', { name: 'Sign in' })).toBeOnTheScreen();
   });
 
-  it('restores a saved session into Home, with no Work tab while no module is open', async () => {
+  it('restores a saved session into Home, with no Modules tab while no module is open', async () => {
     await saveSession(SAVED_SESSION);
     const router = await startApp();
 
     await waitFor(() => expect(router.getPathname()).toBe('/home'));
     expect(await screen.findByText('Welcome, Test User (synthetic)')).toBeOnTheScreen();
     expect(screen.getByText('Demo Company')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: /More/ })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: /Work/ })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Profile' })).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Modules' })).toBeNull();
+    // Nothing to start either, so there is no button for it.
+    expect(screen.queryByRole('button', { name: 'Quick actions' })).toBeNull();
     const bootstrap = apiRequests.find((request) => request.url === '/me/bootstrap');
     expect(bootstrap?.headers.get('X-Organization-ID')).toBe(ORG_ID);
   });
@@ -213,12 +215,12 @@ describe('the app shell', () => {
     await waitFor(() => expect(router.getPathname()).toBe('/home'));
   });
 
-  it('signs out from More after confirming', async () => {
+  it('signs out from Profile after confirming', async () => {
     const alert = jest.spyOn(Alert, 'alert');
     await saveSession(SAVED_SESSION);
     const router = await startApp();
     await waitFor(() => expect(router.getPathname()).toBe('/home'));
-    await fireEvent.press(await screen.findByRole('button', { name: /More/ }));
+    await fireEvent.press(await screen.findByRole('button', { name: 'Profile' }));
     await fireEvent.press(await screen.findByRole('button', { name: 'Sign out' }));
 
     const buttons = alert.mock.calls[0]![2]!;

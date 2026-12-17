@@ -26,6 +26,8 @@ export interface ModuleEntry {
   id: string;
   /** A translation key, such as `modules.users.title`. */
   titleKey: TranslationKey;
+  /** A translation key: what is in it, in a few words, on its card. */
+  aboutKey: TranslationKey;
   icon: AppIconName;
   route: AppRoute;
   /** Any one of these opens the module; none listed: every member has their own records in it. */
@@ -44,6 +46,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'approvals',
     titleKey: 'modules.approvals.title',
+    aboutKey: 'modules.approvals.about',
     icon: 'check-decagram-outline',
     route: ROUTES.requests,
     entryPermissions: [
@@ -59,6 +62,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'notifications',
     titleKey: 'modules.notifications.title',
+    aboutKey: 'modules.notifications.about',
     icon: 'bell-outline',
     route: ROUTES.notifications,
     entryPermissions: [],
@@ -70,6 +74,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'employee_services',
     titleKey: 'modules.employeeServices.title',
+    aboutKey: 'modules.employeeServices.about',
     icon: 'account-heart-outline',
     route: ROUTES.employeeServices,
     // Everybody asks for what they need (D-111).
@@ -82,6 +87,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'communication',
     titleKey: 'modules.communication.title',
+    aboutKey: 'modules.communication.about',
     icon: 'bullhorn-outline',
     route: ROUTES.announcements,
     entryPermissions: ['communication.announcements.view'],
@@ -93,6 +99,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'documents',
     titleKey: 'modules.documents.title',
+    aboutKey: 'modules.documents.about',
     icon: 'folder-outline',
     route: ROUTES.documents,
     entryPermissions: ['documents.view'],
@@ -104,6 +111,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'calendar',
     titleKey: 'modules.calendar.title',
+    aboutKey: 'modules.calendar.about',
     icon: 'calendar-month-outline',
     route: ROUTES.calendar,
     entryPermissions: ['calendar.view'],
@@ -115,6 +123,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'finance',
     titleKey: 'modules.finance.title',
+    aboutKey: 'modules.finance.about',
     icon: 'bank-outline',
     route: ROUTES.finance,
     // Any section of its hub (`FINANCE_LINKS`; a test keeps the two in step).
@@ -127,6 +136,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'employees',
     titleKey: 'modules.employees.title',
+    aboutKey: 'modules.employees.about',
     icon: 'badge-account-horizontal-outline',
     route: ROUTES.employees,
     entryPermissions: ['employees.directory.view', 'employees.view'],
@@ -138,6 +148,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'attendance',
     titleKey: 'modules.attendance.title',
+    aboutKey: 'modules.attendance.about',
     icon: 'account-clock-outline',
     route: ROUTES.attendance,
     // Everybody checks in and out, and sees their own days (D-104).
@@ -150,6 +161,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'leave',
     titleKey: 'modules.leave.title',
+    aboutKey: 'modules.leave.about',
     icon: 'beach',
     route: ROUTES.leave,
     // Everybody asks for leave, and sees their own balances (D-107).
@@ -162,6 +174,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'timesheets',
     titleKey: 'modules.timesheets.title',
+    aboutKey: 'modules.timesheets.about',
     icon: 'clipboard-text-clock-outline',
     route: ROUTES.timesheets,
     // Everybody fills in their own week (D-109).
@@ -174,6 +187,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'users',
     titleKey: 'modules.users.title',
+    aboutKey: 'modules.users.about',
     icon: 'account-multiple-outline',
     route: ROUTES.users,
     entryPermissions: ['users.view'],
@@ -184,6 +198,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'access',
     titleKey: 'modules.access.title',
+    aboutKey: 'modules.access.about',
     icon: 'shield-key-outline',
     route: ROUTES.roles,
     entryPermissions: ['access.roles.view'],
@@ -194,6 +209,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'organizations',
     titleKey: 'modules.organizations.title',
+    aboutKey: 'modules.organizations.about',
     icon: 'domain',
     route: ROUTES.structure,
     entryPermissions: ['organizations.view'],
@@ -204,6 +220,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'audit',
     titleKey: 'modules.audit.title',
+    aboutKey: 'modules.audit.about',
     icon: 'clipboard-text-clock-outline',
     route: ROUTES.audit,
     entryPermissions: ['audit.view', 'audit.login_history.view', 'audit.security_events.view'],
@@ -214,6 +231,7 @@ export const MODULES: readonly ModuleEntry[] = [
   {
     id: 'settings',
     titleKey: 'modules.settings.title',
+    aboutKey: 'modules.settings.about',
     icon: 'cog-outline',
     route: ROUTES.organizationSettings,
     // Any setting in its hub (`SETTINGS_LINKS`; a test keeps the two in step).

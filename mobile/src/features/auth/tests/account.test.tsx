@@ -132,7 +132,7 @@ describe('a password change the administrator asked for', () => {
 
     await waitFor(() => expect(router.getPathname()).toBe('/change-password-required'));
     expect(screen.getByRole('header', { name: 'Change your password' })).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: /More/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Profile' })).toBeNull();
 
     await typePasswords('synthetic-old-pass', 'synthetic-new-pass-1');
     await waitFor(() => expect(router.getPathname()).toBe('/home'));

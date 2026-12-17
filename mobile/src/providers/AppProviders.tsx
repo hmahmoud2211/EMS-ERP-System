@@ -1,5 +1,7 @@
 import { QueryClientProvider } from '@tanstack/react-query';
 import { type ReactNode, useMemo } from 'react';
+import { StyleSheet } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { queryClient, useAppFocus, useNetworkStatus } from '@/api';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
@@ -23,9 +25,11 @@ import { SystemBars } from './SystemBars';
  */
 export function AppProviders({ children }: { children: ReactNode }) {
   return (
-    <QueryClientProvider client={queryClient}>
-      <ThemedProviders>{children}</ThemedProviders>
-    </QueryClientProvider>
+    <GestureHandlerRootView style={StyleSheet.absoluteFill}>
+      <QueryClientProvider client={queryClient}>
+        <ThemedProviders>{children}</ThemedProviders>
+      </QueryClientProvider>
+    </GestureHandlerRootView>
   );
 }
 

@@ -141,9 +141,9 @@ describe('the hub', () => {
     expect(shown(OWN)).toEqual(['My employee record', 'Attendance']);
   });
 
-  it('opens from More', async () => {
+  it('opens from Modules', async () => {
     answerApi(servicesApi());
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await press('Employee services');
     await waitFor(() => expect(router.getPathname()).toBe('/employee-services'));
     await press('My employee record');

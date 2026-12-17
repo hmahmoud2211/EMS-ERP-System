@@ -1,40 +1,44 @@
+import { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { usePendingApprovalsQuery } from '@/features/approvals';
 import { useUnreadNotificationsQuery } from '@/features/notifications';
-import { useFormatters } from '@/localization';
 import { useAccessibleModules, usePermissions } from '@/permissions';
 
-import { type TabName, TABS } from './tabs';
-
-const MOST = 99;
+import { type TabModel, TABS } from './tabs';
 
 /**
- * The tab bar's tabs: Home and More always, Work when the user can open a module there, and a
- * module's own tab when they can open it, with how many things wait in it.
+ * The tabs: Home and Profile always, Modules when the user can open any, and a module's own tab
+ * when they can open it, with how many things wait in it.
  */
-export function useTabs() {
+export function useTabs(): TabModel[] {
   const { t } = useTranslation();
-  const format = useFormatters();
   const { can } = usePermissions();
-  const work = useAccessibleModules('work');
-  const own = new Set(useAccessibleModules('tab').map((entry) => entry.id));
-  const decides = own.has('approvals') && can('approvals.tasks.act');
-  const waiting: Partial<Record<TabName, number>> = {
-    requests: usePendingApprovalsQuery(decides).data,
-    notifications: useUnreadNotificationsQuery(own.has('notifications')).data,
-  };
-  return TABS.map((tab) => {
-    const title = t(tab.titleKey);
-    const count = waiting[tab.name] ?? 0;
-    return {
-      name: tab.name,
-      icon: tab.icon,
-      title,
-      hidden: 'module' in tab ? !own.has(tab.module) : tab.name === 'work' && work.length === 0,
-      badge:
-        count > MOST ? `${format.number(MOST)}+` : count > 0 ? format.number(count) : undefined,
-      label: count > 0 ? t('nav.badgeLabel', { label: title, count: format.number(count) }) : title,
+  const placed = [
+    useAccessibleModules('work'),
+    useAccessibleModules('more'),
+    useAccessibleModules('admin'),
+  ].some((modules) => modules.length > 0);
+  const tabModules = useAccessibleModules('tab');
+  const notifies = tabModules.some(({ id }) => id === 'notifications');
+  const approves = tabModules.some(({ id }) => id === 'approvals');
+  const requests = usePendingApprovalsQuery(approves && can('approvals.tasks.act')).data ?? 0;
+  const notifications = useUnreadNotificationsQuery(notifies).data ?? 0;
+  return useMemo(() => {
+    const shown = {
+      home: true,
+      work: placed,
+      notifications: notifies,
+      requests: approves,
+      more: true,
     };
-  });
+    const waiting = { home: 0, work: 0, notifications, requests, more: 0 };
+    return TABS.map(({ name, icon, titleKey }) => ({
+      name,
+      icon,
+      title: t(titleKey),
+      hidden: !shown[name],
+      waiting: waiting[name],
+    }));
+  }, [t, placed, notifies, approves, requests, notifications]);
 }

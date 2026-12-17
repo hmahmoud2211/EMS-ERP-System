@@ -48,9 +48,9 @@ function organizationsApi(bootstrap = ADMIN) {
 }
 
 describe('the organization structure', () => {
-  it('opens from More as a hub of its sections', async () => {
+  it('opens from Modules as a hub of its sections', async () => {
     answerApi(organizationsApi());
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await fireEvent.press(await screen.findByRole('button', { name: 'Organization structure' }));
 
     await waitFor(() => expect(router.getPathname()).toBe('/admin/structure'));

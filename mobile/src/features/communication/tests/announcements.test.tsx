@@ -69,9 +69,9 @@ afterEach(async () => {
 });
 
 describe('what people are told', () => {
-  it('is a list that opens from More, and is searched on the server', async () => {
+  it('is a list that opens from Modules, and is searched on the server', async () => {
     answerApi(newsApi());
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await press('Announcements');
     await waitFor(() => expect(router.getPathname()).toBe('/communication'));
     const name = 'Office closed on Sunday (synthetic), 14 Dec 2026 · The whole organization';

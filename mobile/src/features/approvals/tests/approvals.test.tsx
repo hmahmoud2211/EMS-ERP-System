@@ -69,7 +69,7 @@ describe('the approval inbox', () => {
   it('shows what waits, with the count on the tab, and opens a decision', async () => {
     answerApi(approvalsApi());
     const router = await startApp('/requests');
-    const tab = await screen.findByRole('button', { name: 'Requests, 120 waiting' });
+    const tab = await screen.findByRole('button', { name: 'Activity, 120 waiting' });
     expect(tab).toBeOnTheScreen();
     expect(screen.getByText('99+')).toBeOnTheScreen();
 

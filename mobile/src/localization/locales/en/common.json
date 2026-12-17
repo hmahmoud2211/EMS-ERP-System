@@ -146,10 +146,11 @@
   "nav": {
     "tabs": {
       "home": "Home",
-      "work": "Work",
+      "work": "Modules",
+      "activity": "Activity",
       "requests": "Requests",
       "notifications": "Notifications",
-      "more": "More"
+      "more": "Profile"
     },
     "categories": {
       "people": "People",
@@ -162,7 +163,19 @@
       "workspace": "Workspace",
       "administration": "Administration"
     },
-    "badgeLabel": "{{label}}, {{count}} waiting"
+    "badgeLabel": "{{label}}, {{count}} waiting",
+    "quick": {
+      "title": "Quick actions",
+      "check": "Check in or out",
+      "leave": "Ask for leave",
+      "time": "Add time",
+      "request": "New request",
+      "event": "New event",
+      "document": "Upload a document",
+      "employee": "New employee",
+      "entry": "New journal entry",
+      "announcement": "New announcement"
+    }
   },
   "auth": {
     "login": {
@@ -287,13 +300,12 @@
   "more": {
     "organization": "Organization",
     "profileLabel": "{{name}}, your profile",
-    "workspace": "Workspace",
-    "administration": "Administration",
     "settings": "Settings"
   },
   "work": {
     "emptyTitle": "Nothing here yet",
-    "emptyMessage": "The modules you can open will appear here."
+    "emptyMessage": "The modules you can open will appear here.",
+    "search": "Search modules"
   },
   "startup": {
     "unreachable": "We couldn't reach the server to restore your session. Check your connection and try again."
@@ -444,58 +456,74 @@
   },
   "modules": {
     "users": {
-      "title": "Users"
+      "title": "Users",
+      "about": "Accounts, and who can sign in"
     },
     "auth": {
       "title": "Sign-in"
     },
     "access": {
-      "title": "Roles and permissions"
+      "title": "Roles and permissions",
+      "about": "What each role may do"
     },
     "organizations": {
-      "title": "Organization structure"
+      "title": "Organization structure",
+      "about": "Companies, branches, and departments"
     },
     "audit": {
-      "title": "Audit"
+      "title": "Audit",
+      "about": "Who changed what, and when"
     },
     "settings": {
-      "title": "Organization settings"
+      "title": "Organization settings",
+      "about": "Modules, branding, and policies"
     },
     "employees": {
-      "title": "Employees"
+      "title": "Employees",
+      "about": "People, contracts, and skills"
     },
     "approvals": {
-      "title": "Requests and approvals"
+      "title": "Requests and approvals",
+      "about": "Requests, and the decisions that wait for you"
     },
     "notifications": {
-      "title": "Notifications"
+      "title": "Notifications",
+      "about": "What happened that concerns you"
     },
     "documents": {
-      "title": "Documents"
+      "title": "Documents",
+      "about": "Files and folders, with their versions"
     },
     "calendar": {
-      "title": "Calendar"
+      "title": "Calendar",
+      "about": "Events, meetings, and holidays"
     },
     "search": {
       "title": "Search"
     },
     "finance": {
-      "title": "Finance"
+      "title": "Finance",
+      "about": "Ledger, accounts, and periods"
     },
     "attendance": {
-      "title": "Attendance"
+      "title": "Attendance",
+      "about": "Check-ins, days, and shifts"
     },
     "leave": {
-      "title": "Leave"
+      "title": "Leave",
+      "about": "Balances, requests, and who is away"
     },
     "timesheets": {
-      "title": "Timesheets"
+      "title": "Timesheets",
+      "about": "Hours by project and activity"
     },
     "employeeServices": {
-      "title": "Employee services"
+      "title": "Employee services",
+      "about": "Letters, expenses, and other requests"
     },
     "communication": {
-      "title": "Announcements"
+      "title": "Announcements",
+      "about": "News from your organization"
     }
   },
   "values": {

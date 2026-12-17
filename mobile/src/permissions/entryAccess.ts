@@ -1,8 +1,9 @@
 import type { Bootstrap } from '@/api';
-import { meetsRequirement, type PermissionRequirement } from '@/permissions';
+import { meetsRequirement, type PermissionRequirement } from './permissions';
 
-/** What a widget needs before Home shows it (Rule §4); the API still checks each request. */
-export interface WidgetRequirement {
+/** What a widget of Home or a quick action needs before it shows (Rule §4); the API still checks
+ * each request. */
+export interface EntryRequirement {
   permissions?: PermissionRequirement;
   /** A module the organization must have on, with its flag (MODULE_REGISTRY §1). */
   module?: string;
@@ -21,8 +22,8 @@ type Access = Pick<Bootstrap, 'modules' | 'feature_flags' | 'permissions'>;
 const isOn = (module: string, { modules, feature_flags: flags }: Access) =>
   modules.includes(module) && flags[`module.${module}`] !== false;
 
-export function canShowWidget(
-  requires: WidgetRequirement | undefined,
+export function canShowEntry(
+  requires: EntryRequirement | undefined,
   access: Access,
   own: OwnRecords,
 ): boolean {

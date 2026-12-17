@@ -5,9 +5,8 @@ import { envelope, type MockAnswer } from '@tests/utils/mockTransport';
 import { router as appRouter } from 'expo-router';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
+import { canShowEntry, type EntryRequirement } from '@/permissions';
 import { saveSession } from '@/storage/sessionStorage';
-
-import { canShowWidget, type WidgetRequirement } from '../utils/widgetAccess';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -138,7 +137,7 @@ describe('Home', () => {
   });
 });
 
-describe('canShowWidget', () => {
+describe('canShowEntry', () => {
   const access = {
     modules: ['users'],
     feature_flags: { 'beta.widgets': true },
@@ -146,7 +145,7 @@ describe('canShowWidget', () => {
   };
 
   const own = { attendance: true, leave: false, timesheets: true };
-  const shown = (requires?: WidgetRequirement) => canShowWidget(requires, access, own);
+  const shown = (requires?: EntryRequirement) => canShowEntry(requires, access, own);
 
   it('needs every part of the requirement', () => {
     expect(shown()).toBe(true);
@@ -163,7 +162,7 @@ describe('canShowWidget', () => {
     expect(shown({ module: 'leave' })).toBe(false);
     const off = { ...access, modules: ['leave'], feature_flags: { 'module.leave': false } };
     const on = { ...off, feature_flags: { 'module.leave': true } };
-    expect(canShowWidget({ module: 'leave' }, off, own)).toBe(false);
-    expect(canShowWidget({ module: 'leave' }, on, own)).toBe(true);
+    expect(canShowEntry({ module: 'leave' }, off, own)).toBe(false);
+    expect(canShowEntry({ module: 'leave' }, on, own)).toBe(true);
   });
 });

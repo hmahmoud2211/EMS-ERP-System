@@ -21,8 +21,8 @@ beforeEach(async () => {
 
 const SECOND_ORG = '00000000-0000-4000-8000-000000000002';
 
-describe('More', () => {
-  it('shows the account, the organization, About, and sign-out; no empty module groups', async () => {
+describe('Profile', () => {
+  it('shows the account, the organization, the settings, About, and sign-out', async () => {
     await startApp('/more');
 
     expect(
@@ -30,9 +30,9 @@ describe('More', () => {
     ).toBeOnTheScreen();
     expect(screen.getByText('Demo Company')).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'About' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Preferences' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Security' })).toBeOnTheScreen();
     expect(screen.getByRole('button', { name: 'Sign out' })).toBeOnTheScreen();
-    expect(screen.queryByRole('header', { name: 'Workspace' })).not.toBeOnTheScreen();
-    expect(screen.queryByRole('header', { name: 'Administration' })).not.toBeOnTheScreen();
   });
 
   it('switches the organization when the user has more than one', async () => {

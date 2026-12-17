@@ -73,9 +73,9 @@ function documentsApi(
 const ROW = 'Pump manual (synthetic), DOC-2026-0001 · Manuals, Expires 1 Mar 2027, Draft';
 
 describe('the documents browser', () => {
-  it('opens from More, shows a folder at a time, and leads into the next', async () => {
+  it('opens from Modules, shows a folder at a time, and leads into the next', async () => {
     answerApi(documentsApi());
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await fireEvent.press(await screen.findByRole('button', { name: 'Documents' }));
     expect(await screen.findByRole('button', { name: ROW })).toBeOnTheScreen();
     expect(requestsTo('get', '/documents')[0]?.params).toMatchObject({ folder_id__isnull: true });

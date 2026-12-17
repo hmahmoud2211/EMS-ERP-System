@@ -232,8 +232,8 @@ describe('onboarding', () => {
     await press('Create the employee');
 
     await step('Step 2 of 4: Contract');
-    // To its top, as every new step, then to the field.
-    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ y: 1084, animated: false }));
+    // To its top, as every new step, then to the field, clear of the header over the content.
+    await waitFor(() => expect(scrollTo).toHaveBeenLastCalledWith({ y: 1040, animated: false }));
     expect(screen.getByText('This type needs an end date.')).toBeOnTheScreen();
     await pickDate('Ends on: Not chosen', new Date(2027, 11, 31, 12));
     await press('Next');

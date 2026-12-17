@@ -1,35 +1,53 @@
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { AppText, ScreenContainer, StateMessage } from '@/components';
+import {
+  BentoCell,
+  BentoGrid,
+  EmptyState,
+  ModuleCard,
+  ScreenContainer,
+  SearchBar,
+  SectionHeader,
+  StateMessage,
+} from '@/components';
 import { TabHeader } from '@/navigation/TabHeader';
 import { createStyles } from '@/theme';
 
-import { ModuleTile } from '../components/ModuleTile';
 import { useWorkScreen } from '../hooks/useWorkScreen';
 
 export function WorkScreen() {
   const { t } = useTranslation();
   const styles = useStyles();
-  const { groups, open } = useWorkScreen();
+  const { groups, search, setSearch, searchable, clear } = useWorkScreen();
   return (
-    <ScreenContainer scroll inTabs>
-      <TabHeader title={t('nav.tabs.work')} />
-      {groups.length === 0 && (
-        <StateMessage
-          icon="view-grid-outline"
-          title={t('work.emptyTitle')}
-          message={t('work.emptyMessage')}
-        />
+    <ScreenContainer scroll inTabs header={<TabHeader title={t('nav.tabs.work')} />}>
+      {searchable && (
+        <SearchBar value={search} onChangeText={setSearch} placeholder={t('work.search')} />
       )}
-      {groups.map((group) => (
-        <View key={group.category} style={styles.group}>
-          <AppText variant="subtitle" accessibilityRole="header">
-            {t(`nav.categories.${group.category}`)}
-          </AppText>
-          {group.modules.map((entry) => (
-            <ModuleTile key={entry.id} entry={entry} onPress={open} />
-          ))}
+      {groups.length === 0 &&
+        (search ? (
+          <EmptyState
+            variant="noResults"
+            action={{ label: t('actions.clearSearch'), onPress: clear }}
+          />
+        ) : (
+          <StateMessage
+            icon="view-grid-outline"
+            title={t('work.emptyTitle')}
+            message={t('work.emptyMessage')}
+          />
+        ))}
+      {groups.map(({ category, title, modules }) => (
+        <View key={category} style={styles.group}>
+          <SectionHeader title={title} />
+          <BentoGrid>
+            {modules.map(({ id, ...card }) => (
+              <BentoCell key={id}>
+                <ModuleCard {...card} />
+              </BentoCell>
+            ))}
+          </BentoGrid>
         </View>
       ))}
     </ScreenContainer>
@@ -37,5 +55,5 @@ export function WorkScreen() {
 }
 
 const useStyles = createStyles(({ spacing }) => ({
-  group: { gap: spacing.sm },
+  group: { gap: spacing.md },
 }));

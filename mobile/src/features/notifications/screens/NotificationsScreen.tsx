@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { AppTabs, DataList, ScreenContainer } from '@/components';
-import { TabHeader } from '@/navigation/TabHeader';
+import { ActivityHeader } from '@/navigation/ActivityHeader';
 
 import { NotificationListActions } from '../components/NotificationListActions';
 import { NotificationRow } from '../components/NotificationRow';
@@ -12,8 +12,7 @@ export function NotificationsScreen() {
   const { t } = useTranslation();
   const screen = useNotificationsScreen();
   return (
-    <ScreenContainer inTabs>
-      <TabHeader title={t('nav.tabs.notifications')} />
+    <ScreenContainer inTabs header={<ActivityHeader tab="notifications" />}>
       <AppTabs tabs={screen.tabs} value={screen.view} onChange={screen.setView} />
       <DataList
         query={screen.query}

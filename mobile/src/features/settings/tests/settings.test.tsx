@@ -77,9 +77,9 @@ function settingsApi(bootstrap: MockAnswer, routes: Record<string, MockAnswer | 
 }
 
 describe('organization settings', () => {
-  it('opens from More, with what its reader may open', async () => {
+  it('opens from Modules, with what its reader may open', async () => {
     answerApi(settingsApi(READER));
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await fireEvent.press(await screen.findByRole('button', { name: 'Organization settings' }));
 
     await waitFor(() => expect(router.getPathname()).toBe('/admin/settings'));

@@ -59,9 +59,9 @@ function rolesApi(bootstrap = ADMIN) {
 }
 
 describe('the roles list', () => {
-  it('opens from More, with each role’s kind', async () => {
+  it('opens from Modules, with each role’s kind', async () => {
     answerApi(rolesApi());
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await fireEvent.press(await screen.findByRole('button', { name: 'Roles and permissions' }));
 
     await waitFor(() => expect(router.getPathname()).toBe('/admin/roles'));

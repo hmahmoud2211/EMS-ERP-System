@@ -48,6 +48,7 @@ function entry(overrides: Partial<ModuleEntry>): ModuleEntry {
   return {
     id: 'users',
     titleKey: 'nav.tabs.home',
+    aboutKey: 'work.emptyMessage',
     icon: 'view-grid-outline',
     route: '/home',
     entryPermissions: ['users.view'],

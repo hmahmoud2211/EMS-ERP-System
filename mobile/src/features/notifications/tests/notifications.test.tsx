@@ -82,9 +82,7 @@ describe('notifications', () => {
     answerApi(notificationsApi());
     const router = await startApp('/notifications');
 
-    expect(
-      await screen.findByRole('button', { name: 'Notifications, 1 waiting' }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Activity, 1 waiting' })).toBeOnTheScreen();
     const row = await screen.findByRole('button', { name: /^New, Your request was approved, REQ/ });
     expect(requestsTo('get', '/notifications')[0]?.params).toMatchObject({ read_at__isnull: true });
     await fireEvent.press(row);
@@ -115,7 +113,7 @@ describe('notifications', () => {
     answerApi(notificationsApi({}, adminBootstrap({})));
     await startApp('/home');
     expect(await screen.findByText(/^Welcome/)).toBeOnTheScreen();
-    expect(screen.queryByRole('button', { name: /^Notifications/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: /^Activity/ })).toBeNull();
     expect(FakeWebSocket.opened).toHaveLength(0);
   });
 });
@@ -125,9 +123,7 @@ describe('live updates', () => {
     let unread = 1;
     answerApi(notificationsApi({ 'get /notifications/unread-count': () => ok({ unread }) }));
     await startApp('/home');
-    expect(
-      await screen.findByRole('button', { name: 'Notifications, 1 waiting' }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Activity, 1 waiting' })).toBeOnTheScreen();
     expect(liveSocket()?.url).toBe('wss://api.example.test/api/v1/ws');
     await live((socket) => socket.open());
     expect(liveSocket()?.sent[0]).toMatchObject({ type: 'auth' });
@@ -138,16 +134,14 @@ describe('live updates', () => {
     await live((socket) => socket.say('notification.created', { organization_id: 'another' }));
     expect(requestsTo('get', '/notifications/unread-count')).toHaveLength(asked);
     await live((socket) => socket.say('notification.created', { organization_id: ORG_ID }));
-    expect(
-      await screen.findByRole('button', { name: 'Notifications, 2 waiting' }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Activity, 2 waiting' })).toBeOnTheScreen();
   });
 
   it('stop in the background, and catch up once back', async () => {
     let unread = 1;
     answerApi(notificationsApi({ 'get /notifications/unread-count': () => ok({ unread }) }));
     await startApp('/home');
-    await screen.findByRole('button', { name: 'Notifications, 1 waiting' });
+    await screen.findByRole('button', { name: 'Activity, 1 waiting' });
     await live((socket) => socket.open());
     await live((socket) => socket.say('auth.ok'));
 
@@ -159,15 +153,13 @@ describe('live updates', () => {
     expect(FakeWebSocket.opened).toHaveLength(2);
     await live((socket) => socket.open());
     await live((socket) => socket.say('auth.ok'));
-    expect(
-      await screen.findByRole('button', { name: 'Notifications, 2 waiting' }),
-    ).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'Activity, 2 waiting' })).toBeOnTheScreen();
   });
 
   it('go on with a renewed token', async () => {
     answerApi(notificationsApi());
     await startApp('/home');
-    await screen.findByRole('button', { name: /^Notifications/ });
+    await screen.findByRole('button', { name: /^Activity/ });
     await live((socket) => socket.open());
     await act(async () => useAuthStore.setState({ accessToken: 'access-9' }));
     expect(FakeWebSocket.opened).toHaveLength(1);

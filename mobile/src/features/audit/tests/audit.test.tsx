@@ -119,9 +119,9 @@ describe('recorded values', () => {
 });
 
 describe('the audit trail', () => {
-  it('opens from More with only the sections the role may read', async () => {
+  it('opens from Modules with only the sections the role may read', async () => {
     answerApi(auditApi(adminBootstrap({ 'audit.login_history.view': 'organization' }, ['audit'])));
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await fireEvent.press(await screen.findByRole('button', { name: 'Audit' }));
 
     await waitFor(() => expect(router.getPathname()).toBe('/admin/audit'));

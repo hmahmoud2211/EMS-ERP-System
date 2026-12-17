@@ -23,7 +23,7 @@ describe('StartupScreen', () => {
 
     expect(screen.getByLabelText('جارٍ التحميل')).toBeOnTheScreen();
     const title = StyleSheet.flatten(screen.getByRole('header').props.style);
-    expect(title.fontFamily).toBe('IBMPlexSansArabic_600SemiBold');
+    expect(title.fontFamily).toBe('IBMPlexSansArabic_700Bold');
   });
 
   it('takes its colours from the theme', async () => {

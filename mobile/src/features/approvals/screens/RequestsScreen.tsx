@@ -1,9 +1,9 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { AccessDeniedState, ActionBar, AppButton, AppTabs, ScreenContainer } from '@/components';
-import { TabHeader } from '@/navigation/TabHeader';
+import { AccessDeniedState, AppTabs, IconButton, ScreenContainer } from '@/components';
 import { ROUTES } from '@/config/routes';
+import { ActivityHeader } from '@/navigation/ActivityHeader';
 
 import { AllApprovalsList } from '../components/AllApprovalsList';
 import { ApprovalInboxList } from '../components/ApprovalInboxList';
@@ -24,22 +24,16 @@ export function RequestsScreen() {
     );
   }
   const List = LISTS[view];
+  const create = view === 'mine' && (
+    <IconButton
+      icon="plus"
+      variant="surface"
+      label={t('approvals.new')}
+      onPress={() => router.push(ROUTES.requestCatalog)}
+    />
+  );
   return (
-    <ScreenContainer
-      inTabs
-      footer={
-        view === 'mine' && (
-          <ActionBar>
-            <AppButton
-              label={t('approvals.new')}
-              icon="plus"
-              onPress={() => router.push(ROUTES.requestCatalog)}
-            />
-          </ActionBar>
-        )
-      }
-    >
-      <TabHeader title={t('nav.tabs.requests')} />
+    <ScreenContainer inTabs header={<ActivityHeader tab="requests" actions={create} />}>
       {tabs.length > 1 && <AppTabs tabs={tabs} value={view} onChange={setView} />}
       <List />
     </ScreenContainer>

@@ -11,6 +11,7 @@ export { type AppTab, AppTabs, type AppTabsProps } from './AppTabs';
 export { AppText, type AppTextProps, type TextTone } from './AppText';
 export { AppTextInput, type AppTextInputProps } from './AppTextInput';
 export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
+export { BentoCell, type BentoCellProps, BentoGrid, type BentoGridProps } from './BentoGrid';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
 export { ChoiceButton, type ChoiceButtonProps } from './ChoiceButton';
 export { ChoiceRow, type ChoiceRowProps } from './ChoiceRow';
@@ -59,6 +60,7 @@ export {
 } from './dynamic-form';
 export { FileRow, type FileRowProps } from './FileRow';
 export { FilterBar, type FilterBarProps } from './FilterBar';
+export { FilterChip, type FilterChipProps } from './FilterChip';
 export { FormCheckbox, type FormCheckboxProps } from './FormCheckbox';
 export {
   FormCurrencyField,
@@ -84,22 +86,36 @@ export { FormSection, type FormSectionProps } from './FormSection';
 export { FormSelect, type FormSelectProps } from './FormSelect';
 export { FormSwitch, type FormSwitchProps } from './FormSwitch';
 export { FormTextField, type FormTextFieldProps } from './FormTextField';
+export {
+  GlassBottomNav,
+  type GlassBottomNavProps,
+  type NavAction,
+  type NavItem,
+} from './GlassBottomNav';
+export { GlassHeader, type GlassHeaderProps } from './GlassHeader';
+export { GlassSurface, type GlassSurfaceProps } from './GlassSurface';
+export { HeroCard, type HeroCardProps } from './HeroCard';
 export { HubScreen, type HubScreenProps } from './HubScreen';
 export { type HubSection, HubSections, type HubSectionsProps } from './HubSections';
 export { IconButton, type IconButtonProps } from './IconButton';
+export { IconTile, type IconTileProps } from './IconTile';
 export { IdentityHeader, type IdentityHeaderProps } from './IdentityHeader';
 export { LifecycleBadge, type LifecycleBadgeProps } from './LifecycleBadge';
+export { ListCard, ListGap } from './ListCard';
 export { ListGroup, type ListGroupProps } from './ListGroup';
 export { ListItem, type ListItemProps } from './ListItem';
 export { ListScreen, type ListScreenProps } from './ListScreen';
 export { ListSeparator } from './ListSeparator';
 export { LtrText, type LtrTextProps } from './LtrText';
+export { ModuleCard, type ModuleCardProps } from './ModuleCard';
 export type { MonthDayLook } from './MonthDay';
 export { MonthList, type MonthListProps } from './MonthList';
 export { MultiSelectField, type MultiSelectFieldProps } from './MultiSelectField';
 export { NoticeCard, type NoticeCardProps, type NoticeTone } from './NoticeCard';
 export { PeriodSwitcher, type PeriodSwitcherProps } from './PeriodSwitcher';
+export { PressableScale, type PressableScaleProps } from './PressableScale';
 export { ProgressIndicator, type ProgressIndicatorProps } from './ProgressIndicator';
+export { QuickActionButton, type QuickActionButtonProps } from './QuickActionButton';
 export { ReasonSheet, type ReasonSheetProps } from './ReasonSheet';
 export { RecordPicker, type RecordPickerProps } from './RecordPicker';
 export { RecordRow, type RecordRowProps } from './RecordRow';
@@ -118,6 +134,8 @@ export { ListSkeleton, type ListSkeletonProps } from './states/ListSkeleton';
 export { LoadingState } from './states/LoadingState';
 export { OfflineState } from './states/OfflineState';
 export { QueryState, type QueryStateProps } from './states/QueryState';
+export { SkeletonBlock, type SkeletonBlockProps } from './states/SkeletonBlock';
+export { SkeletonLoader, type SkeletonLoaderProps } from './states/SkeletonLoader';
 export { StateMessage, type StateMessageProps } from './states/StateMessage';
 export { UpgradeRequiredState } from './states/UpgradeRequiredState';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';

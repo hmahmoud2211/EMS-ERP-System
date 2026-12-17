@@ -5,15 +5,15 @@ import { AnnouncementsWidget } from '@/features/communication';
 import { OpenOrdersWidget } from '@/features/employee-services';
 import { AwayWidget, LeaveWidget } from '@/features/leave';
 import { TimesheetWidget } from '@/features/timesheets';
+import type { EntryRequirement } from '@/permissions';
 
 import { OrganizationWidget } from '../components/OrganizationWidget';
 import { ProfileWidget } from '../components/ProfileWidget';
 import { SecurityWidget } from '../components/SecurityWidget';
-import type { WidgetRequirement } from '../utils/widgetAccess';
 
 export interface HomeWidget {
   id: string;
-  requires?: WidgetRequirement;
+  requires?: EntryRequirement;
   Component: ComponentType;
 }
 

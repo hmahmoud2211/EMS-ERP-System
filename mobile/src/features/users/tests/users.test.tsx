@@ -25,9 +25,9 @@ const MANAGER = adminBootstrap({ 'users.view': 'organization', 'users.create': '
 const typing = () => act(async () => jest.advanceTimersByTime(300));
 
 describe('the users list', () => {
-  it('opens from More, and shows who is suspended or locked out', async () => {
+  it('opens from Modules, and shows who is suspended or locked out', async () => {
     answerApi(apiRoutes({ 'get /users': page([ALICE, BOB, CAROL]) }, { '/me/bootstrap': MANAGER }));
-    const router = await startApp('/more');
+    const router = await startApp('/work');
     await fireEvent.press(await screen.findByRole('button', { name: 'Users' }));
 
     await waitFor(() => expect(router.getPathname()).toBe('/admin/users'));

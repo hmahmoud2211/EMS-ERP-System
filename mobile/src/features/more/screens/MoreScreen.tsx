@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
 import {
-  AppAvatar,
   AppButton,
   ListGroup,
   ListItem,
@@ -10,34 +9,19 @@ import {
   SelectField,
 } from '@/components';
 import { TabHeader } from '@/navigation/TabHeader';
-import type { ModuleEntry } from '@/config/modules';
 
+import { AccountCard } from '../components/AccountCard';
 import { useMoreScreen } from '../hooks/useMoreScreen';
 
+/** The Profile tab: the account, where it works, and how the app behaves for it. */
 export function MoreScreen() {
   const { t } = useTranslation();
   const more = useMoreScreen();
   if (!more.summary) return <LoadingState />;
-  const moduleRow = (entry: ModuleEntry) => (
-    <ListItem
-      key={entry.id}
-      title={t(entry.titleKey)}
-      icon={entry.icon}
-      onPress={() => more.openModule(entry)}
-    />
-  );
+  const { displayName, email, organizationName } = more.summary;
   return (
-    <ScreenContainer scroll inTabs>
-      <TabHeader title={t('nav.tabs.more')} />
-      <ListGroup>
-        <ListItem
-          title={more.summary.displayName}
-          subtitle={more.summary.email}
-          leading={<AppAvatar name={more.summary.displayName} />}
-          onPress={more.openProfile}
-          accessibilityLabel={t('more.profileLabel', { name: more.summary.displayName })}
-        />
-      </ListGroup>
+    <ScreenContainer scroll inTabs header={<TabHeader title={t('nav.tabs.more')} />}>
+      <AccountCard name={displayName} email={email} onPress={more.openProfile} />
       <ListGroup>
         {more.organizations.length > 1 ? (
           <SelectField
@@ -51,7 +35,7 @@ export function MoreScreen() {
         ) : (
           <ListItem
             title={t('more.organization')}
-            subtitle={more.summary.organizationName ?? t('home.noOrganization')}
+            subtitle={organizationName ?? t('home.noOrganization')}
             icon="office-building-outline"
           />
         )}
@@ -67,10 +51,6 @@ export function MoreScreen() {
           icon="shield-account-outline"
           onPress={more.openSecurity}
         />
-      </ListGroup>
-      <ListGroup title={t('more.workspace')}>{more.workspace.map(moduleRow)}</ListGroup>
-      <ListGroup title={t('more.administration')}>{more.administration.map(moduleRow)}</ListGroup>
-      <ListGroup>
         <ListItem title={t('about.title')} icon="information-outline" onPress={more.openAbout} />
       </ListGroup>
       <AppButton

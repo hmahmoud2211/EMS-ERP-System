@@ -134,7 +134,7 @@ describe('the search', () => {
         { '/me/bootstrap': adminBootstrap({ 'documents.view': 'all' }, ['documents']) },
       ),
     );
-    await startApp('/more');
+    await startApp('/work');
     await screen.findByRole('button', { name: 'Documents' });
     expect(screen.queryByRole('button', { name: 'Search' })).toBeNull();
   });
