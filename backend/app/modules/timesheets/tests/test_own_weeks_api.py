@@ -10,8 +10,9 @@ import pytest
 from app.modules.approvals.tests.support import Person
 from app.modules.attendance.tests.support import at, day
 from app.modules.employees.interface import EmployeeSummary, Employment
-from app.modules.employees.models import Employee
 from app.modules.employees.tests.api import set_status
+from app.modules.employees.tests.factories import set_joined_on
+from app.modules.organizations.interface import CostCenter, RecordStatus
 from app.modules.timesheets.schemas.sheets import MAX_ENTRIES
 from app.modules.timesheets.services.entries import DaysWorked
 from app.modules.timesheets.tests.support import ACTIVITIES, OWN_SHEETS, WEEKS, Office, worked
@@ -197,9 +198,7 @@ async def test_only_while_they_work_here(
     office: Office, person: Person, activity: uuid.UUID
 ) -> None:
     session = office.agenda.session
-    employee = await session.get_one(Employee, person.employee_id)
-    employee.joined_on = day(2)
-    await session.commit()
+    await set_joined_on(session, person.employee_id, day(2))
     refused = await office.save(person, worked(activity, 1), worked(activity, 2))
     assert field_errors(refused) == {("entries.0.work_date", "out_of_range")}
     await office.saved(person, worked(activity, 2))
@@ -290,11 +289,15 @@ async def test_what_is_no_longer_active_stays_where_it_was(
     closed = await office.cost_center(status="inactive")
     refused = await office.save(person, worked(activity, cost_center_id=str(closed)))
     assert field_errors(refused) == {("entries.0.cost_center_id", "inactive_reference")}
-    sheet = await office.saved(person, worked(activity))
+    center = await office.cost_center()
+    sheet = await office.saved(person, worked(activity, cost_center_id=str(center)))
     off = await office.post(f"{ACTIVITIES}/{activity}/actions/deactivate", hr, {"version": 1})
     assert off.status_code == 200, off.text
+    (await office.agenda.session.get_one(CostCenter, center)).status = RecordStatus.INACTIVE
+    await office.agenda.session.commit()
     again = (worked(activity, 0, 60), worked(activity, 1, 60))
-    sheet = await office.saved(person, *again, version=sheet["version"])
+    moved = worked(activity, 1, 60, cost_center_id=str(center))
+    sheet = await office.saved(person, again[0], moved, version=sheet["version"])
     assert sheet["minutes"] == 120
     colleague = await office.person()
     refused = await office.save(colleague, *again)

@@ -68,11 +68,16 @@ class Race:
         return AccessContext(Principal(self.hr.user_id), self.organization_id, grant)
 
     async def save(self, minutes: int, version: int | None = None) -> None:
+        async with self.sessions() as session:
+            await self.save_in(session, minutes, version)
+
+    async def save_in(
+        self, session: AsyncSession, minutes: int, version: int | None = None
+    ) -> None:
         entries = [worked(self.activity, 0, minutes)]
         payload = TimesheetSave.model_validate({"version": version, "entries": entries})
-        async with self.sessions() as session:
-            own = await own_record(session, self.member())
-            await OwnWeeks(session, own, NOW).save(day(0), payload)
+        own = await own_record(session, self.member())
+        await OwnWeeks(session, own, NOW).save(day(0), payload)
 
     def timesheets(self, session: AsyncSession) -> TimesheetService:
         return TimesheetService(session, self.registry, self.member(), NOW)
@@ -101,6 +106,15 @@ class Race:
         async with self.sessions() as session:
             statement = select(Timesheet).where(Timesheet.employee_id == self.person.employee_id)
             return (await session.execute(statement)).scalar_one()
+
+    async def approved(self) -> Timesheet:
+        await self.save(60)
+        await self.submit(await self.sheet())
+        async with self.sessions() as decider:
+            sheet = await decider.get_one(Timesheet, (await self.sheet()).id)
+            sheet.status = "approved"
+            await decider.commit()
+        return await self.sheet()
 
 
 @pytest.fixture
@@ -180,6 +194,16 @@ async def test_the_day_a_week_begins_and_its_first_sheet(race: Race) -> None:
     assert await outcomes(race.choose(7)) == ["timesheets.week_in_use"]
 
 
+async def test_the_day_a_week_begins_waits_for_a_first_sheet(race: Race) -> None:
+    async with race.sessions() as saver:
+        await lock_setup(saver, race.organization_id)
+        waiting = asyncio.create_task(outcomes(race.choose(6)))
+        await until_someone_waits(saver)
+        await race.save_in(saver, 60)
+    assert await waiting == ["timesheets.week_in_use"]
+    assert (await race.sheet()).week_starts_on == day(0)
+
+
 async def test_the_approval_is_locked_before_the_employee(race: Race) -> None:
     """An approver's decision takes them in that order, so the two never wait for each other."""
     await race.save(60)
@@ -196,14 +220,18 @@ async def test_the_approval_is_locked_before_the_employee(race: Race) -> None:
         assert await waiting == [result]
 
 
+async def test_a_sheet_is_opened_again_after_what_else_goes_on_with_it(race: Race) -> None:
+    sheet = await race.approved()
+    async with race.sessions() as other:
+        await lock_employee(other, race.person.employee_id)
+        waiting = asyncio.create_task(outcomes(race.reopen(sheet)))
+        await until_someone_waits(other)
+        await other.commit()
+    assert await waiting == ["done"]
+
+
 async def test_a_sheet_is_opened_again_once(race: Race) -> None:
-    await race.save(60)
-    await race.submit(await race.sheet())
-    async with race.sessions() as decider:
-        sheet = await decider.get_one(Timesheet, (await race.sheet()).id)
-        sheet.status = "approved"
-        await decider.commit()
-    sheet = await race.sheet()
+    sheet = await race.approved()
     result = await outcomes(race.reopen(sheet), race.reopen(sheet))
     assert result in (["done", "version_conflict"], ["done", "not_found"])
     async with race.sessions() as session:

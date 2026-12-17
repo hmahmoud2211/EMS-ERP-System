@@ -103,8 +103,7 @@ class OwnWeeks:
         employment, today = await self._employment(), await self._today()
         days = DaysWorked.of(week, employment, today)
         if not days.any:
-            last = min(today, employment.left_on or today)
-            bounds = {"min": employment.joined_on.isoformat(), "max": last.isoformat()}
+            bounds = {"min": employment.joined_on.isoformat(), "max": today.isoformat()}
             detail = field_detail("day", FieldErrorCode.OUT_OF_RANGE, bounds)
             raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
         return days

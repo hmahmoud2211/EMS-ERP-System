@@ -304,6 +304,16 @@ async def approval_of(session: AsyncSession, entity_id: uuid.UUID) -> WorkflowIn
     return (await session.execute(statement)).scalar_one()
 
 
+async def approvals_of(session: AsyncSession, entity_id: uuid.UUID) -> list[str]:
+    """The status of each approval the record had, oldest first."""
+    statement = (
+        select(WorkflowInstance.status)
+        .where(WorkflowInstance.entity_id == entity_id)
+        .order_by(WorkflowInstance.id)
+    )
+    return list((await session.execute(statement)).scalars())
+
+
 async def latest_task(session: AsyncSession, person: Person) -> uuid.UUID:
     """The person's latest approval task."""
     statement = (

@@ -1,11 +1,11 @@
 """Whom timesheets tell (D-109), and that a message never says why."""
 
 import uuid
+from typing import Any
 
 from app.core.i18n import SUPPORTED_LOCALES, translate
 from app.modules.approvals.tests.support import Person
 from app.modules.employees.tests.api import set_status
-from app.modules.notifications.models import Notification
 from app.modules.notifications.tests.support import told_about
 from app.modules.timesheets.tests.support import Office, worked
 from app.shared.registries import ModuleRegistry
@@ -15,7 +15,7 @@ from tests.support.jobs import dispatch
 REOPENED = "timesheets.reopened"
 
 
-async def told(office: Office, registry: ModuleRegistry, sheet_id: str) -> list[Notification]:
+async def told(office: Office, registry: ModuleRegistry, sheet_id: str) -> list[Any]:
     """What the module itself says of it, rather than the approval engine."""
     session = office.agenda.session
     await dispatch(session, registry)

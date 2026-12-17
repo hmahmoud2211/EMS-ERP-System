@@ -5,12 +5,10 @@ import uuid
 from typing import Any
 
 import pytest
-from sqlalchemy import select
 
-from app.modules.approvals.models import WorkflowInstance
+from app.modules.approvals.tests import support as approvals
 from app.modules.approvals.tests.support import Person, approval_of
 from app.modules.attendance.tests.support import at
-from app.modules.settings.models import DocumentSequenceCounter
 from app.modules.timesheets.permissions import REOPEN, VIEW
 from app.modules.timesheets.tests.support import OWN_SHEETS, SHEETS, Office, worked
 from tests.support.access import Caller
@@ -25,12 +23,7 @@ async def facts_of(office: Office, sheet: dict[str, Any]) -> dict[str, int]:
 
 async def approvals_of(office: Office, sheet: dict[str, Any]) -> list[str]:
     """The status of each approval it had, oldest first."""
-    statement = (
-        select(WorkflowInstance.status)
-        .where(WorkflowInstance.entity_id == uuid.UUID(sheet["id"]))
-        .order_by(WorkflowInstance.id)
-    )
-    return list((await office.agenda.session.execute(statement)).scalars())
+    return await approvals.approvals_of(office.agenda.session, uuid.UUID(sheet["id"]))
 
 
 async def test_a_week_is_sent_and_approved(
@@ -80,10 +73,8 @@ async def test_nothing_is_sent_where_nobody_approves(
     refused = await office.act(person, sheet, "submit")
     assert error_code(refused) == (409, "timesheets.approval_unavailable")
     assert await office.read(person, sheet) == sheet
-    used = select(DocumentSequenceCounter).where(
-        DocumentSequenceCounter.organization_id == office.organization_id
-    )
-    assert (await office.agenda.session.execute(used)).first() is None
+    await office.approved_by(await office.person())
+    assert (await office.done(person, sheet, "submit"))["number"] == "TSH-2027-00001"
 
 
 async def test_one_of_several_request_types_is_named(
@@ -235,6 +226,8 @@ async def test_the_list_of_those_that_were_sent(
         ({"status": "approved"}, first),
         ({"employee_id": str(colleague.employee_id)}, second),
         ({"q": second["number"]}, second),
+        ({"q": second["employee"]["full_name_en"].upper()}, second),
+        ({"q": second["employee"]["employee_code"]}, second),
     ):
         [found] = (await office.get(SHEETS, hr, **params))["items"]
         assert found["id"] == expected["id"], params
@@ -272,7 +265,10 @@ async def test_nobody_opens_their_own_sheet_again(
 async def test_only_an_approved_sheet_is_opened_again(
     office: Office, person: Person, approver: Person, hr: Caller, activity: uuid.UUID
 ) -> None:
-    sheet = await office.sent(person, worked(activity))
+    draft = await office.saved(person, worked(activity))
+    unseen = await office.act(hr, draft, "reopen", reason="Synthetic")
+    assert error_code(unseen) == (404, "not_found")
+    sheet = await office.done(person, draft, "submit")
     refused = await office.act(hr, sheet, "reopen", reason="Synthetic")
     assert error_code(refused) == (409, "invalid_state_transition")
     await office.decide(approver)

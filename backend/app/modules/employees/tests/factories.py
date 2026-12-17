@@ -66,6 +66,13 @@ async def rename(session: AsyncSession, employee_id: uuid.UUID, **names: str | N
     await session.commit()
 
 
+async def set_joined_on(session: AsyncSession, employee_id: uuid.UUID, joined_on: date) -> None:
+    """Moves the day an employee joined directly, for other modules' tests."""
+    employee = await session.get_one(Employee, employee_id)
+    employee.joined_on = joined_on
+    await session.commit()
+
+
 @dataclass(frozen=True)
 class StaffRecords(OrgRecords):
     """An organization's structure and one active employee in it, with no manager. Ids only."""

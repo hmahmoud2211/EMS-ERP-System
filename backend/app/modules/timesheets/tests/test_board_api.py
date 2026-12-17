@@ -6,8 +6,8 @@ from typing import Any
 
 from app.modules.approvals.tests.support import Person
 from app.modules.attendance.tests.support import day
-from app.modules.employees.models import Employee
 from app.modules.employees.tests.api import set_status
+from app.modules.employees.tests.factories import rename, set_joined_on
 from app.modules.timesheets.tests.support import BOARD, Office, worked
 from tests.support.access import Caller
 from tests.support.api import field_errors
@@ -74,8 +74,7 @@ async def test_the_board_lists_those_employed_that_week(office: Office, hr: Call
     await set_status(session, left_before.employee_id, "left", left_on=day(-1))
     await set_status(session, left_then.employee_id, "left", left_on=day(0))
     for each, joined_on in ((joined_then, day(6)), (joined_after, day(7))):
-        (await session.get_one(Employee, each.employee_id)).joined_on = joined_on
-    await session.commit()
+        await set_joined_on(session, each.employee_id, joined_on)
     seen = set(await board(office, hr, 3))
     assert {str(left_then.employee_id), str(joined_then.employee_id)} <= seen
     assert not {str(left_before.employee_id), str(joined_after.employee_id)} & seen
@@ -84,7 +83,6 @@ async def test_the_board_lists_those_employed_that_week(office: Office, hr: Call
 async def test_the_board_needs_a_day_and_searches_by_employee(office: Office, hr: Caller) -> None:
     refused = await office.client.get(BOARD, headers=hr.headers)
     assert {name for name, _ in field_errors(refused)} == {"date"}
-    session = office.agenda.session
-    person = await office.person()
-    code = (await session.get_one(Employee, person.employee_id)).employee_code
-    assert set(await board(office, hr, q=code)) == {str(person.employee_id)}
+    person, _ = [await office.person() for _ in range(2)]
+    await rename(office.agenda.session, person.employee_id, employee_code="SYN-BOARD")
+    assert set(await board(office, hr, q="syn-board")) == {str(person.employee_id)}

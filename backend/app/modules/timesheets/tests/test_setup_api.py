@@ -7,7 +7,7 @@ from typing import Any
 import pytest
 
 from app.modules.approvals.tests.support import Person
-from app.modules.attendance.tests.support import day
+from app.modules.attendance.tests.support import at, day
 from app.modules.timesheets.tests.support import ACTIVITIES, SETTINGS, Office, worked
 from tests.support.access import Caller
 from tests.support.api import error_code, field_errors
@@ -87,6 +87,12 @@ def settings(week_start: int, first: int, *, is_locked: bool = False) -> dict[st
     """With the week that today is in, from `day(first)` on."""
     week = {"starts_on": str(day(first)), "ends_on": str(day(first + 6))}
     return {"week_start": week_start, "is_locked": is_locked, "current_week": week}
+
+
+async def test_the_week_that_is_on_is_the_organizations(office: Office, hr: Caller) -> None:
+    """Half an hour into Sunday there, which is still Saturday in UTC."""
+    office.now = at("7 00:30")
+    assert await office.get(SETTINGS, hr) == settings(7, 7)
 
 
 async def test_a_week_begins_on_the_day_the_organization_chooses(
