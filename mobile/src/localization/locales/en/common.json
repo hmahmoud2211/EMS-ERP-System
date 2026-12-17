@@ -142,7 +142,9 @@
     "expiry": "Expires soonest",
     "due": "Due soonest",
     "latestSignIn": "Latest sign-in",
-    "joined": "Joined latest"
+    "joined": "Joined latest",
+    "closing": "Closes soonest",
+    "likeliest": "Most likely"
   },
   "states": {
     "errorTitle": "Something went wrong",
@@ -193,7 +195,9 @@
       "document": "Upload a document",
       "employee": "New employee",
       "entry": "New journal entry",
-      "announcement": "New announcement"
+      "announcement": "New announcement",
+      "lead": "New lead",
+      "followUp": "New activity with a customer"
     }
   },
   "auth": {
@@ -554,6 +558,10 @@
     "communication": {
       "title": "Announcements",
       "about": "News from your organization"
+    },
+    "crm": {
+      "title": "Customers and sales",
+      "about": "Customers, leads, and the pipeline"
     }
   },
   "values": {
@@ -589,7 +597,12 @@
     "in_progress": "In progress",
     "done": "Done",
     "declined": "Declined",
-    "withdrawn": "Withdrawn"
+    "withdrawn": "Withdrawn",
+    "new": "New",
+    "contacted": "Contacted",
+    "qualified": "Qualified",
+    "disqualified": "Disqualified",
+    "planned": "Planned"
   },
   "files": {
     "add": "Add a file",

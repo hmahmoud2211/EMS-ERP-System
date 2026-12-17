@@ -1,0 +1,307 @@
+{
+  "mine": "Mine",
+  "whose": "Whose",
+  "inUse": "In use",
+  "linked": "Connected to",
+  "showMore": "Show more",
+  "percent": "{{value}}%",
+  "ownerHelper": "Left empty, it is yours.",
+  "hub": {
+    "work": "Customers and sales",
+    "setUp": "Set up"
+  },
+  "fields": {
+    "number": "Number",
+    "value": "Estimated value",
+    "created": "Added on"
+  },
+  "reach": {
+    "mobile": "Call the mobile",
+    "phone": "Call",
+    "email": "Write an email",
+    "website": "Open the website",
+    "failed": "This device has no app for that.",
+    "none": "No phone number or email yet."
+  },
+  "validation": {
+    "website": "Enter a web address, such as https://example.com.",
+    "country": "Enter the two-letter country code, such as EG.",
+    "value": "Enter an amount of 0 or more, with four decimals at most.",
+    "currency": "Choose the currency of the amount.",
+    "probability": "Enter a number from 0 to 100, with two decimals at most.",
+    "leadName": "Name the company or the person, or choose a customer."
+  },
+  "customers": {
+    "title": "Customers",
+    "one": "Customer",
+    "new": "New customer",
+    "edit": "Edit customer",
+    "search": "Search by name, number, phone, or email",
+    "empty": "No customers yet",
+    "show": "Show",
+    "companies": "Companies",
+    "people": "Individuals",
+    "kinds": {
+      "company": "Company",
+      "individual": "Individual"
+    },
+    "reach": "How to reach them",
+    "papers": "Registration and billing",
+    "baseCurrency": "The organization's currency",
+    "sameTitle": "Add another of this name?",
+    "sameMessage": "{{number}} has the same name. Go on only if they are two different customers.",
+    "sameConfirm": "They are different",
+    "tabs": {
+      "details": "Details",
+      "contacts": "Contacts",
+      "business": "Sales",
+      "activities": "Activity"
+    },
+    "fields": {
+      "kind": "Kind",
+      "segment": "Segment",
+      "owner": "Account manager",
+      "phone": "Phone",
+      "email": "Email",
+      "website": "Website",
+      "address": "Address",
+      "city": "City",
+      "country": "Country",
+      "taxNo": "Tax registration number",
+      "commercialNo": "Commercial registration number",
+      "currency": "Currency",
+      "notes": "Notes"
+    }
+  },
+  "contacts": {
+    "title": "Contacts",
+    "none": "Nobody to talk to yet.",
+    "new": "New contact",
+    "edit": "Edit contact",
+    "primary": "Primary",
+    "left": "Left",
+    "nobody": "Nobody in particular",
+    "name": "Name",
+    "jobTitle": "Job title",
+    "mobile": "Mobile",
+    "phone": "Phone",
+    "email": "Email",
+    "isPrimary": "The first to talk to",
+    "primaryHelper": "It takes the place of the one before.",
+    "active": "Still there",
+    "activeHelper": "Switch it off for somebody who has left. What was said with them stays.",
+    "deleteMessage": "Only a contact with no recorded activity can be deleted; otherwise mark that they left."
+  },
+  "ratings": {
+    "title": "Satisfaction",
+    "none": "Not asked yet",
+    "average": "{{score}} of 5 on average",
+    "count": "Answers: {{count}}",
+    "score": "{{score}} of 5",
+    "scores": {
+      "1": "Very dissatisfied",
+      "2": "Dissatisfied",
+      "3": "Neither",
+      "4": "Satisfied",
+      "5": "Very satisfied"
+    },
+    "question": "How satisfied are they?",
+    "date": "Asked on",
+    "contact": "Who answered",
+    "comment": "What they said",
+    "new": "New answer",
+    "delete": "Delete: {{rating}}",
+    "deleteTitle": "Delete the answer of {{date}}?",
+    "deleteMessage": "It no longer counts in the average. This can't be undone."
+  },
+  "leads": {
+    "title": "Leads",
+    "one": "Lead",
+    "none": "No leads.",
+    "empty": "No leads yet",
+    "new": "New lead",
+    "edit": "Edit lead",
+    "search": "Search by need, name, number, or phone",
+    "who": "Who it is",
+    "more": "More",
+    "subjectHelper": "What they need, in a few words.",
+    "customerHelper": "Only for a need of somebody who is a customer already.",
+    "deleteMessage": "For one that was added by mistake; otherwise disqualify it. This can't be undone.",
+    "disqualifyTitle": "Go no further with this lead?",
+    "disqualifyMessage": "It stays in the records with the reason, and can be opened again.",
+    "fields": {
+      "subject": "Need",
+      "customer": "Customer",
+      "company": "Company",
+      "person": "Person",
+      "source": "Source",
+      "owner": "Followed up by",
+      "reason": "Reason"
+    },
+    "actions": {
+      "contact": "Mark as contacted",
+      "qualify": "Qualify",
+      "disqualify": "Disqualify",
+      "edit": "Edit",
+      "reopen": "Open again"
+    },
+    "done": {
+      "contact": "Marked as contacted",
+      "reopen": "Opened again",
+      "qualify": "It is an opportunity now"
+    },
+    "qualify": {
+      "title": "Qualify the lead",
+      "customerHelper": "Left empty, a new customer is added: {{name}}"
+    }
+  },
+  "opportunities": {
+    "title": "Opportunities",
+    "one": "Opportunity",
+    "none": "No opportunities.",
+    "empty": "No opportunities yet",
+    "new": "New opportunity",
+    "edit": "Edit opportunity",
+    "search": "Search by title or number",
+    "closed": "Closed on {{date}}",
+    "closes": "Expected to close on {{date}}",
+    "likely": "How likely",
+    "forecast": "Forecast",
+    "firstStage": "The first stage",
+    "probabilityHelper": "Left empty, it is as likely as its stage says.",
+    "history": "Way through the pipeline",
+    "from": "From {{stage}}",
+    "move": "Move",
+    "actions": {
+      "move": "Move to another stage"
+    },
+    "done": {
+      "move": "Moved to {{stage}}"
+    },
+    "deleteMessage": "For one that was added by mistake; otherwise move it to a lost stage. This can't be undone.",
+    "fields": {
+      "title": "Title",
+      "stage": "Stage",
+      "closes": "Expected to close on",
+      "contact": "Contact",
+      "owner": "Sales representative",
+      "probability": "Likelihood in percent",
+      "lostReason": "Reason for losing",
+      "note": "Note",
+      "description": "Description"
+    }
+  },
+  "pipeline": {
+    "title": "Pipeline",
+    "tabs": {
+      "board": "Board",
+      "list": "List",
+      "calendar": "Calendar"
+    },
+    "emptyStage": "Nothing in this stage.",
+    "emptyDay": "Nothing is expected to close on this day",
+    "showAll": "Show all {{count}}",
+    "moveCard": "Move {{title}} to another stage",
+    "closing": "Expected to close: {{count}}",
+    "inStage": "Opportunities in {{stage}}"
+  },
+  "activities": {
+    "title": "Activities",
+    "one": "Activity",
+    "none": "Nothing said or planned yet.",
+    "new": "New activity",
+    "edit": "Edit activity",
+    "search": "Search activities",
+    "tabs": {
+      "planned": "To do",
+      "done": "Done"
+    },
+    "empty": {
+      "planned": "Nothing planned",
+      "done": "Nothing done yet"
+    },
+    "kinds": {
+      "call": "Call",
+      "meeting": "Meeting",
+      "visit": "Visit",
+      "email": "Email",
+      "follow_up": "Follow-up",
+      "note": "Note"
+    },
+    "fields": {
+      "about": "About",
+      "kind": "Kind",
+      "subject": "Subject",
+      "when": "When",
+      "date": "Date",
+      "time": "Time",
+      "done": "It took place already",
+      "reminder": "Reminder",
+      "owner": "Done by",
+      "result": "What came of it"
+    },
+    "doneHelper": "Write down what came of it.",
+    "actions": {
+      "complete": "Mark as done",
+      "reopen": "It did not take place"
+    },
+    "completeTitle": "What came of it?",
+    "completeMessage": "A few words help whoever talks to them next. It may stay empty.",
+    "completed": "Marked as done",
+    "reopened": "It is planned again",
+    "deleteMessage": "It goes from the history of the customer too. This can't be undone."
+  },
+  "stages": {
+    "title": "Pipeline stages",
+    "new": "New stage",
+    "edit": "Edit stage",
+    "empty": "No stages yet",
+    "likely": "Likelihood: {{percent}}",
+    "outcome": "What it means",
+    "outcomeHelper": "It can't be changed later.",
+    "outcomes": {
+      "open": "Open",
+      "won": "Won",
+      "lost": "Lost"
+    },
+    "meanings": {
+      "open": "The sale is still ahead.",
+      "won": "The customer agreed.",
+      "lost": "It comes to nothing, for a reason."
+    },
+    "probabilityHelper": "From 0 to 100: how often a sale comes of one that gets here.",
+    "activeHelper": "Switched off, nothing moves into it any more. Move what is in it first.",
+    "earlier": "Move one place earlier",
+    "later": "Move one place later",
+    "moved": "The order has changed"
+  },
+  "lists": {
+    "search": "Search by name",
+    "activeHelper": "Switched off, it stays on the records that have it but is not offered any more.",
+    "segments": {
+      "title": "Customer segments",
+      "new": "New segment",
+      "edit": "Edit segment",
+      "empty": "No segments yet"
+    },
+    "sources": {
+      "title": "Lead sources",
+      "new": "New source",
+      "edit": "Edit source",
+      "empty": "No sources yet"
+    },
+    "reasons": {
+      "title": "Reasons for losing",
+      "new": "New reason",
+      "edit": "Edit reason",
+      "empty": "No reasons yet"
+    }
+  },
+  "widgets": {
+    "open": "Open opportunities",
+    "worth": "Worth",
+    "expected": "By likelihood",
+    "followUps": "My follow-ups",
+    "nothingPlanned": "Nothing planned."
+  }
+}

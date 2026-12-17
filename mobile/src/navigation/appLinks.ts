@@ -60,6 +60,23 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/timesheets/${ID}$`),
     route: (timesheetId) => ({ pathname: ROUTES.timesheet, params: { timesheetId } }),
   },
+  // What somebody was put in charge of, a reminder of an activity, and what a search found.
+  {
+    pattern: new RegExp(`^/crm/customers/${ID}$`),
+    route: (customerId) => ({ pathname: ROUTES.customer, params: { customerId } }),
+  },
+  {
+    pattern: new RegExp(`^/crm/leads/${ID}$`),
+    route: (leadId) => ({ pathname: ROUTES.lead, params: { leadId } }),
+  },
+  {
+    pattern: new RegExp(`^/crm/opportunities/${ID}$`),
+    route: (opportunityId) => ({ pathname: ROUTES.opportunity, params: { opportunityId } }),
+  },
+  {
+    pattern: new RegExp(`^/crm/activities/${ID}$`),
+    route: (activityId) => ({ pathname: ROUTES.crmActivity, params: { activityId } }),
+  },
   // A day of one's own that was closed without a check-out.
   { pattern: /^\/attendance$/, route: () => ROUTES.attendance },
   { pattern: /^\/calendar$/, route: () => ROUTES.calendar },

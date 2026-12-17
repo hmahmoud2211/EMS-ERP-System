@@ -12,6 +12,9 @@ export const RECORD_KINDS = {
   'documents.document': { module: 'documents', icon: 'file-document-outline' },
   'approvals.generic_request': { module: 'approvals', icon: 'clipboard-text-outline' },
   'calendar.event': { module: 'calendar', icon: 'calendar' },
+  'crm.customer': { module: 'crm', icon: 'handshake-outline' },
+  'crm.lead': { module: 'crm', icon: 'star-outline' },
+  'crm.opportunity': { module: 'crm', icon: 'bullseye-arrow' },
 } as const satisfies Record<string, RecordKind>;
 
 export type RecordKindId = keyof typeof RECORD_KINDS;

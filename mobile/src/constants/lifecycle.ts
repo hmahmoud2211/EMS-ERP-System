@@ -35,6 +35,11 @@ export const LIFECYCLE = {
   done: { tone: 'success', icon: 'check-circle-outline' },
   declined: { tone: 'danger', icon: 'close-circle-outline' },
   withdrawn: { tone: 'neutral', icon: 'undo-variant' },
+  new: { tone: 'info', icon: 'star-outline' },
+  contacted: { tone: 'warning', icon: 'phone-outline' },
+  qualified: { tone: 'success', icon: 'check-circle-outline' },
+  disqualified: { tone: 'neutral', icon: 'close-circle-outline' },
+  planned: { tone: 'info', icon: 'calendar-clock-outline' },
 } as const satisfies Record<string, LifecycleLook>;
 
 export type LifecycleStatus = keyof typeof LIFECYCLE;

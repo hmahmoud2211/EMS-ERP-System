@@ -185,6 +185,18 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'work',
   },
   {
+    id: 'crm',
+    titleKey: 'modules.crm.title',
+    aboutKey: 'modules.crm.about',
+    icon: 'handshake-outline',
+    route: ROUTES.crm,
+    entryPermissions: ['crm.view'],
+    featureFlag: 'module.crm',
+    category: 'commercial',
+    order: 10,
+    placement: 'work',
+  },
+  {
     id: 'users',
     titleKey: 'modules.users.title',
     aboutKey: 'modules.users.about',

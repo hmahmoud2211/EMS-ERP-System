@@ -2,6 +2,7 @@ import type { ComponentType } from 'react';
 
 import { HoursWidget, TeamWidget } from '@/features/attendance';
 import { AnnouncementsWidget } from '@/features/communication';
+import { FollowUpsWidget, PipelineWidget } from '@/features/crm';
 import { OpenOrdersWidget } from '@/features/employee-services';
 import { AwayWidget, LeaveWidget } from '@/features/leave';
 import { TimesheetWidget } from '@/features/timesheets';
@@ -29,6 +30,11 @@ export const HOME_WIDGETS: readonly HomeWidget[] = [
   },
   { id: 'leave', requires: { module: 'leave', own: 'leave' }, Component: LeaveWidget },
   {
+    id: 'pipeline',
+    requires: { module: 'crm', permissions: { permission: 'crm.view' } },
+    Component: PipelineWidget,
+  },
+  {
     id: 'hours',
     requires: { module: 'attendance', own: 'attendance' },
     wide: true,
@@ -45,6 +51,12 @@ export const HOME_WIDGETS: readonly HomeWidget[] = [
     requires: { module: 'leave', permissions: { permission: 'leave.calendar.view' } },
     wide: true,
     Component: AwayWidget,
+  },
+  {
+    id: 'follow-ups',
+    requires: { module: 'crm', permissions: { allOf: ['crm.view', 'crm.activities.manage'] } },
+    wide: true,
+    Component: FollowUpsWidget,
   },
   {
     id: 'service-orders',

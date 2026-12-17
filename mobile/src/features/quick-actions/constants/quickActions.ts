@@ -14,6 +14,8 @@ export interface QuickActionEntry {
     | 'request'
     | 'event'
     | 'document'
+    | 'lead'
+    | 'followUp'
     | 'employee'
     | 'entry'
     | 'announcement';
@@ -79,6 +81,22 @@ export const QUICK_ACTIONS: readonly QuickActionEntry[] = [
     module: 'documents',
     requires: { permissions: { permission: 'documents.create' } },
     href: () => ROUTES.uploadDocument,
+  },
+  {
+    id: 'lead',
+    icon: 'star-outline',
+    tone: 'warning',
+    module: 'crm',
+    requires: { permissions: { permission: 'crm.create' } },
+    href: () => ROUTES.newLead,
+  },
+  {
+    id: 'followUp',
+    icon: 'phone-outline',
+    tone: 'success',
+    module: 'crm',
+    requires: { permissions: { permission: 'crm.activities.manage' } },
+    href: () => ROUTES.newCrmActivity,
   },
   {
     id: 'employee',

@@ -18,6 +18,12 @@ export function recordRoute(entityType: string, id: string): Href | null {
       return { pathname: ROUTES.leaveRequest, params: { leaveRequestId: id } };
     case 'timesheets.timesheet':
       return { pathname: ROUTES.timesheet, params: { timesheetId: id } };
+    case 'crm.customer':
+      return { pathname: ROUTES.customer, params: { customerId: id } };
+    case 'crm.lead':
+      return { pathname: ROUTES.lead, params: { leadId: id } };
+    case 'crm.opportunity':
+      return { pathname: ROUTES.opportunity, params: { opportunityId: id } };
     default:
       return null;
   }

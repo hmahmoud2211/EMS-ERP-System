@@ -10,6 +10,8 @@ export interface HubLink {
   key: string;
   title: TranslationKey;
   route: AppRoute;
+  /** What the route names, such as which of several lists it shows. */
+  params?: Record<string, string>;
   icon: AppIconName;
   /** Any one of these opens the section. */
   permissions: readonly string[];
@@ -33,7 +35,7 @@ export function useHubSections(links: readonly HubLink[]): {
       group: link.group && t(link.group),
       title: t(link.title),
       icon: link.icon,
-      onPress: () => router.push(link.route),
+      onPress: () => router.push({ pathname: link.route, params: link.params }),
     }));
   return { allowed: sections.length > 0, sections };
 }

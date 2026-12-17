@@ -63,6 +63,18 @@ describe('links from the API', () => {
     });
   });
 
+  it('opens the customer, lead, opportunity, or activity that somebody is told about', () => {
+    const opens = [
+      ['customers', '/crm/customers/[customerId]', { customerId: ID }],
+      ['leads', '/crm/leads/[leadId]', { leadId: ID }],
+      ['opportunities', '/crm/opportunities/[opportunityId]', { opportunityId: ID }],
+      ['activities', '/crm/activities/[activityId]', { activityId: ID }],
+    ] as const;
+    for (const [records, pathname, params] of opens) {
+      expect(appLinkRoute(`/crm/${records}/${ID}`)).toEqual({ pathname, params });
+    }
+  });
+
   it.each([
     null,
     undefined,
@@ -80,6 +92,8 @@ describe('links from the API', () => {
     `/leave/requests/${ID}/documents`,
     '/timesheets/board',
     `/timesheets/activities/${ID}`,
+    '/crm/pipeline',
+    `/crm/opportunities/${ID}/move`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });
@@ -102,6 +116,10 @@ describe('the record a request is about', () => {
     expect(recordRoute('timesheets.timesheet', ID)).toEqual({
       pathname: '/timesheets/[timesheetId]',
       params: { timesheetId: ID },
+    });
+    expect(recordRoute('crm.opportunity', ID)).toEqual({
+      pathname: '/crm/opportunities/[opportunityId]',
+      params: { opportunityId: ID },
     });
     expect(recordRoute('synthetic.thing', ID)).toBeNull();
   });
