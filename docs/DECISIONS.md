@@ -2439,7 +2439,7 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **The file doesn't stay.** Only whoever uploaded it can open it. It is released with the import, and the cleanup job deletes it. Without an import it goes within a day (D-092).
 
-**While the app waits.** 500 employees took about 12 seconds on a busy development computer, so this isn't a background job: it needs no job status, and the answer is on the screen. The app waits up to two minutes. Sending the import again with the same key is one import. API_CONVENTIONS §12 says when an import should be a job.
+**While the app waits.** 500 employees took about 10 seconds on a busy development computer, so this isn't a background job: it needs no job status, and the answer is on the screen. The app waits up to two minutes. Sending the import again with the same key is one import. API_CONVENTIONS §12 says when an import should be a job.
 
 **Excel files aren't read.** Every spreadsheet writes CSV, and reading `.xlsx` needs another dependency.
 
