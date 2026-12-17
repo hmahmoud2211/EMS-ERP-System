@@ -33,13 +33,11 @@ from app.modules.attendance.tests.timeclock import OVERTIME_REQUESTS, REPORT, Ti
 from app.modules.employees.tests.profiles import CONTACT, PERSONAL, EmploymentTypeFactory
 from app.modules.leave.models import LEAVE_REQUEST
 from app.modules.leave.routers.common import current_time as leave_time
-from app.modules.leave.tests import desk as leave_support
 from app.modules.leave.tests.desk import Desk, asking
 from app.modules.timesheets.models import TIMESHEET
 from app.modules.timesheets.routers.common import current_time as timesheet_time
-from app.modules.timesheets.tests import support as timesheet_support
 from app.modules.timesheets.tests.support import SHEETS, Office, worked
-from app.shared.registries import ModuleRegistry, get_registry
+from app.shared.registries import get_registry
 from app.shared.services.jobs import JobContext
 from tests.support.access import Caller, GrantTable
 from tests.support.http import app_of, module_client
@@ -55,11 +53,6 @@ HR_PERMISSIONS: Final = (
     *("employees.personal_details.view", "employees.personal_details.manage"),
     *("attendance.view", "attendance.schedules.manage", "leave.view", "timesheets.view"),
 )
-
-
-def _switched_on(registry: ModuleRegistry) -> None:
-    leave_support.switched_on(registry)
-    timesheet_support.switched_on(registry)
 
 
 @dataclass
@@ -140,7 +133,7 @@ async def company(settings: Settings, db_session: AsyncSession) -> AsyncIterator
     factories, grants = AccessFactories(), GrantTable()
     records = await factories.organization_with_access(db_session)
     workforce = Workforce(db_session, Staff(db_session, factories, records), grants)
-    async with module_client(settings, db_session, grants, *MODULES, extend=_switched_on) as client:
+    async with module_client(settings, db_session, grants, *MODULES) as client:
         clock = Timeclock(client, workforce)
         app = app_of(client)
         for current_time in (attendance_time, leave_time, timesheet_time):

@@ -20,8 +20,6 @@ from app.modules.calendar.tests import support as calendar
 from app.modules.calendar.tests.support import Agenda
 from app.modules.timesheets.models import TIMESHEET, ActivityCode
 from app.modules.timesheets.permissions import PERMISSIONS
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from tests.support.access import Caller
 
 MODULES: Final = (*calendar.MODULES, "timesheets")
@@ -32,12 +30,6 @@ SHEETS: Final = "/api/v1/timesheets"
 OWN_SHEETS: Final = "/api/v1/me/timesheets"
 WEEKS: Final = "/api/v1/me/timesheet-weeks"
 BOARD: Final = "/api/v1/timesheet-board"
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 3 passes its gate."""
-    flag = FeatureFlagDefinition("module.timesheets", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 def worked(activity_id: uuid.UUID, number: int = 0, minutes: int = 480, **more: Any) -> Any:

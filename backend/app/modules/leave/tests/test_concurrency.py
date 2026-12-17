@@ -32,7 +32,7 @@ from app.modules.leave.services.adjustments import adjust
 from app.modules.leave.services.following import follow_rules
 from app.modules.leave.services.requests import LeaveRequestService
 from app.modules.leave.services.setup import lock_employees
-from app.modules.leave.tests.desk import MODULES, NEW_YEAR, Desk, switched_on
+from app.modules.leave.tests.desk import MODULES, NEW_YEAR, Desk
 from app.shared.registries import ModuleRegistry
 from app.shared.services.jobs import JobContext
 from app.shared.services.scope import DataScope
@@ -99,7 +99,6 @@ async def race(
 ) -> AsyncIterator[Race]:
     """Somebody with three days of leave that a job still has to give, and who approves it."""
     registry = build_registry(MODULES)
-    switched_on(registry)
     sessions = async_sessionmaker(db_engine, expire_on_commit=False, autoflush=False)
     context = JobContext(sessions, registry, settings)
     factories = AccessFactories()

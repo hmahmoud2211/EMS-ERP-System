@@ -14,7 +14,7 @@ from app.core.config import Settings
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff
 from app.modules.attendance.routers.common import current_time
-from app.modules.attendance.tests.support import ALL_PERMISSIONS, MODULES, Workforce, switched_on
+from app.modules.attendance.tests.support import ALL_PERMISSIONS, MODULES, Workforce
 from app.modules.attendance.tests.timeclock import Timeclock
 from tests.support.access import Caller, GrantTable
 from tests.support.http import app_of, module_client
@@ -57,9 +57,7 @@ async def planner(workforce: Workforce) -> Caller:
 async def client(
     settings: Settings, db_session: AsyncSession, grants: GrantTable
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async with module_client(
-        settings, db_session, grants, *MODULES, extend=switched_on
-    ) as test_client:
+    async with module_client(settings, db_session, grants, *MODULES) as test_client:
         yield test_client
 
 

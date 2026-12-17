@@ -23,5 +23,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(REOPEN),
 )
 
-# Off until the owner signs Phase 3 off (D-099).
-MODULE_FLAG: Final = FeatureFlagDefinition("module.timesheets", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.timesheets", default=True)

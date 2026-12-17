@@ -22,5 +22,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(CATALOGUE_MANAGE),
 )
 
-# Off until the owner signs Phase 3 off (D-099).
-MODULE_FLAG: Final = FeatureFlagDefinition("module.employee_services", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.employee_services", default=True)

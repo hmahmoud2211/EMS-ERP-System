@@ -30,8 +30,6 @@ from app.modules.leave.models import (
 )
 from app.modules.leave.permissions import PERMISSIONS
 from app.modules.leave.services.following import follow_rules
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.jobs import JobContext
 from tests.support.access import Caller
 
@@ -51,13 +49,6 @@ PREVIEW: Final = f"{REQUESTS}/actions/preview"
 ENTRIES: Final = "/api/v1/leave-entries"
 CALENDAR: Final = "/api/v1/leave-calendar"
 NEW_YEAR: Final = date(2027, 1, 1)
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 3 passes its gate."""
-    attendance.switched_on(registry)
-    flag = FeatureFlagDefinition("module.leave", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 def asking(type_id: uuid.UUID, first: int, last: int | None = None, **more: Any) -> dict[str, Any]:

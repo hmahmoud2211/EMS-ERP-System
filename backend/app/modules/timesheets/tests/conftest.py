@@ -17,7 +17,7 @@ from app.modules.approvals.tests.support import Person, Staff
 from app.modules.calendar.tests.support import Agenda
 from app.modules.timesheets.routers.common import current_time
 from app.modules.timesheets.services import setup
-from app.modules.timesheets.tests.support import ALL_PERMISSIONS, MODULES, Office, switched_on
+from app.modules.timesheets.tests.support import ALL_PERMISSIONS, MODULES, Office
 from app.shared.registries import ModuleRegistry, get_registry
 from tests.support.access import Caller, GrantTable
 from tests.support.http import app_of, module_client
@@ -54,9 +54,7 @@ async def elsewhere(
 async def client(
     settings: Settings, db_session: AsyncSession, grants: GrantTable
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async with module_client(
-        settings, db_session, grants, *MODULES, extend=switched_on
-    ) as test_client:
+    async with module_client(settings, db_session, grants, *MODULES) as test_client:
         yield test_client
 
 

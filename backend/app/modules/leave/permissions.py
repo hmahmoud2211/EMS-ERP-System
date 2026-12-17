@@ -33,5 +33,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(DOCUMENTS_VIEW, sensitive=True),
 )
 
-# Off until the owner signs Phase 3 off (D-099).
-MODULE_FLAG: Final = FeatureFlagDefinition("module.leave", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.leave", default=True)

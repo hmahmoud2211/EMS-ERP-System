@@ -25,8 +25,6 @@ from app.modules.attendance.models import (
 )
 from app.modules.attendance.permissions import PERMISSIONS
 from app.modules.calendar.tests import support as calendar
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from tests.support.access import Caller
 
 MODULES: Final = (*calendar.MODULES, "attendance")
@@ -41,12 +39,6 @@ OWN_WORK_DAYS: Final = "/api/v1/me/work-days"
 SUNDAY: Final = date(2027, 3, 7)
 # Two days on, two nights on, and four days off.
 ROTA: Final = 8
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 3 passes its gate."""
-    flag = FeatureFlagDefinition("module.attendance", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 def day(number: int) -> date:

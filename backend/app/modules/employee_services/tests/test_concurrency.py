@@ -29,7 +29,7 @@ from app.modules.employee_services.permissions import FULFIL
 from app.modules.employee_services.schemas.orders import OrderComplete, OrderDecline
 from app.modules.employee_services.services.opening import OrderOpener
 from app.modules.employee_services.services.orders import OrderService
-from app.modules.employee_services.tests.support import MODULES, switched_on
+from app.modules.employee_services.tests.support import MODULES
 from app.shared.registries import ModuleRegistry
 from app.shared.services.outbox import Event
 from app.shared.services.scope import DataScope
@@ -96,7 +96,6 @@ class Race:
 async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
     """An approved request for a service, and two people who do what is asked for."""
     registry = build_registry(MODULES)
-    switched_on(registry)
     sessions = async_sessionmaker(db_engine, expire_on_commit=False, autoflush=False)
     factories = AccessFactories()
     async with sessions() as setup:

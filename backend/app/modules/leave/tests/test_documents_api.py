@@ -14,7 +14,7 @@ from app.core.config import Settings
 from app.modules.approvals.tests.support import Person
 from app.modules.documents.tests.support import MODULES as DOCUMENTS
 from app.modules.leave.permissions import DOCUMENTS_VIEW, REQUESTS_MANAGE, VIEW
-from app.modules.leave.tests.desk import ENTRIES, MODULES, REQUESTS, Desk, asking, switched_on
+from app.modules.leave.tests.desk import ENTRIES, MODULES, REQUESTS, Desk, asking
 from app.shared.models.audit import AuditEvent
 from tests.support.access import Caller, GrantTable
 from tests.support.api import error_code, field_errors
@@ -28,9 +28,7 @@ async def client(
 ) -> AsyncIterator[httpx.AsyncClient]:
     """With the module that files are opened through."""
     modules = (*DOCUMENTS, *(each for each in MODULES if each not in DOCUMENTS))
-    async with module_client(
-        settings, db_session, grants, *modules, extend=switched_on
-    ) as test_client:
+    async with module_client(settings, db_session, grants, *modules) as test_client:
         yield test_client
 
 

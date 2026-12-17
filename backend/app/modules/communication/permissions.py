@@ -22,5 +22,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(PUBLISH),
 )
 
-# Off until the owner signs Phase 3 off (D-099).
-MODULE_FLAG: Final = FeatureFlagDefinition("module.communication", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.communication", default=True)

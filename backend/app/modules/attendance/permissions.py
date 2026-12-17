@@ -25,7 +25,6 @@ PERMISSIONS: Final = (
     PermissionDefinition(POLICIES_MANAGE),
 )
 
-# Off until the owner signs Phase 3 off (D-099).
-MODULE_FLAG: Final = FeatureFlagDefinition("module.attendance", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.attendance", default=True)
 # Off until the organization turns it on, and tells its people (D-104).
 LOCATION_FLAG: Final = FeatureFlagDefinition("attendance.location_check", default=False)

@@ -20,7 +20,6 @@ from app.modules.calendar.tests.support import Agenda
 from app.modules.employee_services.models import EmployeeService, ServiceOrder
 from app.modules.employee_services.permissions import FULFIL, PERMISSIONS, VIEW
 from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import DataScope
 from tests.support.access import Caller
 from tests.support.files import stored_file
@@ -33,12 +32,6 @@ ORDERS: Final = "/api/v1/service-orders"
 OFFERED: Final = "/api/v1/me/employee-services"
 OWN_ORDERS: Final = "/api/v1/me/service-orders"
 REQUESTS: Final = "/api/v1/generic-requests"
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 3 passes its gate."""
-    flag = FeatureFlagDefinition("module.employee_services", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 class Offered(NamedTuple):

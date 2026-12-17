@@ -38,7 +38,7 @@ from app.modules.timesheets.services.reopening import reopen
 from app.modules.timesheets.services.setup import lock_employee, lock_setup
 from app.modules.timesheets.services.timesheet_settings import replace_settings
 from app.modules.timesheets.services.timesheets import TimesheetService
-from app.modules.timesheets.tests.support import MODULES, Office, switched_on, worked
+from app.modules.timesheets.tests.support import MODULES, Office, worked
 from app.shared.registries import ModuleRegistry
 from app.shared.services.scope import DataScope
 from tests.support.access import GrantTable
@@ -121,7 +121,6 @@ class Race:
 async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
     """Somebody who fills in a week, and who approves it."""
     registry = build_registry(MODULES)
-    switched_on(registry)
     sessions = async_sessionmaker(db_engine, expire_on_commit=False, autoflush=False)
     factories = AccessFactories()
     async with sessions() as setup:

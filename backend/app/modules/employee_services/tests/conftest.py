@@ -19,7 +19,6 @@ from app.modules.employee_services.tests.support import (
     ALL_PERMISSIONS,
     MODULES,
     Counter,
-    switched_on,
 )
 from app.shared.registries import get_registry
 from tests.support.access import Caller, GrantTable
@@ -57,9 +56,7 @@ async def elsewhere(
 async def client(
     settings: Settings, db_session: AsyncSession, grants: GrantTable
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async with module_client(
-        settings, db_session, grants, *MODULES, extend=switched_on
-    ) as test_client:
+    async with module_client(settings, db_session, grants, *MODULES) as test_client:
         yield test_client
 
 

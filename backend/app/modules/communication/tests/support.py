@@ -17,7 +17,6 @@ from app.modules.calendar.tests import support as calendar
 from app.modules.calendar.tests.support import Agenda
 from app.modules.communication.permissions import PERMISSIONS, PUBLISH, VIEW
 from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import DataScope
 from tests.support.access import Caller
 from tests.support.files import stored_file
@@ -28,12 +27,6 @@ ANNOUNCEMENTS: Final = "/api/v1/announcements"
 MANAGED: Final = f"{ANNOUNCEMENTS}/managed"
 ENGLISH: Final = {"title_en": "Synthetic news", "body_en": "It is only a test."}
 ARABIC: Final = {"title_ar": "خبر تجريبي", "body_ar": "هذا اختبار فقط."}
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 3 passes its gate."""
-    flag = FeatureFlagDefinition("module.communication", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 @dataclass
