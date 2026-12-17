@@ -13,6 +13,7 @@ export function ApprovalInboxList() {
   return (
     <DataList
       query={list.query}
+      sort={list.sort}
       header={
         <>
           <ApprovalLinks />

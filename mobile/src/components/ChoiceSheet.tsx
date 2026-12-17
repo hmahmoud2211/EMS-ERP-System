@@ -13,6 +13,8 @@ export interface SheetChoice<Key extends string> {
   title: string;
   subtitle?: string;
   icon?: AppIconName;
+  /** Marks what holds now, where the sheet changes something. */
+  selected?: boolean;
 }
 
 export interface ChoiceSheetProps<Key extends string> {

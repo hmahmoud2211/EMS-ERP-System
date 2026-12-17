@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 
 import { ROUTES } from '@/config/routes';
 import { useListSearch } from '@/hooks/useListSearch';
+import { useListSort } from '@/hooks/useListSort';
 import { useStatusFilter } from '@/hooks/useStatusFilter';
 
 import type { ApprovalStatus, RequestStatus, TaskStatus } from '../api/approvalsApi';
@@ -28,11 +29,17 @@ export function useMyRequests() {
 /** The decisions that wait for the user, the oldest first; or those made already. */
 export function useApprovalInbox() {
   const status = useStatusFilter<TaskStatus>(TASK_FILTERS, 'pending');
+  const { sort, filters } = useListSort([
+    { key: 'oldest', label: 'sort.oldest' },
+    { key: 'due', label: 'sort.due', sort: 'due_at' },
+    { key: 'newest', label: 'sort.newest', sort: '-created_at' },
+  ]);
   return {
+    sort,
     filter: status.filter,
     filtered: status.filtered,
     clear: status.clear,
-    query: approvalTasks.useList('', true, status.filters),
+    query: approvalTasks.useList('', true, { ...status.filters, ...filters }),
     open: (taskId: string) => router.push({ pathname: ROUTES.approvalTask, params: { taskId } }),
   };
 }

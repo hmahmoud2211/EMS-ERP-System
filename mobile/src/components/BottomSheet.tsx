@@ -5,6 +5,7 @@ import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-ha
 import Animated from 'react-native-reanimated';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 
+import { RowIconContext } from '@/hooks/rowIcon';
 import { NO_INSETS, ScreenInsetsContext } from '@/hooks/useScreenFrame';
 import { useSheetDrag } from '@/hooks/useSheetDrag';
 import { createStyles, useTheme } from '@/theme';
@@ -61,7 +62,10 @@ export function BottomSheet({ visible, onClose, title, children }: BottomSheetPr
               </GestureDetector>
               {/* Nothing of the screen behind lies over its ends. */}
               <ScreenInsetsContext value={NO_INSETS}>
-                <View style={styles.body}>{children}</View>
+                {/* Nor are its rows the records of a list that opened it. */}
+                <RowIconContext value={undefined}>
+                  <View style={styles.body}>{children}</View>
+                </RowIconContext>
               </ScreenInsetsContext>
             </GlassSurface>
           </Animated.View>

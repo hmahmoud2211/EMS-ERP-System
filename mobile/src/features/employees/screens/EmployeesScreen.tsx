@@ -16,6 +16,7 @@ export function EmployeesScreen() {
       query={screen.query}
       search={screen.search}
       searchLabel={screen.searchLabel}
+      sort={screen.sort}
       keyExtractor={(row) => row.id}
       renderItem={(row) => (
         <ListItem

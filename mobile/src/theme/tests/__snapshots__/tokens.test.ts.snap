@@ -172,8 +172,8 @@ exports[`design tokens keeps the light and dark colours 2`] = `
     "textInverse": "#080D17",
     "textPrimary": "#F8FAFC",
     "textSecondary": "#94A3B8",
-    "thumb": "#26334A",
-    "track": "#151E2F",
+    "thumb": "#2B3951",
+    "track": "#1C2739",
   },
   "status": {
     "accent": {

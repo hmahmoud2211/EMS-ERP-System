@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useListSearch } from '@/hooks/useListSearch';
+import { useListSort } from '@/hooks/useListSort';
 import { useStatusFilter } from '@/hooks/useStatusFilter';
 import { usePermissions } from '@/permissions';
 
@@ -21,6 +22,12 @@ export function useDocumentsScreen() {
   const allowed = can('documents.view');
   const search = useListSearch();
   const status = useStatusFilter<DocumentStatus>(DOCUMENT_FILTERS);
+  const { sort, filters } = useListSort([
+    { key: 'title', label: 'sort.recordTitle' },
+    { key: 'changed', label: 'sort.latestChange', sort: '-updated_at' },
+    { key: 'expiry', label: 'sort.expiry', sort: 'expires_on' },
+    { key: 'number', label: 'sort.number', sort: 'number' },
+  ]);
   const browsing = !search.filtered && !status.filtered;
   const place = folderId ? { folder_id: folderId } : { folder_id__isnull: true };
   const folder = folders.useOne(folderId, allowed);
@@ -39,7 +46,11 @@ export function useDocumentsScreen() {
       status.clear();
     },
     browsing,
-    query: documents.useList(search.term, allowed, browsing ? place : status.filters),
+    sort,
+    query: documents.useList(search.term, allowed, {
+      ...(browsing ? place : status.filters),
+      ...filters,
+    }),
     folder: folder.data,
     subfolders: inside.data ?? [],
     openDocument: (documentId: string) =>

@@ -4,7 +4,8 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useListSearch } from '@/hooks/useListSearch';
-import { joinDetails, useLocalizedName } from '@/localization';
+import { useListSort } from '@/hooks/useListSort';
+import { joinDetails, useLanguage, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import type { DirectoryEntry, EmployeeListItem, EmployeeStatus } from '../api/employeesApi';
@@ -30,7 +31,13 @@ export function useEmployeesScreen() {
   const hr = can('employees.view');
   const allowed = hr || can('employees.directory.view');
   const search = useListSearch();
-  const records = employees.useList(search.term, hr);
+  // Of the records only: the directory has one order, by name.
+  const { sort, filters } = useListSort([
+    { key: 'code', label: 'sort.code' },
+    { key: 'name', label: 'sort.name', sort: `full_name_${useLanguage()}` },
+    { key: 'joined', label: 'sort.joined', sort: '-joined_on' },
+  ]);
+  const records = employees.useList(search.term, hr, filters);
   const entries = directory.useList(search.term, allowed && !hr);
   const items = hr ? records.items : entries.items;
   const rows = useMemo(
@@ -54,6 +61,7 @@ export function useEmployeesScreen() {
   return {
     allowed,
     search,
+    sort: hr ? sort : undefined,
     searchLabel: t(hr ? 'employees.searchHr' : 'employees.search'),
     query: { ...(hr ? records : entries), items: rows },
     create: can('employees.create')

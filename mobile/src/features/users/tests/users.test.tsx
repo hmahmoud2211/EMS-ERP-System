@@ -48,6 +48,21 @@ describe('the users list', () => {
     expect(screen.getByRole('button', { name: 'New user' })).toBeOnTheScreen();
   });
 
+  it('sorts on the API, from the sheet that says the order now', async () => {
+    answerApi(apiRoutes({ 'get /users': page([ALICE, BOB]) }, { '/me/bootstrap': MANAGER }));
+    await startApp('/admin/users');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Sort by: Name' }));
+    expect(await screen.findByRole('button', { name: 'Name', selected: true })).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('button', { name: 'Latest sign-in' }));
+
+    await waitFor(() =>
+      expect(requestsTo('get', '/users').at(-1)?.params).toMatchObject({ sort: '-last_login_at' }),
+    );
+    expect(
+      await screen.findByRole('button', { name: 'Sort by: Latest sign-in' }),
+    ).toBeOnTheScreen();
+  });
+
   it('searches on the API once typing pauses, and clears the search', async () => {
     answerApi(
       apiRoutes(

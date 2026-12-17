@@ -89,6 +89,30 @@ describe('DataList rows', () => {
   });
 });
 
+describe('DataList order', () => {
+  const choice = { key: 'newest', label: 'sort.newest' } as const;
+  const sort = { choices: [choice], chosen: choice, choose: jest.fn() };
+  const button = () => screen.queryByRole('button', { name: 'Sort by: Newest first' });
+
+  it.each([
+    ['is offered for several records', { items: ROWS }, true],
+    ['stays while they load in a new one', { items: [], isPending: true }, true],
+    ['is left out for one record', { items: ROWS.slice(0, 1) }, false],
+    ['is left out for none', { items: [] }, false],
+  ])('%s', async (_, state, offered) => {
+    await renderList(queryIn(state), { sort });
+    expect(button() !== null).toBe(offered);
+  });
+
+  it('opens choices without the icon of the records', async () => {
+    await renderList(queryIn({ items: ROWS }), { sort, empty: { icon: 'domain' } });
+    await fireEvent.press(button()!);
+    expect(await screen.findByRole('button', { name: 'Newest first' })).toBeOnTheScreen();
+    const icons = screen.queryAllByText(glyphOf('domain'), { includeHiddenElements: true });
+    expect(icons).toHaveLength(ROWS.length);
+  });
+});
+
 describe('DataList states', () => {
   it('shows a skeleton while the first page loads', async () => {
     await renderList(queryIn({ isPending: true, fetchStatus: 'fetching' }));

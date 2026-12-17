@@ -1,18 +1,18 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, RefreshControl, View } from 'react-native';
+import { RefreshControl, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import type { DataListQuery } from '@/api';
 import type { ListSearch } from '@/hooks/useListSearch';
+import type { ListSort } from '@/hooks/useListSort';
 import { RowIconContext } from '@/hooks/rowIcon';
 import { useListFrame } from '@/hooks/useScreenFrame';
 import { createStyles, useTheme } from '@/theme';
 
-import { AppButton } from './AppButton';
-import { AppText } from './AppText';
 import { ListCard, ListGap } from './ListCard';
-import { ListCount } from './ListCount';
+import { ListFooter } from './ListFooter';
+import { ListSummary } from './ListSummary';
 import { SearchBar } from './SearchBar';
 import { EmptyState, type EmptyStateProps } from './states/EmptyState';
 import { ErrorState } from './states/ErrorState';
@@ -29,6 +29,8 @@ export interface DataListProps<Item> {
   search?: ListSearch;
   /** The search box's placeholder and accessible name, such as "Search users". */
   searchLabel?: string;
+  /** The order the API answers in, and its other ones (`useListSort`). */
+  sort?: ListSort;
   /** What an empty list says, and the icon of its records, which a row without its own shows too;
    * `filtered` switches to "no results" with a Clear action. */
   empty?: EmptyStateProps;
@@ -50,6 +52,7 @@ export function DataList<Item>({
   header,
   search,
   searchLabel,
+  sort,
   empty,
   filtered = search?.filtered ?? false,
   onClearFilters = search?.clear,
@@ -66,7 +69,10 @@ export function DataList<Item>({
     }
   };
   const retry = () => void query.refetch();
-  const total = query.items.length > 0 ? query.total : null;
+  const found = query.items.length;
+  const total = (found > 0 && query.total) || null;
+  // One record, or none, has no order; while the rows load in a new one, the choice stays.
+  const order = found > 1 || query.isPending ? sort : undefined;
   const placeholder =
     query.isPending && query.fetchStatus === 'paused' ? (
       <OfflineState />
@@ -82,18 +88,6 @@ export function DataList<Item>({
     ) : (
       <EmptyState {...empty} />
     );
-  const footer = query.isFetchingNextPage ? (
-    <ActivityIndicator color={colors.primary} accessibilityLabel={t('app.loading')} />
-  ) : query.isFetchNextPageError ? (
-    <View style={styles.footer}>
-      <AppText tone="secondary">{t('states.loadMoreFailed')}</AppText>
-      <AppButton
-        label={t('actions.retry')}
-        onPress={() => void query.fetchNextPage()}
-        variant="tertiary"
-      />
-    </View>
-  ) : undefined;
   return (
     <RowIconContext value={empty?.icon}>
       <Animated.FlatList
@@ -102,7 +96,7 @@ export function DataList<Item>({
         renderItem={({ item }) => <ListCard>{renderItem(item)}</ListCard>}
         keyExtractor={keyExtractor}
         ListHeaderComponent={
-          search || header || total ? (
+          search || header || total || order ? (
             <View style={styles.header}>
               {search && (
                 <SearchBar
@@ -112,12 +106,12 @@ export function DataList<Item>({
                 />
               )}
               {header}
-              {total ? <ListCount total={total} filtered={filtered} /> : null}
+              {(total || order) && <ListSummary total={total} filtered={filtered} sort={order} />}
             </View>
           ) : undefined
         }
         ListEmptyComponent={placeholder}
-        ListFooterComponent={footer}
+        ListFooterComponent={<ListFooter query={query} />}
         ItemSeparatorComponent={ListGap}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
@@ -142,6 +136,5 @@ export function DataList<Item>({
 
 const useStyles = createStyles(({ spacing }) => ({
   content: { flexGrow: 1 },
-  footer: { alignItems: 'center', padding: spacing.md, gap: spacing.xs },
   header: { gap: spacing.md, paddingBottom: spacing.md },
 }));

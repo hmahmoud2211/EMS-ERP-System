@@ -138,6 +138,7 @@ export const APP_ICONS = [
   'shield-key-outline',
   'shield-off-outline',
   'sitemap-outline',
+  'sort-variant',
   'star-outline',
   'swap-horizontal',
   'sync',

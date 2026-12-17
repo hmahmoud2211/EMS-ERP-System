@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/config/routes';
 import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
 import { useListSearch } from '@/hooks/useListSearch';
+import { useListSort } from '@/hooks/useListSort';
 import { useStatusFilter } from '@/hooks/useStatusFilter';
 import { joinDetails, useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
@@ -22,10 +23,16 @@ export function useJournalEntriesScreen() {
   const allowed = can('finance.journal_entries.view');
   const search = useListSearch();
   const status = useStatusFilter(STATUSES);
+  const { sort, filters } = useListSort([
+    { key: 'newest', label: 'sort.newest' },
+    { key: 'oldest', label: 'sort.oldest', sort: 'entry_date,created_at' },
+    { key: 'number', label: 'sort.number', sort: 'number' },
+  ]);
   return {
     allowed,
     search,
-    query: entries.useList(search.term, allowed, status.filters),
+    sort,
+    query: entries.useList(search.term, allowed, { ...status.filters, ...filters }),
     filter: status.filter,
     filtered: search.filtered || status.filtered,
     onClearFilters: () => {

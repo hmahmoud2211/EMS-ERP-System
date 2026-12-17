@@ -66,6 +66,7 @@ export const palette = {
   ink850: '#151E2F',
   ink800: '#1C2739',
   ink700: '#26334A',
+  ink650: '#2B3951',
   ink500: '#667892',
   ink450: '#5B6B83',
   ink300: '#94A3B8',

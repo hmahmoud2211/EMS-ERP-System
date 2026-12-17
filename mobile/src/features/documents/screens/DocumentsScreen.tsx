@@ -24,6 +24,7 @@ export function DocumentsScreen() {
       query={screen.query}
       search={screen.search}
       searchLabel={t('documents.search')}
+      sort={screen.sort}
       filtered={screen.filtered}
       onClearFilters={screen.clear}
       header={

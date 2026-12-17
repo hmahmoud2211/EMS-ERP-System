@@ -130,6 +130,20 @@
       }
     }
   },
+  "sort": {
+    "title": "Sort by",
+    "name": "Name",
+    "recordTitle": "Title",
+    "code": "Employee code",
+    "newest": "Newest first",
+    "oldest": "Oldest first",
+    "number": "Number",
+    "latestChange": "Latest change",
+    "expiry": "Expires soonest",
+    "due": "Due soonest",
+    "latestSignIn": "Latest sign-in",
+    "joined": "Joined latest"
+  },
   "states": {
     "errorTitle": "Something went wrong",
     "offlineTitle": "You're offline",
