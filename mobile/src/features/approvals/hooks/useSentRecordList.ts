@@ -64,6 +64,8 @@ export function useSentRecordList<Item extends SentRecordItem>(
     allowed,
     tabs: { tabs, value: view ?? 'mine', onChange: setView },
     search,
+    // One's own all carry the same name.
+    searchLabel: t(own ? 'approvals.searchMine' : 'approvals.records.search'),
     query: list.useList(search.term, allowed, status.filters),
     filter: status.filter,
     filtered: search.filtered || status.filtered,

@@ -147,9 +147,16 @@ describe('one order', () => {
     expect(fact('Requested by')).toHaveTextContent(/Dana/);
     expect(fact('Done by')).toHaveTextContent(/Human resources/);
     expect(fact('Being done by')).toHaveTextContent(/Nobody yet/);
-    expect(fact('To be done by')).toHaveTextContent(/Due 18 Dec 2026/);
+    expect(fact('To be done by')).toHaveTextContent('To be done by18 Dec 2026');
     expect(screen.queryByText('Closed')).toBeNull();
     expect(actions()).toEqual(["I'll do it", 'It is done', 'Decline']);
+  });
+
+  it('says when its day has passed, until it is done', async () => {
+    const late = order({ due_on: '2026-12-15' });
+    answerApi(ordersApi({ [`get ${ONE}`]: ok(late) }));
+    await startApp('/employee-services/orders/o-1');
+    expect(await screen.findByText('Late: due 15 Dec 2026')).toBeOnTheScreen();
   });
 
   it('is taken at the version shown', async () => {

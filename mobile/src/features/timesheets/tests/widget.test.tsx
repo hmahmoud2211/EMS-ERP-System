@@ -39,7 +39,7 @@ it('Home adds up one’s own week, and opens the timesheets', async () => {
 it('Home shows a week with nothing in it yet', async () => {
   answerApi(home({ [THIS_WEEK]: ok(ownWeek()) }));
   await startApp('/home');
-  expect(await screen.findByText('0 min in all')).toBeOnTheScreen();
+  expect(await screen.findByText('Nothing yet')).toBeOnTheScreen();
   expect(screen.queryByLabelText(/^Status: (Draft|Returned)/)).toBeNull();
 });
 

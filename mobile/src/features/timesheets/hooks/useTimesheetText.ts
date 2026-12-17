@@ -24,6 +24,11 @@ export function useTimesheetText() {
           start: format.calendarDate(startsOn),
           end: format.calendarDate(endsOn),
         }),
+      /** What the hours of a week add up to. */
+      total: (minutes: number) =>
+        minutes === 0
+          ? t('timesheets.days.none')
+          : t('timesheets.week.total', { duration: format.duration(minutes) }),
       employee: (employee: Person) => name(employee.full_name_en, employee.full_name_ar),
       /** An activity or a cost center. */
       named: (record: Named) => name(record.name_en, record.name_ar),

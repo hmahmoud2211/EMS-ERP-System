@@ -77,7 +77,7 @@ describe("one's own week", () => {
     answerApi(weekApi());
     const router = await startApp('/work');
     await press('Timesheets');
-    expect(await screen.findByText('0 min in all')).toBeOnTheScreen();
+    expect(await screen.findByText('Nothing yet')).toBeOnTheScreen();
     await press('Add time');
     await waitFor(() => expect(router.getPathname()).toBe(`${HERE}/entries/new`));
     // Today is chosen already, and the days to come can't be.
@@ -174,7 +174,7 @@ describe("one's own week", () => {
 
   it.each([
     ['of another one that is over', `get ${WEEK_BEFORE}`, '7 h 30 min in all'],
-    ['it is, read by its first day', `get ${WEEK}`, '0 min in all'],
+    ['it is, read by its first day', `get ${WEEK}`, 'Nothing yet'],
   ])('shows on the module’s page only what was saved %s', async (_, path, shown) => {
     // After the save nothing can be read again: what is shown is what the answer said.
     const refused = { status: 400, data: envelope('bad_request') };
@@ -477,7 +477,7 @@ describe('without a network', () => {
     await press('The week before');
     expect(await screen.findByText('6 Dec 2026 – 12 Dec 2026')).toBeOnTheScreen();
     expect(await button('Add time on Sun, 6 Dec 2026')).toBeOnTheScreen();
-    expect(screen.getByText('0 min in all')).toBeOnTheScreen();
+    expect(screen.getByText('Nothing yet')).toBeOnTheScreen();
   });
 
   it('does the same while only the API is out of reach', async () => {

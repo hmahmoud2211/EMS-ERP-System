@@ -1,5 +1,3 @@
-import { useTranslation } from 'react-i18next';
-
 import {
   type AppIconName,
   AppTabs,
@@ -30,13 +28,11 @@ export function SentRecordList<Item extends SentRecordItem>({
   empty,
   ...options
 }: SentRecordListProps<Item>) {
-  const { t } = useTranslation();
   const { tabs, filter, row, ...list } = useSentRecordList(options);
   return (
     <ListScreen
       {...list}
       title={title}
-      searchLabel={t('approvals.records.search')}
       header={
         <>
           {tabs.tabs.length > 1 && <AppTabs {...tabs} />}

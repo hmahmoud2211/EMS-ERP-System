@@ -41,7 +41,7 @@ export function OrderCard({ order }: OrderCardProps) {
       {due_on && (
         <DetailRow
           label={t('employeeServices.fields.dueOn')}
-          value={text.due(order) ?? format.calendarDate(due_on)}
+          value={text.dueOn({ status: order.status, due_on })}
         />
       )}
       {closed_at && (

@@ -232,7 +232,9 @@ describe('the list', () => {
       /20 Dec 2026 – 22 Dec 2026 · from midday · until midday · 2.5 days/,
     );
     expect(requestsTo('get', '/leave-requests')).toHaveLength(0);
+    expect(screen.getByLabelText('Search by number')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('tab', { name: "Everyone's" }));
+    expect(screen.getByLabelText('Search by name or number')).toBeOnTheScreen();
     expect(await button(/^Sara \(synthetic\)/)).toHaveTextContent(
       /Annual · 20 Dec 2026.*LV-2026-0002 · entered by HR/,
     );

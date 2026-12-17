@@ -41,6 +41,11 @@ export function useServiceText() {
         const date = format.calendarDate(order.due_on);
         return t(isLate(order, today) ? 'employeeServices.late' : 'employeeServices.due', { date });
       },
+      /** The same beside "To be done by", which says the rest. */
+      dueOn: (order: Dated & { due_on: string }): string => {
+        const date = format.calendarDate(order.due_on);
+        return isLate(order, today) ? t('employeeServices.late', { date }) : date;
+      },
     }),
     [t, format, name, label, today],
   );
