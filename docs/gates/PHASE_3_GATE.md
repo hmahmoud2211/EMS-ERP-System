@@ -1,6 +1,6 @@
 # Phase 3 Gate Report: HR and Employee Services
 
-> **Status:** **Waiting for the owner's sign-off.** Every acceptance criterion in DEVELOPMENT_ROADMAP §6 is met, with the evidence below. The five Phase 3 modules stay off by default, and Phase 4 doesn't start, until the owner signs off (§7).
+> **Status:** **Signed off by the owner on 2026-12-17 (§7).** Every acceptance criterion in DEVELOPMENT_ROADMAP §6 is met, with the evidence below. The five Phase 3 modules are on by default, and Phase 4 has started. The open items in §6 stay open.
 > **Date:** 2026-12-17 · **Item:** P3-14, on branch `chore/phase-3-gate`
 > **Related:** [DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md) §6 · [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md) · [BUSINESS_WORKFLOWS.md](../BUSINESS_WORKFLOWS.md) §5 · [SECURITY.md](../SECURITY.md) · [DECISIONS.md](../DECISIONS.md) D-099 to D-113
 > **Data:** every person, number, and account shown here is synthetic and labelled as such.
@@ -239,6 +239,8 @@ None of these blocks the gate's criteria. Each has an answer built in today, nam
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
-| Owner | | | **Pending** |
+| Owner | The owner | 2026-12-17 | Signed off; Phase 4 may start |
 
-Signing off means three things: Phase 3 is accepted, its five modules (`attendance`, `leave`, `timesheets`, `employee_services`, and `communication`) are switched on by default, and Phase 4 may start.
+The owner had been told that Phase 4 can't start until they approve Phase 3, and answered "and continue in phase 4".
+
+Signing off meant three things: Phase 3 is accepted, its five modules (`attendance`, `leave`, `timesheets`, `employee_services`, and `communication`) are switched on by default (they were off until their phase passed, MODULE_REGISTRY §5), and Phase 4 may start. None of the questions in §6 was answered with it, so today's answers stay.

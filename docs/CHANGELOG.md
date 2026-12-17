@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: Phase 3 signed off
+
+- The owner signed off Phase 3 ([gates/PHASE_3_GATE.md](gates/PHASE_3_GATE.md) §7). The gate report's open items (§6) stay open.
+- **Switched on by default:** attendance, leave, timesheets, employee services, and announcements. An organization can still switch each one off, and a choice already stored for a flag stays. The location at check-in stays off.
+- **Fixed:** a phone in development no longer loses the API when the Wi-Fi gives the Mac another address (D-120).
+
 ## 2026-12-17: the redesign of the app
 
 On branch `feature/premium-redesign` (D-114 to D-119). Only the app changed: no API, no permission, and no database.

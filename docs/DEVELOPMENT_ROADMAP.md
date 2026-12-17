@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 signed off 2026-12-16 ([gate report](gates/PHASE_2_GATE.md)). Phase 3 is in progress.
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 signed off 2026-12-16 ([gate report](gates/PHASE_2_GATE.md)). Phase 3 signed off 2026-12-17 ([gate report](gates/PHASE_3_GATE.md)). Phase 4 is in progress.
 > **Source:** Requirements §36, adjusted for the engineering rules: the web app is deferred (D-012) and the backend is FastAPI (D-011).
 > **Gate rule:** No phase starts until the previous phase meets its acceptance criteria **and** the owner has signed it off (requirements §38 rule 22). Unfinished or unvalidated modules stay behind feature flags (MODULE_REGISTRY §5).
 
@@ -159,7 +159,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P3-11 | Must | Timesheet screens: the week, a day's entries, history, and drafts offline. **Done** (D-110) |
 | P3-12 | Should | Employee services and announcements, API and screens: the self-service hub, document, equipment, and IT requests with their fulfilment, request types for an audience, announcements to the organization or a department, and the HR widgets on Home. **Done** (D-111) |
 | P3-13 | Should | Importing employees from a file, checked before anything is written (Q-013). **Done** (D-112) |
-| P3-14 | Must | Phase gate: Workflow D part 1 end to end, the full suites, screenshots (EN/AR × light/dark), docs. **Done**, waits for the sign-off ([gate report](gates/PHASE_3_GATE.md)) |
+| P3-14 | Must | Phase gate: Workflow D part 1 end to end, the full suites, screenshots (EN/AR × light/dark), docs. **Done** ([gate report](gates/PHASE_3_GATE.md)); signed off 2026-12-17. |
 
 **Phase 3 acceptance criteria**
 
@@ -170,15 +170,44 @@ Each module gets its API first and its screens next, so it can be tried before t
 - [x] Timesheet approval runs through the engine.
 - [x] Sensitive HR fields are masked without the permission (tested).
 - [x] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs.
-- [ ] The owner has signed off.
+- [x] The owner has signed off. *The owner signed off Phase 3 on 2026-12-17.*
 
 **Not in this phase:** salaries and payslips (payroll, Phase 7), assigned assets (Phase 8), project and task links on timesheets (Phase 5), expenses and salary advances (Phase 7), biometric attendance devices (Q-019), and direct messages and discussions (Phase 9).
 
-## 7. Phases 4–11: Scope and Acceptance Criteria
+## 7. Phase 4: CRM, Sales, Tenders, and Contracts (prioritized backlog)
+
+| # | Priority | Item |
+|---|---|---|
+| P4-01 | Must | Customers, API: companies and individuals with their segment and account manager, contacts, how satisfied they are, and the partner the ledger knows them by. A customer entered twice is refused. A narrow grant reaches the customers of the people in it |
+| P4-02 | Must | Leads and opportunities, API: lead sources, leads and their qualification, configurable stages that are mapped to won or lost, probability, value, and expected closing, the reasons for losing, and activities (calls, meetings, follow-ups) with reminders |
+| P4-03 | Must | Documents of a record: library documents linked to customers and opportunities, and later to tenders and contracts, with their versions, approval, and confidentiality (`document_links`, deferred from P2-06) |
+| P4-04 | Must | CRM screens: customers with their contacts and history, leads, the pipeline as a board, a list, and a calendar, activities, and the setup of stages, sources, reasons, and segments |
+| P4-05 | Must | Quotations, API: the bill of quantities in sections, cost kinds, margin, and discount, immutable revisions, approval through the engine (SoD-07), and the customer's answer |
+| P4-06 | Must | The quotation as a PDF: branded, in Arabic and English (WeasyPrint, R-006), and kept with its revision |
+| P4-07 | Must | Quotation screens: the list, the builder section by section, revisions side by side, the PDF, and the approval |
+| P4-08 | Must | Tenders, API and screens: RFQs, RFPs, and public and private tenders, deadlines with reminders, documents, technical and commercial offers, submission, and award |
+| P4-09 | Must | Contracts, API: conversion of an accepted quotation or an awarded tender, once; approval; milestones, advance payment, retention, guarantees and warranty with reminders; amendments and variation orders (Workflow G, steps 1 to 5 and 7) |
+| P4-10 | Must | Contract screens |
+| P4-11 | Should | Importing customers and their contacts from a file (Q-013), and the sales figures on Home |
+| P4-12 | Must | Phase gate: Workflow A, steps 1 to 7, end to end, the full suites, screenshots (EN/AR × light/dark), docs, and the review of the web admin app (Q-017) |
+
+**Phase 4 acceptance criteria**
+
+- [ ] Pipeline stages are configurable, and each is mapped to open, won, or lost.
+- [ ] An approved quotation revision can't change, and a new revision keeps the history.
+- [ ] The bilingual, branded quotation PDF renders Arabic correctly (R-006).
+- [ ] A quotation becomes one contract at most, only once it is approved and accepted, and the contract is approved too (Workflow A, steps 1 to 7).
+- [ ] Costs and margins are shown only with their permission (tested), and never in a customer's document.
+- [ ] Whoever prepared a quotation can't approve it (SoD-07, tested).
+- [ ] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs.
+- [ ] The owner has signed off.
+
+**Not in this phase:** projects and their budgets (Phase 5), the product catalogue behind a bill of quantities (Phase 6; until then a line is described by hand), customer invoices and payments (Phase 7), installed assets, service tickets, and maintenance history of a customer (Phase 8), and the customer portal (Phase 9). No tax rate is proposed: whoever prepares a quotation enters it (Q-004).
+
+## 8. Phases 5–11: Scope and Acceptance Criteria
 
 | Phase | Acceptance criteria (in addition to the module definition of done for every module) |
 |---|---|
-| **4 CRM / sales** | Pipeline stages are configurable and mapped to won or lost. Approved quotation revisions are immutable, and a new revision preserves the history. The bilingual branded quotation PDF renders Arabic correctly (WeasyPrint verified, R-006). Quotation → contract conversion is unique and approval-gated (Workflow A steps 1–7). |
 | **5 Projects** | Contract → project → budget → milestones works (A8–A10). Variations follow Workflow G. Budget vs committed vs actual reconciles (ACCOUNTING_RULES §6). Offline site reports with photos sync, with conflict handling. Engineering-document approvals are versioned. |
 | **6 Procurement / inventory** | Workflow B through goods receipt, and Workflow C, pass. Duplicate supplier invoices are blocked. Negative stock is blocked unless an audited exception exists. Quants equal the sum of moves after concurrent tests. Barcode scanning works on the device. |
 | **7 Finance / payroll** | Workflows A, B, D, and F complete through payment. The trial balance is always zero. Period locks and reversals work. Payroll SoD-04 is enforced. Payroll and tax rules are **validated by a specialist** before any non-test use (Q-004). E-invoicing stays off until it is authorized. The accountant signs off on the reports. |
@@ -187,7 +216,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | **10 AI and BI** | Every KPI has a documented formula and a drill-down to its records. Reports respect permissions. The AI assistant answers only through permission-aware read-only tools, cites its records, makes no external calls unless authorized, and the ERP works fully with AI disabled. Forecasts are shown only when enough data exists, and are labelled. |
 | **11 Production readiness** | Workflows A–G are re-verified end to end. Performance tests at 10× A-004 pass. The security review is done (the owner may commission a penetration test, Q-024). The backup → restore procedure has been **executed and timed** against the RPO/RTO targets (Q-008). DEPLOYMENT.md, the user guide, and the admin guide are written. Android has been verified (D-020). User acceptance testing has been signed off. |
 
-## 8. Ongoing Work in Every Phase
+## 9. Ongoing Work in Every Phase
 
 | Area | What happens each phase |
 |---|---|
