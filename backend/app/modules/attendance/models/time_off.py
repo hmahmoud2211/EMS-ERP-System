@@ -29,6 +29,7 @@ class TimeOff(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
     source_id: Mapped[uuid.UUID]
 
     __table_args__ = (
+        UniqueConstraint("organization_id", "id"),
         same_organization("employee_id", "employees"),
         UniqueConstraint("organization_id", "employee_id", "work_date", "part"),
         Index(None, "organization_id", "source_type", "source_id"),

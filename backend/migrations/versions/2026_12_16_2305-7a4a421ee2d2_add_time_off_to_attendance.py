@@ -18,8 +18,8 @@ down_revision: str | Sequence[str] | None = "19f89c6181e0"
 branch_labels: str | Sequence[str] | None = None
 depends_on: str | Sequence[str] | None = None
 
-_STATUS = op.f("ck_attendance_records_status")
-_TIME_OFF = op.f("ck_attendance_records_time_off")
+_STATUS = "ck_attendance_records_status"
+_TIME_OFF = "ck_attendance_records_time_off"
 _BEFORE = "status IN ('open', 'present', 'incomplete', 'absent', 'off')"
 _AFTER = "status IN ('open', 'present', 'incomplete', 'absent', 'on_leave', 'off')"
 
@@ -61,6 +61,9 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_attendance_time_off")),
         sa.UniqueConstraint(
+            "organization_id", "id", name=op.f("uq_attendance_time_off_organization_id_id")
+        ),
+        sa.UniqueConstraint(
             "organization_id",
             "employee_id",
             "work_date",
@@ -76,18 +79,18 @@ def upgrade() -> None:
     )
     op.add_column("attendance_records", sa.Column("time_off", sa.String(length=20), nullable=True))
     op.create_check_constraint(
-        _TIME_OFF, "attendance_records", "time_off IN ('full', 'morning', 'afternoon')"
+        op.f(_TIME_OFF), "attendance_records", "time_off IN ('full', 'morning', 'afternoon')"
     )
-    op.drop_constraint(_STATUS, "attendance_records", type_="check")
-    op.create_check_constraint(_STATUS, "attendance_records", _AFTER)
+    op.drop_constraint(op.f(_STATUS), "attendance_records", type_="check")
+    op.create_check_constraint(op.f(_STATUS), "attendance_records", _AFTER)
 
 
 def downgrade() -> None:
     # What they had worked out to without it: nothing to work, and nothing worked.
     op.execute("UPDATE attendance_records SET status = 'off' WHERE status = 'on_leave'")
-    op.drop_constraint(_STATUS, "attendance_records", type_="check")
-    op.create_check_constraint(_STATUS, "attendance_records", _BEFORE)
-    op.drop_constraint(_TIME_OFF, "attendance_records", type_="check")
+    op.drop_constraint(op.f(_STATUS), "attendance_records", type_="check")
+    op.create_check_constraint(op.f(_STATUS), "attendance_records", _BEFORE)
+    op.drop_constraint(op.f(_TIME_OFF), "attendance_records", type_="check")
     op.drop_column("attendance_records", "time_off")
     op.drop_index(
         op.f("ix_attendance_time_off_organization_id_source_type_source_id"),
