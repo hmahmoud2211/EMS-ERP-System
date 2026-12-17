@@ -130,3 +130,16 @@ def test_leave_of_a_completed_year_comes_off_what_was_left_of_it() -> None:
 
 def test_nothing_is_after_leave_that_nobody_takes() -> None:
     assert account(rule(24)).course(date(2027, 12, 31)).lowest_from(date(2027, 1, 1)) == D(0)
+
+
+def test_how_low_the_balance_once_was_no_longer_matters() -> None:
+    """Short in March, and made up for since: leave in June is fine."""
+    mine = account(
+        rule(0, accrual=YEARLY),
+        opening=3,
+        taken={date(2027, 3, 1): D(-5)},
+        adjusted={date(2027, 4, 1): D(10)},
+    )
+    course = mine.course(date(2027, 12, 31), {date(2027, 6, 1): D(-2)})
+    assert course.after_leave == {date(2027, 3, 1): D(-2), date(2027, 6, 1): D(6)}
+    assert course.lowest_from(date(2027, 6, 1)) == D(6)

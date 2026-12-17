@@ -73,6 +73,18 @@ async def test_a_balance_is_the_sum_of_its_ledger(
     assert await desk.workforce.session.scalar(statement) == D("16.50")
 
 
+async def test_leave_asked_for_next_year_waits_in_next_years_balance(
+    desk: Desk, person: Person, approver: Person
+) -> None:
+    """One working day of it is still of this year."""
+    annual = await desk.annual(12)
+    last, first = date(2027, 12, 30), date(2028, 1, 3)
+    body = asking(annual, 0) | {"starts_on": str(last), "ends_on": str(first)}
+    assert (await desk.asked(person, body))["days"] == "3.00"
+    figures = await desk.figures(person, annual)
+    assert (figures["pending"], figures["balance"]) == ("1.00", "12.00")
+
+
 async def test_what_is_still_to_expire_is_named(
     desk: Desk, person: Person, approver: Person
 ) -> None:

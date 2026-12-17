@@ -46,6 +46,15 @@ async def test_what_is_settled_stays_settled(desk: Desk, person: Person) -> None
     assert await desk.settle() == 0
 
 
+async def test_a_clock_that_goes_back_takes_nothing_away(desk: Desk, person: Person) -> None:
+    """As when the organization's timezone changes: it is the day before they were given again."""
+    annual = await desk.leave_type()
+    await desk.policy(annual, 12, accrual=LeaveAccrual.MONTHLY)
+    await desk.settle()
+    assert await desk.settle(at("-8 10:00")) == 0  # 27 February
+    assert len((await desk.ledger(person, annual))["accrual"]) == 2
+
+
 async def test_a_job_that_was_off_for_months_makes_up_for_them(desk: Desk, person: Person) -> None:
     monthly = await desk.leave_type()
     await desk.policy(monthly, 12, accrual=LeaveAccrual.MONTHLY)

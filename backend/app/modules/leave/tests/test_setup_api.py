@@ -215,6 +215,16 @@ async def test_a_policy_of_this_year_can_still_change(
     assert (await desk.get(OWN_BALANCES, person))["balances"] == []
 
 
+async def test_new_steps_alone_are_a_new_version(desk: Desk, hr: Caller) -> None:
+    """Whoever read the policy before them doesn't overwrite them unseen."""
+    await desk.annual(12)
+    [policy] = (await desk.get(POLICIES, hr))["items"]
+    steps = [{"after_months": 0, "days": "20"}]
+    response = await changed(desk, hr, policy["id"], steps=steps)
+    assert response.status_code == 200, response.text
+    assert response.json()["version"] == policy["version"] + 1
+
+
 async def test_what_past_balances_were_counted_by_stays(desk: Desk, hr: Caller) -> None:
     annual = await desk.leave_type()
     old = await desk.policy(annual, starts_on=LAST_YEAR)

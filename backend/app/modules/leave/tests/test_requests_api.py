@@ -178,6 +178,19 @@ async def test_the_balance_is_looked_at_again_as_leave_is_approved(
     assert (await desk.decide(approver, "return")).status_code == 200
 
 
+async def test_what_was_asked_in_time_can_be_approved_late(
+    desk: Desk, person: Person, approver: Person
+) -> None:
+    """Five days' notice were given. The approver took four of them."""
+    annual = await desk.annual(notice_days=5)
+    leave = await desk.asked(person, asking(annual, 7))
+    desk.now = at("4 10:00")
+    too_soon = await desk.post(REQUESTS, person, asking(annual, 8))
+    assert error_code(too_soon) == (409, "leave.too_soon")
+    assert (await desk.decide(approver)).status_code == 200
+    assert (await desk.read(person, leave))["status"] == "approved"
+
+
 async def test_days_are_counted_again_as_leave_is_approved(
     desk: Desk, person: Person, approver: Person
 ) -> None:

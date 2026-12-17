@@ -30,7 +30,8 @@ async def told(desk: Desk, registry: ModuleRegistry, leave_id: str, kind: str) -
 
 @pytest.fixture
 async def manager(workforce: Workforce) -> Person:
-    return await workforce.person()
+    """With a manager of their own, whom nobody tells."""
+    return await workforce.person(manager=await workforce.person())
 
 
 @pytest.fixture
