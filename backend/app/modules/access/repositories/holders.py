@@ -77,19 +77,38 @@ async def permission_holders(
     It leaves out the `employee` role, which every employee holds without an assignment, and the
     administrators of other organizations whose grant reaches every one.
     """
-    statement = (
+    statement = _assigned(organization_id, permission).where(
+        RolePermission.data_scope.in_((DataScope.ORGANIZATION, DataScope.ALL)),
+        RoleAssignment.scope_type == AssignmentScope.ORGANIZATION,
+    )
+    return list((await session.execute(statement)).scalars())
+
+
+async def permission_holders_among(
+    session: AsyncSession,
+    organization_id: uuid.UUID,
+    permission: str,
+    user_ids: Collection[uuid.UUID],
+) -> list[uuid.UUID]:
+    """Those of the accounts who hold the permission there through an assignment, over whatever it
+    reaches: who to tell in a department, for one (D-111)."""
+    if not user_ids:
+        return []
+    statement = _assigned(organization_id, permission).where(RoleAssignment.user_id.in_(user_ids))
+    return list((await session.execute(statement)).scalars())
+
+
+def _assigned(organization_id: uuid.UUID, permission: str) -> Select[uuid.UUID]:
+    return (
         select(RoleAssignment.user_id)
         .join(RolePermission, RolePermission.role_id == RoleAssignment.role_id)
         .join(Permission, Permission.id == RolePermission.permission_id)
         .where(
             Permission.code == permission,
             Permission.deprecated_at.is_(None),
-            RolePermission.data_scope.in_((DataScope.ORGANIZATION, DataScope.ALL)),
             RoleAssignment.organization_id == organization_id,
-            RoleAssignment.scope_type == AssignmentScope.ORGANIZATION,
             active(),
         )
         .distinct()
         .order_by(RoleAssignment.user_id)
     )
-    return list((await session.execute(statement)).scalars())

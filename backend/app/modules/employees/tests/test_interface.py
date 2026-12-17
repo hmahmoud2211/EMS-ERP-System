@@ -10,6 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.employees.interface import (
     EmployeeName,
     Placement,
+    accounts_in,
     employed_from,
     employee_names,
     employees_in,
@@ -20,7 +21,7 @@ from app.modules.employees.interface import (
 )
 from app.modules.employees.models import Employee
 from app.modules.employees.repositories.employees import MAX_CHAIN_DEPTH
-from app.modules.employees.tests.api import set_status
+from app.modules.employees.tests.api import linked, set_status
 from app.modules.employees.tests.conftest import Chain
 from app.modules.employees.tests.factories import JOINED_ON, StaffFactories, StaffRecords
 from app.modules.organizations.interface import Department
@@ -117,6 +118,28 @@ async def test_who_has_not_left_by_a_day(
     await set_status(db_session, org_a.employee_id, "left", left_on=JOINED_ON)
     assert await employed(org_a.organization_id, 0)
     assert not await employed(org_a.organization_id, 1)
+
+
+async def test_the_accounts_of_those_who_work_in_a_department(
+    db_session: AsyncSession, factories: StaffFactories, org_a: StaffRecords, org_b: StaffRecords
+) -> None:
+    """Or in one under it: current employees who can sign in (D-111)."""
+    top = await db_session.get_one(Department, org_a.department_id)
+    under = await factories.departments.create(db_session, parent=top)
+    beside = await factories.departments.create(
+        db_session, organization_id=org_a.organization_id, branch_id=org_a.branch_id
+    )
+    paths = (top.path, under.path)
+
+    async def account(records: StaffRecords = org_a, **employee: object) -> uuid.UUID:
+        created = await factories.employees.placed_in(db_session, records, **employee)
+        return (await linked(db_session, created.id, records.organization_id)).user_id
+
+    in_top, in_under = await account(), await account(department_id=under.id)
+    in_beside, _ = await account(department_id=beside.id), await account(org_b)
+    await account(status="left", left_on=JOINED_ON)
+    found = [await accounts_in(db_session, org_a.organization_id, each) for each in (*paths, None)]
+    assert found == [{in_top, in_under}, {in_under}, {in_top, in_under, in_beside}]
 
 
 async def test_the_reporting_line_up_and_down(

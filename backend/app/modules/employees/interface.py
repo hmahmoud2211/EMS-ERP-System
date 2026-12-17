@@ -7,7 +7,8 @@
   (Phase 2) and the `team` scope.
 - `manager_accounts` and `department_head_accounts`: the accounts that manager-based approval
   steps route to (D-089). Only active employees with an account count.
-- `employee_account`: the account of one current employee, to notify them.
+- `employee_account`: the account of one current employee, to notify them; `accounts_in`: those of
+  everyone who works in a department, or in the organization (D-111).
 - `login_account`: the account behind an employee code, and the employee's organization, so
   `auth` can sign people in with it where the organization allows it.
 - `employee_names`: several employees' names, whatever their status, for records that name them.
@@ -48,7 +49,7 @@ from app.modules.employees.repositories.specs import EMPLOYED_SPEC
 from app.modules.employees.schemas.employees import EmployeeSummary
 from app.modules.employees.services.own import OwnRecord, own_employee_id, own_record
 from app.shared.services.placement import Placement
-from app.shared.services.scope import DataScope, OrgScope
+from app.shared.services.scope import DataScope, OrgScope, Reach
 
 __all__ = [
     "EMPLOYED_SPEC",
@@ -58,6 +59,7 @@ __all__ = [
     "Employment",
     "OwnRecord",
     "Placement",
+    "accounts_in",
     "active_employee_ids",
     "department_head_accounts",
     "employed_during",
@@ -139,6 +141,26 @@ async def employee_account(
         Employee.status.in_(CURRENT_STATUSES),
     )
     return (await session.execute(statement)).scalar_one_or_none()
+
+
+async def accounts_in(
+    session: AsyncSession, organization_id: uuid.UUID, department_path: str | None = None
+) -> frozenset[uuid.UUID]:
+    """The accounts of those who work in the department with this path, or in one under it. None
+    means the whole organization."""
+    scope = OrgScope(organization_id, DataScope.ORGANIZATION)
+    if department_path is not None:
+        reach = Reach(department_paths=frozenset({department_path}))
+        scope = OrgScope(organization_id, DataScope.DEPARTMENT, reach)
+    statement = select(Employee.user_id).where(
+        Employee.organization_id == organization_id,
+        of_employees_in(scope, Employee.id),
+        Employee.status.in_(CURRENT_STATUSES),
+        Employee.user_id.is_not(None),
+    )
+    return frozenset(
+        user_id for user_id in (await session.execute(statement)).scalars() if user_id is not None
+    )
 
 
 async def department_head_accounts(
