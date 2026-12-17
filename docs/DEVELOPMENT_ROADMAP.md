@@ -154,7 +154,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P3-06 | Must | Offline foundation in the app: an encrypted local store, its key in SecureStore, the sync queue with retries and conflicts, a visible sync status, and a wipe at sign-out. **Done** (D-105) |
 | P3-07 | Must | Attendance screens: check-in and check-out (offline too), one's history, corrections, the team's board, schedules and shifts, who works them, and business locations. **Done** (D-106) |
 | P3-08 | Must | Leave, API: types, effective-dated policies, accrual, carryover, and the ledger the balances come from; requests through the approval engine, counted in working days; the team's leave calendar. **Done** (D-107) |
-| P3-09 | Must | Leave screens: balances, a request with its balance preview, the team's calendar, types and policies |
+| P3-09 | Must | Leave screens: balances, a request with its balance preview, the team's calendar, types and policies. **Done** (D-108) |
 | P3-10 | Must | Timesheets, API: activity codes, weekly sheets with cost centers, and approval through the engine (Q-015) |
 | P3-11 | Must | Timesheet screens: the week, a day's entries, history, and drafts offline |
 | P3-12 | Should | Employee services and announcements, API and screens: the self-service hub, document, equipment, and IT requests with their fulfilment, request types for an audience, announcements to the organization or a department, and the HR widgets on Home |

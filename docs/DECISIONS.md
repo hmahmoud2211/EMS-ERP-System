@@ -2259,6 +2259,37 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Shared code it added:** `PapersMixin` and the file helpers, for a record of any module with documents (`shared/services/files/papers`); `EmployeeRequestService` in `approvals`, for whatever an employee asks for; `excuse` in `attendance`.
 
+### D-108 · 2026-12-17 · Accepted — The leave screens (P3-09)
+
+**Context.** The screens for D-107: one's own balances, asking for leave, the team's balances and calendar, HR's entries and adjustments, and the set-up.
+
+**Asking for leave**
+
+- **The app works out no balance and counts no days.** The form sends what was entered to the API's preview, half a second after the last change, and shows its answer: how many days it takes, what would be left, and why it would be refused. What the API refuses on sending is shown the same way.
+- A leave over the first day of a leave year takes days from two balances of one type. The second one says from which day it counts.
+- Only types with a policy in force are offered. Half days are offered only for a type that allows them.
+- Choosing the first day fills in the last one when it would otherwise be before it.
+- One form serves a request, a returned request, and HR's entry for somebody else.
+
+**Working without a network.** Leave can't be asked for offline, and balances aren't kept on the device. Both depend on what else was approved meanwhile, so an old number would mislead. Rule §21 allows offline work for approved workflows only, and leave isn't one of them.
+
+**Who sees what**
+
+- **The calendar** shows who is away and whether it is decided yet. It never shows the type, as the API doesn't send it.
+- The reason and the documents are on a request's page only if the API sent them.
+- Nobody is offered an adjustment of their own balance, or an entry for themselves (PERMISSIONS §8). The API refuses both anyway.
+
+**The set-up**
+
+- A policy's form says nothing about which number is usual, and fills in none.
+- A policy that began before this leave year shows its rules and takes a last day, nothing else, because past balances were counted by it.
+- The rules about balances are asked for only for a type that has one.
+- The month the leave year begins with can be changed only until the first days are given. The screen says so.
+
+**Shared code.** The calendar's month grid is now a shared component (`MonthGrid`, `MonthList`). What records sent for approval have in common, such as their list, their progress, and withdrawing, is in `approvals` (`SentRecordList`, `useSentRecord`), and corrections, overtime, and leave all use it.
+
+**Everyone has the module,** as with attendance (D-106): `leave` needs no permission to open.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

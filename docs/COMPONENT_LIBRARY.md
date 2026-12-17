@@ -149,6 +149,18 @@ An icon draws a character from the icon font, and iOS reads every character insi
 
 `@/utils/month` has what goes with it: `monthOf`, `addMonths`, `monthWindow`, and `weeksOf`.
 
+### MonthGrid and MonthList
+
+**Purpose:** a month as a table of days, with a chosen day (P3-09). `MonthList` adds what is on that day under it, with the states of `DataList`. The calendar and the leave calendar are made of it.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `grid` | `MonthWeeks` | From `useMonthWeeks(day, onDay)` (`@/hooks`): the month, its weeks, and `turn` and `choose`. `from` and `to` are the days to ask the API for. |
+| `day` | `string` | The chosen day |
+| `lookOf` | `(date) => MonthDayLook` | Whether a day is a day off, whether something is on it, and what screen readers hear about it. `useDayLooks` (`@/features/calendar`) knows the holidays. |
+| `note` | `string \| null` | `MonthList`: what is said of the chosen day, such as its holiday |
+| `query`, `keyExtractor`, `renderItem`, `empty` | | `MonthList`: as in `DataList`. `wholeListQuery` makes the query. |
+
 ## Lists
 
 ### DataList
@@ -536,6 +548,7 @@ It asks the screen to scroll with `useBringIntoView` (`@/hooks/useBringIntoView`
 | `minimumDate`, `maximumDate` | `string` | Calendar dates |
 | `placeholder` | `string` | Shown while it is empty; by default "Not chosen" (`forms.nothingChosen`), which is also what is read out |
 | `onClear` | `() => void` | `DateField`: offers to take the value out again. `FormDateField` takes `clearable` instead (P2-10) |
+| `onChosen` | `(value: string) => void` | `FormDateField`: after a day was chosen, such as to fill in the last day from the first (P3-09) |
 | `invalid`, `disabled`, `required` | `boolean` | |
 
 **Done takes what the picker shows.** While nothing is chosen, the iOS sheet (`DatePickerSheet`) starts from today or now, or the nearest day allowed, and marks it as if it were chosen. Done then chooses it; Close leaves the field empty (P3-03). Android's dialog does the same with OK and Cancel.
@@ -666,6 +679,7 @@ With `scroll`, it also brings a part of the screen into view when one asks throu
 | `title`, `message` | `string` | A question, and what happens and who reads the reason |
 | `label`, `required` | `string`, `boolean` | The field's label, and whether it must be filled in |
 | `confirmLabel`, `destructive` | `string`, `boolean` | A verb for the action |
+| `maxLength` | `number` | What the API takes; 2000 by default (P3-09) |
 | `onSubmit` | `(text: string \| null) => Promise<void>` | The trimmed text; the caller closes the sheet once it worked |
 
 ## Screen Shells (D-084)
@@ -928,3 +942,21 @@ These live in `@/permissions`, not here, because they read the session (D-080):
 - **`appLinkRoute(link)`** (`@/navigation/appLinks`) turns a link from the API into a route, or `null` for one that isn't allowlisted; **`recordRoute(type, id)`** does the same for a record named by its type.
 - **`useRecordOption()`** and **`useRecordKindTitle()`** (`@/hooks`) name a record in a picker, and a kind of record.
 - **`wallTimeOf`, `instantOf`, and `addDays`** (`@/utils/zonedTime`) turn instants into the user's clock and back.
+
+## Related: Records Sent for Approval (D-107, D-108)
+
+For a module's own records that an employee sends and somebody decides, such as corrections, overtime, and leave. They are in `@/features/approvals`:
+
+- **`SentRecordList`** is the whole list screen: one's own and everybody's as tabs, the search, the status filter, and each record with where it stands. The module gives the two lists, what a row says, and where it leads.
+- **`useSentRecord({ record, withdraw, refresh, onChange })`** with **`SentRecordOutcome`** is the end of a record's page: who decides, what happened, changing one that was returned, and withdrawing it. `more` adds the module's own actions.
+- **`useRequestTypeChoice(entityType, needed)`** with **`RequestTypeField`** asks for the request type only when the organization has several.
+- `RECORD_TEXT_MAX` is the longest reason or comment that such a record keeps.
+
+In tests, `@tests/utils/approvals` has an approval in each status (`syntheticApproval`).
+
+## Related: Days and Months in Words (P3-09)
+
+- **`useFormatters().days('1.50')`** says "1.5 days" from the API's decimal text, and **`months(6)`** "6 months", with Arabic's own words for two and for few. `days` takes `{ signed: true }` where it says what was added.
+- **`useMonthNames()`** (`@/localization`) gives the twelve months' names, such as for choosing one.
+- **`plainDecimal` and `isZeroDecimal`** (`@/utils/decimals`) read the API's decimals as text, without making floats of them.
+- **`DepartmentPicker`** and **`useDepartmentFilter`** narrow a list to a department.

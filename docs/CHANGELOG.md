@@ -2,6 +2,23 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-09, the leave screens
+
+On branch `feature/leave-screens` (D-108). No change of the API. Leave stays off until it is switched on for an organization.
+
+### Added
+
+- **My leave:** one's balances, how each came about, and one's requests.
+- **Asking for leave,** with how many days it takes and what would be left, or why it can't be asked for, before it is sent. Changing one that was returned, withdrawing it, cancelling approved leave, and adding a certificate later.
+- **The team:** who is away on each day of a month, and everybody's balances.
+- **HR:** entering leave for somebody else, and adjusting a balance.
+- **Set-up:** the types of leave, their policies, and the leave settings.
+
+### Changed
+
+- The calendar's month, and what employees send for approval, are shared components.
+- Notifications and requests about leave open it.
+
 ## 2026-12-17: P3-08, leave (API)
 
 On branch `feature/leave` (D-107). The API only: the screens come with P3-09. Leave stays off until it is switched on for an organization, and has no types or policies until somebody enters them. The app suggests no number of days.

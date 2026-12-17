@@ -223,7 +223,27 @@ Everyone who is an employee has the module, for their own days. The rest of its 
 | Attendance settings | `/attendance/settings` | F | `attendance.view` / `attendance.policies.manage` |
 | Places of work | `/admin/business-locations` (`/new`, `/[locationId]`) | L, F | `organizations.view` / `organizations.locations.manage` |
 
-**Phase 3 so far:** 58 new route files, for 209 in all, with 4 layouts.
+### Leave (P3-09, D-108)
+
+Everyone who is an employee has the module, for their own leave. The rest of its home appears by permission.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Leave, with one's balances | `/leave` | S | Self |
+| One of my balances, with its ledger | `/leave/mine/[leaveTypeId]` | D | Self |
+| Leave requests | `/leave/requests` | L | Self: one's own. Everyone's: `leave.view`. |
+| Ask for leave, with what it would come to | `/leave/requests/new`, `/[leaveRequestId]/edit` | F | Self |
+| A leave request | `/leave/requests/[leaveRequestId]` | D | Self, whoever is asked to approve it, or `leave.view`. What it is for: also `leave.documents.view`. |
+| Add documents | `/leave/requests/[leaveRequestId]/documents` | F | Self, or `leave.requests.manage` |
+| Who is away | `/leave/calendar` | S | `leave.calendar.view` |
+| The team's balances, an employee's, and one of them | `/leave/balances`, `/leave/employees/[employeeId]`, `/[leaveTypeId]` | L, D | `leave.view` |
+| Enter leave for somebody | `/leave/entries/new` | F | `leave.requests.manage`, never for oneself |
+| Adjust a balance | `/leave/employees/[employeeId]/adjustment` | F | `leave.balances.adjust`, never one's own |
+| Leave types | `/leave/types` (`/new`, `/[leaveTypeId]`) | L, F | `leave.view` / `leave.types.manage` |
+| Leave policies | `/leave/policies` (`/new`, `/[leavePolicyId]`) | L, F | `leave.view` / `leave.policies.manage` |
+| Leave settings | `/leave/settings` | F | `leave.view` / `leave.policies.manage` |
+
+**Phase 3 so far:** 78 new route files, for 229 in all, with 4 layouts.
 
 ### To Come
 
@@ -231,7 +251,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 3 | `leave` | My balances, **leave request** (S: working-day calculation and balance preview), team leave calendar, leave types and policies admin | Approval (G) | — |
 | 3 | `timesheets` | **My week** (S), day entry, timesheet history | Approval (G) | Draft timesheets |
 | 3 | `employee_services` | Self-service hub (S), service catalogue | Document, equipment, and IT requests (G) | — |
 | 3 | `communication` | Announcements list, detail, compose | — | — |
