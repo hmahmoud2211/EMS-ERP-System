@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import type { ActionItem } from '@/components';
 import { ROUTES } from '@/config/routes';
-import { useLocalizedName, useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
+import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { readCalendarDate } from '@/utils/calendarDate';
-import { wallTimeOf } from '@/utils/zonedTime';
 
 import { isOver } from '../utils/dayStatus';
 import { useAttendanceDaysQuery } from './useAttendanceQueries';
@@ -24,7 +24,7 @@ export function useDayScreen() {
   const params = useLocalSearchParams<{ employeeId?: string; date: string }>();
   const { employeeId = null } = params;
   const date = readCalendarDate(params.date);
-  const { date: today } = wallTimeOf(new Date(), useTimeZone());
+  const today = useToday();
   const own = employeeId === null;
   const allowed = own ? moduleOn('attendance') : can('attendance.view');
   const query = useAttendanceDaysQuery(employeeId, date, date, allowed && date !== '');

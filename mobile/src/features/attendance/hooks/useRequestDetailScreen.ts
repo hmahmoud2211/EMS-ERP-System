@@ -2,9 +2,8 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
 import { usePermissions } from '@/permissions';
-import { wallTimeOf } from '@/utils/zonedTime';
 
 import { REQUEST_KINDS, type RequestKind } from '../constants/requestKinds';
 
@@ -24,6 +23,6 @@ export function useRequestDetailScreen<Read>(
     title: t(`attendance.${kind}.one`),
     query,
     request: query.data,
-    today: wallTimeOf(new Date(), useTimeZone()).date,
+    today: useToday(),
   };
 }

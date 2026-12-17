@@ -76,7 +76,7 @@ export function useCorrectionForm(options: CorrectionFormOptions) {
       title: options.title,
       allowed: true,
       onSave: () => void submit(),
-      saveLabel: options.employee === null ? t('attendance.requests.send') : undefined,
+      saveLabel: options.employee === null ? t('approvals.records.send') : undefined,
       saving: mutation.isPending,
       formError,
     },

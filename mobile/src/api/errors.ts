@@ -45,6 +45,11 @@ export class ApiError extends Error {
   }
 }
 
+/** Whether there is nothing of the kind asked for, such as no employee behind the account. */
+export function isNotFound(error: unknown): boolean {
+  return isApiError(error) && error.status === 404;
+}
+
 export function isApiError(value: unknown): value is ApiError {
   return value instanceof ApiError;
 }

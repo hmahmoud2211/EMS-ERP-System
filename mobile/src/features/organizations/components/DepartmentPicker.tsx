@@ -15,8 +15,8 @@ export function DepartmentPicker({
   return (
     <RecordPicker
       {...picker}
-      label={t('attendance.fields.department')}
-      placeholder={t('attendance.allDepartments')}
+      label={t('organizations.departments.one')}
+      placeholder={t('organizations.departments.all')}
       clearable
     />
   );

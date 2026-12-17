@@ -4,15 +4,18 @@ import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
+import { useRequestTypeChoice } from '@/features/approvals';
 import { useRecordForm } from '@/hooks/useRecordForm';
-import { useFormatters, useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
+import { useFormatters } from '@/localization';
 import { goBack } from '@/navigation/goBack';
 import { usePermissions } from '@/permissions';
 import { readCalendarDate } from '@/utils/calendarDate';
-import { addDays, wallTimeOf } from '@/utils/zonedTime';
+import { addDays } from '@/utils/zonedTime';
 import { withRenamedFields } from '@/validation/renameApiFields';
 
 import { type OvertimeRead, overtimeApi } from '../api/requestsApi';
+import { REQUEST_KINDS } from '../constants/requestKinds';
 import {
   createOvertimeSchema,
   OVERTIME_API_NAMES,
@@ -22,7 +25,6 @@ import {
 } from '../schemas/requestSchemas';
 import { toOvertimeValues } from '../utils/requestValues';
 import { AFTER_REQUEST_CHANGE, overtime, useAttendanceDaysQuery } from './useAttendanceQueries';
-import { useRequestTypeChoice } from './useRequestTypeChoice';
 
 // The API takes a day this far ahead (D-104).
 const DAYS_AHEAD = 31;
@@ -51,7 +53,7 @@ export function useOvertimeFormScreen() {
   const format = useFormatters();
   const { moduleOn } = usePermissions();
   const { date } = useLocalSearchParams<{ date?: string }>();
-  const { date: today } = wallTimeOf(new Date(), useTimeZone());
+  const today = useToday();
   const { form, editing, screen } = useRecordForm({
     param: 'overtimeId',
     permissions: null,
@@ -72,8 +74,8 @@ export function useOvertimeFormScreen() {
     titles: {
       create: 'attendance.overtime.new',
       update: 'attendance.overtime.edit',
-      created: 'attendance.requests.sent',
-      saved: 'attendance.requests.sent',
+      created: 'approvals.records.sent',
+      saved: 'approvals.records.sent',
     },
     onSaved: ({ id }, created) => {
       if (!created) return goBack();
@@ -88,12 +90,12 @@ export function useOvertimeFormScreen() {
     ?.days[0];
   const extra = day?.attendance?.extra_minutes ?? 0;
   return {
-    screen: { ...screen, allowed, saveLabel: t('attendance.requests.send') },
+    screen: { ...screen, allowed, saveLabel: t('approvals.records.send') },
     control,
     /** Its day stays the same once it was sent. */
     editing,
     latest: addDays(today, DAYS_AHEAD),
     extra: extra > 0 ? t('attendance.overtime.extra', { duration: format.duration(extra) }) : null,
-    types: useRequestTypeChoice('overtime', allowed && !editing),
+    types: useRequestTypeChoice(REQUEST_KINDS.overtime.entityType, allowed && !editing),
   };
 }

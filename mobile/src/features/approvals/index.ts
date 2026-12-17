@@ -1,4 +1,7 @@
 export { ApprovalProgress } from './components/ApprovalProgress';
+export { RequestTypeField } from './components/RequestTypeField';
+export { SentRecordList } from './components/SentRecordList';
+export { SentRecordOutcome } from './components/SentRecordOutcome';
 export {
   AFTER_APPROVAL_ACTION,
   approvalTaskKeys,
@@ -6,6 +9,8 @@ export {
   usePendingApprovalsQuery,
   useRequestCatalogQuery,
 } from './hooks/useApprovalQueries';
+export { useRequestTypeChoice } from './hooks/useRequestTypeChoice';
+export { useSentRecord } from './hooks/useSentRecord';
 export { ApprovalScreen } from './screens/ApprovalScreen';
 export { ApprovalTaskScreen } from './screens/ApprovalTaskScreen';
 export { DelegationFormScreen } from './screens/DelegationFormScreen';

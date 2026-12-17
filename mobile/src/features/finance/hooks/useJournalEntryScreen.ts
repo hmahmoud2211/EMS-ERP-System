@@ -5,8 +5,8 @@ import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { joinDetails, type TranslationKey, useFormatters, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
+import { plainDecimal } from '@/utils/decimals';
 import type { EntryRead, LineRead } from '../api/entriesApi';
-import { plainDecimal } from '../schemas/decimalText';
 import { useEntryActions } from './useEntryActions';
 import { entries, useFinanceSettingsQuery } from './useFinanceQueries';
 

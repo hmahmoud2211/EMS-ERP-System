@@ -2,15 +2,16 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 
 import { ROUTES } from '@/config/routes';
+import { useDepartmentFilter } from '@/features/organizations';
 import { useListSearch } from '@/hooks/useListSearch';
-import { useLocalizedName, useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
+import { useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
-import { addDays, wallTimeOf } from '@/utils/zonedTime';
+import { addDays } from '@/utils/zonedTime';
 
 import type { BoardItem } from '../api/attendanceApi';
 import { board } from './useAttendanceQueries';
 import { useDayText } from './useDayText';
-import { useDepartmentFilter } from './useDepartmentFilter';
 
 /** One day of everybody whose attendance the user may see: today first. */
 export function useBoardScreen() {
@@ -18,7 +19,7 @@ export function useBoardScreen() {
   const text = useDayText();
   const { can } = usePermissions();
   const allowed = can('attendance.view');
-  const { date: today } = wallTimeOf(new Date(), useTimeZone());
+  const today = useToday();
   const [date, setDate] = useState(today);
   const search = useListSearch();
   const department = useDepartmentFilter();

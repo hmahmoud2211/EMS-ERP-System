@@ -47,6 +47,8 @@
   },
   "departments": {
     "title": "Departments",
+    "one": "Department",
+    "all": "All departments",
     "search": "Search departments",
     "empty": "No departments",
     "new": "New department",

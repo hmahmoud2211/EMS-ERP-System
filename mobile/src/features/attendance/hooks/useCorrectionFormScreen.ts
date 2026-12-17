@@ -2,19 +2,20 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
+import { useRequestTypeChoice } from '@/features/approvals';
 import type { ActionHeaders } from '@/hooks/useActionKey';
+import { useToday } from '@/hooks/useToday';
 import { useLocalizedName, useTimeZone } from '@/localization';
 import { goBack } from '@/navigation/goBack';
 import { usePermissions } from '@/permissions';
 import { readCalendarDate } from '@/utils/calendarDate';
-import { wallTimeOf } from '@/utils/zonedTime';
 
 import { type CorrectionRead, correctionsApi, enterAttendance } from '../api/requestsApi';
+import { REQUEST_KINDS } from '../constants/requestKinds';
 import { firstStays, toStayValues } from '../utils/requestValues';
 import { corrections, useAttendanceDaysQuery } from './useAttendanceQueries';
 import type { CorrectionBody, CorrectionFormOptions } from './useCorrectionForm';
 import { useDayText } from './useDayText';
-import { useRequestTypeChoice } from './useRequestTypeChoice';
 
 const openCorrection = (saved: CorrectionRead) =>
   router.replace({ pathname: ROUTES.attendanceCorrection, params: { correctionId: saved.id } });
@@ -29,6 +30,7 @@ export function useCorrectionFormScreen() {
   const name = useLocalizedName();
   const text = useDayText();
   const timeZone = useTimeZone();
+  const today = useToday();
   const { can, moduleOn } = usePermissions();
   const params = useLocalSearchParams<{
     date?: string;
@@ -42,7 +44,10 @@ export function useCorrectionFormScreen() {
   const returned = corrections.useOne(correctionId, allowed && editing);
   const date = readCalendarDate(params.date);
   const days = useAttendanceDaysQuery(employeeId, date, date, allowed && !editing && date !== '');
-  const types = useRequestTypeChoice('corrections', allowed && !entry && !editing);
+  const types = useRequestTypeChoice(
+    REQUEST_KINDS.corrections.entityType,
+    allowed && !entry && !editing,
+  );
   const query = editing ? returned : days;
   const day = editing ? returned.data?.day : days.data?.days[0];
   const employee = entry ? days.data?.employee : undefined;
@@ -72,7 +77,7 @@ export function useCorrectionFormScreen() {
         title,
         date: text.date(day.date),
         day,
-        today: wallTimeOf(new Date(), timeZone).date,
+        today,
         employee: employee ? name(employee.full_name_en, employee.full_name_ar) : null,
         initial: {
           stays: returned.data
@@ -83,7 +88,7 @@ export function useCorrectionFormScreen() {
         },
         types,
         send,
-        sent: t(entry ? 'attendance.entries.saved' : 'attendance.requests.sent'),
+        sent: t(entry ? 'attendance.entries.saved' : 'approvals.records.sent'),
         onSent: editing ? () => goBack() : openCorrection,
       }
     : null;

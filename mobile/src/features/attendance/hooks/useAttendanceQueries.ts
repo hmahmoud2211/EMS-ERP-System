@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 
-import { isApiError, resourceQueries } from '@/api';
+import { isNotFound, resourceQueries } from '@/api';
 import { AFTER_APPROVAL_ACTION } from '@/features/approvals';
 import { KEPT_OFFLINE } from '@/offline';
 
@@ -52,7 +52,7 @@ export function useAttendanceNowQuery(enabled: boolean) {
  * own. Taken for granted until the API says otherwise. */
 export function useIsEmployee(enabled: boolean): boolean {
   const { error } = useAttendanceNowQuery(enabled);
-  return !(isApiError(error) && error.status === 404);
+  return !isNotFound(error);
 }
 
 /** Up to 31 days of one employee. One's own (`null`) are kept on the device; nobody else's. */

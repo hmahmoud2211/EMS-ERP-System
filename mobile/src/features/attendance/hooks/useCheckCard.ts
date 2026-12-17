@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
 import type { QueryStateProps, SheetChoice } from '@/components';
-import { useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
 import { useWaitingChanges } from '@/offline';
-import { wallTimeOf } from '@/utils/zonedTime';
 
 import type { WorkMode } from '../api/attendanceApi';
 import { WORK_MODES } from '../constants/looks';
@@ -16,14 +15,13 @@ import { useCheck } from './useCheck';
 /** The user's own day at work, and what they can do about it now. */
 export function useCheckCard() {
   const { t } = useTranslation();
-  const timeZone = useTimeZone();
   const query = useAttendanceNowQuery(true);
   const waiting = useWaitingChanges(CHECK_LANE);
   const { busy, problem, run } = useCheck(query.data?.location_check);
   const [choosing, setChoosing] = useState(false);
   const { data } = query;
   const state = checkState(data, waiting);
-  const { date: today } = wallTimeOf(new Date(), timeZone);
+  const today = useToday();
   const offlineWithout = data === undefined && query.fetchStatus === 'paused';
   const planned = data?.day?.work?.work_mode;
   return {

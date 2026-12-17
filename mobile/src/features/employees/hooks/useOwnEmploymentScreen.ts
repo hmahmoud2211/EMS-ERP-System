@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { isApiError } from '@/api';
+import { isNotFound } from '@/api';
 import { ROUTES } from '@/config/routes';
 import { usePermissions } from '@/permissions';
 
@@ -28,7 +28,7 @@ export function useOwnEmploymentScreen() {
   return {
     allowed,
     query,
-    none: isApiError(query.error) && query.error.status === 404,
+    none: isNotFound(query.error),
     tabs: useProfileTabs(ALL_TABS),
     profile: profile && {
       ...profile,

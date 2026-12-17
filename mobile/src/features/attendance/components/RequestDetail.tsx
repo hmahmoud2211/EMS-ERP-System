@@ -1,15 +1,8 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import {
-  ActionList,
-  AppCard,
-  DetailRow,
-  LifecycleBadge,
-  ReasonSheet,
-  ScreenContainer,
-} from '@/components';
-import { ApprovalProgress } from '@/features/approvals';
+import { AppCard, DetailRow, LifecycleBadge, ScreenContainer } from '@/components';
+import { SentRecordOutcome } from '@/features/approvals';
 import { useFormatters } from '@/localization';
 
 import type { CorrectionRead, OvertimeRead } from '../api/requestsApi';
@@ -29,7 +22,7 @@ export function RequestDetail({ kind, request, children }: RequestDetailProps) {
   const { t } = useTranslation();
   const format = useFormatters();
   const text = useRequestText();
-  const { approval, items, withdraw } = useRequestActions(kind, request);
+  const outcome = useRequestActions(kind, request);
   const entered = text.entered(request);
   return (
     <ScreenContainer scroll title={request.number ?? t('attendance.entries.one')}>
@@ -40,21 +33,12 @@ export function RequestDetail({ kind, request, children }: RequestDetailProps) {
         <DetailRow label={t(`attendance.${kind}.asked`)} value={text.asked(request)} />
         <DetailRow label={t('attendance.requests.reason')} value={request.reason} />
         <DetailRow
-          label={t(entered ? 'attendance.entries.enteredAt' : 'attendance.requests.askedAt')}
+          label={t(entered ? 'attendance.entries.enteredAt' : 'approvals.records.askedAt')}
           value={format.dateTime(request.created_at)}
         />
       </AppCard>
       {children}
-      <ApprovalProgress approval={approval} />
-      <ActionList title={t('actions.title')} items={items} />
-      <ReasonSheet
-        {...withdraw}
-        title={t('approvals.withdraw.title')}
-        message={t('approvals.withdraw.message')}
-        label={t('approvals.fields.comment')}
-        confirmLabel={t('approvals.actions.withdraw')}
-        destructive
-      />
+      <SentRecordOutcome {...outcome} />
     </ScreenContainer>
   );
 }

@@ -7,8 +7,8 @@ import { useCurrencyOptions } from '@/features/settings';
 import { useFormatters } from '@/localization';
 import { usePermissions } from '@/permissions';
 
+import { plainDecimal } from '@/utils/decimals';
 import type { ExchangeRateRead } from '../api/structuresApi';
-import { plainDecimal } from '../schemas/decimalText';
 import { exchangeRates, useFinanceSettingsQuery } from './useFinanceQueries';
 
 /** What each currency was worth in the base currency, day by day, the latest first. */

@@ -1,16 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
 import { LifecycleBadge, StatusBadge } from '@/components';
-import { useTimeZone } from '@/localization';
-import { wallTimeOf } from '@/utils/zonedTime';
+import { useToday } from '@/hooks/useToday';
 
 import type { CertificationRead, ContractRead } from '../api/profileApi';
 import { certificateStatus, contractStatus } from '../utils/partStatus';
-
-/** The calendar date where the user is. */
-function useToday(): string {
-  return wallTimeOf(new Date(), useTimeZone()).date;
-}
 
 /** Where a contract stands today: upcoming, running, ending soon, or ended. */
 export function ContractStatusBadge({ contract }: { contract: ContractRead }) {

@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next';
 
 import { AppButton, ListScreen, PeriodSwitcher } from '@/components';
+import { DepartmentPicker } from '@/features/organizations';
 
 import { DayRow } from '../components/DayRow';
-import { DepartmentPicker } from '../components/DepartmentPicker';
 import { useBoardScreen } from '../hooks/useBoardScreen';
 
 /** Who is in on a day, who was late, and who is missing. */

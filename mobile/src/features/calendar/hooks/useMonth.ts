@@ -1,8 +1,8 @@
 import { useMemo, useState } from 'react';
 
 import { wholeListQuery } from '@/api';
+import { useToday } from '@/hooks/useToday';
 import { useTimeZone } from '@/localization';
-import { wallTimeOf } from '@/utils/zonedTime';
 
 import { eventsByDay } from '../utils/eventDays';
 import { addMonths, monthOf, weeksOf } from '@/utils/month';
@@ -11,7 +11,7 @@ import { useCalendarDaysQuery, useEventsBetweenQuery } from './useCalendarQuerie
 /** A month of the calendar, and the events of the day chosen in it. */
 export function useMonth(day: string, onDay: (day: string) => void) {
   const timeZone = useTimeZone();
-  const today = wallTimeOf(new Date(), timeZone).date;
+  const today = useToday();
   const [month, setMonth] = useState(() => monthOf(day));
   const weeks = useMemo(() => weeksOf(month), [month]);
   const from = weeks[0]?.[0] ?? month;

@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
 import { ListItem, ListScreen, PeriodSwitcher } from '@/components';
+import { DepartmentPicker } from '@/features/organizations';
 
-import { DepartmentPicker } from '../components/DepartmentPicker';
 import { useReportScreen } from '../hooks/useReportScreen';
 
 /** What a month came to for each employee: their days, hours, lateness, and overtime. */

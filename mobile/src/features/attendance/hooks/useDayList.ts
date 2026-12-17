@@ -2,9 +2,10 @@ import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { type DataListQuery, wholeListQuery } from '@/api';
-import { useFormatters, useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
+import { useFormatters } from '@/localization';
 import { addMonths, monthOf, monthWindow } from '@/utils/month';
-import { addDays, wallTimeOf } from '@/utils/zonedTime';
+import { addDays } from '@/utils/zonedTime';
 
 import type { AttendanceDay } from '../api/attendanceApi';
 import { useAttendanceDaysQuery } from './useAttendanceQueries';
@@ -24,7 +25,7 @@ export function useDayList(
 ) {
   const { t } = useTranslation();
   const format = useFormatters();
-  const { date: today } = wallTimeOf(new Date(), useTimeZone());
+  const today = useToday();
   const [view, setView] = useState<DayView>('recorded');
   const [month, setMonth] = useState(() => monthOf(firstMonth ?? today));
   const window = monthWindow(month);

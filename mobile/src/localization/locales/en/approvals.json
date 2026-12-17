@@ -138,5 +138,15 @@
     "delegate": "Handed over",
     "reassign": "Assigned"
   },
-  "openRecord": "Open {{reference}}"
+  "openRecord": "Open {{reference}}",
+  "records": {
+    "mine": "Mine",
+    "all": "Everyone's",
+    "search": "Search by name or number",
+    "type": "Kind of request",
+    "send": "Send for approval",
+    "sent": "Sent for approval",
+    "askedAt": "Asked",
+    "change": "Change and send again"
+  }
 }

@@ -1,4 +1,6 @@
 export type { BranchRead, DepartmentRead } from './api/structureApi';
+export { DepartmentPicker } from './components/DepartmentPicker';
+export { useDepartmentFilter } from './hooks/useDepartmentFilter';
 export { branches, costCenters, departments, positions, teams } from './hooks/useStructureQueries';
 export {
   useBranchSource,

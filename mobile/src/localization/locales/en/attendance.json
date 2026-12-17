@@ -3,7 +3,6 @@
   "date": "{{weekday}}, {{date}}",
   "hours": "{{start}} – {{end}}",
   "noCheckOut": "no check-out",
-  "allDepartments": "All departments",
   "allEmployees": "All employees",
   "noEmployee": "No attendance of your own",
   "noEmployeeMessage": "Your account isn't linked to an employee. Ask HR if it should be.",
@@ -84,8 +83,7 @@
     "place": "Place of work",
     "day": "Day",
     "employee": "Employee",
-    "employees": "Employees",
-    "department": "Department"
+    "employees": "Employees"
   },
   "stays": {
     "title": "Check-ins and check-outs",
@@ -110,15 +108,7 @@
     "notEmployed": "No attendance for this day"
   },
   "requests": {
-    "mine": "Mine",
-    "all": "Everyone's",
-    "search": "Search by name or number",
-    "reason": "Reason",
-    "type": "Kind of request",
-    "send": "Send for approval",
-    "sent": "Sent for approval",
-    "askedAt": "Asked",
-    "change": "Change and send again"
+    "reason": "Reason"
   },
   "corrections": {
     "title": "Corrections",

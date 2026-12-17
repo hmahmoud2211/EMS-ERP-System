@@ -3,7 +3,6 @@
   "date": "{{weekday}} {{date}}",
   "hours": "{{start}} – {{end}}",
   "noCheckOut": "بدون انصراف",
-  "allDepartments": "كل الأقسام",
   "allEmployees": "كل الموظفين",
   "noEmployee": "لا يوجد حضور خاص بك",
   "noEmployeeMessage": "حسابك غير مرتبط بموظف. راجع الموارد البشرية إذا كان يجب ربطه.",
@@ -84,8 +83,7 @@
     "place": "مكان العمل",
     "day": "اليوم",
     "employee": "الموظف",
-    "employees": "الموظفون",
-    "department": "القسم"
+    "employees": "الموظفون"
   },
   "stays": {
     "title": "الحضور والانصراف",
@@ -110,15 +108,7 @@
     "notEmployed": "لا يوجد حضور لهذا اليوم"
   },
   "requests": {
-    "mine": "الخاصة بي",
-    "all": "الجميع",
-    "search": "ابحث بالاسم أو الرقم",
-    "reason": "السبب",
-    "type": "نوع الطلب",
-    "send": "إرسال للاعتماد",
-    "sent": "تم الإرسال للاعتماد",
-    "askedAt": "تاريخ الطلب",
-    "change": "تعديل وإعادة إرسال"
+    "reason": "السبب"
   },
   "corrections": {
     "title": "التصحيحات",

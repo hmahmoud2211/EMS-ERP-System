@@ -6,11 +6,13 @@ import { type MoneyInput, normalDecimal, useToast } from '@/components';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { useStepUpMutation } from '@/hooks/useStepUpMutation';
 import { usePermissions } from '@/permissions';
+import { plainDecimal } from '@/utils/decimals';
+import { isDecimal } from '@/validation/decimals';
 import { withRenamedFields } from '@/validation/renameApiFields';
 import { useApiForm } from '@/validation/useApiForm';
 
 import { financeSettingsApi } from '../api/structuresApi';
-import { AMOUNT, isDecimal, plainDecimal } from '../schemas/decimalText';
+import { AMOUNT } from '../schemas/decimalText';
 import { financeSettingsKeys, useFinanceSettingsQuery } from './useFinanceQueries';
 
 interface Values {

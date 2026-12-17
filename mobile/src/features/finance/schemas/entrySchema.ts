@@ -2,9 +2,10 @@ import type { TFunction } from 'i18next';
 import type { Path } from 'react-hook-form';
 import { z } from 'zod';
 
+import { isPositiveDecimal } from '@/validation/decimals';
 import { optionalText, requiredText } from '@/validation/fields';
 
-import { AMOUNT, isPositiveDecimal } from './decimalText';
+import { AMOUNT } from './decimalText';
 
 const MAX_LINES = 200;
 const MAX_DESCRIPTION = 500;

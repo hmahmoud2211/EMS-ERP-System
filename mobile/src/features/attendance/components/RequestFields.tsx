@@ -1,7 +1,8 @@
 import type { Control, FieldValues, Path } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import { FormSelect, FormTextField, type SelectOption } from '@/components';
+import { FormTextField, type SelectOption } from '@/components';
+import { RequestTypeField } from '@/features/approvals';
 
 export interface RequestFieldsProps<
   Values extends FieldValues & { reason: string; request_type_id: string | null },
@@ -25,15 +26,7 @@ export function RequestFields<
         multiline
         required
       />
-      {types.length > 0 && (
-        <FormSelect
-          control={control}
-          name={'request_type_id' as Path<Values>}
-          label={t('attendance.requests.type')}
-          options={types}
-          required
-        />
-      )}
+      <RequestTypeField control={control} types={types} />
     </>
   );
 }

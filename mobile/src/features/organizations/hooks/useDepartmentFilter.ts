@@ -1,8 +1,9 @@
 import { useState } from 'react';
 
 import type { RecordOption } from '@/api';
-import { useDepartmentSource } from '@/features/organizations';
 import { usePermissions } from '@/permissions';
+
+import { useDepartmentSource } from './useStructureSources';
 
 /** One department of those the user sees, for whoever may see the organization's structure. */
 export function useDepartmentFilter() {

@@ -3,15 +3,15 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
+import { useDepartmentFilter } from '@/features/organizations';
 import { useListSearch } from '@/hooks/useListSearch';
-import { joinDetails, useFormatters, useLocalizedName, useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 import { addMonths, monthOf, monthWindow } from '@/utils/month';
-import { wallTimeOf } from '@/utils/zonedTime';
 
 import type { ReportItem } from '../api/attendanceApi';
 import { report } from './useAttendanceQueries';
-import { useDepartmentFilter } from './useDepartmentFilter';
 
 const DAYS = ['absent', 'incomplete', 'unrecorded'] as const;
 
@@ -22,7 +22,7 @@ export function useReportScreen() {
   const name = useLocalizedName();
   const { can } = usePermissions();
   const allowed = can('attendance.view');
-  const thisMonth = monthOf(wallTimeOf(new Date(), useTimeZone()).date);
+  const thisMonth = monthOf(useToday());
   const [month, setMonth] = useState(thisMonth);
   const { first, last } = monthWindow(month);
   const search = useListSearch();

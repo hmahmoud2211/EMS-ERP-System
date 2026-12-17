@@ -1,4 +1,4 @@
-import { plainDecimal } from '../schemas/decimalText';
+import { plainDecimal } from '@/utils/decimals';
 import { entryField } from '../schemas/entrySchema';
 import { differenceOf, type LedgerLine, totalsOf } from '../utils/ledgerTotals';
 

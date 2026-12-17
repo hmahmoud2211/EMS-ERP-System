@@ -5,9 +5,8 @@ import { useTranslation } from 'react-i18next';
 import type { RecordOption } from '@/api';
 import { ROUTES } from '@/config/routes';
 import { useEmployeeSource } from '@/features/employees';
-import { useTimeZone } from '@/localization';
+import { useToday } from '@/hooks/useToday';
 import { usePermissions } from '@/permissions';
-import { wallTimeOf } from '@/utils/zonedTime';
 
 import { MANAGE_SCHEDULES } from './useShiftScreens';
 
@@ -18,7 +17,7 @@ export type AssignmentView = 'schedules' | 'shifts';
 export function useAssignmentsScreen() {
   const { t } = useTranslation();
   const { can } = usePermissions();
-  const { date: today } = wallTimeOf(new Date(), useTimeZone());
+  const today = useToday();
   const [view, setView] = useState<AssignmentView>('schedules');
   const [employee, setEmployee] = useState<RecordOption | null>(null);
   const [period, setPeriod] = useState<'current' | null>('current');

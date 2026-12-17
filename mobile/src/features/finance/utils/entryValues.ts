@@ -1,8 +1,8 @@
 import { normalDecimal } from '@/components';
+import { plainDecimal } from '@/utils/decimals';
 import { orNull } from '@/validation/fields';
 
 import type { EntryRead, LineWrite } from '../api/entriesApi';
-import { plainDecimal } from '../schemas/decimalText';
 import type { EntryValues, LineValues } from '../schemas/entrySchema';
 
 type LocalizedName = (english?: string | null, arabic?: string | null) => string;

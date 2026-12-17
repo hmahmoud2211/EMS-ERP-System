@@ -10,8 +10,9 @@ import { useRecordAction } from '@/hooks/useRecordAction';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { toCalendarDate } from '@/utils/calendarDate';
 
+import { plainDecimal } from '@/utils/decimals';
 import { type ExchangeRateRead, exchangeRatesApi } from '../api/structuresApi';
-import { plainDecimal, rateField } from '../schemas/decimalText';
+import { rateField } from '../schemas/decimalText';
 import { exchangeRates, useFinanceSettingsQuery } from './useFinanceQueries';
 
 const MANAGE = 'finance.exchange_rates.manage';
