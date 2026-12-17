@@ -94,11 +94,11 @@ describe('what people are told', () => {
     expect(await screen.findByText('No announcements')).toBeOnTheScreen();
   });
 
-  it('is closed without the grant', async () => {
+  it.each(['', '/a-1'])('is closed without the grant: /communication%s', async (path) => {
     answerApi(newsApi({}, {}));
-    await startApp('/communication');
+    await startApp(`/communication${path}`);
     expect(await screen.findByText('No access')).toBeOnTheScreen();
-    expect(requestsTo('get', ALL)).toHaveLength(0);
+    expect(requestsTo('get', ALL + path)).toHaveLength(0);
   });
 
   it('is read in one’s own language, with its files', async () => {
@@ -148,6 +148,24 @@ describe('whoever writes them', () => {
     await fireEvent.press(screen.getByRole('tab', { name: 'For me' }));
     // What people are told has no status to choose by.
     await waitFor(() => expect(screen.queryByRole('radio')).toBeNull());
+  });
+
+  it('see that a status leaves nothing, and take it back', async () => {
+    const none = (config: { params?: unknown }) =>
+      (config.params as { status?: string }).status ? page([]) : page([listed(DRAFT)]);
+    answerApi(newsApi({ [`get ${ALL}`]: page([]), [`get ${MANAGED}`]: none }, WRITER));
+    await startApp('/communication');
+    expect(await screen.findByText('No announcements')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Written' }));
+    await fireEvent.press(await screen.findByRole('radio', { name: 'Status: Withdrawn' }));
+    expect(await screen.findByText('No results')).toBeOnTheScreen();
+    // The status is of the other list only.
+    await fireEvent.press(screen.getByRole('tab', { name: 'For me' }));
+    expect(await screen.findByText('No announcements')).toBeOnTheScreen();
+    await fireEvent.press(screen.getByRole('tab', { name: 'Written' }));
+    await press('Clear filters');
+    expect(await button(/^Office closed.*Draft$/)).toBeOnTheScreen();
+    expect(screen.getByRole('radio', { name: 'Status: All' })).toBeChecked();
   });
 
   it.each([
@@ -301,14 +319,15 @@ describe('writing one', () => {
     expect(await screen.findByText('No access')).toBeOnTheScreen();
   });
 
-  it('shows what the API has against a file on the files', async () => {
+  it.each(['new', 'a-1/edit'])('shows what the API has against a file: %s', async (path) => {
     const detail = { field: 'file_ids.0', code: 'invalid', message: 'This file is gone.' };
     const refused = {
       status: 422,
       data: envelope('validation_error', 'Check the fields.', [detail]),
     };
-    answerApi(newsApi({ [`post ${ALL}`]: refused }, WRITER));
-    await startApp('/communication/new');
+    const routes = { [`get ${ONE}`]: ok(DRAFT), [`patch ${ONE}`]: refused };
+    answerApi(newsApi({ [`post ${ALL}`]: refused, ...routes }, WRITER));
+    await startApp(`/communication/${path}`);
     await write('Title in English', 'Synthetic news');
     await write('Text in English', 'Something happened.');
     await press('Save');

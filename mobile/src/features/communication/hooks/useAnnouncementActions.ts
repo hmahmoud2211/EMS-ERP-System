@@ -27,7 +27,7 @@ export function useAnnouncementActions(item: AnnouncementRead | undefined): Acti
   const remove = useDeleteAction({
     send: announcementsApi.remove,
     refresh: AFTER_CHANGE,
-    record: item?.can_manage && isDraft ? item : null,
+    record: item,
     name: item ? text.title(item) : '',
     message: t('communication.deleteMessage'),
     onDeleted: () => goBack(ROUTES.announcements),

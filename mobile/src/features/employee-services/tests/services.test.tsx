@@ -1,9 +1,11 @@
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { confirmWith } from '@tests/utils/confirm';
 import { syntheticFile } from '@tests/utils/files';
 import { page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
-import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
+import { router } from 'expo-router';
+import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
 
@@ -171,6 +173,30 @@ describe('the hub', () => {
 });
 
 describe('the page of one’s own request', () => {
+  it('brings the list up to date when sending it started something at once', async () => {
+    // A letter needs no approval, so the department has it as soon as it is sent.
+    let stands = 'draft';
+    const send = 'post /generic-requests/req-1/actions/submit';
+    answerApi(
+      servicesApi({
+        'get /generic-requests/req-1': () => ok(request(stands)),
+        [send]: () => {
+          stands = 'approved';
+          return ok(request(stands));
+        },
+      }),
+    );
+    await startApp('/employee-services');
+    await button(/^Employment letter/);
+    const listed = () =>
+      requestsTo('get', OWN_ORDERS).filter(({ params }) => (params as { status?: unknown }).status);
+    expect(listed()).toHaveLength(1);
+    await act(() => router.push('/requests/req-1'));
+    confirmWith('Submit');
+    await press('Submit');
+    await waitFor(() => expect(listed()).toHaveLength(2));
+  });
+
   it('says which department does it, and by when', async () => {
     answerApi(servicesApi({ [`get ${OWN_ORDERS}`]: page([ownOrder()]) }));
     await startApp('/requests/req-1');
@@ -196,6 +222,7 @@ describe('the page of one’s own request', () => {
     expect(await screen.findByText('Signed (synthetic)')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: Done')).toBeOnTheScreen();
     expect(screen.getByText('Omar (synthetic)')).toBeOnTheScreen();
+    expect(screen.getByText('Closed')).toBeOnTheScreen();
     expect(await button(/letter\.pdf/)).toBeOnTheScreen();
     // It isn't due any more.
     expect(screen.queryByText(/18 Dec 2026/)).toBeNull();

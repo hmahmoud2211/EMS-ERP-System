@@ -422,6 +422,28 @@ describe('request types', () => {
     expect(sent('patch', '/request-types/trip')).toMatchObject({ department_id: 'd-hr' });
   });
 
+  it('can be opened to everybody again', async () => {
+    const it = { id: 'd-it', code: 'IT', name_en: 'IT', name_ar: null, status: 'active' };
+    const grants = {
+      ...VIEW,
+      'approvals.request_types.manage': 'organization',
+      'organizations.view': 'organization',
+    };
+    answerApi(
+      workflowsApi(adminBootstrap(grants, ['settings', 'approvals', 'organizations']), {
+        ...routes,
+        'get /request-types/trip': ok({ ...TRIP_TYPE, department_id: 'd-it' }),
+        'get /departments/d-it': ok(it),
+        'get /departments': page([it]),
+      }),
+    );
+    await startApp('/admin/request-types/trip');
+    await pick('For: IT', 'None');
+    await press('Save');
+    await waitFor(() => expect(requestsTo('patch', '/request-types/trip')).toHaveLength(1));
+    expect(sent('patch', '/request-types/trip')).toMatchObject({ department_id: null });
+  });
+
   it('keep their department when it can’t be looked up', async () => {
     answerApi(
       workflowsApi(MANAGES_TYPES, {
