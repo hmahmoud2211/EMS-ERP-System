@@ -56,7 +56,7 @@ export function useScheduleAssignmentList(
         title: text.title(item),
         subtitle: joinDetails([
           text.named(schedule.name_en, schedule.name_ar),
-          offset > 0 && t('attendance.assignments.ahead', { days: format.number(offset) }),
+          offset > 0 && t('attendance.assignments.ahead', { days: format.days(String(offset)) }),
           text.place(item),
         ]),
         meta: text.period(item),

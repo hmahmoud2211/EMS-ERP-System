@@ -53,7 +53,7 @@ export function useReportScreen() {
       subtitle: joinDetails([
         t('attendance.report.attended', {
           days: format.number(item.attended_days),
-          planned: format.number(item.planned_days),
+          planned: format.days(String(item.planned_days)),
         }),
         format.duration(item.worked_minutes),
       ]),

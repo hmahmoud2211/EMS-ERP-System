@@ -23,7 +23,7 @@ export function useSchedulesScreen() {
         schedule.code,
         isWeekly(schedule)
           ? t('attendance.schedules.weekly')
-          : t('attendance.schedules.cycle', { days: format.number(schedule.cycle_days) }),
+          : t('attendance.schedules.cycle', { days: format.days(String(schedule.cycle_days)) }),
       ]),
       inactive: schedule.status === 'inactive',
     }),

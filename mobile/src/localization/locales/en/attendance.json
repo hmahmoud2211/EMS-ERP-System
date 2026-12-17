@@ -154,7 +154,7 @@
   },
   "report": {
     "title": "Attendance report",
-    "attended": "{{days}} of {{planned}} days",
+    "attended": "{{days}} of {{planned}}",
     "leave": "on leave: {{days}}",
     "absent": "absent: {{days}}",
     "incomplete": "no check-out: {{days}}",
@@ -183,7 +183,7 @@
     "empty": "No work schedules yet",
     "emptyMessage": "Without one, employees work the hours of their work calendar.",
     "weekly": "Weekly",
-    "cycle": "Starts again after {{days}} days",
+    "cycle": "Starts again after {{days}}",
     "kind": "How it repeats",
     "kinds": {
       "weekly": "Every week",
@@ -220,7 +220,7 @@
     "period": "Period",
     "current": "Now and to come",
     "from": "From {{date}}",
-    "ahead": "{{days}} days ahead in the cycle",
+    "ahead": "{{days}} ahead in the cycle",
     "off": "Days off",
     "empty": "Nobody has a work schedule",
     "emptyMessage": "Employees without one work the hours of their work calendar.",

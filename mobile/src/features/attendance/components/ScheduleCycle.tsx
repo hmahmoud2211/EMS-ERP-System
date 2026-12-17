@@ -10,6 +10,7 @@ import {
   FormSection,
   FormTextField,
 } from '@/components';
+import { useFormatters } from '@/localization';
 
 import { useScheduleRuns } from '../hooks/useScheduleRuns';
 import { useWorkModeOptions } from '../hooks/useWorkModeOptions';
@@ -19,6 +20,7 @@ import { ScheduledFields } from './ScheduledFields';
 /** A rota that doesn't go by weeks: runs of days that are alike, such as four on and four off. */
 export function ScheduleCycle({ form }: { form: UseFormReturn<ScheduleValues> }) {
   const { t } = useTranslation();
+  const format = useFormatters();
   const modes = useWorkModeOptions();
   const { control, setValue } = form;
   const { rows, total, add, error } = useScheduleRuns(form);
@@ -60,7 +62,9 @@ export function ScheduleCycle({ form }: { form: UseFormReturn<ScheduleValues> })
           </AppCard>
         ))}
         {error && <FormErrorMessage message={error} />}
-        <AppText tone="secondary">{t('attendance.schedules.cycle', { days: total })}</AppText>
+        <AppText tone="secondary">
+          {t('attendance.schedules.cycle', { days: format.days(String(total)) })}
+        </AppText>
         <AppButton
           label={t('attendance.schedules.addDays')}
           icon="plus"

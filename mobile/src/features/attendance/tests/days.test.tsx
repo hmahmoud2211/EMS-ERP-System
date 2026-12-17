@@ -6,6 +6,7 @@ import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { queryClient } from '@/api';
 import { saveSession } from '@/storage/sessionStorage';
+import { usePreferencesStore } from '@/stores/preferencesStore';
 
 import {
   BOARD,
@@ -240,6 +241,25 @@ describe('the team', () => {
     await waitFor(() =>
       expect(params('/attendance-board').at(-1)).toMatchObject({ department_id: 'd-1' }),
     );
+  });
+
+  it('counts the days the way Arabic does', async () => {
+    usePreferencesStore.setState({ language: 'ar' });
+    const some = { ...REPORT[0]!, attended_days: 8, planned_days: 23 };
+    const few = {
+      ...some,
+      employee: { ...some.employee, id: 'e-9' },
+      attended_days: 1,
+      planned_days: 4,
+    };
+    answerApi(attendanceApi({ 'get /attendance-report': page([some, few]) }, manager));
+    await startApp('/attendance/report');
+    const plain = (text: string) => text.replace(/[\u200e\u2066-\u2069]/g, '');
+    const lines = await screen.findAllByText(/حضر/);
+    expect(lines.map((line) => plain(String(line.props.children)).split(' · ')[0])).toEqual([
+      'حضر 8، والمخطط 23 يومًا',
+      'حضر 1، والمخطط 4 أيام',
+    ]);
   });
 
   it('has a report of each month, with only what there is any of', async () => {
