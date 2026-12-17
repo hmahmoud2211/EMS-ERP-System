@@ -2,6 +2,23 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-14, the Phase 3 gate
+
+On branch `chore/phase-3-gate`. The [gate report](gates/PHASE_3_GATE.md) waits for the owner's sign-off. Until then the modules of Phase 3 stay off by default.
+
+### Added
+
+- A test of the whole way from joining to what payroll will read, over the API.
+
+### Fixed
+
+- A week without time says "Nothing yet" instead of "0 min in all".
+- The day an order is to be done by is said once.
+- One's own lists offer to search by number only.
+- Numbers of days take the right form in Arabic.
+- Example dates and coordinates keep their order in Arabic texts.
+- So do the dates in Arabic notifications and error messages.
+
 ## 2026-12-17: P3-13, importing employees from a file
 
 On branch `feature/employee-import` (D-112), API and screen. No change of the database.

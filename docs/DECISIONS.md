@@ -2445,6 +2445,14 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Shared code it added:** `reading.py` in the files service, for an upload that the API reads itself; `schema_details`; `find_codes` of `organizations`; on mobile `filesOnly` of `FormFileUpload`, and `usePickFiles` (COMPONENT_LIBRARY).
 
+### D-113 · 2026-12-17 · Accepted — The Phase 3 gate (P3-14)
+
+**Context.** The gate checks the phase as a whole. Each module has its own tests, but no test followed one employee through all of them.
+
+- **Workflows have tests of their own,** in `backend/tests/workflows/`, one file for each workflow of BUSINESS_WORKFLOWS. They act over the API as the people would, and belong to no module. The first is Workflow D up to what payroll will read. Payroll continues it in Phase 7.
+- **An example date or pair of coordinates in an Arabic text is isolated** with the characters U+2066 and U+2069. Without them the year, month, and day trade places: `2026-01-31` was shown as `31-01-2026`, so people were told to write what the API refuses. A test on each side reads every Arabic text and fails on an example that isn't isolated. The server does the same with a date it puts into an Arabic message, in `translate`, for every notification and error. Dates that the app formats itself have slashes and weren't affected.
+- **P3-12, P3-13, and the gate share one full run of the checks,** on the gate's last commit, and were merged together. The owner asked for less load on the computer. Every item had its own targeted tests, lint, and type checks before that.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

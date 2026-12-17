@@ -159,17 +159,17 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P3-11 | Must | Timesheet screens: the week, a day's entries, history, and drafts offline. **Done** (D-110) |
 | P3-12 | Should | Employee services and announcements, API and screens: the self-service hub, document, equipment, and IT requests with their fulfilment, request types for an audience, announcements to the organization or a department, and the HR widgets on Home. **Done** (D-111) |
 | P3-13 | Should | Importing employees from a file, checked before anything is written (Q-013). **Done** (D-112) |
-| P3-14 | Must | Phase gate: Workflow D part 1 end to end, the full suites, screenshots (EN/AR × light/dark), docs |
+| P3-14 | Must | Phase gate: Workflow D part 1 end to end, the full suites, screenshots (EN/AR × light/dark), docs. **Done**, waits for the sign-off ([gate report](gates/PHASE_3_GATE.md)) |
 
 **Phase 3 acceptance criteria**
 
-- [ ] Employee onboarding completes the employee record, restricted personal details, and contract with no duplicate entry.
-- [ ] Check-in/out works offline (queued, idempotent).
-- [ ] Location is captured only at check-in and check-out, and only with the flag on.
-- [ ] The leave balance always equals the sum of its ledger, and approval and cancellation update it atomically.
-- [ ] Timesheet approval runs through the engine.
-- [ ] Sensitive HR fields are masked without the permission (tested).
-- [ ] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs.
+- [x] Employee onboarding completes the employee record, restricted personal details, and contract with no duplicate entry.
+- [x] Check-in/out works offline (queued, idempotent).
+- [x] Location is captured only at check-in and check-out, and only with the flag on.
+- [x] The leave balance always equals the sum of its ledger, and approval and cancellation update it atomically.
+- [x] Timesheet approval runs through the engine.
+- [x] Sensitive HR fields are masked without the permission (tested).
+- [x] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs.
 - [ ] The owner has signed off.
 
 **Not in this phase:** salaries and payslips (payroll, Phase 7), assigned assets (Phase 8), project and task links on timesheets (Phase 5), expenses and salary advances (Phase 7), biometric attendance devices (Q-019), and direct messages and discussions (Phase 9).
