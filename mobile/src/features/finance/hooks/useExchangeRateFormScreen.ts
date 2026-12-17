@@ -96,6 +96,7 @@ export function useExchangeRateFormScreen() {
           key: 'delete',
           label: t('actions.delete'),
           icon: 'delete-outline',
+          destructive: true,
           onPress: () => void askToDelete(record.id),
         },
       ]

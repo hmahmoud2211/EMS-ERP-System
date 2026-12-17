@@ -26,9 +26,12 @@ export function useRolesScreen() {
       return {
         title: roleName(role, name),
         subtitle: joinDetails([role.code, t(`access.role.${kind}`)]),
-        open: () => router.push({ pathname: ROUTES.role, params: { roleId: role.id } }),
+        onPress: () => router.push({ pathname: ROUTES.role, params: { roleId: role.id } }),
       };
     },
-    create: can('access.roles.create') ? () => router.push(ROUTES.newRole) : undefined,
+    create: can('access.roles.create') && {
+      label: t('access.roles.new'),
+      onPress: () => router.push(ROUTES.newRole),
+    },
   };
 }

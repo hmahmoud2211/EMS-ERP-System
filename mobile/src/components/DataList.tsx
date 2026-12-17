@@ -5,12 +5,14 @@ import Animated from 'react-native-reanimated';
 
 import type { DataListQuery } from '@/api';
 import type { ListSearch } from '@/hooks/useListSearch';
+import { RowIconContext } from '@/hooks/rowIcon';
 import { useListFrame } from '@/hooks/useScreenFrame';
 import { createStyles, useTheme } from '@/theme';
 
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
 import { ListCard, ListGap } from './ListCard';
+import { ListCount } from './ListCount';
 import { SearchBar } from './SearchBar';
 import { EmptyState, type EmptyStateProps } from './states/EmptyState';
 import { ErrorState } from './states/ErrorState';
@@ -27,7 +29,8 @@ export interface DataListProps<Item> {
   search?: ListSearch;
   /** The search box's placeholder and accessible name, such as "Search users". */
   searchLabel?: string;
-  /** What an empty list says; `filtered` switches to "no results" with a Clear action. */
+  /** What an empty list says, and the icon of its records, which a row without its own shows too;
+   * `filtered` switches to "no results" with a Clear action. */
   empty?: EmptyStateProps;
   filtered?: boolean;
   onClearFilters?: () => void;
@@ -63,6 +66,7 @@ export function DataList<Item>({
     }
   };
   const retry = () => void query.refetch();
+  const total = query.items.length > 0 ? query.total : null;
   const placeholder =
     query.isPending && query.fetchStatus === 'paused' ? (
       <OfflineState />
@@ -91,45 +95,48 @@ export function DataList<Item>({
     </View>
   ) : undefined;
   return (
-    <Animated.FlatList
-      testID={testID}
-      data={query.items}
-      renderItem={({ item }) => <ListCard>{renderItem(item)}</ListCard>}
-      keyExtractor={keyExtractor}
-      ListHeaderComponent={
-        search || header ? (
-          <View style={styles.header}>
-            {search && (
-              <SearchBar
-                value={search.search}
-                onChangeText={search.setSearch}
-                placeholder={searchLabel ?? t('forms.search')}
-              />
-            )}
-            {header}
-          </View>
-        ) : undefined
-      }
-      ListEmptyComponent={placeholder}
-      ListFooterComponent={footer}
-      ItemSeparatorComponent={ListGap}
-      onEndReached={loadMore}
-      onEndReachedThreshold={0.5}
-      style={frame.style}
-      contentContainerStyle={[styles.content, frame.content]}
-      scrollIndicatorInsets={frame.indicator}
-      onScroll={frame.onScroll}
-      keyboardShouldPersistTaps="handled"
-      refreshControl={
-        <RefreshControl
-          refreshing={query.isRefetching && !query.isFetchingNextPage && !query.isPending}
-          onRefresh={retry}
-          progressViewOffset={frame.top}
-          tintColor={colors.primary}
-          colors={[colors.primary]}
-        />
-      }
-    />
+    <RowIconContext value={empty?.icon}>
+      <Animated.FlatList
+        testID={testID}
+        data={query.items}
+        renderItem={({ item }) => <ListCard>{renderItem(item)}</ListCard>}
+        keyExtractor={keyExtractor}
+        ListHeaderComponent={
+          search || header || total ? (
+            <View style={styles.header}>
+              {search && (
+                <SearchBar
+                  value={search.search}
+                  onChangeText={search.setSearch}
+                  placeholder={searchLabel ?? t('forms.search')}
+                />
+              )}
+              {header}
+              {total ? <ListCount total={total} filtered={filtered} /> : null}
+            </View>
+          ) : undefined
+        }
+        ListEmptyComponent={placeholder}
+        ListFooterComponent={footer}
+        ItemSeparatorComponent={ListGap}
+        onEndReached={loadMore}
+        onEndReachedThreshold={0.5}
+        style={frame.style}
+        contentContainerStyle={[styles.content, frame.content]}
+        scrollIndicatorInsets={frame.indicator}
+        onScroll={frame.onScroll}
+        keyboardShouldPersistTaps="handled"
+        refreshControl={
+          <RefreshControl
+            refreshing={query.isRefetching && !query.isFetchingNextPage && !query.isPending}
+            onRefresh={retry}
+            progressViewOffset={frame.top}
+            tintColor={colors.primary}
+            colors={[colors.primary]}
+          />
+        }
+      />
+    </RowIconContext>
   );
 }
 

@@ -25,7 +25,7 @@ export function ReportScreen() {
         </>
       }
       keyExtractor={(item) => item.employee.id}
-      renderItem={(item) => <ListItem {...row(item)} />}
+      renderItem={(item) => <ListItem {...row(item)} person />}
       empty={{ title: t('attendance.board.empty'), icon: 'chart-box-outline' }}
       twoLine
     />

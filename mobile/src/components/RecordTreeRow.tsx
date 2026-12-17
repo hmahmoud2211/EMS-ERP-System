@@ -14,11 +14,12 @@ export interface RecordTreeRowProps extends RecordRowProps {
   expanded: boolean;
 }
 
-/** A record in an outline (`recordTree`): its toggle beside the row, so each is its own button. */
+/** A record in an outline (`recordTree`): its toggle, where others have their icon, beside the row,
+ * so each is its own button. */
 export function RecordTreeRow({ depth, toggle, expanded, ...row }: RecordTreeRowProps) {
   const { t } = useTranslation();
   const styles = useStyles();
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const key = expanded ? 'records.tree.collapse' : 'records.tree.expand';
   return (
     <View style={styles.row}>
@@ -34,26 +35,29 @@ export function RecordTreeRow({ depth, toggle, expanded, ...row }: RecordTreeRow
           accessibilityState={{ expanded }}
           hitSlop={spacing.xs}
         >
-          <AppIcon name={expanded ? 'chevron-down' : 'chevron-right'} />
+          <AppIcon name={expanded ? 'chevron-down' : 'chevron-right'} color={colors.primary} />
         </Pressable>
-      ) : (
-        <View style={styles.toggle} />
-      )}
+      ) : null}
       <View style={styles.item}>
-        <RecordRow {...row} />
+        <RecordRow {...row} icon={toggle ? null : undefined} />
       </View>
     </View>
   );
 }
 
-const useStyles = createStyles(({ spacing, layout }) => ({
+const useStyles = createStyles(({ colors, spacing, radius }) => ({
   row: { flexDirection: 'row', alignItems: 'center' },
   step: { width: spacing.lg },
+  // As big as an `IconTile`, and where one would be.
   toggle: {
-    width: layout.minTouchTarget,
-    height: layout.minTouchTarget,
+    width: spacing.xxxl + spacing.xs,
+    height: spacing.xxxl + spacing.xs,
+    marginStart: spacing.lg,
+    marginEnd: -spacing.xs,
     alignItems: 'center',
     justifyContent: 'center',
+    borderRadius: radius.sm + spacing.xxs,
+    backgroundColor: colors.primaryMuted,
   },
   item: { flex: 1 },
 }));

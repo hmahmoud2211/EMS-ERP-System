@@ -40,7 +40,11 @@ describe('the users list', () => {
     expect(
       screen.getByRole('button', { name: 'Carol (synthetic), carol@example.test, Locked' }),
     ).toBeOnTheScreen();
-    expect(requestsTo('get', '/users')[0]?.params).toEqual({ limit: 30, sort: 'display_name' });
+    expect(requestsTo('get', '/users')[0]?.params).toEqual({
+      limit: 30,
+      sort: 'display_name',
+      include_total: true,
+    });
     expect(screen.getByRole('button', { name: 'New user' })).toBeOnTheScreen();
   });
 

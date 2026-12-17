@@ -7,6 +7,8 @@ export interface ActionItem {
   /** A translated verb, such as "Suspend". */
   label: string;
   icon: AppIconName;
+  /** Takes something away, such as "Delete" or "Suspend": in red, and it goes last. */
+  destructive?: boolean;
   onPress: () => void;
 }
 
@@ -23,7 +25,13 @@ export function ActionList({ title, items }: ActionListProps) {
   return (
     <ListGroup title={title}>
       {items.map((item) => (
-        <ListItem key={item.key} title={item.label} icon={item.icon} onPress={item.onPress} />
+        <ListItem
+          key={item.key}
+          title={item.label}
+          icon={item.icon}
+          tone={item.destructive ? 'danger' : undefined}
+          onPress={item.onPress}
+        />
       ))}
     </ListGroup>
   );

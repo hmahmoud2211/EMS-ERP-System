@@ -142,7 +142,9 @@
     "offlineMessage": "This loads when you are back online.",
     "offlineBanner": "You're offline. What you see may be out of date, and changes can't be sent.",
     "statusLabel": "Status: {{label}}",
-    "loadMoreFailed": "Couldn't load more."
+    "loadMoreFailed": "Couldn't load more.",
+    "total": "Total: {{count}}",
+    "found": "Found: {{count}}"
   },
   "nav": {
     "tabs": {

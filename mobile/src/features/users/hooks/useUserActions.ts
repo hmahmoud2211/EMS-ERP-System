@@ -78,6 +78,7 @@ export function useUserActions(user: UserRead | undefined) {
         key: 'suspend',
         label: t('users.actions.suspend'),
         icon: 'account-cancel-outline',
+        destructive: true,
         onPress: () => setSuspending(true),
       },
     can('users.sessions.revoke') && item('revoke-sessions', 'logout'),

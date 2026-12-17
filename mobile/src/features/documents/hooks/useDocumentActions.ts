@@ -46,7 +46,10 @@ export function useDocumentActions(
   if (document) {
     const { status, can_update: mayChange } = document;
     const add = (when: boolean, key: ActionKey, icon: ActionItem['icon'], onPress: () => void) => {
-      if (when) items.push({ key, label: t(`documents.actions.${key}`), icon, onPress });
+      const destructive = key === 'delete';
+      if (when) {
+        items.push({ key, label: t(`documents.actions.${key}`), icon, destructive, onPress });
+      }
     };
     const open = (pathname: AppRoute) => () =>
       router.push({ pathname, params: { documentId: document.id } });

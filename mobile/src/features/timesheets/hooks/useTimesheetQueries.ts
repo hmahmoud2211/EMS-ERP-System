@@ -17,7 +17,7 @@ export const weekKeys = {
 };
 export const timesheets = resourceQueries('timesheets', timesheetsApi);
 export const ownTimesheets = resourceQueries('own-timesheets', ownTimesheetsApi);
-export const board = resourceQueries('timesheet-board', boardApi);
+export const board = resourceQueries('timesheet-board', boardApi, { counted: true });
 export const activityCodes = resourceQueries('activity-codes', activityCodesApi);
 export const timesheetSettingsKey = ['timesheet-settings'] as const;
 

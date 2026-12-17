@@ -27,3 +27,5 @@ export function useScreenScroll(key: string | number | undefined, covered: numbe
   );
   return { scroller, scrolled, onScroll, show };
 }
+
+export type ScreenScroll = ReturnType<typeof useScreenScroll>;

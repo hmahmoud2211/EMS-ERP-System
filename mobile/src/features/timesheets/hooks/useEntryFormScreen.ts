@@ -83,6 +83,7 @@ export function useEntryFormScreen() {
     key: 'remove',
     label: t('timesheets.entries.remove'),
     icon: 'delete-outline',
+    destructive: true,
     onPress: () => void remove(),
   };
   return {

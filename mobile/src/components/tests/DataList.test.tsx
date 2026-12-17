@@ -3,6 +3,7 @@ import { act, fireEvent, renderHook, screen, waitFor } from '@testing-library/re
 
 import { ApiError, type ListResponse, type PageRequest, useInfiniteListQuery } from '@/api';
 import { DataList, type DataListProps, ListItem } from '@/components';
+import { glyphOf } from '@tests/utils/icons';
 import { createTestQueryClient, renderWithProviders } from '@tests/utils/renderWithProviders';
 
 interface Row {
@@ -60,6 +61,33 @@ async function scrollToEnd(height = 500) {
     },
   });
 }
+
+describe('DataList rows', () => {
+  const hidden = { includeHiddenElements: true };
+
+  it('have the icon of their list, unless a row has its own, or is a person', async () => {
+    await renderList(queryIn({ items: ROWS }), {
+      empty: { icon: 'domain' },
+      renderItem: (row) => <ListItem title={row.name} person={row.id === '2'} />,
+    });
+    expect(screen.getAllByText(glyphOf('domain'), hidden)).toHaveLength(1);
+    expect(screen.getByText('RT', hidden)).toBeTruthy();
+  });
+
+  it.each([
+    ['in all', { items: ROWS, total: 1250 }, false, 'Total: 1,250'],
+    ['as a search’s results', { items: ROWS, total: 2 }, true, 'Found: 2'],
+  ])('are counted where the API counts them, %s', async (_, state, filtered, count) => {
+    await renderList(queryIn(state), { filtered });
+    expect(screen.getByText(count)).toBeOnTheScreen();
+  });
+
+  it('are not counted when there are none, which the empty state says', async () => {
+    await renderList(queryIn({ items: [], total: 0 }), { filtered: true });
+    expect(screen.queryByText(/Found|Total/)).toBeNull();
+    expect(screen.getByText('No results')).toBeOnTheScreen();
+  });
+});
 
 describe('DataList states', () => {
   it('shows a skeleton while the first page loads', async () => {

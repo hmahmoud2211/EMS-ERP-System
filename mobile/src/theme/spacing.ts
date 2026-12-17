@@ -39,6 +39,7 @@ export const layout: LayoutTokens = {
   maxFormWidth: 640,
   minTouchTarget: 44,
   controlHeight: 50,
+  fab: 54,
   ring: { size: 84, stroke: 9 },
   chartHeight: 132,
   navBar: { height: 66, margin: spacing.lg, maxWidth: 520, action: 52 },

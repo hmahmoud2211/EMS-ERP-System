@@ -62,6 +62,7 @@ export function useEmployeeActions(id: string, employee: EmployeeRead | undefine
     key: action,
     label,
     icon,
+    destructive: action !== 'reinstate',
     onPress: () => void run(action, label),
   });
   const update = can('employees.update');
@@ -91,6 +92,7 @@ export function useEmployeeActions(id: string, employee: EmployeeRead | undefine
         key: 'end',
         label: t('employees.actions.end'),
         icon: 'account-off-outline',
+        destructive: true,
         onPress: () => setEnding(true),
       },
     can('employees.delete') && item('delete', t('actions.delete'), 'delete-outline'),

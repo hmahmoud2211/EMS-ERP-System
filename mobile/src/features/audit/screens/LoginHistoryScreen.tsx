@@ -14,10 +14,7 @@ export function LoginHistoryScreen() {
       allowed={screen.allowed}
       query={screen.query}
       keyExtractor={(event) => event.id}
-      renderItem={(event) => {
-        const row = screen.row(event);
-        return <ListItem title={row.title} subtitle={row.subtitle} icon={row.icon} />;
-      }}
+      renderItem={(event) => <ListItem {...screen.row(event)} />}
       empty={{ title: t('audit.logins.empty'), icon: 'login' }}
       twoLine
     />

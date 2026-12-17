@@ -50,12 +50,9 @@ export function useAuditEventsScreen() {
     query,
     row: (event: AuditEventListItem) => ({
       title: event.action,
-      subtitle: joinDetails([
-        t(`audit.event.actorTypes.${event.actor_type}`),
-        event.entity_type,
-        format.dateTime(event.occurred_at),
-      ]),
-      open: () => router.push({ pathname: ROUTES.auditEvent, params: { eventId: event.id } }),
+      subtitle: joinDetails([t(`audit.event.actorTypes.${event.actor_type}`), event.entity_type]),
+      meta: format.dateTime(event.occurred_at),
+      onPress: () => router.push({ pathname: ROUTES.auditEvent, params: { eventId: event.id } }),
     }),
     verify: WIDE.has(scopeOf('audit.view') ?? '')
       ? {

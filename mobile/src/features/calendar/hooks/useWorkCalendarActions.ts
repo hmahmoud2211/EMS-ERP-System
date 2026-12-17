@@ -70,6 +70,7 @@ export function useWorkCalendarActions(calendar: WorkCalendarRead | undefined): 
       key: 'delete',
       label: t('actions.delete'),
       icon: 'delete-outline',
+      destructive: true,
       onPress: () => void remove(),
     },
   ];

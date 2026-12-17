@@ -27,7 +27,7 @@ export function EmployeeScreen() {
     );
   }
   return (
-    <ScreenContainer scroll scrollKey={tab} title={title}>
+    <ScreenContainer scroll scrollKey={tab} title={title} named>
       <EmployeeHeader employee={employee} record={record} />
       {tabs.length > 1 && <AppTabs tabs={tabs} value={tab} onChange={setTab} />}
       {tab === 'record' && (

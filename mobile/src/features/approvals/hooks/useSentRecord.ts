@@ -69,6 +69,7 @@ export function useSentRecord({ record, withdraw, refresh, onChange }: SentRecor
         key: 'withdraw',
         label: t('approvals.actions.withdraw'),
         icon: 'cancel',
+        destructive: true,
         onPress: () => setWithdrawing(true),
       });
     }

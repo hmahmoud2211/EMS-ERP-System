@@ -26,6 +26,7 @@ export function DayRow({ day, today, title, onPress }: DayRowProps) {
     <ListItem
       title={heading}
       subtitle={summary}
+      person={title !== undefined}
       trailing={<DayStatusBadge status={status} />}
       accessibilityLabel={[heading, summary, t(`attendance.status.${status}`)].join(
         t('app.listSeparator'),

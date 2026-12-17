@@ -28,9 +28,12 @@ export function useUsersScreen() {
         subtitle: user.email,
         state: state === 'active' ? null : state,
         accessibilityLabel: [user.display_name, user.email, status].filter(Boolean).join(', '),
-        open: () => router.push({ pathname: ROUTES.user, params: { userId: user.id } }),
+        onPress: () => router.push({ pathname: ROUTES.user, params: { userId: user.id } }),
       };
     },
-    create: can('users.create') ? () => router.push(ROUTES.newUser) : undefined,
+    create: can('users.create') && {
+      label: t('users.new'),
+      onPress: () => router.push(ROUTES.newUser),
+    },
   };
 }

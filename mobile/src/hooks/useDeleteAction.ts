@@ -40,5 +40,7 @@ export function useDeleteAction(options: DeleteActionOptions): ActionItem[] {
     });
     if (worked) onDeleted();
   };
-  return [{ key: 'delete', label, icon: 'delete-outline', onPress: () => void run() }];
+  return [
+    { key: 'delete', label, icon: 'delete-outline', destructive: true, onPress: () => void run() },
+  ];
 }

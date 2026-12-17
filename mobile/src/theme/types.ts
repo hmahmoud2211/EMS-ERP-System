@@ -108,6 +108,8 @@ export interface LayoutTokens {
   minTouchTarget: number;
   /** Fields and buttons, a little taller than the smallest target. */
   controlHeight: number;
+  /** A `FloatingActionButton`. */
+  fab: number;
   /** A `ProgressRing`, and the room a `BarChart`'s bars and labels have. */
   ring: { size: number; stroke: number };
   chartHeight: number;

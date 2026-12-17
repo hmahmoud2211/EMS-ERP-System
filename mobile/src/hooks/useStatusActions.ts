@@ -64,7 +64,13 @@ export function useStatusActions(options: StatusActionsOptions): ActionItem[] {
   };
   const item = (change: Change, icon: ActionItem['icon']): ActionItem => {
     const label = t(`actions.${change}`);
-    return { key: change, label, icon, onPress: () => void run(change, label) };
+    return {
+      key: change,
+      label,
+      icon,
+      destructive: change === 'delete',
+      onPress: () => void run(change, label),
+    };
   };
   const toggle =
     record.status === 'active'

@@ -21,6 +21,7 @@ export function EmployeesScreen() {
         <ListItem
           title={row.title}
           subtitle={row.subtitle}
+          person
           trailing={row.status && <EmployeeStatusBadge status={row.status} />}
           accessibilityLabel={[
             row.title,

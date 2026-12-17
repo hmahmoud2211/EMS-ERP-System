@@ -1,17 +1,15 @@
 import { type ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { BringIntoViewContext } from '@/hooks/useBringIntoView';
 import { useConnectionNotice } from '@/hooks/useConnectionNotice';
-import { NO_INSETS, ScreenInsetsContext, useScreenFrame } from '@/hooks/useScreenFrame';
+import { useScreenFrame } from '@/hooks/useScreenFrame';
 import { useScreenScroll } from '@/hooks/useScreenScroll';
 import { createStyles, useTheme } from '@/theme';
 
 import { ConnectionBanner } from './ConnectionBanner';
 import { GlassHeader } from './GlassHeader';
-import { PullToRefresh } from './PullToRefresh';
+import { ScreenBody } from './ScreenBody';
 import { ScreenHeader } from './ScreenHeader';
 
 export interface ScreenContainerProps {
@@ -32,8 +30,13 @@ export interface ScreenContainerProps {
   header?: ReactNode;
   /** Stays under the content and above the keyboard, such as an `ActionBar`. */
   footer?: ReactNode;
+  /** Over the content's end, which keeps clear of it: a `FloatingActionButton`. */
+  floating?: ReactNode;
   /** A screen pushed above the tabs: its title, beside the way back (`ScreenHeader`). Translated. */
   title?: string;
+  /** With `scroll`: the content starts with the title, as an `IdentityHeader`, so the header has it
+   * only once that has scrolled away. */
+  named?: boolean;
 }
 
 /**
@@ -50,30 +53,30 @@ export function ScreenContainer({
   inTabs = false,
   header,
   footer,
+  floating,
   title,
+  named = false,
 }: ScreenContainerProps) {
   const styles = useStyles();
   const { layout } = useTheme();
   const notice = useConnectionNotice();
   const safeTop = useScreenFrame({ titled: false, inTabs }).top;
   const frame = useScreenFrame({ titled: title !== undefined, inTabs });
-  const bar = title === undefined ? header : <ScreenHeader title={title} />;
   const [headerHeight, setHeaderHeight] = useState(0);
-  const top = bar ? Math.max(headerHeight, frame.top) : frame.top;
+  const top = Math.max(headerHeight, frame.top);
   // Content that scrolls starts under the glass; what stays still, and a notice, start below it.
   const under = (scroll || list) && !notice;
-  const inset = under ? top : 0;
-  const bottom = footer ? 0 : frame.bottom;
-  const { scroller, scrolled, onScroll, show } = useScreenScroll(scrollKey, inset);
+  const covered = under ? top : 0;
   const start = { paddingTop: under ? 0 : top };
-  const ends = { paddingTop: styles.content.padding + inset };
-  const scrolling = [styles.content, centered && styles.centered, ends];
-  const clear = { paddingBottom: styles.content.padding + bottom };
-  // Content that scrolls by itself already ends clear of the glass.
-  const side = layout.screenGutter;
-  const reach = scroll
-    ? { ...NO_INSETS, side }
-    : { top: list ? ends.paddingTop : 0, bottom, side, onScroll };
+  const clearance = floating ? layout.fab + layout.screenGutter : 0;
+  const scrolling = useScreenScroll(scrollKey, covered);
+  const { scrolled } = scrolling;
+  const bar =
+    title === undefined ? (
+      header
+    ) : (
+      <ScreenHeader title={title} scrolled={named ? scrolled : undefined} />
+    );
   return (
     <View style={styles.screen}>
       <SafeAreaView style={styles.fill} edges={SIDES}>
@@ -82,36 +85,21 @@ export function ScreenContainer({
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           {notice && <ConnectionBanner notice={notice} />}
-          {scroll ? (
-            <Animated.ScrollView
-              ref={scroller}
-              onScroll={onScroll}
-              contentContainerStyle={[scrolling, clear]}
-              scrollIndicatorInsets={{ top: inset, bottom }}
-              keyboardShouldPersistTaps="handled"
-              refreshControl={onRefresh && <PullToRefresh onRefresh={onRefresh} top={inset} />}
-            >
-              <BringIntoViewContext value={show}>
-                <ScreenInsetsContext value={reach}>{children}</ScreenInsetsContext>
-              </BringIntoViewContext>
-            </Animated.ScrollView>
-          ) : (
-            <ScreenInsetsContext value={reach}>
-              <View
-                style={[
-                  styles.fill,
-                  styles.still,
-                  list && styles.list,
-                  centered && styles.centered,
-                ]}
-              >
-                {children}
-              </View>
-            </ScreenInsetsContext>
-          )}
+          <ScreenBody
+            scroll={scroll}
+            list={list}
+            centered={centered}
+            scrolling={scrolling}
+            top={covered}
+            bottom={footer ? 0 : frame.bottom + clearance}
+            onRefresh={onRefresh}
+          >
+            {children}
+          </ScreenBody>
           {footer}
         </KeyboardAvoidingView>
       </SafeAreaView>
+      {floating}
       {bar && (
         <GlassHeader top={safeTop} scrolled={scrolled} onHeight={setHeaderHeight}>
           {bar}
@@ -123,15 +111,7 @@ export function ScreenContainer({
 
 const SIDES = ['left', 'right'] as const;
 
-const useStyles = createStyles(({ colors, backdrop, spacing, layout }) => ({
+const useStyles = createStyles(({ colors, backdrop }) => ({
   screen: { flex: 1, backgroundColor: colors.background, backgroundImage: backdrop },
   fill: { flex: 1 },
-  content: { flexGrow: 1, padding: layout.screenGutter, gap: spacing.lg },
-  still: {
-    paddingHorizontal: layout.screenGutter,
-    paddingTop: layout.screenGutter,
-    gap: spacing.lg,
-  },
-  list: { paddingTop: 0 },
-  centered: { justifyContent: 'center' },
 }));

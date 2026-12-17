@@ -53,6 +53,7 @@ export function useLeaveActions(request: LeaveRequestRead | undefined) {
         key: 'cancel',
         label: t('leave.cancel.action'),
         icon: 'calendar-remove-outline',
+        destructive: true,
         onPress: () => setCancelling(true),
       });
     }

@@ -38,6 +38,7 @@ export function useAnnouncementActions(item: AnnouncementRead | undefined): Acti
     key: name,
     label: t(`communication.${name}.action`),
     icon,
+    destructive: name === 'withdraw',
     onPress: () =>
       void run({
         send: { id, change: name, version },

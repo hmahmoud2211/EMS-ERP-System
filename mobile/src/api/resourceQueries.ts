@@ -9,11 +9,13 @@ import { useInfiniteListQuery } from './useInfiniteListQuery';
 
 /**
  * The query hooks of one resource (ARCHITECTURE §5): its paged list, one record, and a source
- * for pickers, all under the resource's query keys.
+ * for pickers, all under the resource's query keys. `counted` where the API can say how many there
+ * are (API_CONVENTIONS §5): the list then asks for it, with its first page only.
  */
 export function resourceQueries<ListItem, Read>(
   name: string,
   api: Pick<ResourceApi<ListItem, Read, unknown, unknown>, 'list' | 'get'>,
+  { counted = false }: { counted?: boolean } = {},
 ) {
   const keys = createQueryKeys(name);
   return {
@@ -22,7 +24,10 @@ export function resourceQueries<ListItem, Read>(
     useList(term: string, enabled = true, filters: ListFilters = {}) {
       return useInfiniteListQuery({
         queryKey: keys.list({ term, ...filters }),
-        fetchPage: (request) => api.list(term, request, filters),
+        fetchPage: (request) => {
+          const count = counted && request.cursor === undefined;
+          return api.list(term, request, count ? { ...filters, include_total: true } : filters);
+        },
         enabled,
       });
     },

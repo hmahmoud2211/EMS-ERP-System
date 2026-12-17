@@ -86,6 +86,7 @@ export function useRequestActions(
         key: 'cancel',
         label: t('approvals.actions.withdraw'),
         icon: 'cancel',
+        destructive: true,
         onPress: () => setWithdrawing(true),
       });
     }
@@ -94,6 +95,7 @@ export function useRequestActions(
         key: 'delete',
         label: t('actions.delete'),
         icon: 'delete-outline',
+        destructive: true,
         onPress: () => void remove(),
       });
     }

@@ -14,6 +14,8 @@ export interface PeriodSwitcherProps {
   onPrevious: () => void;
   /** None at the last period there is, such as today. */
   onNext?: () => void;
+  /** Without a surface of its own, on a card. */
+  plain?: boolean;
 }
 
 /** A month, a week, or a day, with the arrows to the one before and after. */
@@ -23,10 +25,11 @@ export function PeriodSwitcher({
   nextLabel,
   onPrevious,
   onNext,
+  plain = false,
 }: PeriodSwitcherProps) {
   const styles = useStyles();
   return (
-    <View style={styles.row}>
+    <View style={[styles.row, !plain && styles.surface]}>
       <IconButton icon="chevron-left" label={previousLabel} onPress={onPrevious} />
       <AppText
         variant="subtitle"
@@ -52,6 +55,8 @@ const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.xxs,
+  },
+  surface: {
     padding: spacing.xs,
     borderRadius: radius.pill,
     borderWidth: layout.borderWidth.thin,

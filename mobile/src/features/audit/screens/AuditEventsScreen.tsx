@@ -32,10 +32,7 @@ export function AuditEventsScreen() {
         ) : undefined
       }
       keyExtractor={(event) => event.id}
-      renderItem={(event) => {
-        const row = screen.row(event);
-        return <ListItem title={row.title} subtitle={row.subtitle} onPress={row.open} />;
-      }}
+      renderItem={(event) => <ListItem {...screen.row(event)} />}
       empty={{ title: t('audit.events.empty'), icon: 'history' }}
       twoLine
     />

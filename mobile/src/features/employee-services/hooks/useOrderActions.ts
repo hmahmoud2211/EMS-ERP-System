@@ -60,6 +60,7 @@ export function useOrderActions(order: OrderRead | undefined) {
         key: 'decline',
         label: t('employeeServices.orders.decline'),
         icon: 'close-circle-outline',
+        destructive: true,
         onPress: () => setDeclining(true),
       },
     );

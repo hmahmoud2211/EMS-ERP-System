@@ -21,6 +21,7 @@ export function AwayRow({ title, subtitle, status, onPress }: AwayRowProps) {
     <ListItem
       title={title}
       subtitle={subtitle}
+      person
       trailing={undecided && <LifecycleBadge status={status} />}
       accessibilityLabel={[title, subtitle, undecided && label(status)]
         .filter(Boolean)

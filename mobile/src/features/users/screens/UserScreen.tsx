@@ -31,7 +31,7 @@ export function UserScreen() {
   }
   const yesNo = (on: boolean) => t(on ? 'values.on' : 'values.off');
   return (
-    <ScreenContainer scroll title={title}>
+    <ScreenContainer scroll title={title} named>
       <IdentityHeader name={user.name} detail={user.email}>
         <UserStateBadge state={user.state} />
       </IdentityHeader>

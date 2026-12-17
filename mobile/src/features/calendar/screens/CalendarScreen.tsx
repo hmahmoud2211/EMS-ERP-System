@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { AccessDeniedScreen, ActionBar, AppButton, AppTabs, ScreenContainer } from '@/components';
+import { AccessDeniedScreen, AppTabs, FloatingActionButton, ScreenContainer } from '@/components';
 
 import { AgendaList } from '../components/AgendaList';
 import { MonthView } from '../components/MonthView';
@@ -15,13 +15,7 @@ export function CalendarScreen() {
   return (
     <ScreenContainer
       title={title}
-      footer={
-        create && (
-          <ActionBar>
-            <AppButton label={t('calendar.new')} icon="plus" onPress={create} />
-          </ActionBar>
-        )
-      }
+      floating={create && <FloatingActionButton label={t('calendar.new')} onPress={create} />}
     >
       <AppTabs {...tabs} />
       {tabs.value === 'month' ? <MonthView {...month} /> : <AgendaList />}

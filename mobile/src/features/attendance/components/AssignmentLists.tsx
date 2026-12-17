@@ -29,7 +29,7 @@ function AssignmentRows<Item extends { id: string }>({
       query={list.query}
       header={header}
       keyExtractor={(item) => item.id}
-      renderItem={(item) => <ListItem {...list.row(item)} />}
+      renderItem={(item) => <ListItem {...list.row(item)} person />}
       empty={{ ...list.empty, icon: 'calendar-account-outline' }}
       filtered={screen.filtered}
       onClearFilters={screen.clear}

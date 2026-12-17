@@ -6,7 +6,7 @@ import { useLocalizedName } from '@/localization';
 
 import { directoryApi, employeesApi } from '../api/employeesApi';
 
-export const employees = resourceQueries('employees', employeesApi);
+export const employees = resourceQueries('employees', employeesApi, { counted: true });
 export const directory = resourceQueries('employee-directory', directoryApi);
 
 export function useReportingLineQuery(id: string, enabled: boolean) {

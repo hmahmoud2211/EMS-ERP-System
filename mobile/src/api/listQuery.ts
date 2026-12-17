@@ -10,6 +10,7 @@ export type DataListQuery<Item> = Pick<
   InfiniteListQuery<Item>,
   'items' | 'isPending' | 'fetchStatus' | 'isError' | 'error' | 'isRefetching'
 > & {
+  total?: number | null;
   refetch: () => unknown;
   hasNextPage: boolean;
   isFetchingNextPage: boolean;

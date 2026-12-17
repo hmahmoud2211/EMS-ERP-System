@@ -64,6 +64,8 @@ const useStyles = createStyles(
   ({ colors, status, typography, spacing, radius, layout, direction, motion, focusHalo }) => ({
     input: {
       ...typography.body,
+      // On one line, iOS sets the text at the bottom of its line height, off the icon beside it.
+      lineHeight: undefined,
       minHeight: layout.controlHeight,
       paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
@@ -77,7 +79,11 @@ const useStyles = createStyles(
       transitionProperty: 'borderColor',
       transitionDuration: motion.duration.fast,
     },
-    multiline: { minHeight: layout.controlHeight * 2, paddingVertical: spacing.md },
+    multiline: {
+      minHeight: layout.controlHeight * 2,
+      paddingVertical: spacing.md,
+      lineHeight: typography.body.lineHeight,
+    },
     ltr: { writingDirection: 'ltr' },
     // The focus ring (DESIGN_SYSTEM §8); an error keeps its danger border while focused.
     focused: { borderColor: colors.focusRing, boxShadow: focusHalo },

@@ -5,6 +5,7 @@ import { type UserListItem, usersApi } from '../api/usersApi';
 const users = resourceQueries<UserListItem, Awaited<ReturnType<typeof usersApi.get>>>(
   'users',
   usersApi,
+  { counted: true },
 );
 
 export const userKeys = users.keys;

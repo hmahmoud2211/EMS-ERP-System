@@ -85,6 +85,7 @@ export function useFiscalYearScreen() {
           key: 'delete',
           label: t('actions.delete'),
           icon: 'delete-outline',
+          destructive: true,
           onPress: () => void remove(),
         },
       ]

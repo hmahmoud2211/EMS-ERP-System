@@ -92,6 +92,7 @@ export function useStepFormScreen() {
       key: 'remove',
       label: t('workflows.steps.remove'),
       icon: 'delete-outline',
+      destructive: true,
       onPress: () => void remove(),
     },
   ];

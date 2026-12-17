@@ -1,9 +1,11 @@
-import type { ReactNode } from 'react';
+import { type ReactNode, use } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
+import { RowIconContext } from '@/hooks/rowIcon';
 import { createStyles, useTheme } from '@/theme';
 
+import { AppAvatar } from './AppAvatar';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
 import { IconTile } from './IconTile';
@@ -16,14 +18,19 @@ export interface ListItemProps {
   subtitle?: string;
   /** A short third line, such as when it happened; formatted already. */
   meta?: string;
-  /** A leading icon; pass `leading` instead for an avatar. */
-  icon?: AppIconName;
+  /** A leading icon, in a list its records' unless this is another one, or null for none. */
+  icon?: AppIconName | null;
+  /** For an action that takes something away: its icon and its name in red. */
+  tone?: 'danger';
+  /** The title is a person's name: their initials lead instead of an icon. */
+  person?: boolean;
   leading?: ReactNode;
   /** A trailing value, such as a count or a date, already formatted. */
   value?: string;
   /** A trailing element, such as a StatusBadge. */
   trailing?: ReactNode;
-  /** Makes the row a button with a chevron, mirrored right to left. */
+  /** Makes the row a button, with a chevron unless `trailing` stands where it would: a name needs
+   * the room more. */
   onPress?: () => void;
   /** Read out for a pressable row. Defaults to the texts; give one when
    * `trailing` or `leading` says something, such as a status. */
@@ -42,6 +49,8 @@ export function ListItem({
   subtitle,
   meta,
   icon,
+  tone,
+  person,
   leading,
   value,
   trailing,
@@ -54,11 +63,14 @@ export function ListItem({
   const { t } = useTranslation();
   const styles = useStyles();
   const { colors } = useTheme();
+  const listIcon = use(RowIconContext);
+  const ownIcon = icon === undefined ? listIcon : icon;
   const content = (
     <>
-      {leading ?? (icon && <IconTile icon={icon} />)}
+      {leading ??
+        (person ? <AppAvatar name={title} /> : ownIcon && <IconTile icon={ownIcon} tone={tone} />)}
       <View style={styles.text}>
-        <AppText variant="bodyStrong" numberOfLines={2}>
+        <AppText variant="bodyStrong" tone={tone} numberOfLines={2}>
           {title}
         </AppText>
         {subtitle && (
@@ -79,7 +91,7 @@ export function ListItem({
       )}
       {trailing && <View style={styles.trailing}>{trailing}</View>}
       {selected && <AppIcon name="check" color={colors.primary} />}
-      {onPress && selected === undefined && <AppIcon name="chevron-right" />}
+      {onPress && !trailing && selected === undefined && <AppIcon name="chevron-right" />}
     </>
   );
   const rowStyle = [styles.row, subtitle ? styles.twoLine : styles.oneLine];
@@ -119,6 +131,6 @@ const useStyles = createStyles(({ colors, spacing, layout }) => ({
   text: { flex: 1, gap: spacing.xxs },
   // A long value wraps before it squeezes the title.
   value: { maxWidth: '60%' },
-  // In line with the chevron, whatever the element's own alignment.
+  // In the middle, whatever the element's own alignment.
   trailing: { alignSelf: 'center' },
 }));

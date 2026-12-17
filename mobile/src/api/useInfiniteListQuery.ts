@@ -30,7 +30,9 @@ export function useInfiniteListQuery<Item>({
     enabled,
   });
   const items = useMemo(() => query.data?.pages.flatMap((page) => page.items) ?? [], [query.data]);
-  return { ...query, items };
+  /** How many there are in all, where the list was asked to say. */
+  const total = query.data?.pages[0]?.page.total ?? null;
+  return { ...query, items, total };
 }
 
 export type InfiniteListQuery<Item> = ReturnType<typeof useInfiniteListQuery<Item>>;

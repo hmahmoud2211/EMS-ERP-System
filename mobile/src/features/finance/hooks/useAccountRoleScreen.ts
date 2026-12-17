@@ -68,6 +68,7 @@ export function useAccountRoleScreen() {
           key: 'clear',
           label: t('finance.roles.clear'),
           icon: 'delete-outline',
+          destructive: true,
           onPress: () => void askToClear(),
         },
       ]

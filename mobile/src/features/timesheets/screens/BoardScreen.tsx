@@ -38,6 +38,7 @@ export function BoardScreen() {
         return (
           <ListItem
             {...texts}
+            person
             trailing={
               status ? (
                 <LifecycleBadge status={status} />

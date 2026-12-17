@@ -26,6 +26,7 @@ export function MonthGrid({ grid, day, lookOf }: MonthGridProps) {
   return (
     <View style={styles.month}>
       <PeriodSwitcher
+        plain
         title={format.month(grid.month)}
         previousLabel={t('calendar.previousMonth')}
         nextLabel={t('calendar.nextMonth')}

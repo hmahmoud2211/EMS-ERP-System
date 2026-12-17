@@ -10,10 +10,12 @@ import {
   teamsApi,
 } from '../api/structureApi';
 
-export const organizations = resourceQueries('organizations', organizationsApi);
-export const branches = resourceQueries('branches', branchesApi);
+export const organizations = resourceQueries('organizations', organizationsApi, { counted: true });
+export const branches = resourceQueries('branches', branchesApi, { counted: true });
 export const departments = resourceQueries('departments', departmentsApi);
-export const teams = resourceQueries('teams', teamsApi);
-export const positions = resourceQueries('job-positions', positionsApi);
+export const teams = resourceQueries('teams', teamsApi, { counted: true });
+export const positions = resourceQueries('job-positions', positionsApi, { counted: true });
 export const costCenters = resourceQueries('cost-centers', costCentersApi);
-export const businessLocations = resourceQueries('business-locations', businessLocationsApi);
+export const businessLocations = resourceQueries('business-locations', businessLocationsApi, {
+  counted: true,
+});

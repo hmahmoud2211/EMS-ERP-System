@@ -32,11 +32,8 @@ export function useLoginHistoryScreen() {
     row: (event: LoginEventRead) => ({
       title: t(`audit.logins.types.${event.event_type}`),
       // The identifier comes masked (SECURITY §3): "d***@example.test".
-      subtitle: joinDetails([
-        event.identifier_masked,
-        event.ip_address,
-        format.dateTime(event.occurred_at),
-      ]),
+      subtitle: joinDetails([event.identifier_masked, event.ip_address]),
+      meta: format.dateTime(event.occurred_at),
       icon: iconOf(event.event_type),
     }),
   };

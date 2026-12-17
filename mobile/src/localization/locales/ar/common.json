@@ -142,7 +142,9 @@
     "offlineMessage": "سيُحمَّل هذا عند عودة الاتصال.",
     "offlineBanner": "أنت غير متصل. قد لا تكون المعلومات محدّثة، ولا يمكن إرسال التغييرات.",
     "statusLabel": "الحالة: {{label}}",
-    "loadMoreFailed": "تعذّر تحميل المزيد."
+    "loadMoreFailed": "تعذّر تحميل المزيد.",
+    "total": "الإجمالي: {{count}}",
+    "found": "النتائج: {{count}}"
   },
   "nav": {
     "tabs": {

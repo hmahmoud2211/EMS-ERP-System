@@ -2,10 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import {
   AccessDeniedScreen,
-  ActionBar,
-  AppButton,
   AppCard,
   EmptyState,
+  FloatingActionButton,
   HubSections,
   QueryState,
   ScreenContainer,
@@ -35,12 +34,8 @@ export function LeaveScreen() {
     <ScreenContainer
       scroll
       title={title}
-      footer={
-        ask && (
-          <ActionBar>
-            <AppButton label={t('leave.requests.new')} icon="beach" onPress={ask} />
-          </ActionBar>
-        )
+      floating={
+        ask && <FloatingActionButton label={t('leave.requests.new')} icon="beach" onPress={ask} />
       }
     >
       {employee &&

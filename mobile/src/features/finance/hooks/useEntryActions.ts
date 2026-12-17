@@ -82,6 +82,7 @@ export function useEntryActions(entry: EntryRead | undefined, mustBeOther: boole
         key: 'delete',
         label: t('actions.delete'),
         icon: 'delete-outline',
+        destructive: true,
         onPress: () => void remove(),
       },
     entry.reversal_of !== null && {

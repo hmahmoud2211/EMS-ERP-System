@@ -17,8 +17,8 @@ export const attendanceKeys = {
     ['attendance', 'days', employeeId ?? 'me', first, last] as const,
 };
 
-export const board = resourceQueries('attendance-board', boardApi);
-export const report = resourceQueries('attendance-report', reportApi);
+export const board = resourceQueries('attendance-board', boardApi, { counted: true });
+export const report = resourceQueries('attendance-report', reportApi, { counted: true });
 export const corrections = resourceQueries('attendance-corrections', correctionsApi);
 export const ownCorrections = resourceQueries('own-attendance-corrections', ownCorrectionsApi);
 export const overtime = resourceQueries('overtime-requests', overtimeApi);

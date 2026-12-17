@@ -16,6 +16,7 @@ import {
 } from '@/components';
 import { isolateLtr } from '@/localization';
 import { darkTokens } from '@/theme/tokens/dark';
+import { lightTokens } from '@/theme/tokens/light';
 import { glyphOf } from '@tests/utils/icons';
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 
@@ -205,5 +206,16 @@ describe('ActionList', () => {
 
     await view.rerender(<ActionList title="Actions" items={[]} />);
     expect(screen.queryByText('Actions')).not.toBeOnTheScreen();
+  });
+
+  it('shows what takes something away in red', async () => {
+    const item = (label: string, destructive?: boolean) =>
+      ({ key: label, label, icon: 'pencil-outline', destructive, onPress: jest.fn() }) as const;
+    await renderWithProviders(
+      <ActionList title="Actions" items={[item('Edit'), item('Delete', true)]} />,
+    );
+    const red = { color: lightTokens.status.danger.fg };
+    expect(screen.getByText('Delete')).toHaveStyle(red);
+    expect(screen.getByText('Edit')).not.toHaveStyle(red);
   });
 });

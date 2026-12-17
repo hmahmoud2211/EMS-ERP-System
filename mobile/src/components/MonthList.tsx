@@ -5,6 +5,7 @@ import type { DataListQuery } from '@/api';
 import type { MonthWeeks } from '@/hooks/useMonthWeeks';
 import { useFormatters } from '@/localization';
 
+import { AppCard } from './AppCard';
 import { AppText } from './AppText';
 import { DataList, type DataListProps } from './DataList';
 import type { MonthDayLook } from './MonthDay';
@@ -35,7 +36,9 @@ export function MonthList<Item>({ day, grid, lookOf, note, ...list }: MonthListP
       {...list}
       header={
         <>
-          <MonthGrid grid={grid} day={day} lookOf={lookOf} />
+          <AppCard>
+            <MonthGrid grid={grid} day={day} lookOf={lookOf} />
+          </AppCard>
           <SectionHeader
             title={format.calendarDate(day, 'long')}
             action={

@@ -54,6 +54,7 @@ export function useEventActions(event: EventRead | undefined) {
         key: 'cancel',
         label: t('calendar.cancel.action'),
         icon: 'calendar-remove-outline',
+        destructive: true,
         onPress: () => void cancel(),
       });
     }

@@ -18,7 +18,7 @@ import {
 
 export const leaveRequests = resourceQueries('leave-requests', leaveRequestsApi);
 export const ownLeaveRequests = resourceQueries('own-leave-requests', ownLeaveRequestsApi);
-export const balances = resourceQueries('leave-balances', balancesApi);
+export const balances = resourceQueries('leave-balances', balancesApi, { counted: true });
 export const ledger = resourceQueries('leave-ledger', ledgerApi);
 export const ownLedger = resourceQueries('own-leave-ledger', ownLedgerApi);
 export const leaveCalendar = resourceQueries('leave-calendar', leaveCalendarApi);

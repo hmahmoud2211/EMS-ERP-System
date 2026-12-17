@@ -52,7 +52,13 @@ export function useFieldActions(
       icon: 'arrow-down',
       onPress: move(later),
     },
-    { key: 'remove', label: confirm.label, icon: 'delete-outline', onPress: () => void remove() },
+    {
+      key: 'remove',
+      label: confirm.label,
+      icon: 'delete-outline',
+      destructive: true,
+      onPress: () => void remove(),
+    },
   ];
   return items.filter((item) => item !== null);
 }

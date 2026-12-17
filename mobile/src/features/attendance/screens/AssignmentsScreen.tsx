@@ -2,10 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import {
   AccessDeniedScreen,
-  ActionBar,
-  AppButton,
   AppTabs,
   FilterBar,
+  FloatingActionButton,
   RecordPicker,
   ScreenContainer,
 } from '@/components';
@@ -24,16 +23,7 @@ export function AssignmentsScreen() {
   if (!screen.allowed) return <AccessDeniedScreen title={title} />;
   const List = LISTS[screen.view];
   return (
-    <ScreenContainer
-      title={title}
-      footer={
-        create && (
-          <ActionBar>
-            <AppButton {...create} icon="plus" />
-          </ActionBar>
-        )
-      }
-    >
+    <ScreenContainer title={title} list floating={create && <FloatingActionButton {...create} />}>
       <List
         screen={screen}
         header={

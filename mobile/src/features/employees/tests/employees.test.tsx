@@ -82,6 +82,7 @@ describe('the employees list', () => {
     expect(requestsTo('get', '/employees')[0]?.params).toEqual({
       limit: 30,
       sort: 'employee_code',
+      include_total: true,
     });
     expect(screen.getByRole('button', { name: 'New employee' })).toBeOnTheScreen();
   });
