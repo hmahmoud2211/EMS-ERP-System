@@ -93,8 +93,10 @@ class RequestViews:
         if instance.entity_type != GENERIC_REQUEST:
             return None
         record = await self.requests.generic_request(instance.entity_id)
-        if record is None:
-            return None
+        return None if record is None else await self.detail(record)
+
+    async def detail(self, record: GenericRequest) -> GenericRequestDetail:
+        """The request as whoever decides on it, or does what it asks for, reads it."""
         [item] = await self.list_items([record])
         return GenericRequestDetail(
             id=record.id,

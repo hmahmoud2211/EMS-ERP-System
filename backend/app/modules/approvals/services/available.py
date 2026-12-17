@@ -1,4 +1,4 @@
-"""The request types an organization raises another module's records as (D-090, D-104)."""
+"""The request types somebody can raise another module's records as (D-090, D-104)."""
 
 import uuid
 from dataclasses import dataclass
@@ -7,8 +7,10 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
+from app.core.permissions import Caller
 from app.modules.approvals.permissions import MODULE_ID
 from app.modules.approvals.repositories.requests import RequestRepository
+from app.modules.approvals.services.audience import path_of
 from app.shared.registries import ModuleRegistry
 from app.shared.services.configuration import ConfigurationSource
 
@@ -20,11 +22,12 @@ class AvailableType:
 
 
 async def available_types(
-    session: AsyncSession, organization_id: uuid.UUID, entity_type: str
+    session: AsyncSession, registry: ModuleRegistry, caller: Caller, entity_type: str
 ) -> list[AvailableType]:
-    """The active request types of the entity type that have a published workflow, in display
-    order."""
-    available = await RequestRepository(session, organization_id).available()
+    """The active request types of the entity type that are for the caller and have a published
+    workflow, in display order."""
+    department_path = await path_of(session, registry, caller)
+    available = await RequestRepository(session, caller.organization_id).available(department_path)
     return [
         AvailableType(request_type.id, request_type.workflow_definition_id)
         for request_type, _ in available
@@ -35,18 +38,18 @@ async def available_types(
 async def chosen_type(
     session: AsyncSession,
     registry: ModuleRegistry,
-    organization_id: uuid.UUID,
+    caller: Caller,
     entity_type: str,
     request_type_id: uuid.UUID | None,
 ) -> AvailableType | None:
-    """The one the caller named, or the only one there is. None while the organization has none, or
-    has the approvals module off: nobody could decide, and the module answers with an error of its
-    own."""
+    """The one the caller named, or the only one there is for them. None while there is none, or
+    the organization has the approvals module off: nobody could decide, and the module answers with
+    an error of its own."""
     available = {
-        kind.id: kind for kind in await available_types(session, organization_id, entity_type)
+        kind.id: kind for kind in await available_types(session, registry, caller, entity_type)
     }
     source = ConfigurationSource(registry.feature_flags, registry.configuration_reader)
-    current = await source.for_organization(session, organization_id)
+    current = await source.for_organization(session, caller.organization_id)
     if not available or not current.module_enabled(MODULE_ID):
         return None
     if request_type_id is None and len(available) == 1:

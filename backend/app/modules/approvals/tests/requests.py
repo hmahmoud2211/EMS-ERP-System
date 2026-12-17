@@ -98,6 +98,24 @@ async def request_type(
     return record
 
 
+async def kind_of_request(
+    session: AsyncSession, organization_id: uuid.UUID, *approvers: Person, **values: Any
+) -> uuid.UUID:
+    """What people ask for with a form, for other modules' tests. Without approvers, a request is
+    approved as it is sent."""
+    steps = [user_step(number, each) for number, each in enumerate(approvers, start=1)]
+    workflow_id = await published_workflow(
+        session, organization_id, steps, entity_type=GENERIC_REQUEST
+    )
+    version = await form_version(session, organization_id)
+    kind = await request_type(
+        session, organization_id, workflow_id, version.form_definition_id, **values
+    )
+    kind_id = kind.id
+    await session.commit()
+    return kind_id
+
+
 async def draft_request(
     session: AsyncSession,
     kind: RequestType,
@@ -134,6 +152,19 @@ async def numbered_request(
     state: dict[str, Any] = {"status": RequestStatus.IN_REVIEW, "submitted_at": datetime.now(UTC)}
     record = await draft_request(session, kind, version, requester, number=number, **state)
     await session.commit()
+    return record.id
+
+
+async def sent_generic_request(
+    session: AsyncSession, organization_id: uuid.UUID, requester: Person, request_type_id: uuid.UUID
+) -> uuid.UUID:
+    """An approved request of the type, for other modules' tests. It has no approval. Not
+    committed."""
+    version = await form_version(session, organization_id)
+    kind = await session.get_one(RequestType, request_type_id)
+    state: dict[str, Any] = {"status": RequestStatus.APPROVED, "submitted_at": datetime.now(UTC)}
+    number = f"REQ-TEST-{uuid.uuid7().hex[-8:].upper()}"
+    record = await draft_request(session, kind, version, requester, number=number, **state)
     return record.id
 
 

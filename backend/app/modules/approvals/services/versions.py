@@ -2,6 +2,9 @@
 
 Publishing retires the previous published version. Instances already started stay on the version
 they were pinned to, so a change never moves a request that is in review.
+
+A version has a step. Only what an organization asks for with forms of its own, such as IT support,
+may need nobody's approval, and whoever publishes such a version says so (D-111).
 """
 
 import uuid
@@ -13,7 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.permissions import AccessContext
 from app.modules.approvals.enums import VersionStatus
 from app.modules.approvals.exceptions import ApprovalsError, approvals_error
-from app.modules.approvals.models import WorkflowStep, WorkflowVersion
+from app.modules.approvals.models import GENERIC_REQUEST, WorkflowStep, WorkflowVersion
 from app.modules.approvals.schemas.conditions import stored
 from app.modules.approvals.schemas.workflows import StepsReplace, StepWrite
 from app.modules.approvals.services.step_checks import StepChecker
@@ -107,11 +110,14 @@ class VersionService:
         values["condition"] = None if step.condition is None else stored(step.condition)
         return values
 
-    async def publish(self, version_id: uuid.UUID) -> tuple[WorkflowVersion, list[WorkflowStep]]:
+    async def publish(
+        self, version_id: uuid.UUID, *, without_approval: bool = False
+    ) -> tuple[WorkflowVersion, list[WorkflowStep]]:
         version, steps = await self._draft(version_id)
-        if not steps:
+        definition = await self.workflows.get(version.workflow_definition_id)
+        if not steps and not (without_approval and definition.entity_type == GENERIC_REQUEST):
             raise approvals_error(ApprovalsError.VERSION_EMPTY)
-        definition_id = version.workflow_definition_id
+        definition_id = definition.id
         current = await self.repository.version_in(definition_id, VersionStatus.PUBLISHED)
         if current is not None:
             current.status = VersionStatus.RETIRED

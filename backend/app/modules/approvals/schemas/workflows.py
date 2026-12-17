@@ -68,6 +68,11 @@ class StepsReplace(RequestSchema):
     steps: list[StepWrite] = Field(max_length=MAX_STEPS)
 
 
+class VersionPublish(RequestSchema):
+    # Somebody said that nobody has to approve: without it, a version without steps is a mistake.
+    without_approval: bool = False
+
+
 class StepRead(ResponseSchema):
     id: uuid.UUID
     step_order: int

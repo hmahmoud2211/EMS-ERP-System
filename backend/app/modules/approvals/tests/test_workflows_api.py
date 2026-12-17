@@ -221,6 +221,27 @@ async def test_a_draft_is_published_and_a_new_one_copies_it(
     ]
 
 
+async def test_only_what_is_asked_for_with_a_form_may_need_no_approval(
+    client: httpx.AsyncClient, admin: Caller
+) -> None:
+    """And only when whoever publishes it says so (D-111)."""
+    _, own = await _created(client, admin, entity_type="approvals.generic_request")
+    _, others = await _created(client, admin, code="synthetic_other")
+    for version_id, body in (
+        (own, None),
+        (own, {}),
+        (own, {"without_approval": False}),
+        (others, {"without_approval": True}),
+    ):
+        url = f"{VERSIONS}/{version_id}/actions/publish"
+        refused = await client.post(url, headers=admin.headers, json=body)
+        assert error_code(refused) == (422, "approvals.version_empty")
+    url = f"{VERSIONS}/{own}/actions/publish"
+    published = await client.post(url, headers=admin.headers, json={"without_approval": True})
+    assert published.status_code == 200, published.text
+    assert (published.json()["status"], published.json()["steps"]) == ("published", [])
+
+
 async def test_a_workflow_is_renamed_and_switched_off_with_its_version(
     client: httpx.AsyncClient, admin: Caller
 ) -> None:

@@ -3,8 +3,8 @@
 - `form_definitions`: an organization's form; `form_versions` its versions, edited as a draft and
   frozen once published, like workflow versions. A version's `schema` holds allowlisted field
   types only, checked when saved.
-- `request_types`: what employees may raise: the form that captures it, for a generic request, and
-  the workflow that routes it.
+- `request_types`: what employees may raise: the form that captures it, for a generic request, the
+  workflow that routes it, and the department it is for, if not everyone (D-111).
 - `generic_requests`: a request of a configurable type. Its values are JSON, checked against the
   form version it was created under, which it keeps (D-026). It is numbered when first submitted.
 """
@@ -126,6 +126,8 @@ class RequestType(
     # The form a generic request is captured with; a module's own record has its own screen.
     form_definition_id: Mapped[uuid.UUID | None]
     workflow_definition_id: Mapped[uuid.UUID]
+    # Whom it is offered to: those who work in the department, or in one under it. None: everyone.
+    department_id: Mapped[uuid.UUID | None]
     # An icon name the app knows; it shows a neutral one for a name it doesn't.
     icon: Mapped[str | None] = mapped_column(String(60))
     display_order: Mapped[int] = mapped_column(SmallInteger, server_default="0")
@@ -134,10 +136,12 @@ class RequestType(
     __table_args__ = (
         same_organization("form_definition_id", "form_definitions"),
         same_organization("workflow_definition_id", "workflow_definitions"),
+        same_organization("department_id", "departments"),
         UniqueConstraint("organization_id", "code"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "workflow_definition_id"),
         Index(None, "organization_id", "form_definition_id"),
+        Index(None, "organization_id", "department_id"),
         CheckConstraint(f"code ~ '{CODE_PATTERN}'", name="code_format"),
         CheckConstraint(f"entity_type ~ '{ENTITY_TYPE_PATTERN}'", name="entity_type_format"),
         CheckConstraint(

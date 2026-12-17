@@ -25,7 +25,8 @@ type DisplayOrder = Annotated[int, Field(ge=DISPLAY_ORDER_RANGE[0], le=DISPLAY_O
 
 class RequestTypeCreate(RequestSchema):
     """At least one name is required. A generic request type names its form; a module's own
-    record type has none. The workflow must route the same entity type."""
+    record type has none. The workflow must route the same entity type. With a `department_id`,
+    only those who work in that department, or in one under it, can raise it."""
 
     code: str = Field(pattern=CODE_PATTERN, examples=["business_trip"])
     name_en: Name | None = None
@@ -35,6 +36,7 @@ class RequestTypeCreate(RequestSchema):
     entity_type: str = Field(GENERIC_REQUEST, pattern=ENTITY_TYPE_PATTERN)
     form_definition_id: uuid.UUID | None = None
     workflow_definition_id: uuid.UUID
+    department_id: uuid.UUID | None = None
     icon: Icon | None = None
     display_order: DisplayOrder = 0
 
@@ -50,6 +52,7 @@ class RequestTypeUpdate(UpdateSchema):
     description_ar: Description | None = None
     form_definition_id: uuid.UUID | None = None
     workflow_definition_id: uuid.UUID | None = None
+    department_id: uuid.UUID | None = None
     icon: Icon | None = None
     display_order: DisplayOrder | None = None
     active: bool | None = None
@@ -69,6 +72,7 @@ class RequestTypeRead(RequestTypeSummary):
     entity_type: str
     form_definition_id: uuid.UUID | None
     workflow_definition_id: uuid.UUID
+    department_id: uuid.UUID | None
     display_order: int
     active: bool
     version: int
@@ -77,8 +81,8 @@ class RequestTypeRead(RequestTypeSummary):
 
 
 class CatalogEntry(RequestTypeSummary):
-    """A request type the caller may raise now: active, with an active, published workflow, and
-    for a generic request an active, published form."""
+    """A request type the caller may raise now: active, for them, with an active, published
+    workflow, and for a generic request an active, published form."""
 
     description_en: str | None
     description_ar: str | None

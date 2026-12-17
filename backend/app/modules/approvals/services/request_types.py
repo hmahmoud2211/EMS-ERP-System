@@ -2,8 +2,9 @@
 
 A request type routes one registered entity type through a workflow of the same type. A generic
 request type (`approvals.generic_request`) names the form it is captured with; a module's own
-record type has its own screen, and no form. The catalog lists the types that can take a request
-now: active, with an active, published workflow and, for a generic type, form.
+record type has its own screen, and no form. One may be for a single department (D-111). The catalog
+lists the types the caller can raise now: active, for them, with an active, published workflow and,
+for a generic type, form.
 """
 
 import uuid
@@ -25,11 +26,14 @@ from app.modules.approvals.schemas.request_types import (
     RequestTypeCreate,
     RequestTypeUpdate,
 )
+from app.modules.approvals.services.audience import path_of
 from app.modules.approvals.services.forms import schema_of
+from app.modules.organizations.interface import Department, find
 from app.shared.registries import ModuleRegistry
 from app.shared.services.integrity import guarded_write
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import (
+    ReferenceCheck,
     apply,
     ensure_named,
     found,
@@ -54,6 +58,7 @@ class RequestTypeService:
         organization_id = access.organization_id
         self.repository = RequestRepository(session, organization_id)
         whole = OrgScope(organization_id, DataScope.ORGANIZATION)
+        self.whole = whole
         self.forms = FormRepository(session, whole)
         self.workflows = WorkflowRepository(session, whole)
 
@@ -68,6 +73,7 @@ class RequestTypeService:
         values = payload.model_dump()
         ensure_named(values, *_NAMES)
         await self._check(values)
+        await self._check_department(values["department_id"])
         request_type = RequestType(organization_id=self.access.organization_id, **values)
         async with guarded_write(self.session, {"uq_request_types_organization_id_code": "code"}):
             self.repository.add(request_type)
@@ -82,6 +88,9 @@ class RequestTypeService:
         ensure_named(merged(request_type, changes, *_NAMES), *_NAMES)
         keys = ("entity_type", "form_definition_id", "workflow_definition_id")
         await self._check(merged(request_type, changes, *keys))
+        department_id = merged(request_type, changes, "department_id")["department_id"]
+        if department_id != request_type.department_id:
+            await self._check_department(department_id)
         apply(request_type, changes)
         await self.session.commit()
         await self.session.refresh(request_type)  # `updated_at` is set by the database.
@@ -116,8 +125,16 @@ class RequestTypeService:
         if details:
             raise AppError(ErrorCode.VALIDATION_ERROR, details=details)
 
+    async def _check_department(self, department_id: uuid.UUID | None) -> None:
+        if department_id is None:
+            return
+        references = ReferenceCheck()
+        department = await find(self.session, self.whole, Department, department_id)
+        references.check("department_id", department)
+        references.raise_if_any()
+
     async def catalog(self) -> RequestCatalog:
-        available = await self.repository.available()
+        available = await self.repository.available(await self._department_path())
         return RequestCatalog(items=[_entry(request_type) for request_type, _ in available])
 
     async def catalog_form(self, type_id: uuid.UUID) -> CatalogForm:
@@ -125,7 +142,9 @@ class RequestTypeService:
         another type, or one that can't take a request now."""
         entries = [
             (request_type, form)
-            for request_type, form in await self.repository.available(type_id)
+            for request_type, form in await self.repository.available(
+                await self._department_path(), type_id
+            )
             if form is not None
         ]
         if not entries:
@@ -137,6 +156,9 @@ class RequestTypeService:
             form_version_id=version.id,
             sections=schema_of(version).sections,
         )
+
+    async def _department_path(self) -> str | None:
+        return await path_of(self.session, self.registry, self.access)
 
 
 def _entry(request_type: RequestType) -> CatalogEntry:

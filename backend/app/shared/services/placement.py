@@ -43,3 +43,17 @@ class PlacementProvider(Protocol):
     def user_ids(self, organization_id: uuid.UUID, reach: Reach) -> Select[Any]:
         """The accounts of current employees in reach, for narrow scopes over user accounts."""
         ...
+
+
+async def department_path_of(
+    provider: PlacementProvider | None,
+    session: AsyncSession,
+    organization_id: uuid.UUID,
+    user_id: uuid.UUID,
+) -> str | None:
+    """Where the user works, for what is meant for a department (`organizations.departments_over`).
+    None for whoever isn't employed there."""
+    if provider is None:
+        return None
+    placement = await provider.placement(session, organization_id, user_id)
+    return None if placement is None else placement.department_path

@@ -228,6 +228,22 @@ async def test_a_decision_tells_the_requester(
     assert link == f"/requests/{record.id}"
 
 
+async def test_what_nobody_had_to_approve_is_no_news(
+    staff: Staff, review: Review, described: Describe
+) -> None:
+    """The requester saw it approved as they sent it. The event still says so, for whoever goes on
+    with the request (D-111)."""
+    requester, approver = await staff.person(), await staff.person()
+    approved = next(e for s, e in INSTANCE_EVENTS.items() if s.value == "approved")
+    workflow = await published_workflow(review.session, review.organization_id, [])
+    at_once = await review.submit(subject(review.organization_id, requester), workflow)
+    assert at_once.status == "approved"
+    assert await described("approvals.request_approved", approved) is None
+    decided = await _submitted(review, requester, user_step(1, approver))
+    await review.decide(decided, approver)
+    assert await described("approvals.request_approved", approved) is not None
+
+
 async def test_another_modules_record_opens_its_own_route(
     staff: Staff, review: Review, described: Describe, registry: ModuleRegistry
 ) -> None:

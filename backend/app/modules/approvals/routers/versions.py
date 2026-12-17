@@ -13,7 +13,12 @@ from app.modules.approvals.routers.common import (
     CanManageWorkflows,
     CanViewWorkflows,
 )
-from app.modules.approvals.schemas.workflows import StepRead, StepsReplace, WorkflowVersionRead
+from app.modules.approvals.schemas.workflows import (
+    StepRead,
+    StepsReplace,
+    VersionPublish,
+    WorkflowVersionRead,
+)
 from app.modules.approvals.services.resolvers import named_approvers
 from app.modules.approvals.services.versions import VersionService
 from app.shared.registries import get_registry
@@ -70,9 +75,17 @@ async def replace_steps(
     responses=CONFLICT_RESPONSES,
 )
 async def publish_version(
-    version_id: uuid.UUID, session: DbSession, access: CanManageWorkflows, request: Request
+    version_id: uuid.UUID,
+    session: DbSession,
+    access: CanManageWorkflows,
+    request: Request,
+    payload: VersionPublish | None = None,
 ) -> WorkflowVersionRead:
     """Freezes the draft and retires the previous published version. Requests already in review
-    stay on the version they started under."""
+    stay on the version they started under. One without steps is refused, unless the workflow is for
+    generic requests and `without_approval` says that nobody needs to approve them."""
     service = VersionService(session, access, get_registry(request.app))
-    return await _read(session, await service.publish(version_id))
+    without_approval = payload is not None and payload.without_approval
+    return await _read(
+        session, await service.publish(version_id, without_approval=without_approval)
+    )

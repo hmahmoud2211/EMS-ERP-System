@@ -9,13 +9,17 @@ A module that sends records for approval registers their entity type (`registry.
 - `lock_approval`: locks the record's approval in progress, before the module locks the record;
 - `current_approval`: the record's latest approval, for its detail page;
 - `RecordApproval`: what the module's responses show of it;
-- `available_types`: the request types the organization raises such a record as, each with its
+- `available_types`: the request types somebody can raise such a record as, each with its
   workflow, and `chosen_type`: the one to submit a record as;
 - `reviews`: whether a user is one of the record's approvers now, who must be able to read it.
 
 For what employees ask for themselves, such as leave, `EmployeeRequestService` does all of that,
 with who may read it, and its locks; `EmployeeRequestRepository` lists them, `decided_request` gives
 one the status of an outcome, and `OPEN_STATUSES` are those it still waits in.
+
+A module that goes on with approved generic requests (D-111) handles `REQUEST_APPROVED` in the
+outbox, whose `entity_type` is then `GENERIC_REQUEST`. `sent_request` says who asked for what,
+`request_contents` shows the form as it was filled in, and `generic_types` names the request types.
 
 The engine calls the type's hook with every outcome in the same transaction, and the module
 commits. Decisions are never made here: approvers use `/approval-tasks` (D-089).
@@ -28,38 +32,58 @@ from datetime import UTC, datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.approvals.enums import InstanceStatus
-from app.modules.approvals.models import WorkflowInstance
+from app.modules.approvals.events import INSTANCE_EVENTS, InstanceChanged
+from app.modules.approvals.models import GENERIC_REQUEST, WorkflowInstance
 from app.modules.approvals.repositories.employee_requests import EmployeeRequestRepository
 from app.modules.approvals.repositories.instances import InstanceRepository
+from app.modules.approvals.schemas.generic_requests import GenericRequestDetail
 from app.modules.approvals.schemas.record_approvals import RecordApproval
+from app.modules.approvals.schemas.request_types import RequestTypeSummary
 from app.modules.approvals.services.available import AvailableType, available_types, chosen_type
 from app.modules.approvals.services.decided_requests import decided_request
 from app.modules.approvals.services.employee_requests import (
     OPEN_STATUSES,
     EmployeeRequestService,
 )
+from app.modules.approvals.services.generic_records import (
+    SentRequest,
+    generic_types,
+    request_contents,
+    sent_request,
+)
 from app.modules.approvals.services.submissions import Submissions
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject
 
 __all__ = [
+    "GENERIC_REQUEST",
     "OPEN_STATUSES",
+    "REQUEST_APPROVED",
     "ApprovalState",
     "AvailableType",
     "EmployeeRequestRepository",
     "EmployeeRequestService",
+    "GenericRequestDetail",
+    "InstanceChanged",
     "InstanceStatus",
     "RecordApproval",
+    "RequestTypeSummary",
+    "SentRequest",
     "available_types",
     "cancel",
     "chosen_type",
     "current_approval",
     "decided_request",
+    "generic_types",
     "lock_approval",
+    "request_contents",
     "resubmit",
     "reviews",
+    "sent_request",
     "submit",
 ]
+
+REQUEST_APPROVED = INSTANCE_EVENTS[InstanceStatus.APPROVED]
 
 
 @dataclass(frozen=True)

@@ -46,6 +46,7 @@ class DocumentApprovals:
     def __init__(self, session: AsyncSession, registry: ModuleRegistry, caller: Caller) -> None:
         self.session = session
         self.registry = registry
+        self.caller = caller
         self.organization_id = caller.organization_id
         self.user_id = caller.principal.user_id
         self.desk = DocumentDesk(session, registry, caller)
@@ -91,7 +92,7 @@ class DocumentApprovals:
 
     async def _request_type(self, request_type_id: uuid.UUID | None) -> approvals.AvailableType:
         chosen = await approvals.chosen_type(
-            self.session, self.registry, self.organization_id, DOCUMENT_TYPE, request_type_id
+            self.session, self.registry, self.caller, DOCUMENT_TYPE, request_type_id
         )
         if chosen is None:
             raise documents_error(DocumentsError.APPROVAL_UNAVAILABLE)

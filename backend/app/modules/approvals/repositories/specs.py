@@ -96,6 +96,7 @@ REQUEST_TYPE_SPEC = QuerySpec(
         FilterField(
             "form_definition_id", RequestType.form_definition_id, FieldType.UUID, nullable=True
         ),
+        FilterField("department_id", RequestType.department_id, FieldType.UUID, nullable=True),
     ),
     sorts=(
         SortField("display_order", RequestType.display_order, FieldType.INTEGER),

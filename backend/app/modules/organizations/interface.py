@@ -6,6 +6,8 @@
   looks up several of the organization's at once.
 - `mapped_locations`: the active business locations with coordinates, to compare a position with.
 - `departments_in`: a query condition, the departments a scope covers.
+- `departments_over`: the same, the departments whose announcements, events, and request types
+  somebody is meant to see.
 - `active_organizations`: summaries of the active organizations, for the bootstrap.
 - Usage-check targets, under which higher modules register checks (`app.shared.services.usage`).
 """
@@ -13,7 +15,7 @@
 import uuid
 from collections.abc import Collection, Sequence
 
-from sqlalchemy import ColumnElement, select, true
+from sqlalchemy import ColumnElement, false, literal, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.organizations import usage
@@ -58,6 +60,7 @@ __all__ = [
     "TeamSummary",
     "active_organizations",
     "departments_in",
+    "departments_over",
     "find",
     "find_all",
     "mapped_locations",
@@ -101,6 +104,15 @@ def departments_in(scope: OrgScope) -> ColumnElement[bool]:
     """The departments a scope covers, for a query already filtered to its organization."""
     reach = scope.narrow_reach
     return true() if reach is None else in_reach(Department, reach)
+
+
+def departments_over(path: str | None) -> ColumnElement[bool]:
+    """The department with this path, and every one above it: what is for a department is for those
+    under it too. None for somebody who works in no department."""
+    if path is None:
+        return false()
+    # Paths hold only ids and slashes, so the LIKE prefix has no wildcard characters.
+    return literal(path).startswith(Department.path)
 
 
 async def active_organizations(

@@ -14,15 +14,21 @@ its organizer's alone: a manager neither sees nor changes it.
 
 import uuid
 
-from sqlalchemy import ColumnElement, and_, false, literal, or_, select
+from sqlalchemy import ColumnElement, and_, false, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Caller, Grant
 from app.modules.calendar import permissions
 from app.modules.calendar.enums import EventVisibility
 from app.modules.calendar.models import CalendarEvent, EventAttendee
-from app.modules.organizations.interface import Department, departments_in, find
+from app.modules.organizations.interface import (
+    Department,
+    departments_in,
+    departments_over,
+    find,
+)
 from app.shared.registries import ModuleRegistry
+from app.shared.services.placement import department_path_of
 from app.shared.services.scope import OrgScope
 
 
@@ -62,15 +68,10 @@ class EventAccess:
 
     async def _works_under(self) -> ColumnElement[bool]:
         """The caller's department and every one above it."""
-        if self.placements is None:
-            return false()
-        placement = await self.placements.placement(
-            self.session, self.organization_id, self.user_id
+        path = await department_path_of(
+            self.placements, self.session, self.organization_id, self.user_id
         )
-        if placement is None:
-            return false()
-        # Paths hold only ids and slashes, so the LIKE prefix has no wildcard characters.
-        return literal(placement.department_path).startswith(Department.path)
+        return departments_over(path)
 
     async def _manages_departments(self) -> ColumnElement[bool]:
         grant = await self.caller.grant_for(permissions.EVENTS_MANAGE)

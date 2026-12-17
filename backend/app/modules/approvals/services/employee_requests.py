@@ -124,7 +124,7 @@ class EmployeeRequestService[ModelT: EmployeeRequest]:
 
     async def _chosen(self, request_type_id: uuid.UUID | None) -> AvailableType:
         chosen = await chosen_type(
-            self.session, self.registry, self.organization_id, self.entity_type, request_type_id
+            self.session, self.registry, self.member, self.entity_type, request_type_id
         )
         if chosen is None:
             raise self.unavailable

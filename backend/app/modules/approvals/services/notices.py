@@ -3,7 +3,7 @@
 - A pending task tells its assignee, and whoever may act on it through a running delegation.
 - An overdue task tells the same people; an overdue task that nobody could be given tells the
   workflow administrators, who assign it.
-- A decision tells the requester.
+- A decision tells the requester, unless nobody had to make one: they saw it as they asked.
 
 Dispatch runs a little after the change, so a notice that is out of date by then, such as a task
 decided or handed over meanwhile, tells nobody. The texts show the record's reference, in the app
@@ -106,6 +106,8 @@ def _tell_requester(types: ApprovalRegistry) -> Describe[InstanceChanged]:
         repository = InstanceRepository(session, event.organization_id)
         instance = await repository.instance(event.payload.workflow_instance_id)
         if instance is None or instance.status != event.payload.status:
+            return None
+        if instance.completed_at == instance.submitted_at:
             return None
         approvable = types.types.get(instance.entity_type)
         return NotificationMessage(

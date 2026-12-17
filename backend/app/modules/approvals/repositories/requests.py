@@ -3,7 +3,7 @@
 import uuid
 from collections.abc import Collection
 
-from sqlalchemy import Select, select
+from sqlalchemy import Select, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.approvals.enums import VersionStatus
@@ -15,6 +15,7 @@ from app.modules.approvals.models import (
     WorkflowDefinition,
     WorkflowVersion,
 )
+from app.modules.organizations.interface import Department, departments_over
 from app.shared.services.query import ListQuery, Page, paginate
 
 
@@ -40,10 +41,14 @@ class RequestRepository:
         return {row.id: row for row in (await self.session.execute(statement)).scalars()}
 
     async def available(
-        self, type_id: uuid.UUID | None = None
+        self, department_path: str | None, type_id: uuid.UUID | None = None
     ) -> list[tuple[RequestType, uuid.UUID | None]]:
-        """Active request types whose workflow is active and published, with the published version
-        of their form, which a generic request type must have: the catalog, in display order."""
+        """Active request types for whoever works in the department with this path, whose workflow
+        is active and published, with the published version of their form, which a generic request
+        type must have: the catalog, in display order."""
+        departments = select(Department.id).where(
+            Department.organization_id == self.organization_id, departments_over(department_path)
+        )
         published_workflow = (
             select(WorkflowVersion.id)
             .where(
@@ -64,6 +69,9 @@ class RequestRepository:
             .where(
                 RequestType.organization_id == self.organization_id,
                 RequestType.active,
+                or_(
+                    RequestType.department_id.is_(None), RequestType.department_id.in_(departments)
+                ),
                 WorkflowDefinition.active,
                 published_workflow,
                 (RequestType.form_definition_id.is_(None))

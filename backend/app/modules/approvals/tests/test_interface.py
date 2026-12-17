@@ -10,6 +10,8 @@ import pytest
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.permissions import Member
+from app.core.security import Principal
 from app.modules.access.tests.factories import AccessRecords
 from app.modules.approvals.enums import ActionType, ParallelMode
 from app.modules.approvals.interface import available_types, current_approval, reviews
@@ -25,6 +27,7 @@ from app.modules.approvals.tests.support import (
     subject,
     user_step,
 )
+from app.shared.registries import ModuleRegistry
 
 
 async def _reads(review: Review, instance: WorkflowInstance, *people: Person) -> list[bool]:
@@ -128,7 +131,11 @@ async def test_reviewing_one_record_says_nothing_of_another(
 
 
 async def test_offers_the_request_types_a_record_can_be_raised_as(
-    db_session: AsyncSession, org_a: AccessRecords, org_b: AccessRecords, staff: Staff
+    db_session: AsyncSession,
+    registry: ModuleRegistry,
+    org_a: AccessRecords,
+    org_b: AccessRecords,
+    staff: Staff,
 ) -> None:
     approver = await staff.person()
     organization_id = org_a.organization_id
@@ -153,7 +160,8 @@ async def test_offers_the_request_types_a_record_can_be_raised_as(
     definition = await db_session.get_one(WorkflowDefinition, switched_off)
     definition.active = False
     await db_session.flush()
-    offered = await available_types(db_session, organization_id, TEST_TYPE)
+    member = Member(Principal(approver.user_id), organization_id)
+    offered = await available_types(db_session, registry, member, TEST_TYPE)
     assert [(each.id, each.workflow_definition_id) for each in offered] == [
         (first, first_workflow),
         (second, second_workflow),

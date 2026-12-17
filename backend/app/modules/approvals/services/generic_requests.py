@@ -30,6 +30,7 @@ from app.modules.approvals.schemas.generic_requests import (
     GenericRequestUpdate,
     Values,
 )
+from app.modules.approvals.services.audience import path_of
 from app.modules.approvals.services.form_values import CleanValues, FormValues
 from app.modules.approvals.services.forms import schema_of
 from app.modules.approvals.services.generic_hook import REQUEST_NUMBERS, REQUEST_TYPE_FACT
@@ -49,6 +50,7 @@ class GenericRequestService:
     def __init__(self, session: AsyncSession, access: AccessContext, registry: ModuleRegistry):
         self.session = session
         self.registry = registry
+        self.access = access
         self.organization_id = access.organization_id
         self.user_id = access.principal.user_id
         self.repository = RequestRepository(session, self.organization_id)
@@ -74,6 +76,12 @@ class GenericRequestService:
             ensure_version(record.version, version)
         return record
 
+    async def _available_form(self, request_type_id: uuid.UUID) -> uuid.UUID | None:
+        """The published form of a request type the caller can raise now."""
+        department_path = await path_of(self.session, self.registry, self.access)
+        available = await self.repository.available(department_path, request_type_id)
+        return available[0][1] if available else None
+
     async def _clean(self, record: GenericRequest, values: Values, *, complete: bool) -> None:
         version = found(await self.forms.version(record.form_version_id))
         checker = FormValues(self.session, self.organization_id)
@@ -89,8 +97,7 @@ class GenericRequestService:
         if request_type is None:
             detail = field_detail("request_type_id", FieldErrorCode.INVALID_REFERENCE)
             raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
-        available = await self.repository.available(request_type.id)
-        form_version_id = available[0][1] if available else None
+        form_version_id = await self._available_form(request_type.id)
         if form_version_id is None:
             raise approvals_error(ApprovalsError.REQUEST_TYPE_UNAVAILABLE)
         record = GenericRequest(
@@ -130,7 +137,7 @@ class GenericRequestService:
         returned = record.status == RequestStatus.RETURNED
         status = REQUEST.target("submit", record.status)
         request_type = found(await self.repository.request_type(record.request_type_id))
-        if not returned and not await self.repository.available(request_type.id):
+        if not returned and await self._available_form(request_type.id) is None:
             raise approvals_error(ApprovalsError.REQUEST_TYPE_UNAVAILABLE)
         await self._clean(record, record.values, complete=True)
         if record.number is None:
