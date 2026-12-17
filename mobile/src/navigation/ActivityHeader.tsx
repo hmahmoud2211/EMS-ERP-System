@@ -6,7 +6,7 @@ import { Pressable, View } from 'react-native';
 import { AppText } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useFormatters } from '@/localization';
-import { createStyles } from '@/theme';
+import { createStyles, useTheme } from '@/theme';
 import { haptics } from '@/utils/haptics';
 
 import { TabHeader } from './TabHeader';
@@ -26,6 +26,7 @@ export interface ActivityHeaderProps {
 export function ActivityHeader({ tab, actions }: ActivityHeaderProps) {
   const { t } = useTranslation();
   const styles = useStyles();
+  const { layout } = useTheme();
   const format = useFormatters();
   const models = useTabModels().filter(
     ({ name, hidden }) => !hidden && (name === 'notifications' || name === 'requests'),
@@ -44,7 +45,12 @@ export function ActivityHeader({ tab, actions }: ActivityHeaderProps) {
         accessibilityLabel={waiting > 0 ? t('nav.badgeLabel', { label: title, count }) : title}
         style={styles.other}
       >
-        <AppText variant="title" tone="secondary" numberOfLines={1}>
+        <AppText
+          variant="title"
+          tone="secondary"
+          numberOfLines={1}
+          maxFontSizeMultiplier={layout.maxFontScale.fixed}
+        >
           {title}
         </AppText>
         {waiting > 0 && <View style={styles.dot} />}
@@ -56,7 +62,13 @@ export function ActivityHeader({ tab, actions }: ActivityHeaderProps) {
       <View style={styles.titles}>
         {models.map((model) =>
           model.name === tab ? (
-            <AppText key={tab} variant="title" accessibilityRole="header" numberOfLines={1}>
+            <AppText
+              key={tab}
+              variant="title"
+              accessibilityRole="header"
+              numberOfLines={1}
+              maxFontSizeMultiplier={layout.maxFontScale.fixed}
+            >
               {model.title}
             </AppText>
           ) : (

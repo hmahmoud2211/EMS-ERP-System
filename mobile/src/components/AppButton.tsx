@@ -65,7 +65,12 @@ export function AppButton({
         ) : (
           icon && <AppIcon name={icon} size="sm" color={content} />
         )}
-        <AppText variant={variant === 'tertiary' ? 'label' : 'bodyStrong'} tone={tone}>
+        <AppText
+          variant={variant === 'tertiary' ? 'label' : 'bodyStrong'}
+          tone={tone}
+          align="center"
+          style={styles.label}
+        >
           {label}
         </AppText>
       </View>
@@ -77,11 +82,14 @@ const useStyles = createStyles(({ colors, status, spacing, radius, layout, eleva
   base: {
     minHeight: layout.controlHeight,
     paddingHorizontal: spacing.xl,
+    paddingVertical: spacing.xs,
     borderRadius: radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  // A long label, or a large text size, takes a second line inside the button.
+  label: { flexShrink: 1 },
   wide: { flex: 1 },
   primary: { backgroundColor: colors.primary, ...elevation.level0 },
   secondary: { backgroundColor: colors.primaryMuted },

@@ -120,7 +120,8 @@ export interface LayoutTokens {
   navBar: { height: number; margin: number; maxWidth: number; action: number };
   /** The smallest window width (dp) of each breakpoint above `phone`. */
   breakpoints: Record<Exclude<Breakpoint, 'phone'>, number>;
-  maxFontScale: { default: number; dense: number };
+  /** `fixed` only for large titles that share one line. */
+  maxFontScale: { default: number; dense: number; fixed: number };
   /** Border widths: `thin` for fields, outlined buttons, and cards; `focus` for the focus ring. */
   borderWidth: { thin: number; focus: number };
   /** List-row minimum heights (DESIGN_SYSTEM §9): one line, two lines, dense tables. */

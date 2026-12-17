@@ -44,7 +44,7 @@ export const layout: LayoutTokens = {
   chartHeight: 132,
   navBar: { height: 66, margin: spacing.lg, maxWidth: 520, action: 52 },
   breakpoints: { tablet: 600, largeTablet: 900 },
-  maxFontScale: { default: 1.6, dense: 1.3 },
+  maxFontScale: { default: 1.6, dense: 1.3, fixed: 1 },
   borderWidth: { thin: 1, focus: 2 },
   rowHeight: { default: 56, twoLine: 72, compact: 44 },
   opacity: { pressed: 0.8, disabled: 0.5 },

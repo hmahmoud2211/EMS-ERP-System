@@ -41,6 +41,12 @@ const useStyles = createStyles(({ colors, spacing, radius, layout, glass }) => (
     backgroundColor: colors.surfaceElevated,
     boxShadow: glass.shadow,
   },
-  row: { flexDirection: 'row', gap: spacing.sm, width: '100%', maxWidth: layout.maxFormWidth },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    width: '100%',
+    maxWidth: layout.maxFormWidth,
+  },
   button: { flex: 1 },
 }));

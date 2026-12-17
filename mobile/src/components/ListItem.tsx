@@ -70,7 +70,7 @@ export function ListItem({
       {leading ??
         (person ? <AppAvatar name={title} /> : ownIcon && <IconTile icon={ownIcon} tone={tone} />)}
       <View style={styles.text}>
-        <AppText variant="bodyStrong" tone={tone} numberOfLines={2}>
+        <AppText variant="bodyStrong" tone={tone} numberOfLines={3}>
           {title}
         </AppText>
         {subtitle && (
