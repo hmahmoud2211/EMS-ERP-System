@@ -1,0 +1,40 @@
+import { useMemo } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
+
+import type { LeaveTypeSummary } from '../api/setUpApi';
+import { type LeaveSpan, partOf } from '../utils/leaveDays';
+
+interface Named {
+  full_name_en: string | null;
+  full_name_ar: string | null;
+}
+
+/** The words for a leave: whose, of which type, and from when to when. */
+export function useLeaveText() {
+  const { t } = useTranslation();
+  const format = useFormatters();
+  const name = useLocalizedName();
+  return useMemo(
+    () => ({
+      type: (type: Pick<LeaveTypeSummary, 'name_en' | 'name_ar'>) =>
+        name(type.name_en, type.name_ar),
+      employee: (employee: Named) => name(employee.full_name_en, employee.full_name_ar),
+      /** "15 Dec 2026, morning", or "15 Dec 2026 – 18 Dec 2026 · from midday on". */
+      span: (leave: LeaveSpan): string => {
+        const start = format.calendarDate(leave.starts_on);
+        const part = partOf(leave);
+        if (part !== null) {
+          return part === 'full' ? start : t(`leave.span.${part}`, { date: start });
+        }
+        return joinDetails([
+          t('values.range', { start, end: format.calendarDate(leave.ends_on) }),
+          leave.starts_midday && t('leave.span.startsMidday'),
+          leave.ends_midday && t('leave.span.endsMidday'),
+        ]);
+      },
+    }),
+    [t, format, name],
+  );
+}

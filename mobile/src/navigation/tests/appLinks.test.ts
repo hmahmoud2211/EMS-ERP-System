@@ -49,6 +49,13 @@ describe('links from the API', () => {
     });
   });
 
+  it("opens one's own leave, from what became of it", () => {
+    expect(appLinkRoute(`/leave/requests/${ID}`)).toEqual({
+      pathname: '/leave/requests/[leaveRequestId]',
+      params: { leaveRequestId: ID },
+    });
+  });
+
   it.each([
     null,
     undefined,
@@ -63,6 +70,7 @@ describe('links from the API', () => {
     '/profile/employment/contact-details',
     '/attendance/board',
     `/attendance/corrections/${ID}/edit`,
+    `/leave/requests/${ID}/documents`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });
@@ -77,6 +85,10 @@ describe('the record a request is about', () => {
     expect(recordRoute('attendance.overtime_request', ID)).toEqual({
       pathname: '/attendance/overtime/[overtimeId]',
       params: { overtimeId: ID },
+    });
+    expect(recordRoute('leave.request', ID)).toEqual({
+      pathname: '/leave/requests/[leaveRequestId]',
+      params: { leaveRequestId: ID },
     });
     expect(recordRoute('synthetic.thing', ID)).toBeNull();
   });

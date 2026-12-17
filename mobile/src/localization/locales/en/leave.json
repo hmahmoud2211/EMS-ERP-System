@@ -1,0 +1,222 @@
+{
+  "noEmployee": "No leave of your own",
+  "noEmployeeMessage": "Your account isn't linked to an employee. Ask HR if it should be.",
+  "hub": {
+    "mine": "My leave",
+    "team": "The team",
+    "setUp": "Set-up"
+  },
+  "fields": {
+    "employee": "Employee",
+    "type": "Type of leave",
+    "when": "When",
+    "days": "Days",
+    "startsOn": "First day",
+    "endsOn": "Last day",
+    "reason": "Reason",
+    "reasonHelper": "Only whoever decides and HR see it.",
+    "cancelledAt": "Cancelled",
+    "cancelReason": "Why it was cancelled"
+  },
+  "span": {
+    "morning": "{{date}}, morning",
+    "afternoon": "{{date}}, afternoon",
+    "startsMidday": "from midday",
+    "endsMidday": "until midday"
+  },
+  "parts": {
+    "label": "How much of the day",
+    "full": "The whole day",
+    "morning": "The morning",
+    "afternoon": "The afternoon",
+    "startsMidday": "Starts at midday on the first day",
+    "endsMidday": "Ends at midday on the last day"
+  },
+  "balances": {
+    "one": "Balance",
+    "team": "Leave balances",
+    "search": "Search employees",
+    "nobody": "No employees",
+    "empty": "There is no leave you can ask for yet",
+    "left": "{{days}} left",
+    "none": "No balance: it isn't counted",
+    "noneOfAny": "No balances",
+    "short": "{{type}}: {{days}}",
+    "pending": "{{days}} waiting for a decision",
+    "expiring": "{{days}} to take by {{date}}",
+    "closed": "Can't be asked for now",
+    "year": "Leave year {{start}} – {{end}}"
+  },
+  "figures": {
+    "carried_over": "From last year",
+    "granted": "Given",
+    "adjusted": "Adjusted by HR",
+    "used": "Taken",
+    "expired": "Lapsed",
+    "pending": "Waiting for a decision"
+  },
+  "ledger": {
+    "title": "How it came about",
+    "empty": "Nothing given or taken yet",
+    "accrual": "Given",
+    "usage": "Leave",
+    "expiry": "Lapsed",
+    "adjustment": "Adjusted by HR"
+  },
+  "requests": {
+    "title": "Leave requests",
+    "one": "Leave",
+    "new": "Ask for leave",
+    "edit": "Change the leave",
+    "empty": "No leave",
+    "askHr": "HR sets up which leave the organization gives."
+  },
+  "entries": {
+    "new": "Enter leave",
+    "origin": "entered by HR",
+    "enteredAt": "Entered by HR",
+    "explained": "It counts at once, without an approval, and the employee is told. Notice and the other limits don't apply to it.",
+    "reasonHelper": "The employee sees it, and whoever may see why somebody is on leave.",
+    "saved": "The leave is entered."
+  },
+  "documents": {
+    "title": "Documents",
+    "add": "Add a document",
+    "addHelper": "Such as a certificate that came later. Only whoever decides and HR see it.",
+    "added": "The documents are added.",
+    "after": "Needed for more than {{days}}."
+  },
+  "cancel": {
+    "action": "Cancel the leave",
+    "title": "Cancel this leave?",
+    "ownMessage": "Its days go back to your balance. This can't be undone.",
+    "message": "Its days go back to the balance, and the employee is told why. This can't be undone.",
+    "done": "The leave is cancelled."
+  },
+  "preview": {
+    "title": "What it comes to",
+    "effect": "{{before}}, then {{after}}",
+    "refused": "This leave can't be asked for",
+    "earliest": "The earliest day is {{date}}.",
+    "longest": "At most {{days}}."
+  },
+  "adjustments": {
+    "new": "Adjust a balance",
+    "what": "What to do",
+    "give": "Give days",
+    "take": "Take days away",
+    "on": "Counts from",
+    "reasonHelper": "The employee sees it.",
+    "saved": "The balance is adjusted."
+  },
+  "calendar": {
+    "title": "Who is away",
+    "empty": "Nobody is away",
+    "count": "Away: {{number}}"
+  },
+  "validation": {
+    "days": "Enter a number of days above zero, up to {{max}}, with at most two decimals.",
+    "daysOrNone": "Enter a number of days, up to {{max}}, with at most two decimals.",
+    "stepOrder": "Each step is for longer service than the one before it.",
+    "noticeOrBackdated": "Leave is asked for ahead, or afterwards: one of the two."
+  },
+  "types": {
+    "title": "Types of leave",
+    "new": "New type of leave",
+    "edit": "Edit the type",
+    "search": "Search types of leave",
+    "empty": "No types of leave yet",
+    "emptyMessage": "Add the kinds of leave the organization gives, then a policy for each.",
+    "paid": "Paid",
+    "paidHelper": "Payroll decides what that means.",
+    "unpaid": "Unpaid",
+    "halfDays": "Half days",
+    "halfDaysHelper": "Leave can start or end at midday.",
+    "counting": "How its days count",
+    "countingOnce": "This can't be changed later, as the balances go by it.",
+    "countingFixed": "This stays as it is, as the balances go by it. Another way of counting is another type.",
+    "withBalance": "With a balance",
+    "withoutBalance": "Without a balance",
+    "withBalanceHelper": "Its policies give days, and leave is taken off them.",
+    "withoutBalanceHelper": "Leave is only recorded.",
+    "dayCount": "Days that count",
+    "counts": {
+      "working_days": "Working days",
+      "calendar_days": "Every day"
+    },
+    "countsHelper": {
+      "working_days": "Days off and holidays within the leave are free.",
+      "calendar_days": "Days off and holidays within the leave count as well."
+    },
+    "alsoDeducts": "Also taken off",
+    "alsoDeductsHelper": "Another type's balance, for leave that is part of it."
+  },
+  "policies": {
+    "title": "Leave policies",
+    "new": "New policy",
+    "edit": "Edit the policy",
+    "empty": "No policies yet",
+    "emptyMessage": "A type of leave can be asked for once a policy says what it gives and its limits.",
+    "for": "For",
+    "everyBranch": "Every branch",
+    "branch": "Branch",
+    "branchHelper": "Empty: every branch without a policy of its own.",
+    "startsOn": "First day",
+    "endsOn": "Last day",
+    "endsOnHelper": "Empty: until another policy takes its place.",
+    "from": "From {{date}}",
+    "gives": "Days it gives",
+    "accrual": "Given",
+    "accruals": {
+      "yearly": "At the start of the year",
+      "monthly": "Month by month"
+    },
+    "accrualsHelper": {
+      "yearly": "All the year's days at once.",
+      "monthly": "A twelfth of them with each month."
+    },
+    "firstStep": "From the first day of service",
+    "step": "Step {{number}}",
+    "afterMonths": "After months of service",
+    "daysAYear": "Days a year",
+    "addStep": "Add a step for longer service",
+    "removeStep": "Remove this step",
+    "aYear": "{{days}} a year",
+    "aYearAfter": "{{days}} a year after {{months}}",
+    "carryover": "Days left at the end of the year",
+    "carriesAll": "All carried over",
+    "carriesNothing": "Not carried over",
+    "carriesUpTo": "Carried over up to {{days}}",
+    "carriedFor": "{{days}}, for {{months}}",
+    "carryover_max_days": "Most days carried over",
+    "carryover_max_days_helper": "Empty: all of them. 0: none.",
+    "carryover_expires_after_months": "To be taken within months",
+    "carryover_expires_after_months_helper": "From 1 to 11 of the new year. Empty: all year.",
+    "limits": "Limits",
+    "notice_days": "Asked for ahead, in days",
+    "notice_days_helper": "Empty: until the day itself.",
+    "backdated_days": "Or afterwards, in days",
+    "backdated_days_helper": "How long after it began it may still be asked for, such as for sickness.",
+    "max_days_per_request": "Longest leave, in days",
+    "max_days_per_request_helper": "Empty: no limit of its own.",
+    "available_after_months": "Only after months of service",
+    "available_after_months_helper": "Empty: from the first day.",
+    "document_after_days": "A document for more than, in days",
+    "document_after_days_helper": "0: always. Empty: never.",
+    "notice": "Asked for ahead",
+    "backdated": "Asked for afterwards, within",
+    "longest": "Longest leave",
+    "availableAfter": "Only after service of",
+    "documentAfter": "A document for more than",
+    "rules": "Its rules",
+    "began": "It began before this leave year, so it can only be given a last day. For other rules from a day on, add a new policy.",
+    "removeMessage": "What it gave this year is taken back. This can't be undone."
+  },
+  "settings": {
+    "title": "Leave year",
+    "yearStart": "Begins with",
+    "helper": "It can be changed until the first days are given.",
+    "locked": "Days were already given by this year, so it stays.",
+    "current": "The one that is on"
+  }
+}

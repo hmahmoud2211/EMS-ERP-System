@@ -112,6 +112,9 @@
       "attendance": {
         "correction": "تصحيحات الحضور",
         "overtime_request": "طلبات العمل الإضافي"
+      },
+      "leave": {
+        "request": "طلبات الإجازة"
       }
     }
   },
@@ -472,6 +475,9 @@
     },
     "attendance": {
       "title": "الحضور والانصراف"
+    },
+    "leave": {
+      "title": "الإجازات"
     }
   },
   "values": {

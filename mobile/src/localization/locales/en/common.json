@@ -112,6 +112,9 @@
       "attendance": {
         "correction": "Attendance corrections",
         "overtime_request": "Overtime requests"
+      },
+      "leave": {
+        "request": "Leave requests"
       }
     }
   },
@@ -472,6 +475,9 @@
     },
     "attendance": {
       "title": "Attendance"
+    },
+    "leave": {
+      "title": "Leave"
     }
   },
   "values": {

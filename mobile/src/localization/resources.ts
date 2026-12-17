@@ -8,6 +8,7 @@ import arDocuments from './locales/ar/documents.json';
 import arEmployees from './locales/ar/employees.json';
 import arFinance from './locales/ar/finance.json';
 import arFormBuilder from './locales/ar/form-builder.json';
+import arLeave from './locales/ar/leave.json';
 import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
 import arSearch from './locales/ar/search.json';
@@ -25,6 +26,7 @@ import enDocuments from './locales/en/documents.json';
 import enEmployees from './locales/en/employees.json';
 import enFinance from './locales/en/finance.json';
 import enFormBuilder from './locales/en/form-builder.json';
+import enLeave from './locales/en/leave.json';
 import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
 import enSearch from './locales/en/search.json';
@@ -54,6 +56,7 @@ export const resources = {
       employees: enEmployees,
       finance: enFinance,
       formBuilder: enFormBuilder,
+      leave: enLeave,
       notifications: enNotifications,
       organizations: enOrganizations,
       search: enSearch,
@@ -75,6 +78,7 @@ export const resources = {
       employees: arEmployees,
       finance: arFinance,
       formBuilder: arFormBuilder,
+      leave: arLeave,
       notifications: arNotifications,
       organizations: arOrganizations,
       search: arSearch,

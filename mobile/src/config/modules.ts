@@ -125,6 +125,18 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'work',
   },
   {
+    id: 'leave',
+    titleKey: 'modules.leave.title',
+    icon: 'beach',
+    route: ROUTES.leave,
+    // Everybody asks for leave, and sees their own balances (D-107).
+    entryPermissions: [],
+    featureFlag: 'module.leave',
+    category: 'people',
+    order: 30,
+    placement: 'work',
+  },
+  {
     id: 'users',
     titleKey: 'modules.users.title',
     icon: 'account-multiple-outline',
