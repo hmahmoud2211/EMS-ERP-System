@@ -17,7 +17,7 @@ A folder is seen by whoever holds its level's permission, at any scope. Changing
 import uuid
 from typing import Final
 
-from sqlalchemy import ColumnElement, and_, false, or_, select, true
+from sqlalchemy import ColumnElement, and_, false, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import InstrumentedAttribute
 
@@ -27,7 +27,7 @@ from app.modules.documents import permissions
 from app.modules.documents.enums import Confidentiality
 from app.modules.documents.models import DOCUMENT_TYPE, Document, DocumentFolder
 from app.shared.registries import ModuleRegistry
-from app.shared.services.scope import OrgScope
+from app.shared.services.coverage import covers
 
 # The permissions that open each level, besides `documents.view`.
 OPENED_BY: Final = {
@@ -42,22 +42,13 @@ class DocumentAccess:
         self.caller = caller
         self.organization_id = caller.organization_id
         self.user_id = caller.principal.user_id
-        self.placements = registry.placement_provider
+        self.registry = registry
 
     async def covers(
         self, permission: str, user_column: InstrumentedAttribute[uuid.UUID]
     ) -> ColumnElement[bool]:
         """The accounts in the reach of the caller's grant, or none without one."""
-        grant = await self.caller.grant_for(permission)
-        if grant is None:
-            return false()
-        reach = OrgScope(self.organization_id, grant.scope, grant.reach).narrow_reach
-        if reach is None:
-            return true()
-        within = [reach.among_users(user_column)]
-        if self.placements is not None:
-            within.append(user_column.in_(self.placements.user_ids(self.organization_id, reach)))
-        return or_(*within)
+        return await covers(self.registry, self.caller, permission, user_column)
 
     async def readable(self) -> ColumnElement[bool]:
         if await self.caller.grant_for(permissions.VIEW) is None:

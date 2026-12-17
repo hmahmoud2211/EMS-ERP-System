@@ -11,6 +11,8 @@
 - `get_recovery_account`, `reset_password`, and `mark_email_verified`: for the password-reset and
   email-verification flows of `auth` (SECURITY §3.6). `NewPassword` is the field for a new one.
 - `active_internal_user_ids`: which accounts can act as staff, for approval routing (D-089).
+- `may_take`: whether somebody can be put in charge of a record, such as a document or a customer,
+  by a caller whose grant has to cover them.
 - `user_summaries`: several accounts' summaries at once, for lists that name people.
 - `contacts`: the active accounts among some, with the address and language to write to them in,
   for `notifications` (D-091).
@@ -31,6 +33,7 @@ from app.modules.users.repositories.users import UserRepository
 from app.modules.users.schemas.fields import NewPassword
 from app.modules.users.schemas.me import MeRead
 from app.modules.users.schemas.users import UserSummary
+from app.modules.users.services.assignment import may_take
 from app.modules.users.services.credentials import (
     FailureReason,
     SignInOutcome,
@@ -74,6 +77,7 @@ __all__ = [
     "get_user_summary",
     "get_user_type",
     "mark_email_verified",
+    "may_take",
     "reset_password",
     "user_summaries",
     "verify_second_factor",

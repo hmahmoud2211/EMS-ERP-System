@@ -8,7 +8,6 @@ import uuid
 from datetime import UTC, datetime
 from typing import Any, Final
 
-from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.error_handlers import field_detail
@@ -31,9 +30,8 @@ from app.modules.documents.services.desk import DocumentDesk
 from app.modules.documents.services.files import add_version
 from app.modules.documents.services.retention import remove, retained_until
 from app.modules.settings.interface import allocate_number
-from app.modules.users.interface import User, active_internal_user_ids
+from app.modules.users.interface import may_take
 from app.shared.registries import ModuleRegistry
-from app.shared.services.membership import Memberships
 from app.shared.services.numbering import DocumentType, NumberFormat, ResetPolicy
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import apply
@@ -46,12 +44,13 @@ DOCUMENT_NUMBERS: Final = DocumentType(
 class DocumentService:
     def __init__(self, session: AsyncSession, registry: ModuleRegistry, caller: Caller) -> None:
         self.session = session
+        self.registry = registry
+        self.caller = caller
         self.desk = DocumentDesk(session, registry, caller)
         self.access = self.desk.access
         self.repository = self.desk.repository
         self.organization_id = caller.organization_id
         self.user_id = caller.principal.user_id
-        self.members = Memberships(tuple(registry.membership_queries), registry.placement_provider)
         self.policies = CatalogRepository(session, self.organization_id, RetentionPolicy)
 
     async def page(self, query: ListQuery) -> Page[Document]:
@@ -122,22 +121,14 @@ class DocumentService:
             folders = FolderRepository(self.session, self.organization_id, levels)
             if await folders.folder(folder_id) is None:
                 raise _invalid("folder_id")
-        if owner_id is not None and not await self._may_own(owner_id):
+        if owner_id is not None and not await may_take(
+            self.session, self.registry, self.caller, permissions.UPDATE, owner_id
+        ):
             raise _invalid("owner_user_id")
         if values.get("category_id") is None:
             return None
         categories = CatalogRepository(self.session, self.organization_id, DocumentCategory)
         return await chosen(categories, "category_id", values["category_id"])
-
-    async def _may_own(self, user_id: uuid.UUID) -> bool:
-        """An active member whom the caller's `documents.update` covers."""
-        if not await active_internal_user_ids(self.session, [user_id]):
-            return False
-        if not await self.members.members_among(self.session, self.organization_id, [user_id]):
-            return False
-        covered = await self.access.covers(permissions.UPDATE, User.id)
-        statement = select(select(User.id).where(User.id == user_id, covered).exists())
-        return bool((await self.session.execute(statement)).scalar_one())
 
 
 def _invalid(field: str) -> AppError:
