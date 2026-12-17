@@ -586,6 +586,9 @@ It asks the screen to scroll with `useBringIntoView` (`@/hooks/useBringIntoView`
 | `label`, `helper`, `required`, `disabled` | | |
 | `purpose` | `string` | What the files are for, such as `documents.version`: it decides the types allowed |
 | `maxFiles` | `number` | Default 1 |
+| `filesOnly` | `boolean` | Default `false`. For what is never a photo, such as a spreadsheet: straight to the device's files (P3-13) |
+
+`usePickFiles(limit)` (`@/hooks/usePickFiles`) picks from one place and says with a toast when that didn't work. Both ways use it.
 
 ### CodeAndNames
 

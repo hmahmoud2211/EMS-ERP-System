@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-13, importing employees from a file
+
+On branch `feature/employee-import` (D-112), API and screen. No change of the database.
+
+### Added
+
+- **Importing employees** from a CSV file of up to 500, with their contracts, under Settings.
+- **The file is checked first,** as soon as it is added. Every problem is listed with its row, its column, and what to do about it. Nothing is added while there is one.
+- The headings can be shared to a computer, and the app explains what each column holds.
+- The file is deleted after the import, or within a day.
+
 ## 2026-12-17: P3-12, employee services and announcements
 
 On branch `feature/employee-services` (D-111), API and screens. Both modules stay off until they are switched on for an organization.

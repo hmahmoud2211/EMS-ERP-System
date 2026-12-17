@@ -383,9 +383,16 @@ Files never pass through the API as base64 or multipart in normal flows. The API
 
 Every item is still permission-checked and audit-logged individually.
 
+**Importing records from a file** (D-112; the first is `POST /api/v1/employee-imports`)
+
+- The file is uploaded first, for a purpose of its own (§11), and the body has its `file_id`. Only the caller's own upload is taken.
+- `POST …/actions/check` answers `200` with what the file has, `issue_count`, and the first hundred `issues`. Each has `line` (the row of the sheet), `column`, `code`, and a localized `message`. Nothing is written.
+- `POST …` writes everything or nothing. With any problem it answers `409 <module>.import_has_problems`, and the client checks again.
+- It is synchronous while the largest file it takes is done in seconds. One that isn't becomes a job (§13).
+
 ## 13. Asynchronous Jobs
 
-Expensive work runs as a Celery job: large reports, exports, payroll calculation previews, and bulk imports.
+Expensive work runs as a Celery job: large reports, exports, payroll calculation previews, and imports too large to wait for (§12).
 
 - **Start:** the endpoint returns `202 Accepted`, `Location: /api/v1/jobs/{job_id}`, and a body of `{"job": {"id": "…", "kind": "report_export", "status": "queued"}}`.
 - **Status:** `GET /api/v1/jobs/{job_id}` returns `status` (`queued`, `running`, `succeeded`, `failed`, `cancelled`), `progress_percent`, and `result` (for example `{"file_id": "…"}`), or an `error` in the standard error shape.

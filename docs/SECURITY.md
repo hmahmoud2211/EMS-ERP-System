@@ -539,6 +539,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - The team's calendar shows who is away, and neither the type nor the reason.
 - **What an employee asked a department for** is read by the employee, by whoever was asked to approve it, and by those with `employee_services.view` over that department (P3-12, D-111). IT doesn't read what HR was asked for. The note about what came of it isn't in the notification.
 - **Announcements** reach only their audience (P3-12, D-111). A draft, and one that was withdrawn or is over, is read only by those who could publish it. Who has read one isn't recorded.
+- **A file of employees to import** has names, work contacts, and contracts (P3-13, D-112). Only whoever uploaded it can open it. It is deleted after the import, or within a day. It has no column for national IDs, birth dates, private contacts, or bank accounts, and one with such a heading is refused. The log never has its content or name.
 - **Timesheets** that weren't sent are their employee's alone (P3-10, D-109). Nobody else can open a draft or learn that there is one. The notification that a sheet was opened again doesn't say why.
 - **Minimization and access:**
   - Employees can view their own personal data.

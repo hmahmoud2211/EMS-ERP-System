@@ -188,6 +188,7 @@ The employee's page of Phase 1 became four tabs: Record, Contracts, Personal, an
 |---|---|---|---|
 | Employee, with the photo | `/employees/[employeeId]` | D | Record: as in Phase 1. Contracts: `employees.contracts.view`. Personal: `employees.personal_details.view` for the details and emergency contacts, `employees.bank_accounts.view` for the accounts. Career: `employees.view`. The national ID in full needs `employees.national_id.view` too. |
 | New employee in steps | `/employees/onboarding` | S | `employees.create` and `employees.contracts.manage`. The last two steps need `employees.personal_details.manage`. "New employee" opens it, or `/employees/new` without the contracts grant. |
+| Import from a file (P3-13, D-112) | `/employees/import` | F | `employees.create`. Contracts in the file need `employees.contracts.manage` too. Opened from the settings, under "People". |
 | Contract | `/employees/[employeeId]/contracts/new`, `/[contractId]` | F | `employees.contracts.manage` |
 | Personal details | `/employees/[employeeId]/personal-details` | F | `employees.personal_details.manage` |
 | Emergency contact | `/employees/[employeeId]/emergency-contacts/new`, `/[contactId]` | F | The same |
@@ -278,7 +279,7 @@ Everyone has the module, to ask for things and follow them. What somebody asks f
 | An announcement | `/communication/[announcementId]` | D | The same |
 | Write one, or correct it | `/communication/new`, `/communication/[announcementId]/edit` | F | `communication.announcements.publish` |
 
-**Phase 3 so far:** 100 new route files, for 251 in all, with 4 layouts.
+**Phase 3 so far:** 101 new route files, for 252 in all, with 4 layouts.
 
 ### To Come
 

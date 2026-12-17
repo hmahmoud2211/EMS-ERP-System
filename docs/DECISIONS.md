@@ -2408,6 +2408,43 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Shared code it added:** `permission_holders_among` and `accounts_in`, for telling those of a department who may do something; more than one module can let people open a record's files (`add_reader`); `department_path_of`; on mobile `FormAnswers`, `DashboardRow`, the `query` of `DashboardWidget`, `knownIcon`, and `filesAs` (COMPONENT_LIBRARY).
 
+### D-112 · 2026-12-17 · Accepted — Importing employees from a file (P3-13)
+
+**Context.** EMS has employees already (Q-013), and entering each of them by hand invites mistakes. What the existing data looks like, and where it is, is still open with the owner. So the import takes a plain file that any system or spreadsheet can write, and checks it before anything is written.
+
+**The file**
+
+- **A CSV file in UTF-8,** one row for each employee, up to 500. The separator is whichever the heading row uses: comma, semicolon, or tab. Headings may be in any order. A heading the import doesn't know is refused, rather than ignored.
+- **Records are named by their codes:** the branch, department, team, position, employment type, and manager. They must exist first. The import never creates a department because of a spelling mistake.
+- **A manager may be in the same file,** above or below whoever reports to them.
+- **A contract comes in the same row** (type, dates, probation, notice, reference). It starts on the day of joining unless the row says otherwise.
+- Dates have the year first. `3/4/2026` is one day in one country and another in the next, so it is refused, not guessed. Arabic digits are read.
+
+**The check is the import, taken back**
+
+- It adds every row through the same services as the form, inside a savepoint, and rolls that back. So the file can't bring in what the form would refuse, and a file that passes can be imported. There are no second rules to keep in step.
+- Each problem names its row, its column, and what is wrong, in the user's language. All unreadable cells of a row are found at once. The first hundred problems are listed.
+- **All or nothing.** If anything changed since the check, such as a department that was closed, the import writes nothing, and the app checks again.
+- Everybody imported has the audit events of somebody entered by hand. Nobody is welcomed as a new hire: they have worked here already.
+
+**Who may.** Whoever may add employees one by one: `employees.create`, and `employees.contracts.manage` for a file with contracts. There is no permission of its own, because it allows nothing more.
+
+**What isn't in the file, and why**
+
+- **National IDs, birth dates, private contacts, and bank accounts.** A spreadsheet with everybody's lies around on computers and in mailboxes. They are entered on the employee's page, by those who may (D-101).
+- **Accounts to sign in with.** An administrator creates each one, and HR links it to the employee (D-072).
+- **Opening leave balances.** HR enters them as adjustments with a reason (D-107).
+- **People who left.** Nothing needs them yet. If history must come along, that is a question for the owner.
+- **Changes to employees who are here already.** A code that exists is a problem in that row.
+
+**The file doesn't stay.** Only whoever uploaded it can open it. It is released with the import, and the cleanup job deletes it. Without an import it goes within a day (D-092).
+
+**While the app waits.** 500 employees took about 12 seconds on a busy development computer, so this isn't a background job: it needs no job status, and the answer is on the screen. The app waits up to two minutes. Sending the import again with the same key is one import. API_CONVENTIONS §12 says when an import should be a job.
+
+**Excel files aren't read.** Every spreadsheet writes CSV, and reading `.xlsx` needs another dependency.
+
+**Shared code it added:** `reading.py` in the files service, for an upload that the API reads itself; `schema_details`; `find_codes` of `organizations`; on mobile `filesOnly` of `FormFileUpload`, and `usePickFiles` (COMPONENT_LIBRARY).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
