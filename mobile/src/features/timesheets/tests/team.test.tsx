@@ -131,6 +131,15 @@ describe('who has sent theirs', () => {
     await waitFor(() => expect(asked()).toMatchObject({ missing: true, q: 'test' }));
   });
 
+  it('is narrowed to a department', async () => {
+    const department = { id: 'd-1', code: 'ENG', name_en: 'Engineering', name_ar: null };
+    answerApi(teamApi({ 'get /departments': page([department]) }));
+    await startApp('/timesheets/board');
+    await press('Department: All departments');
+    await press(/^Engineering/);
+    await waitFor(() => expect(asked()).toMatchObject({ department_id: 'd-1' }));
+  });
+
   it('says what went wrong with the settings it starts from', async () => {
     const broken = { status: 400, data: envelope('bad_request', 'It broke.') };
     answerApi(teamApi({ [`get ${SETTINGS}`]: broken }));
@@ -218,6 +227,19 @@ describe('the weeks', () => {
     await press('Save');
     await waitFor(() => expect(sent('put', SETTINGS)).toEqual({ week_start: 1 }));
     expect(await button('A week begins on, required: Monday')).toBeOnTheScreen();
+  });
+
+  it('are read again once they begin on another day', async () => {
+    answerApi(teamApi({ [`put ${SETTINGS}`]: ok({ ...settings(false), week_start: 1 }) }));
+    const router = await startApp('/timesheets');
+    await press('Weeks');
+    await waitFor(() => expect(router.getPathname()).toBe('/timesheets/settings'));
+    await press('A week begins on, required: Sunday');
+    await press('Monday');
+    const week = `/me/timesheet-weeks/${TODAY}`;
+    expect(requestsTo('get', week)).toHaveLength(1);
+    await press('Save');
+    await waitFor(() => expect(requestsTo('get', week)).toHaveLength(2));
   });
 
   it.each([

@@ -307,6 +307,15 @@ describe('a record that is saved whole', () => {
     expect(entries()).toEqual([]);
   });
 
+  it('loses nothing of one that waits in another lane when it is refused', async () => {
+    await madeOffline(draft('first'));
+    answerApi(({ data }) => (String(data).includes('first') ? FAILS : { ...REFUSED, status: 422 }));
+    await expect(sendOrKeep({ ...draft('second'), lane: 'other' })).rejects.toMatchObject({
+      status: 422,
+    });
+    expect(entries().map(({ body }) => body.note)).toEqual(['first']);
+  });
+
   it('goes after the one before it, on what came of that', async () => {
     await madeOffline(draft('first', null));
     answerApi(() => saved(1));

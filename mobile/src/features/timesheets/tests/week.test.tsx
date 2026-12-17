@@ -9,6 +9,7 @@ import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
 
+import type { OwnWeek } from '../api/timesheetsApi';
 import {
   CENTER,
   DESIGN,
@@ -31,6 +32,9 @@ jest.mock('@/api/client', () =>
 );
 
 const HERE = `/timesheets/weeks/${SUNDAY}`;
+const WEEK_BEFORE = '/me/timesheet-weeks/2026-12-06';
+const EARLIER_DAYS = { starts_on: '2026-12-06', ends_on: '2026-12-12' };
+const EARLIER: OwnWeek = { ...ownWeek(), ...EARLIER_DAYS };
 const ok = (data: unknown): MockAnswer => ({ status: 200, data });
 const sent = () =>
   requestsTo('put', WEEK).map(({ data }) => JSON.parse(String(data)) as Record<string, unknown>);
@@ -148,6 +152,70 @@ describe("one's own week", () => {
     expect(await screen.findByText('13 Dec 2026 – 19 Dec 2026')).toBeOnTheScreen();
   });
 
+  it('is not filled in before it is known what it has already', async () => {
+    let answer = () => {};
+    const slow: MockHandler = async () => {
+      await new Promise<void>((resolve) => {
+        answer = resolve;
+      });
+      return ok(EARLIER);
+    };
+    answerApi(weekApi(undefined, { [`get ${WEEK_BEFORE}`]: slow }));
+    await startApp(HERE);
+    await button('Add time on Mon, 14 Dec 2026');
+    await press('The week before');
+    // Which days it has is known from the other one, and nothing else.
+    expect(await screen.findByText('6 Dec 2026 – 12 Dec 2026')).toBeOnTheScreen();
+    await waitFor(() => expect(requestsTo('get', WEEK_BEFORE)).toHaveLength(1));
+    expect(screen.queryByRole('button', { name: /^Add time/ })).toBeNull();
+    await act(async () => answer());
+    expect(await button('Add time on Sun, 6 Dec 2026')).toBeOnTheScreen();
+  });
+
+  it.each([
+    ['of another one that is over', `get ${WEEK_BEFORE}`, '7 h 30 min in all'],
+    ['it is, read by its first day', `get ${WEEK}`, '0 min in all'],
+  ])('shows on the module’s page only what was saved %s', async (_, path, shown) => {
+    // After the save nothing can be read again: what is shown is what the answer said.
+    const refused = { status: 400, data: envelope('bad_request') };
+    const server = weekServer(path.endsWith(SUNDAY) ? ownWeek() : ownWeek(sheet()));
+    const once = (answer: OwnWeek): MockHandler => {
+      let asked = 0;
+      return () => (asked++ === 0 ? ok(answer) : refused);
+    };
+    const saved = ownWeek(sheet({ entries: [entry({ minutes: 60 })] }));
+    const isBefore = path.endsWith(EARLIER.starts_on);
+    const now = isBefore ? ownWeek(sheet()) : ownWeek();
+    answerApi(
+      weekApi(server, {
+        [`get /me/timesheet-weeks/${TODAY}`]: once(now),
+        [`get ${WEEK}`]: once(now),
+        [`get ${WEEK_BEFORE}`]: once(EARLIER),
+        [`put ${WEEK}`]: ok(saved),
+        [`put ${WEEK_BEFORE}`]: ok({ ...saved, ...EARLIER_DAYS }),
+      }),
+    );
+    await startApp('/timesheets');
+    expect(await screen.findByText(shown)).toBeOnTheScreen();
+    await press('Open the week');
+    if (isBefore) await press('The week before');
+    await press(isBefore ? 'Add time on Mon, 7 Dec 2026' : 'Add time on Mon, 14 Dec 2026');
+    await choose(/^Activity/, /^Design/);
+    await write('Hours', '1');
+    await press('Save');
+    expect(await screen.findByText('1 h in all')).toBeOnTheScreen();
+    await act(async () => navigation.dismissTo('/timesheets'));
+    expect(await screen.findByText(isBefore ? shown : '1 h in all')).toBeOnTheScreen();
+  });
+
+  it('takes no time from the module’s page once it is closed', async () => {
+    const closed = ownWeek(sheet({ status: 'approved' }), false);
+    answerApi(weekApi(weekServer(closed)));
+    await startApp('/timesheets');
+    expect(await screen.findByText('7 h 30 min in all')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add time' })).toBeNull();
+  });
+
   it('is only read while somebody decides, or once it is approved', async () => {
     const waiting = sheet({ status: 'in_review', number: 'TSH-2026-00001' });
     answerApi(weekApi(weekServer(ownWeek(waiting, false))));
@@ -242,8 +310,11 @@ describe('an entry', () => {
     await button('Day, required: Sun, 13 Dec 2026');
     await press('Save');
     expect(await screen.findByText('Enter how long.')).toBeOnTheScreen();
-    await choose(/^Activity/, /^Design/);
+    expect(screen.queryByRole('button', { name: 'Remove' })).toBeNull();
     await write('Hours', '16');
+    await press('Save');
+    expect(await screen.findByText('Fill in this field.')).toBeOnTheScreen();
+    await choose(/^Activity/, /^Design/);
     await write('Minutes', '1');
     await press('Save');
     expect(await screen.findByText('Only 16 h of that day are left.')).toBeOnTheScreen();
@@ -251,6 +322,25 @@ describe('an entry', () => {
     await write('Minutes', '0');
     await press('Save');
     await waitFor(() => expect(sent()).toHaveLength(1));
+  });
+
+  it('leaves its own time out when the day is counted', async () => {
+    answerApi(weekApi(two()));
+    await startApp(`${HERE}/entries/1`);
+    await write('Hours', '23');
+    await write('Minutes', '31');
+    await press('Save');
+    expect(await screen.findByText('Only 23 h 30 min of that day are left.')).toBeOnTheScreen();
+    await write('Minutes', '30');
+    await press('Save');
+    await waitFor(() => expect(sent()).toHaveLength(1));
+  });
+
+  it('is of the last day of a week that is over, and of an activity in use', async () => {
+    answerApi(weekApi(undefined, { [`get ${WEEK_BEFORE}`]: ok(EARLIER) }));
+    await startApp(`/timesheets/weeks/${EARLIER.starts_on}/entries/new`);
+    expect(await button('Day, required: Sat, 12 Dec 2026')).toBeOnTheScreen();
+    expect(requestsTo('get', '/activity-codes')[0]?.params).toMatchObject({ status: 'active' });
   });
 
   it('is charged to another cost center by whoever sees them', async () => {
@@ -390,6 +480,15 @@ describe('without a network', () => {
     expect(screen.getByText('0 min in all')).toBeOnTheScreen();
   });
 
+  it('does the same while only the API is out of reach', async () => {
+    answerApi(weekApi(undefined, { [`get ${WEEK_BEFORE}`]: () => 'network-error' }));
+    await startApp(HERE);
+    await button('Add time on Mon, 14 Dec 2026');
+    await press('The week before');
+    const add = { name: 'Add time on Sun, 6 Dec 2026' };
+    expect(await screen.findByRole('button', add, { timeout: 20_000 })).toBeOnTheScreen();
+  });
+
   it('asks before anything else when the week was changed elsewhere meanwhile', async () => {
     const server = weekServer(ownWeek(sheet()));
     answerApi(weekApi(server));
@@ -409,5 +508,6 @@ describe('without a network', () => {
     await press('Decide');
     await waitFor(() => expect(router.getPathname()).toBe('/sync'));
     expect(await screen.findByText(/A week's hours/)).toBeOnTheScreen();
+    expect(screen.getByText('13 Dec 2026')).toBeOnTheScreen();
   });
 });

@@ -10,6 +10,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { endOffline, resumeOffline } from '../lifecycle';
 import { sendOrKeep } from '../sendOrKeep';
 import { stopTimer, syncNow } from '../syncRunner';
+import { useSyncStore } from '../syncStore';
 import { useKeptChange, useWaitingChanges } from '../useSyncStatus';
 
 jest.mock('@/api/client', () =>
@@ -88,6 +89,18 @@ describe('what is kept of one record', () => {
       await syncNow();
     });
     expect(result.current).toEqual({ waiting: null, undecided: null });
+  });
+
+  it('is the later of two, until the earlier one is gone', async () => {
+    const { result } = await renderHook(() => useKeptChange('visits', WEEK));
+    await act(async () => {
+      onlineManager.setOnline(false);
+      await sendOrKeep(draft(1));
+      const [first] = useSyncStore.getState().entries;
+      const second = { ...first!, id: 'second', body: { version: 2 } };
+      useSyncStore.setState({ entries: [first!, second] });
+    });
+    expect(result.current.waiting?.id).toBe('second');
   });
 
   it('is for the user to decide once it was refused', async () => {

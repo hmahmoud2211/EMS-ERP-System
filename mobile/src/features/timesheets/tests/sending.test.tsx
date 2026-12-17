@@ -281,6 +281,10 @@ describe('a timesheet', () => {
     const routes = { [`get ${INSTANCE}`]: ok(approval(engine)) };
     answerApi(sendingApi(ownWeek(own), routes));
     const router = await startApp('/timesheets/s-1');
+    await button(name);
+    // One way back, not two.
+    const ways = ['Open the week', 'Change and send again'];
+    expect(ways.filter((way) => screen.queryByRole('button', { name: way }))).toEqual([name]);
     await press(name);
     await waitFor(() => expect(router.getPathname()).toBe(HERE));
   });

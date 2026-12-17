@@ -1,7 +1,7 @@
 import { ApiError, type ApiErrorKind } from '@/api';
 
 import type { SyncEntry, SyncState } from '../syncEntries';
-import { afterFailure, nextToSend, outcomeOf } from '../syncOutcome';
+import { afterFailure, nextToSend, outcomeOf, rebased, replaces } from '../syncOutcome';
 
 const failure = (status: number, code: string, retryAfterSeconds?: number) =>
   new ApiError({ kind: 'response', status, code, retryAfterSeconds });
@@ -77,6 +77,32 @@ describe('what a failed attempt means', () => {
       state: 'refused',
       problem: { code: 'visits.closed', message: 'The visit is closed.' },
     });
+  });
+});
+
+describe('a record that is saved whole', () => {
+  const draft = (id: string, overrides: Partial<SyncEntry> = {}) =>
+    entry(id, { method: 'PUT', path: '/weeks/1', body: { version: 3 }, ...overrides });
+  const first = draft('a');
+
+  it('is replaced by a later draft of it, and by nothing else', () => {
+    expect(replaces(draft('b'), first)).toBe(true);
+    expect(replaces(first, first)).toBe(false);
+    expect(replaces(draft('b', { method: 'POST' }), first)).toBe(false);
+    expect(replaces(draft('b'), draft('a', { method: 'POST' }))).toBe(false);
+    expect(replaces(draft('b', { path: '/weeks/2' }), first)).toBe(false);
+    expect(replaces(draft('b', { organizationId: 'org-2' }), first)).toBe(false);
+  });
+
+  it('stays while the user has to decide about it', () => {
+    expect(replaces(draft('b'), draft('a', { state: 'conflict' }))).toBe(false);
+    expect(replaces(draft('b'), draft('a', { state: 'refused' }))).toBe(false);
+  });
+
+  it('takes the new version only where it was based on the same one', () => {
+    const entries = [first, draft('b'), draft('c', { body: { version: 1 } })];
+    const after = rebased(entries, first, { version: 4 });
+    expect(after.map(({ id, body }) => [id, body.version])).toEqual([['b', 4]]);
   });
 });
 
