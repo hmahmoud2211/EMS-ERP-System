@@ -12,7 +12,7 @@
 
 **Phase 3 (HR and Employee Services) is built and waits for the owner's sign-off** ([gate report](gates/PHASE_3_GATE.md)). It delivered the employee's HR record, attendance, leave, timesheets, employee services, and announcements, with the app working offline where that is approved. Its five modules stay off by default until then.
 
-**The app's redesign** is built on branch `feature/premium-redesign` and waits to be merged. The owner asked for it directly (2026-12-17), so it is no part of Phase 4. It changes how the app looks and moves (DESIGN_SYSTEM, D-114 to D-119). The API, the permissions, and what the app can do are as they were.
+**The app's redesign** is built and merged into `main` (2026-12-17). The owner asked for it directly (2026-12-17), so it is no part of Phase 4. It changes how the app looks and moves (DESIGN_SYSTEM, D-114 to D-119). The API, the permissions, and what the app can do are as they were.
 
 ## Completed
 
@@ -414,7 +414,7 @@
 | | **One full run for three items:** to spare the owner's computer, P3-12, P3-13, and the gate were checked in full together, on the gate's last commit, before any of them was merged |
 | | **Tests:** 22 new in the backend, for 8095 in total; 3 new in the app, for 1764 |
 | | **Docs:** the [gate report](gates/PHASE_3_GATE.md); D-113; TESTING §2 and §3; CLAUDE.md; DEVELOPMENT_ROADMAP §6; CHANGELOG |
-| 2026-12-17 | **The redesign of the app**, on branch `feature/premium-redesign`, not merged yet: |
+| 2026-12-17 | **The redesign of the app**, on branch `feature/premium-redesign`: |
 | | **Design system:** a new palette for both modes with its contrast tested, Inter, glass with fallbacks, gradients, springs, and vibration (D-114, D-115, D-119) |
 | | **Navigation:** a floating glass bar with Home, Modules, Activity, and Profile, and the quick actions in its middle; the app's own headers (D-116, D-117) |
 | | **Home:** an overview card, checking in, quick actions, and widgets with charts of the API's own figures (D-118) |
@@ -422,6 +422,7 @@
 | | **Nothing in the backend changed,** and no route of the app |
 | | **Tests:** 80 new in the app, for 1844. The simulator in English and Arabic, light and dark, and at the largest text size |
 | | **Docs:** DECISIONS D-114 to D-119; DESIGN_SYSTEM; COMPONENT_LIBRARY; SCREEN_INVENTORY; MODULE_REGISTRY §1 to §3; TESTING; CHANGELOG |
+| 2026-12-17 | The redesign fast-forward merged into `main` (owner request) |
 
 ## Modules
 
@@ -586,4 +587,4 @@ Last run 2026-12-17, all locally (CI has not run on GitHub yet):
 
 ## Next Recommended Task
 
-**Two decisions for the owner:** merging the redesign (`feature/premium-redesign`) into `main`, after a look at it on a phone; and **the sign-off of Phase 3** ([gate report](gates/PHASE_3_GATE.md) §7). After it, the five modules are switched on by default, and Phase 4 starts with its backlog (DEVELOPMENT_ROADMAP §7). Nothing of Phase 4 starts before.
+**The owner's sign-off of Phase 3** ([gate report](gates/PHASE_3_GATE.md) §7). After it, the five modules are switched on by default, and Phase 4 starts with its backlog (DEVELOPMENT_ROADMAP §7). Nothing of Phase 4 starts before.
