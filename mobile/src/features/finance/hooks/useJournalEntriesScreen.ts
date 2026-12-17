@@ -39,13 +39,14 @@ export function useJournalEntriesScreen() {
           entry.number ?? entry.journal.code,
           format.calendarDate(entry.entry_date),
         ]),
-        // A draft's total is known once it is posted, at that day's rates.
-        meta: entry.total ? format.money(entry.total, entry.base_currency_code) : undefined,
       };
+      // A draft's total is known once it is posted, at that day's rates.
+      const total = entry.total ? format.money(entry.total, entry.base_currency_code) : undefined;
       return {
         ...texts,
+        total,
         status: entry.status,
-        accessibilityLabel: [texts.title, texts.subtitle, texts.meta, label(entry.status)]
+        accessibilityLabel: [texts.title, texts.subtitle, total, label(entry.status)]
           .filter(Boolean)
           .join(', '),
         onPress: () =>

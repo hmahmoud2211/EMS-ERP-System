@@ -42,3 +42,10 @@ export type LifecycleStatus = keyof typeof LIFECYCLE;
 export function isLifecycleStatus(status: string): status is LifecycleStatus {
   return Object.prototype.hasOwnProperty.call(LIFECYCLE, status);
 }
+
+/** The tone and icon of a status; one this app doesn't know yet is neutral. */
+export function lifecycleLook(status: string): LifecycleLook {
+  return isLifecycleStatus(status)
+    ? LIFECYCLE[status]
+    : { tone: 'neutral', icon: 'help-circle-outline' };
+}

@@ -151,6 +151,7 @@ export { UpgradeRequiredState } from './states/UpgradeRequiredState';
 export { StatusBadge, type StatusBadgeProps } from './StatusBadge';
 export { type FormStep, StepsScreen, type StepsScreenProps } from './StepsScreen';
 export { StepUpSheet, type StepUpSecret, type StepUpSheetProps } from './StepUpSheet';
+export { TimelineItem, type TimelineItemProps } from './TimelineItem';
 export { TrendText, type TrendTextProps } from './TrendText';
 export { VersionList, type VersionListProps } from './VersionList';
 export { UploadRow, type UploadRowProps } from './UploadRow';

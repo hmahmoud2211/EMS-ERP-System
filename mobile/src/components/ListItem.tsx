@@ -32,7 +32,7 @@ export interface ListItemProps {
   /** Makes the row a button, with a chevron unless `trailing` stands where it would: a name needs
    * the room more. */
   onPress?: () => void;
-  /** Read out for a pressable row. Defaults to the texts; give one when
+  /** Read out for the row as a whole. A pressable one defaults to the texts; give one when
    * `trailing` or `leading` says something, such as a status. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -95,7 +95,17 @@ export function ListItem({
     </>
   );
   const rowStyle = [styles.row, subtitle ? styles.twoLine : styles.oneLine];
-  if (!onPress) return <View style={rowStyle}>{content}</View>;
+  if (!onPress) {
+    return (
+      <View
+        style={rowStyle}
+        accessible={accessibilityLabel !== undefined}
+        accessibilityLabel={accessibilityLabel}
+      >
+        {content}
+      </View>
+    );
+  }
   const row = (
     <Pressable
       onPress={onPress}

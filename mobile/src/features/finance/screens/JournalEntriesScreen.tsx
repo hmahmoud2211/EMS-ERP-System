@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, LifecycleBadge, ListItem, ListScreen } from '@/components';
+import { FilterBar, ListItem, ListScreen } from '@/components';
 
+import { EntryOutcome } from '../components/EntryOutcome';
 import { useJournalEntriesScreen } from '../hooks/useJournalEntriesScreen';
 
 /** The ledger: every entry, drafts included. */
@@ -16,8 +17,8 @@ export function JournalEntriesScreen() {
       header={<FilterBar {...filter} />}
       keyExtractor={(entry) => entry.id}
       renderItem={(entry) => {
-        const { status, ...item } = row(entry);
-        return <ListItem {...item} trailing={<LifecycleBadge status={status} />} />;
+        const { status, total, ...item } = row(entry);
+        return <ListItem {...item} trailing={<EntryOutcome status={status} total={total} />} />;
       }}
       empty={{ title: t('finance.entries.empty'), icon: 'book-check-outline' }}
       twoLine

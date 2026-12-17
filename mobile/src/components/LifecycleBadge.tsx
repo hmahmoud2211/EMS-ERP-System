@@ -1,6 +1,6 @@
 import { useLifecycleLabel } from '@/hooks/useLifecycleLabel';
 
-import { isLifecycleStatus, LIFECYCLE } from '@/constants/lifecycle';
+import { lifecycleLook } from '@/constants/lifecycle';
 
 import { StatusBadge } from './StatusBadge';
 
@@ -15,8 +15,5 @@ export interface LifecycleBadgeProps {
  */
 export function LifecycleBadge({ status }: LifecycleBadgeProps) {
   const label = useLifecycleLabel();
-  const look = isLifecycleStatus(status)
-    ? LIFECYCLE[status]
-    : ({ tone: 'neutral', icon: 'help-circle-outline' } as const);
-  return <StatusBadge label={label(status)} tone={look.tone} icon={look.icon} />;
+  return <StatusBadge label={label(status)} {...lifecycleLook(status)} />;
 }

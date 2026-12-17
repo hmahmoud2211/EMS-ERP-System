@@ -14,6 +14,7 @@ import {
 } from '@/components';
 
 import { EntryTotals } from '../components/EntryTotals';
+import { LineAmount } from '../components/LineAmount';
 import { useJournalEntryScreen } from '../hooks/useJournalEntryScreen';
 
 /** One journal entry: who prepared and posted it, its lines, and their totals. */
@@ -45,8 +46,8 @@ export function JournalEntryScreen() {
         ))}
       </AppCard>
       <ListGroup title={t('finance.entries.lines.title')}>
-        {entry.lines.map(({ key, ...line }) => (
-          <ListItem key={key} {...line} />
+        {entry.lines.map(({ key, side, amount, ...line }) => (
+          <ListItem key={key} {...line} trailing={<LineAmount side={side} amount={amount} />} />
         ))}
       </ListGroup>
       <EntryTotals totals={entry.totals} />

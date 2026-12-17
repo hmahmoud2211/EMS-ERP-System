@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 
 import { AppCard, DetailRow } from '@/components';
-import { joinDetails, useFormatters } from '@/localization';
+import { useFormatters } from '@/localization';
 
 import { type CurrencyTotals, differenceOf } from '../utils/ledgerTotals';
 
@@ -11,23 +11,23 @@ import { type CurrencyTotals, differenceOf } from '../utils/ledgerTotals';
 export function EntryTotals({ totals }: { totals: readonly CurrencyTotals[] }) {
   const { t } = useTranslation();
   const format = useFormatters();
-  const [only] = totals;
-  if (!only) return null;
-  const difference = totals.length === 1 ? differenceOf(only) : null;
-  return (
-    <AppCard>
-      {totals.map(({ currency, debit, credit }) => (
+  return totals.map((each) => {
+    const { currency, debit, credit } = each;
+    const difference = totals.length === 1 ? differenceOf(each) : null;
+    return (
+      <AppCard key={currency} title={t('finance.entries.totals', { currency })}>
+        <DetailRow label={t('finance.entries.sides.debit')} value={format.money(debit, currency)} />
         <DetailRow
-          key={currency}
-          label={t('finance.entries.totals', { currency })}
-          value={joinDetails([
-            t('finance.entries.debit', { amount: format.money(debit, currency) }),
-            t('finance.entries.credit', { amount: format.money(credit, currency) }),
-            difference &&
-              t('finance.entries.difference', { amount: format.money(difference, currency) }),
-          ])}
+          label={t('finance.entries.sides.credit')}
+          value={format.money(credit, currency)}
         />
-      ))}
-    </AppCard>
-  );
+        {difference && (
+          <DetailRow
+            label={t('finance.entries.difference')}
+            value={format.money(difference, currency)}
+          />
+        )}
+      </AppCard>
+    );
+  });
 }

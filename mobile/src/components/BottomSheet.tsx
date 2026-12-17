@@ -95,7 +95,7 @@ const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    paddingStart: spacing.xl,
+    paddingStart: spacing.lg,
     paddingEnd: spacing.sm,
     paddingVertical: spacing.sm,
   },

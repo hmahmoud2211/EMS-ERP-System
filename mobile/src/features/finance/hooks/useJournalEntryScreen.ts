@@ -36,29 +36,41 @@ export function useJournalEntryScreen() {
 
   const line = (each: LineRead) => {
     const { currency_code: currency, exchange_rate: rate } = each;
-    const side = each.debit === null ? 'credit' : 'debit';
+    const side: 'debit' | 'credit' = each.debit === null ? 'credit' : 'debit';
     const amount = each.debit ?? each.credit ?? '0';
     // A posted line has both: zero on the side it isn't on.
     const base = side === 'debit' ? each.base_debit : each.base_credit;
     const foreign = entry && currency !== entry.base_currency_code && rate && base;
+    const title = name(each.account.name_en, each.account.name_ar);
+    const shown = format.money(amount, currency);
+    const converted =
+      foreign &&
+      t('finance.entries.converted', {
+        rate: format.decimal(plainDecimal(rate)),
+        amount: format.money(base, entry.base_currency_code),
+      });
+    const subtitle = joinDetails([
+      each.account.code,
+      each.cost_center && name(each.cost_center.name_en, each.cost_center.name_ar),
+      each.analytic_account && name(each.analytic_account.name_en, each.analytic_account.name_ar),
+      each.finance_partner && name(each.finance_partner.name_en, each.finance_partner.name_ar),
+      each.description,
+    ]);
     return {
       key: String(each.line_no),
-      title: name(each.account.name_en, each.account.name_ar),
-      subtitle: joinDetails([
-        each.account.code,
-        each.cost_center && name(each.cost_center.name_en, each.cost_center.name_ar),
-        each.analytic_account && name(each.analytic_account.name_en, each.analytic_account.name_ar),
-        each.finance_partner && name(each.finance_partner.name_en, each.finance_partner.name_ar),
-        each.description,
-      ]),
-      meta: joinDetails([
-        t(`finance.entries.${side}`, { amount: format.money(amount, currency) }),
-        foreign &&
-          t('finance.entries.converted', {
-            rate: format.decimal(plainDecimal(rate)),
-            amount: format.money(base, entry.base_currency_code),
-          }),
-      ]),
+      side,
+      amount: shown,
+      title,
+      subtitle,
+      meta: converted || undefined,
+      accessibilityLabel: [
+        title,
+        subtitle,
+        t(`finance.entries.${side}`, { amount: shown }),
+        converted,
+      ]
+        .filter(Boolean)
+        .join(t('app.listSeparator')),
     };
   };
   const view = (each: EntryRead) => {

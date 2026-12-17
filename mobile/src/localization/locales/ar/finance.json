@@ -203,7 +203,7 @@
     "credit": "دائن {{amount}}",
     "converted": "بسعر {{rate}}: {{amount}}",
     "totals": "الإجمالي بعملة {{currency}}",
-    "difference": "الفرق {{amount}}",
+    "difference": "الفرق",
     "post": "ترحيل",
     "postTitle": "هل تريد ترحيل هذا القيد؟",
     "postMessage": "يأخذ رقمه ويدخل دفتر الأستاذ نهائيًا. بعد ذلك لا يمكن تعديله، بل عكسه فقط.",

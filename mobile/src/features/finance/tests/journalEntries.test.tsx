@@ -97,7 +97,11 @@ describe('journal entries', () => {
     );
     await press(/^February rent, GEN-2027-00001 .*EGP 5,063\.00, Posted$/);
     await waitFor(() => expect(router.getPathname()).toBe('/finance/journal-entries/e2'));
-    expect(await screen.findByText('Debit USD 100.00 · at 50.63: EGP 5,063.00')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText(
+        /^Rent \(synthetic\), .*Debit USD 100\.00, at 50\.63: EGP 5,063\.00$/,
+      ),
+    ).toBeOnTheScreen();
     expect(screen.getByText('Omar (synthetic)')).toBeOnTheScreen();
     expect(screen.getByText('Entered by hand')).toBeOnTheScreen();
     // In two currencies the sides needn't match: only their worth does.
@@ -119,8 +123,12 @@ describe('journal entries', () => {
     };
     answerApi(entriesApi([], { 'get /journal-entries/e2': ok(paid) }));
     await startApp('/finance/journal-entries/e2');
-    expect(await screen.findByText('Credit USD 100.00 · at 50.63: EGP 5,063.00')).toBeOnTheScreen();
-    expect(screen.getByText('Debit EGP 5,063.00')).toBeOnTheScreen();
+    expect(
+      await screen.findByLabelText(
+        /^Bank \(synthetic\), .*Credit USD 100\.00, at 50\.63: EGP 5,063\.00$/,
+      ),
+    ).toBeOnTheScreen();
+    expect(screen.getByLabelText(/^Rent \(synthetic\), .*Debit EGP 5,063\.00$/)).toBeOnTheScreen();
   });
 
   it('are written line by line, with the sides added up', async () => {
@@ -138,7 +146,8 @@ describe('journal entries', () => {
     expect(
       await screen.findByRole('button', { name: 'Rent (synthetic), Debit EGP 1,500.50' }),
     ).toBeOnTheScreen();
-    expect(screen.getByText(/Difference EGP 1,500\.50/)).toBeOnTheScreen();
+    expect(screen.getByText('Difference')).toBeOnTheScreen();
+    expect(screen.getAllByText('EGP 1,500.50')).toHaveLength(3);
 
     await press('Add a line');
     await pick(/^Account, required/, /^Bank \(synthetic\)/);

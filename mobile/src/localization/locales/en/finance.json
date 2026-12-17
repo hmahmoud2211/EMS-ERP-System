@@ -203,7 +203,7 @@
     "credit": "Credit {{amount}}",
     "converted": "at {{rate}}: {{amount}}",
     "totals": "Totals in {{currency}}",
-    "difference": "Difference {{amount}}",
+    "difference": "Difference",
     "post": "Post",
     "postTitle": "Post this entry?",
     "postMessage": "It gets its number and enters the ledger for good. After that it can only be reversed, not changed.",

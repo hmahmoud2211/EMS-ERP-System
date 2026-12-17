@@ -15,6 +15,7 @@ import { useEntryLines } from '../hooks/useEntryLines';
 import type { EntryValues } from '../schemas/entrySchema';
 import { EntryLineFields } from './EntryLineFields';
 import { EntryTotals } from './EntryTotals';
+import { LineAmount } from './LineAmount';
 
 export interface EntryLinesProps {
   control: Control<EntryValues>;
@@ -48,16 +49,21 @@ export function EntryLines({ control, setValue, base, currencies }: EntryLinesPr
         }
         const title = line.account_name || t('finance.entries.lines.noAccount');
         const amount = format.money(line.money.amount || '0', line.money.currency);
-        const subtitle = t(`finance.entries.${line.side}`, { amount });
+        const said = t(`finance.entries.${line.side}`, { amount });
         const problem = invalid && t('finance.entries.lines.incomplete');
         return (
           <ListGroup key={key}>
             <ListItem
               title={title}
-              subtitle={subtitle}
-              meta={joinDetails([line.cost_center_name, line.description])}
-              trailing={problem && <StatusBadge label={problem} tone="danger" />}
-              accessibilityLabel={[title, subtitle, problem].filter(Boolean).join(', ')}
+              subtitle={joinDetails([line.cost_center_name, line.description])}
+              trailing={
+                problem ? (
+                  <StatusBadge label={problem} tone="danger" />
+                ) : (
+                  <LineAmount side={line.side} amount={amount} />
+                )
+              }
+              accessibilityLabel={[title, said, problem].filter(Boolean).join(', ')}
               accessibilityHint={t('finance.entries.lines.openHint')}
               onPress={open}
             />
