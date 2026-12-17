@@ -97,5 +97,6 @@ async def _organization(runtime: Runtime, inputs: Inputs) -> OrganizationSummary
         values[field] = inputs.required(name, label)
     payload = OrganizationCreate.model_validate(values)
     access = SYSTEM.access(NO_ORGANIZATION, CREATE_ORGANIZATION)
-    created = await OrganizationService(runtime.session, access).create(payload)
+    service = OrganizationService(runtime.session, access)
+    created = await service.create(payload, runtime.registry.organization_setups)
     return OrganizationSummary.model_validate(created)

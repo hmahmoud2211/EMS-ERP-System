@@ -22,6 +22,7 @@ from app.modules.organizations.schemas.organizations import (
 )
 from app.modules.organizations.services.organizations import OrganizationService
 from app.shared.http import set_location
+from app.shared.registries import get_registry
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.query import ListQuery, ListQueryDependency
@@ -62,7 +63,8 @@ async def create_organization(
     response: Response,
 ) -> OrganizationRead:
     """Needs a group-wide (`all`) grant."""
-    organization = await OrganizationService(session, access).create(payload)
+    setups = get_registry(request.app).organization_setups
+    organization = await OrganizationService(session, access).create(payload, setups)
     set_location(
         request, response, "organizations_get_organization", organization_id=organization.id
     )

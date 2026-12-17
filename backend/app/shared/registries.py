@@ -5,11 +5,13 @@ Registries hold code only. Database configuration may select registered entries 
 behaviour. Further registries (dashboard widgets, ...) come with their consumers.
 """
 
+import uuid
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, Any
 
 from fastapi import APIRouter, FastAPI
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.shared.services.approvables import ApprovalRegistry
 from app.shared.services.files.registry import FileRegistry
@@ -35,6 +37,8 @@ if TYPE_CHECKING:
     from app.shared.services.usage import UsageCheck
 
 type ReadinessCheck = Callable[[AppResources], Awaitable[None]]
+# Adds what a new organization starts with, in the transaction that creates it.
+type OrganizationSetup = Callable[[AsyncSession, uuid.UUID], Awaitable[None]]
 
 
 class RegistryError(Exception):
@@ -83,6 +87,8 @@ class ModuleRegistry:
     files: FileRegistry = field(default_factory=FileRegistry)
     # Each module's record types that global search finds (D-094).
     search: SearchRegistry = field(default_factory=SearchRegistry)
+    # What modules give a new organization, such as a sales pipeline to start from (D-122).
+    organization_setups: list[OrganizationSetup] = field(default_factory=list)
 
     def add_router(self, router: APIRouter) -> None:
         if router in self.routers:
@@ -96,6 +102,12 @@ class ModuleRegistry:
             msg = f"Readiness check {name!r} is already registered"
             raise RegistryError(msg)
         self.readiness_checks[name] = check
+
+    def add_organization_setup(self, setup: OrganizationSetup) -> None:
+        if setup in self.organization_setups:
+            msg = "Organization setup is already registered"
+            raise RegistryError(msg)
+        self.organization_setups.append(setup)
 
     def add_permissions(self, module_id: str, *definitions: PermissionDefinition) -> None:
         """Declares a module's permissions. Each code must start with the module id."""

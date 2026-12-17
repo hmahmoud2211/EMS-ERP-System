@@ -8,6 +8,7 @@ fixed at creation, because changing it would invalidate the ledger (ACCOUNTING_R
 """
 
 import uuid
+from collections.abc import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -20,6 +21,7 @@ from app.modules.organizations.exceptions import OrganizationsError, organizatio
 from app.modules.organizations.models import Organization
 from app.modules.organizations.repositories import organizations as repository
 from app.modules.organizations.schemas.organizations import OrganizationCreate, OrganizationUpdate
+from app.shared.registries import OrganizationSetup
 from app.shared.repositories.reference import get_currency
 from app.shared.services.integrity import guarded_write
 from app.shared.services.query import ListQuery, Page
@@ -55,7 +57,10 @@ class OrganizationService:
     async def get(self, organization_id: uuid.UUID) -> Organization:
         return found(await repository.get(self.session, self.scope, organization_id))
 
-    async def create(self, payload: OrganizationCreate) -> Organization:
+    async def create(
+        self, payload: OrganizationCreate, setups: Sequence[OrganizationSetup] = ()
+    ) -> Organization:
+        """`setups` are the registry's: what other modules give a new organization."""
         self._require_group_scope()
         values = payload.model_dump()
         ensure_named(values, *NAMES)
@@ -64,6 +69,8 @@ class OrganizationService:
         organization = Organization(**values)
         async with guarded_write(self.session, CONSTRAINTS):
             self.session.add(organization)
+        for set_up in setups:
+            await set_up(self.session, organization.id)
         return await self._committed(organization.id)
 
     async def update(self, organization_id: uuid.UUID, payload: OrganizationUpdate) -> Organization:

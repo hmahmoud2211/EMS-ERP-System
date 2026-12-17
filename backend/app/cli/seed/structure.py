@@ -94,7 +94,8 @@ async def _organization(seeding: Seeding) -> None:
     organization_id = (await seeding.session.execute(statement)).scalar_one_or_none()
     if organization_id is None:
         service = OrganizationService(seeding.session, seeding.access(permissions.CREATE))
-        organization = await service.create(OrganizationCreate.model_validate(ORGANIZATION))
+        payload = OrganizationCreate.model_validate(ORGANIZATION)
+        organization = await service.create(payload, seeding.runtime.registry.organization_setups)
         organization_id = organization.id
         seeding.created["organizations"] += 1
     seeding.organization_id = organization_id
