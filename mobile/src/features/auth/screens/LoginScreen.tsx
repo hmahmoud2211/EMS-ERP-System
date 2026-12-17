@@ -9,7 +9,27 @@ export function LoginScreen() {
   const { t } = useTranslation();
   const login = useLoginScreen();
   return (
-    <AuthFrame title={t('auth.login.title')} message={login.notice}>
+    <AuthFrame
+      icon="office-building-outline"
+      title={t('auth.login.title')}
+      message={login.notice}
+      footer={
+        <>
+          <AppButton
+            label={t('auth.login.forgot')}
+            onPress={login.forgotPassword}
+            variant="tertiary"
+          />
+          <AppButton
+            label={login.otherLanguageName}
+            icon="translate"
+            onPress={login.switchLanguage}
+            variant="tertiary"
+            accessibilityHint={t('auth.login.languageHint')}
+          />
+        </>
+      }
+    >
       <FormTextField
         control={login.control}
         name="identifier"
@@ -35,13 +55,6 @@ export function LoginScreen() {
       />
       {login.formError && <FormErrorMessage message={login.formError} />}
       <AppButton label={t('auth.login.submit')} onPress={login.submit} loading={login.submitting} />
-      <AppButton label={t('auth.login.forgot')} onPress={login.forgotPassword} variant="tertiary" />
-      <AppButton
-        label={login.otherLanguageName}
-        onPress={login.switchLanguage}
-        variant="tertiary"
-        accessibilityHint={t('auth.login.languageHint')}
-      />
     </AuthFrame>
   );
 }

@@ -83,6 +83,7 @@ export const APP_ICONS = [
   'download-outline',
   'earth',
   'email-outline',
+  'eye-off-outline',
   'eye-outline',
   'file-document-outline',
   'file-image-outline',

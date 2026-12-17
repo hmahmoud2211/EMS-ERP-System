@@ -15,19 +15,25 @@ export function UnlockScreen() {
     return <Redirect href={screen.status === 'signedOut' ? ROUTES.login : ROUTES.startup} />;
   }
   return (
-    <AuthFrame title={t('auth.unlock.title')} message={t('auth.unlock.message')}>
+    <AuthFrame
+      icon="lock-outline"
+      title={t('auth.unlock.title')}
+      message={t('auth.unlock.message')}
+      footer={
+        <AppButton
+          label={t('auth.unlock.usePassword')}
+          variant="tertiary"
+          onPress={screen.usePassword}
+          disabled={screen.unlocking}
+        />
+      }
+    >
       {screen.failed && <FormErrorMessage message={t('auth.unlock.failed')} />}
       <AppButton
         label={t('auth.unlock.submit')}
         icon="fingerprint"
         onPress={screen.unlock}
         loading={screen.unlocking}
-      />
-      <AppButton
-        label={t('auth.unlock.usePassword')}
-        variant="tertiary"
-        onPress={screen.usePassword}
-        disabled={screen.unlocking}
       />
     </AuthFrame>
   );

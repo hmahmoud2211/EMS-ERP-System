@@ -5,6 +5,7 @@ import type { TextInputInstance } from 'react-native';
 
 import { AppTextInput, type AppTextInputProps } from './AppTextInput';
 import { FormFieldFrame } from './FormFieldFrame';
+import { SecretTextInput } from './SecretTextInput';
 
 export interface FormTextFieldProps<Values extends FieldValues> extends Omit<
   AppTextInputProps,
@@ -20,7 +21,8 @@ export interface FormTextFieldProps<Values extends FieldValues> extends Omit<
 
 /**
  * A React Hook Form text field: the label, the input, and the error that replaces the helper.
- * Error messages arrive translated, from the form's schema or the API's field details.
+ * Error messages arrive translated, from the form's schema or the API's field details. A field for a
+ * password (`secureTextEntry`) has a button that shows what was typed.
  */
 export function FormTextField<Values extends FieldValues>({
   control,
@@ -36,26 +38,33 @@ export function FormTextField<Values extends FieldValues>({
     <Controller
       control={control}
       name={name}
-      render={({ field, fieldState: { error } }) => (
-        <FormFieldFrame
-          ref={field.ref}
-          input={input}
-          label={label}
-          required={required}
-          error={error?.message}
-          helper={helper}
-        >
-          <AppTextInput
-            {...inputProps}
-            ref={input}
-            value={typeof field.value === 'string' ? field.value : ''}
-            onChangeText={field.onChange}
-            onBlur={field.onBlur}
-            invalid={error !== undefined}
-            accessibilityLabel={required ? t('forms.requiredLabel', { label }) : label}
-          />
-        </FormFieldFrame>
-      )}
+      render={({ field, fieldState: { error } }) => {
+        const controlled = {
+          ...inputProps,
+          ref: input,
+          value: typeof field.value === 'string' ? field.value : '',
+          onChangeText: field.onChange,
+          onBlur: field.onBlur,
+          invalid: error !== undefined,
+          accessibilityLabel: required ? t('forms.requiredLabel', { label }) : label,
+        };
+        return (
+          <FormFieldFrame
+            ref={field.ref}
+            input={input}
+            label={label}
+            required={required}
+            error={error?.message}
+            helper={helper}
+          >
+            {inputProps.secureTextEntry ? (
+              <SecretTextInput {...controlled} label={label} />
+            ) : (
+              <AppTextInput {...controlled} />
+            )}
+          </FormFieldFrame>
+        );
+      }}
     />
   );
 }

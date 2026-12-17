@@ -47,6 +47,8 @@
   },
   "forms": {
     "requiredLabel": "{{label}}, required",
+    "showTyped": "Show what you typed: {{label}}",
+    "hideTyped": "Hide what you typed: {{label}}",
     "selectLabel": "{{label}}: {{value}}",
     "nothingChosen": "Not chosen",
     "search": "Search",

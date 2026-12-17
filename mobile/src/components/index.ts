@@ -10,6 +10,7 @@ export { APP_ICONS, AppIcon, type AppIconName, type AppIconProps } from './AppIc
 export { AppSwitch, type AppSwitchProps } from './AppSwitch';
 export { type AppTab, AppTabs, type AppTabsProps } from './AppTabs';
 export { AppText, type AppTextProps, type TextTone } from './AppText';
+export { SecretTextInput, type SecretTextInputProps } from './SecretTextInput';
 export { AppTextInput, type AppTextInputProps } from './AppTextInput';
 export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
 export { BentoCell, type BentoCellProps, BentoGrid, type BentoGridProps } from './BentoGrid';

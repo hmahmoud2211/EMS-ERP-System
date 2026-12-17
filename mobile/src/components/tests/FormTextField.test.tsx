@@ -49,4 +49,21 @@ describe('FormTextField', () => {
     expect(await screen.findByRole('alert')).toHaveAccessibleName('Enter an email.');
     expect(screen.queryByText('Work email')).toBeNull();
   });
+
+  it('keeps a password dotted out until asked to show it', async () => {
+    function Password() {
+      const { control } = useForm({ defaultValues: { password: '' } });
+      return <FormTextField control={control} name="password" label="Password" secureTextEntry />;
+    }
+    await renderWithProviders(<Password />);
+    await fireEvent.changeText(screen.getByLabelText('Password'), 'synthetic-secret');
+    expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Show what you typed: Password' }));
+    expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(false);
+    expect(screen.getByLabelText('Password').props.value).toBe('synthetic-secret');
+
+    await fireEvent.press(screen.getByRole('button', { name: 'Hide what you typed: Password' }));
+    expect(screen.getByLabelText('Password').props.secureTextEntry).toBe(true);
+  });
 });

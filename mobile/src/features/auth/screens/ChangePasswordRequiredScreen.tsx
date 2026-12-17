@@ -10,9 +10,15 @@ export function ChangePasswordRequiredScreen() {
   const { t } = useTranslation();
   const { form, confirmSignOut } = useChangePasswordRequiredScreen();
   return (
-    <AuthFrame title={t('auth.changePassword.title')} message={t('auth.changePassword.required')}>
+    <AuthFrame
+      icon="key-outline"
+      title={t('auth.changePassword.title')}
+      message={t('auth.changePassword.required')}
+      footer={
+        <AppButton label={t('actions.signOut')} onPress={confirmSignOut} variant="tertiary" />
+      }
+    >
       <ChangePasswordForm {...form} />
-      <AppButton label={t('actions.signOut')} onPress={confirmSignOut} variant="tertiary" />
     </AuthFrame>
   );
 }

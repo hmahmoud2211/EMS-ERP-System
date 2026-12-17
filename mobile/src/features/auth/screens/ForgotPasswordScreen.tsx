@@ -17,13 +17,21 @@ export function ForgotPasswordScreen() {
   );
   if (screen.sent) {
     return (
-      <AuthFrame title={t('auth.forgot.sentTitle')} message={t('auth.forgot.sentMessage')}>
-        {back}
-      </AuthFrame>
+      <AuthFrame
+        icon="email-outline"
+        title={t('auth.forgot.sentTitle')}
+        message={t('auth.forgot.sentMessage')}
+        footer={back}
+      />
     );
   }
   return (
-    <AuthFrame title={t('auth.forgot.title')} message={t('auth.forgot.instructions')}>
+    <AuthFrame
+      icon="key-outline"
+      title={t('auth.forgot.title')}
+      message={t('auth.forgot.instructions')}
+      footer={back}
+    >
       <FormTextField
         control={screen.control}
         name="identifier"
@@ -43,7 +51,6 @@ export function ForgotPasswordScreen() {
         onPress={screen.submit}
         loading={screen.submitting}
       />
-      {back}
     </AuthFrame>
   );
 }

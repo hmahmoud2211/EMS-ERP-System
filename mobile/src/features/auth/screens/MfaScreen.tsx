@@ -12,7 +12,18 @@ export function MfaScreen() {
   const { missing, control, submit, submitting, formError, expired, backToSignIn } = useMfaScreen();
   if (missing) return <Redirect href={ROUTES.login} />;
   return (
-    <AuthFrame title={t('auth.mfa.title')} message={t('auth.mfa.instructions')}>
+    <AuthFrame
+      icon="two-factor-authentication"
+      title={t('auth.mfa.title')}
+      message={t('auth.mfa.instructions')}
+      footer={
+        <AppButton
+          label={t('auth.backToSignIn')}
+          onPress={backToSignIn}
+          variant={expired ? 'primary' : 'tertiary'}
+        />
+      }
+    >
       <FormTextField
         control={control}
         name="code"
@@ -29,11 +40,6 @@ export function MfaScreen() {
       />
       {formError && <FormErrorMessage message={formError} />}
       {!expired && <AppButton label={t('auth.mfa.submit')} onPress={submit} loading={submitting} />}
-      <AppButton
-        label={t('auth.backToSignIn')}
-        onPress={backToSignIn}
-        variant={expired ? 'primary' : 'tertiary'}
-      />
     </AuthFrame>
   );
 }

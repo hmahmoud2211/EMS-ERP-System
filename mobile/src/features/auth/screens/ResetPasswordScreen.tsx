@@ -11,21 +11,35 @@ export function ResetPasswordScreen() {
   const screen = useResetPasswordScreen();
   if (screen.done) {
     return (
-      <AuthFrame title={t('auth.reset.doneTitle')} message={t('auth.reset.doneMessage')}>
-        <AppButton label={t('auth.login.submit')} onPress={screen.signIn} />
-      </AuthFrame>
+      <AuthFrame
+        icon="check-circle-outline"
+        title={t('auth.reset.doneTitle')}
+        message={t('auth.reset.doneMessage')}
+        footer={<AppButton label={t('auth.login.submit')} onPress={screen.signIn} />}
+      />
     );
   }
   if (screen.invalid) {
     return (
-      <AuthFrame title={t('auth.link.invalidTitle')} message={t('auth.link.invalidMessage')}>
-        <AppButton label={t('auth.reset.requestNew')} onPress={screen.requestNewLink} />
-        <AppButton label={t('auth.backToSignIn')} onPress={screen.signIn} variant="tertiary" />
-      </AuthFrame>
+      <AuthFrame
+        icon="link-variant"
+        title={t('auth.link.invalidTitle')}
+        message={t('auth.link.invalidMessage')}
+        footer={
+          <>
+            <AppButton label={t('auth.reset.requestNew')} onPress={screen.requestNewLink} />
+            <AppButton label={t('auth.backToSignIn')} onPress={screen.signIn} variant="tertiary" />
+          </>
+        }
+      />
     );
   }
   return (
-    <AuthFrame title={t('auth.reset.title')} message={t('auth.reset.instructions')}>
+    <AuthFrame
+      icon="key-outline"
+      title={t('auth.reset.title')}
+      message={t('auth.reset.instructions')}
+    >
       <NewPasswordFields control={screen.control} onSubmit={screen.submit} />
       {screen.formError && <FormErrorMessage message={screen.formError} />}
       <AppButton
