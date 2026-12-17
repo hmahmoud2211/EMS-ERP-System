@@ -4,8 +4,10 @@ import arAttendance from './locales/ar/attendance.json';
 import arAudit from './locales/ar/audit.json';
 import arCalendar from './locales/ar/calendar.json';
 import arCommon from './locales/ar/common.json';
+import arCommunication from './locales/ar/communication.json';
 import arDocuments from './locales/ar/documents.json';
 import arEmployees from './locales/ar/employees.json';
+import arEmployeeServices from './locales/ar/employee-services.json';
 import arFinance from './locales/ar/finance.json';
 import arFormBuilder from './locales/ar/form-builder.json';
 import arLeave from './locales/ar/leave.json';
@@ -23,8 +25,10 @@ import enAttendance from './locales/en/attendance.json';
 import enAudit from './locales/en/audit.json';
 import enCalendar from './locales/en/calendar.json';
 import enCommon from './locales/en/common.json';
+import enCommunication from './locales/en/communication.json';
 import enDocuments from './locales/en/documents.json';
 import enEmployees from './locales/en/employees.json';
+import enEmployeeServices from './locales/en/employee-services.json';
 import enFinance from './locales/en/finance.json';
 import enFormBuilder from './locales/en/form-builder.json';
 import enLeave from './locales/en/leave.json';
@@ -54,8 +58,10 @@ export const resources = {
       attendance: enAttendance,
       audit: enAudit,
       calendar: enCalendar,
+      communication: enCommunication,
       documents: enDocuments,
       employees: enEmployees,
+      employeeServices: enEmployeeServices,
       finance: enFinance,
       formBuilder: enFormBuilder,
       leave: enLeave,
@@ -77,8 +83,10 @@ export const resources = {
       attendance: arAttendance,
       audit: arAudit,
       calendar: arCalendar,
+      communication: arCommunication,
       documents: arDocuments,
       employees: arEmployees,
+      employeeServices: arEmployeeServices,
       finance: arFinance,
       formBuilder: arFormBuilder,
       leave: arLeave,

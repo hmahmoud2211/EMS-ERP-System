@@ -1,0 +1,44 @@
+{
+  "one": "Announcement",
+  "new": "New announcement",
+  "edit": "Edit announcement",
+  "saved": "Saved as a draft. Publish it once it reads well.",
+  "search": "Search by title",
+  "empty": "No announcements",
+  "unpublished": "Not published yet",
+  "draftNotice": "Nobody else sees it yet. Publish it to tell its audience.",
+  "expiresHelper": "The last day it is shown. Leave it empty to keep it.",
+  "views": {
+    "told": "For me",
+    "managed": "Written"
+  },
+  "audience": {
+    "everyone": "The whole organization",
+    "helper": "Leave it empty for everyone. A department includes those under it.",
+    "ownHelper": "Your department or one under it."
+  },
+  "fields": {
+    "audience": "For",
+    "titleEn": "Title in English",
+    "titleAr": "Title in Arabic",
+    "bodyEn": "Text in English",
+    "bodyAr": "Text in Arabic",
+    "expiresOn": "Shown until",
+    "files": "Files",
+    "publishedBy": "Published by",
+    "publishedAt": "Published"
+  },
+  "publish": {
+    "action": "Publish",
+    "title": "Publish this announcement?",
+    "message": "It is for: {{audience}}. They are told at once. You can correct it later, but not give it to others.",
+    "done": "Published."
+  },
+  "withdraw": {
+    "action": "Withdraw",
+    "title": "Withdraw this announcement?",
+    "message": "It is no longer shown to: {{audience}}. It can't be published again.",
+    "done": "Withdrawn."
+  },
+  "deleteMessage": "Nobody has seen it. It can't be brought back."
+}

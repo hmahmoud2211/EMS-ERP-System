@@ -1,0 +1,71 @@
+{
+  "empty": "Nothing to ask for here yet",
+  "emptyMessage": "Services such as letters, equipment, and IT help appear here once HR sets them up.",
+  "pending": "Being done for you",
+  "own": "What is being done",
+  "due": "Due {{date}}",
+  "late": "Late: due {{date}}",
+  "within": "Within {{days}}",
+  "sameDay": "The same day",
+  "hub": {
+    "mine": "My records",
+    "department": "For employees"
+  },
+  "categories": {
+    "documents": "Letters and documents",
+    "equipment": "Equipment",
+    "it_support": "IT support",
+    "other": "Other services"
+  },
+  "fields": {
+    "service": "Service",
+    "requester": "Requested by",
+    "department": "Done by",
+    "assignee": "Being done by",
+    "approvedAt": "Approved",
+    "dueOn": "To be done by",
+    "closedAt": "Closed",
+    "note": "Note",
+    "files": "Files",
+    "reason": "Why it won't be done",
+    "requestType": "Request type",
+    "category": "Category",
+    "targetDays": "Days to do it in"
+  },
+  "orders": {
+    "title": "Employee requests to do",
+    "one": "Employee request",
+    "search": "Search by number",
+    "waiting": "To do",
+    "mine": "Mine",
+    "closed": "Closed",
+    "none": {
+      "waiting": "Nothing to do",
+      "mine": "You haven't taken any",
+      "closed": "Nothing closed yet"
+    },
+    "nobody": "Nobody yet",
+    "start": "I'll do it",
+    "takeOver": "Take it over",
+    "started": "It is yours now.",
+    "complete": "It is done",
+    "completeMessage": "Whoever asked is told. They can read the note and open the files. This can't be undone.",
+    "completed": "Done. Whoever asked is told.",
+    "decline": "Decline",
+    "declineTitle": "Decline this request?",
+    "declineMessage": "It was approved, but it won't be done. Whoever asked is told and can read why. This can't be undone.",
+    "declined": "Declined. Whoever asked is told."
+  },
+  "catalogue": {
+    "title": "Services",
+    "new": "New service",
+    "edit": "Service",
+    "empty": "No services",
+    "emptyMessage": "Add the request types that a department does something for, such as an employment letter.",
+    "requestTypeHelper": "An approved request of this type becomes something for the department to do.",
+    "departmentHelper": "Its people are told of each approved request.",
+    "targetDaysHelper": "Counted from the approval. Leave it empty to promise no date.",
+    "active": "Offered",
+    "activeHelper": "Switched off, requests of this type only need an approval, and no department is told."
+  }
+}

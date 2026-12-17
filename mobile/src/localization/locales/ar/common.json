@@ -490,6 +490,12 @@
     },
     "timesheets": {
       "title": "سجلات ساعات العمل"
+    },
+    "employeeServices": {
+      "title": "خدمات الموظفين"
+    },
+    "communication": {
+      "title": "الإعلانات"
     }
   },
   "values": {
@@ -520,7 +526,11 @@
     "ended": "منتهٍ",
     "open": "مفتوح",
     "locked": "مقفل",
-    "closed": "مغلقة نهائيًا"
+    "closed": "مغلقة نهائيًا",
+    "in_progress": "قيد التنفيذ",
+    "done": "تم",
+    "declined": "رُفض التنفيذ",
+    "withdrawn": "مسحوب"
   },
   "files": {
     "add": "إضافة ملف",

@@ -490,6 +490,12 @@
     },
     "timesheets": {
       "title": "Timesheets"
+    },
+    "employeeServices": {
+      "title": "Employee services"
+    },
+    "communication": {
+      "title": "Announcements"
     }
   },
   "values": {
@@ -520,7 +526,11 @@
     "ended": "Ended",
     "open": "Open",
     "locked": "Locked",
-    "closed": "Closed"
+    "closed": "Closed",
+    "in_progress": "In progress",
+    "done": "Done",
+    "declined": "Declined",
+    "withdrawn": "Withdrawn"
   },
   "files": {
     "add": "Add a file",

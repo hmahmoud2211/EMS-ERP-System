@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { resourceQueries } from '@/api';
+import { ownOrderKeys } from '@/features/employee-services';
 
 import {
   approvalsApi,
@@ -26,6 +27,8 @@ export const AFTER_APPROVAL_ACTION = [
   approvalTasks.keys.all,
   unassignedTasks.keys.all,
   approvals.keys.all,
+  // An approved request may be something that a department now does.
+  ownOrderKeys.all,
 ] as const;
 
 const GENERIC_REQUEST = 'approvals.generic_request';

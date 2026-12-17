@@ -132,6 +132,19 @@ export const ROUTES = {
   newActivityCode: '/timesheets/activities/new',
   activityCode: '/timesheets/activities/[activityCodeId]',
   timesheetSettings: '/timesheets/settings',
+  // Employee services (SCREEN_INVENTORY §4): what employees ask for, and what departments do.
+  employeeServices: '/employee-services',
+  serviceOrders: '/employee-services/orders',
+  serviceOrder: '/employee-services/orders/[orderId]',
+  completeServiceOrder: '/employee-services/orders/[orderId]/complete',
+  serviceCatalogue: '/employee-services/catalogue',
+  newEmployeeService: '/employee-services/catalogue/new',
+  employeeService: '/employee-services/catalogue/[serviceId]',
+  // Announcements: from More, from Home, and from notifications.
+  announcements: '/communication',
+  newAnnouncement: '/communication/new',
+  announcement: '/communication/[announcementId]',
+  editAnnouncement: '/communication/[announcementId]/edit',
   // Documents (SCREEN_INVENTORY §3): from More, from notifications, and from an approval.
   documents: '/documents',
   documentFolder: '/documents/folders/[folderId]',

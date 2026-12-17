@@ -1,10 +1,16 @@
 import { useTranslation } from 'react-i18next';
 
-import { AccessDeniedScreen, ActionList, QueryState, ScreenContainer } from '@/components';
+import {
+  AccessDeniedScreen,
+  ActionList,
+  FormAnswers,
+  QueryState,
+  ScreenContainer,
+} from '@/components';
+import { OwnOrderCard } from '@/features/employee-services';
 
 import { ApprovalProgress } from '../components/ApprovalProgress';
 import { RequestSummaryCard } from '../components/RequestSummaryCard';
-import { RequestValues } from '../components/RequestValues';
 import { WithdrawSheet } from '../components/WithdrawSheet';
 import { useRequestScreen } from '../hooks/useRequestScreen';
 
@@ -24,7 +30,8 @@ export function RequestScreen() {
   return (
     <ScreenContainer scroll title={heading}>
       <RequestSummaryCard request={request} />
-      <RequestValues request={request} />
+      <OwnOrderCard requestId={request.id} approved={request.status === 'approved'} />
+      <FormAnswers filled={request} />
       <ApprovalProgress approval={approval} />
       <ActionList title={t('actions.title')} items={actions.items} />
       <WithdrawSheet {...actions.withdraw} />
