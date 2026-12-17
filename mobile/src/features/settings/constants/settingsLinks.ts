@@ -84,6 +84,15 @@ export const SETTINGS_LINKS: readonly HubLink[] = [
     module: 'employees',
   },
   {
+    key: 'importEmployees',
+    group: 'settings.hub.people',
+    title: 'employees.import.title',
+    route: ROUTES.importEmployees,
+    icon: 'account-multiple-plus-outline',
+    permissions: ['employees.create'],
+    module: 'employees',
+  },
+  {
     key: 'workflows',
     group: 'settings.hub.requests',
     title: 'workflows.title',

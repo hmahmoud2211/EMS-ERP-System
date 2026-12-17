@@ -40,7 +40,9 @@ export const NUMBER_TYPES = [
   'local',
 ] as const satisfies readonly Schema<'AccountNumberType'>[];
 
-/** What an upload is for (D-092): the papers of the HR record, and the employee's photo. */
+/** What an upload is for (D-092): the papers of the HR record, the employee's photo, and a file of
+ * employees to import. */
 export const PAPER = 'employees.paper';
 export const PHOTO = 'employees.photo';
+export const IMPORT = 'employees.import';
 export const MAX_EMERGENCY_CONTACTS = 5;

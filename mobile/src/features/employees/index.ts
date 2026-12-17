@@ -10,6 +10,7 @@ export { EmployeesScreen } from './screens/EmployeesScreen';
 export { EmploymentTypeFormScreen } from './screens/EmploymentTypeFormScreen';
 export { EmploymentTypesScreen } from './screens/EmploymentTypesScreen';
 export { ExperienceFormScreen } from './screens/ExperienceFormScreen';
+export { ImportEmployeesScreen } from './screens/ImportEmployeesScreen';
 export { OnboardingScreen } from './screens/OnboardingScreen';
 export { OwnContactDetailsFormScreen } from './screens/OwnContactDetailsFormScreen';
 export { OwnEmergencyContactFormScreen } from './screens/OwnEmergencyContactFormScreen';

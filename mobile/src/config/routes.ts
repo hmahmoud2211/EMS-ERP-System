@@ -49,6 +49,7 @@ export const ROUTES = {
   employees: '/employees',
   newEmployee: '/employees/new',
   onboardEmployee: '/employees/onboarding',
+  importEmployees: '/employees/import',
   employee: '/employees/[employeeId]',
   editEmployee: '/employees/[employeeId]/edit',
   reportingLine: '/employees/[employeeId]/reporting-line',

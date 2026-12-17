@@ -8,6 +8,7 @@ export const APP_ICONS = [
   'account-group-outline',
   'account-heart-outline',
   'account-multiple-outline',
+  'account-multiple-plus-outline',
   'account-off-outline',
   'account-outline',
   'account-plus-outline',

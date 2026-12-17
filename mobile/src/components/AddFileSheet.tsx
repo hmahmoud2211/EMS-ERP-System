@@ -1,11 +1,10 @@
-import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { LocalFile } from '@/api';
-import { CameraRefusedError, type FileSource, pickFiles } from '@/utils/pickFiles';
+import { usePickFiles } from '@/hooks/usePickFiles';
+import type { FileSource } from '@/utils/pickFiles';
 
 import type { AppIconName } from './AppIcon';
-import { useToast } from './AppToast';
 import { ChoiceSheet } from './ChoiceSheet';
 
 export interface AddFileSheetProps {
@@ -25,20 +24,12 @@ const SOURCES: readonly { key: FileSource; icon: AppIconName }[] = [
 /** Where to take a file from: the device's files, its photos, or the camera. */
 export function AddFileSheet({ visible, onClose, limit, onPicked }: AddFileSheetProps) {
   const { t } = useTranslation();
-  const toast = useToast();
-  const [picking, setPicking] = useState(false);
-  const pick = async (source: FileSource) => {
-    if (picking) return;
-    setPicking(true);
-    try {
-      const files = await pickFiles(source, limit);
-      onClose();
-      if (files.length > 0) onPicked(files);
-    } catch (error) {
-      toast(t(error instanceof CameraRefusedError ? 'files.cameraRefused' : 'files.pickFailed'));
-    } finally {
-      setPicking(false);
-    }
+  const pick = usePickFiles(limit);
+  const choose = async (source: FileSource) => {
+    const files = await pick(source);
+    if (files === null) return;
+    onClose();
+    if (files.length > 0) onPicked(files);
   };
   return (
     <ChoiceSheet
@@ -46,7 +37,7 @@ export function AddFileSheet({ visible, onClose, limit, onPicked }: AddFileSheet
       onClose={onClose}
       title={t('files.add')}
       choices={SOURCES.map(({ key, icon }) => ({ key, icon, title: t(`files.sources.${key}`) }))}
-      onChoose={(source) => void pick(source)}
+      onChoose={(source) => void choose(source)}
     />
   );
 }
