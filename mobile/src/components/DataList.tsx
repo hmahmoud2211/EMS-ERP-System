@@ -12,6 +12,7 @@ import { createStyles, useTheme } from '@/theme';
 
 import { ListCard, ListGap } from './ListCard';
 import { ListFooter } from './ListFooter';
+import { ListSeparator } from './ListSeparator';
 import { ListSummary } from './ListSummary';
 import { SearchBar } from './SearchBar';
 import { EmptyState, type EmptyStateProps } from './states/EmptyState';
@@ -38,6 +39,8 @@ export interface DataListProps<Item> {
   onClearFilters?: () => void;
   /** The skeleton's shape, matching rows with subtitles. */
   twoLine?: boolean;
+  /** Rows with a line between them instead of cards, for a sheet, which is a surface already. */
+  plain?: boolean;
   testID?: string;
 }
 
@@ -57,6 +60,7 @@ export function DataList<Item>({
   filtered = search?.filtered ?? false,
   onClearFilters = search?.clear,
   twoLine,
+  plain = false,
   testID,
 }: DataListProps<Item>) {
   const { t } = useTranslation();
@@ -77,7 +81,7 @@ export function DataList<Item>({
     query.isPending && query.fetchStatus === 'paused' ? (
       <OfflineState />
     ) : query.isPending ? (
-      <ListSkeleton twoLine={twoLine} cards />
+      <ListSkeleton twoLine={twoLine} cards={!plain} />
     ) : query.isError ? (
       <ErrorState error={query.error} onRetry={retry} />
     ) : filtered ? (
@@ -93,7 +97,9 @@ export function DataList<Item>({
       <Animated.FlatList
         testID={testID}
         data={query.items}
-        renderItem={({ item }) => <ListCard>{renderItem(item)}</ListCard>}
+        renderItem={({ item }) =>
+          plain ? renderItem(item) : <ListCard>{renderItem(item)}</ListCard>
+        }
         keyExtractor={keyExtractor}
         ListHeaderComponent={
           search || header || total || order ? (
@@ -112,7 +118,7 @@ export function DataList<Item>({
         }
         ListEmptyComponent={placeholder}
         ListFooterComponent={<ListFooter query={query} />}
-        ItemSeparatorComponent={ListGap}
+        ItemSeparatorComponent={plain ? ListSeparator : ListGap}
         onEndReached={loadMore}
         onEndReachedThreshold={0.5}
         style={frame.style}

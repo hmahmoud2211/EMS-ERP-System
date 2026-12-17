@@ -76,6 +76,7 @@ export function RecordPickerList<Item>({
       }
       filtered={search.filtered}
       onClearFilters={search.clear}
+      plain
     />
   );
 }
