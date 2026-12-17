@@ -27,6 +27,7 @@ describe('initialsOf', () => {
     expect(initialsOf('test user (synthetic)')).toBe('TU');
     expect(initialsOf('  Demo  ')).toBe('D');
     expect(initialsOf('مستخدم تجريبي')).toBe('مت');
+    expect(initialsOf('المطور العقاري')).toBe('مع');
     expect(initialsOf('')).toBe('');
   });
 });

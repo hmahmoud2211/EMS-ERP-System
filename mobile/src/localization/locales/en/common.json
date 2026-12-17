@@ -51,6 +51,7 @@
     "hideTyped": "Hide what you typed: {{label}}",
     "selectLabel": "{{label}}: {{value}}",
     "nothingChosen": "Not chosen",
+    "noCurrency": "Currency",
     "search": "Search",
     "none": "None",
     "chosen": "Chosen",

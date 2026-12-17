@@ -14,13 +14,16 @@ export interface AppAvatarProps {
   photoId?: string | null;
 }
 
-/** Up to two initials, from the first two words (Arabic names work the same way). */
+/** The Arabic article, where a word goes on after it: every such word would begin with alef. */
+const ARTICLE = /^ال(?=..)/u;
+
+/** Up to two initials, from the first two words; an Arabic word's is the one after its article. */
 export function initialsOf(name: string): string {
   return name
     .trim()
     .split(/\s+/)
     .slice(0, 2)
-    .map((word) => Array.from(word)[0] ?? '')
+    .map((word) => Array.from(word.replace(ARTICLE, ''))[0] ?? '')
     .join('')
     .toUpperCase();
 }

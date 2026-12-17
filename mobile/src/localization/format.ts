@@ -93,13 +93,18 @@ function trimAmount(amount: string, currency: string): string {
   return shown ? `${whole}.${shown}` : whole;
 }
 
+// A line never breaks between an amount and its currency.
+const NO_BREAK_SPACE = '\u00A0';
+
 /**
  * The ISO code on the side the language puts it: "EGP 1,234.50"; in Arabic the amount is read
  * first, so the code shows on its left in a right-to-left isolate.
  */
 export function formatMoney(amount: string, currency: string, context: FormatContext): string {
   const number = formatDecimal(trimAmount(amount, currency), context);
-  return context.language === 'ar' ? isolateRtl(`${number} ${currency}`) : `${currency} ${number}`;
+  return context.language === 'ar'
+    ? isolateRtl(`${number}${NO_BREAK_SPACE}${currency}`)
+    : `${currency}${NO_BREAK_SPACE}${number}`;
 }
 
 const SIZE_UNITS = ['B', 'KB', 'MB', 'GB'] as const;

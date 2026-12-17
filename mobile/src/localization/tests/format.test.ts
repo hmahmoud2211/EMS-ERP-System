@@ -62,20 +62,20 @@ describe('decimal strings and money', () => {
   });
 
   it('leaves out the zeros the API stores beyond the currency’s decimals, and nothing else', () => {
-    expect(formatMoney('1500.5000', 'EGP', english)).toBe('EGP 1,500.50');
-    expect(formatMoney('1500.0000', 'JPY', english)).toBe('JPY 1,500');
-    expect(formatMoney('1500.1250', 'KWD', english)).toBe('KWD 1,500.125');
-    expect(formatMoney('0.1234', 'EGP', english)).toBe('EGP 0.1234');
-    expect(formatMoney('1500', 'EGP', english)).toBe('EGP 1,500.00');
-    expect(formatMoney('-1500.5', 'EGP', english)).toBe('EGP -1,500.50');
-    expect(formatMoney('1500', 'JPY', english)).toBe('JPY 1,500');
-    expect(formatMoney('n/a', 'not a code', english)).toBe('not a code n/a');
+    expect(formatMoney('1500.5000', 'EGP', english)).toBe('EGP\u00A01,500.50');
+    expect(formatMoney('1500.0000', 'JPY', english)).toBe('JPY\u00A01,500');
+    expect(formatMoney('1500.1250', 'KWD', english)).toBe('KWD\u00A01,500.125');
+    expect(formatMoney('0.1234', 'EGP', english)).toBe('EGP\u00A00.1234');
+    expect(formatMoney('1500', 'EGP', english)).toBe('EGP\u00A01,500.00');
+    expect(formatMoney('-1500.5', 'EGP', english)).toBe('EGP\u00A0-1,500.50');
+    expect(formatMoney('1500', 'JPY', english)).toBe('JPY\u00A01,500');
+    expect(formatMoney('n/a', 'not a code', english)).toBe('not a code\u00A0n/a');
   });
 
   it('puts the ISO code on the side the language uses', () => {
-    expect(formatMoney('1234.50', 'EGP', english)).toBe('EGP 1,234.50');
-    expect(formatMoney('1234.50', 'EGP', arabic)).toBe('\u20671,234.50 EGP\u2069');
-    expect(formatMoney('1234.50', 'SAR', arabicDigits)).toBe('\u2067١٬٢٣٤٫٥٠ SAR\u2069');
+    expect(formatMoney('1234.50', 'EGP', english)).toBe('EGP\u00A01,234.50');
+    expect(formatMoney('1234.50', 'EGP', arabic)).toBe('\u20671,234.50\u00A0EGP\u2069');
+    expect(formatMoney('1234.50', 'SAR', arabicDigits)).toBe('\u2067١٬٢٣٤٫٥٠\u00A0SAR\u2069');
   });
 });
 

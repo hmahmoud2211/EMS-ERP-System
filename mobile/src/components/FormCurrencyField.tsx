@@ -82,6 +82,7 @@ export function FormCurrencyField<Values extends FieldValues>({
                   <SelectField
                     label={t('forms.currency', { label })}
                     value={money.currency || null}
+                    placeholder={t('forms.noCurrency')}
                     options={currencies.map((code) => ({ value: code, label: code }))}
                     onChange={(currency) => {
                       change({ currency });
@@ -103,7 +104,7 @@ export function FormCurrencyField<Values extends FieldValues>({
 
 const useStyles = createStyles(({ spacing }) => ({
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  // Proportions, not sizes: the amount takes two thirds of the row beside a currency choice.
-  amount: { flex: 2 },
-  currency: { flex: 1 },
+  // Proportions, not sizes. The choice has room for the word that stands there until it is made.
+  amount: { flex: 3 },
+  currency: { flex: 2 },
 }));

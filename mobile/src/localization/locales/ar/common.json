@@ -51,6 +51,7 @@
     "hideTyped": "إخفاء ما كتبته: {{label}}",
     "selectLabel": "{{label}}: {{value}}",
     "nothingChosen": "لم يُختر بعد",
+    "noCurrency": "العملة",
     "search": "بحث",
     "none": "لا شيء",
     "chosen": "تم الاختيار",
