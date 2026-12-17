@@ -11,7 +11,25 @@
       "national_id_unreadable": "This national ID can't be opened any more. Ask your administrator, or enter it again.",
       "list_full": "This list is full. Remove an entry first.",
       "bank_account_unreadable": "This account number can't be opened any more. Ask your administrator, or add the account again.",
-      "primary_bank_account": "The employee is paid to this account. Make another one primary first."
+      "primary_bank_account": "The employee is paid to this account. Make another one primary first.",
+      "import_has_problems": "The file has problems now, so nothing was imported. Check it again.",
+      "import": {
+        "too_large": "The file is too large. Import at most {max} employees at a time.",
+        "not_utf8": "The file's letters can't be read. Save it as “CSV UTF-8”, and choose it again.",
+        "no_employees": "The file has no employees. The first row is for the headings, and each employee has a row below it.",
+        "too_many_employees": "The file has more than {max} employees. Split it, and import the managers first.",
+        "missing_column": "The file needs a column with this heading.",
+        "unknown_column": "There is no such column. Check its spelling, or remove it.",
+        "repeated_column": "This heading is there more than once.",
+        "unreadable_row": "This row can't be read. Check its quotation marks.",
+        "no_heading": "This row has something in a column without a heading.",
+        "repeated_code": "Row {line} has the same employee code.",
+        "no_name": "Enter the name, in English or in Arabic.",
+        "not_a_date": "Write the date with the year first, such as 2026-01-31.",
+        "not_yes_or_no": "Write yes or no.",
+        "not_a_number": "Write a whole number, such as 30.",
+        "unknown_code": "Nothing in the organization has this code."
+      }
     }
   },
   "permissions": {

@@ -8,6 +8,7 @@ from app.core.database import DbSession
 from app.core.exceptions import error_responses
 from app.core.permissions import AccessContext, Member, require_membership, require_permission
 from app.core.resources import Resources
+from app.integrations.object_storage import ObjectStorage
 from app.modules.employees import permissions
 from app.modules.employees.services.own import OwnRecord, own_record
 from app.shared.services.encryption import SecretBox, secret_box_for
@@ -54,6 +55,14 @@ async def _own(
 
 # The signed-in person's own record, with no permission (PERMISSIONS §6.2).
 Own = Annotated[OwnRecord, Depends(_own)]
+
+
+def _storage(resources: Resources) -> ObjectStorage:
+    return resources.storage
+
+
+# Where the bytes of uploads are, for a file the API reads itself.
+Storage = Annotated[ObjectStorage, Depends(_storage)]
 
 
 def _box(resources: Resources) -> SecretBox:

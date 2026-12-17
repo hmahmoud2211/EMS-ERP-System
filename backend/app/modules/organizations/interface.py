@@ -4,6 +4,7 @@
 - Summary schemas, which other modules embed in their responses.
 - `find`, which looks up a structure record within the caller's organization, and `find_all`, which
   looks up several of the organization's at once.
+- `find_codes`: the ids of the organization's records that have these codes.
 - `mapped_locations`: the active business locations with coordinates, to compare a position with.
 - `departments_in`: a query condition, the departments a scope covers.
 - `departments_over`: the same, the departments whose announcements, events, and request types
@@ -63,6 +64,7 @@ __all__ = [
     "departments_over",
     "find",
     "find_all",
+    "find_codes",
     "mapped_locations",
     "usage",
 ]
@@ -86,6 +88,16 @@ async def find_all[ModelT: TenantStructureRecord](
         return {}
     statement = select(model).where(model.organization_id == organization_id, model.id.in_(ids))
     return {record.id: record for record in (await session.execute(statement)).scalars()}
+
+
+async def find_codes[ModelT: TenantStructureRecord](
+    session: AsyncSession, organization_id: uuid.UUID, model: type[ModelT], codes: Collection[str]
+) -> dict[str, uuid.UUID]:
+    """The ids of the organization's records of this type, active or not, by code."""
+    statement = select(model.code, model.id).where(
+        model.organization_id == organization_id, model.code.in_(codes)
+    )
+    return dict((await session.execute(statement)).all())
 
 
 async def mapped_locations(

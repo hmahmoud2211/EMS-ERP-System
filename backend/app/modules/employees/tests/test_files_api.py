@@ -16,6 +16,7 @@ from app.core.config import Settings
 from app.main import build_registry
 from app.modules.documents.tests.support import MODULES
 from app.modules.employees.permissions import CONTRACTS_VIEW, DIRECTORY_VIEW, MODULE_ID, VIEW
+from app.modules.employees.services.imports.service import IMPORT
 from app.modules.employees.tests.api import colleague_with, edit, linked, read, set_status
 from app.modules.employees.tests.conftest import ALL_PERMISSIONS
 from app.modules.employees.tests.endpoints import (
@@ -35,7 +36,7 @@ from app.modules.employees.tests.profiles import (
 )
 from app.shared.models.audit import AuditEvent
 from app.shared.models.files import StoredFile
-from app.shared.services.files.kinds import IMAGES, PDF
+from app.shared.services.files.kinds import CSV, IMAGES, PDF
 from app.shared.services.scope import DataScope, Reach
 from tests.support.access import Caller, GrantTable, ensure_test_user
 from tests.support.api import error_code, field_errors
@@ -126,12 +127,13 @@ def ids(record: dict[str, Any]) -> list[str]:
     return [file["id"] for file in record["files"]]
 
 
-def test_a_photo_is_an_image_and_a_paper_a_scan_or_a_pdf() -> None:
+def test_a_photo_is_an_image_a_paper_a_scan_or_a_pdf_and_an_import_a_csv_file() -> None:
     purposes = build_registry(MODULES).files.purposes
     own = {code: purpose for code, purpose in purposes.items() if code.startswith(f"{MODULE_ID}.")}
     assert {code: set(purpose.kinds) for code, purpose in own.items()} == {
         PHOTO: set(IMAGES),
         PAPER: {*IMAGES, PDF},
+        IMPORT.code: {CSV},
     }
 
 

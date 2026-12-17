@@ -11,6 +11,7 @@ import pytest
 from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.integrations.object_storage import ObjectStorage
 from app.modules.employees import permissions
 from app.modules.employees.models import (
     BankAccount,
@@ -26,6 +27,7 @@ from app.modules.employees.tests.conftest import ALL_PERMISSIONS
 from app.modules.employees.tests.endpoints import (
     EMPLOYEES,
     ENDPOINTS,
+    IMPORT_FILE_ID,
     LISTS,
     ONBOARDINGS,
     OWN_ENDPOINTS,
@@ -38,6 +40,7 @@ from app.modules.employees.tests.endpoints import (
     placeholder_records,
 )
 from app.modules.employees.tests.factories import StaffRecords
+from app.modules.employees.tests.imports import IMPORTS, as_csv, placement_codes, upload
 from app.modules.employees.tests.profiles import ProfileRecords
 from app.shared.services.scope import DataScope, Reach
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_with
@@ -81,7 +84,7 @@ async def make_possible(
 def test_the_matrix_covers_every_route_with_the_permission_it_declares() -> None:
     table = [*ENDPOINTS, *OWN_ENDPOINTS]
     assert {e.route: e.permission for e in table} == declared_routes(ROUTERS)
-    assert (len(ENDPOINTS), len(OWN_ENDPOINTS)) == (60, 5)
+    assert (len(ENDPOINTS), len(OWN_ENDPOINTS)) == (62, 5)
 
 
 @each_endpoint
@@ -107,6 +110,7 @@ async def test_requires_an_active_organization(
 async def test_the_endpoint_permission_alone_is_enough(
     client: httpx.AsyncClient,
     db_session: AsyncSession,
+    storage: ObjectStorage,
     grants: GrantTable,
     profile_a: ProfileRecords,
     endpoint: StaffEndpoint,
@@ -115,6 +119,10 @@ async def test_the_endpoint_permission_alone_is_enough(
     needed = (endpoint.permission, *ALSO_NEEDED.get(endpoint.name, ()))
     caller = caller_with(grants, profile_a.organization_id, *needed)
     await make_possible(db_session, endpoint, profile_a)
+    if endpoint.path.startswith(IMPORTS):
+        codes = await placement_codes(db_session, profile_a)
+        new = {"employee_code": "SYN-NEW", "full_name_en": "Synthetic", "joined_on": "2026-03-01"}
+        await upload(db_session, storage, caller, as_csv(new | codes), id=IMPORT_FILE_ID)
     response = await send(client, endpoint, caller.headers, profile_a)
     assert response.status_code == success_of(endpoint), response.text
 

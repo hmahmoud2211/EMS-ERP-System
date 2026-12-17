@@ -17,6 +17,7 @@ class EmployeesError(StrEnum):
     BANK_ACCOUNT_UNREADABLE = "employees.bank_account_unreadable"
     PRIMARY_BANK_ACCOUNT = "employees.primary_bank_account"
     LIST_FULL = "employees.list_full"
+    IMPORT_HAS_PROBLEMS = "employees.import_has_problems"
 
 
 _STATUS: dict[EmployeesError, int] = {
@@ -31,6 +32,7 @@ _STATUS: dict[EmployeesError, int] = {
     EmployeesError.BANK_ACCOUNT_UNREADABLE: 409,
     EmployeesError.PRIMARY_BANK_ACCOUNT: 409,
     EmployeesError.LIST_FULL: 409,
+    EmployeesError.IMPORT_HAS_PROBLEMS: 409,
 }
 
 

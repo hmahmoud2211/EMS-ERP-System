@@ -12,6 +12,7 @@ from typing import Any
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import ValidationError
 from sqlalchemy.orm.exc import StaleDataError
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
@@ -99,15 +100,21 @@ def _json_safe(value: Any) -> Any:
     return str(value) if isinstance(value, Decimal) else value
 
 
-def _validation_details(errors: Sequence[Any]) -> list[ErrorDetail]:
+def _validation_details(errors: Sequence[Any], *, within: int = 1) -> list[ErrorDetail]:
+    """`within`: how much of each location comes before the field, such as `body`."""
     details = []
     for error in errors:
-        location = [str(part) for part in error.get("loc", ())[1:]]
+        location = [str(part) for part in error.get("loc", ())[within:]]
         code = _PYDANTIC_TO_FIELD_CODE.get(error.get("type", ""), FieldErrorCode.INVALID_FORMAT)
         context = error.get("ctx") or {}
         params = {key: _json_safe(value) for key, value in context.items() if key in _SAFE_PARAMS}
         details.append(field_detail(".".join(location) or "body", code, params))
     return details
+
+
+def schema_details(error: ValidationError) -> list[ErrorDetail]:
+    """The field problems of what a service put together itself, such as a row of a file."""
+    return _validation_details(error.errors(include_url=False), within=0)
 
 
 async def _handle_app_error(_: Request, exc: Exception) -> JSONResponse:

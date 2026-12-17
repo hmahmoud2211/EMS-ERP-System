@@ -11,6 +11,7 @@ from typing import Any
 
 from app.modules.employees import permissions
 from app.modules.employees.tests.factories import StaffRecords
+from app.modules.employees.tests.imports import CHECK, IMPORTS
 from app.modules.employees.tests.profiles import (
     BANK_ACCOUNT,
     CERTIFICATION,
@@ -32,6 +33,8 @@ ONBOARDINGS = "/api/v1/employee-onboardings"
 TYPES = "/api/v1/employment-types"
 SKILLS = "/api/v1/skills"
 OWN_PROFILE = "/api/v1/me/employee-profile"
+# What the import endpoints are given: the tests that expect them to succeed upload it first.
+IMPORT_FILE_ID = uuid.uuid7()
 _EMPLOYEE = f"{EMPLOYEES}/{{id}}"
 _ENTRY = f"{DIRECTORY}/{{id}}"
 # Under the colleague, who has one of each.
@@ -86,6 +89,10 @@ def onboarding(records: ProfileRecords, **parts: Any) -> dict[str, Any]:
         "emergency_contacts": [dict(CONTACT)],
     }
     return body | parts
+
+
+def _import_file(_: StaffRecords) -> dict[str, Any]:
+    return {"file_id": str(IMPORT_FILE_ID)}
 
 
 def _version(_: StaffRecords) -> dict[str, Any]:
@@ -159,6 +166,8 @@ ENDPOINTS: list[StaffEndpoint] = [
     Endpoint("GET", _ENTRY, permissions.DIRECTORY_VIEW, "employee"),
     Endpoint("GET", f"{_ENTRY}/reporting-line", permissions.DIRECTORY_VIEW, "employee"),
     Endpoint("POST", ONBOARDINGS, permissions.CREATE, "employee", onboarding),
+    Endpoint("POST", CHECK, permissions.CREATE, "employee", _import_file),
+    Endpoint("POST", IMPORTS, permissions.CREATE, "employee", _import_file),
     *_catalog(
         TYPES,
         "employment_type",

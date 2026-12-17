@@ -1195,6 +1195,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/employee-imports/actions/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Employees Check Import
+         * @description What is wrong with the file, row by row. Nothing is written. Also needs
+         *     `employees.contracts.manage` when the file has contracts.
+         */
+        post: operations["employees_check_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/employee-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Employees Import Employees
+         * @description Adds everyone in the file, or nobody: `409 employees.import_has_problems` when the check
+         *     would find anything. The file is deleted after it.
+         */
+        post: operations["employees_import_employees"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/employment-types": {
         parameters: {
             query?: never;
@@ -9103,6 +9145,42 @@ export interface components {
             type: "employee";
         };
         EmployeeIds: string[];
+        /** EmployeeImportCheck */
+        EmployeeImportCheck: {
+            /** Employees */
+            employees: number;
+            /** Contracts */
+            contracts: number;
+            /**
+             * Issue Count
+             * @description Zero: the file can be imported
+             */
+            issue_count: number;
+            /**
+             * Issues
+             * @description The first hundred, by row
+             */
+            issues: components["schemas"]["ImportIssue"][];
+        };
+        /**
+         * EmployeeImportRead
+         * @description What the file has, whether or not it can be imported.
+         */
+        EmployeeImportRead: {
+            /** Employees */
+            employees: number;
+            /** Contracts */
+            contracts: number;
+        };
+        /** EmployeeImportRequest */
+        EmployeeImportRequest: {
+            /**
+             * File Id
+             * Format: uuid
+             * @description The caller's upload for `employees.import`, a CSV file
+             */
+            file_id: string;
+        };
         /** EmployeeListItem */
         EmployeeListItem: {
             /**
@@ -10564,6 +10642,35 @@ export interface components {
         };
         /** @example airplane */
         Icon: string;
+        /**
+         * ImportColumn
+         * @description In the order the app suggests them.
+         * @enum {string}
+         */
+        ImportColumn: "employee_code" | "full_name_en" | "full_name_ar" | "work_email" | "work_phone" | "branch" | "department" | "team" | "job_position" | "manager" | "is_department_head" | "is_team_lead" | "joined_on" | "employment_type" | "contract_reference" | "contract_starts_on" | "contract_ends_on" | "probation_ends_on" | "notice_days";
+        /** ImportIssue */
+        ImportIssue: {
+            /**
+             * Line
+             * @description The row of the sheet, where the headings are row 1. Null: the whole file
+             */
+            line: number | null;
+            /**
+             * Column
+             * @description The heading. One that isn't known is as the file has it
+             */
+            column: components["schemas"]["ImportColumn"] | string | null;
+            /**
+             * Code
+             * @description A field code, or one of `employees.*`
+             */
+            code: string;
+            /**
+             * Message
+             * @description In the language of the request, for whoever filled it in
+             */
+            message: string;
+        };
         /** InstanceRead */
         InstanceRead: {
             /**
@@ -23696,6 +23803,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EmployeeRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    employees_check_import: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeImportCheck"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    employees_import_employees: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmployeeImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EmployeeImportRead"];
                 };
             };
             /** @description Bad Request */

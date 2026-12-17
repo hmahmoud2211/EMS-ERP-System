@@ -70,6 +70,7 @@ async def stored_file(
 ) -> uuid.UUID:
     """The row of an inspected PDF, without bytes, in no record yet. `purpose` is needed."""
     defaults: dict[str, Any] = {
+        "id": uuid.uuid7(),
         "file_name": "Synthetic.pdf",
         "content_type": PDF,
         "size_bytes": 54,
@@ -78,7 +79,6 @@ async def stored_file(
         "completed_at": datetime.now(UTC),
     }
     file = StoredFile(
-        id=uuid.uuid7(),
         organization_id=organization_id,
         uploaded_by_id=uploaded_by_id,
         **(defaults | values),

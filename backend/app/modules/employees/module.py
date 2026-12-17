@@ -6,6 +6,7 @@ from app.modules.employees.placement import EmployeePlacements, memberships
 from app.modules.employees.repositories.usage import USAGE_CHECKS
 from app.modules.employees.routers import ROUTERS
 from app.modules.employees.services.files import FILE_OWNERS, PAPER, PHOTO
+from app.modules.employees.services.imports.service import IMPORT
 from app.modules.employees.services.notices import NOTIFICATION_TYPES
 from app.modules.employees.services.reminders import REMINDER_JOB
 from app.modules.employees.services.search import EMPLOYEES
@@ -27,8 +28,8 @@ def register(registry: ModuleRegistry) -> None:
     registry.set_placement_provider(EmployeePlacements())
     registry.add_membership_query(memberships)
     registry.search.add_sources(MODULE_ID, EMPLOYEES)
-    # Photos and papers, and who may open them (D-101).
-    registry.files.add_purposes(MODULE_ID, PHOTO, PAPER)
+    # Photos and papers, and who may open them (D-101). A file to import is in no record.
+    registry.files.add_purposes(MODULE_ID, PHOTO, PAPER, IMPORT)
     for entity_type, may_read in FILE_OWNERS.items():
         registry.files.add_owner(MODULE_ID, entity_type, may_read)
     registry.add_notification_types(MODULE_ID, *NOTIFICATION_TYPES)
