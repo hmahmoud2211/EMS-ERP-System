@@ -90,7 +90,7 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    and national IDs and bank account numbers readable across API restarts. Without it, each API
    process seals them with a random key, and `seed` leaves the national IDs and accounts out.
 
-6. Run the mobile app (Node.js 24). Press `i` to open the iOS simulator in Expo Go:
+6. Run the mobile app (Node.js 24). Press `i` to open the iOS simulator in Expo Go. There is no web version, so `w` does nothing:
 
    ```sh
    cd mobile

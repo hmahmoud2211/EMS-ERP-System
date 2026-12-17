@@ -2,6 +2,12 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: the app is for phones only
+
+### Fixed
+
+- Pressing `w` in Expo tried to build a web version, which is deferred (D-012), and ended in "Unable to resolve react-native-web". `app.json` now names iOS and Android as the only platforms, and Expo says so.
+
 ## 2026-12-17: P3-14, the Phase 3 gate
 
 On branch `chore/phase-3-gate`. The [gate report](gates/PHASE_3_GATE.md) waits for the owner's sign-off. Until then the modules of Phase 3 stay off by default.
