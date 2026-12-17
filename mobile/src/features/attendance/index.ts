@@ -1,4 +1,8 @@
-export { AFTER_ATTENDANCE_CHANGE } from './hooks/useAttendanceQueries';
+export { AttendanceWidget } from './components/AttendanceWidget';
+export {
+  AFTER_ATTENDANCE_CHANGE,
+  useIsEmployee as useHasAttendance,
+} from './hooks/useAttendanceQueries';
 export { useAttendedMinutes } from './hooks/useAttendedMinutes';
 export { AssignmentsScreen } from './screens/AssignmentsScreen';
 export { AttendanceScreen } from './screens/AttendanceScreen';

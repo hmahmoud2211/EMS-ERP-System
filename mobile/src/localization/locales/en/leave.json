@@ -219,5 +219,11 @@
     "helper": "It can be changed until the first days are given.",
     "locked": "Days were already given by this year, so it stays.",
     "current": "The one that is on"
+  },
+  "widgets": {
+    "mine": "My leave",
+    "away": "Away today",
+    "nobodyAway": "Nobody is away today.",
+    "more": "And {{number}} more"
   }
 }

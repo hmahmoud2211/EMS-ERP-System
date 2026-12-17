@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 
-import { isApiError, queryClient } from '@/api';
+import { isApiError, isNotFound, queryClient } from '@/api';
 import type { QueryStateProps } from '@/components';
 import { useToday } from '@/hooks/useToday';
 import { useKeptChange } from '@/offline';
@@ -41,6 +41,12 @@ const knownWeeks = (): OwnWeek[] =>
 
 const isUnreachable = (error: unknown) =>
   isApiError(error) && (error.kind === 'network' || error.kind === 'timeout');
+
+/** Whether the user works here themselves: somebody who only runs the system has no weeks of
+ * their own. Taken for granted until the API says otherwise. */
+export function useIsEmployee(enabled: boolean): boolean {
+  return !isNotFound(useOwnWeekQuery(useToday(), enabled).error);
+}
 
 /** The week a day is in: what the API has, and over it what this device hasn't sent yet. */
 export function useOwnWeek(day: string, enabled: boolean) {

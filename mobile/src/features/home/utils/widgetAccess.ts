@@ -4,17 +4,31 @@ import { meetsRequirement, type PermissionRequirement } from '@/permissions';
 /** What a widget needs before Home shows it (Rule §4); the API still checks each request. */
 export interface WidgetRequirement {
   permissions?: PermissionRequirement;
-  /** A module the organization must have on. */
+  /** A module the organization must have on, with its flag (MODULE_REGISTRY §1). */
   module?: string;
   /** A feature flag that must be on. */
   flag?: string;
+  /** Something of the user's own, which somebody who is no employee has none of. */
+  own?: OwnRecord;
 }
+
+/** The modules that keep records of the user's own work. */
+export type OwnRecord = 'attendance' | 'leave' | 'timesheets';
+export type OwnRecords = Record<OwnRecord, boolean>;
 
 type Access = Pick<Bootstrap, 'modules' | 'feature_flags' | 'permissions'>;
 
-export function canShowWidget(requires: WidgetRequirement | undefined, access: Access): boolean {
+const isOn = (module: string, { modules, feature_flags: flags }: Access) =>
+  modules.includes(module) && flags[`module.${module}`] !== false;
+
+export function canShowWidget(
+  requires: WidgetRequirement | undefined,
+  access: Access,
+  own: OwnRecords,
+): boolean {
   if (!requires) return true;
-  if (requires.module !== undefined && !access.modules.includes(requires.module)) return false;
+  if (requires.module !== undefined && !isOn(requires.module, access)) return false;
+  if (requires.own !== undefined && !own[requires.own]) return false;
   if (requires.flag !== undefined && access.feature_flags[requires.flag] !== true) return false;
   return meetsRequirement(access.permissions, requires.permissions ?? {});
 }

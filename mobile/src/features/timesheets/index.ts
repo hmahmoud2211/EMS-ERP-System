@@ -1,3 +1,5 @@
+export { TimesheetWidget } from './components/TimesheetWidget';
+export { useIsEmployee as useHasTimesheets } from './hooks/useOwnWeek';
 export { ActivityCodesScreen } from './screens/ActivityCodesScreen';
 export { ActivityFormScreen } from './screens/ActivityFormScreen';
 export { BoardScreen } from './screens/BoardScreen';

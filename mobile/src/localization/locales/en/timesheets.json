@@ -90,5 +90,6 @@
     "helper": "It can't be changed once there is a timesheet.",
     "locked": "It can't be changed any more: there are timesheets already.",
     "current": "The week that is on"
-  }
+  },
+  "widget": "My week"
 }

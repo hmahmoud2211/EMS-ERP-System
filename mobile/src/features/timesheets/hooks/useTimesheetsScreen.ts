@@ -1,7 +1,6 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { isNotFound } from '@/api';
 import type { HubSection } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useHubSections } from '@/hooks/useHubSections';
@@ -10,7 +9,7 @@ import { usePermissions } from '@/permissions';
 
 import { TIMESHEET_LINKS } from '../constants/timesheetLinks';
 import { totalMinutes } from '../utils/weeks';
-import { useOwnWeek } from './useOwnWeek';
+import { useIsEmployee, useOwnWeek } from './useOwnWeek';
 import { useTimesheetText } from './useTimesheetText';
 import { VIEW } from './useTimesheetQueries';
 
@@ -22,9 +21,8 @@ export function useTimesheetsScreen() {
   const { can, moduleOn } = usePermissions();
   const today = useToday();
   const allowed = moduleOn('timesheets');
-  const { week, query, error } = useOwnWeek(today, allowed);
-  // Somebody who only runs the system has no weeks of their own.
-  const employee = !isNotFound(error);
+  const { week, query } = useOwnWeek(today, allowed);
+  const employee = useIsEmployee(allowed);
   const { sections } = useHubSections(TIMESHEET_LINKS);
   const history: HubSection = {
     key: 'history',

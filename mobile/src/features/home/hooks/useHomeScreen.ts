@@ -7,6 +7,7 @@ import { useSessionSummary } from '@/hooks/useSessionSummary';
 
 import { HOME_WIDGETS } from '../constants/homeWidgets';
 import { canShowWidget } from '../utils/widgetAccess';
+import { useOwnRecords } from './useOwnRecords';
 
 /**
  * Home (SCREEN_INVENTORY §2): the dashboard system's widgets the user may see (Rule §4), and
@@ -17,12 +18,13 @@ export function useHomeScreen() {
   const { t } = useTranslation();
   const summary = useSessionSummary();
   const bootstrap = useBootstrapQuery().data;
+  const own = useOwnRecords();
   if (!summary || !bootstrap) return null;
   return {
     greeting: t('home.greeting', { name: summary.displayName }),
     organizationName: summary.organizationName,
     mfaRequired: summary.mfaEnrollmentRequired,
     setUpMfa: () => router.push(ROUTES.twoStep),
-    widgets: HOME_WIDGETS.filter((widget) => canShowWidget(widget.requires, bootstrap)),
+    widgets: HOME_WIDGETS.filter((widget) => canShowWidget(widget.requires, bootstrap, own)),
   };
 }

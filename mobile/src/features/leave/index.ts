@@ -1,3 +1,6 @@
+export { AwayWidget } from './components/AwayWidget';
+export { LeaveWidget } from './components/LeaveWidget';
+export { useIsEmployee as useHasLeave } from './hooks/useLeaveQueries';
 export { AdjustmentFormScreen } from './screens/AdjustmentFormScreen';
 export { BalanceScreen } from './screens/BalanceScreen';
 export { EmployeeLeaveScreen } from './screens/EmployeeLeaveScreen';

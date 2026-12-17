@@ -7,7 +7,7 @@ import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
 
-import { canShowWidget } from '../utils/widgetAccess';
+import { canShowWidget, type WidgetRequirement } from '../utils/widgetAccess';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -145,12 +145,25 @@ describe('canShowWidget', () => {
     permissions: { 'users.view': 'organization' },
   };
 
+  const own = { attendance: true, leave: false, timesheets: true };
+  const shown = (requires?: WidgetRequirement) => canShowWidget(requires, access, own);
+
   it('needs every part of the requirement', () => {
-    expect(canShowWidget(undefined, access)).toBe(true);
-    expect(canShowWidget({ module: 'users', flag: 'beta.widgets' }, access)).toBe(true);
-    expect(canShowWidget({ module: 'payroll' }, access)).toBe(false);
-    expect(canShowWidget({ flag: 'off.flag' }, access)).toBe(false);
-    expect(canShowWidget({ permissions: { anyOf: ['users.view', 'x.view'] } }, access)).toBe(true);
-    expect(canShowWidget({ permissions: { permission: 'employees.view' } }, access)).toBe(false);
+    expect(shown()).toBe(true);
+    expect(shown({ module: 'users', flag: 'beta.widgets' })).toBe(true);
+    expect(shown({ module: 'payroll' })).toBe(false);
+    expect(shown({ flag: 'off.flag' })).toBe(false);
+    expect(shown({ permissions: { anyOf: ['users.view', 'x.view'] } })).toBe(true);
+    expect(shown({ permissions: { permission: 'employees.view' } })).toBe(false);
+    expect(shown({ own: 'attendance' })).toBe(true);
+    expect(shown({ own: 'leave' })).toBe(false);
+  });
+
+  it('shows nothing of a module whose flag is off', () => {
+    expect(shown({ module: 'leave' })).toBe(false);
+    const off = { ...access, modules: ['leave'], feature_flags: { 'module.leave': false } };
+    const on = { ...off, feature_flags: { 'module.leave': true } };
+    expect(canShowWidget({ module: 'leave' }, off, own)).toBe(false);
+    expect(canShowWidget({ module: 'leave' }, on, own)).toBe(true);
   });
 });
