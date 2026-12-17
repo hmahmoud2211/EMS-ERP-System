@@ -1,4 +1,6 @@
-import { isolateRtl } from './bidi';
+import { plainDecimal } from '@/utils/decimals';
+
+import { isolateLtr, isolateRtl } from './bidi';
 import type { DigitStyle, Language } from './languages';
 
 /** What every formatter needs: the language, the digit style (Q-010), and the user's time zone. */
@@ -128,6 +130,33 @@ export function formatDuration(minutes: number, context: FormatContext): string 
   ].filter(Boolean);
   const text = `${minutes < 0 ? '-' : ''}${parts.join(' ')}`;
   return context.language === 'ar' ? isolateRtl(text) : text;
+}
+
+/** The word for a number of days. Arabic has one for 2, for 3 to 10, and for 11 to 99. */
+function dayUnit(amount: string, language: Language): string {
+  const days = amount.replace('-', '');
+  if (language === 'en') return days === '1' ? 'day' : 'days';
+  const last = days.includes('.') ? 0 : Number(days) % 100;
+  if (last >= 3 && last <= 10) return 'أيام';
+  return last >= 11 ? 'يومًا' : 'يوم';
+}
+
+/**
+ * A number of days as the API's decimal text, such as "1.50" as "1.5 days": leave and its
+ * balances. `signed` shows a plus too, where it says what was added.
+ */
+export function formatDays(value: string, context: FormatContext, { signed = false } = {}): string {
+  const amount = plainDecimal(value);
+  if (context.language === 'ar' && !signed) {
+    if (amount === '1') return 'يوم واحد';
+    if (amount === '2') return 'يومان';
+  }
+  const number = `${signed && !amount.startsWith('-') ? '+' : ''}${formatDecimal(amount, context)}`;
+  const unit = dayUnit(amount, context.language);
+  // A sign stays before its number, also in a line that runs the other way.
+  return context.language === 'ar'
+    ? isolateRtl(`${isolateLtr(number)} ${unit}`)
+    : `${number} ${unit}`;
 }
 
 function formatInstant(

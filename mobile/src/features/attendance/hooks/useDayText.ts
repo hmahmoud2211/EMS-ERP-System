@@ -20,7 +20,8 @@ export function useDayText() {
         date: format.calendarDate(value),
       });
     const plan = (day: AttendanceDay): string => {
-      const { work, holiday } = day;
+      const { work, holiday, time_off: timeOff } = day;
+      const leave = timeOff && t(`attendance.plan.leave.${timeOff}`);
       const off = holiday
         ? t(holiday.is_half_day ? 'attendance.plan.halfHoliday' : 'attendance.plan.holiday', {
             name: name(holiday.name_en, holiday.name_ar),
@@ -32,9 +33,12 @@ export function useDayText() {
           hours(format.clockTime(work.start_time), format.clockTime(work.end_time)),
           shift,
           off,
+          leave,
         ]);
       }
-      return off ?? t(day.kind === null ? 'attendance.plan.none' : 'attendance.plan.dayOff');
+      return (
+        leave ?? off ?? t(day.kind === null ? 'attendance.plan.none' : 'attendance.plan.dayOff')
+      );
     };
     const times = (stay: Pick<Stay, 'check_in_at' | 'check_out_at'>) =>
       hours(

@@ -2,6 +2,7 @@ import {
   type FormatContext,
   formatDate,
   formatDateTime,
+  formatDays,
   formatDuration,
   formatDecimal,
   formatFileSize,
@@ -126,5 +127,42 @@ describe('dates', () => {
 
   it('never invents a date', () => {
     expect(formatDate('not a date', english)).toBe(NOT_AVAILABLE);
+  });
+});
+
+describe('days', () => {
+  it('say only the decimals there are', () => {
+    expect(formatDays('21.00', english)).toBe('21 days');
+    expect(formatDays('1.00', english)).toBe('1 day');
+    expect(formatDays('0.00', english)).toBe('0 days');
+    expect(formatDays('1.50', english)).toBe('1.5 days');
+    expect(formatDays('-0.25', english)).toBe('-0.25 days');
+  });
+
+  it('show a plus where asked', () => {
+    expect(formatDays('1.75', english, { signed: true })).toBe('+1.75 days');
+    expect(formatDays('-3.00', english, { signed: true })).toBe('-3 days');
+  });
+
+  it('count the way Arabic does', () => {
+    const plain = (text: string) => text.replace(/[\u2066-\u2069]/g, '');
+    const days = (value: string, options?: { signed: boolean }) =>
+      plain(formatDays(value, arabic, options));
+    expect(days('1.00')).toBe('يوم واحد');
+    expect(days('2.00')).toBe('يومان');
+    expect(days('3.00')).toBe('3 أيام');
+    expect(days('10.00')).toBe('10 أيام');
+    expect(days('11.00')).toBe('11 يومًا');
+    expect(days('99.00')).toBe('99 يومًا');
+    expect(days('100.00')).toBe('100 يوم');
+    expect(days('103.00')).toBe('103 أيام');
+    expect(days('0.00')).toBe('0 يوم');
+    expect(days('4.50')).toBe('4.5 يوم');
+    expect(days('1.00', { signed: true })).toBe('+1 يوم');
+    expect(plain(formatDays('21.00', arabicDigits))).toBe('٢١ يومًا');
+  });
+
+  it('keep a sign before its number in Arabic', () => {
+    expect(formatDays('-5.00', arabic)).toBe('\u2067\u2066-5\u2069 أيام\u2069');
   });
 });

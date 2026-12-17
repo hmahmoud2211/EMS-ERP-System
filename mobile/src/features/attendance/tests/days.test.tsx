@@ -106,6 +106,20 @@ describe('one’s own days', () => {
     expect(screen.queryByRole('button', { name: 'Previous month' })).toBeNull();
   });
 
+  it('say when one is on leave, for all of it or for half', async () => {
+    const away = plannedDay('2026-12-18', { work: null, time_off: 'full' });
+    const half = plannedDay('2026-12-17', { time_off: 'afternoon' });
+    answerApi(attendanceApi({ [`get ${OWN}`]: between(ME, half, away) }));
+    await startApp('/attendance/days');
+    await fireEvent.press(await screen.findByRole('tab', { name: 'Planned' }));
+    expect(await button('Fri, 18 Dec 2026, On leave, On leave')).toBeOnTheScreen();
+    expect(
+      await button(
+        'Thu, 17 Dec 2026, 08:00 – 16:00 · Day shift (synthetic) · on leave in the afternoon, Planned',
+      ),
+    ).toBeOnTheScreen();
+  });
+
   it('say how each time was recorded', async () => {
     const stay = syntheticStay(`${YESTERDAY}T06:20:00Z`, `${YESTERDAY}T15:00:00Z`, {
       check_in_received_at: `${YESTERDAY}T08:00:00Z`,
@@ -238,7 +252,7 @@ describe('the team', () => {
     const router = await startApp('/attendance/report');
     expect(await screen.findByText('10 of 12 days · 75 h 30 min')).toBeOnTheScreen();
     expect(
-      screen.getByText('absent: 1 · not recorded: 1 · late 35 min · overtime 1 h'),
+      screen.getByText('on leave: 1.5 · absent: 1 · not recorded: 1 · late 35 min · overtime 1 h'),
     ).toBeOnTheScreen();
     await press('Previous month');
     await waitFor(() =>

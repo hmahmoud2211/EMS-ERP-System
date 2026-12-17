@@ -60,6 +60,9 @@ export function useReportScreen() {
       // Only what there is any of: most people have nothing here.
       meta:
         joinDetails([
+          // A decimal, as half a day may be taken off.
+          Number(item.leave_days) > 0 &&
+            t('attendance.report.leave', { days: format.decimal(item.leave_days) }),
           ...DAYS.map(
             (kind) =>
               item[`${kind}_days`] > 0 &&

@@ -54,13 +54,19 @@
     "planned": "مخطط",
     "holiday": "عطلة رسمية",
     "day_off": "يوم راحة",
+    "on_leave": "في إجازة",
     "unplanned": "بدون خطة"
   },
   "plan": {
     "holiday": "عطلة رسمية: {{name}}",
     "halfHoliday": "نصف يوم عطلة: {{name}}",
     "none": "لا شيء مخطط",
-    "dayOff": "يوم راحة"
+    "dayOff": "يوم راحة",
+    "leave": {
+      "full": "في إجازة",
+      "morning": "إجازة في الصباح",
+      "afternoon": "إجازة بعد الظهر"
+    }
   },
   "short": {
     "late": "تأخير {{duration}}",
@@ -154,6 +160,7 @@
   "report": {
     "title": "تقرير الحضور",
     "attended": "{{days}} من {{planned}} أيام",
+    "leave": "إجازة: {{days}}",
     "absent": "غياب: {{days}}",
     "incomplete": "بدون انصراف: {{days}}",
     "unrecorded": "غير مسجّل: {{days}}"

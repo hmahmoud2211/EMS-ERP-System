@@ -24,6 +24,7 @@ export const DAY_LOOKS = {
   planned: { tone: 'neutral', icon: 'calendar-clock-outline' },
   holiday: { tone: 'accent', icon: 'star-outline' },
   day_off: { tone: 'neutral', icon: 'home-variant-outline' },
+  on_leave: { tone: 'accent', icon: 'beach' },
   unplanned: { tone: 'neutral', icon: 'help-circle-outline' },
 } as const satisfies Record<string, { tone: StatusTone; icon: AppIconName }>;
 

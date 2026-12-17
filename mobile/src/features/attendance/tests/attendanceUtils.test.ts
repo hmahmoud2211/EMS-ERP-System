@@ -145,6 +145,9 @@ describe('a day', () => {
     expect(dayStatus({ ...free, kind: 'holiday' }, TODAY)).toBe('holiday');
     expect(dayStatus({ ...free, kind: 'day_off' }, TODAY)).toBe('day_off');
     expect(dayStatus({ ...free, kind: null }, TODAY)).toBe('unplanned');
+    // A whole day of leave leaves nothing to work; half a day leaves the rest of the plan.
+    expect(dayStatus({ ...free, time_off: 'full' }, YESTERDAY)).toBe('on_leave');
+    expect(dayStatus(plannedDay(TODAY, { time_off: 'morning' }), TODAY)).toBe('planned');
   });
 
   it('names only the figures there are', () => {

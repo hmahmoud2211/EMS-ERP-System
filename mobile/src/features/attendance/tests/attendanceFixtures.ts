@@ -87,6 +87,7 @@ export function plannedDay(date: string, overrides: Partial<AttendanceDay> = {})
       shift: SHIFT,
     },
     holiday: null,
+    time_off: null,
     attendance: null,
     ...overrides,
   };
@@ -186,6 +187,7 @@ export const REPORT: ReportItem[] = [
     planned_minutes: 5400,
     attended_days: 10,
     absent_days: 1,
+    leave_days: '1.5',
     incomplete_days: 0,
     unrecorded_days: 1,
     worked_minutes: 4530,

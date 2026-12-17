@@ -7,6 +7,7 @@ import type { DayStatus } from '../constants/looks';
  */
 export function dayStatus(day: AttendanceDay, today: string): DayStatus {
   if (day.attendance) return day.attendance.status;
+  if (day.time_off === 'full') return 'on_leave';
   if (day.work) return day.date < today ? 'unrecorded' : 'planned';
   if (day.kind === 'holiday') return 'holiday';
   return day.kind === null ? 'unplanned' : 'day_off';
