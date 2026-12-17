@@ -8,6 +8,7 @@ from dataclasses import dataclass, field
 from enum import StrEnum
 from typing import Any
 
+from sqlalchemy import ColumnElement
 from sqlalchemy.orm import InstrumentedAttribute
 
 
@@ -85,7 +86,8 @@ class QuerySpec:
     default_sort: tuple[str, ...]
     filters: tuple[FilterField, ...] = ()
     sorts: tuple[SortField, ...] = ()
-    search_columns: tuple[Column, ...] = ()
+    # Columns, or text from another table (a correlated subquery).
+    search_columns: tuple[Column | ColumnElement[str], ...] = ()
     allow_total: bool = False
     filters_by_name: dict[str, FilterField] = field(init=False, repr=False, compare=False)
     sorts_by_name: dict[str, SortField] = field(init=False, repr=False, compare=False)

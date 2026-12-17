@@ -3,6 +3,7 @@
 from typing import Final
 
 from app.modules.approvals.interface import InstanceStatus
+from app.modules.employees.interface import employee_text
 from app.modules.leave.enums import LeaveEntryKind, LeaveOrigin
 from app.modules.leave.models import LeaveLedgerEntry, LeavePolicy, LeaveRequest, LeaveType
 from app.modules.organizations.interface import RecordStatus
@@ -57,7 +58,7 @@ REQUEST_SPEC: Final = QuerySpec(
         SortField("starts_on", LeaveRequest.starts_on, _DATE),
         SortField("created_at", LeaveRequest.created_at, FieldType.DATETIME),
     ),
-    search_columns=(LeaveRequest.number,),
+    search_columns=(LeaveRequest.number, employee_text(LeaveRequest.employee_id)),
 )
 
 LEDGER_SPEC: Final = QuerySpec(

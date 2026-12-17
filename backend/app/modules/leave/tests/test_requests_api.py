@@ -385,13 +385,17 @@ async def test_lists_never_say_what_a_leave_is_for(
     desk: Desk, person: Person, approver: Person, hr: Caller
 ) -> None:
     annual = await desk.annual()
+    await desk.asked(await desk.person(), asking(annual, 7))
     await desk.asked(person, asking(annual, 7, reason="Synthetic reason"))
     [own] = (await desk.get(OWN_REQUESTS, person))["items"]
     [seen] = (await desk.get(REQUESTS, hr, employee_id=str(person.employee_id)))["items"]
     assert own == seen
     assert "Synthetic reason" not in str(own)
-    assert (await desk.get(REQUESTS, hr, q="Synthetic"))["items"] == []
-    assert len((await desk.get(REQUESTS, hr, q="LVE-2027"))["items"]) == 1
+    assert (await desk.get(REQUESTS, hr, q="Synthetic reason"))["items"] == []
+    assert len((await desk.get(REQUESTS, hr, q="LVE-2027"))["items"]) == 2
+    employee = own["employee"]
+    for term in (own["number"], employee["full_name_en"], employee["employee_code"]):
+        assert (await desk.get(REQUESTS, hr, q=term))["items"] == [own], term
 
 
 async def test_a_policy_is_the_one_in_force_on_the_first_day(

@@ -15,6 +15,7 @@ from app.modules.attendance.models import (
     ShiftAssignment,
     WorkSchedule,
 )
+from app.modules.employees.interface import employee_text
 from app.modules.organizations.interface import RecordStatus
 from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
 
@@ -104,7 +105,7 @@ def _requests(model: type[AttendanceRequest], *filters: FilterField) -> QuerySpe
             SortField("work_date", request.work_date, _DATE),
             SortField("created_at", request.created_at, FieldType.DATETIME),
         ),
-        search_columns=(request.number, request.reason),
+        search_columns=(request.number, request.reason, employee_text(request.employee_id)),
     )
 
 

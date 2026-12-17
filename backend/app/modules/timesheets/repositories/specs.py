@@ -2,6 +2,7 @@
 
 from typing import Final
 
+from app.modules.employees.interface import employee_text
 from app.modules.organizations.interface import RecordStatus
 from app.modules.timesheets.enums import TimesheetStatus
 from app.modules.timesheets.models import ActivityCode, Timesheet
@@ -33,5 +34,5 @@ TIMESHEET_SPEC: Final = QuerySpec(
         SortField("week_starts_on", Timesheet.week_starts_on, FieldType.DATE),
         SortField("created_at", Timesheet.created_at, FieldType.DATETIME),
     ),
-    search_columns=(Timesheet.number,),
+    search_columns=(Timesheet.number, employee_text(Timesheet.employee_id)),
 )

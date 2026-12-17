@@ -426,6 +426,8 @@ async def test_the_lists(
     assert await listed(CORRECTIONS, hr, status="approved") == [theirs["id"]]
     assert await listed(CORRECTIONS, hr, employee_id=str(colleague.employee_id)) == [theirs["id"]]
     assert await listed(CORRECTIONS, hr, q=mine[0]["number"]) == [mine[0]["id"]]
+    for word in ("full_name_en", "employee_code"):
+        assert await listed(CORRECTIONS, hr, q=theirs["employee"][word]) == [theirs["id"]]
     assert await listed(CORRECTIONS, hr, origin="entry") == []
     assert await listed(OWN, own, work_date__gte=str(day(2))) == [mine[1]["id"]]
     response = await timeclock.client.get(CORRECTIONS, headers=own.headers)

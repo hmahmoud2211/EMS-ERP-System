@@ -139,6 +139,7 @@ A status field is **never** changed through `PATCH`. Status changes only happen 
 - Searches are server-side and case-insensitive, with a minimum of 2 characters.
 - Text is normalized on both sides (D-094): case, the forms of alef, yaa, hamza, and taa marbuta, diacritics, tatweel, and Arabic or Persian digits make no difference. `احمد` finds `أَحمد`.
 - The term matches as one piece, anywhere in one of the fields. `%` and `_` are ordinary characters.
+- A list of employees' records (leave, attendance corrections, timesheets) is searched by the number and by the employee's names and code. The `employees` interface has the column for it (`employee_text`).
 - **Global search** (`GET /search`) differs in three ways: each word is matched on its own, the best matches come first, and there is no next page. `has_more` says whether some were left out, and each module's own list has them all.
 - Clients debounce search input (Rule §20).
 

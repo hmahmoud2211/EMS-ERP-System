@@ -7,8 +7,9 @@ from dataclasses import dataclass
 from datetime import date
 from typing import Any
 
-from sqlalchemy import ColumnElement, Select, or_, select, true
+from sqlalchemy import ColumnElement, Select, func, or_, select, true
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import InstrumentedAttribute, aliased
 
 from app.modules.employees.enums import EmployeeStatus
 from app.modules.employees.models import Employee
@@ -102,6 +103,16 @@ def of_employees_in(scope: OrgScope, employee_id: Any) -> ColumnElement[bool]:
     reached = select(Employee.id).where(scope.where(Employee.organization_id), in_reach(reach))
     condition: ColumnElement[bool] = employee_id.in_(reached)
     return condition
+
+
+def employee_text(employee_id: InstrumentedAttribute[uuid.UUID]) -> ColumnElement[str]:
+    """The names and the code of a record's employee, to find the record by. `employee_id` is its
+    column."""
+    employee = aliased(Employee)
+    words = (employee.full_name_en, employee.full_name_ar, employee.employee_code)
+    # On a line each, so a search doesn't match across two of them.
+    statement = select(func.concat_ws("\n", *words)).where(employee.id == employee_id)
+    return statement.scalar_subquery()
 
 
 def employed_from(organization_id: uuid.UUID, employee_id: Any, day: date) -> ColumnElement[bool]:

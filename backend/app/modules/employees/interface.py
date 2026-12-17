@@ -18,6 +18,7 @@
 - `employed_page`, with `EMPLOYED_SPEC`: the same, a page at a time, for another module's list of
   employees and days; `employed_during`: all of an organization's, for a job (D-104).
 - `employed_from`: the query condition for records of those who haven't left by a day.
+- `employee_text`: whose name and code another module's list of their records is searched by.
 - `own_employee_id`: the employee record of a member of the organization, for what is their own;
   `own_record`: the same with the scope that reaches only them (`OwnRecord`), or `404`.
 - `EmployeeSummary`: what other modules' responses show of an employee.
@@ -39,6 +40,7 @@ from app.modules.employees.repositories.employment import (
     employed_during,
     employed_from,
     employed_page,
+    employee_text,
     employees_in,
     of_employees_in,
 )
@@ -63,6 +65,7 @@ __all__ = [
     "employed_page",
     "employee_account",
     "employee_names",
+    "employee_text",
     "employees_in",
     "get_placement",
     "login_account",

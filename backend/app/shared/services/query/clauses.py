@@ -53,7 +53,7 @@ def containing(text: ColumnElement[str] | Column, part: str) -> ColumnElement[bo
     return text.like(literal("%").concat(escaped).concat("%"), escape="\\")
 
 
-def search_clause(columns: Sequence[Column], term: str) -> ColumnElement[bool]:
+def search_clause(columns: Sequence[Column | ColumnElement[str]], term: str) -> ColumnElement[bool]:
     """The term, as a whole, in any of the search columns."""
     return or_(*(containing(normalized(column), term) for column in columns))
 

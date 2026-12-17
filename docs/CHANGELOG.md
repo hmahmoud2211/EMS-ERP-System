@@ -19,6 +19,10 @@ On branch `feature/timesheets` (D-109). The API only: the screens come with P3-1
 
 - An employee's request of any module can have statuses of its own.
 
+### Fixed
+
+- The lists of leave, attendance corrections, and timesheets are searched by the employee's name and code too, not only by the number of the request.
+
 ## 2026-12-17: P3-09, the leave screens
 
 On branch `feature/leave-screens` (D-108). No change of the API. Leave stays off until it is switched on for an organization.
