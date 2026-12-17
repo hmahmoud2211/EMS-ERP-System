@@ -178,10 +178,10 @@ Each module gets its API first and its screens next, so it can be tried before t
 
 | # | Priority | Item |
 |---|---|---|
-| P4-01 | Must | Customers, API: companies and individuals with their segment and account manager, contacts, how satisfied they are, and the partner the ledger knows them by. A customer entered twice is refused. A narrow grant reaches the customers of the people in it |
-| P4-02 | Must | Leads and opportunities, API: lead sources, leads and their qualification, configurable stages that are mapped to won or lost, probability, value, and expected closing, the reasons for losing, and activities (calls, meetings, follow-ups) with reminders |
+| P4-01 | Must | Customers, API: companies and individuals with their segment and account manager, contacts, how satisfied they are, and the partner the ledger knows them by. A customer entered twice is refused. A narrow grant reaches the customers of the people in it. **Done** (2026-12-17) |
+| P4-02 | Must | Leads and opportunities, API: lead sources, leads and their qualification, configurable stages that are mapped to won or lost, probability, value, and expected closing, the reasons for losing, and activities (calls, meetings, follow-ups) with reminders. **Done** (2026-12-17) |
 | P4-03 | Must | Documents of a record: library documents linked to customers and opportunities, and later to tenders and contracts, with their versions, approval, and confidentiality (`document_links`, deferred from P2-06) |
-| P4-04 | Must | CRM screens: customers with their contacts and history, leads, the pipeline as a board, a list, and a calendar, activities, and the setup of stages, sources, reasons, and segments |
+| P4-04 | Must | CRM screens: customers with their contacts and history, leads, the pipeline as a board, a list, and a calendar, activities, and the setup of stages, sources, reasons, and segments. **Done** (2026-12-17) |
 | P4-05 | Must | Quotations, API: the bill of quantities in sections, cost kinds, margin, and discount, immutable revisions, approval through the engine (SoD-07), and the customer's answer |
 | P4-06 | Must | The quotation as a PDF: branded, in Arabic and English (WeasyPrint, R-006), and kept with its revision |
 | P4-07 | Must | Quotation screens: the list, the builder section by section, revisions side by side, the PDF, and the approval |
@@ -193,7 +193,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 
 **Phase 4 acceptance criteria**
 
-- [ ] Pipeline stages are configurable, and each is mapped to open, won, or lost.
+- [x] Pipeline stages are configurable, and each is mapped to open, won, or lost. *P4-02 and P4-04 (D-122, D-123).*
 - [ ] An approved quotation revision can't change, and a new revision keeps the history.
 - [ ] The bilingual, branded quotation PDF renders Arabic correctly (R-006).
 - [ ] A quotation becomes one contract at most, only once it is approved and accepted, and the contract is approved too (Workflow A, steps 1 to 7).

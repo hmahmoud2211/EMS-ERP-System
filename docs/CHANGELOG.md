@@ -2,6 +2,20 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: Phase 4 starts: customers, leads, and the pipeline
+
+The CRM, in the API and in the app (P4-01, P4-02, and P4-04; D-121 to D-124). The module is off by default until Phase 4 is signed off.
+
+- **Customers** with their account manager, segment, contacts, and how satisfied they are. One that is entered twice is refused. The ledger knows each as a partner.
+- **Leads** from the first word to a customer with an opportunity, in one step.
+- **The pipeline:** the organization's own stages, opportunities with their value and probability, the reasons for losing, every move kept, and what each stage holds in each currency.
+- **Calls, meetings, and follow-ups** with reminders. Whoever is put in charge of something by somebody else is told.
+- Global search finds customers, leads, and opportunities.
+- A new organization starts with the default pipeline.
+- **In the app:** customers with their contacts, business, and history in tabs; leads, and qualifying one; the pipeline as a board, a list, and a calendar; activities; and the set-up of stages, segments, sources, and reasons. Home shows the open pipeline and one's follow-ups, and the quick actions start a lead or an activity.
+- **The synthetic organization** has a sales manager, a sales engineer, and a pipeline to look at.
+- **Everywhere in the app:** an amount is never on another line than its currency, and the initials of an Arabic name skip the article.
+
 ## 2026-12-17: Phase 3 signed off
 
 - The owner signed off Phase 3 ([gates/PHASE_3_GATE.md](gates/PHASE_3_GATE.md) §7). The gate report's open items (§6) stay open.

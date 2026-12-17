@@ -124,7 +124,7 @@ It gives a little under the finger (`PressableScale`), and grows with a label th
 
 ### AppAvatar
 
-**Purpose:** a person's photo, or up to two initials, in a circle; for organizations too. It is decorative: the name beside it is what screen readers read. `initialsOf(name)` is exported for the same rule elsewhere.
+**Purpose:** a person's photo, or up to two initials, in a circle; for organizations too. It is decorative: the name beside it is what screen readers read. An Arabic word's initial is the letter after its article, as every such word would begin with alef. `initialsOf(name)` is exported for the same rule elsewhere.
 
 | Prop | Type | Default | Notes |
 |---|---|---|---|
@@ -181,7 +181,7 @@ It gives a little under the finger (`PressableScale`), and grows with a label th
 
 ### MonthGrid and MonthList
 
-**Purpose:** a month as a table of days, with a chosen day (P3-09). `MonthList` adds what is on that day under it, with the states of `DataList`. The calendar and the leave calendar are made of it.
+**Purpose:** a month as a table of days, with a chosen day (P3-09). `MonthList` adds what is on that day under it, with the states of `DataList`. The calendar, the leave calendar, and the pipeline by closing date are made of it.
 
 | Prop | Type | Notes |
 |---|---|---|
@@ -190,6 +190,18 @@ It gives a little under the finger (`PressableScale`), and grows with a label th
 | `lookOf` | `(date) => MonthDayLook` | Whether a day is a day off, whether something is on it, and what screen readers hear about it. `useDayLooks` (`@/features/calendar`) knows the holidays. |
 | `note` | `string \| null` | `MonthList`: what is said of the chosen day, such as its holiday |
 | `query`, `keyExtractor`, `renderItem`, `empty` | | `MonthList`: as in `DataList`. `wholeListQuery` makes the query. |
+
+### Board
+
+**Purpose:** records in columns by their status (P4-04), such as the opportunities in each stage of the pipeline. The columns stand side by side in the reading direction: a swipe goes to the next one, and the page scrolls through the longest. It belongs in a `ScreenContainer` with `scroll`.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `columns` | `readonly BoardColumn[]` | In the order that records go through them |
+
+A `BoardColumn` has a `key`, its `title`, the `count` of all that is in it, a `detail` line such as what they are worth, a `tone` for its dot, and a `body`: its cards, or what it says without any. All texts are formatted already.
+
+A column shows a few cards and the way to the rest, so the board needs no virtualization. A card is moved by a button beside what opens it, never only by dragging, so that a screen reader and one hand can do it too.
 
 ## Lists
 

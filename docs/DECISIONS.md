@@ -2536,6 +2536,73 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - A tunnel's name carries only Metro's port, so behind one the app falls back to `localhost`, as before.
 - Other builds don't change: they need an HTTPS URL, or they don't start.
 
+### D-121 · 2026-12-17 · Accepted — Customers (P4-01)
+
+**Context.** Quotations, tenders, contracts, projects, invoices, and service tickets will all name a customer, so each must be in the system once, whoever entered it.
+
+**Whose a customer is**
+
+- **A customer belongs to its account manager.** A grant reaches the customers of the people in it, as with documents (D-092): a sales engineer sees their own, a department manager those of the department, a sales manager all.
+- Whoever sees a lead or an opportunity of a customer sees the customer too, and can't change it.
+- A customer out of the caller's sight is `404`. One that they see and may not change is `403`. The same rule, `covers`, now serves documents and the CRM from the shared layer.
+- Somebody can be put in charge only by a person who may change that somebody's records, and they are told.
+
+**One customer, once**
+
+- **The same tax number is the same customer**, so the second is refused (`409 duplicate_record`).
+- **The same name is asked about** (`409 crm.customer_exists`), with letters that a search takes for each other counted as the same. The answer gives the number of the customer that has the name, also when the caller can't see that one: otherwise they would enter it again. It says nothing else about it. Whoever is sure that they are two sends `allow_same_name`.
+
+**Details**
+
+- A customer is a company or an individual, with a name in at least one language, a segment from the organization's own list, and the currency it is usually quoted in. Registration numbers are kept as the customer states them. Nothing here checks them with an authority.
+- **Contacts** are the customer's, one of them the primary one. Somebody who left becomes inactive and stays on what names them.
+- **Satisfaction** is what the customer answered on a day, from 1 to 5, with a comment. The customer shows the average and how many answers it comes from.
+- **The ledger knows every customer as a partner** (D-095), which follows its name and status. There is no second list of customers in finance.
+- **No soft delete** (DATABASE_SCHEMA §17 had planned one). One entered by mistake is deleted while nothing names it. Any other is deactivated, and one with an open lead or opportunity stays in use until that is over.
+- `crm.export` comes with the export service, as for the other modules.
+
+### D-122 · 2026-12-17 · Accepted — Leads, the pipeline, and activities (P4-02)
+
+**The pipeline**
+
+- **The organization names its stages, orders them, and takes them out of use.** Each is open, won, or lost for good (D-034): that is what the system goes by, never the name. The database keeps an opportunity's outcome equal to its stage's.
+- One stage of each outcome stays in use, and so does an open stage with opportunities in it.
+- A stage says how likely an opportunity is won once it gets there. An opportunity takes that on every move, and somebody who knows better can change it. Won is 100 and lost is 0.
+- **Every organization starts with the pipeline of requirements §11**, some lead sources, and some reasons for losing. The probabilities (10, 20, 40, 50, 60, and 80 percent) are a starting point of ours, not EMS's figures. The migration gives them to the organizations there are, and a new kernel hook (`add_organization_setup`) to a new one.
+
+**Leads and opportunities**
+
+- A lead names a company, a person, or a customer, and what they need. It is new, contacted, then qualified or given up with a reason. One that was given up can be taken up again.
+- **Qualifying a lead** makes the customer, its contact, and the opportunity in one transaction, and once. It can also be for a customer that is kept already. What was said with the lead becomes the customer's history. Whoever may add records for the one who follows the lead up may do it (BUSINESS_WORKFLOWS A1).
+- **An opportunity** has a value with its currency, a probability, and an expected closing date. Losing it needs one of the organization's reasons. It moves forward and back, and every move is kept with who made it, when, and a note. One that is won or lost changes no more until it is moved back.
+- **The pipeline's summary** counts and adds up each stage in the database, over whatever the list's filters leave. Each currency has a sum of its own, and nothing converts them.
+
+**Activities**
+
+- Calls, meetings, visits, emails, follow-ups, and notes, with a lead, a customer, or an opportunity. One is planned or done, and keeps what came of it.
+- Whoever sees what it is about reads it, and so does whoever does it. Planning and changing one needs `crm.activities.manage` over that person.
+- **A reminder** comes up to two weeks before, in the app and by push but not by email, once for each time. It names the activity in the app only (requirements §22).
+- They are not calendar events (D-093): they belong to a customer and to who sees it, not to invited people. The app shows both by date.
+
+### D-123 · 2026-12-17 · Accepted — The CRM's screens (P4-04)
+
+- **The pipeline is one screen with three views:** a board by stage, a list, and a calendar by the day that each is expected to close. "Mine" holds over all three. Whoever sees only their own records isn't offered it.
+- **The board asks for each stage's first ten cards**, and only for stages that hold any. Of an open stage they are those that close the soonest. "Show all" opens the list with that stage chosen. The counts and the sums in the headings are the API's, over everything in the stage.
+- **A card moves by a button that offers the other stages,** not by dragging. Dragging between columns that scroll doesn't work with a screen reader, and easily drops a card in the wrong stage, which then stays in the history. Losing one opens its form, as it takes a reason.
+- **The sums over all open stages come from the API** (`open` in the pipeline's summary). The app never adds amounts up, and no currency is converted.
+- **The satisfaction, the stage's likelihood, and the bars** are figures of the API's. Nothing is drawn that it doesn't say.
+- **The three short lists** (segments, sources, reasons for losing) share one list screen and one form. A stage changes places with the one before or after it, among those that mean the same.
+- **A new shared component, `Board`,** as projects need one too (Phase 5).
+- The calendar's reminder choices are offered through its interface, so an activity reminds in the same words.
+
+### D-124 · 2026-12-17 · Accepted — The synthetic sales team (the seed)
+
+- **Two accounts more,** a sales manager and a sales engineer, with the roles of those names, so that the CRM can be seen as a manager and as somebody who sees only their own.
+- **Four customers, three leads, seven opportunities, and five activities.** Between them they show every state: several open stages, one won, one lost, two currencies, and a follow-up that is late. Amounts are round numbers, and every name says "Synthetic".
+- **Days count from the day of the run,** as a pipeline whose days are all past shows nothing. A second run adds only what is missing, found by its name.
+- **Each record is made as its owner,** so that nobody is notified of what the seed gives them.
+- The module stays off until somebody switches it on, like every module of a phase that isn't signed off.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

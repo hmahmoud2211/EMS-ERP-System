@@ -280,6 +280,7 @@ exports[`design tokens keeps the spacing, radius, elevation, icon, motion, and l
     "xxl": 48,
   },
   "layout": {
+    "boardColumn": 288,
     "borderWidth": {
       "focus": 2,
       "thin": 1,

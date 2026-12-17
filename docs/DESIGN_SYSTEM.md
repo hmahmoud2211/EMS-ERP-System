@@ -293,6 +293,7 @@ Titles and figures are set a little tighter in Latin. Arabic letters join, so th
 | `layout.controlHeight` | 50 | Inputs and buttons. Every target is at least `layout.minTouchTarget` (44). |
 | `layout.navBar` | 66 high, 16 from the edges, 520 wide at most | The floating navigation (§10) |
 | `layout.fab` | 54 | The button that floats over a list |
+| `layout.boardColumn` | 288 | A column of a `Board`, such as a stage of the pipeline: narrower than a phone, so the next column shows at the edge |
 | `layout.pressedScale` | 0.97 | A pressed button or card (§12) |
 | `layout.opacity.pressed` | 0.8 | Pressed, where nothing can give way, such as a link in text |
 | `layout.opacity.disabled` | 0.5 | A disabled button or field |

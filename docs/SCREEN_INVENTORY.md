@@ -180,7 +180,7 @@ As built in P2-10 (D-096). Every screen shows Access denied without its grant, a
 
 **Phase 2 total:** 88 new route files, for 151 in all, with 4 layouts.
 
-## 4. Phase 3 So Far, and Later Phases (per module)
+## 4. Phases 3 and 4 So Far, and Later Phases (per module)
 
 ### The HR Profile (`employees`, P3-03, D-102)
 
@@ -281,7 +281,35 @@ Everyone has the module, to ask for things and follow them. What somebody asks f
 | An announcement | `/communication/[announcementId]` | D | The same |
 | Write one, or correct it | `/communication/new`, `/communication/[announcementId]/edit` | F | `communication.announcements.publish` |
 
-**Phase 3 so far:** 101 new route files, for 252 in all, with 4 layouts.
+**Phase 3:** 101 new route files, for 252 in all, with 4 layouts.
+
+### CRM (P4-04, D-123)
+
+A narrow grant reaches the records of the people in it, so two people may see different lists. What one may do with a record comes from the API with it.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| CRM: the open pipeline in figures, and the way to each part | `/crm` | S | `crm.view`, or `crm.pipeline.manage` for the set-up alone |
+| Customers | `/crm/customers` | L | `crm.view` |
+| A customer: details, contacts, sales, and activity in tabs | `/crm/customers/[customerId]` | D | `crm.view` |
+| Customer form | `/crm/customers/new`, `/crm/customers/[customerId]/edit` | F | `crm.create` / `crm.update` |
+| A contact of a customer | `/crm/customers/[customerId]/contacts/new`, `/[contactId]` | F | `crm.update` |
+| How satisfied a customer is, and a new answer | `/crm/customers/[customerId]/ratings` (`/new`) | L, F | `crm.view` / `crm.update` |
+| Leads | `/crm/leads` | L | `crm.view` |
+| A lead | `/crm/leads/[leadId]` | D | `crm.view` |
+| Lead form | `/crm/leads/new`, `/crm/leads/[leadId]/edit` | F | `crm.create` / `crm.update` |
+| Qualify a lead | `/crm/leads/[leadId]/qualify` | F | `crm.create` over whoever follows it up |
+| **Pipeline** as a board, a list, and a calendar | `/crm/pipeline` | S | `crm.view` |
+| An opportunity, with its way through the stages | `/crm/opportunities/[opportunityId]` | D | `crm.view` |
+| Opportunity form | `/crm/opportunities/new`, `/crm/opportunities/[opportunityId]/edit` | F | `crm.create` / `crm.update` |
+| Move it to another stage | `/crm/opportunities/[opportunityId]/move` | F | `crm.update` |
+| Activities: what is planned, and what was done | `/crm/activities` | L | `crm.view` |
+| An activity | `/crm/activities/[activityId]` | D | `crm.view` |
+| Activity form | `/crm/activities/new`, `/crm/activities/[activityId]/edit` | F | `crm.activities.manage` |
+| Pipeline stages | `/crm/stages` (`/new`, `/[stageId]`) | L, F | `crm.pipeline.manage` |
+| Segments, lead sources, and reasons for losing, in the same two screens | `/crm/lists/[list]` (`/new`, `/[entryId]`) | L, F | `crm.pipeline.manage` |
+
+**Phase 4 so far:** 29 new route files, for 281 in all.
 
 ### To Come
 
@@ -289,7 +317,7 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 4 | `crm` | Customers (L, D, F), contacts, leads (L, D, F), **opportunity Kanban** (S), opportunity list and calendar, opportunity detail with activities, pipeline stage admin | Documents | — |
+| 4 | `crm` | The documents of a customer and of an opportunity (P4-03) | Documents | — |
 | 4 | `sales` | Quotations list, **quotation builder with BOQ sections** (S), revision history and compare, PDF preview | Approval (G) | — |
 | 4 | `tenders` | Tenders list, detail, form, deadlines calendar, tender documents | Documents, approval | — |
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
@@ -333,6 +361,7 @@ As built through P1-24 (D-080, D-081, D-083, D-084), some names differ from the 
 - P2-10 added `AppTabs`, `FilterBar` (one row of chips, without a sheet), `FormFileUpload` with `AddFileSheet`, `UploadRow`, and `FileRow` (the planned `DocumentCard`), `FormRecordsPicker`, `LifecycleBadge`, `ReasonSheet`, `ChoiceSheet`, `IconButton`, `CodeAndNames`, the rows for set-up records (`RecordRow`, `RecordTreeRow`, `RecordStatusRow`), `VersionList`, and `FormCondition`. Requests, tasks, and notifications are `ListItem`s, so `RequestCard`, `ApprovalCard`, and `NotificationCard` aren't needed; the approval's steps and history belong to the `approvals` feature.
 - P3-03 added `StepsScreen` with `ProgressIndicator`, and photos in `AppAvatar` and `IdentityHeader`.
 - The redesign (D-114 to D-119) added the glass (`GlassSurface`, `GlassHeader`, `GlassBottomNav`), the app's own `ScreenHeader`, `FloatingActionButton`, `KPICard`, `HeroCard`, `BentoGrid` (in place of `DashboardGrid`), `ModuleCard`, `QuickActionButton` (the planned `QuickActionCard`), `SortButton` (the planned `SortSelector`), `SwipeRow`, `TimelineItem` (the planned `Timeline`), and the charts. `StatCard` went.
+- P4-04 added `Board`. A customer is an `IdentityHeader` and `ListItem`s, so `CustomerCard` isn't needed.
 - Still to come with their first screens: `AppModal` and `FilterSheet`.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)
