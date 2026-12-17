@@ -51,6 +51,13 @@ async def suspend(session: AsyncSession, employee_id: uuid.UUID) -> None:
     await session.flush()
 
 
+async def transfer(session: AsyncSession, employee_id: uuid.UUID, branch_id: uuid.UUID) -> None:
+    """Moves an employee to another branch directly, for other modules' tests."""
+    employee = await session.get_one(Employee, employee_id)
+    employee.branch_id = branch_id
+    await session.commit()
+
+
 async def rename(session: AsyncSession, employee_id: uuid.UUID, **names: str | None) -> None:
     """Sets names, the work email, or the code, or clears the position, for other modules' tests."""
     employee = await session.get_one(Employee, employee_id)

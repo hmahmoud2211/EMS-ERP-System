@@ -18,7 +18,8 @@
 - `employed_page`, with `EMPLOYED_SPEC`: the same, a page at a time, for another module's list of
   employees and days; `employed_during`: all of an organization's, for a job (D-104).
 - `employed_from`: the query condition for records of those who haven't left by a day.
-- `own_employee_id`: the employee record of a member of the organization, for what is their own.
+- `own_employee_id`: the employee record of a member of the organization, for what is their own;
+  `own_record`: the same with the scope that reaches only them, or `404`.
 - `EmployeeSummary`: what other modules' responses show of an employee.
 """
 
@@ -43,7 +44,7 @@ from app.modules.employees.repositories.employment import (
 )
 from app.modules.employees.repositories.specs import EMPLOYED_SPEC
 from app.modules.employees.schemas.employees import EmployeeSummary
-from app.modules.employees.services.own import own_employee_id
+from app.modules.employees.services.own import own_employee_id, own_record
 from app.shared.services.placement import Placement
 from app.shared.services.scope import DataScope, OrgScope
 
@@ -68,6 +69,7 @@ __all__ = [
     "manager_chain",
     "of_employees_in",
     "own_employee_id",
+    "own_record",
     "report_ids",
 ]
 

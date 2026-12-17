@@ -44,4 +44,5 @@ async def decided_request[ModelT: EmployeeRequest](
     await lock(session, request.employee_id)
     request.status = status
     request.decided_at = now if status is not InstanceStatus.RETURNED else None
+    await session.flush()  # The module's own queries read the table, not the session.
     return request

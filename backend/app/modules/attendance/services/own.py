@@ -18,19 +18,18 @@ from app.modules.attendance.services.days import attendance_days
 from app.modules.attendance.services.location_checks import LocationChecks, location_checks
 from app.modules.attendance.services.plans import day_at
 from app.modules.attendance.services.record_keeping import RecordKeeper
-from app.modules.employees.interface import Employment, employees_in, own_employee_id
+from app.modules.employees.interface import Employment, employees_in, own_record
 from app.shared.schemas.period import Period
 from app.shared.services.configuration import ConfigurationSource
 from app.shared.services.records import found
-from app.shared.services.scope import DataScope, OrgScope, Reach
+from app.shared.services.scope import DataScope, OrgScope
 
 
 async def own_scope(session: AsyncSession, member: Member) -> tuple[uuid.UUID, OrgScope]:
     """Their employee id, and the scope that reaches only them. `404` for a member of the
     organization who is no employee there."""
-    employee_id = found(await own_employee_id(session, member))
-    reach = Reach(employee_ids=frozenset({employee_id}))
-    return employee_id, OrgScope(member.organization_id, DataScope.OWN, reach)
+    own = await own_record(session, member)
+    return own.employee_id, own.scope
 
 
 async def own_checks(
