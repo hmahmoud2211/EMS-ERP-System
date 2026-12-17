@@ -54,10 +54,10 @@ describe('SearchBar', () => {
 
 describe('AppTextInput', () => {
   const border = () => {
-    const { borderColor, borderWidth } = StyleSheet.flatten(
+    const { borderColor, boxShadow } = StyleSheet.flatten(
       screen.getByLabelText('Name').props.style,
     );
-    return { borderColor, borderWidth };
+    return { borderColor, halo: boxShadow };
   };
 
   it('shows a focus ring while focused, and still tells the caller', async () => {
@@ -69,8 +69,9 @@ describe('AppTextInput', () => {
     const resting = border();
 
     await fireEvent(screen.getByLabelText('Name'), 'focus');
-    expect(border()).not.toEqual(resting);
-    expect(border().borderWidth).toBeGreaterThan(resting.borderWidth);
+    expect(border().borderColor).not.toBe(resting.borderColor);
+    expect(border().halo).toEqual(expect.stringContaining('4px'));
+    expect(resting.halo).toBeUndefined();
     expect(onFocus).toHaveBeenCalledTimes(1);
 
     await fireEvent(screen.getByLabelText('Name'), 'blur');
@@ -80,10 +81,10 @@ describe('AppTextInput', () => {
 
   it('keeps the error border while focused', async () => {
     await renderWithProviders(<AppTextInput accessibilityLabel="Name" invalid />);
-    const invalid = border();
+    const invalid = border().borderColor;
 
     await fireEvent(screen.getByLabelText('Name'), 'focus');
-    expect(border()).toEqual(invalid);
+    expect(border().borderColor).toBe(invalid);
   });
 
   it.each([

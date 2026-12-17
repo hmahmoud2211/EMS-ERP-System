@@ -3,8 +3,9 @@ import { View } from 'react-native';
 
 import { createStyles } from '@/theme';
 
-import { AppIcon, type AppIconName } from './AppIcon';
+import type { AppIconName } from './AppIcon';
 import { AppText } from './AppText';
+import { IconTile } from './IconTile';
 
 export interface StatCardProps {
   /** Translated: "Active users". */
@@ -24,8 +25,8 @@ export function StatCard({ label, value, icon }: StatCardProps) {
       accessible
       accessibilityLabel={t('dashboard.statLabel', { label, value })}
     >
-      {icon && <AppIcon name={icon} size="sm" />}
-      <AppText variant="headline">{value}</AppText>
+      {icon && <IconTile icon={icon} />}
+      <AppText variant="metric">{value}</AppText>
       <AppText variant="caption" tone="secondary">
         {label}
       </AppText>
@@ -36,7 +37,7 @@ export function StatCard({ label, value, icon }: StatCardProps) {
 const useStyles = createStyles(({ colors, spacing, radius }) => ({
   stat: {
     flex: 1,
-    gap: spacing.xxs,
+    gap: spacing.xs,
     padding: spacing.md,
     borderRadius: radius.md,
     backgroundColor: colors.surfaceMuted,

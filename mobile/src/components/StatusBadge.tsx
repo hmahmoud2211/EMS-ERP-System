@@ -24,7 +24,11 @@ export function StatusBadge({ label, tone = 'neutral', icon }: StatusBadgeProps)
       accessible
       accessibilityLabel={t('states.statusLabel', { label })}
     >
-      {icon && <AppIcon name={icon} size="xs" color={status[tone].fg} />}
+      {icon ? (
+        <AppIcon name={icon} size="xs" color={status[tone].fg} />
+      ) : (
+        <View style={[styles.dot, styles[`${tone}Dot`]]} />
+      )}
       <AppText variant="micro" style={styles[`${tone}Text`]}>
         {label}
       </AppText>
@@ -32,31 +36,46 @@ export function StatusBadge({ label, tone = 'neutral', icon }: StatusBadgeProps)
   );
 }
 
-function tone({ bg, border, fg }: ToneColors) {
-  return [{ backgroundColor: bg, borderColor: border }, { color: fg }] as const;
+function tone({ bg, border, fg, solid }: ToneColors) {
+  return [
+    { backgroundColor: bg, borderColor: border },
+    { color: fg },
+    { backgroundColor: solid },
+  ] as const;
 }
 
 const useStyles = createStyles(({ spacing, radius, layout, status }) => ({
   neutral: tone(status.neutral)[0],
   neutralText: tone(status.neutral)[1],
+  neutralDot: tone(status.neutral)[2],
   info: tone(status.info)[0],
   infoText: tone(status.info)[1],
+  infoDot: tone(status.info)[2],
   success: tone(status.success)[0],
   successText: tone(status.success)[1],
+  successDot: tone(status.success)[2],
   warning: tone(status.warning)[0],
   warningText: tone(status.warning)[1],
+  warningDot: tone(status.warning)[2],
   danger: tone(status.danger)[0],
   dangerText: tone(status.danger)[1],
+  dangerDot: tone(status.danger)[2],
   accent: tone(status.accent)[0],
   accentText: tone(status.accent)[1],
+  accentDot: tone(status.accent)[2],
   badge: {
     flexDirection: 'row',
     alignItems: 'center',
     alignSelf: 'flex-start',
-    gap: spacing.xxs,
+    gap: spacing.xs,
     paddingHorizontal: spacing.sm,
-    paddingVertical: spacing.xxs,
+    paddingVertical: spacing.xs,
     borderRadius: radius.pill,
     borderWidth: layout.borderWidth.thin,
+  },
+  dot: {
+    width: spacing.sm - spacing.xxs,
+    height: spacing.sm - spacing.xxs,
+    borderRadius: radius.pill,
   },
 }));

@@ -6,9 +6,9 @@ import { createStyles } from '@/theme';
 import type { UploadItem } from '@/utils/uploads';
 
 import { AppButton } from './AppButton';
-import { AppIcon } from './AppIcon';
 import { AppText } from './AppText';
 import { FormErrorMessage } from './FormErrorMessage';
+import { IconTile } from './IconTile';
 
 export interface UploadRowProps {
   item: UploadItem;
@@ -31,7 +31,7 @@ export function UploadRow({ item, progress, disabled, onRetry, onRemove }: Uploa
     : item.size !== null && format.fileSize(item.size);
   return (
     <View style={styles.row}>
-      <AppIcon name="file-document-outline" size="lg" />
+      <IconTile icon="file-document-outline" />
       <View style={styles.text}>
         <AppText variant="bodyStrong" numberOfLines={2}>
           {item.name}
@@ -67,7 +67,7 @@ const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
     borderRadius: radius.md,
     borderWidth: layout.borderWidth.thin,
     borderColor: colors.border,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
   },
   text: { flex: 1, gap: spacing.xxs },
   actions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },

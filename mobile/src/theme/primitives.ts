@@ -9,7 +9,7 @@
 export const palette = {
   blue600: '#2563EB',
   blue400: '#60A5FA',
-  blue50: '#E8EFFE',
+  blue50: '#EDF3FF',
   blueDeep: '#22374D',
   indigo600: '#4F46E5',
   indigo500: '#6366F1',

@@ -14,6 +14,8 @@ const TEXT_CONTRAST = 4.5;
 const UI_CONTRAST = 3;
 // Dark mode lightens a brand colour in these steps until it reads on the dark surface.
 const TINT_STEPS = [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6];
+// How far the brand colour fades into its muted tint, until it reads on it as a button's label.
+const MUTED_STEPS = { light: [0.88, 0.92, 0.95, 0.98], dark: [0.7, 0.78, 0.86, 0.94] } as const;
 const LIGHT_INK = palette.neutral0;
 const DARK_INK = palette.ink950;
 
@@ -41,9 +43,14 @@ function primaryColors(color: string, mode: ThemeMode, base: ColorTokens): Parti
   if (primary === null) return {};
   const onPrimary = inkOn(primary);
   if (contrastRatio(onPrimary, primary) < TEXT_CONTRAST) return {};
-  const muted = mix(primary, base.surface, mode === 'dark' ? 0.7 : 0.88);
   const primaryMuted =
-    contrastRatio(base.textPrimary, muted) >= TEXT_CONTRAST ? muted : base.primaryMuted;
+    MUTED_STEPS[mode]
+      .map((step) => mix(primary, base.surface, step))
+      .find(
+        (muted) =>
+          contrastRatio(base.textPrimary, muted) >= TEXT_CONTRAST &&
+          contrastRatio(primary, muted) >= TEXT_CONTRAST,
+      ) ?? base.surface;
   return { primary, onPrimary, focusRing: primary, primaryMuted };
 }
 

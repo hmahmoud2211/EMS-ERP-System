@@ -48,6 +48,7 @@ describe.each([
     expect(contrastRatio(colors.onPrimary, colors.primary)).toBeGreaterThanOrEqual(TEXT);
     expect(contrastRatio(colors.primary, colors.surface)).toBeGreaterThanOrEqual(TEXT);
     expect(contrastRatio(colors.primary, colors.background)).toBeGreaterThanOrEqual(TEXT);
+    expect(contrastRatio(colors.primary, colors.primaryMuted)).toBeGreaterThanOrEqual(TEXT);
   });
 
   it('shows input borders, the focus ring, and the secondary colour at 3:1', () => {

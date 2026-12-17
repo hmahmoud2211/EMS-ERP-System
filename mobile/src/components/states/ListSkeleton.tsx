@@ -1,56 +1,52 @@
-import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
-import { useDelayed } from '@/hooks/useDelayed';
 import { createStyles } from '@/theme';
 
-// Skeletons wait this long, so a quick answer never flashes one (DESIGN_SYSTEM §9).
-const SKELETON_DELAY_MS = 300;
+import { SkeletonBlock } from './SkeletonBlock';
+import { SkeletonLoader } from './SkeletonLoader';
 
 export interface ListSkeletonProps {
   rows?: number;
   /** Rows with a second line, as in lists with subtitles. */
   twoLine?: boolean;
+  /** Each row on its own card, as in `DataList`; a widget's rows have none. */
+  cards?: boolean;
 }
 
 /** Placeholder rows in the shape of `ListItem`, while a list loads. */
-export function ListSkeleton({ rows = 6, twoLine = false }: ListSkeletonProps) {
-  const { t } = useTranslation();
+export function ListSkeleton({ rows = 6, twoLine = false, cards = false }: ListSkeletonProps) {
   const styles = useStyles();
-  const visible = useDelayed(SKELETON_DELAY_MS);
   return (
-    <View accessible accessibilityRole="progressbar" accessibilityLabel={t('app.loading')}>
-      {visible &&
-        Array.from({ length: rows }, (_, index) => (
-          <View key={index} style={[styles.row, twoLine ? styles.twoLine : styles.oneLine]}>
-            <View style={styles.leading} />
+    <SkeletonLoader>
+      <View style={styles.rows}>
+        {Array.from({ length: rows }, (_, index) => (
+          <View
+            key={index}
+            style={[styles.row, twoLine ? styles.twoLine : styles.oneLine, cards && styles.card]}
+          >
+            <SkeletonBlock shape="icon" />
             <View style={styles.lines}>
-              <View style={[styles.bar, styles.title]} />
-              {twoLine && <View style={[styles.bar, styles.subtitle]} />}
+              <SkeletonBlock width="wide" />
+              {twoLine && <SkeletonBlock width="half" />}
             </View>
           </View>
         ))}
-    </View>
+      </View>
+    </SkeletonLoader>
   );
 }
 
-const useStyles = createStyles(({ colors, spacing, radius, layout, iconSize, typography }) => ({
-  row: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: spacing.md,
+const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
+  rows: { gap: spacing.sm },
+  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  card: {
     paddingHorizontal: spacing.lg,
+    borderRadius: radius.lg,
+    borderWidth: layout.borderWidth.thin,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceElevated,
   },
   oneLine: { minHeight: layout.rowHeight.default },
   twoLine: { minHeight: layout.rowHeight.twoLine },
-  leading: {
-    width: iconSize.lg,
-    height: iconSize.lg,
-    borderRadius: radius.pill,
-    backgroundColor: colors.surfaceMuted,
-  },
-  lines: { flex: 1, gap: spacing.xs },
-  bar: { borderRadius: radius.sm, backgroundColor: colors.surfaceMuted },
-  title: { height: typography.body.fontSize, width: '60%' },
-  subtitle: { height: typography.caption.fontSize, width: '40%' },
+  lines: { flex: 1, gap: spacing.sm },
 }));

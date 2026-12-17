@@ -44,9 +44,9 @@ const useStyles = createStyles(({ colors, spacing, radius }) => ({
   bar: { flexDirection: 'row', gap: spacing.xs },
   part: {
     flex: 1,
-    height: spacing.xs,
+    height: spacing.sm - spacing.xxs,
     borderRadius: radius.pill,
-    backgroundColor: colors.border,
+    backgroundColor: colors.surfaceMuted,
   },
   reached: { backgroundColor: colors.primary },
 }));

@@ -7,8 +7,10 @@ import { apiErrorMessage } from '@/api';
 import { createStyles } from '@/theme';
 
 import { AppButton } from './AppButton';
+import { AppCard } from './AppCard';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
+import { IconTile } from './IconTile';
 import { ListSkeleton } from './states/ListSkeleton';
 
 export interface DashboardWidgetProps {
@@ -44,7 +46,7 @@ export function DashboardWidget({
     : several;
   const heading = (
     <>
-      {icon && <AppIcon name={icon} />}
+      {icon && <IconTile icon={icon} />}
       <AppText variant="subtitle" style={styles.title}>
         {title}
       </AppText>
@@ -52,7 +54,7 @@ export function DashboardWidget({
     </>
   );
   return (
-    <View style={styles.card}>
+    <AppCard>
       {onPress ? (
         <Pressable
           onPress={onPress}
@@ -79,18 +81,11 @@ export function DashboardWidget({
       ) : (
         children
       )}
-    </View>
+    </AppCard>
   );
 }
 
-const useStyles = createStyles(({ colors, spacing, radius, elevation, layout }) => ({
-  card: {
-    gap: spacing.md,
-    padding: spacing.lg,
-    borderRadius: radius.lg,
-    backgroundColor: colors.surfaceElevated,
-    ...elevation.level1,
-  },
+const useStyles = createStyles(({ spacing, layout }) => ({
   heading: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -47,7 +47,16 @@ export function PeriodSwitcher({
   );
 }
 
-const useStyles = createStyles(({ spacing }) => ({
-  row: { flexDirection: 'row', alignItems: 'center', gap: spacing.xxs },
+const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xxs,
+    padding: spacing.xs,
+    borderRadius: radius.pill,
+    borderWidth: layout.borderWidth.thin,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceElevated,
+  },
   title: { flex: 1 },
 }));

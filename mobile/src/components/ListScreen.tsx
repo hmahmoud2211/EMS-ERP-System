@@ -22,6 +22,7 @@ export function ListScreen<Item>({ title, allowed, create, ...list }: ListScreen
   return (
     <ScreenContainer
       title={title}
+      list
       footer={
         create && (
           <ActionBar>

@@ -1,7 +1,7 @@
 import { renderWithProviders } from '@tests/utils/renderWithProviders';
 import { act, screen } from '@testing-library/react-native';
 import { isLiquidGlassAvailable } from 'expo-glass-effect';
-import { useRef } from 'react';
+import { type ComponentRef, useRef } from 'react';
 import { AccessibilityInfo, Platform, type View } from 'react-native';
 
 import { AppText } from '@/components';
@@ -19,7 +19,7 @@ function Kind() {
 }
 
 function OverTarget() {
-  const target = useRef<View>(null);
+  const target = useRef<ComponentRef<typeof View>>(null);
   return (
     <BlurTargetContext value={target}>
       <Kind />

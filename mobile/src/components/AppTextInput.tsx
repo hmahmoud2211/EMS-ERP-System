@@ -1,7 +1,11 @@
 import { type ComponentRef, type Ref, useState } from 'react';
 import { TextInput, type TextInputProps } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { createStyles, useTheme } from '@/theme';
+
+// The border and the halo fade in and out, with the device's reduced motion respected.
+const AnimatedTextInput = Animated.createAnimatedComponent(TextInput);
 
 export interface AppTextInputProps extends TextInputProps {
   ref?: Ref<ComponentRef<typeof TextInput>>;
@@ -25,10 +29,11 @@ export function AppTextInput({
   const { colors, layout } = useTheme();
   const [focused, setFocused] = useState(false);
   return (
-    <TextInput
+    <AnimatedTextInput
       ref={ref}
       editable={editable}
       placeholderTextColor={colors.textSecondary}
+      selectionColor={colors.primary}
       maxFontSizeMultiplier={layout.maxFontScale.default}
       accessibilityState={{ disabled: !editable }}
       // A long email says there is more of it: iOS would break the line and show its first half.
@@ -44,6 +49,7 @@ export function AppTextInput({
       }}
       style={[
         styles.input,
+        props.multiline && styles.multiline,
         ltr && styles.ltr,
         focused && styles.focused,
         invalid && styles.invalid,
@@ -55,24 +61,27 @@ export function AppTextInput({
 }
 
 const useStyles = createStyles(
-  ({ colors, status, typography, spacing, radius, layout, direction }) => ({
+  ({ colors, status, typography, spacing, radius, layout, direction, motion, focusHalo }) => ({
     input: {
       ...typography.body,
-      minHeight: layout.minTouchTarget,
-      paddingHorizontal: spacing.md,
+      minHeight: layout.controlHeight,
+      paddingHorizontal: spacing.lg,
       paddingVertical: spacing.sm,
       borderWidth: layout.borderWidth.thin,
       borderColor: colors.borderStrong,
       borderRadius: radius.md,
-      backgroundColor: colors.surface,
+      backgroundColor: colors.surfaceElevated,
       color: colors.textPrimary,
       // Under its label. Not 'auto': in a field, iOS takes that as the left in both directions.
       textAlign: direction === 'rtl' ? 'right' : 'left',
+      transitionProperty: 'borderColor',
+      transitionDuration: motion.duration.fast,
     },
+    multiline: { minHeight: layout.controlHeight * 2, paddingVertical: spacing.md },
     ltr: { writingDirection: 'ltr' },
     // The focus ring (DESIGN_SYSTEM §8); an error keeps its danger border while focused.
-    focused: { borderColor: colors.focusRing, borderWidth: layout.borderWidth.focus },
-    invalid: { borderColor: status.danger.fg, borderWidth: layout.borderWidth.focus },
+    focused: { borderColor: colors.focusRing, boxShadow: focusHalo },
+    invalid: { borderColor: status.danger.fg },
     disabled: { backgroundColor: colors.surfaceMuted, color: colors.textDisabled },
   }),
 );

@@ -114,7 +114,7 @@ exports[`design tokens keeps the light and dark colours 1`] = `
     "onPrimary": "#FFFFFF",
     "overlay": "rgba(15,23,42,0.42)",
     "primary": "#2563EB",
-    "primaryMuted": "#E8EFFE",
+    "primaryMuted": "#EDF3FF",
     "secondary": "#6366F1",
     "surface": "#FFFFFF",
     "surfaceElevated": "#FFFFFF",

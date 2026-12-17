@@ -1,9 +1,10 @@
-import { ActivityIndicator, Pressable, View } from 'react-native';
+import { ActivityIndicator, View } from 'react-native';
 
 import { createStyles, useTheme } from '@/theme';
 
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText, type TextTone } from './AppText';
+import { PressableScale } from './PressableScale';
 
 export type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'destructive';
 
@@ -19,6 +20,8 @@ export interface AppButtonProps {
   /** Read out instead of `label` where that needs its context, such as which field it adds to. */
   accessibilityLabel?: string;
   accessibilityHint?: string;
+  /** Fills the width it is given, such as the one button of a footer. */
+  wide?: boolean;
 }
 
 const TONES: Record<ButtonVariant, TextTone> = {
@@ -38,6 +41,7 @@ export function AppButton({
   disabled = false,
   accessibilityLabel = label,
   accessibilityHint,
+  wide = false,
 }: AppButtonProps) {
   const styles = useStyles();
   const { colors, status } = useTheme();
@@ -46,19 +50,14 @@ export function AppButton({
   const content =
     tone === 'onPrimary' ? colors.onPrimary : tone === 'danger' ? status.danger.fg : colors.primary;
   return (
-    <Pressable
+    <PressableScale
       onPress={onPress}
       disabled={inactive}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy: loading }}
-      style={({ pressed }) => [
-        styles.base,
-        styles[variant],
-        pressed && styles.pressed,
-        inactive && styles.inactive,
-      ]}
+      style={[styles.base, styles[variant], wide && styles.wide, inactive && styles.inactive]}
     >
       <View style={styles.row}>
         {loading ? (
@@ -66,27 +65,28 @@ export function AppButton({
         ) : (
           icon && <AppIcon name={icon} size="sm" color={content} />
         )}
-        <AppText variant="label" tone={tone}>
+        <AppText variant={variant === 'tertiary' ? 'label' : 'bodyStrong'} tone={tone}>
           {label}
         </AppText>
       </View>
-    </Pressable>
+    </PressableScale>
   );
 }
 
-const useStyles = createStyles(({ colors, status, spacing, radius, layout }) => ({
+const useStyles = createStyles(({ colors, status, spacing, radius, layout, elevation }) => ({
   base: {
-    minHeight: layout.minTouchTarget,
-    paddingHorizontal: spacing.lg,
+    minHeight: layout.controlHeight,
+    paddingHorizontal: spacing.xl,
     borderRadius: radius.md,
     justifyContent: 'center',
     alignItems: 'center',
   },
   row: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
-  primary: { backgroundColor: colors.primary },
-  secondary: { borderWidth: layout.borderWidth.thin, borderColor: colors.borderStrong },
-  tertiary: {},
-  destructive: { borderWidth: layout.borderWidth.thin, borderColor: status.danger.border },
-  pressed: { opacity: layout.opacity.pressed },
+  wide: { flex: 1 },
+  primary: { backgroundColor: colors.primary, ...elevation.level0 },
+  secondary: { backgroundColor: colors.primaryMuted },
+  // A quiet button beside a heading: no taller than a touch target needs.
+  tertiary: { minHeight: layout.minTouchTarget, paddingHorizontal: spacing.sm },
+  destructive: { backgroundColor: status.danger.bg },
   inactive: { opacity: layout.opacity.disabled },
 }));

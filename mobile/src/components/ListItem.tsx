@@ -2,10 +2,11 @@ import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, View } from 'react-native';
 
-import { createStyles } from '@/theme';
+import { createStyles, useTheme } from '@/theme';
 
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
+import { IconTile } from './IconTile';
 
 export interface ListItemProps {
   title: string;
@@ -29,7 +30,8 @@ export interface ListItemProps {
   selected?: boolean;
 }
 
-/** A list row (DESIGN_SYSTEM §9): 56 points, or 72 with a subtitle. */
+/** A list row (DESIGN_SYSTEM §9): 56 points, or 72 with a subtitle. What holds it draws the
+ * surface: a `ListGroup`, a `DataList`'s card, or a sheet. */
 export function ListItem({
   title,
   subtitle,
@@ -45,9 +47,10 @@ export function ListItem({
 }: ListItemProps) {
   const { t } = useTranslation();
   const styles = useStyles();
+  const { colors } = useTheme();
   const content = (
     <>
-      {leading ?? (icon && <AppIcon name={icon} size="lg" />)}
+      {leading ?? (icon && <IconTile icon={icon} />)}
       <View style={styles.text}>
         <AppText variant="bodyStrong" numberOfLines={2}>
           {title}
@@ -69,7 +72,7 @@ export function ListItem({
         </AppText>
       )}
       {trailing && <View style={styles.trailing}>{trailing}</View>}
-      {selected && <AppIcon name="check" />}
+      {selected && <AppIcon name="check" color={colors.primary} />}
       {onPress && selected === undefined && <AppIcon name="chevron-right" />}
     </>
   );
@@ -100,7 +103,6 @@ const useStyles = createStyles(({ colors, spacing, layout }) => ({
     gap: spacing.md,
     paddingHorizontal: spacing.lg,
     paddingVertical: spacing.sm,
-    backgroundColor: colors.surface,
   },
   oneLine: { minHeight: layout.rowHeight.default },
   twoLine: { minHeight: layout.rowHeight.twoLine },

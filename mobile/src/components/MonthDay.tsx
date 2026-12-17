@@ -63,7 +63,7 @@ const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
     gap: spacing.xxs,
     borderRadius: radius.md,
     borderWidth: layout.borderWidth.thin,
-    borderColor: colors.background,
+    borderColor: 'transparent',
   },
   off: { backgroundColor: colors.surfaceMuted },
   today: { borderColor: colors.primary },

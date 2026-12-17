@@ -55,13 +55,18 @@ export function SearchBar({ value, onChangeText, placeholder, autoFocus }: Searc
   );
 }
 
-const useStyles = createStyles(({ spacing, iconSize, layout }) => ({
-  bar: { justifyContent: 'center', paddingVertical: spacing.sm },
-  icon: { position: 'absolute', start: spacing.md, zIndex: 1 },
-  input: { paddingStart: spacing.md + iconSize.md + spacing.sm, paddingEnd: layout.minTouchTarget },
+const useStyles = createStyles(({ colors, spacing, radius, iconSize, layout }) => ({
+  bar: { justifyContent: 'center' },
+  icon: { position: 'absolute', start: spacing.lg, zIndex: 1 },
+  input: {
+    paddingStart: spacing.lg + iconSize.md + spacing.sm,
+    paddingEnd: layout.minTouchTarget,
+    borderRadius: radius.pill,
+    borderColor: colors.border,
+  },
   clear: {
     position: 'absolute',
-    end: 0,
+    end: spacing.xs,
     width: layout.minTouchTarget,
     height: layout.minTouchTarget,
     alignItems: 'center',

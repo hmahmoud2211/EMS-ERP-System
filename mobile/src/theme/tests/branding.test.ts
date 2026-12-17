@@ -25,6 +25,7 @@ describe('applyBranding', () => {
     expect(colors.onPrimary).toBe('#FFFFFF');
     expect(colors.secondary).toBe('#0B6E4F');
     expect(contrastRatio(colors.textPrimary, colors.primaryMuted)).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(colors.primary, colors.primaryMuted)).toBeGreaterThanOrEqual(4.5);
     // Branding never touches the other semantic colours.
     expect(colors.textPrimary).toBe(light.textPrimary);
     expect(colors.background).toBe(light.background);

@@ -4,11 +4,12 @@ import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native'
 
 import type { DataListQuery } from '@/api';
 import type { ListSearch } from '@/hooks/useListSearch';
+import { useScreenInsets } from '@/hooks/useScreenFrame';
 import { createStyles, useTheme } from '@/theme';
 
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
-import { ListSeparator } from './ListSeparator';
+import { ListCard, ListGap } from './ListCard';
 import { SearchBar } from './SearchBar';
 import { EmptyState, type EmptyStateProps } from './states/EmptyState';
 import { ErrorState } from './states/ErrorState';
@@ -53,7 +54,9 @@ export function DataList<Item>({
 }: DataListProps<Item>) {
   const { t } = useTranslation();
   const styles = useStyles();
-  const { colors } = useTheme();
+  const { colors, spacing } = useTheme();
+  const insets = useScreenInsets();
+  const ends = { paddingTop: insets.top, paddingBottom: insets.bottom + spacing.xxl };
   const loadMore = () => {
     if (query.hasNextPage && !query.isFetchingNextPage && !query.isFetchNextPageError) {
       void query.fetchNextPage();
@@ -64,7 +67,7 @@ export function DataList<Item>({
     query.isPending && query.fetchStatus === 'paused' ? (
       <OfflineState />
     ) : query.isPending ? (
-      <ListSkeleton twoLine={twoLine} />
+      <ListSkeleton twoLine={twoLine} cards />
     ) : query.isError ? (
       <ErrorState error={query.error} onRetry={retry} />
     ) : filtered ? (
@@ -91,7 +94,7 @@ export function DataList<Item>({
     <FlatList
       testID={testID}
       data={query.items}
-      renderItem={({ item }) => renderItem(item)}
+      renderItem={({ item }) => <ListCard>{renderItem(item)}</ListCard>}
       keyExtractor={keyExtractor}
       ListHeaderComponent={
         search || header ? (
@@ -109,15 +112,17 @@ export function DataList<Item>({
       }
       ListEmptyComponent={placeholder}
       ListFooterComponent={footer}
-      ItemSeparatorComponent={ListSeparator}
+      ItemSeparatorComponent={ListGap}
       onEndReached={loadMore}
       onEndReachedThreshold={0.5}
-      contentContainerStyle={styles.content}
+      contentContainerStyle={[styles.content, ends]}
+      scrollIndicatorInsets={insets}
       keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl
           refreshing={query.isRefetching && !query.isFetchingNextPage && !query.isPending}
           onRefresh={retry}
+          progressViewOffset={insets.top}
           tintColor={colors.primary}
           colors={[colors.primary]}
         />
@@ -127,7 +132,7 @@ export function DataList<Item>({
 }
 
 const useStyles = createStyles(({ spacing }) => ({
-  content: { flexGrow: 1, paddingBottom: spacing.xxl },
+  content: { flexGrow: 1 },
   footer: { alignItems: 'center', padding: spacing.md, gap: spacing.xs },
   header: { gap: spacing.md, paddingBottom: spacing.md },
 }));

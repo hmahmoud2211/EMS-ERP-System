@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { createStyles } from '@/theme';
+import { createStyles, useTheme } from '@/theme';
 
 import { AppButton } from '../AppButton';
 import { AppIcon, type AppIconName } from '../AppIcon';
@@ -19,9 +19,14 @@ export interface StateMessageProps {
 /** The shared layout of the empty, error, and access states (DESIGN_SYSTEM §9). */
 export function StateMessage({ icon, title, message, action, footnote }: StateMessageProps) {
   const styles = useStyles();
+  const { colors } = useTheme();
   return (
     <View style={styles.container} accessibilityRole="summary">
-      <AppIcon name={icon} size="emptyState" />
+      <View style={styles.halo}>
+        <View style={styles.disc}>
+          <AppIcon name={icon} size="xl" color={colors.primary} />
+        </View>
+      </View>
       <AppText variant="title" align="center" accessibilityRole="header">
         {title}
       </AppText>
@@ -40,6 +45,21 @@ export function StateMessage({ icon, title, message, action, footnote }: StateMe
   );
 }
 
-const useStyles = createStyles(({ spacing }) => ({
-  container: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: spacing.md },
+const useStyles = createStyles(({ colors, glass, spacing, radius, iconSize }) => ({
+  container: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: spacing.md,
+    paddingVertical: spacing.xxl,
+  },
+  halo: { padding: spacing.md, borderRadius: radius.pill, backgroundColor: glass.selected },
+  disc: {
+    width: iconSize.emptyState,
+    height: iconSize.emptyState,
+    alignItems: 'center',
+    justifyContent: 'center',
+    borderRadius: radius.pill,
+    backgroundColor: colors.surfaceElevated,
+  },
 }));

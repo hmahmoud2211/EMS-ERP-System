@@ -108,10 +108,19 @@ jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
 }));
 
-// Animations jump to their end, so a test sees what the user sees once they finish.
-jest.mock('react-native-reanimated', () =>
-  jest.requireActual<object>('react-native-reanimated/mock'),
+// Worklets run on a device's UI thread; here they are plain functions, and animations jump to their
+// end, so a test sees what the user sees once they finish.
+jest.mock('react-native-worklets', () =>
+  jest.requireActual<object>('react-native-worklets/src/mock'),
 );
+// Reanimated's own mock still starts its native side, which isn't there (4.7.1).
+jest.mock('react-native-reanimated/src/initializers', () => ({
+  initializeReanimatedModule: () => undefined,
+}));
+jest.mock('react-native-reanimated', () => ({
+  __esModule: true,
+  ...jest.requireActual<object>('react-native-reanimated/mock'),
+}));
 
 // The device's vibrator.
 jest.mock('expo-haptics', () => ({

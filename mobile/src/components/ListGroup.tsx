@@ -39,10 +39,12 @@ export function ListGroup({ title, children }: ListGroupProps) {
 }
 
 // The shadow sits on the outer view: clipping the rows to the corners would cut it off on iOS.
-const useStyles = createStyles(({ colors, spacing, radius, elevation }) => ({
+const useStyles = createStyles(({ colors, spacing, radius, layout, elevation }) => ({
   group: { gap: spacing.sm },
   surface: {
     borderRadius: radius.lg,
+    borderWidth: layout.borderWidth.thin,
+    borderColor: colors.border,
     backgroundColor: colors.surfaceElevated,
     ...elevation.level1,
   },

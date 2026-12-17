@@ -1,6 +1,9 @@
 import { Pressable, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
-import { createStyles } from '@/theme';
+import { useSlidingPill } from '@/hooks/useSlidingPill';
+import { createStyles, useTheme } from '@/theme';
+import { haptics } from '@/utils/haptics';
 
 import { AppText } from './AppText';
 
@@ -18,52 +21,68 @@ export interface AppTabsProps<Value extends string> {
   onChange: (value: Value) => void;
 }
 
-/** Two to four views of one screen, side by side (DESIGN_SYSTEM §9), such as "Unread" and "All". */
+/** Two to four views of one screen, side by side (DESIGN_SYSTEM §9), such as "Unread" and "All":
+ * the mark behind the chosen one slides to the next. */
 export function AppTabs<Value extends string>({ tabs, value, onChange }: AppTabsProps<Value>) {
   const styles = useStyles();
+  const { spacing } = useTheme();
+  const index = tabs.findIndex((tab) => tab.value === value);
+  const { sliding, onLayout } = useSlidingPill(index, tabs.length, spacing.xxs);
   return (
-    <View style={styles.row} accessibilityRole="tablist">
-      {tabs.map((tab) => {
-        const selected = tab.value === value;
-        return (
-          <Pressable
-            key={tab.value}
-            onPress={() => onChange(tab.value)}
-            accessibilityRole="tab"
-            accessibilityLabel={[tab.label, tab.badge].filter(Boolean).join(', ')}
-            accessibilityState={{ selected }}
-            style={[styles.tab, selected && styles.selected]}
-          >
-            <AppText
-              variant="label"
-              tone={selected ? 'primary' : 'secondary'}
-              align="center"
-              numberOfLines={1}
+    <View style={styles.box}>
+      <View style={styles.row} accessibilityRole="tablist" onLayout={onLayout}>
+        <Animated.View style={[styles.mark, sliding]} pointerEvents="none" />
+        {tabs.map((tab) => {
+          const selected = tab.value === value;
+          return (
+            <Pressable
+              key={tab.value}
+              onPress={() => {
+                if (!selected) haptics.select();
+                onChange(tab.value);
+              }}
+              accessibilityRole="tab"
+              accessibilityLabel={[tab.label, tab.badge].filter(Boolean).join(', ')}
+              accessibilityState={{ selected }}
+              style={styles.tab}
             >
-              {tab.badge ? `${tab.label} (${tab.badge})` : tab.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
+              <AppText
+                variant="label"
+                tone={selected ? 'primary' : 'secondary'}
+                align="center"
+                numberOfLines={1}
+              >
+                {tab.badge ? `${tab.label} (${tab.badge})` : tab.label}
+              </AppText>
+            </Pressable>
+          );
+        })}
+      </View>
     </View>
   );
 }
 
 const useStyles = createStyles(({ colors, spacing, radius, layout, elevation }) => ({
-  row: {
-    flexDirection: 'row',
-    padding: spacing.xxs,
-    gap: spacing.xxs,
-    borderRadius: radius.md,
+  box: {
+    padding: spacing.xs,
+    borderRadius: radius.lg,
     backgroundColor: colors.surfaceMuted,
+  },
+  row: { flexDirection: 'row', gap: spacing.xxs },
+  mark: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    start: 0,
+    borderRadius: radius.md,
+    backgroundColor: colors.surfaceElevated,
+    ...elevation.level1,
   },
   tab: {
     flex: 1,
-    minHeight: layout.minTouchTarget,
+    minHeight: layout.minTouchTarget - spacing.xs,
     paddingHorizontal: spacing.sm,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: radius.md,
   },
-  selected: { backgroundColor: colors.surfaceElevated, ...elevation.level1 },
 }));

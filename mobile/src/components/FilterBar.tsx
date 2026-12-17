@@ -1,10 +1,10 @@
 import { type ComponentRef, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView } from 'react-native';
+import { ScrollView } from 'react-native';
 
 import { createStyles, useTheme } from '@/theme';
 
-import { AppText } from './AppText';
+import { FilterChip } from './FilterChip';
 import type { SelectOption } from './SelectField';
 
 export interface FilterBarProps<Value extends string> {
@@ -48,39 +48,21 @@ export function FilterBar<Value extends string>({
       contentContainerStyle={styles.row}
       accessibilityRole="radiogroup"
     >
-      {chips.map((chip) => {
-        const selected = chip.value === value;
-        return (
-          <Pressable
-            key={chip.value ?? 'all'}
-            onPress={() => onChange(chip.value)}
-            accessibilityRole="radio"
-            accessibilityLabel={t('forms.selectLabel', { label, value: chip.label })}
-            accessibilityState={{ checked: selected }}
-            style={[styles.chip, selected && styles.selected]}
-          >
-            <AppText variant="label" tone={selected ? 'onPrimary' : 'secondary'}>
-              {chip.label}
-            </AppText>
-          </Pressable>
-        );
-      })}
+      {chips.map((chip) => (
+        <FilterChip
+          key={chip.value ?? 'all'}
+          label={chip.label}
+          selected={chip.value === value}
+          onPress={() => onChange(chip.value)}
+          accessibilityLabel={t('forms.selectLabel', { label, value: chip.label })}
+        />
+      ))}
     </ScrollView>
   );
 }
 
-const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
+const useStyles = createStyles(({ spacing }) => ({
   // Beside a list that fills the screen, a scroll view would otherwise take a share of the height.
   bar: { flexGrow: 0, flexShrink: 0 },
-  row: { gap: spacing.sm },
-  chip: {
-    minHeight: layout.minTouchTarget,
-    justifyContent: 'center',
-    paddingHorizontal: spacing.lg,
-    borderRadius: radius.pill,
-    borderWidth: layout.borderWidth.thin,
-    borderColor: colors.borderStrong,
-    backgroundColor: colors.surface,
-  },
-  selected: { backgroundColor: colors.primary, borderColor: colors.primary },
+  row: { gap: spacing.sm, paddingVertical: spacing.xs },
 }));

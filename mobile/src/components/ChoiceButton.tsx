@@ -37,7 +37,12 @@ export function ChoiceButton({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled, expanded }}
-      style={[styles.field, invalid && styles.invalid, disabled && styles.disabled]}
+      style={[
+        styles.field,
+        expanded && styles.open,
+        invalid && styles.invalid,
+        disabled && styles.disabled,
+      ]}
     >
       <AppText tone={chosen ? 'primary' : 'secondary'} style={styles.value}>
         {shown}
@@ -47,19 +52,21 @@ export function ChoiceButton({
   );
 }
 
-const useStyles = createStyles(({ colors, status, spacing, radius, layout }) => ({
+const useStyles = createStyles(({ colors, status, spacing, radius, layout, focusHalo }) => ({
   field: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.sm,
-    minHeight: layout.minTouchTarget,
-    paddingHorizontal: spacing.md,
+    minHeight: layout.controlHeight,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm,
     borderWidth: layout.borderWidth.thin,
     borderColor: colors.borderStrong,
     borderRadius: radius.md,
-    backgroundColor: colors.surface,
+    backgroundColor: colors.surfaceElevated,
   },
-  invalid: { borderColor: status.danger.fg, borderWidth: layout.borderWidth.focus },
+  open: { borderColor: colors.focusRing, boxShadow: focusHalo },
+  invalid: { borderColor: status.danger.fg },
   disabled: { backgroundColor: colors.surfaceMuted, opacity: layout.opacity.disabled },
   value: { flex: 1 },
 }));

@@ -140,6 +140,8 @@ export interface Theme extends ModeTokens {
   glass: GlassTokens;
   backdrop: BackdropTokens;
   hero: HeroTokens;
+  /** A soft ring around a focused field, as a `boxShadow`. */
+  focusHalo: string;
   iconSize: Record<IconSizeToken, number>;
   motion: MotionTokens;
   layout: LayoutTokens;

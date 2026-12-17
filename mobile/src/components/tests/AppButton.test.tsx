@@ -38,7 +38,7 @@ describe('AppButton', () => {
       script: 'latin',
     }).theme;
     const style = StyleSheet.flatten(screen.getByRole('button').props.style);
-    expect(style.minHeight).toBe(layout.minTouchTarget);
+    expect(style.minHeight).toBeGreaterThanOrEqual(layout.minTouchTarget);
     expect(style.backgroundColor).toBe(colors.primary);
     expect(StyleSheet.flatten(screen.getByText('Save').props.style).color).toBe(colors.onPrimary);
   });

@@ -30,7 +30,7 @@ export function NoticeCard({ title, message, tone = 'info', action }: NoticeCard
   return (
     <View style={[styles.card, styles[tone]]}>
       <View style={styles.heading}>
-        <AppIcon name={ICONS[tone]} color={status[tone].fg} />
+        <AppIcon name={ICONS[tone]} size="lg" color={status[tone].fg} />
         <AppText variant="bodyStrong" accessibilityRole="header" style={styles.title}>
           {title}
         </AppText>

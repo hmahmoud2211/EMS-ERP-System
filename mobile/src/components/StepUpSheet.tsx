@@ -1,6 +1,9 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
+import { View } from 'react-native';
+
+import { createStyles } from '@/theme';
 
 import { AppButton } from './AppButton';
 import { AppText } from './AppText';
@@ -39,6 +42,7 @@ function StepUpForm({
   onSubmit,
 }: Omit<StepUpSheetProps, 'visible' | 'onCancel'>) {
   const { t } = useTranslation();
+  const styles = useStyles();
   const [useCode, setUseCode] = useState(false);
   const form = useForm<{ secret: string }>({ defaultValues: { secret: '' } });
   const submit = form.handleSubmit(({ secret }) => {
@@ -49,7 +53,7 @@ function StepUpForm({
     onSubmit(useCode ? { code: secret.trim() } : { password: secret });
   });
   return (
-    <>
+    <View style={styles.body}>
       <AppText tone="secondary">{t(useCode ? 'stepUp.codeMessage' : 'stepUp.message')}</AppText>
       <FormTextField
         key={useCode ? 'code' : 'password'}
@@ -76,6 +80,10 @@ function StepUpForm({
           }}
         />
       ) : null}
-    </>
+    </View>
   );
 }
+
+const useStyles = createStyles(({ spacing }) => ({
+  body: { gap: spacing.md, paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+}));

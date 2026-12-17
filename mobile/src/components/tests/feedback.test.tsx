@@ -44,7 +44,7 @@ describe('ToastProvider', () => {
     );
 
     await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
-    expect(screen.getByRole('alert')).toHaveTextContent('Saved.');
+    expect(screen.getByRole('alert')).toHaveAccessibleName('Saved.');
     expect(announce).toHaveBeenCalledWith('Saved.');
 
     await wait(TOAST_DURATION_MS - 1);
@@ -64,10 +64,10 @@ describe('ToastProvider', () => {
     await wait(TOAST_DURATION_MS - 500);
     await fireEvent.press(screen.getByRole('button', { name: 'Send' }));
     expect(screen.getAllByRole('alert')).toHaveLength(1);
-    expect(screen.getByRole('alert')).toHaveTextContent('Sent.');
+    expect(screen.getByRole('alert')).toHaveAccessibleName('Sent.');
 
     await wait(1_000);
-    expect(screen.getByRole('alert')).toHaveTextContent('Sent.');
+    expect(screen.getByRole('alert')).toHaveAccessibleName('Sent.');
     await wait(TOAST_DURATION_MS);
     expect(screen.queryByRole('alert')).toBeNull();
   });
@@ -175,6 +175,7 @@ describe('ListSkeleton', () => {
     expect(skeleton().children).toHaveLength(0);
 
     await act(async () => jest.advanceTimersByTime(300));
-    expect(skeleton().children).toHaveLength(3);
+    const [rows] = skeleton().children as ReturnType<typeof skeleton>[];
+    expect(rows!.children).toHaveLength(3);
   });
 });

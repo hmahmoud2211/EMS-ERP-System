@@ -130,10 +130,10 @@ describe('AppCard', () => {
     return StyleSheet.flatten(screen.getByText('Body').parent?.props.style);
   }
 
-  it('lifts with a shadow in light mode', async () => {
+  it('lifts with a hairline and a soft shadow in light mode', async () => {
     const style = await cardStyle('light');
     expect(style.shadowOpacity).toBeGreaterThan(0);
-    expect(style.borderWidth).toBeUndefined();
+    expect(style.borderWidth).toBe(1);
   });
 
   it('uses a border and the elevated colour in dark mode, where shadows barely show', async () => {

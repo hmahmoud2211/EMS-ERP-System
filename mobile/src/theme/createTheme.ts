@@ -1,6 +1,7 @@
 import type { ColorSchemeName } from 'react-native';
 
 import { applyBranding, type BrandColor, type Branding } from './branding';
+import { alpha } from './contrast';
 import { elevationFor } from './elevation';
 import { backdropFor, glassFor, heroFor } from './glass';
 import { motion } from './motion';
@@ -48,6 +49,7 @@ export function createTheme({ mode, direction, script, branding = null }: ThemeO
     glass: glassFor(mode, colors),
     backdrop: backdropFor(mode, colors),
     hero: heroFor(mode, lightColors),
+    focusHalo: `0px 0px 0px 4px ${alpha(colors.focusRing, 0.18)}`,
     iconSize,
     motion,
     layout,
