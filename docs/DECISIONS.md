@@ -1224,7 +1224,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 **Decision:**
 
 - **Files.** `mobile/src/api/` holds the one Axios client (`client.ts`), its configuration, `ApiError`, the token refresh, idempotency keys, the TanStack Query client and query-key factory, and the generated types (`generated/schema.ts`). Feature services use `apiClient`; screens and components never import it (Rule §8, enforced by ESLint since P1-16).
-- **Base URL.** `EXPO_PUBLIC_API_URL`, compiled into the bundle (`mobile/.env.example`). Development falls back to `http://localhost:8000/api/v1`. Any other build without an HTTPS URL fails at start, so a release can't talk to the API in clear text (Rule §16).
+- **Base URL.** `EXPO_PUBLIC_API_URL`, compiled into the bundle (`mobile/.env.example`). Development falls back to the API on the machine that serves the app (D-120). Any other build without an HTTPS URL fails at start, so a release can't talk to the API in clear text (Rule §16).
 - **Headers on every request:** `Accept-Language` (the interface language), `X-Request-ID` (a new UUID, which the API echoes and logs), `X-Client-Version` and `X-Client-Platform` (API_CONVENTIONS §1), the bearer token, and `X-Organization-ID` unless the request names one itself.
 - **Session binding.** The client knows the session only through `ApiSession`: the access token, the active organization, the refresh token, saving new tokens, and ending the session. The session layer (P1-20) provides it from memory and SecureStore (D-005), so this layer stores no credentials.
 - **Refresh** (Rule §9, SECURITY §3.4).
@@ -2522,6 +2522,19 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Every form asks before it is left with unsaved entries.** `useApiForm` knows whether there are any, and `FormScreen` requires to be told, so a new form can't forget it. The sign-in screens and the short forms on sheets don't ask.
 - **The sign-in screens show a mark drawn from the theme,** because the project has no logo: its icon is still Expo's template artwork.
 - **In tests,** Reanimated's mock gets a shared value that React sees (`tests/utils/sharedValue.ts`), because the mock's own doesn't (TESTING).
+
+## Phase 4 Decisions (2026-12-17)
+
+### D-120 · 2026-12-17 · Accepted — In development, the app finds the API where Expo serves it from (amends D-079)
+
+**Context.** A phone needs the development machine's address to reach the API. It was written in `mobile/.env`, so it stopped being right whenever the Wi-Fi gave the machine another one, and the phone said that the server can't be reached.
+
+**Decision:**
+
+- Without `EXPO_PUBLIC_API_URL`, a development build calls port 8000 of the machine that Expo serves the app from (`expoConfig.hostUri`). The phone has just loaded the app from that address, so it can reach it.
+- `EXPO_PUBLIC_API_URL` still comes first, for an API elsewhere.
+- A tunnel's name carries only Metro's port, so behind one the app falls back to `localhost`, as before.
+- Other builds don't change: they need an HTTPS URL, or they don't start.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 

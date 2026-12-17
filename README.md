@@ -102,7 +102,7 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
    only. Biometric unlock needs a development build too: `npx expo run:ios`
    (docs/TESTING.md §5).
 
-   The app calls the API from step 5 at `http://localhost:8000/api/v1`. To use another address, set `EXPO_PUBLIC_API_URL` in `mobile/.env` (see `mobile/.env.example`).
+   The app calls the API from step 5 at port 8000 of the machine that Expo serves it from. A phone on the same Wi-Fi works too when the API listens on the network (`--host 0.0.0.0`). To use an API elsewhere, set `EXPO_PUBLIC_API_URL` in `mobile/.env` (see `mobile/.env.example`).
 
 ## Checks
 
