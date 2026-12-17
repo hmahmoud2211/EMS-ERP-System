@@ -18,10 +18,12 @@ from app.cli.seed import seed
 from app.cli.seed.data import EMAIL_DOMAIN, PEOPLE
 from app.cli.seed.people import email_of
 from app.core.config import Environment
+from app.core.permissions import Member
+from app.core.security import Principal
 from app.modules.access.models import Role, RoleAssignment
 from app.modules.access.services.effective import effective_access
-from app.modules.approvals.interface import available_types
-from app.modules.approvals.models import RequestType, WorkflowDefinition
+from app.modules.approvals.interface import GENERIC_REQUEST, available_types
+from app.modules.approvals.models import FormDefinition, RequestType, WorkflowDefinition
 from app.modules.attendance.enums import WorkMode
 from app.modules.attendance.models import (
     CORRECTION,
@@ -33,6 +35,8 @@ from app.modules.attendance.models import (
 from app.modules.attendance.services.days import work_days
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
+from app.modules.communication.models import Announcement
+from app.modules.employee_services.models import EmployeeService
 from app.modules.employees.models import (
     BankAccount,
     Certification,
@@ -71,15 +75,15 @@ SEED_PASSWORD = "pewter-orchard-73-kite"
 EXPECTED = {
     Organization: 1,
     Branch: 2,
-    Department: 6,
+    Department: 7,
     Team: 2,
-    JobPosition: 8,
+    JobPosition: 9,
     BusinessLocation: 1,
-    Employee: 9,
+    Employee: 10,
     EmploymentType: 3,
-    EmploymentContract: 9,
-    PersonalDetails: 9,
-    EmergencyContact: 9,
+    EmploymentContract: 10,
+    PersonalDetails: 10,
+    EmergencyContact: 10,
     Skill: 5,
     EmployeeSkill: 7,
     Qualification: 4,
@@ -93,8 +97,11 @@ EXPECTED = {
     LeavePolicy: 4,
     LeavePolicyStep: 3,
     ActivityCode: 5,
-    WorkflowDefinition: 4,
-    RequestType: 4,
+    FormDefinition: 3,
+    WorkflowDefinition: 7,
+    RequestType: 7,
+    EmployeeService: 3,
+    Announcement: 1,
     CostCenter: 4,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -104,7 +111,8 @@ EXPECTED = {
 
 LABELLED: tuple[Any, ...] = (
     *(CostCenter, BusinessLocation, Account, Journal, EmploymentType, Skill),
-    *(Shift, WorkSchedule, LeaveType, ActivityCode, WorkflowDefinition, RequestType),
+    *(Shift, WorkSchedule, LeaveType, ActivityCode),
+    *(FormDefinition, WorkflowDefinition, RequestType),
 )
 
 
@@ -169,6 +177,7 @@ async def test_builds_the_synthetic_organization(
             "hr_officer": 1,
             "finance_manager": 1,
             "accountant": 1,
+            "it_admin": 1,
         }
     )
     accounts = (
@@ -283,7 +292,32 @@ async def test_what_employees_ask_for_has_somebody_to_approve_it(
 ) -> None:
     """Without a request type and a published workflow, nobody could ask for any of it."""
     await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
-    assert len(await available_types(db_session, await demo_id(db_session), entity_type)) == 1
+    anyone = Member(Principal(uuid.uuid7()), await demo_id(db_session))
+    assert len(await available_types(db_session, runtime.registry, anyone, entity_type)) == 1
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_engineers_are_offered_one_service_more(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+
+    async def offered(code: str) -> set[str | None]:
+        account = select(Employee.user_id).where(
+            Employee.organization_id == organization_id, Employee.employee_code == code
+        )
+        user_id = (await db_session.execute(account)).scalar_one()
+        assert user_id is not None
+        who = Member(Principal(user_id), organization_id)
+        found = await available_types(db_session, runtime.registry, who, GENERIC_REQUEST)
+        names = select(RequestType.name_en).where(RequestType.id.in_([each.id for each in found]))
+        return set((await db_session.execute(names)).scalars())
+
+    everybodys = {"Synthetic employment letter", "Synthetic equipment request"}
+    assert await offered("SYN-E008") == everybodys
+    # Automation is under Engineering.
+    assert await offered("SYN-E004") == everybodys | {"Synthetic engineering software"}
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -305,12 +339,12 @@ async def test_sealed_numbers_need_a_key_that_outlives_the_run(
     box = secret_box_for(settings)
     details, accounts = await all_of(PersonalDetails), await all_of(BankAccount)
     assert {record.has_national_id for record in details} == {with_key}
-    assert len(accounts) == (9 if with_key else 0)
+    assert len(accounts) == (10 if with_key else 0)
     if with_key:
         ids = {NATIONAL_ID.open(box, each.employee_id, each.national_id_sealed) for each in details}
-        assert ids == {f"SYN000000{n}" for n in range(1, 10)}
+        assert ids == {f"SYN{n:07d}" for n in range(1, 11)}
         numbers = {ACCOUNT_NUMBER.open(box, each.id, each.number_sealed) for each in accounts}
-        assert numbers == {f"SYN000000000{n}" for n in range(1, 10)}
+        assert numbers == {f"SYN{n:010d}" for n in range(1, 11)}
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -340,7 +374,7 @@ async def test_a_second_run_changes_nothing_and_asks_for_no_password(
 
     assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
     assert [await seeded(db_session, model) for model in EXPECTED] == counts
-    assert sum((await demo_assignments(db_session)).values()) == 6
+    assert sum((await demo_assignments(db_session)).values()) == 7
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -372,7 +406,7 @@ async def test_the_people_get_their_roles_access(
     access = await effective_access(db_session, runtime.registry, manager, organization_id)
     assert access.mfa_enrollment_required  # general_manager requires MFA
 
-    technician = ids[email_of(PEOPLE[-1])]
+    technician = ids[next(email_of(each) for each in PEOPLE if each.code == "SYN-E008")]
     access = await effective_access(db_session, runtime.registry, technician, organization_id)
     assert not access.mfa_enrollment_required
     # No role of their own: the employee template, over their organization.
@@ -380,6 +414,7 @@ async def test_the_people_get_their_roles_access(
         "approvals.requests.create": DataScope.ORGANIZATION,
         "approvals.tasks.act": DataScope.ORGANIZATION,
         "calendar.view": DataScope.ORGANIZATION,
+        "communication.announcements.view": DataScope.ORGANIZATION,
         "documents.view": DataScope.ORGANIZATION,
         "employees.directory.view": DataScope.ORGANIZATION,
         "organizations.view": DataScope.ORGANIZATION,

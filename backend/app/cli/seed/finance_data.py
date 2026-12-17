@@ -27,6 +27,7 @@ DEPARTMENT_COST_CENTERS: Final = {
     "SYN-HR": "SYN-CC-MGT",
     "SYN-FIN": "SYN-CC-MGT",
     "SYN-OPS": "SYN-CC-OPS",
+    "SYN-IT": "SYN-CC-MGT",
 }
 
 

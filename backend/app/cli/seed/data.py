@@ -36,6 +36,7 @@ DEPARTMENTS: Final = (
     ("SYN-HR", "Synthetic Human Resources", "الموارد البشرية التجريبية", "SYN-HQ", None),
     ("SYN-FIN", "Synthetic Finance", "المالية التجريبية", "SYN-HQ", None),
     ("SYN-OPS", "Synthetic Field Operations", "العمليات الميدانية التجريبية", "SYN-ALX", None),
+    ("SYN-IT", "Synthetic Information Technology", "تقنية المعلومات التجريبية", "SYN-HQ", None),
 )
 # A client's plant, of no branch. Its coordinates are round numbers, not those of any real site.
 LOCATION: Final = {
@@ -61,6 +62,7 @@ POSITIONS: Final = (
     ("SYN-FINM", "Synthetic Finance Manager", "مدير مالي تجريبي", "SYN-FIN"),
     ("SYN-ACC", "Synthetic Accountant", "محاسب تجريبي", "SYN-FIN"),
     ("SYN-TECH", "Synthetic Field Technician", "فني ميداني تجريبي", "SYN-OPS"),
+    ("SYN-ITA", "Synthetic IT Administrator", "مسؤول تقنية معلومات تجريبي", "SYN-IT"),
 )
 # The only work calendar, so the default one. Its week is an example, not a rule: the organization
 # sets its own, and enters the holidays (A-003).
@@ -219,5 +221,17 @@ PEOPLE: Final = (
         team="SYN-FIELD",
         manager="SYN-E001",
         contract=FIXED_TERM,
+    ),
+    Person(
+        "SYN-E010",
+        "it.administrator",
+        "Synthetic IT Administrator",
+        "مسؤول تقنية معلومات تجريبي",
+        "SYN-HQ",
+        "SYN-IT",
+        "SYN-ITA",
+        manager="SYN-E001",
+        head=True,
+        roles=(Role("it_admin"),),
     ),
 )

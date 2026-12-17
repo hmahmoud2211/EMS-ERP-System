@@ -60,7 +60,10 @@ async def seed_approvals(seeding: Seeding) -> None:
             cancellable_in_review=True,
         )
         workflow_id = await seeding.ensure(
-            "approval workflows", code, WorkflowDefinition, partial(_publish, seeding, workflow)
+            "approval workflows",
+            code,
+            WorkflowDefinition,
+            partial(publish_workflow, seeding, workflow),
         )
         request_type = RequestTypeCreate(
             code=code,
@@ -75,14 +78,19 @@ async def seed_approvals(seeding: Seeding) -> None:
         )
 
 
-async def _publish(seeding: Seeding, payload: WorkflowDefinitionCreate) -> WorkflowDefinition:
-    """With one step: the direct manager."""
+async def publish_workflow(
+    seeding: Seeding, payload: WorkflowDefinitionCreate, *, without_approval: bool = False
+) -> WorkflowDefinition:
+    """With one step, the direct manager, or with none."""
     session, registry = seeding.session, seeding.runtime.registry
     access = seeding.access(WORKFLOWS_MANAGE)
     workflow = await WorkflowService(session, access, registry).create(payload)
     workflow_id: uuid.UUID = workflow.id
     versions = VersionService(session, access, registry)
     [draft] = await versions.versions_of(workflow_id)
+    if without_approval:
+        await versions.publish(draft.id, without_approval=True)
+        return workflow
     step = StepWrite(
         step_order=1,
         name_en="Direct manager",
