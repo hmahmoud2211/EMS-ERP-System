@@ -3,9 +3,11 @@ import { useTranslation } from 'react-i18next';
 
 import { APP_ICONS, type AppIconName, type SelectOption } from '@/components';
 import { forms, useFormSource } from '@/features/form-builder';
+import { departments, useDepartmentSource } from '@/features/organizations';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { useRecordKindTitle } from '@/hooks/useRecordKindTitle';
 import { useLocalizedName } from '@/localization';
+import { usePermissions } from '@/permissions';
 
 import { createRequestTypeSchema, type RequestTypeValues } from '../schemas/workflowSchemas';
 import {
@@ -61,6 +63,10 @@ export function useRequestTypeFormScreen() {
   const catalog = useApprovalCatalogQuery(form.screen.allowed);
   const requestForm = forms.useOne(record?.form_definition_id).data;
   const workflow = workflows.useOne(record?.workflow_definition_id).data;
+  const { can } = usePermissions();
+  const seesDepartments = can('organizations.view');
+  const department = departments.useOne(record?.department_id, seesDepartments).data;
+  const departmentSource = useDepartmentSource();
   const own = record?.icon;
   const icons = REQUEST_ICONS.map((icon) => ({
     value: icon as string,
@@ -83,5 +89,12 @@ export function useRequestTypeFormScreen() {
     formLabel: requestForm ? name(requestForm.name_en, requestForm.name_ar) : null,
     workflows: useWorkflowSource(entityType),
     workflowLabel: workflow ? name(workflow.name_en, workflow.name_ar) : null,
+    /** Null for whoever can't look up departments: what is set stays. */
+    audience: seesDepartments
+      ? {
+          source: departmentSource,
+          valueLabel: department ? name(department.name_en, department.name_ar) : null,
+        }
+      : null,
   };
 }

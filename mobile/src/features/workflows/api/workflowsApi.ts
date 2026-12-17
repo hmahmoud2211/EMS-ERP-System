@@ -43,9 +43,11 @@ export const workflowVersionsApi = {
     const { data } = await apiClient.put<VersionRead>(`${version(id)}/steps`, { steps });
     return data;
   },
-  async publish(id: string, headers: Headers): Promise<VersionRead> {
+  /** `withoutApproval` for one with no steps, which approves as soon as it is asked (D-111). */
+  async publish(id: string, withoutApproval: boolean, headers: Headers): Promise<VersionRead> {
     const url = `${version(id)}/actions/publish`;
-    const { data } = await apiClient.post<VersionRead>(url, undefined, { headers });
+    const body = { without_approval: withoutApproval };
+    const { data } = await apiClient.post<VersionRead>(url, body, { headers });
     return data;
   },
 };

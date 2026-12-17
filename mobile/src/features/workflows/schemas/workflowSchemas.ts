@@ -44,6 +44,8 @@ export const createRequestTypeSchema = (generic: string) => (t: TFunction) =>
       entity_type: requiredText(t, 255),
       form_definition_id: z.string().nullable(),
       workflow_definition_id: chosen(t),
+      /** None: everybody may ask for it. */
+      department_id: z.string().nullable(),
       icon: z.string(),
       display_order: wholeNumber(t, 0, MAX_ORDER),
       active: z.boolean(),

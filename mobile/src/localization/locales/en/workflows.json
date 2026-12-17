@@ -23,11 +23,14 @@
     "descriptionAr": "Description in Arabic",
     "form": "Form",
     "icon": "Icon",
-    "order": "Order in the list"
+    "order": "Order in the list",
+    "audience": "For"
   },
   "cancellableHelper": "Whoever asked may take a request back while others are still deciding.",
   "activeHelper": "Switched off, it takes no new requests. Those in review carry on.",
   "publishMessage": "New requests will follow these steps. Requests already in review keep the steps they started with.",
+  "publishWithoutApproval": "Publish without an approval",
+  "publishWithoutApprovalMessage": "This version has no steps: requests are approved as soon as they are sent, and nobody is asked. Requests already in review keep the steps they started with.",
   "stage": "Stage {{number}}",
   "modes": {
     "all": "Everyone at this stage approves",
@@ -104,6 +107,8 @@
   },
   "formHelper": "What the requester fills in. It needs a published version.",
   "workflowHelper": "Who approves it. It needs a published version.",
+  "everyone": "Everyone",
+  "audienceHelper": "Only this department and those under it can ask for it. Leave it empty for everyone.",
   "orderHelper": "From 0 to 999; the lowest comes first.",
   "icons": {
     "file-document-outline": "Document",

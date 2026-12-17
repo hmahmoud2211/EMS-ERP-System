@@ -8,6 +8,7 @@ import { joinDetails, useFormatters, useLocalizedName } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { type StepRead, workflowVersionsApi } from '../api/workflowsApi';
+import { GENERIC_REQUEST } from '../utils/requestTypeValues';
 import { stagesOf } from '../utils/stages';
 import { useApproverText } from './useApproverText';
 import { useWorkflowFacts } from './useWorkflowFacts';
@@ -33,12 +34,16 @@ export function useWorkflowVersionScreen() {
   const conditionText = useConditionText();
   const facts = useWorkflowFacts(workflow?.entity_type);
   const { run } = useRecordAction(
-    ({ id }: { id: string }, headers) => workflowVersionsApi.publish(id, headers),
+    ({ id, withoutApproval }: { id: string; withoutApproval: boolean }, headers) =>
+      workflowVersionsApi.publish(id, withoutApproval, headers),
     [versionKeys.all],
   );
   const version = query.data;
   const editable = can('approvals.workflows.manage') && version?.status === 'draft';
   const place = { workflowId, versionId };
+  // Only what is asked for with a form may be approved without anybody deciding (D-111).
+  const withoutApproval = version?.steps.length === 0;
+  const publishable = !withoutApproval || workflow?.entity_type === GENERIC_REQUEST;
 
   const details = (step: StepRead) =>
     [
@@ -56,14 +61,18 @@ export function useWorkflowVersionScreen() {
   });
   const publish: ActionItem = {
     key: 'publish',
-    label: t('versions.publish'),
+    label: t(withoutApproval ? 'workflows.publishWithoutApproval' : 'versions.publish'),
     icon: 'check-all',
     onPress: () =>
       void run({
-        send: { id: versionId },
+        send: { id: versionId, withoutApproval },
         confirm: {
           title: t('versions.publishTitle'),
-          message: t('workflows.publishMessage'),
+          message: t(
+            withoutApproval
+              ? 'workflows.publishWithoutApprovalMessage'
+              : 'workflows.publishMessage',
+          ),
           confirmLabel: t('versions.publish'),
         },
         done: t('versions.publishedNow'),
@@ -91,6 +100,6 @@ export function useWorkflowVersionScreen() {
           onPress: () => router.push({ pathname: ROUTES.newWorkflowStep, params: place }),
         }
       : null,
-    actions: editable && version.steps.length > 0 ? [publish] : [],
+    actions: editable && publishable ? [publish] : [],
   };
 }

@@ -60,6 +60,17 @@ export function RequestTypeFormScreen() {
         valueLabel={form.workflowLabel}
         required
       />
+      {form.audience && (
+        <FormRecordPicker
+          {...form.audience}
+          control={control}
+          name="department_id"
+          label={t('workflows.fields.audience')}
+          placeholder={t('workflows.everyone')}
+          helper={t('workflows.audienceHelper')}
+          clearable
+        />
+      )}
       <FormSelect
         control={control}
         name="icon"

@@ -10,6 +10,7 @@ import {
   workflowsApi,
   workflowVersionsApi,
 } from '../api/workflowsApi';
+import { GENERIC_REQUEST } from '../utils/requestTypeValues';
 
 export const workflows = resourceQueries('workflow-definitions', workflowsApi);
 export const requestTypes = resourceQueries('request-types', requestTypesApi);
@@ -37,6 +38,15 @@ export function useApprovalCatalogQuery(enabled: boolean) {
     queryFn: ({ signal }) => fetchApprovalCatalog(signal),
     enabled,
   });
+}
+
+/** What people can ask for with a form, to pick from. */
+export function useRequestTypeSource() {
+  const toOption = useRecordOption();
+  return useMemo(
+    () => requestTypes.source(toOption, { active: true, entity_type: GENERIC_REQUEST }),
+    [toOption],
+  );
 }
 
 /** The workflows in use that route one kind of record, to pick from. */

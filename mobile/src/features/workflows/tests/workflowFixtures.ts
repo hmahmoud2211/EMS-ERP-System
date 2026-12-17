@@ -109,6 +109,7 @@ export const TRIP_TYPE: RequestTypeRead = {
   entity_type: 'approvals.generic_request',
   form_definition_id: 'trip-form',
   workflow_definition_id: 'trips',
+  department_id: null,
   display_order: 10,
   active: true,
   version: 2,

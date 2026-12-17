@@ -109,6 +109,33 @@ describe('approval workflows', () => {
       expect(requestsTo('post', '/workflow-versions/v2/actions/publish')).toHaveLength(1),
     );
     expect(alert.mock.calls[0]?.[1]).toMatch(/already in review keep the steps/);
+    expect(sent('post', '/workflow-versions/v2/actions/publish')).toEqual({
+      without_approval: false,
+    });
+  });
+
+  it('may approve at once what is asked for with a form, and say so', async () => {
+    const alert = confirmWith('Publish');
+    answerApi(workflowsApi(MANAGER, { 'get /workflow-versions/v2': ok({ ...DRAFT, steps: [] }) }));
+    await startApp(`${BASE}/versions/v2`);
+    await press('Publish without an approval');
+    const publish = '/workflow-versions/v2/actions/publish';
+    await waitFor(() => expect(requestsTo('post', publish)).toHaveLength(1));
+    expect(sent('post', publish)).toEqual({ without_approval: true });
+    expect(alert.mock.calls[0]?.[1]).toMatch(/nobody is asked/);
+  });
+
+  it('need a step for anything else', async () => {
+    const documents = { ...WORKFLOW, entity_type: 'documents.document' };
+    answerApi(
+      workflowsApi(MANAGER, {
+        'get /workflow-versions/v2': ok({ ...DRAFT, steps: [] }),
+        'get /workflow-definitions/trips': ok(documents),
+      }),
+    );
+    await startApp(`${BASE}/versions/v2`);
+    expect(await screen.findByText('Trips (synthetic)')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Publish/ })).toBeNull();
   });
 
   it('open their one draft instead of starting another', async () => {
@@ -363,9 +390,52 @@ describe('request types', () => {
       entity_type: 'approvals.generic_request',
       form_definition_id: 'trip-form',
       workflow_definition_id: 'trips',
+      // Everybody may ask for it.
+      department_id: null,
       icon: 'earth',
       display_order: 0,
     });
+  });
+
+  it('can be for one department, which is shown by name', async () => {
+    const it = { id: 'd-it', code: 'IT', name_en: 'IT', name_ar: null, status: 'active' };
+    const sees = adminBootstrap(
+      {
+        ...VIEW,
+        'approvals.request_types.manage': 'organization',
+        'organizations.view': 'organization',
+      },
+      ['settings', 'approvals', 'organizations'],
+    );
+    answerApi(
+      workflowsApi(sees, {
+        ...routes,
+        'get /request-types/trip': ok({ ...TRIP_TYPE, department_id: 'd-it' }),
+        'get /departments/d-it': ok(it),
+        'get /departments': page([it, { ...it, id: 'd-hr', code: 'HR', name_en: 'HR' }]),
+      }),
+    );
+    await startApp('/admin/request-types/trip');
+    await pick('For: IT', /^HR/);
+    await press('Save');
+    await waitFor(() => expect(requestsTo('patch', '/request-types/trip')).toHaveLength(1));
+    expect(sent('patch', '/request-types/trip')).toMatchObject({ department_id: 'd-hr' });
+  });
+
+  it('keep their department when it can’t be looked up', async () => {
+    answerApi(
+      workflowsApi(MANAGES_TYPES, {
+        ...routes,
+        'get /request-types/trip': ok({ ...TRIP_TYPE, department_id: 'd-it' }),
+      }),
+    );
+    await startApp('/admin/request-types/trip');
+    expect(await screen.findByLabelText('Name in English')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^For:/ })).toBeNull();
+    expect(requestsTo('get', '/departments/d-it')).toHaveLength(0);
+    await press('Save');
+    await waitFor(() => expect(requestsTo('patch', '/request-types/trip')).toHaveLength(1));
+    expect(sent('patch', '/request-types/trip')).toMatchObject({ department_id: 'd-it' });
   });
 
   it('choose another workflow once they are for another kind of record', async () => {
