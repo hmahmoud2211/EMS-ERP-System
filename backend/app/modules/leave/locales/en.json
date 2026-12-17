@@ -1,0 +1,60 @@
+{
+  "permissions": {
+    "leave": {
+      "view": "View leave: types, policies, balances, and requests, without what they are for",
+      "types": {
+        "manage": "Set up the types of leave"
+      },
+      "policies": {
+        "manage": "Set the rules of leave: how many days, what carries over, notice, and the leave year"
+      },
+      "requests": {
+        "manage": "Enter other people's leave, and cancel it once it is approved"
+      },
+      "balances": {
+        "adjust": "Give or take days of other people's leave balances"
+      },
+      "calendar": {
+        "view": "See who is away, and when"
+      },
+      "documents": {
+        "view": "See what leave is for, and its documents, such as medical certificates"
+      }
+    }
+  },
+  "errors": {
+    "leave": {
+      "policy_overlap": "Another policy for this type already covers some of those days. End that one first.",
+      "policy_in_use": "This policy was in force before the current leave year, so past balances depend on it. Give it a last day, and add a new one.",
+      "year_in_use": "The leave year can't change any more: days were already given or taken by it.",
+      "no_policy": "No policy says how this leave can be taken on those days. Ask HR.",
+      "no_work_calendar": "Nothing says which days you work, so this leave can't be counted. Ask HR to set a work schedule or a work calendar.",
+      "not_employed": "This is outside the days of employment, or the employment is suspended.",
+      "no_days": "Every one of those days is a day off or a holiday, so no leave is needed.",
+      "overlap": "There is already leave on some of those days.",
+      "too_soon": "This leave has to be asked for earlier.",
+      "too_late": "It is too late for leave on those days.",
+      "too_long": "This is longer than one leave of this type can be.",
+      "waiting_period": "This leave can't be taken yet: it needs a longer time of service.",
+      "document_required": "Leave this long needs a document.",
+      "insufficient_balance": "There aren't enough days left for this leave.",
+      "approval_unavailable": "This can't be sent for approval: no active request type does that here.",
+      "already_begun": "This leave has already begun. Ask HR to change it.",
+      "own_leave": "You can't enter or adjust your own leave. Ask for it, which somebody else approves."
+    }
+  },
+  "notifications": {
+    "leave": {
+      "cancelled": {
+        "title": "Leave cancelled",
+        "body": "The leave {number} of {name_en}, from {starts_on} to {ends_on}, was cancelled.",
+        "preview": "Approved leave was cancelled"
+      },
+      "entered": {
+        "title": "Leave entered for you",
+        "body": "HR entered the leave {number} for you, from {starts_on} to {ends_on}.",
+        "preview": "Leave was entered for you"
+      }
+    }
+  }
+}

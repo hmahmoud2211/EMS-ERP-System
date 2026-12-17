@@ -49,6 +49,7 @@ from app.modules.employees.models import (
 from app.modules.employees.services.sealed import ACCOUNT_NUMBER, NATIONAL_ID
 from app.modules.finance.enums import AccountRole
 from app.modules.finance.models import Account, AccountRoleMapping, FiscalYear, Journal
+from app.modules.leave.models import LEAVE_REQUEST, LeavePolicy, LeavePolicyStep, LeaveType
 from app.modules.organizations.models import (
     Branch,
     BusinessLocation,
@@ -87,8 +88,11 @@ EXPECTED = {
     Shift: 3,
     WorkSchedule: 2,
     ScheduleAssignment: 2,
-    WorkflowDefinition: 2,
-    RequestType: 2,
+    LeaveType: 4,
+    LeavePolicy: 4,
+    LeavePolicyStep: 3,
+    WorkflowDefinition: 3,
+    RequestType: 3,
     CostCenter: 4,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -98,7 +102,7 @@ EXPECTED = {
 
 LABELLED: tuple[Any, ...] = (
     *(CostCenter, BusinessLocation, Account, Journal, EmploymentType, Skill),
-    *(Shift, WorkSchedule, WorkflowDefinition, RequestType),
+    *(Shift, WorkSchedule, LeaveType, WorkflowDefinition, RequestType),
 )
 
 
@@ -271,11 +275,11 @@ async def test_the_technician_works_a_rota_at_the_plant(
 
 
 @pytest.mark.usefixtures("bootstrapped")
-@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME])
-async def test_corrections_and_overtime_have_somebody_to_approve_them(
+@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME, LEAVE_REQUEST])
+async def test_what_employees_ask_for_has_somebody_to_approve_it(
     runtime: Runtime, db_session: AsyncSession, entity_type: str
 ) -> None:
-    """Without a request type and a published workflow, nobody could ask for either."""
+    """Without a request type and a published workflow, nobody could ask for any of it."""
     await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
     assert len(await available_types(db_session, await demo_id(db_session), entity_type)) == 1
 
