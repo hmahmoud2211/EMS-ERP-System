@@ -2,6 +2,33 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: the redesign of the app
+
+On branch `feature/premium-redesign` (D-114 to D-119). Only the app changed: no API, no permission, and no database.
+
+### Added
+
+- **A floating glass navigation** with Home, Modules, Activity, and Profile, and quick actions in its middle: whatever the user may start, from anywhere.
+- **Home** has an overview card, checking in and out, and widgets with charts: hours at work, the week, leave that is left, and where the team stands today.
+- **Sorting** on users, employees, documents, journal entries, and the approval inbox, and how many records a list has.
+- **Modules** can be searched, and each says what is in it.
+- A notification can be marked as read by swiping it, and a sheet closed by pulling it down.
+- A password can be shown while it is typed.
+- "Back" from a screen that a link opened goes Home.
+- Pulling down refreshes Home too, not only lists.
+
+### Changed
+
+- **Every screen** has the new colors, type, cards, headers, and loading shapes, in light and dark, English and Arabic.
+- Notifications and Requests share one destination, Activity. The workspace and administration moved from More, now Profile, to Modules.
+- An approval's steps and history are timelines, and a journal entry's amounts stand in a column.
+- Feature flags and modules have names instead of their ids.
+- Latin text is set in Inter.
+
+### Dependencies
+
+- Added: `react-native-reanimated`, `react-native-worklets`, `react-native-gesture-handler`, `react-native-svg`, `expo-blur`, `expo-glass-effect`, `expo-linear-gradient`, `expo-haptics`, and `@expo-google-fonts/inter`. Removed: `@expo-google-fonts/ibm-plex-sans`. A development build must be made again.
+
 ## 2026-12-17: the app is for phones only
 
 ### Fixed

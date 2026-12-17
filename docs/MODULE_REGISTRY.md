@@ -41,33 +41,39 @@ interface ModuleRegistryEntry {
   featureFlag?: string;               // e.g. 'module.projects'
   category: NavigationCategory;       // §2
   order: number;                      // ascending within its category
+  aboutKey: string;                   // what is in it, in a few words
   placement: 'tab' | 'work' | 'more' | 'admin'; // 'tab': a tab of its own (navigation/tabs.ts)
 }
 ```
 
 ## 2. Navigation Categories
 
-| Category | Tab / location | Display order |
+All of them are on **Modules** (D-116), in the order of this table: what people work in (`placement: 'work'`), then their workspace (`'more'`), then administration (`'admin'`). Each category has a color (`config/categoryTones.ts`), so a module is found by its place and not only by its name.
+
+| Category | Placement | Display order within it |
 |---|---|---|
-| `people` | Work | 10 |
-| `commercial` | Work | 20 |
-| `projects` | Work | 30 |
-| `operations` | Work | 40 |
-| `finance` | Work | 50 |
-| `insights` | Work | 60 |
-| `self_service` | More | 10 |
-| `workspace` | More | 20 |
-| `administration` | More → Administration | 90 |
+| `people` | `work` | 10 |
+| `commercial` | `work` | 20 |
+| `projects` | `work` | 30 |
+| `operations` | `work` | 40 |
+| `finance` | `work` | 50 |
+| `insights` | `work` | 60 |
+| `self_service` | `more` | 10 |
+| `workspace` | `more` | 20 |
+| `administration` | `admin` | 90 |
 
-## 3. Mobile Tabs (D-027)
+## 3. Mobile Navigation (D-027, D-116)
 
-| Tab | Route | What feeds it | Hidden when |
+The routes are the five tabs of D-027. The floating navigation shows Notifications and Requests as one destination, **Activity**, and has the **quick actions** in its middle (DESIGN_SYSTEM §10).
+
+| Destination | Route | What feeds it | Hidden when |
 |---|---|---|---|
 | Home | `/home` | `dashboard`: permission-aware widgets (Rule §4) | Never |
-| Work | `/work` | Every registry entry with `placement: 'work'` the user can access, grouped by category | The user can access no Work module |
-| Requests | `/requests` | `approvals`: my requests, the new-request catalogue, the approval inbox | `module.approvals` is off, or the user holds none of its entry permissions |
-| Notifications | `/notifications` | `notifications` | `module.notifications` is off |
-| More | `/more` | Profile, self-service, workspace, settings, Administration | Never |
+| Modules | `/work` | Every registry entry the user can access that isn't a tab of its own, grouped by category, with a search | The user can access no module |
+| Activity: Requests | `/requests` | `approvals`: my requests, the new-request catalogue, the approval inbox | `module.approvals` is off, or the user holds none of its entry permissions |
+| Activity: Notifications | `/notifications` | `notifications` | `module.notifications` is off |
+| Profile | `/more` | The account, the organization, settings, about, and sign-out | Never |
+| Quick actions | — | The allowlist in `features/quick-actions/constants/quickActions.ts`. A module adds its action with its first form. | The user may start nothing |
 
 Route groups:
 

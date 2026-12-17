@@ -3,8 +3,8 @@ import { useState } from 'react';
 import type { TranslationKey } from '@/localization';
 
 export interface SortChoice {
-  /** Translated with the screen's language: `sort.by.<key>`. */
   key: string;
+  /** A translation key, such as `sort.newest`. */
   label: TranslationKey;
   /** The API's `sort`, such as `-created_at`; none for the order it answers in by itself. */
   sort?: string;

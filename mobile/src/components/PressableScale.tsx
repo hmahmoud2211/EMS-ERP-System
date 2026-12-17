@@ -11,8 +11,8 @@ export interface PressableScaleProps extends Omit<PressableProps, 'style'> {
 
 /**
  * A button that gives a little under the finger and springs back (DESIGN_SYSTEM §12); with reduced
- * motion it stays still. For cards, tiles, and buttons: a list's rows, of which there are many,
- * shade themselves instead.
+ * motion it changes at once, without the spring. For cards, tiles, and buttons: a list's rows, of
+ * which there are many, shade themselves instead.
  */
 export function PressableScale({ style, onPressIn, onPressOut, ...props }: PressableScaleProps) {
   const { layout, motion } = useTheme();

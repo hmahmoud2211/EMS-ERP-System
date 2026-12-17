@@ -1,8 +1,8 @@
 # EMS ERP — Design System
 
-> **Status:** **Approved** (Phase 0 signed off 2026-12-14). **Built in P1-17** (`mobile/src/theme/`, D-077); three colours were adjusted to meet their contrast targets (§3).
-> **Governing rules:** Rule §17 (design system), §18 (localization), §3 (components), D-007 (raw values only in token files), D-008 (an RTL switch requires a reload), D-027 (five-tab navigation).
-> **Brand colors are placeholders.** The brand primary and secondary colors below stand in until EMS brand guidelines are supplied.
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14) and built in P1-17 (D-077). **Redesigned on 2026-12-17** at the owner's request (D-114 to D-119): a new palette and typeface, glass surfaces, floating navigation, charts, and motion. This document describes the redesigned app.
+> **Governing rules:** Rule §17 (design system), §18 (localization), §3 (components), D-007 (raw values only in token files), D-008 (an RTL switch requires a reload), D-116 (navigation).
+> **Brand colors are placeholders.** The blue and indigo below stand in until EMS brand guidelines are supplied.
 
 ---
 
@@ -16,6 +16,7 @@
 | Bilingual first | Every layout is designed in both Arabic (RTL) and English (LTR) from the start. Arabic is never an afterthought. |
 | Accessible by default | Meet WCAG AA contrast, use 44pt touch targets, support font scaling, and never signal status with color alone. |
 | Consistency | Build every screen from the shared catalogue (Rule §3). Screens never make one-off visual decisions. |
+| Glass where it floats | Frosted glass marks what lies over the content: the navigation, headers, sheets, and toasts. Figures, forms, and lists stand on solid surfaces, so they stay easy to read (§11). |
 
 The design takes inspiration from the usability patterns of modern enterprise software: master–detail lists, status-driven workflows, and drill-down KPIs. It does not copy any proprietary visual design.
 
@@ -43,6 +44,8 @@ mobile/src/theme/primitives.ts       mobile/src/theme/tokens/*.ts        theme.c
 | Spacing | `theme.spacing.*` | `theme.spacing.md` |
 | Radius | `theme.radius.*` | `theme.radius.lg` |
 | Elevation | `theme.elevation.*` | `theme.elevation.level1` |
+| Glass and gradients | `theme.glass`, `theme.hero`, `theme.backdrop` | `theme.glass.fill.regular` (§11) |
+| Chart series | `theme.chart` | `theme.chart[0]` (§3.5) |
 | Icon sizes | `theme.iconSize.*` | `theme.iconSize.md` |
 | Motion | `theme.motion.*` | `theme.motion.duration.fast` |
 | Layout | `theme.layout.*` | `theme.layout.screenGutter`, breakpoint helpers |
@@ -88,21 +91,15 @@ const useStyles = createStyles(theme => ({
 
 `createStyles` returns a `useStyles` hook rather than a static object. That way, switching theme, branding, or font scale re-renders the styles. This refines the example in Rule §17.
 
-### Planned Files (each under the line limits)
+### Files
 
 `mobile/src/theme/`:
 
-- `primitives.ts`
-- `tokens/light.ts`, `tokens/dark.ts`
-- `typography.ts`
-- `spacing.ts`
-- `elevation.ts`
-- `motion.ts`
-- `branding.ts`
-- `ThemeProvider.tsx`
-- `useTheme.ts`
-- `createStyles.ts`
-- `index.ts`
+- `primitives.ts`, `tokens/light.ts`, `tokens/dark.ts`
+- `fonts.ts`, `typography.ts`
+- `spacing.ts` (spacing, radius, icon sizes, layout), `elevation.ts`, `glass.ts`, `motion.ts`
+- `contrast.ts`, `branding.ts`, `createTheme.ts`
+- `ThemeProvider.tsx`, `ThemePreview.tsx`, `useTheme.ts`, `useBreakpoint.ts`, `createStyles.ts`
 
 ---
 
@@ -113,57 +110,61 @@ const useStyles = createStyles(theme => ({
 - **Body text:** 4.5:1
 - **Large text and essential UI** (icons, borders of inputs, focus rings): 3:1
 
-The ratios noted below are design estimates. **Verify every pair with a contrast checker during implementation**, and adjust the primitive if a pair fails. *As built (P1-17):* `mobile/src/theme/tests/contrast.test.ts` checks every pair. Three failed and were adjusted: light `borderStrong` to `#788799`, dark `borderStrong` to `#61789A`, and `green700` to `#147A3A` (D-077).
+`mobile/src/theme/tests/contrast.test.ts` checks every pair, including text on the backdrop and on the overview card's gradient, with the default brand and with two others. When a new color fails, adjust the primitive, not the test.
 
 ### 3.1 Primitive Palette
 
+`mobile/src/theme/primitives.ts` is the list. Cool slates carry the surfaces, a vivid blue is the brand, and an indigo stands beside it.
+
+- **Two steps for each status color.** The `…700` step carries text; the vivid `…500` step fills shapes, such as dots, bars, and icons. Emerald `#10B981` or amber `#F59E0B` as text would miss 4.5:1 on white.
+- **The inks** (`ink950` to `ink50`) are the dark theme's surfaces and texts. Each surface is a little lighter than the one under it.
+
 | Name | Hex | Name | Hex |
 |---|---|---|---|
-| `blue700` | `#174A8C` | `neutral0` | `#FFFFFF` |
-| `blue600` *(brand primary placeholder)* | `#1E5AA8` | `neutral25` | `#F5F7FA` |
-| `blue300` | `#6EA8F5` | `neutral50` | `#EEF2F6` |
-| `blue50` | `#E6EEF9` | `neutral100` | `#D9E0E8` |
-| `teal700` *(brand secondary placeholder)* | `#0F766E` | `neutral200` | `#B8C2CE` |
-| `teal300` | `#2DD4BF` | `neutral400` | `#94A3B8` |
-| `green700` | `#147A3A` *(was `#15803D`)* | `neutral500` | `#64748B` |
-| `amber700` | `#B45309` | `neutral600` | `#475569` |
-| `red700` | `#B91C1C` | `neutral800` | `#1E293B` |
-| `sky700` | `#0369A1` | `neutral900` | `#0F172A` |
-| `violet600` | `#7C3AED` | `ink950` | `#0B1220` |
+| `blue600` *(brand primary placeholder)* | `#2563EB` | `neutral0` | `#FFFFFF` |
+| `blue500` | `#3B82F6` | `neutral25` | `#F4F7FB` |
+| `blue400` | `#60A5FA` | `neutral50` | `#EAF0F7` |
+| `indigo500` *(brand secondary placeholder)* | `#6366F1` | `neutral100` | `#DDE5EF` |
+| `emerald700` / `emerald500` | `#047857` / `#10B981` | `neutral600` | `#56647A` |
+| `amber700` / `amber500` | `#A84B08` / `#F59E0B` | `neutral900` | `#0F172A` |
+| `red700` / `red500` | `#C81E1E` / `#EF4444` | `ink950` | `#080D17` |
+| `sky700` / `sky500` | `#0369A1` / `#0EA5E9` | `ink900` | `#111827` |
 
 ### 3.2 Semantic Tokens
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `background` | `#F5F7FA` | `#0B1220` | Screen background |
-| `surface` | `#FFFFFF` | `#111A2B` | Cards, list containers |
-| `surfaceElevated` | `#FFFFFF` + shadow | `#172338` | Sheets, modals, sticky bars |
-| `surfaceMuted` | `#EEF2F6` | `#1C2A40` | Input fills, segmented backgrounds, skeletons |
-| `border` | `#D9E0E8` | `#2A3A52` | Dividers, card outlines |
-| `borderStrong` | `#788799` *(was `#B8C2CE`)* | `#61789A` *(was `#3B4E6B`)* | Input borders (3:1 against every surface) |
-| `textPrimary` | `#0F172A` | `#E8EDF4` | Main text |
-| `textSecondary` | `#475569` | `#A9B6C8` | Supporting text, captions |
-| `textDisabled` | `#94A3B8` | `#5F6F86` | Disabled text. WCAG exempts it, but pair it with a disabled affordance. |
-| `textInverse` | `#FFFFFF` | `#0B1220` | Text on filled primary or inverse surfaces |
-| `primary` | `#1E5AA8` | `#6EA8F5` | Primary actions, links, active tab |
-| `onPrimary` | `#FFFFFF` | `#0B1220` | Text and icons on `primary` |
-| `primaryMuted` | `#E6EEF9` | `#16304F` | Selected rows, active chips |
-| `secondary` | `#0F766E` | `#2DD4BF` | Accent highlights, the `posted` tone |
-| `focusRing` | `#1E5AA8` | `#6EA8F5` | Focus indicator (3:1 minimum) |
-| `overlay` | `rgba(15,23,42,0.48)` | `rgba(0,0,0,0.6)` | Scrim behind modals and sheets |
+| `background` | `#F4F7FB` | `#080D17` | Under every screen, with the backdrop's light over it (§11) |
+| `surface` | `#FFFFFF` | `#111827` | Cards, list rows |
+| `surfaceElevated` | `#FFFFFF` + shadow | `#151E2F` | Sheets |
+| `surfaceMuted` | `#EAF0F7` | `#1C2739` | Input fills, skeletons |
+| `track` | `#DDE5EF` | `#1C2739` | What a moving part runs in: the tabs' track, a step bar, the line of a timeline |
+| `thumb` | `#FFFFFF` | `#2B3951` | The chosen part of a track |
+| `border` | `#DDE5EF` | `#26334A` | Dividers, card outlines |
+| `borderStrong` | `#7B899E` | `#667892` | Input borders (3:1 against every surface) |
+| `textPrimary` | `#0F172A` | `#F8FAFC` | Main text |
+| `textSecondary` | `#56647A` | `#94A3B8` | Supporting text, captions |
+| `textDisabled` | `#94A3B8` | `#5B6B83` | Disabled text. WCAG exempts it, but pair it with a disabled affordance. |
+| `textInverse` | `#FFFFFF` | `#080D17` | Text on inverse surfaces |
+| `primary` | `#2563EB` | `#60A5FA` | Primary actions, links, the chosen destination |
+| `onPrimary` | `#FFFFFF` | `#080D17` | Text and icons on `primary` |
+| `primaryMuted` | `#EDF3FF` | `#22374D` | Chosen rows |
+| `secondary` | `#6366F1` | `#818CF8` | The brand's second color, in gradients |
+| `focusRing` | `#2563EB` | `#60A5FA` | Focus indicator (3:1 minimum) |
+| `overlay` | `rgba(15,23,42,0.42)` | `rgba(2,6,14,0.66)` | Scrim behind sheets |
 
 ### 3.3 Semantic Status Tones
 
-| Tone | Light fg / bg | Dark fg / bg |
+| Tone | Light fg / bg / solid | Dark fg / bg / solid |
 |---|---|---|
-| `neutral` | `#475569` / `#EEF2F6` | `#A9B6C8` / `#1C2A40` |
-| `info` | `#0369A1` / `#E6F2FA` | `#38BDF8` / `#0E2C40` |
-| `success` | `#147A3A` / `#E8F5EC` | `#4ADE80` / `#12301F` |
-| `warning` | `#B45309` / `#FDF3E3` | `#FBBF24` / `#3A2A0E` |
-| `danger` | `#B91C1C` / `#FCEBEB` | `#F87171` / `#3B1616` |
-| `accent` | `#0F766E` / `#E3F4F2` | `#2DD4BF` / `#0F2E2B` |
+| `neutral` | `#4B5A70` / `#EAF0F7` / `#94A3B8` | `#94A3B8` / `#1C2739` / `#667892` |
+| `info` | `#0369A1` / `#E5F3FC` / `#0EA5E9` | `#38BDF8` / `#0D2A3D` / `#38BDF8` |
+| `success` | `#047857` / `#E6F7F0` / `#10B981` | `#34D399` / `#0D2B24` / `#34D399` |
+| `warning` | `#A84B08` / `#FEF4E2` / `#F59E0B` | `#FBBF24` / `#33260D` / `#FBBF24` |
+| `danger` | `#C81E1E` / `#FDECEC` / `#EF4444` | `#F87171` / `#371A20` / `#F87171` |
+| `accent` | `#4F46E5` / `#EDEEFE` / `#6366F1` | `#A5B4FC` / `#20244A` / `#818CF8` |
 
-Text in a tone always uses its `fg` color on its own `bg`, or on `surface`.
+Text in a tone always uses its `fg` color on its own `bg`, or on `surface`. `solid` fills shapes only: dots and the parts of a bar.
 
 ### 3.4 ERP Status Mapping
 
@@ -195,8 +196,12 @@ The status catalogue itself comes from the backend (Rule §4). Each status maps 
 
 | Series | 1 | 2 | 3 | 4 | 5 | 6 |
 |---|---|---|---|---|---|---|
-| Light | `#1E5AA8` | `#0F766E` | `#B45309` | `#7C3AED` | `#BE185D` | `#4D7C0F` |
-| Dark | `#6EA8F5` | `#2DD4BF` | `#FBBF24` | `#A78BFA` | `#F472B6` | `#A3E635` |
+| Light | `#2563EB` | `#0D9488` | `#A84B08` | `#7C3AED` | `#DB2777` | `#4D7C0F` |
+| Dark | `#3B82F6` | `#14A394` | `#CA7A12` | `#9163F2` | `#E64C93` | `#6B9E16` |
+
+- Series take the colors in this order, and keep them when a filter hides another series.
+- Each mode has steps of its own: the light ones are too dark on an ink surface.
+- The parts of a whole that are statuses, such as present and absent, take the status tones instead (§3.3), each with its name and count beside it.
 
 ---
 
@@ -204,12 +209,11 @@ The status catalogue itself comes from the backend (Rule §4). Each status maps 
 
 ### Typefaces
 
-- **IBM Plex Sans** for Latin text and **IBM Plex Sans Arabic** for Arabic.
+- **Inter** for Latin text and **IBM Plex Sans Arabic** for Arabic (D-114).
 - Both are licensed under the SIL Open Font License, so they are free for commercial use.
-- They share a design family, so mixed Arabic and English screens look consistent.
-- They are loaded through `expo-font` using the `@expo-google-fonts/ibm-plex-sans` and `@expo-google-fonts/ibm-plex-sans-arabic` packages (justified in D-077). Each weight is its own font family.
+- They are loaded through `expo-font` using the `@expo-google-fonts/inter` and `@expo-google-fonts/ibm-plex-sans-arabic` packages. Each weight is its own font family.
 - Load only the weights 400, 500, 600, and 700.
-- The active font family follows the UI language. Embedded Latin strings in Arabic text render with Plex Sans through fallback.
+- The active font family follows the UI language. Embedded Latin strings in Arabic text render with the Arabic font's own Latin letters.
 
 ### Type Scale
 
@@ -217,25 +221,30 @@ Sizes are in pt. Line heights are given for Latin and for Arabic, since Arabic n
 
 | Token | Size | Line height (EN) | Line height (AR) | Weight | Use |
 |---|---|---|---|---|---|
-| `display` | 32 | 40 | 48 | 700 | Rare: hero KPI numbers |
-| `headline` | 24 | 32 | 38 | 600 | Screen titles (large header) |
+| `metricLarge` | 36 | 44 | 52 | 700 | The one figure of a screen, in digits of one width |
+| `metric` | 26 | 32 | 38 | 700 | A card's figure, in digits of one width |
+| `display` | 32 | 40 | 48 | 700 | Rare |
+| `headline` | 26 | 32 | 40 | 700 | The large title of a tab, and of a record |
 | `title` | 20 | 28 | 32 | 600 | Section titles, sheet titles |
-| `subtitle` | 17 | 24 | 28 | 600 | Card titles, list group headers |
+| `subtitle` | 17 | 24 | 28 | 600 | Card titles, a pushed screen's title |
 | `body` | 15 | 22 | 26 | 400 | Default text |
-| `bodyStrong` | 15 | 22 | 26 | 600 | Emphasis, primary row text |
-| `label` | 14 | 20 | 24 | 500 | Buttons, form labels, chips |
+| `bodyStrong` | 15 | 22 | 26 | 600 | Emphasis, primary row text, buttons |
+| `label` | 14 | 20 | 24 | 500 | Form labels, chips |
 | `caption` | 12 | 16 | 20 | 400 | Helper text, timestamps, metadata |
-| `micro` | 11 | 16 | 18 | 600 | Badges, tab labels |
+| `micro` | 11 | 16 | 18 | 600 | Badges, the navigation's names |
+
+Titles and figures are set a little tighter in Latin. Arabic letters join, so they are never spaced.
 
 ### Rules
 
 - **Case:** never apply uppercase transforms. Arabic has no letter case, and capitals hurt readability. Headings use sentence case in English.
-- **Amounts:** monetary amounts and quantities use `fontVariant: ['tabular-nums']` so columns align. Confirm in Phase 1 that the font supports `tnum`.
+- **Amounts:** monetary amounts and quantities use `fontVariant: ['tabular-nums']` so columns align.
 - **Currency position:** amounts sit at the end edge of table rows.
 - **Font scaling:**
   - `allowFontScaling` stays on.
   - The default `maxFontSizeMultiplier` is 1.6.
-  - Dense chrome (tab labels, badges) uses 1.3.
+  - Dense chrome (the navigation's names, badges) uses 1.3.
+  - `layout.maxFontScale.fixed` (1) is only for a large title that shares its line with another, as in Activity. It is larger than any other text already.
   - Layouts must reflow, wrapping or stacking rather than truncating, at 1.6×.
 - **Truncation:**
   - Truncate only identifiers in rows, with `numberOfLines` and an accessible full label.
@@ -259,12 +268,13 @@ Sizes are in pt. Line heights are given for Latin and for Arabic, since Arabic n
 
 | Token | Value | Use |
 |---|---|---|
-| `none` | 0 | Full-bleed lists |
-| `sm` | 4 | Badges, chips (compact) |
-| `md` | 8 | Inputs, buttons |
-| `lg` | 12 | Cards |
-| `xl` | 16 | Bottom sheets (top corners), modals |
-| `pill` | 999 | StatusBadge, filter chips, avatars |
+| `none` | 0 | Bars from edge to edge |
+| `sm` | 8 | Icon tiles, skeletons |
+| `md` | 14 | Inputs, buttons, the chosen tab |
+| `lg` | 20 | Cards, list rows |
+| `xl` | 24 | Action bars, toasts, and the card at the top of a screen |
+| `xxl` | 32 | The navigation, sheets |
+| `pill` | 999 | Badges, chips, avatars, round buttons |
 
 ### Border Width
 
@@ -273,33 +283,38 @@ Sizes are in pt. Line heights are given for Latin and for Arabic, since Arabic n
 | `layout.borderWidth.thin` | 1 | Inputs, outlined buttons, cards |
 | `layout.borderWidth.focus` | 2 | An invalid field, and the focus ring (`colors.focusRing`) of a focused field |
 
-### Row Height and Opacity
+### Sizes and Opacity
 
 | Token | Value | Use |
 |---|---|---|
 | `layout.rowHeight.default` | 56 | A one-line list row, and a setting with a switch |
 | `layout.rowHeight.twoLine` | 72 | A row with a subtitle |
 | `layout.rowHeight.compact` | 44 | Dense tables: ledger lines, stock moves |
-| `layout.opacity.pressed` | 0.8 | A pressed button |
+| `layout.controlHeight` | 50 | Inputs and buttons. Every target is at least `layout.minTouchTarget` (44). |
+| `layout.navBar` | 66 high, 16 from the edges, 520 wide at most | The floating navigation (§10) |
+| `layout.fab` | 54 | The button that floats over a list |
+| `layout.pressedScale` | 0.97 | A pressed button or card (§12) |
+| `layout.opacity.pressed` | 0.8 | Pressed, where nothing can give way, such as a link in text |
 | `layout.opacity.disabled` | 0.5 | A disabled button or field |
 
 ### Elevation
 
 | Level | Use | iOS shadow (color `#0F172A`) | Android `elevation` |
 |---|---|---|---|
-| `level0` | Flat content | none | 0 |
-| `level1` | Cards | opacity 0.06, radius 3, offset (0, 1) | 1 |
-| `level2` | Sticky headers and action bars | opacity 0.08, radius 8, offset (0, 2) | 3 |
-| `level3` | Bottom sheets, modals | opacity 0.12, radius 16, offset (0, 6) | 8 |
-| `level4` | Toasts, FAB | opacity 0.16, radius 24, offset (0, 8) | 12 |
+| `level0` | Flat content, the rows of a list | none | 0 |
+| `level1` | Cards | opacity 0.05, radius 14, offset (0, 4) | 1 |
+| `level2` | The card of a record's name, the navigation's button | opacity 0.08, radius 20, offset (0, 8) | 3 |
+| `level3` | The overview card | opacity 0.12, radius 28, offset (0, 12) | 8 |
+| `level4` | Reserved | opacity 0.16, radius 36, offset (0, 16) | 12 |
 
-Shadows barely show in dark mode. There, show elevation with the `surfaceElevated` color step plus a `border`.
+What floats on glass takes `glass.shadow` instead, which isn't drawn under the surface itself (§11). Shadows barely show in dark mode. There, show elevation with the `surfaceElevated` color step plus a `border`.
 
 ### Icons
 
-- **Set:** **MaterialCommunityIcons** from `@expo/vector-icons`, which ships with the Expo SDK. The app lists it, and `expo-asset`, which loads its font, as direct dependencies (D-080). It is broad and includes engineering and industrial glyphs: `chip`, `gauge`, `pipe-valve`, `server-network`, `transmission-tower`, `hard-hat`, `flash`, `water-pump`, `factory`.
+- **Where:** the icon of a row or a card stands on an `IconTile`, a soft square in the tone of its kind. A module's color is that of its category (`config/categoryTones.ts`), so it is found by its place and not only by its name.
+- **Set:** **MaterialCommunityIcons** from `@expo/vector-icons`, which ships with the Expo SDK. The app lists it, and `expo-asset`, which loads its font, as direct dependencies (D-080). It is broad and includes engineering and industrial glyphs: `chip`, `gauge`, `pipe-valve`, `server-network`, `transmission-tower`, `hard-hat`, `flash`, `water-pump`, `factory`. Lucide was suggested for the redesign and has no such glyphs (D-114).
 - **Wrapper:** all icons render through `AppIcon`. It applies sizes and colors from tokens and mirrors directional icons automatically.
-- **Allowlist:** `AppIcon` takes only the names in `APP_ICONS` (`src/components/AppIcon.tsx`). A screen that needs another glyph adds it there, so the set in use stays visible. An icon beside its text is hidden from screen readers.
+- **Allowlist:** `AppIcon` takes only the names in `APP_ICONS` (`src/constants/icons.ts`). A screen that needs another glyph adds it there, so the set in use stays visible. An icon beside its text is hidden from screen readers.
 - **In accessible rows:** an icon is a character of the icon font, and iOS reads every character inside an accessible row or button into its name. A pressable row or tile that contains icons therefore gets an explicit `accessibilityLabel` (`ListItem` builds one).
 
 | Token | `xs` | `sm` | `md` | `lg` | `xl` | `xxl` | `emptyState` |
@@ -330,10 +345,15 @@ Shadows barely show in dark mode. There, show elevation with the `surfaceElevate
 | Token | Duration | Use |
 |---|---|---|
 | `instant` | 0 ms | Reduced-motion replacement |
-| `fast` | 120 ms | Press feedback, toggles, chip selection |
-| `normal` | 200 ms | Expand and collapse, tab content fade |
-| `slow` | 300 ms | Bottom sheet and modal enter |
-| `deliberate` | 400 ms | Maximum. Only for full-screen transitions. |
+| `fast` | 150 ms | Press feedback, focus, chips |
+| `normal` | 220 ms | Content that comes and goes |
+| `slow` | 300 ms | Sheets |
+| `deliberate` | 400 ms | Maximum |
+
+| Spring | Use |
+|---|---|
+| `gentle` | What travels: a sheet, the mark behind the chosen tab |
+| `snappy` | What answers a finger: a button, the plus that turns |
 
 **Easing:**
 
@@ -343,15 +363,15 @@ Shadows barely show in dark mode. There, show elevation with the `surfaceElevate
 | Decelerate | `(0, 0, 0, 1)` | Elements entering |
 | Accelerate | `(0.3, 0, 1, 1)` | Elements exiting |
 
-**Reduced motion:** when the OS setting is on (Reanimated `useReducedMotion`), replace every translate or scale animation with an opacity fade of at most `fast`, or no animation at all. Never use looping animations, except spinners on loading indicators.
+How they are used, and reduced motion: §12.
 
 ### Breakpoints (window width in dp)
 
 | Breakpoint | Width | Layout |
 |---|---|---|
-| `phone` | under 600 | Single column. Bottom tabs. Lists push detail screens. Dashboard grid has 1 column, or 2 for small KPI cards. |
-| `tablet` | 600–899 | Master–detail for lists. Dashboard grid has 2–3 columns. Forms have a maximum width of 640. |
-| `largeTablet` | 900 and above | Master–detail. Dashboard grid has 3–4 columns. A navigation rail could be considered (open question). |
+| `phone` | under 600 | Single column. Lists push detail screens. Home's grid has 2 columns; a wide card takes both. |
+| `tablet` | 600–899 | Home's grid has more columns (`BENTO_COLUMNS`). Forms have a maximum width of 640. Master–detail for lists is planned. |
+| `largeTablet` | 900 and above | As `tablet`, with another step of columns. A navigation rail could be considered (open question). |
 
 Layout code reads breakpoints only through a `useBreakpoint()` hook. Width numbers never appear in screen files.
 
@@ -366,10 +386,11 @@ Layout code reads breakpoints only through a `useBreakpoint()` hook. Width numbe
 |---|---|
 | `brand.primary` | Hex color. Must reach 4.5:1 against `onPrimary`, and against `surface` when used as link text. |
 | `brand.secondary` | Hex color. Must reach 3:1 against `surface`. |
-| `logo_light_url`, `logo_dark_url` | Presigned image URLs. The aspect ratio is constrained in `ScreenHeader` and the login screen. |
+| `logo_light_url`, `logo_dark_url` | Presigned image URLs. The aspect ratio is constrained where they show. |
 
 - **Contrast check:** the client recalculates contrast for each theme. If a brand color fails, it **automatically falls back to the default token**, logs the issue (without user data), and stays usable.
 - **Dark theme:** the client derives a lighter tint of the brand primary that reaches 4.5:1 against the dark `surface`. `onPrimary` is then chosen, black or white, by contrast.
+- **Gradients:** the backdrop and the overview card take the brand's colors too. They are darkened or thinned until text reads on them, whatever the brand (`theme/glass.ts`).
 - **What branding cannot change:** status tones, semantic colors (success, warning, danger, info), typography, and spacing.
 
 ---
@@ -414,10 +435,12 @@ Layout code reads breakpoints only through a `useBreakpoint()` hook. Width numbe
 | Focus order | Matches the visual reading order in both directions. Sheets and modals trap focus and return it to the element that opened them. |
 | Contrast | WCAG AA (§3). The focus ring is at least 3:1. |
 | Font scaling | Supported up to the §4 multipliers without lost content. |
-| Reduced motion | §5 rule. |
+| Reduced motion | §12. |
+| Reduced transparency | Glass becomes a solid surface (§11). |
+| Swipes and drags | Always a shortcut: the same action is there as a button or an accessibility action. |
 | Status | Never shown by color alone: always a tone plus a text label plus an icon. Charts use labels, markers, or patterns. |
 | Announcements | Toasts and async results are announced (`AccessibilityInfo.announceForAccessibility`). Form errors are linked to their fields and announced on submit. |
-| Charts | Each chart provides a text summary (`accessibilityLabel`) and can be opened as a data list. |
+| Charts | Each mark that can be pressed is read out with its whole figure. Decorative charts are hidden from screen readers, because the text beside them says the same. |
 
 ---
 
@@ -428,16 +451,24 @@ Names refer to the Rule §3 catalogue. Components are built on demand (D-002).
 ### Screen Anatomy
 
 ```text
-ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContainer)
-├─ ScreenHeader      title, back (start edge), up to 2 end-edge icon actions + overflow menu
-├─ ConnectionBanner  shown when offline, or with changes that haven't been sent
-├─ content           SectionHeader + cards / DataList / forms
-└─ sticky action bar primary action (forms, detail screens)
+ScreenContainer    backdrop, safe areas, gutter, keyboard
+├─ GlassHeader     clear at the start of the content, glass once something scrolls under it
+│  ├─ ScreenHeader      a pushed screen: back (start edge), the title in the middle
+│  └─ TabHeader         a tab: its large title, then the search and the account
+├─ ConnectionBanner when offline, or with changes that haven't been sent
+├─ content          SectionHeader + cards / DataList / forms, scrolling under the glass
+├─ floating         a FloatingActionButton with its words: "New employee"
+└─ footer           an ActionBar (forms, detail screens)
 ```
+
+- **The app draws its own header**, on both platforms (D-117). From a link, with no screen before it, "back" goes Home.
+- **A record's detail screen starts with its name** on a card (`IdentityHeader`). The header shows the name only once that card has scrolled away (`named`).
 
 ### Cards
 
 - **AppCard:** `surface` background, radius `lg`, padding `lg`, `level1` elevation in light mode or a border in dark mode.
+- **HeroCard:** the brand's gradient, at most one on a screen: Home's overview, and the account on Profile.
+- **BentoGrid:** cards of two sizes in rows of equal height, without holes: Home, the modules, and the quick actions.
 - **Domain cards** (ProjectCard, InvoiceCard, …) follow one layout:
   - title row: primary identifier and StatusBadge
   - 1–3 metadata lines (`caption`)
@@ -457,11 +488,17 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
   - primary text, secondary text
   - trailing value or status at the end edge
   - a chevron at the end edge, mirrored in RTL
+- **One card per record** (`ListCard`): a hairline and no shadow, which many rows would pay for. Rows that belong together, such as settings, share one surface (`ListGroup`). In a sheet, which is a surface already, rows have lines between them (`plain`).
+- **What leads a row:** a person's initials, or the icon of the list's kind of record, which the list gives once.
+- **Amounts** stand in a column at the end edge, in digits of one width, with the side (debit or credit) over them.
 - **Lists** are virtualized and paginated on the server (Rule §20), using `DataList`, which also pulls to refresh and loads the next page at the end (D-081).
+- **Swiping** a row finds one quick and harmless action, such as "Mark as read" (`ListItem`'s `swipe`). Nothing that needs a second thought is behind a swipe.
 - **Option lists** (in a `SelectField`'s sheet) mark the chosen row with a check instead of a chevron.
 
 ### Forms
 
+- **Fields** have a filled surface and a ring that fades in with the focus. Switches, checkboxes, and radio buttons stand on the same surface (`FieldSurface`), so a form has one edge.
+- **Passwords** can be shown while they are typed (`SecretTextInput`).
 - **Labels:**
   - Labels sit **above** the field, not floating, which is clearer in Arabic and at large font sizes.
   - Required fields show `*`, with the accessible label "required".
@@ -490,7 +527,7 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 | Tertiary | Text only, `primary` | Low-emphasis actions such as "Clear filters" |
 | Destructive | Filled `danger` inside a ConfirmationDialog. Outlined `danger` elsewhere. | Delete, reject, cancel request |
 
-- **Sizes:** `sm` 36pt (with hitSlop to reach 44), `md` 44pt (the default), `lg` 52pt.
+- **Size:** one, 50pt high (`layout.controlHeight`). It grows with large text.
 - **Labels:** buttons use verbs ("Submit request", not "OK").
 - **Order:** in a row, the primary button sits at the end edge, so it flips automatically in RTL.
 
@@ -504,17 +541,17 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 
 | Component | When | Content |
 |---|---|---|
-| `LoadingState` / `ListSkeleton` | Initial load | Skeletons mirror the final layout. Show them only after a 300 ms delay to avoid flicker. Spinners are only for short actions and app bootstrap. |
+| `LoadingState` / `ListSkeleton` | Initial load | Skeletons mirror the final layout, with one band of light passing over all of them. Show them only after a 300 ms delay to avoid flicker. Spinners are only for short actions and app bootstrap. |
 | `EmptyState` | No data | Icon (64), title, description, and an optional permission-aware action. Variants: *nothing yet*, *no results for these filters* (action: clear filters). Permission denied and offline have their own states (`AccessDeniedState`, `OfflineState`). |
 | `ConnectionBanner` | The device is offline, or changes made on it haven't arrived | A warning strip at the top of every screen (`ScreenContainer`): what is shown may be out of date, or how many changes wait or weren't accepted. With changes, it opens the list of them (D-105). |
 | `ErrorState` | Request failed | A translated message (mapped from the error code), a Retry button, and a small LTR-isolated "Reference: {requestId}" for support. Never fake data (Rule §19). |
-| `AppToast` (`useToast`) | An operation succeeded | Non-blocking, at the top of the screen, clear of the tab bar and the keyboard, for 3.5 s. Announced to screen readers. Never used for errors that need action. Undo comes with the first action that can be undone. |
+| `AppToast` (`useToast`) | An operation succeeded | Non-blocking, at the top of the screen, clear of the tab bar and the keyboard, for 3.5 s. Announced to screen readers, with a short vibration. Never used for errors that need action. Undo comes with the first action that can be undone. |
 
 ### Overlays: When to Use Which
 
 | Component | Use for | Do not use for |
 |---|---|---|
-| `BottomSheet` | Pickers, filters (`FilterSheet`), action lists, short forms (up to 3 fields) | Long forms, critical confirmations |
+| `BottomSheet` (drag it down to close) | Pickers, filters (`FilterSheet`), action lists, short forms (up to 3 fields) | Long forms, critical confirmations |
 | `AppModal` | Focused isolated tasks: signature capture, image or document preview, scanner | Standard create and edit flows (push a screen instead) |
 | `ConfirmationDialog` (`useConfirm`, the platform's alert) | Destructive or irreversible actions (delete, reject, post, cancel). States the consequence and has a verb-labelled destructive button. | Success messages, information |
 
@@ -522,7 +559,8 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
 
 - **SearchBar:** debounced at 300 ms, searching on the server, with a clear button.
 - **FilterBar:** a scrollable row of chips. *As built (P2-10):* one filter with "All" first, such as a status. The "Filters" button with a count badge that opens a `FilterSheet` comes with the first list that has several.
-- **SortSelector:** opens in a sheet. The current sort is shown in the bar.
+- **ListSummary:** the line between the filters and the rows. At its start, how many records there are, where the API counts them; at its end, the order.
+- **SortButton:** shows the current order and opens the others in a sheet. It offers only what the API allows for that list, and its first choice is the API's own order (D-118).
 - Filters and sorting are reflected in the query key (TanStack Query) and run on the server.
 
 ### KPI and Stat Cards
@@ -534,50 +572,110 @@ ScreenContainer (SafeAreaContainer + background + optional KeyboardAwareContaine
   - the change versus the comparison period, shown as an arrow, a sign, and a tone
 - **Missing data:** a value that isn't available shows "—" with an explanation. It never shows a false zero.
 - **Drill-down:** tapping a card drills into the underlying records, if the user has permission (requirements §8).
-- **Size:** `KPICard` (compact) and `StatCard` (with a sparkline) share one token set. Each is under 150 lines.
+- **Size:** a `KPICard` is half of a phone's width. One thing may stand under its figure: a `MeterBar`, `MiniBars`, or a badge. It is read out as one.
 
 ### Charts
 
-- Charts are wrapped in a `ChartContainer` that provides the title, period, and loading, empty, and error states, plus the accessible summary.
-- Use the categorical palette (§3.5) with **a maximum of 6 series**. Group anything beyond that into "Other".
-- **Axes** are always labelled with units and currency codes. Large numbers use localized abbreviations ("K/M" in English, "ألف/مليون" in Arabic).
-- **Never encode meaning in color alone:** use direct labels or a legend plus markers or dash patterns.
-- **RTL:** time axes run left to right in both languages, matching financial reports and exported PDFs. Titles, legends, and labels follow the layout direction. *(Proposed decision. The owner may prefer mirrored charts.)*
-- The charting library is still to be decided (DECISIONS.md, open technical decisions).
+- **Only the API's own figures** are drawn (Rule §19). A screen without figures over time has no chart: there is no sample data, and no trend is made up from one value.
+
+| Component | For | Rules |
+|---|---|---|
+| `BarChart` | One figure over time, such as the hours of each day | Thin bars with round tops on a baseline, few grid lines. Pressing a bar shows its own figure over the chart. |
+| `SegmentedBar` | One whole in its parts, such as where a team stands today | At most six parts in a fixed order. Each has its name and count under the bar. |
+| `ProgressRing`, `MeterBar` | A share of a limit, such as the leave that is left | Decorative: the figure stands beside it. |
+| `MiniBars` | The shape of a few figures on a `KPICard` | Decorative, without axes. |
+| `TrendText` | A figure against the period before | Only with data for both periods. It says the direction, not whether that is good. |
+
+- **Series:** use the categorical palette (§3.5) with **a maximum of 6**. Group anything beyond that into "Other".
+- **One axis.** Two measures of different scales are two charts.
+- **Text** takes the text tokens, never a series' color.
+- **A value that isn't known** is a gap, never a zero.
+- **Today isn't over:** hours at work are shown until yesterday.
+- **Never encode meaning in color alone:** use direct labels or a legend.
+- **RTL:** time runs left to right in both languages, matching financial reports and exported PDFs. Titles, legends, and labels follow the layout direction. *(The owner may prefer mirrored charts, §13.)*
+- They are drawn with views and `react-native-svg`, without a charting library (D-118). Phase 10 looks at this again for the reports.
 
 ---
 
 ## 10. Navigation Patterns
 
-### Five Tabs (D-027)
+### The Floating Navigation (D-116)
 
-| Tab | Icon | Content | Badge |
+A glass pill with four destinations and, in the middle, the quick actions. It stays where it is while the content scrolls under it, and it leaves while the keyboard is up. Screens pushed above the tabs cover it.
+
+| Destination | Icon | Content | Badge |
 |---|---|---|---|
-| Home | `home-variant-outline` | The dashboard system: widgets chosen by permissions and preferences (Rule §4) | — |
-| Work | `view-grid-outline` | A **registry-driven module grid**, showing only modules that are enabled and permitted (Rule §15) | — |
-| Requests | `clipboard-text-outline` | My requests plus the unified approval inbox (requirements §20) | Count of pending approvals assigned to me |
-| Notifications | `bell-outline` | Notification history with deep links | Unread count |
-| More | `dots-horizontal` | Profile, employee services, documents, settings (language, theme, security, sessions), Administration (permission-gated), help and about, logout | — |
+| Home | `home-variant-outline` | The dashboard system: an overview card, then widgets chosen by permissions (Rule §4) | — |
+| Modules | `view-grid-outline` | Every module that the user can open, by category, administration included (Rule §15) | — |
+| **+** | `plus` | Quick actions: what the user may start from anywhere | — |
+| Activity | `bell-outline` | Notifications, and requests with the approval inbox (requirements §20), as two titles side by side | What waits in both |
+| Profile | `account-outline` | The account, the organization, settings (language, theme, security, sessions), about, and sign-out | — |
 
-- **Feature flags:** a tab whose module is off is hidden (Requests and Notifications). There are never placeholder screens. Home and More are always shown.
+- **Feature flags:** Activity shows the list whose module is on, and is hidden when both are off. There are never placeholder screens. Home and Profile are always shown.
+- **Quick actions** are an allowlist (`features/quick-actions/constants/quickActions.ts`). Each has the same permissions as the button on its own screen. Without any, there is no plus.
+- **The routes** are still the five of D-027, so links and notifications open what they did before.
 - **Badges:**
   - Show localized digits.
   - Cap at "99+".
   - Have an accessible label ("3 unread notifications").
   - Never show the content of confidential items.
 - **Headers and back navigation:**
-  - The native stack provides the headers. The back chevron sits at the start edge, so it is on the right in RTL.
+  - The native stack moves the screens, and the app draws the header (§9). The back chevron sits at the start edge, so it is on the right in RTL.
   - The swipe-back gesture comes from the start edge.
-  - Screen actions sit at the end edge: at most 2 icons, then an overflow menu.
+  - Screen actions sit at the end edge: at most 2 icons.
 - **Deep links:** notification and approval links go through the typed route registry. They open only allowlisted routes, and check permissions before showing anything.
 
 ---
 
-## 11. Open Design Questions (for the owner)
+## 11. Glass and Light
 
-- **EMS brand:** the official primary and secondary colors and the logo files (light and dark variants). The current colors are placeholders.
+**`GlassSurface` is the only component that draws glass.** It takes the best that the device does well (`useGlassKind`):
+
+| Kind | Where | How |
+|---|---|---|
+| Liquid Glass | iOS 26 and later | `expo-glass-effect` |
+| Blur | Older iOS; Android 12 and later, over a view it is told of | `expo-blur` |
+| Solid | Older Android, or when the user asked for less transparency | The surface at 97% |
+
+Over each lies a layer of the surface's own color (`glass.fill`: `subtle`, `regular`, `strong`), so text on it reads whatever moves behind it, then a highlight from the top and a thin light edge.
+
+**Where it is used**
+
+- The floating navigation, headers once something scrolls under them, sheets (pickers, filters, the order of a list, the quick actions), and toasts.
+- **Not** under figures, forms, lists, or an action bar. They stand on solid surfaces. The button that floats over a list takes the overview card's gradient, so it is found at once.
+- **Few at a time.** Each live blur costs a pass over the screen in every frame, so a screen has at most its header and the navigation, with a sheet or a toast over them. Glass over something still is drawn without a blur (`live={false}`).
+- **Bars from edge to edge** (`bar`) are a plain blur with a line under them, on iOS 26 too. Liquid Glass is for shapes that float.
+
+**The backdrop** is the light behind every screen: the brand's colors at the top, gone by the middle (`theme.backdrop`). It is one background image, not a view of its own.
+
+**The overview card** (`theme.hero`) is a gradient from the brand's first color to its second, darkened until white text reads on it.
+
+---
+
+## 12. Motion and Touch
+
+Animations run with Reanimated and gestures with Gesture Handler, off the JavaScript thread. Durations and springs: §5.
+
+| What | How |
+|---|---|
+| A button, a card, or a tile under the finger | It gives a little and springs back (`PressableScale`). List rows shade instead: there are many. |
+| Another tab or view | The mark slides to it (`useSlidingPill`), in the reading direction |
+| A sheet | Springs up, follows the finger, and closes when it is pulled far enough (`useSheetDrag`) |
+| The header | Turns to glass as the content scrolls |
+| Charts | Grow from the baseline once |
+| Loading | One band of light over all skeletons |
+
+- **Reduced motion:** when the device asks for it, nothing travels. Reanimated puts each value at its end at once, sheets open in place, and skeletons stand still.
+- **Nothing loops** except loading.
+- **Vibration** (`haptics`) answers three things: a choice that moved (`select`), something that opened (`open`), and what is done (`success`). The device's own setting applies. Errors don't vibrate.
+
+---
+
+## 13. Open Design Questions (for the owner)
+
+- **EMS brand:** the official primary and secondary colors and the logo files (light and dark variants). The current colors are placeholders. The app's icon and its splash screen are still Expo's template artwork.
 - **Digits in the Arabic interface:** Western (0–9) or Arabic-Indic (٠–٩). Should this be an organization-level default, a per-user setting, or both?
-- **Brand font:** is there a mandated EMS brand font? If not, IBM Plex Sans and IBM Plex Sans Arabic are proposed.
+- **Brand font:** is there a mandated EMS brand font? If not, Inter and IBM Plex Sans Arabic stay.
 - **Tablets:** how high a priority is tablet support? This decides when the master–detail layouts and the large-tablet navigation rail are built.
 - **Charts in Arabic:** should charts mirror in RTL, or keep left-to-right time axes as proposed?
 - **Currency display:** is the ISO code (EGP) acceptable everywhere, or should the local symbol (ج.م) be used in Arabic customer-facing screens?

@@ -12,6 +12,8 @@
 
 **Phase 3 (HR and Employee Services) is built and waits for the owner's sign-off** ([gate report](gates/PHASE_3_GATE.md)). It delivered the employee's HR record, attendance, leave, timesheets, employee services, and announcements, with the app working offline where that is approved. Its five modules stay off by default until then.
 
+**The app's redesign** is built on branch `feature/premium-redesign` and waits to be merged. The owner asked for it directly (2026-12-17), so it is no part of Phase 4. It changes how the app looks and moves (DESIGN_SYSTEM, D-114 to D-119). The API, the permissions, and what the app can do are as they were.
+
 ## Completed
 
 | Date | Item |
@@ -412,6 +414,14 @@
 | | **One full run for three items:** to spare the owner's computer, P3-12, P3-13, and the gate were checked in full together, on the gate's last commit, before any of them was merged |
 | | **Tests:** 22 new in the backend, for 8095 in total; 3 new in the app, for 1764 |
 | | **Docs:** the [gate report](gates/PHASE_3_GATE.md); D-113; TESTING §2 and §3; CLAUDE.md; DEVELOPMENT_ROADMAP §6; CHANGELOG |
+| 2026-12-17 | **The redesign of the app**, on branch `feature/premium-redesign`, not merged yet: |
+| | **Design system:** a new palette for both modes with its contrast tested, Inter, glass with fallbacks, gradients, springs, and vibration (D-114, D-115, D-119) |
+| | **Navigation:** a floating glass bar with Home, Modules, Activity, and Profile, and the quick actions in its middle; the app's own headers (D-116, D-117) |
+| | **Home:** an overview card, checking in, quick actions, and widgets with charts of the API's own figures (D-118) |
+| | **Every module:** lists of cards with the count and the order, records that start with their name, timelines for approvals, amounts in a column, switches and choices on a form's surface, sheets that follow the finger, skeletons with a passing light. Sorting on five lists. A password can be shown while it is typed. |
+| | **Nothing in the backend changed,** and no route of the app |
+| | **Tests:** 74 new in the app, for 1838. The simulator in English and Arabic, light and dark, and at the largest text size |
+| | **Docs:** DECISIONS D-114 to D-119; DESIGN_SYSTEM; COMPONENT_LIBRARY; SCREEN_INVENTORY; MODULE_REGISTRY §1 to §3; TESTING; CHANGELOG |
 
 ## Modules
 
@@ -426,6 +436,10 @@
 
 | Item | Status / action |
 |---|---|
+| The redesign on Android | Not seen on a device: there is no Android emulator here. The bundle builds, and the fallbacks are tested. To look at on a phone: the blur behind the navigation (Android 12 and later), the shadows, and how smoothly lists scroll (D-115). |
+| Frame rates | Not measured with a profiler. What protects them is in the design: few live blurs, no shadows on list rows, motion off the JavaScript thread (D-115). To be measured on a release build on real devices (Phase 11). |
+| Arabic in Expo Go | Expo Go sets the direction from the phone's language at every start, so Arabic isn't mirrored there unless the phone itself is in Arabic. A development or release build mirrors. |
+| The app's icon and splash screen | Still Expo's template artwork. They need the EMS logo (DESIGN_SYSTEM §13). |
 | ~~No account to sign in with yet~~ | Resolved in P1-15: `python -m app.cli bootstrap-admin` creates the first super admin, and `seed` adds synthetic accounts (README, D-075). |
 | Deferred from P1-12 (D-072) | `project` assignments and the `project` data scope (Phase 5); a cache for resolved grants, if measurements ask for it; the MFA rule for custom roles with payroll or payment permissions (Phase 6); restricted fields for `FieldMask` (with the first such field) |
 | Deferred from P1-09 (D-063) | Notifications for locks and token reuse (see P2-05 below; the security events are recorded since P1-13); the `read`/`write`/`export` rate-limit classes; a Redis cache for the per-request session check, if profiling asks for it |
@@ -503,7 +517,7 @@ Last run 2026-12-17, all locally (CI has not run on GitHub yet):
 
 | Check | Result |
 |---|---|
-| `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check (2863 files) with 0 errors and 0 warnings; gitleaks finds no leaks in the whole history |
+| `scripts/ci/repository-checks.sh` | Passes: 29/29 file-length self-tests; file-length check (2946 files) with 0 errors and 0 warnings; gitleaks finds no leaks in the whole history |
 | `scripts/ci/backend-checks.sh` | Passes: Ruff lint and format; mypy strict (app, tests, migrations); one migration head; `alembic upgrade head` and `alembic check`; pytest; pip-audit with no known vulnerabilities |
 | Phase 3 gate evidence | The gate report's §2 names the tests of each criterion. All of them are in the full runs above. |
 | Phase 2 gate evidence | Approvals, notifications, documents, finance, search, every access matrix, files, money, the audit trail, and the migration tests: 3737 of the 5086 at the time (gate report §2) |
@@ -564,10 +578,12 @@ Last run 2026-12-17, all locally (CI has not run on GitHub yet):
 | Mutation check (P1-08) | Six deliberate bugs, one at a time, were each caught by the tests: the organization filter removed, the narrow-scope refusal removed, the subtree move broken, the cycle check removed, the group-scope check removed, the headquarters constraint mapping removed |
 | Mutation check (P1-08b) | 21 deliberate bugs, one at a time, were each caught. The organization filter, the branch and team fit rules, the changed-only reference check, the manager cycle and active checks, the direct-reports rule, the reinstatement placement check, the transition table, the `left_on` check, the team-lead rule, the directory's active-only filter, the reporting-line stop, the interface's current-only placement, suspended employees counting as users, organizations asking the usage checks, delete of a referenced record, and each of the four locks were removed or broken. |
 | Mutation check (P1-09) | 25 deliberate security bugs, one at a time, were each caught. Mutations covered: accepting revoked sessions, suspended accounts, or another user's session id; no reuse detection, revoked tokens rotating, no reuse window; idle sessions and expired refresh tokens accepted; the audience check removed; backoff, lock, or lock-at-ten removed; suspended accounts signing in; organization-wide grants managing accounts; self-suspension; suspension keeping sessions; password reuse, the current-password check, the forced-change gate, and the session handling of a password change removed or broken; external accounts linked to employees; former employees signing in by code; the sign-in limit removed; the history never pruned. |
-| `scripts/ci/mobile-checks.sh` | Passes: ESLint (no warnings, typed `no-floating-promises`), Prettier, TypeScript strict, the API types against the contract, 1764 Jest tests in 157 suites (with two workers and a longer limit for each test, to spare the computer), and `npm audit` with no high or critical runtime findings (20 moderate, accepted in D-076) |
+| `scripts/ci/mobile-checks.sh` | Passes: ESLint (no warnings, typed `no-floating-promises`), Prettier, TypeScript strict, the API types against the contract, 1838 Jest tests in 164 suites (with two workers, to spare the computer), and `npm audit` with no high or critical runtime findings (23 moderate, accepted in D-076). For the redesign its steps were run one by one, without `npm ci`. |
+| Release bundles (the redesign) | `npx expo export --platform all` builds the Android and the iOS bundle |
+| Simulator (the redesign) | Expo Go on an iPhone 18 Pro simulator against the API with a throwaway database: nearly every screen, form, and sheet in English and light; the main ones in dark, in Arabic in both modes, offline, and at the largest text size |
 | actionlint, shellcheck | No findings on the workflow and the shell scripts |
 | API smoke run | `uvicorn` started; `/health/live` and `/health/ready` return 200 with the database and Redis checks ok; Swagger UI at `/api/v1/docs`. P1-12: the access paths are in OpenAPI, `/api/v1/roles` answers `401` without a token, and a 2 MB body gets `413 payload_too_large`. P1-14: the settings and bootstrap paths are in OpenAPI, `/api/v1/me/bootstrap` answers `401` without a token, and a malformed `X-Client-Version` gets `400 malformed_request`. |
 
 ## Next Recommended Task
 
-**The owner's sign-off of Phase 3** ([gate report](gates/PHASE_3_GATE.md) §7). After it, the five modules are switched on by default, and Phase 4 starts with its backlog (DEVELOPMENT_ROADMAP §7). Nothing of Phase 4 starts before.
+**Two decisions for the owner:** merging the redesign (`feature/premium-redesign`) into `main`, after a look at it on a phone; and **the sign-off of Phase 3** ([gate report](gates/PHASE_3_GATE.md) §7). After it, the five modules are switched on by default, and Phase 4 starts with its backlog (DEVELOPMENT_ROADMAP §7). Nothing of Phase 4 starts before.

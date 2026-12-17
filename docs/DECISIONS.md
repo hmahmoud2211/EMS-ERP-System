@@ -2453,12 +2453,81 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 - **An example date or pair of coordinates in an Arabic text is isolated** with the characters U+2066 and U+2069. Without them the year, month, and day trade places: `2026-01-31` was shown as `31-01-2026`, so people were told to write what the API refuses. A test on each side reads every Arabic text and fails on an example that isn't isolated. The server does the same with a date it puts into an Arabic message, in `translate`, for every notification and error. Dates that the app formats itself have slashes and weren't affected.
 - **P3-12, P3-13, and the gate share one full run of the checks,** on the gate's last commit, and were merged together. The owner asked for less load on the computer. Every item had its own targeted tests, lint, and type checks before that.
 
+## The Redesign (2026-12-17)
+
+The owner asked for a complete redesign of the app's look and feel: the quality of a commercial product, with glass surfaces, and without touching the API, the permissions, or any function. D-114 to D-119 record how.
+
+### D-114 · 2026-12-17 · Accepted — The palette, the type, and the icons
+
+**Context.** The brief suggested colors, fonts, and icon sets. All of them were measured or tried first.
+
+- **The suggested colors are the base,** with two steps for each status: the vivid one fills shapes, and a darker one carries text. Emerald, amber, and red as suggested miss 4.5:1 as text on white. Tests check every pair, gradients included, with the default brand and two others.
+- **Each mode has its own chart colors.** The light ones are too dark on the dark surface. The series were checked for color blindness.
+- **Two tokens are new: `track` and `thumb`,** for what a moving part runs in and the part itself. With the muted surface, the tabs' track couldn't be seen on the background.
+- **Inter replaces IBM Plex Sans** for Latin text, as the brief asked. IBM Plex Sans Arabic stays: Inter has no Arabic letters.
+- **MaterialCommunityIcons stays,** although the brief preferred Lucide or SF Symbols. Lucide has no glyphs for valves, transmission towers, and pumps, which Phases 5 to 8 need, SF Symbols may not be used on Android, and two sets side by side would show.
+- **Large text:** everything grows to 1.6 times. Only the two titles that share Activity's header don't, as they are larger than other text already.
+
+### D-115 · 2026-12-17 · Accepted — Glass
+
+- **One component draws it,** `GlassSurface`: Liquid Glass on iOS 26 and later, a blur on older iOS and on Android 12 and later, and a nearly opaque surface elsewhere, or when the user asked for less transparency. A layer of the surface's own color lies over each, so text reads whatever is behind.
+- **Glass only where something floats:** the navigation, headers, sheets, and toasts. Figures, forms, and lists stand on solid surfaces. That is what the brief asks, and it keeps the number of live blurs to a few in a frame.
+- **Bars from edge to edge take a plain blur, on iOS 26 too.** Liquid Glass bends light at its edges, which looks wrong on a shape that ends outside the screen.
+- **On Android a blur needs to be told which view to blur.** The tabs and the screens name theirs. Where there is none, the surface is opaque.
+- **The light behind the screens is a background image of the view,** not a view of its own, so it costs no layer.
+
+### D-116 · 2026-12-17 · Accepted — The navigation (amends D-027)
+
+- **Four destinations and the quick actions:** Home, Modules, Activity, and Profile, with a plus in the middle. Five tabs with words and a plus don't fit on a small phone.
+- **Activity joins Notifications and Requests.** Both are what waits for somebody. They stand side by side in its header, and the badge counts both.
+- **Modules shows administration and the workspace too,** which were under More. An administrator looks for them where the modules are.
+- **The routes didn't change,** so the links in notifications and emails, and the tests that open them, still work.
+- **Quick actions** are an allowlist with the same permissions as the buttons on their own screens. Whoever may start nothing sees no plus.
+- **"New …" floats over a list, and has its words.** A plus alone would mean something else on every screen, and there would be two of them with the navigation's.
+
+### D-117 · 2026-12-17 · Accepted — The app draws its own headers (amends D-083)
+
+- **Context.** On iOS 27 the platform's navigation bar paints a strip behind itself that can't be switched off, over the app's background. It also looks different on the two platforms.
+- `ScreenContainer` draws the header: the way back, the title, and glass once something scrolls under it. The native stack still moves the screens, and the swipe back stays.
+- **Opened from a link, with no screen before it, "back" goes Home.** Before, such a screen had no way back.
+- A record's screen starts with its name on a card, and the header shows it only once that has scrolled away, so it isn't said twice.
+
+### D-118 · 2026-12-17 · Accepted — Home, lists, and charts show only what the API has
+
+- **Charts only where there are figures over time or parts of a whole:** one's hours and week, leave that is left, and where the team stands today. Revenue, cash flow, and projects, which the brief names as examples, have no data until Phases 4 to 7. They aren't drawn with sample data (Rule §19).
+- **Hours are shown until yesterday,** because today isn't over. They are compared with the days before only when one request has both periods.
+- **The team's chart shows only while one request has everybody** (100 people). A part of them would pass for all.
+- **No charting library.** Bars and rings are views and a little `react-native-svg`. A library would bring its own look, and nothing needs more yet. Phase 10 looks at this again for the reports.
+- **How many records there are is said only where the API counts them** (API_CONVENTIONS §5).
+- **Lists sort on the API,** by what its allowlist has: users, employees, documents, journal entries, and the approval inbox. The first choice is the API's own order and sends nothing. The employee directory and the other lists have no other order to offer.
+- **A ledger's amounts stand in a column at the end edge,** with the side over them, and an approval's steps and history are timelines.
+- **Home asks only for what its cards show,** through the endpoints that the screens behind them use, and only what the user's permissions allow.
+
+### D-119 · 2026-12-17 · Accepted — The packages, and what was not replaced
+
+| Package | Why |
+|---|---|
+| `react-native-reanimated`, `react-native-worklets` | Motion off the JavaScript thread. Part of the stack already (Rule §1), and now used |
+| `react-native-gesture-handler` | Pulling a sheet down, and swiping a row |
+| `expo-blur`, `expo-glass-effect` | The two kinds of glass |
+| `expo-linear-gradient` | The overview card, the edge of glass, the light over skeletons |
+| `react-native-svg` | The progress ring |
+| `expo-haptics` | The short vibration that answers a choice |
+| `@expo-google-fonts/inter` | The typeface, in place of `@expo-google-fonts/ibm-plex-sans` |
+
+- All of them come from `npx expo install`, so their versions fit the SDK, and all run in Expo Go.
+- **The app's own `BottomSheet` stays,** now with a drag, instead of `@gorhom/bottom-sheet`. Every picker is built on it and tested, and it already handles the keyboard, the screen reader's escape, and right to left.
+- **Nothing else was replaced:** the router, the forms, the queries, and the stores are as they were.
+- **A password can be shown while it is typed,** on every field that hides it. People type it on small keyboards, and a wrong password counts towards the lock (SECURITY §3).
+- **The sign-in screens show a mark drawn from the theme,** because the project has no logo: its icon is still Expo's template artwork.
+- **In tests,** Reanimated's mock gets a shared value that React sees (`tests/utils/sharedValue.ts`), because the mock's own doesn't (TESTING).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
 |---|---|---|
 | Mobile end-to-end tests | Maestro with a development build, in CI (D-086) | When CI runs on GitHub |
-| Charts | An SVG-based library that works with Expo, justified as an extra dependency | Phase 10 |
+| Charts in reports | The app's own charts (D-118) until a report needs more; then an SVG-based library that works with Expo | Phase 10 |
 | Database-level tenant isolation (PostgreSQL RLS) | Evaluated in Phase 2 and not adopted yet (D-098). The application-level filter is mandatory either way. | Before Phase 9 (portals) |
 | Layer contracts between modules | An AST test already enforces interface-only imports (D-061). `import-linter` could add layer-direction contracts (ARCHITECTURE §7). | When the module count makes it worthwhile |
 | Semantic search for the AI assistant | The `pgvector` extension | Phase 10 |

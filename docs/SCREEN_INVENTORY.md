@@ -10,10 +10,10 @@
 
 | Type | Meaning | Built from |
 |---|---|---|
-| **L** list | Searchable, filterable, sortable, infinite list | `InfiniteList`, `SearchBar`, `FilterBar`, `FilterSheet`, `SortSelector`, `StatusBadge`, `EmptyState`, `ErrorState` |
-| **D** detail | Record header, sections, and actions that depend on permissions | `ScreenHeader`, `AppCard`, `SectionHeader`, `AppTabs`, `ActivityLog`, `CanAccess` |
-| **F** form | Create or edit, using React Hook Form and Zod | `FormSection` and the `Form*` components, or `DynamicForm` when the definition comes from the backend |
-| **G** generic | One screen that serves many request or record types through configuration | `DynamicForm`, `RequestCard`, `ApprovalTimeline`, `ApprovalCard` |
+| **L** list | Searchable, filterable, sortable, infinite list | `ListScreen` over `DataList`: the search, `FilterBar`, the count and the order (`ListSummary`), `ListItem` with a `StatusBadge`, and every state |
+| **D** detail | Record header, sections, and actions that depend on permissions | `IdentityHeader`, `AppCard` with `DetailRow`s, `SectionHeader`, `AppTabs`, `TimelineItem`, `ActionList` |
+| **F** form | Create or edit, using React Hook Form and Zod | `FormScreen` or `StepsScreen` with the `Form*` components, or `DynamicForm` when the definition comes from the backend |
+| **G** generic | One screen that serves many request or record types through configuration | `DynamicForm`, `FormAnswers`, and the approval's steps and history |
 | **S** specialized | A screen with an interaction no generic screen can provide (Rule §4) | Feature components |
 
 Every **L** and **D** screen takes its data from a query hook, never from direct API calls. Every **F** screen re-validates on the server.
@@ -34,15 +34,17 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 
 ### Tabs (`app/(protected)/(tabs)/…`)
 
+Since the redesign (D-116) the floating navigation shows four destinations over these five routes: Home, Modules (`/work`), Activity (`/notifications` and `/requests`, side by side), and Profile (`/more`), with the quick actions in the middle.
+
 | Screen | Route | Type | Phase-1 behaviour |
 |---|---|---|---|
-| Home | `/home` | S | Dashboard grid showing the permitted widgets: my profile summary, security status (MFA, email, signed-in devices), and the organization's active users, departments, and employees, each for whoever may see that list. Since P3-12 also announcements, one's own attendance, week, and leave, the orders waiting for one's department, and who is away (D-111). Phase 1 has no invitations, so no pending-invite count. A notice while the role needs MFA (D-083). |
-| Work | `/work` | S | Module grid from the registry, grouped by category. In Phase 1 only the Administration entries exist. |
+| Home | `/home` | S | A greeting; an overview card with the day and up to a few figures of the user's role, one for each list they may see; checking in and out; the quick actions; the permitted widgets: one's week, leave, and hours with their charts, where the team stands today, who is away, the orders waiting for one's department, announcements, and the account's security; then what happened last (D-111, D-118). A notice while the role needs MFA (D-083). |
+| Modules | `/work` | S | Every module the user can open, from the registry, grouped by category and with a search: those they work in, their workspace, and administration. |
 | Requests | `/requests` | S | Joined in Phase 2 (§3). Shown while `module.approvals` is on and the user may open it. |
 | Notifications | `/notifications` | L | Joined in Phase 2 (§3). Shown while `module.notifications` is on. |
-| More | `/more` | S | Profile, the organization (a switcher when there are several), Settings (preferences, security), the workspace and administration modules (when permitted), about, sign out |
+| Profile | `/more` | S | The account, the organization (a switcher when there are several), Settings (preferences, security, notifications), about, sign out |
 
-### Account and Preferences (More)
+### Account and Preferences (Profile)
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
@@ -58,7 +60,7 @@ Every **L** and **D** screen takes its data from a query hook, never from direct
 
 ### Administration (`/admin/…`)
 
-As built in P1-24 (D-084). More's Administration group is the administration home: it lists the modules the user may open, so there is no `/admin` screen. The structure, the audit trail, and the settings each open on a hub of the sections the user may open. Every screen shows Access denied without its grant, and its actions appear only with theirs.
+As built in P1-24 (D-084). The Administration group of Modules is the administration home: it lists the modules the user may open, so there is no `/admin` screen. The structure, the audit trail, and the settings each open on a hub of the sections the user may open. Every screen shows Access denied without its grant, and its actions appear only with theirs.
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
@@ -106,7 +108,7 @@ HR maintains these records directly: placement, direct manager, and department-h
 
 As built in P2-10 (D-096). Every screen shows Access denied without its grant, and its actions appear only with theirs. Each module's screens show only while its flag is on.
 
-### Requests Tab (`approvals`)
+### Requests (`approvals`), in Activity
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
@@ -119,14 +121,14 @@ As built in P2-10 (D-096). Every screen shows Access denied without its grant, a
 | Delegations | `/requests/delegations` (`/new`) | L, F | One's own with `approvals.tasks.act`; other people's with `approvals.delegations.manage` |
 | Unassigned tasks | `/requests/unassigned` | L | `approvals.workflows.manage` for the whole organization. Assign each to someone. The "Approval without an approver" notification opens it (D-091). |
 
-### Notifications Tab
+### Notifications, in Activity
 
 | Screen | Route | Type | Notes |
 |---|---|---|---|
 | Notifications | `/notifications` | L | Unread and all, mark read, and links to allowlisted screens only |
 | Notification preferences | `/settings/notifications` | F | Email and push, per type. The kinds the organization made mandatory are locked. |
 
-### Workspace (More) and Search
+### Workspace and Search
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
@@ -159,7 +161,7 @@ As built in P2-10 (D-096). Every screen shows Access denied without its grant, a
 | Cost centers | `/admin/cost-centers` (`/new`, `/[costCenterId]`) | S, F | `organizations.view` / `organizations.cost_centers.manage` |
 | Work calendars and holidays | `/admin/calendars` (`/new`, `/[workCalendarId]`, `/edit`, `/holidays/…`) | L, D, F | `calendar.view` / `calendar.work_calendars.manage`, `calendar.holidays.manage` |
 
-### Finance (Work)
+### Finance
 
 | Screen | Route | Type | Permission |
 |---|---|---|---|
@@ -325,12 +327,13 @@ As built through P1-24 (D-080, D-081, D-083, D-084), some names differ from the 
 - `KeyboardAwareContainer` is part of `ScreenContainer`.
 - `ConfirmationDialog` is `useConfirm()`.
 - `BottomSheet` came early, with `SelectField`.
-- `DashboardGrid`, `DashboardWidget`, and `StatCard` are built (P1-23), with `ListGroup` and `NoticeCard`. Pushed screens use the native stack header instead of a `ScreenHeader`.
+- `DashboardGrid`, `DashboardWidget`, and `StatCard` are built (P1-23), with `ListGroup` and `NoticeCard`. Pushed screens used the native stack header until the redesign (D-117).
 - P1-24 added the shells `ListScreen`, `FormScreen`, and `HubScreen`; the record pickers `RecordPicker` and `FormRecordPicker` (the employee and organization selectors' job); `DateField` and `FormDateField` (the planned `FormDatePicker`); and `ChoiceButton`, `FormFieldFrame`, `ActionList`, `IdentityHeader`, `QueryState`, and `AccessDeniedScreen`.
 - P2-04 added `DynamicForm`, `FormCheckbox` with `FormRadioGroup` (on `ChoiceRow`), `MultiSelectField` and `FormMultiSelect`, `FormCurrencyField` (the planned `FormCurrencyInput`, early), and `FormDateRangeField`. `FormDateField`'s `mode="time"` is the planned `FormTimePicker`; `SelectField`'s `searchable` is `FormSearchableDropdown`; `FormRecordPicker` is the user and department selectors; and `FormTextField`'s `multiline` is `FormTextArea`.
 - P2-10 added `AppTabs`, `FilterBar` (one row of chips, without a sheet), `FormFileUpload` with `AddFileSheet`, `UploadRow`, and `FileRow` (the planned `DocumentCard`), `FormRecordsPicker`, `LifecycleBadge`, `ReasonSheet`, `ChoiceSheet`, `IconButton`, `CodeAndNames`, the rows for set-up records (`RecordRow`, `RecordTreeRow`, `RecordStatusRow`), `VersionList`, and `FormCondition`. Requests, tasks, and notifications are `ListItem`s, so `RequestCard`, `ApprovalCard`, and `NotificationCard` aren't needed; the approval's steps and history belong to the `approvals` feature.
 - P3-03 added `StepsScreen` with `ProgressIndicator`, and photos in `AppAvatar` and `IdentityHeader`.
-- Still to come with their first screens: `AppModal`, `FilterSheet`, `SortSelector`, `FloatingActionButton`, and `KPICard`.
+- The redesign (D-114 to D-119) added the glass (`GlassSurface`, `GlassHeader`, `GlassBottomNav`), the app's own `ScreenHeader`, `FloatingActionButton`, `KPICard`, `HeroCard`, `BentoGrid` (in place of `DashboardGrid`), `ModuleCard`, `QuickActionButton` (the planned `QuickActionCard`), `SortButton` (the planned `SortSelector`), `SwipeRow`, `TimelineItem` (the planned `Timeline`), and the charts. `StatCard` went.
+- Still to come with their first screens: `AppModal` and `FilterSheet`.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)
 

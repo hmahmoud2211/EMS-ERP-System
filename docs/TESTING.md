@@ -81,6 +81,12 @@ Mobile (needs Node.js 24; run from `mobile/`):
   - `signedInDevice()` opens the store as a session does, and `syntheticChange()` is a change to send (`@tests/utils/offline`).
 - Where the device is (P3-07, D-106): `jest.setup.ts` mocks `expo-location` as allowed and at a synthetic place. `Location.requestForegroundPermissionsAsync` is a `jest.fn()`, so a test can refuse it once. `storedRows` and `onlineManager.setOnline(false)` show what waits without a network.
 - On a device or simulator, the offline store needs a development build: Expo Go has no SQLCipher, so there the app keeps nothing and works online only. After pulling P3-06, make the build again (`npx expo run:ios --port 8082`).
+- Motion and touch (D-119): `jest.setup.ts` replaces the worklets with plain functions, and animations jump to their end, so a test sees what the user sees once they finish.
+  - Reanimated's own mock makes a new shared value on every render. `@tests/utils/sharedValue` gives one that stays, which a swiped row needs.
+  - `expo-haptics` is a mock: `expect(Haptics.selectionAsync).toHaveBeenCalled()`.
+  - How the device draws glass is tested in `src/components/tests/glass.test.tsx`, with the platform, its version, and the user's setting for transparency. That text on it can be read is tested in `src/theme/tests/contrast.test.ts`.
+  - Expo Go for the SDK has every native package of the redesign. A development build must be made again after pulling it.
+- That both platforms still build, without a device: `cd mobile && npx expo export --platform all --output-dir <a temporary folder>`.
 - A navigator's screen options: replace `Stack` in a `jest.mock('expo-router', …)` and read `jest.mocked(Stack).mock.lastCall?.[0].screenOptions` (`src/navigation/tests/statusBar.test.tsx`).
 - Phase gates: the evidence for each criterion, the walk-through on the simulator, and the screenshots are kept in `docs/gates/` ([Phase 1](gates/PHASE_1_GATE.md), [Phase 2](gates/PHASE_2_GATE.md), [Phase 3](gates/PHASE_3_GATE.md)). The Phase 1 walk-through was driven by temporary code until end-to-end tests run in CI (D-086).
 
