@@ -23,12 +23,19 @@ export interface SyncChange {
   title: TranslationKey;
   /** Changes of one kind of record go one after the other, in the order they were made. */
   lane: string;
+  /** A `PUT` is the whole record, so a later one takes the place of one that still waits. */
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
   /** Exactly what is sent, with the `version` it was based on if the record has one. */
   body: Record<string, unknown>;
   /** The queries to ask again once it arrived. */
   refreshes: QueryKey[];
+  /** The queries that the API's answer is the new data of: the record as it is now. */
+  answers?: QueryKey[];
+  /** The calendar date it is about, such as the first day of a week, to tell it from others. */
+  about?: string;
+  /** What the record will be, for its screen to show until the change arrives. */
+  shown?: unknown;
 }
 
 export interface SyncEntry extends SyncChange {

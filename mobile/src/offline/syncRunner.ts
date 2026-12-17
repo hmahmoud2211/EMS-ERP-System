@@ -5,7 +5,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { logger } from '@/utils/logger';
 
 import { listEntries, removeEntry, saveEntry, type SyncEntry } from './syncEntries';
-import { afterFailure, nextToSend, outcomeOf } from './syncOutcome';
+import { afterFailure, nextToSend, outcomeOf, rebased } from './syncOutcome';
 import { publishEntries } from './syncStore';
 
 // Shorter than other requests: sending again costs nothing, as the key makes it count once.
@@ -22,21 +22,27 @@ function canSend(): boolean {
   return status === 'signedIn' && !upgradeRequired && onlineManager.isOnline();
 }
 
-/** Sends one change, for the organization it was made in. */
-export async function transmit(entry: SyncEntry): Promise<void> {
-  await apiClient.request({
+/** Sends one change, for the organization it was made in, and returns what the API says to it. */
+export async function transmit(entry: SyncEntry): Promise<unknown> {
+  const { data } = await apiClient.request<unknown>({
     method: entry.method,
     url: entry.path,
     data: entry.body,
     timeout: SEND_TIMEOUT_MS,
     headers: { ...idempotencyHeaders(entry.key), 'X-Organization-ID': entry.organizationId },
   });
+  // The cache is the active organization's.
+  if (entry.organizationId === useAuthStore.getState().organizationId) {
+    for (const queryKey of entry.answers ?? []) queryClient.setQueryData(queryKey, data);
+  }
   for (const queryKey of entry.refreshes) void queryClient.invalidateQueries({ queryKey });
+  return data;
 }
 
 async function attempt(entry: SyncEntry, held: Set<string>): Promise<'go_on' | 'stop'> {
+  let answer: unknown;
   try {
-    await transmit(entry);
+    answer = await transmit(entry);
   } catch (caught) {
     const error = toApiError(caught);
     const outcome = outcomeOf(error);
@@ -45,6 +51,7 @@ async function attempt(entry: SyncEntry, held: Set<string>): Promise<'go_on' | '
     else held.add(entry.lane);
     return outcome === 'unreachable' ? 'stop' : 'go_on';
   }
+  for (const next of rebased(await listEntries(), entry, answer)) await saveEntry(next);
   await removeEntry(entry.id);
   watchers.get(entry.id)?.('sent');
   return 'go_on';

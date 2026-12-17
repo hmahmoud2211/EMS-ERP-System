@@ -2,6 +2,7 @@ import { onlineManager } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react-native';
 import { ORG_ID } from '@tests/utils/bootstrap';
 import { answerApi } from '@tests/utils/mockApi';
+import { envelope } from '@tests/utils/mockTransport';
 import { signedInDevice, syntheticChange } from '@tests/utils/offline';
 
 import { useAuthStore } from '@/stores/authStore';
@@ -9,7 +10,7 @@ import { useAuthStore } from '@/stores/authStore';
 import { endOffline, resumeOffline } from '../lifecycle';
 import { sendOrKeep } from '../sendOrKeep';
 import { stopTimer, syncNow } from '../syncRunner';
-import { useWaitingChanges } from '../useSyncStatus';
+import { useKeptChange, useWaitingChanges } from '../useSyncStatus';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -65,5 +66,41 @@ describe('the changes of a lane that wait', () => {
       await sending;
     });
     expect(onTheWay).toBe(0);
+  });
+});
+
+describe('what is kept of one record', () => {
+  const WEEK = '/weeks/1';
+  const draft = (version: number, path = WEEK) =>
+    syntheticChange({ method: 'PUT', path, body: { version } });
+
+  it('is its last draft, until it arrives', async () => {
+    const { result } = await renderHook(() => useKeptChange('visits', WEEK));
+    expect(result.current).toEqual({ waiting: null, undecided: null });
+    await act(async () => {
+      onlineManager.setOnline(false);
+      await sendOrKeep(draft(1));
+      await sendOrKeep(draft(5, '/weeks/2'));
+    });
+    expect(result.current).toMatchObject({ waiting: { body: { version: 1 } }, undecided: null });
+    await act(async () => {
+      onlineManager.setOnline(true);
+      await syncNow();
+    });
+    expect(result.current).toEqual({ waiting: null, undecided: null });
+  });
+
+  it('is for the user to decide once it was refused', async () => {
+    const { result } = await renderHook(() => useKeptChange('visits', WEEK));
+    await act(async () => {
+      onlineManager.setOnline(false);
+      await sendOrKeep(draft(1));
+      answerApi(() => ({ status: 409, data: envelope('version_conflict') }));
+      onlineManager.setOnline(true);
+      await syncNow();
+    });
+    expect(result.current).toMatchObject({ waiting: null, undecided: { state: 'conflict' } });
+    await act(async () => useAuthStore.setState({ organizationId: 'another' }));
+    expect(result.current.undecided).toBeNull();
   });
 });

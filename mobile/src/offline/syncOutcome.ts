@@ -42,6 +42,36 @@ export function afterFailure(entry: SyncEntry, error: ApiError, now: number): Sy
   return { ...entry, attempts, nextAttemptAt: now + Math.max(wait, asked) };
 }
 
+const isSameRecord = (one: SyncEntry, other: SyncEntry) =>
+  one.path === other.path && one.organizationId === other.organizationId;
+
+/** Whether a change takes the place of an earlier one that still waits: both are the whole record. */
+export function replaces(later: SyncEntry, earlier: SyncEntry): boolean {
+  return (
+    later.method === 'PUT' &&
+    earlier.method === 'PUT' &&
+    earlier.state === 'waiting' &&
+    earlier.id !== later.id &&
+    isSameRecord(later, earlier)
+  );
+}
+
+/**
+ * The changes made on top of one that has just arrived, such as the next draft of a week. They
+ * were based on the version it was based on, and are based on what came of it now.
+ */
+export function rebased(
+  entries: readonly SyncEntry[],
+  arrived: SyncEntry,
+  answer: unknown,
+): SyncEntry[] {
+  const version = (answer as { version?: unknown } | null)?.version;
+  if (arrived.method !== 'PUT' || typeof version !== 'number') return [];
+  return entries
+    .filter((entry) => replaces(entry, arrived) && entry.body.version === arrived.body.version)
+    .map((entry) => ({ ...entry, body: { ...entry.body, version } }));
+}
+
 /**
  * The next change to send: the oldest of a lane, unless it waits for its next attempt. Lanes in
  * `held` are passed over, and a lane that waits is added to them.

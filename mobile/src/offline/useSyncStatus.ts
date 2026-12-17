@@ -44,3 +44,30 @@ export function useWaitingChanges(lane: string): readonly SyncEntry[] {
     [entries, lane, organizationId, online],
   );
 }
+
+export interface KeptChange {
+  /** The last one that is still to be sent. */
+  waiting: SyncEntry | null;
+  /** One that wasn't accepted: the user decides about it first, under "Changes to send". */
+  undecided: SyncEntry | null;
+}
+
+/** What this device still has of one record that is saved whole, by the path it is sent to. */
+export function useKeptChange(lane: string, path: string): KeptChange {
+  const waiting = useWaitingChanges(lane);
+  const entries = useSyncStore((state) => state.entries);
+  const organizationId = useAuthStore((state) => state.organizationId);
+  return useMemo(
+    () => ({
+      waiting: waiting.filter((entry) => entry.path === path).at(-1) ?? null,
+      undecided:
+        entries.find(
+          (entry) =>
+            entry.path === path &&
+            entry.organizationId === organizationId &&
+            entry.state !== 'waiting',
+        ) ?? null,
+    }),
+    [waiting, entries, organizationId, path],
+  );
+}

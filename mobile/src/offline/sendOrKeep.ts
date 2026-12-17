@@ -1,7 +1,14 @@
 import { ApiError, newIdempotencyKey } from '@/api';
 import { useAuthStore } from '@/stores/authStore';
 
-import { addEntry, removeEntry, type SyncChange, type SyncEntry } from './syncEntries';
+import {
+  addEntry,
+  listEntries,
+  removeEntry,
+  type SyncChange,
+  type SyncEntry,
+} from './syncEntries';
+import { replaces } from './syncOutcome';
 import { syncNow, transmit, watchers } from './syncRunner';
 import { publishEntries } from './syncStore';
 
@@ -20,6 +27,13 @@ function entryOf(change: SyncChange, organizationId: string): SyncEntry {
     state: 'waiting',
     problem: null,
   };
+}
+
+/** Drops what a kept change takes the place of. Not before: one that is refused at once must not
+ * take an earlier draft with it. */
+async function dropReplaced(entry: SyncEntry): Promise<void> {
+  for (const each of await listEntries()) if (replaces(entry, each)) await removeEntry(each.id);
+  await publishEntries();
 }
 
 /**
@@ -46,6 +60,7 @@ export async function sendOrKeep(change: SyncChange): Promise<SendResult> {
   } finally {
     watchers.delete(entry.id);
   }
+  if (result === 'kept') await dropReplaced(entry);
   if (!(result instanceof ApiError)) return result;
   await removeEntry(entry.id);
   await publishEntries();

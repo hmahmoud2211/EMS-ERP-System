@@ -250,6 +250,90 @@ describe('sending what waits', () => {
   });
 });
 
+describe('a record that is saved whole', () => {
+  const WEEK = '/weeks/1';
+  const draft = (note: string, version: number | null = 1, path = WEEK) =>
+    syntheticChange({ method: 'PUT', path, body: { note, version }, answers: [['week', path]] });
+  const bodies = () => apiRequests.map((request) => JSON.parse(String(request.data)) as object);
+  const saved = (version: number): MockAnswer => ({ status: 200, data: { version } });
+
+  it('waits as its last draft only, whatever else waits', async () => {
+    await madeOffline(
+      syntheticChange({ path: WEEK }),
+      draft('first'),
+      draft('other', 4, '/weeks/2'),
+      draft('second'),
+    );
+    expect(entries().map(({ method, path, body }) => [method, path, body.note])).toEqual([
+      ['POST', WEEK, 'synthetic'],
+      ['PUT', '/weeks/2', 'other'],
+      ['PUT', WEEK, 'second'],
+    ]);
+    expect(storedRows('sync_entries')).toHaveLength(3);
+  });
+
+  it('keeps another organization’s draft of the same path', async () => {
+    onlineManager.setOnline(false);
+    await sendOrKeep(draft('ours'));
+    useAuthStore.setState({ organizationId: 'org-2' });
+    await sendOrKeep(draft('theirs'));
+    expect(entries()).toHaveLength(2);
+  });
+
+  it('loses nothing of the earlier draft when the later one is refused', async () => {
+    await madeOffline(draft('first'));
+    // The server has trouble first, then takes the first draft and refuses the second.
+    answerApi(() => FAILS);
+    await syncNow();
+    answerApi((config) =>
+      String(config.data).includes('first') ? saved(2) : { ...REFUSED, status: 422 },
+    );
+    await expect(sendOrKeep(draft('second'))).rejects.toMatchObject({ status: 422 });
+    expect(bodies()).toEqual([
+      { note: 'first', version: 1 },
+      { note: 'second', version: 2 },
+    ]);
+    expect(entries()).toEqual([]);
+  });
+
+  it('goes after the one before it, on what came of that', async () => {
+    await madeOffline(draft('first', null));
+    answerApi(() => saved(1));
+    await expect(sendOrKeep(draft('second', null))).resolves.toBe('sent');
+    expect(bodies()).toEqual([
+      { note: 'first', version: null },
+      { note: 'second', version: 1 },
+    ]);
+  });
+
+  it('stays based on what it was when something else arrives', async () => {
+    await madeOffline(
+      syntheticChange({ path: WEEK, body: { version: 3 } }),
+      draft('other', 3, '/weeks/2'),
+      draft('mine', 3),
+    );
+    answerApi(() => saved(9));
+    await syncNow();
+    expect(bodies().map((body) => (body as { version: number }).version)).toEqual([3, 3, 3]);
+  });
+
+  it('puts the answer where the record is read', async () => {
+    queryClient.setQueryData(['week', WEEK], { version: 1 });
+    answerApi(() => saved(2));
+    await sendOrKeep(draft('mine'));
+    expect(queryClient.getQueryData(['week', WEEK])).toEqual({ version: 2 });
+  });
+
+  it('keeps another organization’s answer out of this one’s cache', async () => {
+    await madeOffline(draft('mine'));
+    useAuthStore.setState({ organizationId: 'org-2' });
+    answerApi(() => saved(2));
+    await syncNow();
+    expect(apiRequests).toHaveLength(1);
+    expect(queryClient.getQueryData(['week', WEEK])).toBeUndefined();
+  });
+});
+
 describe('what the user decides', () => {
   async function stuck(answer: MockAnswer): Promise<syncEntries.SyncEntry> {
     await madeOffline(syntheticChange({ path: '/visits/v1', body: { version: 3 } }));

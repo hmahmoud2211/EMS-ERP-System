@@ -1,7 +1,8 @@
-import { onlineManager, type QueryKey } from '@tanstack/react-query';
+import { onlineManager } from '@tanstack/react-query';
 import * as SecureStore from 'expo-secure-store';
 
 import { queryClient } from '@/api';
+import type { SyncChange } from '@/offline';
 import { resetAuthState, useAuthStore } from '@/stores/authStore';
 
 import { ORG_ID } from './bootstrap';
@@ -18,13 +19,14 @@ export function signedInDevice(): void {
 }
 
 /** A change of a record, as an approved offline workflow makes one. */
-export function syntheticChange(overrides: { path?: string; lane?: string; body?: object } = {}) {
+export function syntheticChange(overrides: Partial<SyncChange> = {}): SyncChange {
   return {
     title: 'actions.save',
-    lane: overrides.lane ?? 'visits',
+    lane: 'visits',
     method: 'POST',
-    path: overrides.path ?? '/visits',
+    path: '/visits',
+    refreshes: [['visits']],
+    ...overrides,
     body: { note: 'synthetic', ...overrides.body },
-    refreshes: [['visits']] as QueryKey[],
-  } as const;
+  };
 }
