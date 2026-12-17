@@ -351,7 +351,7 @@ describe('without a network', () => {
   it('keeps the week on the device, and sends the last of it only', async () => {
     const server = weekServer(ownWeek(sheet()));
     answerApi(weekApi(server));
-    const router = await startApp(HERE);
+    await startApp(HERE);
     await button('Add time on Mon, 14 Dec 2026');
     expect(await button('Send for approval')).toBeOnTheScreen();
     // The activities were read before, as the device keeps them.
