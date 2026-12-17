@@ -119,6 +119,19 @@ export const ROUTES = {
   newLeavePolicy: '/leave/policies/new',
   leavePolicy: '/leave/policies/[leavePolicyId]',
   leaveSettings: '/leave/settings',
+  // Timesheets (SCREEN_INVENTORY §4): one's own weeks, a week by any of its days; the team's
+  // sheets; and what time is spent on.
+  timesheets: '/timesheets',
+  timesheetWeek: '/timesheets/weeks/[day]',
+  newTimesheetEntry: '/timesheets/weeks/[day]/entries/new',
+  timesheetEntry: '/timesheets/weeks/[day]/entries/[position]',
+  timesheetList: '/timesheets/list',
+  timesheet: '/timesheets/[timesheetId]',
+  timesheetBoard: '/timesheets/board',
+  activityCodes: '/timesheets/activities',
+  newActivityCode: '/timesheets/activities/new',
+  activityCode: '/timesheets/activities/[activityCodeId]',
+  timesheetSettings: '/timesheets/settings',
   // Documents (SCREEN_INVENTORY §3): from More, from notifications, and from an approval.
   documents: '/documents',
   documentFolder: '/documents/folders/[folderId]',

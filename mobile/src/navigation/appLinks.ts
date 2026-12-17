@@ -55,6 +55,11 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/leave/requests/${ID}$`),
     route: (leaveRequestId) => ({ pathname: ROUTES.leaveRequest, params: { leaveRequestId } }),
   },
+  // A timesheet of one's own: what became of it, and that it was opened again.
+  {
+    pattern: new RegExp(`^/timesheets/${ID}$`),
+    route: (timesheetId) => ({ pathname: ROUTES.timesheet, params: { timesheetId } }),
+  },
   // A day of one's own that was closed without a check-out.
   { pattern: /^\/attendance$/, route: () => ROUTES.attendance },
   { pattern: /^\/calendar$/, route: () => ROUTES.calendar },

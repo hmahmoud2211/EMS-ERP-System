@@ -137,6 +137,18 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'work',
   },
   {
+    id: 'timesheets',
+    titleKey: 'modules.timesheets.title',
+    icon: 'clipboard-text-clock-outline',
+    route: ROUTES.timesheets,
+    // Everybody fills in their own week (D-109).
+    entryPermissions: [],
+    featureFlag: 'module.timesheets',
+    category: 'people',
+    order: 40,
+    placement: 'work',
+  },
+  {
     id: 'users',
     titleKey: 'modules.users.title',
     icon: 'account-multiple-outline',

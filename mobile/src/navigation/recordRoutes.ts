@@ -16,6 +16,8 @@ export function recordRoute(entityType: string, id: string): Href | null {
       return { pathname: ROUTES.overtimeRequest, params: { overtimeId: id } };
     case 'leave.request':
       return { pathname: ROUTES.leaveRequest, params: { leaveRequestId: id } };
+    case 'timesheets.timesheet':
+      return { pathname: ROUTES.timesheet, params: { timesheetId: id } };
     default:
       return null;
   }

@@ -56,6 +56,13 @@ describe('links from the API', () => {
     });
   });
 
+  it("opens one's own timesheet, from what became of it", () => {
+    expect(appLinkRoute(`/timesheets/${ID}`)).toEqual({
+      pathname: '/timesheets/[timesheetId]',
+      params: { timesheetId: ID },
+    });
+  });
+
   it.each([
     null,
     undefined,
@@ -71,6 +78,8 @@ describe('links from the API', () => {
     '/attendance/board',
     `/attendance/corrections/${ID}/edit`,
     `/leave/requests/${ID}/documents`,
+    '/timesheets/board',
+    `/timesheets/activities/${ID}`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });
@@ -89,6 +98,10 @@ describe('the record a request is about', () => {
     expect(recordRoute('leave.request', ID)).toEqual({
       pathname: '/leave/requests/[leaveRequestId]',
       params: { leaveRequestId: ID },
+    });
+    expect(recordRoute('timesheets.timesheet', ID)).toEqual({
+      pathname: '/timesheets/[timesheetId]',
+      params: { timesheetId: ID },
     });
     expect(recordRoute('synthetic.thing', ID)).toBeNull();
   });

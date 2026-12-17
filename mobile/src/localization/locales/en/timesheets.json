@@ -1,0 +1,94 @@
+{
+  "noEmployee": "No timesheet of your own",
+  "noEmployeeMessage": "Your account isn't linked to an employee. Ask HR if it should be.",
+  "hub": {
+    "mine": "My weeks",
+    "team": "The team",
+    "setUp": "Set-up"
+  },
+  "fields": {
+    "employee": "Employee",
+    "week": "Week",
+    "number": "Number",
+    "day": "Day",
+    "activity": "Activity",
+    "costCenter": "Cost center",
+    "costCenterHelper": "Leave it empty if you don't know it.",
+    "note": "What was done",
+    "reason": "Why it is opened again"
+  },
+  "week": {
+    "mine": "My week",
+    "current": "This week",
+    "open": "Open the week",
+    "previous": "The week before",
+    "next": "The week after",
+    "total": "{{duration}} in all",
+    "change": "A week's hours",
+    "sent": "The week is saved.",
+    "kept": "Kept on this device. It is saved once you are online."
+  },
+  "entries": {
+    "new": "Add time",
+    "newOn": "Add time on {{day}}",
+    "edit": "Change the time",
+    "gone": "This time is no longer in the week.",
+    "closed": "This week can't be changed now.",
+    "noActivities": "There is no activity to choose yet. Whoever manages timesheets sets them up.",
+    "dayFull": "Only {{duration}} of that day are left.",
+    "remove": "Remove",
+    "removeTitle": "Remove this time?",
+    "removeMessage": "It is taken out of the week."
+  },
+  "days": {
+    "none": "Nothing yet",
+    "attended": "At work: {{duration}}"
+  },
+  "notices": {
+    "undecided": "This week was changed elsewhere",
+    "undecidedMessage": "What you entered on this device doesn't fit what is saved. Decide which one stays, then go on.",
+    "decide": "Decide",
+    "kept": "Kept on this device",
+    "keptMessage": "It is saved once you are online. You can send the week after that.",
+    "reopened": "Opened again"
+  },
+  "send": {
+    "earlyTitle": "Send it before the week is over?",
+    "earlyMessage": "You can't add more time while somebody decides, or once it is approved."
+  },
+  "reopen": {
+    "action": "Open again",
+    "title": "Open this timesheet again?",
+    "message": "The employee can change it and has to send it again. They are told why.",
+    "done": "The timesheet is open again."
+  },
+  "list": {
+    "title": "Timesheets",
+    "one": "Timesheet",
+    "empty": "No timesheets",
+    "notSent": "Not sent yet"
+  },
+  "board": {
+    "title": "Who has sent theirs",
+    "search": "Search employees",
+    "show": "Show",
+    "missing": "Not sent",
+    "notSent": "Nothing yet",
+    "empty": "No employees"
+  },
+  "activities": {
+    "title": "Activities",
+    "search": "Search activities",
+    "empty": "No activities",
+    "emptyMessage": "Add what your employees spend their time on, such as design or site visits.",
+    "new": "New activity",
+    "edit": "Activity"
+  },
+  "settings": {
+    "title": "Weeks",
+    "weekStart": "A week begins on",
+    "helper": "It can't be changed once there is a timesheet.",
+    "locked": "It can't be changed any more: there are timesheets already.",
+    "current": "The week that is on"
+  }
+}

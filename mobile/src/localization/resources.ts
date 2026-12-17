@@ -14,6 +14,7 @@ import arOrganizations from './locales/ar/organizations.json';
 import arSearch from './locales/ar/search.json';
 import arSettings from './locales/ar/settings.json';
 import arSync from './locales/ar/sync.json';
+import arTimesheets from './locales/ar/timesheets.json';
 import arUsers from './locales/ar/users.json';
 import arWorkflows from './locales/ar/workflows.json';
 import enAccess from './locales/en/access.json';
@@ -32,6 +33,7 @@ import enOrganizations from './locales/en/organizations.json';
 import enSearch from './locales/en/search.json';
 import enSettings from './locales/en/settings.json';
 import enSync from './locales/en/sync.json';
+import enTimesheets from './locales/en/timesheets.json';
 import enUsers from './locales/en/users.json';
 import enWorkflows from './locales/en/workflows.json';
 
@@ -62,6 +64,7 @@ export const resources = {
       search: enSearch,
       settings: enSettings,
       sync: enSync,
+      timesheets: enTimesheets,
       users: enUsers,
       workflows: enWorkflows,
     },
@@ -84,6 +87,7 @@ export const resources = {
       search: arSearch,
       settings: arSettings,
       sync: arSync,
+      timesheets: arTimesheets,
       users: arUsers,
       workflows: arWorkflows,
     },
