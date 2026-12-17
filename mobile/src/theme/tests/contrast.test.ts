@@ -76,7 +76,9 @@ describe.each(['light', 'dark'] as const)('gradients in the %s theme', (mode) =>
   ])('reads text on the backdrop and the overview card with %s', (_, branding) => {
     const { theme } = createTheme({ mode, direction: 'ltr', script: 'latin', branding });
     const { colors, backdrop, hero } = theme;
-    for (const stop of backdrop.colors) {
+    const stops = backdrop.match(/#[0-9a-f]{6}/gi) ?? [];
+    expect(stops).toHaveLength(3);
+    for (const stop of stops) {
       expect(contrastRatio(colors.textPrimary, stop)).toBeGreaterThanOrEqual(TEXT);
       expect(contrastRatio(colors.textSecondary, stop)).toBeGreaterThanOrEqual(TEXT);
       expect(contrastRatio(colors.primary, stop)).toBeGreaterThanOrEqual(UI);

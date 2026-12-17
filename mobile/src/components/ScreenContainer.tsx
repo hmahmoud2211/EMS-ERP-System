@@ -1,4 +1,3 @@
-import { Stack } from 'expo-router';
 import { type ReactNode, useState } from 'react';
 import { KeyboardAvoidingView, Platform, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -13,7 +12,7 @@ import { createStyles, useTheme } from '@/theme';
 import { ConnectionBanner } from './ConnectionBanner';
 import { GlassHeader } from './GlassHeader';
 import { PullToRefresh } from './PullToRefresh';
-import { ScreenBackdrop } from './ScreenBackdrop';
+import { ScreenHeader } from './ScreenHeader';
 
 export interface ScreenContainerProps {
   children: ReactNode;
@@ -33,10 +32,7 @@ export interface ScreenContainerProps {
   header?: ReactNode;
   /** Stays under the content and above the keyboard, such as an `ActionBar`. */
   footer?: ReactNode;
-  /**
-   * A screen pushed above the tabs: its title in the stack's header, which has the back button
-   * and keeps clear of the top edge. Translated.
-   */
+  /** A screen pushed above the tabs: its title, beside the way back (`ScreenHeader`). Translated. */
   title?: string;
 }
 
@@ -59,9 +55,11 @@ export function ScreenContainer({
   const styles = useStyles();
   const { layout } = useTheme();
   const notice = useConnectionNotice();
+  const safeTop = useScreenFrame({ titled: false, inTabs }).top;
   const frame = useScreenFrame({ titled: title !== undefined, inTabs });
+  const bar = title === undefined ? header : <ScreenHeader title={title} />;
   const [headerHeight, setHeaderHeight] = useState(0);
-  const top = header ? Math.max(headerHeight, frame.top) : frame.top;
+  const top = bar ? Math.max(headerHeight, frame.top) : frame.top;
   // Content that scrolls starts under the glass; what stays still, and a notice, start below it.
   const under = (scroll || list) && !notice;
   const inset = under ? top : 0;
@@ -73,11 +71,11 @@ export function ScreenContainer({
   const clear = { paddingBottom: styles.content.padding + bottom };
   // Content that scrolls by itself already ends clear of the glass.
   const side = layout.screenGutter;
-  const reach = scroll ? { ...NO_INSETS, side } : { top: list ? ends.paddingTop : 0, bottom, side };
+  const reach = scroll
+    ? { ...NO_INSETS, side }
+    : { top: list ? ends.paddingTop : 0, bottom, side, onScroll };
   return (
     <View style={styles.screen}>
-      <ScreenBackdrop />
-      {title !== undefined && <Stack.Screen options={{ title }} />}
       <SafeAreaView style={styles.fill} edges={SIDES}>
         <KeyboardAvoidingView
           style={[styles.fill, start]}
@@ -114,9 +112,9 @@ export function ScreenContainer({
           {footer}
         </KeyboardAvoidingView>
       </SafeAreaView>
-      {header && (
-        <GlassHeader top={frame.top} scrolled={scrolled} onHeight={setHeaderHeight}>
-          {header}
+      {bar && (
+        <GlassHeader top={safeTop} scrolled={scrolled} onHeight={setHeaderHeight}>
+          {bar}
         </GlassHeader>
       )}
     </View>
@@ -125,8 +123,8 @@ export function ScreenContainer({
 
 const SIDES = ['left', 'right'] as const;
 
-const useStyles = createStyles(({ colors, spacing, layout }) => ({
-  screen: { flex: 1, backgroundColor: colors.background },
+const useStyles = createStyles(({ colors, backdrop, spacing, layout }) => ({
+  screen: { flex: 1, backgroundColor: colors.background, backgroundImage: backdrop },
   fill: { flex: 1 },
   content: { flexGrow: 1, padding: layout.screenGutter, gap: spacing.lg },
   still: {

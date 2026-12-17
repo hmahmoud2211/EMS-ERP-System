@@ -73,7 +73,7 @@ describe('my requests', () => {
   it('has no tab while the organization doesn’t use approvals', async () => {
     answerApi(requestsApi({}, adminBootstrap({ 'approvals.requests.create': 'organization' })));
     await startApp('/home');
-    expect(await screen.findByText(/^Welcome/)).toBeOnTheScreen();
+    expect(await screen.findByRole('button', { name: 'My profile' })).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: /^Requests/ })).toBeNull();
   });
 });

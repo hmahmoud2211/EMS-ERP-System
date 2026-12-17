@@ -30,6 +30,9 @@ export interface GlassSurfaceProps extends ViewProps {
    * floats does it (Rule §20); a card on the still backdrop looks the same without.
    */
   live?: boolean;
+  /** From edge to edge, such as a header: a plain blur with a line under it. Liquid Glass and its
+   * shine are for shapes that float. */
+  bar?: boolean;
 }
 
 /**
@@ -46,13 +49,15 @@ export function GlassSurface({
   elevation = 'none',
   padding = 'none',
   live = true,
+  bar = false,
   style,
   children,
   ...props
 }: GlassSurfaceProps) {
   const styles = useStyles();
   const { mode, glass, radius: radii, spacing } = useTheme();
-  const { kind, target } = useGlassKind();
+  const { kind: best, target } = useGlassKind();
+  const kind = bar && best === 'liquid' ? 'blur' : best;
   const corners = { borderRadius: radii[radius] };
   const box = { ...corners, padding: spacing[padding] };
   const fill = {
@@ -76,17 +81,18 @@ export function GlassSurface({
         )}
         <View style={[StyleSheet.absoluteFill, fill]} />
         {tint === 'primary' && <View style={[StyleSheet.absoluteFill, styles.primary]} />}
-        <LinearGradient colors={glass.highlight} style={StyleSheet.absoluteFill} />
-        <View style={[StyleSheet.absoluteFill, styles.edge, corners]} />
+        {!bar && <LinearGradient colors={glass.highlight} style={StyleSheet.absoluteFill} />}
+        <View style={[StyleSheet.absoluteFill, bar ? styles.line : styles.edge, corners]} />
       </View>
       {children}
     </View>
   );
 }
 
-const useStyles = createStyles(({ glass, layout }) => ({
+const useStyles = createStyles(({ colors, glass, layout }) => ({
   floating: { boxShadow: glass.shadow },
   clip: { overflow: 'hidden' },
   primary: { backgroundColor: glass.selected },
   edge: { borderWidth: layout.borderWidth.thin, borderColor: glass.border },
+  line: { borderBottomWidth: StyleSheet.hairlineWidth, borderColor: colors.border },
 }));

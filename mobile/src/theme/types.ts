@@ -73,12 +73,6 @@ export interface GlassTokens {
   shadow: string;
 }
 
-/** The gradient behind every screen, from its top start corner. */
-export interface BackdropTokens {
-  colors: readonly [string, string, string];
-  locations: readonly [number, number, number];
-}
-
 /** The overview card's gradient and what is drawn on it. */
 export interface HeroTokens {
   colors: readonly [string, string];
@@ -141,7 +135,8 @@ export interface Theme extends ModeTokens {
   radius: Record<RadiusToken, number>;
   elevation: Record<ElevationLevel, ViewStyle>;
   glass: GlassTokens;
-  backdrop: BackdropTokens;
+  /** The gradient behind every screen, as a `backgroundImage`. */
+  backdrop: string;
   hero: HeroTokens;
   /** A soft ring around a focused field, as a `boxShadow`. */
   focusHalo: string;

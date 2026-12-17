@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 import { SectionList, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { ListSeparator, type SelectOption, SectionHeader } from '@/components';
 import { useListFrame } from '@/hooks/useScreenFrame';
@@ -7,6 +8,10 @@ import { createStyles } from '@/theme';
 
 import type { DataScope } from '../api/accessApi';
 import { PermissionRow, type PermissionRowModel } from './PermissionRow';
+
+const AnimatedSectionList = Animated.createAnimatedComponent(
+  SectionList<PermissionRowModel, { title: string }>,
+);
 
 export interface PermissionSectionListProps {
   sections: readonly { title: string; data: readonly PermissionRowModel[] }[];
@@ -27,7 +32,7 @@ export function PermissionSectionList({
   const styles = useStyles();
   const frame = useListFrame();
   return (
-    <SectionList
+    <AnimatedSectionList
       sections={sections}
       keyExtractor={(row) => row.code}
       renderItem={({ item }) => <PermissionRow row={item} reaches={reaches} />}
@@ -40,6 +45,7 @@ export function PermissionSectionList({
       style={frame.style}
       contentContainerStyle={[styles.content, frame.content]}
       scrollIndicatorInsets={frame.indicator}
+      onScroll={frame.onScroll}
     />
   );
 }

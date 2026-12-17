@@ -2,18 +2,7 @@
 
 exports[`design tokens keeps the glass, the backdrop, and the overview card of both modes 1`] = `
 {
-  "backdrop": {
-    "colors": [
-      "#E3EBFA",
-      "#EBEEFA",
-      "#F4F7FB",
-    ],
-    "locations": [
-      0,
-      0.22,
-      0.52,
-    ],
-  },
+  "backdrop": "linear-gradient(165deg, #E3EBFA 0%, #EBEEFA 22%, #F4F7FB 52%)",
   "glass": {
     "blur": {
       "regular": 44,
@@ -50,18 +39,7 @@ exports[`design tokens keeps the glass, the backdrop, and the overview card of b
 
 exports[`design tokens keeps the glass, the backdrop, and the overview card of both modes 2`] = `
 {
-  "backdrop": {
-    "colors": [
-      "#132135",
-      "#151B30",
-      "#080D17",
-    ],
-    "locations": [
-      0,
-      0.22,
-      0.52,
-    ],
-  },
+  "backdrop": "linear-gradient(165deg, #132135 0%, #151B30 22%, #080D17 52%)",
   "glass": {
     "blur": {
       "regular": 44,

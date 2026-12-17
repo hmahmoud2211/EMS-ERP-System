@@ -1,6 +1,6 @@
 import { alpha, contrastRatio, mix } from './contrast';
 import { palette } from './primitives';
-import type { BackdropTokens, ColorTokens, GlassTokens, HeroTokens, ThemeMode } from './types';
+import type { ColorTokens, GlassTokens, HeroTokens, ThemeMode } from './types';
 
 /**
  * Frosted glass (DESIGN_SYSTEM §11): what lies over the blur so that text on it stays readable, its
@@ -30,17 +30,13 @@ export function glassFor(mode: ThemeMode, colors: ColorTokens): GlassTokens {
   };
 }
 
-/** The soft light behind every screen: the brand's colours at the top, gone by the middle. */
-export function backdropFor(mode: ThemeMode, colors: ColorTokens): BackdropTokens {
+/** The soft light behind every screen, as a `backgroundImage`: the brand's colours at the top, gone
+ * by the middle. */
+export function backdropFor(mode: ThemeMode, colors: ColorTokens): string {
   const faint = mode === 'dark' ? 0.87 : 0.92;
-  return {
-    colors: [
-      mix(colors.primary, colors.background, faint),
-      mix(colors.secondary, colors.background, faint + 0.02),
-      colors.background,
-    ],
-    locations: [0, 0.22, 0.52],
-  };
+  const top = mix(colors.primary, colors.background, faint);
+  const middle = mix(colors.secondary, colors.background, faint + 0.02);
+  return `linear-gradient(165deg, ${top} 0%, ${middle} 22%, ${colors.background} 52%)`;
 }
 
 const ON_HERO = 5.5;

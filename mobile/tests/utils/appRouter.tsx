@@ -1,7 +1,7 @@
 import { act, cleanup, renderRouter } from 'expo-router/testing-library';
 import * as SecureStore from 'expo-secure-store';
 
-import { RootStack } from '@/navigation/RootStack';
+import { AppStack } from '@/navigation/AppStack';
 import { AppProviders } from '@/providers';
 import { endSession } from '@/providers/session';
 import { useAuthStore } from '@/stores/authStore';
@@ -57,7 +57,7 @@ export function apiRoutes(
 function TestRootLayout() {
   return (
     <AppProviders>
-      <RootStack />
+      <AppStack />
     </AppProviders>
   );
 }

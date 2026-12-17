@@ -22,7 +22,7 @@ export interface GlassHeaderProps {
 }
 
 /**
- * The top of a tab's screen (DESIGN_SYSTEM §11): clear while the content is at its start, and
+ * The top of a screen (DESIGN_SYSTEM §11): clear while the content is at its start, and
  * frosted glass once something scrolls under it. `ScreenContainer` places it.
  */
 export function GlassHeader({ children, top, scrolled, onHeight }: GlassHeaderProps) {
@@ -38,7 +38,7 @@ export function GlassHeader({ children, top, scrolled, onHeight }: GlassHeaderPr
       onLayout={(event) => onHeight(event.nativeEvent.layout.height)}
     >
       <Animated.View style={[StyleSheet.absoluteFill, glass]} pointerEvents="none">
-        <GlassSurface radius="none" level="strong" style={StyleSheet.absoluteFill} />
+        <GlassSurface bar radius="none" style={StyleSheet.absoluteFill} />
       </Animated.View>
       <View style={styles.row}>{children}</View>
     </View>

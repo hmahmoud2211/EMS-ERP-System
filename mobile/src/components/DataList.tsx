@@ -1,6 +1,7 @@
 import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ActivityIndicator, FlatList, RefreshControl, View } from 'react-native';
+import { ActivityIndicator, RefreshControl, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import type { DataListQuery } from '@/api';
 import type { ListSearch } from '@/hooks/useListSearch';
@@ -90,7 +91,7 @@ export function DataList<Item>({
     </View>
   ) : undefined;
   return (
-    <FlatList
+    <Animated.FlatList
       testID={testID}
       data={query.items}
       renderItem={({ item }) => <ListCard>{renderItem(item)}</ListCard>}
@@ -117,6 +118,7 @@ export function DataList<Item>({
       style={frame.style}
       contentContainerStyle={[styles.content, frame.content]}
       scrollIndicatorInsets={frame.indicator}
+      onScroll={frame.onScroll}
       keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl

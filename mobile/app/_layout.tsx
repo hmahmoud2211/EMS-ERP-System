@@ -1,6 +1,6 @@
 import * as SplashScreen from 'expo-splash-screen';
 
-import { RootStack } from '@/navigation/RootStack';
+import { AppStack } from '@/navigation/AppStack';
 import { AppProviders, useAppReady } from '@/providers';
 
 void SplashScreen.preventAutoHideAsync();
@@ -10,7 +10,7 @@ export default function RootLayout() {
   if (!ready) return null;
   return (
     <AppProviders>
-      <RootStack />
+      <AppStack />
     </AppProviders>
   );
 }
