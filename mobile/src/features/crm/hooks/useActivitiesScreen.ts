@@ -68,17 +68,19 @@ export function useActivitiesScreen() {
     filter: view.filter,
     empty: t(`crm.activities.empty.${tab}`),
     row: (activity: ActivityRead) => {
-      const { title, kind, when, icon, status: stands, with: about } = describe(activity);
+      const { title, kind, scheduled, icon, status: stands, with: about } = describe(activity);
       const subtitle = joinDetails([kind, about]);
       const { id, version } = activity;
       return {
         title,
         subtitle,
-        meta: when,
+        meta: scheduled,
         icon,
         /** Only what is late stands out: the tab says the rest. */
         status: stands === 'overdue' ? stands : null,
-        accessibilityLabel: [title, subtitle, when, status(stands)].join(t('app.listSeparator')),
+        accessibilityLabel: [title, subtitle, scheduled, status(stands)].join(
+          t('app.listSeparator'),
+        ),
         onPress: () => router.push({ pathname: ROUTES.crmActivity, params: { activityId: id } }),
         swipe:
           activity.can_change && activity.status === 'planned'

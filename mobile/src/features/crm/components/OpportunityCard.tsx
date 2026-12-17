@@ -8,7 +8,7 @@ import { useCrmText } from '../hooks/useCrmText';
 import { useOpportunityRow } from '../hooks/useOpportunityRow';
 import { StageBadge } from './StageBadge';
 
-/** What an opportunity is worth, how likely it is, and who it is with. */
+/** What an opportunity is called and worth, how likely it is, and who it is with. */
 export function OpportunityCard({ opportunity }: { opportunity: OpportunityRead }) {
   const { t } = useTranslation();
   const format = useFormatters();
@@ -17,8 +17,11 @@ export function OpportunityCard({ opportunity }: { opportunity: OpportunityRead 
   return (
     <>
       <AppCard>
+        <AppText variant="title" accessibilityRole="header">
+          {opportunity.title}
+        </AppText>
         <StageBadge stage={opportunity.stage} />
-        {value && <AppText variant="title">{value}</AppText>}
+        {value && <AppText variant="subtitle">{value}</AppText>}
         {when && <AppText tone={late ? 'danger' : 'secondary'}>{when}</AppText>}
         {likely && (
           <>

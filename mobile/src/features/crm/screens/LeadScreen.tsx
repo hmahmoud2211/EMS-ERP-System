@@ -27,7 +27,7 @@ export function LeadScreen() {
     );
   }
   return (
-    <ScreenContainer scroll title={title}>
+    <ScreenContainer scroll title={title} named>
       <LeadCard lead={lead} />
       <LinkedRecords customer={lead.customer} opportunity={lead.opportunity} />
       <ActionList title={t('actions.title')} items={actions} />

@@ -34,7 +34,7 @@ export function BusinessTab({ customer }: { customer: CustomerRead }) {
             onPress: () => router.push({ pathname: ROUTES.newOpportunity, params }),
           }
         }
-        renderItem={(item) => <OpportunityRow item={opportunity(item)} />}
+        renderItem={(item) => <OpportunityRow item={opportunity(item)} ofCustomer />}
       />
       <RelatedGroup
         title={t('crm.leads.title')}

@@ -26,7 +26,7 @@ export function useStagesScreen() {
       subtitle:
         stage.outcome === 'open'
           ? t('crm.stages.likely', { percent: text.percent(stage.probability) })
-          : t(`crm.stages.outcomes.${stage.outcome}`),
+          : t(`crm.stages.meanings.${stage.outcome}`),
       icon: OUTCOME_LOOKS[stage.outcome].icon,
       inactive: !stage.active,
       open: () => router.push({ pathname: ROUTES.pipelineStage, params: { stageId: stage.id } }),

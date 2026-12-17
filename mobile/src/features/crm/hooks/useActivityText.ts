@@ -20,12 +20,16 @@ export function useActivityText() {
       const about = activity.opportunity?.title ?? activity.lead?.subject;
       return {
         title: activity.subject,
+        /** The opportunity or the lead that it was about. */
+        about,
         with: joinDetails([text.named(activity.customer), about]),
         when: joinDetails([
           moment(activity.scheduled_at),
           late && t('lifecycle.overdue'),
           activity.owner?.display_name,
         ]),
+        /** The same beside a badge that says whether it is late. */
+        scheduled: joinDetails([moment(activity.scheduled_at), activity.owner?.display_name]),
         kind: text.kind(activity.kind),
         status: late ? 'overdue' : activity.status,
         icon: ACTIVITY_ICONS[activity.kind],

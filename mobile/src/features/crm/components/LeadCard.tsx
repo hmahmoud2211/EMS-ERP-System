@@ -15,6 +15,9 @@ export function LeadCard({ lead }: { lead: LeadRead }) {
   return (
     <>
       <AppCard>
+        <AppText variant="title" accessibilityRole="header">
+          {lead.subject}
+        </AppText>
         <LifecycleBadge status={lead.status} />
         {lead.disqualified_reason ? <AppText>{lead.disqualified_reason}</AppText> : null}
         <DetailRow label={t('crm.fields.number')} value={lead.number} ltr />

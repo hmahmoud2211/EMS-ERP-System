@@ -22,7 +22,7 @@ export function OpportunityScreen() {
     );
   }
   return (
-    <ScreenContainer scroll title={title}>
+    <ScreenContainer scroll title={title} named>
       <OpportunityCard opportunity={opportunity} />
       <ActionList title={t('actions.title')} items={actions} />
       <LinkedRecords customer={opportunity.customer} lead={opportunity.lead} />

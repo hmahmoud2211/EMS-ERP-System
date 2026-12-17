@@ -45,7 +45,7 @@ export function RecordActivities({ record, names = false }: RecordActivitiesProp
       }
       timeline
       renderItem={(activity, last) => {
-        const { title, kind, when, icon, tone, with: about } = describe(activity);
+        const { title, kind, when, icon, tone, about } = describe(activity);
         return (
           <ActivityItem
             title={title}

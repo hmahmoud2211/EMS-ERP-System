@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useToday } from '@/hooks/useToday';
-import { joinDetails, useFormatters } from '@/localization';
+import { useFormatters } from '@/localization';
 
 import type { OpportunityListItem } from '../api/crmApi';
 import { useCrmText } from './useCrmText';
@@ -34,7 +34,11 @@ export function useOpportunityRow() {
         owner: opportunity.owner?.display_name ?? null,
         stage,
         stageName: text.named(stage) ?? '',
-        details: joinDetails([text.money(opportunity.value), when]),
+        /** The same in fewer words, for a row that a badge takes room from. */
+        shortly:
+          !closed && closing
+            ? t('crm.opportunities.closesShort', { date: format.calendarDate(closing) })
+            : when,
         open: () =>
           router.push({
             pathname: ROUTES.opportunity,

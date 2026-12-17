@@ -53,7 +53,7 @@
     "sameConfirm": "هما مختلفان",
     "tabs": {
       "details": "البيانات",
-      "contacts": "جهات الاتصال",
+      "contacts": "الأشخاص",
       "business": "المبيعات",
       "activities": "النشاط"
     },
@@ -165,6 +165,7 @@
     "search": "ابحث بالعنوان أو الرقم",
     "closed": "أُغلقت في {{date}}",
     "closes": "متوقع إغلاقها في {{date}}",
+    "closesShort": "الإغلاق {{date}}",
     "likely": "احتمال البيع",
     "forecast": "التوقعات",
     "firstStage": "المرحلة الأولى",

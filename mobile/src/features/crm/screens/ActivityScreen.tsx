@@ -27,7 +27,7 @@ export function ActivityScreen() {
   }
   const { customer, opportunity, lead } = activity;
   return (
-    <ScreenContainer scroll title={title}>
+    <ScreenContainer scroll title={title} named>
       <ActivityCard activity={activity} />
       <LinkedRecords customer={customer} opportunity={opportunity} lead={lead} />
       <ActionList title={t('actions.title')} items={actions} />

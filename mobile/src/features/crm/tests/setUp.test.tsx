@@ -29,7 +29,7 @@ describe('the stages', () => {
     answerCrm();
     const router = await startApp('/crm/stages');
     expect(await button('Old stage, Likelihood: 20%, Inactive')).toBeOnTheScreen();
-    expect(screen.getByRole('button', { name: 'Won, Won' })).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Won, The customer agreed.' })).toBeOnTheScreen();
     await press('Quotation, Likelihood: 60%');
     await waitFor(() => expect(router.getPathname()).toBe(`/crm/stages/${QUOTATION}`));
   });

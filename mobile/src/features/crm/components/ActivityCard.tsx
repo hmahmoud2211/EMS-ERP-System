@@ -17,6 +17,9 @@ export function ActivityCard({ activity }: { activity: ActivityRead }) {
   return (
     <>
       <AppCard>
+        <AppText variant="title" accessibilityRole="header">
+          {activity.subject}
+        </AppText>
         <LifecycleBadge status={status} />
         <DetailRow label={t('crm.activities.fields.kind')} value={kind} />
         <DetailRow

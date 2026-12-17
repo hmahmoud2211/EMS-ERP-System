@@ -39,7 +39,16 @@ export function PipelineCard({ item, onMove }: PipelineCardProps) {
             {when}
           </AppText>
         )}
-        {likely && <MeterBar share={share} />}
+        {likely && (
+          <View style={styles.likely}>
+            <View style={styles.bar}>
+              <MeterBar share={share} />
+            </View>
+            <AppText variant="caption" tone="secondary">
+              {likely}
+            </AppText>
+          </View>
+        )}
       </Pressable>
       <View style={styles.foot}>
         <AppText variant="caption" tone="secondary" numberOfLines={1} style={styles.owner}>
@@ -73,5 +82,7 @@ const useStyles = createStyles(({ colors, spacing, radius, layout }) => ({
     minHeight: layout.minTouchTarget,
     paddingStart: spacing.md,
   },
+  likely: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  bar: { flex: 1 },
   owner: { flex: 1 },
 }));

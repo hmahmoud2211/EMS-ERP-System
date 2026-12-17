@@ -165,6 +165,7 @@
     "search": "Search by title or number",
     "closed": "Closed on {{date}}",
     "closes": "Expected to close on {{date}}",
+    "closesShort": "Closes {{date}}",
     "likely": "How likely",
     "forecast": "Forecast",
     "firstStage": "The first stage",
