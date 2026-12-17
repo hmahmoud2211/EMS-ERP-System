@@ -96,6 +96,7 @@
   "preview": {
     "title": "What it comes to",
     "effect": "{{before}}, then {{after}}",
+    "from": "{{type}}, from {{date}}",
     "refused": "This leave can't be asked for",
     "earliest": "The earliest day is {{date}}.",
     "longest": "At most {{days}}."

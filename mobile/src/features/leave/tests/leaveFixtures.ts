@@ -98,7 +98,7 @@ export const FIGURES: BalanceFigures = {
   carried_over: '3.00',
   granted: '21.00',
   adjusted: '0.00',
-  used: '-5.50',
+  used: '5.50',
   expired: '0.00',
   balance: '18.50',
   pending: '2.00',

@@ -96,6 +96,7 @@
   "preview": {
     "title": "ما ستُحتسب عليه",
     "effect": "{{before}}، ثم {{after}}",
+    "from": "{{type}}، من {{date}}",
     "refused": "لا يمكن طلب هذه الإجازة",
     "earliest": "أقرب يوم ممكن هو {{date}}.",
     "longest": "بحد أقصى {{days}}."

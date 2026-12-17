@@ -37,7 +37,7 @@ export function PreviewCard({ preview }: PreviewCardProps) {
         {data.effects.map((effect) => (
           <DetailRow
             key={`${effect.leave_type.id}-${effect.effective_on}`}
-            label={text.type(effect.leave_type)}
+            label={text.effect(effect, data.effects)}
             value={t('leave.preview.effect', {
               before: format.days(effect.before),
               after: format.days(effect.after),

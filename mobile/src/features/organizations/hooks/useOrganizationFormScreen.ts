@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useRecordForm } from '@/hooks/useRecordForm';
-import { useLanguage, useLocalizedName, useMonthNames } from '@/localization';
+import { useLocalizedName, useMonthNames } from '@/localization';
 
 import { type OrganizationRead, organizationsApi } from '../api/structureApi';
 import {
@@ -31,7 +31,6 @@ function afterSave(organization: OrganizationRead, created: boolean) {
 /** A new organization of the group (`organizations.create`), or one's details (`…update`). */
 export function useOrganizationFormScreen() {
   const { t } = useTranslation();
-  const language = useLanguage();
   const name = useLocalizedName();
   const parents = useOrganizationSource();
   const { organizationId } = useLocalSearchParams<{ organizationId?: string }>();

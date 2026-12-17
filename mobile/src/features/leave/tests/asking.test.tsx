@@ -104,6 +104,7 @@ describe("one's own leave", () => {
     expect(screen.getByText('18.5 days left')).toBeOnTheScreen();
     expect(screen.getByText('From last year')).toBeOnTheScreen();
     expect(screen.getByText('3 days')).toBeOnTheScreen();
+    expect(screen.getByText('5.5 days')).toBeOnTheScreen();
     // What is nothing is left out, except what was given and taken.
     expect(screen.queryByText('Lapsed')).toBeNull();
     expect(screen.queryByText('Adjusted by HR')).toBeNull();
@@ -207,6 +208,19 @@ describe('asking for leave', () => {
     ).toBeOnTheScreen();
     // The API decides, so it can still be sent.
     expect(await button('Send for approval')).toBeEnabled();
+  });
+
+  it('says which leave year each part of it is taken from', async () => {
+    const [first] = PREVIEW.effects;
+    const next = { ...first, effective_on: '2027-01-01', before: '21.00', after: '20.00' };
+    answerApi(leaveApi({ [`post ${PREVIEWS}`]: ok({ ...PREVIEW, effects: [first, next] }) }));
+    await startApp('/leave/requests/new');
+    await choose(/^Type of leave/, 'Annual');
+    await pickDate('First day, required: Not chosen', day(31));
+    await settle();
+    expect(await screen.findByText('Annual, from 1 Jan 2027')).toBeOnTheScreen();
+    expect(screen.getByText('16.5 days, then 14 days')).toBeOnTheScreen();
+    expect(screen.getByText('21 days, then 20 days')).toBeOnTheScreen();
   });
 
   it('offers no halves of a type without them, and says when a document is needed', async () => {

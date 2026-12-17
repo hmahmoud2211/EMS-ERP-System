@@ -7,6 +7,7 @@ export type LedgerEntry = Schema<'LeaveLedgerEntryRead'>;
 export type LeaveRequestItem = Schema<'LeaveRequestListItem'>;
 export type LeaveRequestRead = Schema<'LeaveRequestRead'>;
 export type LeavePreview = Schema<'LeavePreview'>;
+export type LeaveEffect = Schema<'LeaveEffect'>;
 export type LeavePreviewBody = Schema<'LeavePreviewRequest'>;
 export type AwayEntry = Schema<'LeaveCalendarEntry'>;
 

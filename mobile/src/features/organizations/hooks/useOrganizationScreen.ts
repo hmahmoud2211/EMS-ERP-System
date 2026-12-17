@@ -5,13 +5,7 @@ import type { ActionItem } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useBootstrapQuery } from '@/hooks/useBootstrapQuery';
 import { useStatusActions } from '@/hooks/useStatusActions';
-import {
-  isolateLtr,
-  timeZoneLabel,
-  useLanguage,
-  useLocalizedName,
-  useMonthNames,
-} from '@/localization';
+import { isolateLtr, timeZoneLabel, useLocalizedName, useMonthNames } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { organizationsApi } from '../api/structureApi';
@@ -21,7 +15,6 @@ import { organizations } from './useStructureQueries';
 export function useOrganizationScreen() {
   const { t } = useTranslation();
   const name = useLocalizedName();
-  const language = useLanguage();
   const { can } = usePermissions();
   const activeId = useBootstrapQuery().data?.active_organization_id;
   const { organizationId = '' } = useLocalSearchParams<{ organizationId: string }>();
