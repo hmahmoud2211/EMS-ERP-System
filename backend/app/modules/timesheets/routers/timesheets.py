@@ -49,7 +49,7 @@ def _service(session: DbSession, member: Own, now: Now, request: Request) -> Tim
 Service = Annotated[TimesheetService, Depends(_service)]
 
 
-@router.get(TIMESHEETS, name="timesheets_list", openapi_extra=list_query.openapi_extra)
+@router.get(TIMESHEETS, name="timesheets_list_weeks", openapi_extra=list_query.openapi_extra)
 async def list_timesheets(
     session: DbSession, access: CanView, query: Annotated[ListQuery, Depends(list_query)]
 ) -> ListResponse[TimesheetListItem]:
@@ -74,14 +74,14 @@ async def get_board(
     return listed(page, items)
 
 
-@router.get(ITEM, name="timesheets_get")
+@router.get(ITEM, name="timesheets_get_week")
 async def get_timesheet(timesheet_id: uuid.UUID, service: Service) -> TimesheetRead:
     """One's own, one that an employee in reach sent, or one to approve."""
     sheet = await service.get(timesheet_id)
     return await TimesheetViews(service.session, service.organization_id).sheet(sheet)
 
 
-@router.post(f"{ITEM}/actions/submit", name="timesheets_submit", responses=CONFLICT_RESPONSES)
+@router.post(f"{ITEM}/actions/submit", name="timesheets_submit_week", responses=CONFLICT_RESPONSES)
 async def submit_timesheet(
     timesheet_id: uuid.UUID, payload: TimesheetSubmit, service: Service
 ) -> TimesheetRead:
@@ -90,7 +90,9 @@ async def submit_timesheet(
     return await TimesheetViews(service.session, service.organization_id).sheet(sheet)
 
 
-@router.post(f"{ITEM}/actions/withdraw", name="timesheets_withdraw", responses=CONFLICT_RESPONSES)
+@router.post(
+    f"{ITEM}/actions/withdraw", name="timesheets_withdraw_week", responses=CONFLICT_RESPONSES
+)
 async def withdraw_timesheet(
     timesheet_id: uuid.UUID, payload: TimesheetWithdraw, service: Service
 ) -> TimesheetRead:
@@ -99,7 +101,7 @@ async def withdraw_timesheet(
     return await TimesheetViews(service.session, service.organization_id).sheet(sheet)
 
 
-@router.post(f"{ITEM}/actions/reopen", name="timesheets_reopen", responses=CONFLICT_RESPONSES)
+@router.post(f"{ITEM}/actions/reopen", name="timesheets_reopen_week", responses=CONFLICT_RESPONSES)
 async def reopen_timesheet(
     timesheet_id: uuid.UUID, payload: TimesheetReopen, session: DbSession, access: CanReopen
 ) -> TimesheetRead:

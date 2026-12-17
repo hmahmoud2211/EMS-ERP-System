@@ -5815,11 +5815,11 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Timesheets List
+         * Timesheets List Weeks
          * @description Those that the employees in reach sent, drafts left out. Those one is asked to approve are
          *     in the approval inbox.
          */
-        get: operations["timesheets_list"];
+        get: operations["timesheets_list_weeks"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5856,10 +5856,10 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Timesheets Get
+         * Timesheets Get Week
          * @description One's own, one that an employee in reach sent, or one to approve.
          */
-        get: operations["timesheets_get"];
+        get: operations["timesheets_get_week"];
         put?: never;
         post?: never;
         delete?: never;
@@ -5878,10 +5878,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Timesheets Submit
+         * Timesheets Submit Week
          * @description Sends one's own for approval, for the first time or again.
          */
-        post: operations["timesheets_submit"];
+        post: operations["timesheets_submit_week"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5898,10 +5898,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Timesheets Withdraw
+         * Timesheets Withdraw Week
          * @description Before it is decided, as its workflow allows. It is a draft again.
          */
-        post: operations["timesheets_withdraw"];
+        post: operations["timesheets_withdraw_week"];
         delete?: never;
         options?: never;
         head?: never;
@@ -5918,11 +5918,11 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Timesheets Reopen
+         * Timesheets Reopen Week
          * @description An approved one of an employee in reach, with the reason: it is their draft again, and has
          *     to be approved once more. Never one's own.
          */
-        post: operations["timesheets_reopen"];
+        post: operations["timesheets_reopen_week"];
         delete?: never;
         options?: never;
         head?: never;
@@ -51815,7 +51815,7 @@ export interface operations {
             };
         };
     };
-    timesheets_list: {
+    timesheets_list_weeks: {
         parameters: {
             query?: {
                 /** @description Page size */
@@ -52033,7 +52033,7 @@ export interface operations {
             };
         };
     };
-    timesheets_get: {
+    timesheets_get_week: {
         parameters: {
             query?: never;
             header?: {
@@ -52112,7 +52112,7 @@ export interface operations {
             };
         };
     };
-    timesheets_submit: {
+    timesheets_submit_week: {
         parameters: {
             query?: never;
             header?: {
@@ -52204,7 +52204,7 @@ export interface operations {
             };
         };
     };
-    timesheets_withdraw: {
+    timesheets_withdraw_week: {
         parameters: {
             query?: never;
             header?: {
@@ -52296,7 +52296,7 @@ export interface operations {
             };
         };
     };
-    timesheets_reopen: {
+    timesheets_reopen_week: {
         parameters: {
             query?: never;
             header?: {

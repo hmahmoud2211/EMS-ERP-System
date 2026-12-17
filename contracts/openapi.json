@@ -60879,9 +60879,9 @@
         "tags": [
           "timesheets"
         ],
-        "summary": "Timesheets List",
+        "summary": "Timesheets List Weeks",
         "description": "Those that the employees in reach sent, drafts left out. Those one is asked to approve are\nin the approval inbox.",
-        "operationId": "timesheets_list",
+        "operationId": "timesheets_list_weeks",
         "parameters": [
           {
             "name": "X-Organization-ID",
@@ -61489,9 +61489,9 @@
         "tags": [
           "timesheets"
         ],
-        "summary": "Timesheets Get",
+        "summary": "Timesheets Get Week",
         "description": "One's own, one that an employee in reach sent, or one to approve.",
-        "operationId": "timesheets_get",
+        "operationId": "timesheets_get_week",
         "parameters": [
           {
             "name": "timesheet_id",
@@ -61604,9 +61604,9 @@
         "tags": [
           "timesheets"
         ],
-        "summary": "Timesheets Submit",
+        "summary": "Timesheets Submit Week",
         "description": "Sends one's own for approval, for the first time or again.",
-        "operationId": "timesheets_submit",
+        "operationId": "timesheets_submit_week",
         "parameters": [
           {
             "name": "timesheet_id",
@@ -61740,9 +61740,9 @@
         "tags": [
           "timesheets"
         ],
-        "summary": "Timesheets Withdraw",
+        "summary": "Timesheets Withdraw Week",
         "description": "Before it is decided, as its workflow allows. It is a draft again.",
-        "operationId": "timesheets_withdraw",
+        "operationId": "timesheets_withdraw_week",
         "parameters": [
           {
             "name": "timesheet_id",
@@ -61876,9 +61876,9 @@
         "tags": [
           "timesheets"
         ],
-        "summary": "Timesheets Reopen",
+        "summary": "Timesheets Reopen Week",
         "description": "An approved one of an employee in reach, with the reason: it is their draft again, and has\nto be approved once more. Never one's own.",
-        "operationId": "timesheets_reopen",
+        "operationId": "timesheets_reopen_week",
         "parameters": [
           {
             "name": "timesheet_id",
