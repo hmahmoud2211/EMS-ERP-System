@@ -36,7 +36,7 @@ export function TimesheetScreen() {
           message={sheet.reopen_reason}
         />
       )}
-      <WeekSummary {...summary} />
+      <WeekSummary {...summary} days={days} />
       <WeekDays days={days} attended={attended} />
       <SentRecordOutcome {...outcome} />
       <ReasonSheet {...reopening} />

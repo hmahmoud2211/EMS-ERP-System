@@ -45,7 +45,8 @@
     "pending": "{{days}} بانتظار القرار",
     "expiring": "{{days}} تُؤخذ حتى {{date}}",
     "closed": "لا يمكن طلبها الآن",
-    "year": "سنة الإجازات {{start}} – {{end}}"
+    "year": "سنة الإجازات {{start}} – {{end}}",
+    "remaining": "المتبقي"
   },
   "figures": {
     "carried_over": "من السنة الماضية",

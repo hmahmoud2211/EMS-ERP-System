@@ -10,7 +10,7 @@ import { LtrText } from './LtrText';
 export interface IdentityHeaderProps {
   /** A person's or an account's name; also the avatar's initials. */
   name: string;
-  /** Their photo, a stored file (`AppAvatar`); pass null for a person who may have one. */
+  /** Their photo, a stored file (`AppAvatar`). */
   photoId?: string | null;
   /** A second line, such as an email address, shown left to right. */
   detail?: string | null;
@@ -23,7 +23,7 @@ export function IdentityHeader({ name, photoId, detail, children }: IdentityHead
   const styles = useStyles();
   return (
     <View style={styles.identity}>
-      <AppAvatar name={name} size={photoId === undefined ? 'md' : 'lg'} photoId={photoId} />
+      <AppAvatar name={name} size="lg" photoId={photoId} />
       <View style={styles.names}>
         <AppText variant="title" accessibilityRole="header">
           {name}
@@ -35,8 +35,18 @@ export function IdentityHeader({ name, photoId, detail, children }: IdentityHead
   );
 }
 
-const useStyles = createStyles(({ spacing }) => ({
-  identity: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+const useStyles = createStyles(({ colors, spacing, radius, layout, elevation }) => ({
+  identity: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.lg,
+    padding: spacing.lg,
+    borderRadius: radius.xl,
+    borderWidth: layout.borderWidth.thin,
+    borderColor: colors.border,
+    backgroundColor: colors.surfaceElevated,
+    ...elevation.level2,
+  },
   names: { flex: 1, gap: spacing.xxs },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.xs },
 }));

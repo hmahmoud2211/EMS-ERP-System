@@ -128,7 +128,7 @@ describe("the team's balances", () => {
   ])('offers what may be done for %s', async (id, grants, offered) => {
     answerApi(teamApi({}, grants as Record<string, string>));
     await startApp(`/leave/employees/${id}`);
-    expect(await screen.findByText('18.5 days left')).toBeOnTheScreen();
+    expect(await screen.findByText('18.5 days')).toBeOnTheScreen();
     const names = ['Enter leave', 'Adjust a balance'];
     await waitFor(() =>
       expect(names.filter((name) => screen.queryByRole('button', { name }))).toEqual(offered),

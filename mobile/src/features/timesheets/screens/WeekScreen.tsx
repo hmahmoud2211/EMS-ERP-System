@@ -20,7 +20,7 @@ import { useWeekScreen } from '../hooks/useWeekScreen';
 export function WeekScreen() {
   const { t } = useTranslation();
   const title = t('timesheets.week.mine');
-  const { allowed, query, week, period, minutes, actions, ...days } = useWeekScreen();
+  const { allowed, query, week, period, summary, actions, ...days } = useWeekScreen();
   if (!allowed) return <AccessDeniedScreen title={title} />;
   const { send, types, outcome } = actions;
   return (
@@ -49,7 +49,7 @@ export function WeekScreen() {
       {week ? (
         <>
           <WeekNotices week={week} />
-          <WeekSummary minutes={minutes} status={week.sheet?.status} number={week.sheet?.number} />
+          <WeekSummary {...summary} status={week.sheet?.status} number={week.sheet?.number} />
           <WeekDays {...days} />
           <SentRecordOutcome {...outcome} />
         </>

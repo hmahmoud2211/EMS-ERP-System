@@ -24,7 +24,11 @@ export function NotificationsScreen() {
         }
         keyExtractor={(notification) => notification.id}
         renderItem={(notification) => (
-          <NotificationRow notification={notification} onPress={() => screen.open(notification)} />
+          <NotificationRow
+            notification={notification}
+            onPress={() => screen.open(notification)}
+            onRead={() => screen.markRead(notification)}
+          />
         )}
         empty={{
           title: t(

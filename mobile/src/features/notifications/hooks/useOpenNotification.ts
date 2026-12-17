@@ -9,7 +9,8 @@ import { appLinkRoute } from '@/navigation/appLinks';
 import { type NotificationRead, notificationsApi } from '../api/notificationsApi';
 import { notificationKeys } from './useNotificationQueries';
 
-/** Opens what a notification is about, where this app has a screen for it, and marks it as read. */
+/** Opens what a notification is about, where this app has a screen for it, and marks it as read;
+ * or only marks it. */
 export function useOpenNotification() {
   const { t } = useTranslation();
   const toast = useToast();
@@ -17,11 +18,16 @@ export function useOpenNotification() {
     (id: string, headers) => notificationsApi.act(id, 'read', {}, headers),
     [notificationKeys.all],
   );
-  return (notification: NotificationRead) => {
-    if (notification.read_at === null) {
-      read.mutate(notification.id, { onError: (error) => toast(apiErrorMessage(error, t)) });
-    }
-    const route = appLinkRoute(notification.link);
-    if (route) router.push(route);
+  const markRead = ({ id, read_at: readAt }: NotificationRead) => {
+    if (readAt !== null) return;
+    read.mutate(id, { onError: (error) => toast(apiErrorMessage(error, t)) });
+  };
+  return {
+    markRead,
+    open: (notification: NotificationRead) => {
+      markRead(notification);
+      const route = appLinkRoute(notification.link);
+      if (route) router.push(route);
+    },
   };
 }

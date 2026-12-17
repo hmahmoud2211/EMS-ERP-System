@@ -18,7 +18,8 @@ export interface DetailRowProps {
   children?: ReactNode;
 }
 
-/** One labelled value on a detail screen, read out as "label, value". */
+/** One labelled value on a detail screen, read out as "label, value": side by side, or the value
+ * on the next line when it is too long for that. */
 export function DetailRow({ label, value, ltr = false, children }: DetailRowProps) {
   const styles = useStyles();
   const shown = value === undefined || value === null || value === '' ? NOT_AVAILABLE : value;
@@ -34,5 +35,12 @@ export function DetailRow({ label, value, ltr = false, children }: DetailRowProp
 }
 
 const useStyles = createStyles(({ spacing }) => ({
-  row: { gap: spacing.xxs },
+  row: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    columnGap: spacing.lg,
+    rowGap: spacing.xxs,
+  },
 }));

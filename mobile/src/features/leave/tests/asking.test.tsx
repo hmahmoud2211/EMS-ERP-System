@@ -77,7 +77,7 @@ describe("one's own leave", () => {
   it('shows what is left of each type, and what comes of it', async () => {
     answerApi(leaveApi());
     const router = await startApp('/leave');
-    expect(await screen.findByText('18.5 days left')).toBeOnTheScreen();
+    expect(await screen.findByText('18.5 days')).toBeOnTheScreen();
     expect(
       screen.getByText('2 days waiting for a decision · 1.5 days to take by 31 Dec 2026'),
     ).toBeOnTheScreen();
@@ -387,7 +387,7 @@ describe('asking for leave', () => {
   it('is not offered without approvals, as there is nobody to ask', async () => {
     answerApi(leaveApi({}, worker({}, ['approvals'])));
     await startApp('/leave');
-    expect(await screen.findByText('18.5 days left')).toBeOnTheScreen();
+    expect(await screen.findByText('18.5 days')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: 'Ask for leave' })).toBeNull();
   });
 });

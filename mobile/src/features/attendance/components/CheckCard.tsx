@@ -27,7 +27,7 @@ export function CheckCard() {
   }
   return (
     <AppCard>
-      <CheckStatus state={state} day={card.day} today={card.today} />
+      <CheckStatus state={state} day={card.day} today={card.today} progress={card.progress} />
       {state.kept && (
         <StatusBadge label={t('attendance.check.onDevice')} tone="warning" icon="sync" />
       )}

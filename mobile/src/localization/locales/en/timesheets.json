@@ -26,7 +26,8 @@
     "total": "{{duration}} in all",
     "change": "A week's hours",
     "sent": "The week is saved.",
-    "kept": "Kept on this device. It is saved once you are online."
+    "kept": "Kept on this device. It is saved once you are online.",
+    "byDay": "By day"
   },
   "entries": {
     "new": "Add time",

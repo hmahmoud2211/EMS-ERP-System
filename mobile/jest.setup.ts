@@ -117,9 +117,16 @@ jest.mock('react-native-worklets', () =>
 jest.mock('react-native-reanimated/src/initializers', () => ({
   initializeReanimatedModule: () => undefined,
 }));
+// expo-router's testing library mocks Reanimated from `/mock` again, so the change goes there.
+jest.mock('react-native-reanimated/mock', () => ({
+  ...jest.requireActual<object>('react-native-reanimated/mock'),
+  useSharedValue: jest.requireActual<typeof import('./tests/utils/sharedValue')>(
+    './tests/utils/sharedValue',
+  ).useFakeSharedValue,
+}));
 jest.mock('react-native-reanimated', () => ({
   __esModule: true,
-  ...jest.requireActual<object>('react-native-reanimated/mock'),
+  ...jest.requireMock<object>('react-native-reanimated/mock'),
 }));
 
 // The device's vibrator.

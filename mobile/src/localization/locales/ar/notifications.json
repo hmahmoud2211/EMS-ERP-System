@@ -4,6 +4,7 @@
   "new": "جديد",
   "urgent": "مهم",
   "readAll": "تحديد الكل كمقروء",
+  "markRead": "وضع علامة مقروء",
   "emptyUnread": "لا جديد",
   "emptyAll": "لا توجد إشعارات بعد",
   "channels": {

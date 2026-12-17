@@ -34,7 +34,7 @@ export function useWeekScreen() {
       // Nothing can be entered for a week to come.
       onNext: endsOn < today ? () => go(addDays(startsOn, 7)) : undefined,
     },
-    minutes: totalMinutes(week?.entries ?? []),
+    summary: { minutes: totalMinutes(week?.entries ?? []), days },
     /** The days to come have nothing to show yet. */
     days: days.filter((each) => each.date <= today || each.entries.length > 0),
     attended: useAttendedMinutes(null, startsOn, endsOn),

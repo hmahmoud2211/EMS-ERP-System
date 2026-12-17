@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Image, View } from 'react-native';
 
 import { useFileUrl } from '@/hooks/useFileUrl';
-import { createStyles } from '@/theme';
+import { createStyles, type StatusTone, useTheme } from '@/theme';
 
 import { AppText } from './AppText';
 
@@ -26,17 +26,29 @@ export function initialsOf(name: string): string {
 }
 
 const INITIALS = { sm: 'micro', md: 'label', lg: 'title' } as const;
+const TONES: readonly StatusTone[] = ['info', 'accent', 'success', 'warning'];
+
+/** A colour for the name, always the same one, to tell the people of a list apart. */
+function toneOf(name: string): StatusTone {
+  let sum = 0;
+  for (const letter of name.trim()) sum += letter.codePointAt(0) ?? 0;
+  return TONES[sum % TONES.length]!;
+}
 
 /** A person's photo, or their initials, in a circle; also for organizations in lists and headers.
  * Decorative: the name beside it is what screen readers read. */
 export function AppAvatar({ name, size = 'md', photoId }: AppAvatarProps) {
   const styles = useStyles();
+  const { status } = useTheme();
+  const { fg, bg } = status[toneOf(name)];
+  const tint = { backgroundColor: bg };
+  const ink = { color: fg };
   const url = useFileUrl(photoId);
   // The URL that failed, rather than a flag: a new one, such as of another photo, is tried.
   const [broken, setBroken] = useState<string | null>(null);
   return (
     <View
-      style={[styles.circle, styles[size]]}
+      style={[styles.circle, styles[size], tint]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
@@ -50,7 +62,7 @@ export function AppAvatar({ name, size = 'md', photoId }: AppAvatarProps) {
           testID="avatar-photo"
         />
       ) : (
-        <AppText variant={INITIALS[size]} tone="link">
+        <AppText variant={INITIALS[size]} style={ink}>
           {initialsOf(name)}
         </AppText>
       )}
@@ -58,13 +70,12 @@ export function AppAvatar({ name, size = 'md', photoId }: AppAvatarProps) {
   );
 }
 
-const useStyles = createStyles(({ colors, radius, iconSize }) => ({
+const useStyles = createStyles(({ radius, iconSize }) => ({
   circle: {
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',
     borderRadius: radius.pill,
-    backgroundColor: colors.primaryMuted,
   },
   sm: { width: iconSize.xl, height: iconSize.xl },
   md: { width: iconSize.xxl, height: iconSize.xxl },

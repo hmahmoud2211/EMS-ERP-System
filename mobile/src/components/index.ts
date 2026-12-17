@@ -136,6 +136,7 @@ export { SearchBar, type SearchBarProps } from './SearchBar';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';
 export { SelectField, type SelectFieldProps, type SelectOption } from './SelectField';
 export { StatCard, type StatCardProps } from './StatCard';
+export { type SwipeAction, SwipeRow, type SwipeRowProps } from './SwipeRow';
 export { AccessDeniedState } from './states/AccessDeniedState';
 export { EmptyState, type EmptyStateProps } from './states/EmptyState';
 export { ErrorState, type ErrorStateProps } from './states/ErrorState';

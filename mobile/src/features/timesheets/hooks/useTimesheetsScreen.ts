@@ -8,7 +8,7 @@ import { useToday } from '@/hooks/useToday';
 import { usePermissions } from '@/permissions';
 
 import { TIMESHEET_LINKS } from '../constants/timesheetLinks';
-import { totalMinutes } from '../utils/weeks';
+import { daysOf, totalMinutes } from '../utils/weeks';
 import { useIsEmployee, useOwnWeek } from './useOwnWeek';
 import { useTimesheetText } from './useTimesheetText';
 import { VIEW } from './useTimesheetQueries';
@@ -39,6 +39,7 @@ export function useTimesheetsScreen() {
     summary: week && {
       week: text.week(week.startsOn, week.endsOn),
       minutes: totalMinutes(week.entries),
+      days: daysOf(week.startsOn, week.entries),
       status: week.sheet?.status,
     },
     open: () => router.push({ pathname: ROUTES.timesheetWeek, params: { day: today } }),

@@ -7,6 +7,9 @@ import { createStyles, useTheme } from '@/theme';
 import { AppIcon, type AppIconName } from './AppIcon';
 import { AppText } from './AppText';
 import { IconTile } from './IconTile';
+import { type SwipeAction, SwipeRow } from './SwipeRow';
+
+const SWIPE = 'swipe';
 
 export interface ListItemProps {
   title: string;
@@ -28,6 +31,8 @@ export interface ListItemProps {
   accessibilityHint?: string;
   /** Marks the row as chosen, for option lists. */
   selected?: boolean;
+  /** For a pressable row: one quick action behind it, which a screen reader offers too. */
+  swipe?: SwipeAction;
 }
 
 /** A list row (DESIGN_SYSTEM §9): 56 points, or 72 with a subtitle. What holds it draws the
@@ -44,6 +49,7 @@ export function ListItem({
   accessibilityLabel,
   accessibilityHint,
   selected,
+  swipe,
 }: ListItemProps) {
   const { t } = useTranslation();
   const styles = useStyles();
@@ -78,7 +84,7 @@ export function ListItem({
   );
   const rowStyle = [styles.row, subtitle ? styles.twoLine : styles.oneLine];
   if (!onPress) return <View style={rowStyle}>{content}</View>;
-  return (
+  const row = (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
@@ -89,11 +95,14 @@ export function ListItem({
       }
       accessibilityHint={accessibilityHint}
       accessibilityState={selected === undefined ? undefined : { selected }}
+      accessibilityActions={swipe && [{ name: SWIPE, label: swipe.label }]}
+      onAccessibilityAction={swipe && (() => swipe.onPress())}
       style={({ pressed }) => [...rowStyle, pressed && styles.pressed]}
     >
       {content}
     </Pressable>
   );
+  return swipe ? <SwipeRow action={swipe}>{row}</SwipeRow> : row;
 }
 
 const useStyles = createStyles(({ colors, spacing, layout }) => ({

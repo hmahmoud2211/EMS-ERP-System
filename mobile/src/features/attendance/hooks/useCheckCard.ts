@@ -11,6 +11,7 @@ import { WORK_MODES } from '../constants/looks';
 import { CHECK_LANE, checkState, forgotToCheckOut } from '../utils/checkState';
 import { useAttendanceNowQuery } from './useAttendanceQueries';
 import { useCheck } from './useCheck';
+import { useWorkday } from './useWorkday';
 
 /** The user's own day at work, and what they can do about it now. */
 export function useCheckCard() {
@@ -30,6 +31,7 @@ export function useCheckCard() {
     day: data?.day ?? null,
     today,
     state,
+    progress: useWorkday(data, state),
     forgot: !state.kept && forgotToCheckOut(data, today),
     /** Their location is compared as they check in or out: said before, not only asked for. */
     locationCheck: data?.location_check ?? 'off',

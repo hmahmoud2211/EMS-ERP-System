@@ -5,18 +5,12 @@ import { ROUTES } from '@/config/routes';
 import { useFormatters } from '@/localization';
 
 import type { LeaveBalance } from '../api/leaveApi';
+import { shareLeft } from '../utils/shareLeft';
 import { useOwnBalancesQuery } from './useLeaveQueries';
 import { useLeaveText } from './useLeaveText';
 
 // Beside the first one, which has the figure.
 const OTHERS = 2;
-
-/** How much of it is left, of what there was to take; only for drawing. */
-function shareLeft({ figures }: LeaveBalance): number {
-  const left = Math.max(Number(figures?.balance ?? 0), 0);
-  const used = Math.max(Number(figures?.used ?? 0), 0);
-  return left + used === 0 ? 0 : left / (left + used);
-}
 
 /** What is left of the user's own leave: the first type in full, and the next ones in a line. */
 export function useLeaveWidget() {

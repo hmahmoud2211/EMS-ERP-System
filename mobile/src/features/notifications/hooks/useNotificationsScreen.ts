@@ -27,7 +27,7 @@ export function useNotificationsScreen() {
   const unread = useUnreadNotificationsQuery(true).data ?? 0;
   const query = notifications.useList('', true, view === 'unread' ? { read_at__isnull: true } : {});
   const failed = (error: unknown) => toast(apiErrorMessage(error, t));
-  const open = useOpenNotification();
+  const { open, markRead } = useOpenNotification();
   const readAll = useStepUpMutation(
     (_: 'all', headers) => notificationsApi.readAll(headers),
     [notificationKeys.all],
@@ -46,6 +46,7 @@ export function useNotificationsScreen() {
     setView,
     query,
     open,
+    markRead,
     readAll: unread > 0 ? () => readAll.mutate('all', { onError: failed }) : null,
     openPreferences: () => router.push(ROUTES.notificationPreferences),
   };

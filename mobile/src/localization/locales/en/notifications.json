@@ -4,6 +4,7 @@
   "new": "New",
   "urgent": "Important",
   "readAll": "Mark all as read",
+  "markRead": "Mark as read",
   "emptyUnread": "Nothing new",
   "emptyAll": "No notifications yet",
   "channels": {

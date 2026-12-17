@@ -101,6 +101,19 @@ describe('notifications', () => {
     expect(requestsTo('post', '/notifications/n-2/actions/read')).toHaveLength(0);
   });
 
+  it('marks one read without opening it, from behind its row', async () => {
+    answerApi(notificationsApi());
+    const router = await startApp('/notifications');
+    const row = await screen.findByRole('button', { name: /^New, Your request was approved/ });
+    // The same action as the swipe, which a screen reader offers on the row.
+    expect(row.props.accessibilityActions).toEqual([{ name: 'swipe', label: 'Mark as read' }]);
+    await fireEvent(row, 'accessibilityAction', { nativeEvent: { actionName: 'swipe' } });
+    await waitFor(() =>
+      expect(requestsTo('post', '/notifications/n-1/actions/read')).toHaveLength(1),
+    );
+    expect(router.getPathname()).toBe('/notifications');
+  });
+
   it('marks everything read', async () => {
     answerApi(notificationsApi());
     await startApp('/notifications');

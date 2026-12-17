@@ -88,7 +88,8 @@ describe('one’s own days', () => {
     ).toBeOnTheScreen();
     const dates = screen.getAllByText(/ Dec 2026$/).map((text) => String(text.props.children));
     expect(dates).toEqual(['Wed, 16 Dec 2026', 'Tue, 15 Dec 2026']);
-    expect(params(OWN)).toEqual([{ start_date: '2026-12-01', end_date: '2026-12-31' }]);
+    // The first one is for the chart behind it.
+    expect(params(OWN).slice(1)).toEqual([{ start_date: '2026-12-01', end_date: '2026-12-31' }]);
     // What is planned isn't listed as recorded, and nothing was recorded next month.
     expect(screen.queryByText('Thu, 17 Dec 2026')).toBeNull();
     expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
@@ -182,7 +183,7 @@ describe('on the device', () => {
     answerApi(attendanceApi(api, worker(MANAGER_GRANTS)));
     await startApp('/attendance');
     await press('My days');
-    await waitFor(() => expect(keptKeys()).toEqual([['now'], ['days', 'me']]));
+    await waitFor(() => expect(keptKeys()).toEqual([['now'], ['days', 'me'], ['days', 'me']]));
     await settleApp();
     await startApp(`/attendance/employees/e-sara/${YESTERDAY}`);
     expect(await screen.findByText('Sara (synthetic)')).toBeOnTheScreen();

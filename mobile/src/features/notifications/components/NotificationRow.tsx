@@ -1,17 +1,20 @@
 import { useTranslation } from 'react-i18next';
 
-import { ListItem, StatusBadge } from '@/components';
+import { IconTile, ListItem, StatusBadge } from '@/components';
 import { useFormatters } from '@/localization';
 
 import type { NotificationRead } from '../api/notificationsApi';
+import { notificationLook } from '../utils/notificationLook';
 
 export interface NotificationRowProps {
   notification: NotificationRead;
   onPress: () => void;
+  /** Marks it as read without opening it. */
+  onRead: () => void;
 }
 
 /** One notification, in the language it was asked for: what happened, and when. */
-export function NotificationRow({ notification, onPress }: NotificationRowProps) {
+export function NotificationRow({ notification, onPress, onRead }: NotificationRowProps) {
   const { t } = useTranslation();
   const format = useFormatters();
   const { title, body, priority, read_at: readAt } = notification;
@@ -23,12 +26,17 @@ export function NotificationRow({ notification, onPress }: NotificationRowProps)
       title={title}
       subtitle={body}
       meta={when}
-      icon={urgent ? 'alert-circle-outline' : readAt ? 'bell-outline' : 'bell-badge-outline'}
+      leading={<IconTile {...notificationLook(notification)} />}
       trailing={readAt === null && <StatusBadge label={t('notifications.new')} tone="info" />}
       accessibilityLabel={[...marks, title, body, when]
         .filter(Boolean)
         .join(t('app.listSeparator'))}
       onPress={onPress}
+      swipe={
+        readAt === null
+          ? { label: t('notifications.markRead'), icon: 'check', onPress: onRead }
+          : undefined
+      }
     />
   );
 }

@@ -45,7 +45,8 @@
     "pending": "{{days}} waiting for a decision",
     "expiring": "{{days}} to take by {{date}}",
     "closed": "Can't be asked for now",
-    "year": "Leave year {{start}} – {{end}}"
+    "year": "Leave year {{start}} – {{end}}",
+    "remaining": "Left"
   },
   "figures": {
     "carried_over": "From last year",

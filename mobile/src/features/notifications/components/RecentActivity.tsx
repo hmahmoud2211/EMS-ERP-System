@@ -18,7 +18,7 @@ export function RecentActivity() {
   const { t } = useTranslation();
   const styles = useStyles();
   const when = useMomentText();
-  const open = useOpenNotification();
+  const { open } = useOpenNotification();
   const query = notifications.useList('', true, { limit: SHOWN });
   return (
     <View style={styles.section}>
