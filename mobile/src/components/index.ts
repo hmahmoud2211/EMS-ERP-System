@@ -14,6 +14,7 @@ export { SecretTextInput, type SecretTextInputProps } from './SecretTextInput';
 export { AppTextInput, type AppTextInputProps } from './AppTextInput';
 export { TOAST_DURATION_MS, ToastProvider, useToast } from './AppToast';
 export { BentoCell, type BentoCellProps, BentoGrid, type BentoGridProps } from './BentoGrid';
+export { Board, type BoardColumn, type BoardProps } from './Board';
 export { BottomSheet, type BottomSheetProps } from './BottomSheet';
 export { BarChart, type BarChartProps, type ChartBar } from './charts/BarChart';
 export { MeterBar, type MeterBarProps } from './charts/MeterBar';

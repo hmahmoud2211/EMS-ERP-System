@@ -116,6 +116,8 @@ export interface LayoutTokens {
   /** A `ProgressRing`, and the room a `BarChart`'s bars and labels have. */
   ring: { size: number; stroke: number };
   chartHeight: number;
+  /** One column of a `Board`: a phone shows a part of the next one beside it. */
+  boardColumn: number;
   /** The floating navigation: its height, its distance from the edges, and its widest. */
   navBar: { height: number; margin: number; maxWidth: number; action: number };
   /** The smallest window width (dp) of each breakpoint above `phone`. */

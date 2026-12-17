@@ -42,6 +42,7 @@ export const layout: LayoutTokens = {
   fab: 54,
   ring: { size: 84, stroke: 9 },
   chartHeight: 132,
+  boardColumn: 288,
   navBar: { height: 66, margin: spacing.lg, maxWidth: 520, action: 52 },
   breakpoints: { tablet: 600, largeTablet: 900 },
   maxFontScale: { default: 1.6, dense: 1.3, fixed: 1 },
