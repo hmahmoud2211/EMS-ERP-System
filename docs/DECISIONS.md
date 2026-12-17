@@ -2197,6 +2197,68 @@ So somebody on nights who checks in at 01:00 is late for yesterday's shift, and 
 
 **Everyone has the module.** `attendance` needs no permission to open (MODULE_REGISTRY), because everyone checks in. An account without an employee sees only what its permissions open.
 
+### D-107 · 2026-12-17 · Accepted — Leave: rules, a ledger, and requests (P3-08)
+
+**Context.** Requirements §9 ask for leave types, balances, accrual, requests, approval, and a team calendar. Nothing statutory is built in (D-099): every number below is an organization's own, and the app suggests none.
+
+**Types**
+
+- A type says whether it is paid (for payroll, later), whether it has a balance, whether it counts working days or calendar days, and whether half days are allowed.
+- A type may be taken off another type's balance as well, such as casual leave that counts against annual leave. The other type must have a balance and stand alone, so nothing is passed on twice.
+- Whether it has a balance, what it counts, and what it is taken off are set once, as it is created. Changing them later would make the ledger wrong. Another way of counting is another type.
+
+**Policies**
+
+- A policy holds a type's rules from one day to another: how many days by length of service, when they are given, what carries over, how long carried days last, notice, backdating, the longest leave, the waiting period, and when a document is needed.
+- It is the organization's, or one branch's. A branch's own comes first. The employee's current branch decides.
+- A new policy ends the one before it the day before. Two never share a day (an exclusion constraint).
+- **The past stays.** A policy can't begin before the current leave year. One that was in force before it can only be given a last day. Anything from this year on can still change, and the balances follow.
+
+**The leave year** begins in a month the organization chooses, January unless it says otherwise. The month is fixed once the ledger has an entry.
+
+**The ledger**
+
+- A balance is the sum of its entries up to the end of the current leave year, and is kept nowhere else. Entries are only added. A database trigger refuses to change or delete one.
+- There are four kinds: accrual, usage, expiry, and adjustment.
+- **Accrual.** A month is worth a twelfth of the year's days, by the rule and the length of service at the month's end, and in proportion for a month partly worked. Days are given monthly, as the month ends, or yearly, as the leave year begins. They are rounded to the hundredth on the running total, so twelve months come to exactly the year's days.
+- **Expiry.** On the first day of a leave year, whatever is left over the carryover expires. Days that were carried can lapse some months later. Leave uses carried days first.
+- **Settling.** A job compares the ledger with what it should say, and adds the difference. Running it twice adds nothing, and a day it missed is made up for. A changed policy does the same at once, through the outbox, some employees at a time.
+- **Closing.** The last leave year stays open until the job has completed it for everyone. Then it is never rated again, whatever becomes of its policies or of somebody's branch.
+- Nothing expires once somebody has left. What becomes of their days is for payroll (Phase 7).
+
+**Requests**
+
+- They go through the approval engine, with the facts `days`, `leave_type_id`, `is_paid`, and `notice_days` for its conditions.
+- Days are counted by the employee's own schedule or work calendar, holidays included, through `attendance`. A half day is a morning or an afternoon.
+- **A balance must hold until the end.** A request is refused if its days, with everything approved or still to be decided, would take the balance below nothing on any later day. Days that will have been given by then count.
+- The same is checked again as it is approved, under the employee's lock. Notice, backdating, the waiting period, and the document aren't asked again: they were about asking.
+- A leave that lasts into the next leave year is taken from both, each for its own days.
+- The preview runs the same assessment and returns the same refusal, so the screen never works anything out itself.
+- Approval takes the days off the balance and tells attendance (D-104), in one transaction. Attendance then expects nobody.
+
+**Cancelling**
+
+- Before the decision, as the workflow allows. Once approved, by the employee until it begins. From then on only by HR, with a reason, and no further back than the last leave year.
+- The ledger gets an entry with the opposite sign, and attendance expects the employee again.
+
+**HR**
+
+- HR can enter leave for somebody else, such as after a call in the morning. It counts at once, and the employee is told. The balance and the overlap still count; the policy's conditions on asking don't.
+- HR can adjust a balance, within the current leave year and up to today, with a reason that the employee sees. It may go below nothing. This is also how balances from before the system are entered.
+- Nobody enters or adjusts their own (`403 leave.own_leave`, PERMISSIONS §8).
+
+**What leave is for** may be medical. The reason, the reason it was cancelled, and the documents are only for the employee, whoever is asked to approve it while they are, and holders of `leave.documents.view`. Lists leave them out, nobody can search by them, the audit trail says only that they changed, and no notification mentions the type. The calendar shows who is away, and never the type.
+
+**Counting again.** The job counts approved leave again where a schedule or a holiday changed, until a week after it is over. A leave can come to 0 days and stays approved.
+
+**Order of locks:** the approval, then the employee's leave, then the employee's attendance.
+
+**Permissions:** PERMISSIONS §4.3 and §5. `leave.requests.manage` and `leave.documents.view` are new. Exports come with the reports (Phase 10).
+
+**Why:** a ledger that is settled rather than incremented can't drift: a job that runs twice, late, or after a change comes to the same balance. Simulating the whole course of a balance is the only check that stays right with expiry, carryover, and leave already approved for later.
+
+**Shared code it added:** `PapersMixin` and the file helpers, for a record of any module with documents (`shared/services/files/papers`); `EmployeeRequestService` in `approvals`, for whatever an employee asks for; `excuse` in `attendance`.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

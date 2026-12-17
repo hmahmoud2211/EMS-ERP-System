@@ -305,7 +305,7 @@ Idempotency keys work alongside database unique constraints; they do not replace
 | Timestamp | ISO 8601 UTC with `Z` | `"2026-12-14T09:30:00Z"` |
 | Calendar date | `YYYY-MM-DD`, no timezone | `"2027-03-31"` |
 | Time of day | `HH:MM` in 24-hour format, interpreted in the timezone its record or calendar names. An end that isn't later than the start is the next day's where a record allows it, as a shift does (D-103) | `"08:30"` |
-| Range of days | `start_date` and `end_date`, both included, with a limit each endpoint states (`GET /calendar-days`, `GET /work-days`, `GET /attendance-report`; `period_of` and, for a body, `checked_period` in `app/shared/schemas/period.py`) | `start_date=2027-03-01&end_date=2027-03-31` |
+| Range of days | `start_date` and `end_date`, both included, with a limit each endpoint states (`GET /calendar-days`, `GET /work-days`, `GET /attendance-report`, `GET /leave-calendar`; `period_of` and, for a body, `checked_period` in `app/shared/schemas/period.py`) | `start_date=2027-03-01&end_date=2027-03-31` |
 | Timezone | IANA name | `"Africa/Cairo"` |
 | Duration | Integer minutes, with the unit in the name | `"labor_minutes": 450` |
 | Enums | Lowercase snake_case strings | `"pending_approval"` |

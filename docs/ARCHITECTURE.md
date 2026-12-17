@@ -408,7 +408,7 @@ stateDiagram-v2
 | Separation of duties | The requester can never approve their own request. Whoever *prepared* a financial document can never *authorize* it. These rules are checked in the service and tested.                                                                                                                               |
 | Delegation           | `approval_delegations` covers a date range and an optional request-type filter. The delegate acts *on behalf of* the delegator, and both names are recorded.                                                                                                                                          |
 | Escalation           | A beat job finds tasks past their SLA, then notifies or reassigns them according to the step's escalation rule.                                                                                                                                                                                           |
-| Entity hook          | The owning module's registered `approvable_handlers` apply the business effect inside the same transaction as the final approval, for example reserving the leave balance or releasing a purchase order.                                                                                                |
+| Entity hook          | The owning module's registered `approvable_handlers` apply the business effect inside the same transaction as the final approval, for example taking leave off its balance or releasing a purchase order.                                                                                                |
 | Inbox                | `GET /api/v1/approval-tasks?status=pending` lists the open tasks assigned to the user or delegated to them, across all request types. This feeds the Requests tab. Decisions are made only through `POST /api/v1/approval-tasks/{id}/actions/{action}` ([API_CONVENTIONS.md](API_CONVENTIONS.md) §2). |
 
 **As built (P2-03, D-089):**
@@ -427,7 +427,7 @@ stateDiagram-v2
 - The server checks every value against the version: a draft may be partial, a submission must be complete. Hidden values are dropped, floats are refused, and people and departments must be active in the organization. The amount field supplies the `amount` and `currency_code` facts that steps test.
 - A **generic request** (`generic_requests`) keeps the form version it was drafted under and is numbered `REQ-{YYYY}-00001` at its first submission. It is its requester's alone. Approvals routes it through its own hook; the `request_type` fact lets one workflow route several types, and a delegation may be limited to one request type.
 - On mobile, `DynamicForm` renders a version with the shared `Form*` controls and checks it with the same rules (COMPONENT_LIBRARY).
-- Typed module requests (leave, expenses, and so on) register their request types when their modules arrive.
+- Typed module requests (leave, expenses, and so on) register their request types when their modules arrive. What an employee asks for shares one service, `EmployeeRequestService`: numbering, submitting, sending again, withdrawing, and who may read it (attendance corrections, overtime, and leave so far, D-107).
 
 Workflow configuration screens are in the mobile Administration area (SCREEN_INVENTORY). Simple configurable request types store their dynamic-form values as JSONB, validated against the versioned form definition (D-026). Business-critical requests (leave, expense, purchase, payment, and so on) use typed tables.
 

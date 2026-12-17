@@ -2,6 +2,26 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-17: P3-08, leave (API)
+
+On branch `feature/leave` (D-107). The API only: the screens come with P3-09. Leave stays off until it is switched on for an organization, and has no types or policies until somebody enters them. The app suggests no number of days.
+
+### Added
+
+- **Types of leave,** each with or without a balance, counting working days or every day. A type can also be taken off another one's balance.
+- **Policies,** from one day to another: days by length of service, given yearly or monthly, what carries over and for how long, notice, and the other limits. A branch can have its own.
+- **Balances** that are the sum of a ledger. Entries are only ever added. A job gives the days and lets carried ones lapse, every six hours; running it twice changes nothing.
+- **Leave requests** through the approval engine, with a preview of what a leave would come to. Approving one takes its days off the balance and tells attendance, at once.
+- **Cancelling,** which gives the days back.
+- **HR** can enter leave for somebody else, and adjust a balance, always with a reason.
+- **The calendar** of who is away, without the type.
+- **Documents,** such as a certificate. What a leave is for is shown only to whoever decides and to HR.
+
+### Changed
+
+- Attendance knows leave: nobody is expected on those days, and the report counts them. The app shows it on a day.
+- What employees send for approval, and the documents of a record, are shared by every module.
+
 ## 2026-12-17: P3-07, the attendance screens
 
 On branch `feature/attendance-screens` (D-106). No change of the API. Attendance stays off until it is switched on for an organization.

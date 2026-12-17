@@ -1374,11 +1374,6 @@ erDiagram
   employees ||--o{ attendance_records : "one a day"
   employees ||--o{ attendance_corrections : asks_for
   employees ||--o{ overtime_requests : asks_for
-  leave_types ||--o{ leave_policies : governed_by
-  employees ||--o{ leave_balances : holds
-  leave_balances ||--o{ leave_ledger_entries : "changed by"
-  employees ||--o{ leave_requests : submits
-  leave_requests }o--|| leave_types : "of type"
   employees ||--o{ timesheets : submits
   timesheets ||--|{ timesheet_entries : contains
 
@@ -1694,14 +1689,121 @@ erDiagram
 - `attendance_settings` has a row only once the organization chooses something.
 - Overtime has no rate. What somebody's hours are worth is payroll's (§16).
 
+**Time off (P3-08, D-107; migration `7a4a421ee2d2`):** `attendance_time_off` holds the days, or half days, that another module excuses an employee from: `employee_id`, `work_date`, `part` (full, morning, afternoon), and the record that says so (`source_type`, `source_id`). One row per employee, day, and part. That module writes it through `excuse` in attendance's interface, and the recorded days are counted again. `attendance_records.time_off` keeps what a closed day was excused from.
+
+```mermaid
+erDiagram
+  leave_types ||--o{ leave_policies : "governed by"
+  branches |o--o{ leave_policies : "its own rules"
+  leave_policies ||--o{ leave_policy_steps : "days by service"
+  leave_types |o--o{ leave_types : "also taken off"
+  employees ||--o{ leave_requests : asks_for
+  leave_types ||--o{ leave_requests : "of type"
+  leave_requests ||--o{ leave_days : "comes to"
+  employees ||--o{ leave_ledger_entries : "balance of"
+  leave_types ||--o{ leave_ledger_entries : "balance of"
+  leave_requests |o--o{ leave_ledger_entries : "taken off"
+  organizations ||--o| leave_settings : counts_by
+
+  leave_types {
+    uuid id PK
+    uuid organization_id FK
+    varchar code "uq per organization"
+    varchar name_en
+    varchar name_ar
+    boolean is_paid
+    boolean has_balance "set once"
+    uuid also_deducts_from_id FK "set once"
+    varchar day_count "working_days, calendar_days; set once"
+    boolean allows_half_days
+    varchar status "active, inactive"
+    int version
+  }
+  leave_policies {
+    uuid id PK
+    uuid organization_id FK
+    uuid leave_type_id FK
+    uuid branch_id FK "null: every branch without its own"
+    date starts_on
+    date ends_on "null: for good"
+    varchar accrual "yearly, monthly; null without a balance"
+    numeric carryover_max_days "6,2; null: all"
+    smallint carryover_expires_after_months "1 to 11"
+    smallint notice_days
+    smallint backdated_days
+    numeric max_days_per_request
+    smallint available_after_months
+    smallint document_after_days
+    int version
+  }
+  leave_policy_steps {
+    uuid leave_policy_id PK
+    smallint after_months PK "the first is 0"
+    uuid organization_id FK
+    numeric days "a year; 6,2"
+  }
+  leave_requests {
+    uuid id PK
+    uuid organization_id FK
+    varchar number UK
+    varchar origin "request, entry"
+    uuid employee_id FK
+    uuid leave_type_id FK
+    date starts_on
+    date ends_on
+    boolean starts_midday
+    boolean ends_midday
+    numeric days "what its days add up to"
+    varchar reason "may be medical"
+    uuid_array file_ids
+    varchar status "the approval's"
+    timestamptz decided_at
+    timestamptz cancelled_at
+    varchar cancel_reason
+    int version
+  }
+  leave_days {
+    uuid leave_request_id PK
+    date leave_date PK
+    uuid organization_id FK
+    varchar part "full, morning, afternoon"
+    numeric days "0.5 or 1"
+  }
+  leave_ledger_entries {
+    uuid id PK
+    uuid organization_id FK
+    uuid employee_id FK
+    uuid leave_type_id FK
+    varchar kind "accrual, usage, expiry, adjustment"
+    date effective_on
+    numeric days "given +, taken -"
+    uuid leave_request_id FK "of usage"
+    varchar reason "of an adjustment"
+  }
+  leave_settings {
+    uuid id PK
+    uuid organization_id FK "one row"
+    smallint year_start_month
+    date closed_through "the last completed leave year"
+  }
+```
+
+**As built (P3-08, D-107; migration `56e034c95c4c`):**
+
+- The seven tables above. All but the steps and the days have the authorship columns. Every reference includes `organization_id`.
+- **There is no balance table.** A balance is the sum of `leave_ledger_entries`.
+- **The ledger is append-only:** the trigger `leave_ledger_entries_append_only` refuses every update and delete, and the application's role can't truncate it. Usage names its request, and an adjustment its reason; nothing else has either.
+- **Nobody is on two leaves at once:** the exclusion constraint `ex_leave_requests_no_overlap`, over the employee and the half days from start to end, for leave that is approved or still to be decided. One can end at midday and the next begin there.
+- **Two policies never share a day:** `ex_leave_policies_no_overlap`, over the type, the branch (or the organization), and `daterange(starts_on, ends_on, '[]')`.
+- `reason` and `cancel_reason` are redacted in the audit trail.
+- `leave_days` is what the request came to when it was last counted. Attendance keeps its own copy of the days somebody is excused from.
+- `leave_settings` has a row only once the organization chooses a month, or the job completes a year.
+
 Still proposed:
 
 | Entity | Key fields and rules |
 |---|---|
 | Assigned assets | A view over `asset_assignments` (Phase 8) |
-| `leave_types`, `leave_policies` | Configurable types (annual, sick, emergency, unpaid, maternity, custom). Effective-dated accrual, carryover, caps, and document requirements. |
-| `leave_balances`, `leave_ledger_entries` | The balance is **derived from the ledger** (accrual, usage, adjustment, carryover, expiry). No direct edits. |
-| `leave_requests` | Dates, half-day flags, working days computed from the calendar and holidays, workflow instance, supporting documents |
 | `timesheets`, `timesheet_entries` | A weekly sheet with entries per day carrying an activity code or cost center. `project_id` and `task_id` are added in Phase 5 (Q-015). Approval through the workflow engine. |
 
 ## 16. Payroll (Phase 7)

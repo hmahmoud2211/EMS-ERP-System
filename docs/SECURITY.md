@@ -532,6 +532,11 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
   - **The coordinates are never kept** (P3-05, D-104): not in the records, the audit trail, or the log. They are compared with the business locations in memory. What is kept is whether the person was inside one, which one, and how far from the nearest one otherwise.
   - Nobody is kept from checking out over a location.
   - *In the app (P3-07, D-106):* the check-in card says what is compared and why before anything is read. The phone is asked once, as the button is pressed, with the foreground permission only. A check-in made without a network holds its position in the encrypted queue until it is sent, and nowhere else.
+- **Leave.** What it is for may be medical (P3-08, D-107).
+  - The reason and the documents are only for the employee, for whoever is asked to approve the leave while they are, and for holders of `leave.documents.view`.
+  - Everyone else who sees leave gets the kind and the days, without them. Lists never carry them, and nobody can search by them.
+  - The audit trail records that a reason changed, and never its text. Notifications don't name the type of leave.
+  - The team's calendar shows who is away, and neither the type nor the reason.
 - **Minimization and access:**
   - Employees can view their own personal data.
   - Retention policies are configurable for each data class (Rule §13).

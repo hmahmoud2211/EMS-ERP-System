@@ -146,7 +146,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 |---|---|
 | `employees` | Complete in §4.1. Salaries are `payroll.compensation.view`'s (D-099). A file is as open as the record it belongs to, and nothing medical is kept, so neither has a permission (D-101). |
 | `attendance` | view · `attendance.schedules.manage` (shifts, work schedules, and who works them). **Built (P3-04, D-103).** `attendance.view` shows the days of the employees in its reach, and the shifts and schedules, which are nobody's, at any scope. · `attendance.records.manage` (attendance entered for an employee in reach, never for oneself, and recorded days counted again) · `attendance.policies.manage` (the grace, the absences, and the limits; organization-wide grants only). **Built (P3-05, D-104).** Corrections and overtime are approved through workflows, and asking for one needs no permission. |
-| `leave` | view · `leave.types.manage` · `leave.policies.manage` · `leave.balances.adjust`* · `leave.calendar.view` · export |
+| `leave` | view (balances, the ledger, and requests of the employees in its reach, without what they are for; types and policies at any scope) · `leave.types.manage` · `leave.policies.manage` (the rules and the leave year; like the types, organization-wide grants only) · `leave.requests.manage` (leave entered for an employee in reach, never for oneself, and approved leave cancelled) · `leave.balances.adjust`* · `leave.calendar.view` (who is away, never what for) · `leave.documents.view`* (the reason and the documents). **Built (P3-08, D-107).** Asking for leave needs no permission, and it is approved through workflows. |
 | `timesheets` | view · `timesheets.activities.manage` · export. Approval goes through workflows. |
 | `employee_services` | view · `employee_services.requests.fulfil` · `employee_services.catalogue.manage` |
 | `communication` | `communication.announcements.view`, `communication.announcements.publish` · `communication.discussions.participate` · `communication.messages.use` |
@@ -268,6 +268,16 @@ One's own days need no permission (§6.2). The project roles get theirs with the
 
 `attendance.view` now shows what was worked too, so its holders above see the board and the report of those in their reach.
 
+**Leave (P3-08, D-107)**
+
+| Grants | Templates |
+|---|---|
+| `leave.view`, `leave.calendar.view` | `ceo`, `auditor` (`all`), `general_manager`, `hr_manager`, `hr_officer` (`organization`), `department_manager` (`department`), `super_admin` (`all`) |
+| `leave.requests.manage` | `hr_manager`, `hr_officer` (`organization`), `super_admin` (`all`) |
+| `leave.types.manage`, `leave.policies.manage`, `leave.balances.adjust`, `leave.documents.view` | `hr_manager` (`organization`), `super_admin` (`all`) |
+
+What leave is for may be medical, so a manager sees it only while they are asked to approve it.
+
 **Calendar (P2-07, D-093)**
 
 | Grants | Templates |
@@ -348,7 +358,7 @@ The finance manager posts entries, so by default they don't choose the amount ab
 
 **Employees column:** from Phase 1 the employee record, including department, team and direct manager, is maintained **by HR directly** (`hr_manager`, `hr_officer`). Other roles read it through `employees.directory.view` (basic fields) or `employees.view` within their scope. The sensitive (\*) parts are the restricted personal details and the national ID (P3-01), and the bank accounts (P3-02).
 
-**Self:** everyone's own record is `/me/employee-profile`, which needs membership and no permission (P3-02, D-101). They read all of it, with the national ID and the account numbers covered, and change their private contact details and emergency contacts. What they are to work, day by day, is `/me/work-days`, also with no permission (P3-04, D-103). So are checking in and out (`/me/attendance`), what they worked (`/me/attendance-days`), and asking for a correction or for overtime (P3-05, D-104). Such a request is read by the employee, by whoever sees their attendance, and by whoever was asked to approve it.
+**Self:** everyone's own record is `/me/employee-profile`, which needs membership and no permission (P3-02, D-101). They read all of it, with the national ID and the account numbers covered, and change their private contact details and emergency contacts. What they are to work, day by day, is `/me/work-days`, also with no permission (P3-04, D-103). So are checking in and out (`/me/attendance`), what they worked (`/me/attendance-days`), asking for a correction or for overtime (P3-05, D-104), one's leave balances with their ledger (`/me/leave-balances`, `/me/leave-ledger-entries`), and asking for leave (P3-08, D-107). Such a request is read by the employee, by whoever sees their attendance or their leave, and by whoever was asked to approve it.
 
 ### 6.3 Commercial and Projects
 
