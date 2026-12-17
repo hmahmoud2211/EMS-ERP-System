@@ -177,6 +177,14 @@ describe('policies', () => {
     );
   });
 
+  it('are only read by everybody else who sees leave', async () => {
+    answerApi(setUpApi({}, { 'leave.view': 'department' }));
+    await startApp('/leave/policies');
+    expect(await screen.findByText('From 1 Jun 2026')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /From 1 Jun 2026/ })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'New policy' })).toBeNull();
+  });
+
   it('give days by service, with their limits', async () => {
     answerApi(setUpApi({ [`post ${POLICIES}`]: created(POLICY) }));
     const router = await startApp('/leave/policies');
@@ -255,6 +263,32 @@ describe('policies', () => {
     const body = sent('patch', `${POLICIES}/p-1`) as Record<string, unknown>;
     expect(body).toMatchObject({ version: 3, steps: [{ after_months: 0, days: '15' }] });
     expect([body.leave_type_id, body.branch_id]).toEqual([undefined, undefined]);
+  });
+
+  it('that began with this leave year can still change', async () => {
+    const first = { ...POLICY, starts_on: YEAR.starts_on };
+    answerApi(
+      setUpApi({ [`get ${POLICIES}/p-1`]: ok(first), [`patch ${POLICIES}/p-1`]: ok(first) }),
+    );
+    await startApp('/leave/policies/p-1');
+    await press('Save');
+    await waitFor(() => expect(requestsTo('patch', `${POLICIES}/p-1`)).toHaveLength(1));
+    const changes = { starts_on: YEAR.starts_on, accrual: 'yearly', notice_days: 2 };
+    expect(sent('patch', `${POLICIES}/p-1`)).toMatchObject(changes);
+  });
+
+  it('say where nothing is carried over, and where a document is always needed', async () => {
+    const strict = {
+      ...POLICY,
+      starts_on: '2025-01-01',
+      carryover_max_days: '0.00',
+      document_after_days: 0,
+    };
+    answerApi(setUpApi({ [`get ${POLICIES}/p-1`]: ok(strict) }));
+    await startApp('/leave/policies/p-1');
+    expect(await screen.findByText('Not carried over')).toBeOnTheScreen();
+    expect(screen.getByText('A document for more than')).toBeOnTheScreen();
+    expect(screen.getByText('0 days')).toBeOnTheScreen();
   });
 
   it('that began before this leave year can only end', async () => {

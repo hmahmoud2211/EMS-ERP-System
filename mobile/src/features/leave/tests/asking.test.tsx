@@ -12,6 +12,7 @@ import {
   account,
   ANNUAL,
   ANNUAL_BALANCE,
+  CASUAL,
   entry,
   LEAVE,
   MANAGER_GRANTS,
@@ -133,6 +134,7 @@ describe("one's own leave", () => {
     await waitFor(() => expect(screen.queryByText('My leave')).toBeNull());
     expect(await button('Who is away')).toBeOnTheScreen();
     expect(screen.queryByText('No leave of your own')).toBeNull();
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Ask for leave' })).toBeNull());
     expect(screen.getByRole('button', { name: 'Leave policies' })).toBeOnTheScreen();
   });
 
@@ -149,7 +151,9 @@ describe('asking for leave', () => {
     answerApi(leaveApi({ [`post ${REQUESTS}`]: { status: 201, data: LEAVE } }));
     const router = await startApp('/leave/requests/new');
     await choose(/^Type of leave/, 'Annual');
+    // There is nothing to work out yet.
     expect(requestsTo('post', PREVIEWS)).toHaveLength(0);
+    expect(screen.queryByText('What it comes to')).toBeNull();
     await pickDate('First day, required: Not chosen', day(20));
     // It is one day until another last day is chosen.
     expect(await button('Last day, required: 20 Dec 2026')).toBeOnTheScreen();
@@ -213,13 +217,17 @@ describe('asking for leave', () => {
   it('says which leave year each part of it is taken from', async () => {
     const [first] = PREVIEW.effects;
     const next = { ...first, effective_on: '2027-01-01', before: '21.00', after: '20.00' };
-    answerApi(leaveApi({ [`post ${PREVIEWS}`]: ok({ ...PREVIEW, effects: [first, next] }) }));
+    // Another type that it is taken off as well, though only from the second day on.
+    const casual = { ...first, leave_type: CASUAL, effective_on: '2026-12-21' };
+    const effects = [first, casual, next];
+    answerApi(leaveApi({ [`post ${PREVIEWS}`]: ok({ ...PREVIEW, effects }) }));
     await startApp('/leave/requests/new');
     await choose(/^Type of leave/, 'Annual');
     await pickDate('First day, required: Not chosen', day(31));
     await settle();
     expect(await screen.findByText('Annual, from 1 Jan 2027')).toBeOnTheScreen();
-    expect(screen.getByText('16.5 days, then 14 days')).toBeOnTheScreen();
+    expect(screen.getByText('Casual')).toBeOnTheScreen();
+    expect(screen.getAllByText('16.5 days, then 14 days')).toHaveLength(2);
     expect(screen.getByText('21 days, then 20 days')).toBeOnTheScreen();
   });
 
@@ -232,6 +240,86 @@ describe('asking for leave', () => {
     await settle();
     expect(screen.queryByRole('radio', { name: 'The morning' })).toBeNull();
     expect(bodies(PREVIEWS).at(-1)).toMatchObject({ leave_type_id: SICK.id, ends_midday: false });
+  });
+
+  it('keeps the last day with the first, and never before it', async () => {
+    answerApi(leaveApi());
+    await startApp('/leave/requests/new');
+    await button(/^Type of leave/);
+    await pickDate('First day, required: Not chosen', day(20));
+    // Which halves there are is the type's to say.
+    expect(screen.queryByRole('radio', { name: 'The morning' })).toBeNull();
+    await pickDate('Last day, required: 20 Dec 2026', day(22));
+    await pickDate('First day, required: 20 Dec 2026', day(21));
+    expect(await button('Last day, required: 22 Dec 2026')).toBeOnTheScreen();
+    await pickDate('First day, required: 21 Dec 2026', day(24));
+    expect(await button('Last day, required: 24 Dec 2026')).toBeOnTheScreen();
+  });
+
+  it('offers no day before the first one that its rules allow', async () => {
+    answerApi(leaveApi());
+    await startApp('/leave/requests/new');
+    await choose(/^Type of leave/, 'Annual');
+    await press('First day, required: Not chosen');
+    const { minimumDate } = screen.getByTestId('date-field-picker').props as {
+      minimumDate?: number;
+    };
+    expect(new Date(minimumDate ?? 0)).toEqual(new Date(2026, 11, 16, 12));
+  });
+
+  it('works it out once its days have settled, and shows the last answer meanwhile', async () => {
+    let finish: (answer: MockAnswer) => void = () => undefined;
+    const second = new Promise<MockAnswer>((resolve) => {
+      finish = resolve;
+    });
+    let asked = 0;
+    answerApi(leaveApi({ [`post ${PREVIEWS}`]: () => (asked++ === 0 ? ok(PREVIEW) : second) }));
+    await startApp('/leave/requests/new');
+    expect(screen.queryByText('What it comes to')).toBeNull();
+    await choose(/^Type of leave/, 'Annual');
+    await pickDate('First day, required: Not chosen', day(20));
+    await pickDate('Last day, required: 20 Dec 2026', day(22));
+    expect(requestsTo('post', PREVIEWS)).toHaveLength(0);
+    await settle();
+    expect(await screen.findByText('2.5 days')).toBeOnTheScreen();
+    expect(requestsTo('post', PREVIEWS)).toHaveLength(1);
+    await pickDate('Last day, required: 22 Dec 2026', day(23));
+    await settle();
+    await waitFor(() => expect(requestsTo('post', PREVIEWS)).toHaveLength(2));
+    expect(screen.getByText('2.5 days')).toBeOnTheScreen();
+    await act(async () => finish(ok({ ...PREVIEW, days: '3.50' })));
+    expect(await screen.findByText('3.5 days')).toBeOnTheScreen();
+  });
+
+  const catalog = (...names: string[]) => ({
+    'get /request-catalog': ok({
+      items: names.map((name) => ({
+        id: name,
+        name_en: name,
+        name_ar: null,
+        entity_type: 'leave.request',
+      })),
+    }),
+  });
+
+  it('asks which request it is only where there are several', async () => {
+    answerApi(leaveApi(catalog('Leave')));
+    await startApp('/leave/requests/new');
+    await waitFor(() => expect(requestsTo('get', '/request-catalog')).toHaveLength(1));
+    expect(await button(/^Type of leave/)).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: /^Kind of request/ })).toBeNull();
+  });
+
+  it('is sent as the request that was chosen', async () => {
+    const several = catalog('Leave', 'Leave abroad');
+    answerApi(leaveApi({ ...several, [`post ${REQUESTS}`]: { status: 201, data: LEAVE } }));
+    await startApp('/leave/requests/new');
+    await choose(/^Type of leave/, 'Annual');
+    await pickDate('First day, required: Not chosen', day(20));
+    await choose(/^Kind of request/, 'Leave abroad');
+    await press('Send for approval');
+    await waitFor(() => expect(requestsTo('post', REQUESTS)).toHaveLength(1));
+    expect(bodies(REQUESTS)[0]).toMatchObject({ request_type_id: 'Leave abroad' });
   });
 
   it('puts the API’s refusal on its field', async () => {

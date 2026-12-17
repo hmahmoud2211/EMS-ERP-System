@@ -103,6 +103,31 @@ describe('one leave', () => {
     expect(screen.queryByRole('button', { name: 'Cancel the leave' })).toBeNull();
   });
 
+  it('that was refused takes no more documents', async () => {
+    const approval = { [`get ${INSTANCE}`]: ok(syntheticApproval('rejected')) };
+    answerApi(leaveApi({ ...approval, [`get ${ONE}`]: ok({ ...LEAVE, status: 'rejected' }) }));
+    await startApp('/leave/requests/l-1');
+    expect(await screen.findByText('Rejected')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Add a document' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Cancel the leave' })).toBeNull();
+  });
+
+  it.each([
+    ['Withdraw', 'Comment', LEAVE],
+    ['Cancel the leave', 'Reason', APPROVED],
+  ])('%s takes as long a reason as the API does', async (action, label, request) => {
+    answerApi(leaveApi({ [`get ${ONE}`]: ok(request), [`post ${CANCEL}`]: ok(LEAVE) }));
+    await startApp('/leave/requests/l-1');
+    await press(action);
+    await write(label, 'x'.repeat(1001));
+    await confirm(action);
+    expect(await screen.findByText(/^Use at most 1,?000 characters/)).toBeOnTheScreen();
+    expect(requestsTo('post', CANCEL)).toHaveLength(0);
+    await write(label, 'x'.repeat(1000));
+    await confirm(action);
+    await waitFor(() => expect(requestsTo('post', CANCEL)).toHaveLength(1));
+  });
+
   it('in review is withdrawn by whoever asked', async () => {
     const done = { ...LEAVE, status: 'cancelled', cancelled_at: '2026-12-16T09:00:00Z' };
     answerApi(leaveApi({ [`post ${CANCEL}`]: ok(done) }));
@@ -177,12 +202,25 @@ describe('one leave', () => {
   });
 });
 
+it('a leave has room for ten documents', async () => {
+  const files = Array.from({ length: 9 }, (_, index) => syntheticFile(`paper-${index}`));
+  const request = { ...LEAVE, confidential: { ...LEAVE.confidential, files } };
+  const routes = { ...uploadRoutes, ...completing('note.pdf'), [`get ${ONE}`]: ok(request) };
+  answerApi(leaveApi(routes));
+  await startApp('/leave/requests/l-1/documents');
+  await attach('note.pdf');
+  expect(await screen.findByText('note.pdf')).toBeOnTheScreen();
+  await waitFor(() =>
+    expect(screen.queryByRole('button', { name: 'Add a file: Documents' })).toBeNull(),
+  );
+});
+
 describe('the list', () => {
   it("is one's own, and the team's for whoever may see it", async () => {
     answerApi(
       leaveApi(
         {
-          'get /me/leave-requests': page([LEAVE]),
+          'get /me/leave-requests': page([{ ...LEAVE, ends_midday: true }]),
           'get /leave-requests': page([ENTERED]),
         },
         worker({ 'leave.view': 'department' }),
@@ -190,7 +228,9 @@ describe('the list', () => {
     );
     const router = await startApp('/leave/requests');
     const own = await button(/^Annual/);
-    expect(own).toHaveTextContent(/20 Dec 2026 – 22 Dec 2026 · from midday · 2.5 days/);
+    expect(own).toHaveTextContent(
+      /20 Dec 2026 – 22 Dec 2026 · from midday · until midday · 2.5 days/,
+    );
     expect(requestsTo('get', '/leave-requests')).toHaveLength(0);
     await fireEvent.press(screen.getByRole('tab', { name: "Everyone's" }));
     expect(await button(/^Sara \(synthetic\)/)).toHaveTextContent(

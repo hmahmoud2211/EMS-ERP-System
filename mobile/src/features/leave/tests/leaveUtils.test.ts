@@ -1,6 +1,24 @@
-import { createI18n } from '@/localization/i18n';
+import { syntheticFile } from '@tests/utils/files';
 
-import { createAdjustmentSchema, createLeaveSchema, isDays } from '../schemas/leaveSchemas';
+import { AFTER_APPROVAL_ACTION } from '@/features/approvals';
+import { AFTER_ATTENDANCE_CHANGE } from '@/features/attendance';
+import { createI18n } from '@/localization/i18n';
+import { storedUploads, uploadedIds } from '@/utils/uploads';
+
+import {
+  AFTER_BALANCE_CHANGE,
+  AFTER_LEAVE_CHANGE,
+  leaveCalendar,
+  leaveRequests,
+  ownLeaveRequests,
+} from '../hooks/useLeaveQueries';
+import {
+  createAdjustmentSchema,
+  createEntrySchema,
+  createLeaveSchema,
+  isDays,
+  leaveField,
+} from '../schemas/leaveSchemas';
 import { awayByDay, type DayPart, halvesOf, partOf } from '../utils/leaveDays';
 import {
   EMPTY_LEAVE,
@@ -65,6 +83,18 @@ describe('a leave as it is sent', () => {
     });
     const sick = { ...values, leave_type_id: SICK.id };
     expect(toLeaveBody(sick, [ANNUAL, SICK])).toMatchObject({ starts_midday: false });
+    const both = { ...values, ends_midday: true };
+    expect(spanOf(both, true)).toMatchObject({ starts_midday: true, ends_midday: true });
+    expect(spanOf(both, false)).toMatchObject({ starts_midday: false, ends_midday: false });
+  });
+
+  it('takes its documents along, asked for or entered', () => {
+    const documents = storedUploads([syntheticFile('certificate')]);
+    const papers = { ...values, documents };
+    expect(toPreviewBody(papers, true, null)).toMatchObject({ has_document: true });
+    expect(toLeaveBody(papers, [ANNUAL])).toMatchObject({ file_ids: ['certificate'] });
+    const entry = { ...papers, employee_id: 'e-sara', reason: 'Called in' };
+    expect(toEntryBody(entry, [ANNUAL])).toMatchObject({ file_ids: ['certificate'] });
   });
 
   it('goes by the part of its only day, whatever was switched on for several', () => {
@@ -108,6 +138,9 @@ describe('a leave as it is sent', () => {
       reason: 'A family visit',
       request_type_id: null,
     });
+    const files = [syntheticFile('certificate')];
+    const papers = { ...LEAVE, confidential: { reason: null, cancel_reason: null, files } };
+    expect(uploadedIds(toLeaveValues(papers).documents)).toEqual(['certificate']);
     const morning = { ...LEAVE, ends_on: LEAVE.starts_on, starts_midday: false, ends_midday: true };
     expect(toLeaveValues({ ...morning, confidential: null })).toMatchObject({
       day_part: 'morning',
@@ -130,6 +163,25 @@ describe('the forms', () => {
     expect(schema.safeParse({ ...ONE_DAY, leave_type_id: 'x' }).success).toBe(true);
   });
 
+  it('ask HR for whom, why, and the days in order', () => {
+    const schema = createEntrySchema(t);
+    const entry = { ...ONE_DAY, leave_type_id: 'x', employee_id: null, reason: ' ' };
+    expect(problems(schema.safeParse(entry)).map(([path]) => path)).toEqual([
+      'employee_id',
+      'reason',
+    ]);
+    const backwards = { ...entry, employee_id: 'e', reason: 'x', ends_on: '2026-12-19' };
+    expect(problems(schema.safeParse(backwards)).map(([path]) => path)).toEqual(['ends_on']);
+  });
+
+  it('show what the API says of a file at the documents', () => {
+    expect(['file_ids', 'file_ids.1', 'reason'].map(leaveField)).toEqual([
+      'documents',
+      'documents',
+      'reason',
+    ]);
+  });
+
   it('take days to the hundredth, above zero, up to a year of them', () => {
     expect(['0.25', '21', '٢١', '366', '1.75'].filter((text) => !isDays(text))).toEqual([]);
     expect(['', '0', '-1', '1.005', '366.01', '1e2'].filter((text) => isDays(text))).toEqual([]);
@@ -149,4 +201,16 @@ describe('the forms', () => {
       ['reason', 'Fill in this field.'],
     ]);
   });
+});
+
+it('a leave that is sent, entered, or cancelled is news to everything that shows it', () => {
+  const shown = [
+    ...AFTER_BALANCE_CHANGE,
+    ...AFTER_ATTENDANCE_CHANGE,
+    ...AFTER_APPROVAL_ACTION,
+    leaveCalendar.keys.all,
+    leaveRequests.keys.all,
+    ownLeaveRequests.keys.all,
+  ];
+  expect(AFTER_LEAVE_CHANGE).toEqual(expect.arrayContaining(shown));
 });

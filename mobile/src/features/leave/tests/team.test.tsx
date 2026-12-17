@@ -102,6 +102,18 @@ describe("the team's balances", () => {
     );
   });
 
+  it('is narrowed to a department', async () => {
+    const department = { id: 'd-1', code: 'ENG', name_en: 'Engineering', name_ar: null };
+    answerApi(teamApi({ 'get /departments': page([department]) }));
+    await startApp('/leave/balances');
+    await choose('Department: All departments', /^Engineering/);
+    await waitFor(() =>
+      expect(requestsTo('get', '/leave-balances').at(-1)?.params).toMatchObject({
+        department_id: 'd-1',
+      }),
+    );
+  });
+
   it('needs the permission, and lets nobody change their own', async () => {
     answerApi(teamApi({}, {}));
     await startApp('/leave/balances');
@@ -152,6 +164,13 @@ describe('leave that HR enters', () => {
     expect(screen.getByText('The leave is entered.')).toBeOnTheScreen();
   });
 
+  it('is only for whoever may enter it, and of the types in use', async () => {
+    answerApi(teamApi({}, { 'leave.view': 'department' }));
+    await startApp('/leave/entries/new');
+    expect(await screen.findByText('No access')).toBeOnTheScreen();
+    expect(requestsTo('get', '/leave-types')).toHaveLength(0);
+  });
+
   it('asks whose it is, opened from the hub, and takes half days', async () => {
     const department = { id: 'd-1', code: 'ENG', name_en: 'Engineering', name_ar: null };
     const people = [{ ...SARA, department }];
@@ -163,6 +182,7 @@ describe('leave that HR enters', () => {
     );
     await startApp('/leave/entries/new');
     await choose(/^Employee, required/, /^Sara/);
+    expect(requestsTo('get', '/leave-types').at(-1)?.params).toMatchObject({ status: 'active' });
     await choose(/^Type of leave/, 'Annual');
     await pickDate('First day, required: Not chosen', day(17));
     await fireEvent.press(await screen.findByRole('radio', { name: 'The afternoon' }));
@@ -198,6 +218,19 @@ describe('adjusting a balance', () => {
   });
 });
 
+it('an adjustment counts from a day of this leave year that has begun', async () => {
+  answerApi(teamApi());
+  await startApp('/leave/employees/e-sara');
+  await press('Adjust a balance');
+  await press('Counts from, required: 16 Dec 2026');
+  const picker = screen.getByTestId('date-field-picker').props as {
+    minimumDate?: number;
+    maximumDate?: number;
+  };
+  expect(new Date(picker.minimumDate ?? 0)).toEqual(new Date(2026, 0, 1, 12));
+  expect(new Date(picker.maximumDate ?? 0)).toEqual(new Date(2026, 11, 16, 12));
+});
+
 describe('who is away', () => {
   const away = (id: string, starts_on: string, ends_on: string, status = 'approved') => ({
     id,
@@ -224,6 +257,15 @@ describe('who is away', () => {
       end_date: string;
     };
     expect([from <= '2026-12-01', to >= '2026-12-31']).toEqual([true, true]);
+    // Beside what it says, a day on which somebody is away has a dot.
+    const dotOf = (name: RegExp) =>
+      screen
+        .getByRole('button', { name })
+        .children.map((child) =>
+          typeof child === 'string' ? child : (child.props as { style: unknown }).style,
+        )[1];
+    expect(dotOf(/^15 December 2026/)).not.toEqual(dotOf(/^14 December 2026/));
+    expect(dotOf(/^13 December 2026/)).toEqual(dotOf(/^14 December 2026/));
     await press(/^17 December 2026, Away: 2/);
     expect(await button(/^Test User \(synthetic\).*In review/)).toBeOnTheScreen();
     await press(/^18 December 2026/);
@@ -231,6 +273,13 @@ describe('who is away', () => {
     await press(/^16 December 2026/);
     await press(/^Sara/);
     await waitFor(() => expect(router.getPathname()).toBe('/leave/requests/l-2'));
+  });
+
+  it('needs the permission', async () => {
+    answerApi(teamApi({}, { 'leave.view': 'department' }));
+    await startApp('/leave/calendar');
+    expect(await screen.findByText('No access')).toBeOnTheScreen();
+    expect(requestsTo('get', '/leave-calendar')).toHaveLength(0);
   });
 
   it('opens nothing for whoever may only know who is away', async () => {
