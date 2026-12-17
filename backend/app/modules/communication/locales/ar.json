@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "communication": {
+      "announcements": {
+        "view": "قراءة الإعلانات",
+        "publish": "كتابة الإعلانات ونشرها وسحبها"
+      }
+    }
+  },
+  "errors": {
+    "communication": {
+      "audience_told": "تم إبلاغ الموظفين بهذا الإعلان بالفعل، فلا يمكن توجيهه إلى غيرهم. اسحبه واكتب إعلانًا آخر.",
+      "expired": "انقضى آخر يوم لعرض هذا الإعلان. اختر يومًا لاحقًا قبل نشره."
+    }
+  },
+  "notifications": {
+    "communication": {
+      "announcement_published": {
+        "title": "إعلان جديد",
+        "body": "{title_ar}",
+        "preview": "هناك إعلان جديد لك"
+      }
+    }
+  }
+}

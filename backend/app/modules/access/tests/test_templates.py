@@ -58,6 +58,9 @@ ATTENDANCE_RECORDS: Final = "attendance.records.manage"
 LEAVE_VIEWS: Final = ("leave.view", "leave.calendar.view")
 LEAVE_REQUESTS: Final = "leave.requests.manage"
 TIMESHEETS_VIEW: Final = "timesheets.view"
+SERVICES_VIEW: Final = "employee_services.view"
+SERVICES_FULFIL: Final = "employee_services.requests.fulfil"
+ANNOUNCES: Final = "communication.announcements.publish"
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
 RESTRICTED_PROFILE_VIEWS: Final = (
@@ -87,11 +90,13 @@ VIEWS_STRUCTURE: Final = at(ORG, "organizations.view")
 OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", *DOCUMENT_WRITES)}
 ADDS_OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", "documents.view", "documents.create")}
 
-# Every internal template reads the calendar as widely as the template goes, since `calendar.view`
-# has no narrower scope: the events say who sees them (D-093).
+# Every internal template reads the calendar and the announcements as widely as the template goes,
+# since neither permission has a narrower scope: each event and announcement says who sees it
+# (D-093, D-111).
+EVERYONE_READS: Final = ("calendar.view", "communication.announcements.view")
 GROUP_WIDE: Final = frozenset({"ceo", "auditor"})
 
-# code: (requires MFA, user type, grants besides `calendar.view`). `super_admin` is checked
+# code: (requires MFA, user type, grants besides `EVERYONE_READS`). `super_admin` is checked
 # separately: it holds everything.
 EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "ceo": (
@@ -107,6 +112,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
             TIMESHEETS_VIEW,
+            ANNOUNCES,
             "audit.view",
             "approvals.requests.view",
             "approvals.workflows.view",
@@ -129,6 +135,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
             TIMESHEETS_VIEW,
+            ANNOUNCES,
             "audit.view",
             "settings.view",
             "approvals.requests.view",
@@ -149,6 +156,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
             TIMESHEETS_VIEW,
+            ANNOUNCES,
             "approvals.requests.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
@@ -188,6 +196,10 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "leave.documents.view",
             "timesheets.activities.manage",
             "timesheets.reopen",
+            SERVICES_VIEW,
+            SERVICES_FULFIL,
+            "employee_services.catalogue.manage",
+            ANNOUNCES,
             "audit.view",
             "approvals.workflows.view",
             "approvals.delegations.manage",
@@ -203,20 +215,23 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "hr_officer": (
         True,
         "internal",
-        at(
-            ORG,
-            "users.view",
-            "organizations.view",
-            *STAFF_ADMIN,
-            CONTRACTS_VIEW,
-            CONTRACTS_MANAGE,
-            ATTENDANCE_VIEW,
-            *LEAVE_VIEWS,
-            TIMESHEETS_VIEW,
-            ATTENDANCE_RECORDS,
-            LEAVE_REQUESTS,
-            *DOCUMENT_WRITES,
-        ),
+        {
+            **at(
+                ORG,
+                "users.view",
+                "organizations.view",
+                *STAFF_ADMIN,
+                CONTRACTS_VIEW,
+                CONTRACTS_MANAGE,
+                ATTENDANCE_VIEW,
+                *LEAVE_VIEWS,
+                TIMESHEETS_VIEW,
+                ATTENDANCE_RECORDS,
+                LEAVE_REQUESTS,
+                *DOCUMENT_WRITES,
+            ),
+            **at("department", SERVICES_VIEW, SERVICES_FULFIL),
+        },
     ),
     "finance_manager": (
         True,
@@ -270,20 +285,23 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "it_admin": (
         True,
         "internal",
-        at(
-            ORG,
-            *USERS_ADMIN,
-            *ACCESS_READ,
-            "access.roles.update",
-            "access.assignments.manage",
-            "organizations.view",
-            "employees.directory.view",
-            "audit.security_events.view",
-            "audit.login_history.view",
-            *SETTINGS_ADMIN,
-            "notifications.types.manage",
-            "documents.view",
-        ),
+        {
+            **at(
+                ORG,
+                *USERS_ADMIN,
+                *ACCESS_READ,
+                "access.roles.update",
+                "access.assignments.manage",
+                "organizations.view",
+                "employees.directory.view",
+                "audit.security_events.view",
+                "audit.login_history.view",
+                *SETTINGS_ADMIN,
+                "notifications.types.manage",
+                "documents.view",
+            ),
+            **at("department", SERVICES_VIEW, SERVICES_FULFIL),
+        },
     ),
     "employee": (
         False,
@@ -312,6 +330,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ATTENDANCE_VIEW,
             *LEAVE_VIEWS,
             TIMESHEETS_VIEW,
+            SERVICES_VIEW,
             *AUDIT_VIEWS,
             "settings.view",
             "approvals.requests.view",
@@ -345,8 +364,8 @@ async def test_the_templates_grant_the_documented_permissions(db_session: AsyncS
     assert set(roles) == {*EXPECTED, "super_admin"}
     for code, (requires_mfa, user_type, grants) in EXPECTED.items():
         role = roles[code]
-        calendar = at(ALL if code in GROUP_WIDE else ORG, "calendar.view")
-        expected = grants | (calendar if user_type == "internal" else {})
+        shared = at(ALL if code in GROUP_WIDE else ORG, *EVERYONE_READS)
+        expected = grants | (shared if user_type == "internal" else {})
         assert (role.requires_mfa, role.user_type, _grants(role)) == (
             requires_mfa,
             user_type,

@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "employee_services": {
+      "view": "View what employees asked departments for",
+      "requests": {
+        "fulfil": "Do what employees asked for, or decline it"
+      },
+      "catalogue": {
+        "manage": "Set up the services employees can ask for"
+      }
+    }
+  },
+  "errors": {
+    "employee_services": {
+      "own_order": "You asked for this yourself. Somebody else has to do it."
+    }
+  },
+  "notifications": {
+    "employee_services": {
+      "order_opened": {
+        "title": "Something to do for an employee",
+        "body": "Request {number} was approved and waits for your department.",
+        "preview": "An approved request waits for your department"
+      },
+      "order_done": {
+        "title": "Your request is done",
+        "body": "What you asked for in request {number} is done.",
+        "preview": "What you asked for is done"
+      },
+      "order_declined": {
+        "title": "Your request can't be done",
+        "body": "What you asked for in request {number} can't be done. Open it to see why.",
+        "preview": "Something you asked for can't be done"
+      }
+    }
+  }
+}

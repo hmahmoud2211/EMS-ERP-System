@@ -1,0 +1,25 @@
+{
+  "permissions": {
+    "communication": {
+      "announcements": {
+        "view": "Read announcements",
+        "publish": "Write, publish, and withdraw announcements"
+      }
+    }
+  },
+  "errors": {
+    "communication": {
+      "audience_told": "People were told of this announcement already, so it can't be for others. Withdraw it, and write another.",
+      "expired": "The last day to show this announcement has passed. Choose a later one before you publish it."
+    }
+  },
+  "notifications": {
+    "communication": {
+      "announcement_published": {
+        "title": "New announcement",
+        "body": "{title_en}",
+        "preview": "There is a new announcement for you"
+      }
+    }
+  }
+}
