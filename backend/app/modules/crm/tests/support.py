@@ -40,7 +40,7 @@ from tests.support.access import Caller, GrantTable
 
 MODULES: Final = (
     *("users", "organizations", "employees", "access", "settings"),
-    *("approvals", "notifications", "finance", "search", "crm"),
+    *("approvals", "notifications", "documents", "finance", "search", "crm"),
 )
 ALL_PERMISSIONS: Final = tuple(definition.code for definition in PERMISSIONS)
 CUSTOMERS: Final = "/api/v1/customers"

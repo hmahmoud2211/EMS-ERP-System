@@ -18,6 +18,7 @@ from app.modules.crm.repositories.customers import CustomerRepository
 from app.modules.crm.schemas.customers import CustomerCreate, CustomerUpdate
 from app.modules.crm.services.access import CrmDesk
 from app.modules.crm.services.assignment import check_new_owner, owner_for, tell_owner
+from app.modules.crm.services.documents import refuse_with_documents
 from app.modules.crm.services.numbers import CUSTOMER_NUMBERS, next_number
 from app.modules.crm.services.references import check_choice, check_currency
 from app.modules.finance.interface import PartnerKind, SourceRef, keep_partner
@@ -102,9 +103,11 @@ class CustomerService:
         return await self._committed(customer_id)
 
     async def delete(self, customer_id: uuid.UUID) -> None:
-        """With its contacts and ratings. `409` once anything else names it: deactivate it then.
+        """With its contacts and ratings. `409` once anything else names it, or documents are
+        linked to it: deactivate it then.
         The ledger keeps its partner, out of use."""
         customer = await self.desk.customers.to_change(customer_id, permissions.DELETE)
+        await refuse_with_documents(self.session, customer, CUSTOMER)
         await self._follow_in_ledger(customer, in_use=False)
         await delete_unreferenced(self.session, customer)
         await self.session.commit()

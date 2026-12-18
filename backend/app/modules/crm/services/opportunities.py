@@ -14,6 +14,7 @@ from app.modules.crm import permissions
 from app.modules.crm.enums import StageOutcome
 from app.modules.crm.events import OPPORTUNITY_ASSIGNED
 from app.modules.crm.models import (
+    OPPORTUNITY,
     Customer,
     Lead,
     LeadSource,
@@ -29,6 +30,7 @@ from app.modules.crm.schemas.opportunities import (
 )
 from app.modules.crm.services.access import CrmDesk
 from app.modules.crm.services.assignment import check_new_owner, owner_for, tell_owner
+from app.modules.crm.services.documents import refuse_with_documents
 from app.modules.crm.services.numbers import OPPORTUNITY_NUMBERS, next_number
 from app.modules.crm.services.references import (
     check_choice,
@@ -126,8 +128,10 @@ class OpportunityService:
         return await self._committed(opportunity_id)
 
     async def delete(self, opportunity_id: uuid.UUID) -> None:
-        """One entered by mistake, with its steps: `409` once anything else names it."""
+        """One entered by mistake, with its steps: `409` once anything else names it, or
+        documents are linked to it."""
         opportunity = await self.desk.opportunities.to_change(opportunity_id, permissions.DELETE)
+        await refuse_with_documents(self.session, opportunity, OPPORTUNITY)
         await delete_unreferenced(self.session, opportunity)
         await self.session.commit()
 
