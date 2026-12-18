@@ -36,7 +36,7 @@ export function syntheticBootstrap(overrides: Partial<Bootstrap> = {}): Bootstra
     mfa_enrollment_required: false,
     modules: [],
     feature_flags: {},
-    branding: { primary_color: null, secondary_color: null },
+    branding: { primary_color: null, secondary_color: null, logo_file_id: null },
     ...overrides,
   };
 }

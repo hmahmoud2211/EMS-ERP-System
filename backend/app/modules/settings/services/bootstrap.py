@@ -16,8 +16,7 @@ from app.core.security import Principal
 from app.modules.access.interface import EffectiveAccess, acting_organization_ids, effective_access
 from app.modules.organizations.interface import OrganizationSummary, active_organizations
 from app.modules.settings.schemas.bootstrap import BootstrapRead
-from app.modules.settings.schemas.branding import BrandingRead
-from app.modules.settings.services.branding import branding_of
+from app.modules.settings.services.branding import NO_BRANDING, branding_of
 from app.modules.users.interface import get_profile
 from app.shared.registries import get_registry
 from app.shared.services.configuration import get_configuration
@@ -65,7 +64,7 @@ class BootstrapService:
             if (module_id := code.partition(".")[0]) in self.registry.modules
             and configuration.module_enabled(module_id)
         }
-        branding = BrandingRead(primary_color=None, secondary_color=None)
+        branding = NO_BRANDING
         if organization_id is not None:
             branding = await branding_of(self.session, organization_id)
         return BootstrapRead(

@@ -59,7 +59,11 @@ async def test_a_member_gets_its_organization_and_what_it_may_do_there(
     assert body["permissions"] == {"users.view": "organization"}
     assert sorted(body["modules"]) == INSTALLED
     assert body["feature_flags"] == {"module.employees": True}
-    assert body["branding"] == {"primary_color": None, "secondary_color": None}
+    assert body["branding"] == {
+        "primary_color": None,
+        "secondary_color": None,
+        "logo_file_id": None,
+    }
     assert body["password_change_required"] is False
     assert body["mfa_enrollment_required"] is False
 
@@ -100,7 +104,11 @@ async def test_a_member_of_two_organizations_chooses_the_active_one(
     body = await bootstrap(client, as_user(org_a.user_id, org_b.organization_id))
     assert set(organization_ids(body)) == {org_a.organization_id, org_b.organization_id}
     assert body["active_organization_id"] == str(org_b.organization_id)
-    assert body["branding"] == {"primary_color": "#0B5FFF", "secondary_color": None}
+    assert body["branding"] == {
+        "primary_color": "#0B5FFF",
+        "secondary_color": None,
+        "logo_file_id": None,
+    }
 
 
 async def test_a_group_wide_grant_reaches_every_active_organization(

@@ -54,7 +54,7 @@ async def test_the_endpoint_permission_alone_is_enough(
 ) -> None:
     caller = caller_with(grants, org_a.organization_id, endpoint.permission, scope=endpoint.needs)
     response = await _send(client, endpoint, caller.headers)
-    assert response.status_code == 200, response.text
+    assert response.status_code == endpoint.passes, response.text
 
 
 @each_endpoint

@@ -43,7 +43,10 @@ function formsApi(permissions: Record<string, string>, policy = POLICY) {
     {
       'get /password-policy': { status: 200, data: policy },
       'put /password-policy': echo({ ...POLICY, customized: true }),
-      'get /branding': { status: 200, data: { primary_color: null, secondary_color: null } },
+      'get /branding': {
+        status: 200,
+        data: { primary_color: null, secondary_color: null, logo_file_id: null },
+      },
       'put /branding': echo({}),
     },
     { '/me/bootstrap': adminBootstrap({ 'settings.view': 'organization', ...permissions }) },

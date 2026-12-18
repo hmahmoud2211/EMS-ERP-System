@@ -23,11 +23,24 @@
             }
           ],
           "title": "Secondary Color"
+        },
+        "logo_file_id": {
+          "anyOf": [
+            {
+              "format": "uuid",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Logo File Id"
         }
       },
       "required": [
         "primary_color",
-        "secondary_color"
+        "secondary_color",
+        "logo_file_id"
       ],
       "title": "BrandingRead",
       "type": "object"

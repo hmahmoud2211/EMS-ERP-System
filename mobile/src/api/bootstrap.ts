@@ -40,7 +40,11 @@ export const bootstrapSchema = z.object({
   mfa_enrollment_required: z.boolean(),
   modules: z.array(z.string()),
   feature_flags: z.record(z.string(), z.boolean()),
-  branding: z.object({ primary_color: nullableText, secondary_color: nullableText }),
+  branding: z.object({
+    primary_color: nullableText,
+    secondary_color: nullableText,
+    logo_file_id: nullableText,
+  }),
 });
 
 export type Bootstrap = z.infer<typeof bootstrapSchema>;

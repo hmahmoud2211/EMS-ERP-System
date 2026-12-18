@@ -34,6 +34,8 @@ class SettingsEndpoint:
     body: dict[str, Any] | None = None
     # The scope the endpoint needs, when it is wider than the organization.
     needs: DataScope = DataScope.ORGANIZATION
+    # The answer once the permission lets the request through.
+    passes: int = 200
 
     @property
     def name(self) -> str:
@@ -85,6 +87,23 @@ ENDPOINTS: list[SettingsEndpoint] = [
         "/api/v1/branding",
         permissions.BRANDING_MANAGE,
         {"primary_color": "#0b5fff", "secondary_color": None},
+    ),
+    SettingsEndpoint(
+        "PUT",
+        "/api/v1/branding/logo",
+        "/api/v1/branding/logo",
+        permissions.BRANDING_MANAGE,
+        {"file_id": "00000000-0000-7000-8000-000000000001"},
+        # Past the permission, the file is refused: it isn't the caller's upload.
+        # `test_branding_api.py` gives the organization a logo.
+        passes=422,
+    ),
+    SettingsEndpoint(
+        "DELETE",
+        "/api/v1/branding/logo",
+        "/api/v1/branding/logo",
+        permissions.BRANDING_MANAGE,
+        passes=204,
     ),
     SettingsEndpoint(
         "GET", "/api/v1/document-sequences", "/api/v1/document-sequences", permissions.VIEW
