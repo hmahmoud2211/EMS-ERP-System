@@ -36,6 +36,9 @@ export interface SentRecordOptions {
   refresh: readonly QueryKey[];
   /** Opens the form of one that was returned; none where it is changed on the page itself. */
   onChange?: (id: string) => void;
+  /** Whether the user may change the record, and so withdraw it as whoever sent it may: a
+   * quotation is anybody's in reach of `sales.update` (D-126). By default only whoever sent it. */
+  changer?: boolean;
 }
 
 /**
@@ -43,7 +46,13 @@ export interface SentRecordOptions {
  * was returned, and withdraw it, or one in review whose workflow allows that. `SentRecordOutcome`
  * shows all of it.
  */
-export function useSentRecord({ record, withdraw, refresh, onChange }: SentRecordOptions) {
+export function useSentRecord({
+  record,
+  withdraw,
+  refresh,
+  onChange,
+  changer = false,
+}: SentRecordOptions) {
   const { t } = useTranslation();
   const toast = useToast();
   const userId = useSessionSummary()?.userId;
@@ -54,7 +63,9 @@ export function useSentRecord({ record, withdraw, refresh, onChange }: SentRecor
   ).data;
   const withdrawal = useStepUpMutation(withdraw, refresh);
   const items: ActionItem[] = [];
-  if (record && approval && approval.requester?.id === userId) {
+  const asked = approval !== undefined && approval.requester?.id === userId;
+  // The approval shows only to whoever is in it, but one that came back may always be withdrawn.
+  if (record?.approval && (asked || changer)) {
     const returned = record.status === 'returned';
     if (returned && onChange) {
       items.push({
@@ -64,7 +75,7 @@ export function useSentRecord({ record, withdraw, refresh, onChange }: SentRecor
         onPress: () => onChange(record.id),
       });
     }
-    if (returned || (record.status === 'in_review' && approval.cancellable_in_review)) {
+    if (returned || (record.status === 'in_review' && approval?.cancellable_in_review)) {
       items.push({
         key: 'withdraw',
         label: t('approvals.actions.withdraw'),
