@@ -25,19 +25,19 @@ type Unit = Annotated[
 ]
 type Quantity = Annotated[DecimalText, Field(gt=0, max_digits=18, decimal_places=4)]
 type UnitAmount = Annotated[DecimalText, Field(ge=0, max_digits=19, decimal_places=4)]
-type Position = Annotated[int, Field(ge=1, description="From 1. By default the last")]
+type BillPosition = Annotated[int, Field(ge=1, description="From 1. By default the last")]
 
 
 class SectionCreate(RequestSchema):
     title: Name
-    position: Position | None = None
+    position: BillPosition | None = None
 
 
 class SectionUpdate(UpdateSchema):
     non_nullable: ClassVar[frozenset[str]] = frozenset({"title", "position"})
 
     title: Name | None = None
-    position: Position | None = None
+    position: BillPosition | None = None
 
 
 class LineCreate(RequestSchema):
@@ -50,7 +50,7 @@ class LineCreate(RequestSchema):
     unit_cost: UnitAmount | None = Field(
         default=None, description="Only with `sales.quotations.cost_view`"
     )
-    position: Position | None = Field(default=None, description="Within its section")
+    position: BillPosition | None = Field(default=None, description="Within its section")
 
 
 class LineUpdate(UpdateSchema):
@@ -69,7 +69,7 @@ class LineUpdate(UpdateSchema):
     unit_cost: UnitAmount | None = Field(
         default=None, description="Only with `sales.quotations.cost_view`"
     )
-    position: Position | None = None
+    position: BillPosition | None = None
 
 
 class LineRead(ResponseSchema):

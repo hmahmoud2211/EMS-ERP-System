@@ -8434,6 +8434,8 @@ export interface components {
             /** Currency Code */
             currency_code?: string | null;
         };
+        /** @description From 1. By default the last */
+        BillPosition: number;
         Body: string;
         /** BootstrapRead */
         BootstrapRead: {
@@ -9104,7 +9106,7 @@ export interface components {
              */
             business_location_id?: string | null;
             /** @description Only while the app says the location is asked for (`location_check` of `GET /me/attendance`). Otherwise it is ignored */
-            position?: components["schemas"]["app__modules__attendance__schemas__checks__Position"] | null;
+            position?: components["schemas"]["Position"] | null;
         };
         /**
          * CheckMethod
@@ -9120,7 +9122,7 @@ export interface components {
              */
             occurred_at?: string | null;
             /** @description Only while the app says the location is asked for (`location_check` of `GET /me/attendance`). Otherwise it is ignored */
-            position?: components["schemas"]["app__modules__attendance__schemas__checks__Position"] | null;
+            position?: components["schemas"]["Position"] | null;
         };
         /** @enum {string} */
         CheckStatus: "ok" | "unavailable";
@@ -13751,7 +13753,7 @@ export interface components {
             /** @description Only with `sales.quotations.cost_view` */
             unit_cost?: components["schemas"]["UnitAmount"] | null;
             /** @description Within its section */
-            position?: components["schemas"]["app__modules__sales__schemas__boq__Position"] | null;
+            position?: components["schemas"]["BillPosition"] | null;
         };
         LineDescription: string;
         /**
@@ -13811,7 +13813,7 @@ export interface components {
             unit_price?: components["schemas"]["UnitAmount"] | null;
             /** @description Only with `sales.quotations.cost_view` */
             unit_cost?: components["schemas"]["UnitAmount"] | null;
-            position?: components["schemas"]["app__modules__sales__schemas__boq__Position"] | null;
+            position?: components["schemas"]["BillPosition"] | null;
         };
         Lines: components["schemas"]["JournalLineWrite"][];
         /**
@@ -15546,6 +15548,22 @@ export interface components {
          * @enum {string}
          */
         PlanSource: "calendar" | "schedule" | "shift";
+        /**
+         * Position
+         * @description Where the device is at that moment, in decimal degrees (WGS 84). It is compared with the
+         *     business locations and never kept.
+         */
+        Position: {
+            /** Latitude */
+            latitude: number;
+            /** Longitude */
+            longitude: number;
+            /**
+             * Accuracy Meters
+             * @description As the device gives it
+             */
+            accuracy_meters: number;
+        };
         /** PreferenceChange */
         PreferenceChange: {
             /** Type Code */
@@ -16749,7 +16767,7 @@ export interface components {
         SectionCreate: {
             /** Title */
             title: string;
-            position?: components["schemas"]["app__modules__sales__schemas__boq__Position"] | null;
+            position?: components["schemas"]["BillPosition"] | null;
         };
         /** SectionRead */
         SectionRead: {
@@ -16781,7 +16799,7 @@ export interface components {
             version: number;
             /** Title */
             title?: string | null;
-            position?: components["schemas"]["app__modules__sales__schemas__boq__Position"] | null;
+            position?: components["schemas"]["BillPosition"] | null;
         };
         /** SecurityEventRead */
         SecurityEventRead: {
@@ -18628,27 +18646,9 @@ export interface components {
         };
         WorkingWeek: components["schemas"]["WorkingHours"][];
         app__modules__approvals__schemas__request_types__Description: string;
-        /**
-         * Position
-         * @description Where the device is at that moment, in decimal degrees (WGS 84). It is compared with the
-         *     business locations and never kept.
-         */
-        app__modules__attendance__schemas__checks__Position: {
-            /** Latitude */
-            latitude: number;
-            /** Longitude */
-            longitude: number;
-            /**
-             * Accuracy Meters
-             * @description As the device gives it
-             */
-            accuracy_meters: number;
-        };
         app__modules__calendar__schemas__events__Description: string;
         app__modules__documents__schemas__documents__Description: string;
         app__modules__sales__schemas__boq__Description: string;
-        /** @description From 1. By default the last */
-        app__modules__sales__schemas__boq__Position: number;
     };
     responses: never;
     parameters: never;

@@ -80419,6 +80419,11 @@
         "title": "BankAccountUpdate",
         "description": "Another number is another account: add it, and remove this one."
       },
+      "BillPosition": {
+        "type": "integer",
+        "minimum": 1.0,
+        "description": "From 1. By default the last"
+      },
       "Body": {
         "type": "string",
         "maxLength": 10000,
@@ -82692,7 +82697,7 @@
           "position": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__attendance__schemas__checks__Position"
+                "$ref": "#/components/schemas/Position"
               },
               {
                 "type": "null"
@@ -82732,7 +82737,7 @@
           "position": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__attendance__schemas__checks__Position"
+                "$ref": "#/components/schemas/Position"
               },
               {
                 "type": "null"
@@ -96074,7 +96079,7 @@
           "position": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__sales__schemas__boq__Position"
+                "$ref": "#/components/schemas/BillPosition"
               },
               {
                 "type": "null"
@@ -96279,7 +96284,7 @@
           "position": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__sales__schemas__boq__Position"
+                "$ref": "#/components/schemas/BillPosition"
               },
               {
                 "type": "null"
@@ -101652,6 +101657,38 @@
         "title": "PlanSource",
         "description": "What says whether, and when, an employee works on a day."
       },
+      "Position": {
+        "properties": {
+          "latitude": {
+            "type": "number",
+            "maximum": 90.0,
+            "minimum": -90.0,
+            "title": "Latitude"
+          },
+          "longitude": {
+            "type": "number",
+            "maximum": 180.0,
+            "minimum": -180.0,
+            "title": "Longitude"
+          },
+          "accuracy_meters": {
+            "type": "number",
+            "maximum": 1000000.0,
+            "minimum": 0.0,
+            "title": "Accuracy Meters",
+            "description": "As the device gives it"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "latitude",
+          "longitude",
+          "accuracy_meters"
+        ],
+        "title": "Position",
+        "description": "Where the device is at that moment, in decimal degrees (WGS 84). It is compared with the\nbusiness locations and never kept."
+      },
       "PreferenceChange": {
         "properties": {
           "type_code": {
@@ -105201,7 +105238,7 @@
           "position": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__sales__schemas__boq__Position"
+                "$ref": "#/components/schemas/BillPosition"
               },
               {
                 "type": "null"
@@ -105283,7 +105320,7 @@
           "position": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__sales__schemas__boq__Position"
+                "$ref": "#/components/schemas/BillPosition"
               },
               {
                 "type": "null"
@@ -110663,38 +110700,6 @@
         "maxLength": 1000,
         "minLength": 1
       },
-      "app__modules__attendance__schemas__checks__Position": {
-        "properties": {
-          "latitude": {
-            "type": "number",
-            "maximum": 90.0,
-            "minimum": -90.0,
-            "title": "Latitude"
-          },
-          "longitude": {
-            "type": "number",
-            "maximum": 180.0,
-            "minimum": -180.0,
-            "title": "Longitude"
-          },
-          "accuracy_meters": {
-            "type": "number",
-            "maximum": 1000000.0,
-            "minimum": 0.0,
-            "title": "Accuracy Meters",
-            "description": "As the device gives it"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "latitude",
-          "longitude",
-          "accuracy_meters"
-        ],
-        "title": "Position",
-        "description": "Where the device is at that moment, in decimal degrees (WGS 84). It is compared with the\nbusiness locations and never kept."
-      },
       "app__modules__calendar__schemas__events__Description": {
         "type": "string",
         "maxLength": 2000,
@@ -110709,11 +110714,6 @@
         "type": "string",
         "maxLength": 1000,
         "minLength": 1
-      },
-      "app__modules__sales__schemas__boq__Position": {
-        "type": "integer",
-        "minimum": 1.0,
-        "description": "From 1. By default the last"
       }
     }
   }
