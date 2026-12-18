@@ -52,5 +52,25 @@
     "too_common": "This password is too easy to guess.",
     "missing_characters": "This password needs other kinds of characters too.",
     "current_version": "The current version is {current_version}."
+  },
+  "pdfs": {
+    "page": "Page",
+    "of": "of",
+    "tax_registration_no": "Tax registration no. {number}",
+    "commercial_registration_no": "Commercial registration no. {number}",
+    "months": {
+      "1": "January",
+      "2": "February",
+      "3": "March",
+      "4": "April",
+      "5": "May",
+      "6": "June",
+      "7": "July",
+      "8": "August",
+      "9": "September",
+      "10": "October",
+      "11": "November",
+      "12": "December"
+    }
   }
 }

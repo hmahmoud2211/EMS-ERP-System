@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="{{ locale }}" dir="{{ 'rtl' if rtl else 'ltr' }}">
+<head>
+<meta charset="utf-8">
+<title>{{ frame.title }}</title>
+<style>
+@page {
+  size: A4;
+  margin: 16mm 15mm 18mm;
+  @bottom-{{ start }} {
+    content: {{ frame.reference | css_string }};
+    font-family: {{ fonts }}; font-size: 7.5pt; color: #64748B;
+  }
+  @bottom-{{ end }} {
+    content: {{ t('pdfs.page') | css_string }} " " counter(page) " " {{ t('pdfs.of') | css_string }} " " counter(pages);
+    font-family: {{ fonts }}; font-size: 7.5pt; color: #64748B;
+  }
+}
+html { font-family: {{ fonts }}; font-size: 9pt; line-height: 1.45; color: #0F172A; }
+body { margin: 0; }
+h1 { font-size: 17pt; font-weight: 700; margin: 0 0 3mm; color: {{ frame.color }}; }
+h2 { font-size: 9.5pt; font-weight: 700; margin: 5mm 0 1mm; }
+p { margin: 0; }
+table { width: 100%; border-collapse: collapse; }
+th { font-weight: 700; text-align: start; }
+.band { height: 2.5mm; background: {{ frame.color }}; margin-bottom: 5mm; }
+.letterhead td { vertical-align: top; padding: 0; }
+.letterhead .logo-cell { width: 45mm; }
+.letterhead img { max-width: 42mm; max-height: 20mm; }
+.issuer { text-align: end; color: #475569; font-size: 8pt; }
+.issuer .name { font-size: 11pt; font-weight: 700; color: #0F172A; }
+.muted { color: #475569; }
+.num { text-align: end; white-space: nowrap; }
+.watermark {
+  position: fixed; top: 105mm; left: 0; right: 0; text-align: center;
+  font-size: 54pt; font-weight: 700; color: rgba(220, 38, 38, 0.13); transform: rotate(-28deg);
+}
+{% block style %}{% endblock %}
+</style>
+</head>
+<body>
+{% if frame.watermark %}
+<div class="watermark">{{ frame.watermark }}</div>
+{% endif %}
+<div class="band"></div>
+<table class="letterhead">
+  <tr>
+    {% if frame.logo %}
+    <td class="logo-cell"><img src="{{ frame.logo }}" alt=""></td>
+    {% endif %}
+    <td class="issuer">
+      <div class="name">{{ frame.issuer.name }}</div>
+      {% for line in frame.issuer.lines %}
+      <div>{{ line }}</div>
+      {% endfor %}
+    </td>
+  </tr>
+</table>
+{% block content %}{% endblock %}
+</body>
+</html>
