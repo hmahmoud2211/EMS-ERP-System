@@ -197,6 +197,18 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'work',
   },
   {
+    id: 'sales',
+    titleKey: 'modules.sales.title',
+    aboutKey: 'modules.sales.about',
+    icon: 'file-document-multiple-outline',
+    route: ROUTES.quotations,
+    entryPermissions: ['sales.view'],
+    featureFlag: 'module.sales',
+    category: 'commercial',
+    order: 20,
+    placement: 'work',
+  },
+  {
     id: 'users',
     titleKey: 'modules.users.title',
     aboutKey: 'modules.users.about',

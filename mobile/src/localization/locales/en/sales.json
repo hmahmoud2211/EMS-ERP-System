@@ -1,0 +1,159 @@
+{
+  "title": "Quotations",
+  "one": "Quotation",
+  "new": "New quotation",
+  "edit": "Change the quotation",
+  "percent": "{{value}}%",
+  "deleteMessage": "It was never sent for approval, so nothing of it is kept.",
+  "list": {
+    "search": "Search by number or title",
+    "empty": "No quotations yet",
+    "show": "Show",
+    "mine": "Mine",
+    "working": "Being prepared",
+    "answered": "Answered or expired"
+  },
+  "actions": {
+    "edit": "Change the terms",
+    "send": "Record as sent",
+    "accept": "Record as accepted",
+    "decline": "Record as declined",
+    "revise": "New revision"
+  },
+  "revise": {
+    "title": "Make a new revision?",
+    "message": "The new revision starts as a copy of this one, which stays as it is. It goes for approval again."
+  },
+  "done": {
+    "sent": "Recorded as sent",
+    "accepted": "Recorded as accepted",
+    "declined": "Recorded as declined",
+    "revised": "New revision started"
+  },
+  "fields": {
+    "title": "Title",
+    "number": "Quotation no.",
+    "revision": "Revision",
+    "customer": "Customer",
+    "contact": "Attention of",
+    "opportunity": "Opportunity",
+    "owner": "In charge",
+    "ownerHelper": "Left empty, it is yours.",
+    "currency": "Currency",
+    "validUntil": "Valid until",
+    "validUntilHelper": "Needed before it goes for approval.",
+    "discount": "Discount",
+    "discountPercent": "Discount in percent",
+    "discountAmount": "Discount amount",
+    "taxPercent": "Tax in percent",
+    "taxHelper": "Enter the rate that applies to this offer. The app proposes none.",
+    "paymentTerms": "Payment terms",
+    "deliveryTerms": "Delivery",
+    "notes": "Scope and exclusions",
+    "position": "Place",
+    "sentOn": "Sent on",
+    "answeredOn": "Answered on",
+    "answerNote": "What the customer said",
+    "answerNoteHelper": "Such as why they declined, or what they asked for."
+  },
+  "form": {
+    "pricing": "Discount and tax"
+  },
+  "discounts": {
+    "none": "No discount",
+    "percent": "A percentage",
+    "amount": "An amount"
+  },
+  "terms": {
+    "title": "Terms"
+  },
+  "totals": {
+    "title": "Totals",
+    "subtotal": "Subtotal",
+    "discount": "Discount",
+    "discountPercent": "Discount ({{percent}})",
+    "tax": "Tax",
+    "taxPercent": "Tax ({{percent}})",
+    "total": "Total"
+  },
+  "costs": {
+    "title": "Cost and margin",
+    "total": "Cost",
+    "margin": "Margin",
+    "marginPercent": "Margin in percent",
+    "missingTitle": "Costs missing",
+    "missing": "Lines without a cost: {{lines}}. Every line needs its cost before the quotation goes for approval."
+  },
+  "bill": {
+    "empty": "No bill of quantities yet",
+    "emptyHint": "Add a section, such as \"Field instruments\", then its lines."
+  },
+  "sections": {
+    "heading": "{{no}}. {{title}}",
+    "new": "Add a section",
+    "edit": "Change the section",
+    "subtotal": "Total of the section",
+    "noLines": "No lines yet",
+    "deleteMessage": "Its lines are deleted with it.",
+    "fields": {
+      "title": "Title",
+      "titleHelper": "Such as \"Field instruments\" or \"Commissioning\"."
+    }
+  },
+  "lines": {
+    "new": "Add a line",
+    "edit": "Change the line",
+    "pricing": "Quantity and price",
+    "measure": "{{quantity}} {{unit}} × {{price}}",
+    "cost": "Cost: {{amount}}",
+    "noCost": "No cost yet",
+    "inCurrency": "{{label}} ({{currency}})",
+    "deleteMessage": "The totals are counted again without it.",
+    "fields": {
+      "kind": "Kind",
+      "description": "Description",
+      "section": "Section",
+      "quantity": "Quantity",
+      "unit": "Unit",
+      "unitHelper": "Such as pcs, m, or lot.",
+      "unitPrice": "Unit price",
+      "unitCost": "Unit cost",
+      "unitCostHelper": "What it costs: never shown to the customer."
+    }
+  },
+  "kinds": {
+    "equipment": "Equipment",
+    "labor": "Labor",
+    "installation": "Installation",
+    "engineering": "Engineering",
+    "subcontractor": "Subcontractor",
+    "shipping_customs": "Shipping and customs",
+    "other": "Other"
+  },
+  "revisions": {
+    "title": "Revisions",
+    "number": "Revision {{no}}",
+    "by": "Prepared by"
+  },
+  "compare": {
+    "title": "Compare revisions",
+    "with": "Compare with {{revision}}",
+    "line": "{{measure}} = {{amount}}",
+    "none": "—",
+    "changed": "Changed",
+    "added": "Added",
+    "removed": "Removed"
+  },
+  "pdf": {
+    "open": "Open the PDF",
+    "draft": "Open a draft PDF",
+    "language": "In which language?",
+    "draftMessage": "Until it is approved, the PDF is a draft for checking, marked as one.",
+    "making": "Preparing the PDF…"
+  },
+  "validation": {
+    "percent": "Enter a percentage from 0 to 100, with at most 2 decimal places.",
+    "amount": "Enter an amount, such as 1500 or 1500.25, with at most 4 decimal places.",
+    "quantity": "Enter a quantity above zero, with at most 4 decimal places."
+  }
+}

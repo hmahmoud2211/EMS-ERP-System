@@ -14,6 +14,7 @@ import arFormBuilder from './locales/ar/form-builder.json';
 import arLeave from './locales/ar/leave.json';
 import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
+import arSales from './locales/ar/sales.json';
 import arSearch from './locales/ar/search.json';
 import arSettings from './locales/ar/settings.json';
 import arSync from './locales/ar/sync.json';
@@ -36,6 +37,7 @@ import enFormBuilder from './locales/en/form-builder.json';
 import enLeave from './locales/en/leave.json';
 import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
+import enSales from './locales/en/sales.json';
 import enSearch from './locales/en/search.json';
 import enSettings from './locales/en/settings.json';
 import enSync from './locales/en/sync.json';
@@ -70,6 +72,7 @@ export const resources = {
       leave: enLeave,
       notifications: enNotifications,
       organizations: enOrganizations,
+      sales: enSales,
       search: enSearch,
       settings: enSettings,
       sync: enSync,
@@ -96,6 +99,7 @@ export const resources = {
       leave: arLeave,
       notifications: arNotifications,
       organizations: arOrganizations,
+      sales: arSales,
       search: arSearch,
       settings: arSettings,
       sync: arSync,

@@ -174,6 +174,23 @@ export const ROUTES = {
   crmList: '/crm/lists/[list]',
   newCrmListEntry: '/crm/lists/[list]/new',
   crmListEntry: '/crm/lists/[list]/[entryId]',
+  // Quotations (SCREEN_INVENTORY §4): from Work, from an approval, and from a search. A bill of
+  // quantities is built section by section on the quotation's own page.
+  quotations: '/sales',
+  newQuotation: '/sales/new',
+  quotation: '/sales/[quotationId]',
+  editQuotation: '/sales/[quotationId]/edit',
+  // Sent to the customer, then accepted or declined (`step`).
+  quotationStep: '/sales/[quotationId]/customer',
+  newQuotationSection: '/sales/[quotationId]/sections/new',
+  quotationSection: '/sales/[quotationId]/sections/[sectionId]',
+  // `sectionId` says which section a new line goes into.
+  newQuotationLine: '/sales/[quotationId]/lines/new',
+  quotationLine: '/sales/[quotationId]/lines/[lineId]',
+  quotationRevisions: '/sales/[quotationId]/revisions',
+  quotationRevision: '/sales/[quotationId]/revisions/[revisionNo]',
+  // Two revisions side by side: `from` and `to`.
+  compareRevisions: '/sales/[quotationId]/compare',
   // Announcements: from More, from Home, and from notifications.
   announcements: '/communication',
   newAnnouncement: '/communication/new',
@@ -248,6 +265,7 @@ export const ROUTES = {
   featureFlags: '/admin/settings/feature-flags',
   passwordPolicy: '/admin/settings/password-policy',
   branding: '/admin/settings/branding',
+  brandingLogo: '/admin/settings/logo',
   currencies: '/admin/settings/currencies',
   notificationTypes: '/admin/settings/notifications',
   documentSequences: '/admin/settings/sequences',

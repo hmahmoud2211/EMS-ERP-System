@@ -24,6 +24,8 @@ export function recordRoute(entityType: string, id: string): Href | null {
       return { pathname: ROUTES.lead, params: { leadId: id } };
     case 'crm.opportunity':
       return { pathname: ROUTES.opportunity, params: { opportunityId: id } };
+    case 'sales.quotation':
+      return { pathname: ROUTES.quotation, params: { quotationId: id } };
     default:
       return null;
   }

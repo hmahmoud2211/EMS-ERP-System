@@ -40,6 +40,10 @@ export const LIFECYCLE = {
   qualified: { tone: 'success', icon: 'check-circle-outline' },
   disqualified: { tone: 'neutral', icon: 'close-circle-outline' },
   planned: { tone: 'info', icon: 'calendar-clock-outline' },
+  sent: { tone: 'info', icon: 'send-outline' },
+  accepted: { tone: 'success', icon: 'check-decagram-outline' },
+  expired: { tone: 'neutral', icon: 'timer-sand-complete' },
+  superseded: { tone: 'neutral', icon: 'file-replace-outline' },
 } as const satisfies Record<string, LifecycleLook>;
 
 export type LifecycleStatus = keyof typeof LIFECYCLE;

@@ -15,6 +15,7 @@ export const RECORD_KINDS = {
   'crm.customer': { module: 'crm', icon: 'handshake-outline' },
   'crm.lead': { module: 'crm', icon: 'star-outline' },
   'crm.opportunity': { module: 'crm', icon: 'bullseye-arrow' },
+  'sales.quotation': { module: 'sales', icon: 'file-document-multiple-outline' },
 } as const satisfies Record<string, RecordKind>;
 
 export type RecordKindId = keyof typeof RECORD_KINDS;

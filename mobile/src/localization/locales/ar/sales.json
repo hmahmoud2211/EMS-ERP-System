@@ -1,0 +1,159 @@
+{
+  "title": "عروض الأسعار",
+  "one": "عرض سعر",
+  "new": "عرض سعر جديد",
+  "edit": "تعديل عرض السعر",
+  "percent": "{{value}}%",
+  "deleteMessage": "لم يُرسل للاعتماد قط، لذا لن يُحتفظ بشيء منه.",
+  "list": {
+    "search": "ابحث بالرقم أو العنوان",
+    "empty": "لا توجد عروض أسعار بعد",
+    "show": "عرض",
+    "mine": "عروضي",
+    "working": "قيد الإعداد",
+    "answered": "تم الرد أو انتهت الصلاحية"
+  },
+  "actions": {
+    "edit": "تعديل الشروط",
+    "send": "تسجيل الإرسال",
+    "accept": "تسجيل القبول",
+    "decline": "تسجيل الرفض",
+    "revise": "نسخة جديدة"
+  },
+  "revise": {
+    "title": "إنشاء نسخة جديدة؟",
+    "message": "تبدأ النسخة الجديدة نسخةً من هذه، التي تبقى كما هي. وتُرسل للاعتماد من جديد."
+  },
+  "done": {
+    "sent": "سُجّل الإرسال",
+    "accepted": "سُجّل القبول",
+    "declined": "سُجّل الرفض",
+    "revised": "بدأت نسخة جديدة"
+  },
+  "fields": {
+    "title": "العنوان",
+    "number": "رقم العرض",
+    "revision": "النسخة",
+    "customer": "العميل",
+    "contact": "عناية",
+    "opportunity": "الفرصة",
+    "owner": "المسؤول",
+    "ownerHelper": "إن تُرك فارغاً فهو لك.",
+    "currency": "العملة",
+    "validUntil": "صالح حتى",
+    "validUntilHelper": "مطلوب قبل إرساله للاعتماد.",
+    "discount": "الخصم",
+    "discountPercent": "الخصم بالنسبة المئوية",
+    "discountAmount": "مبلغ الخصم",
+    "taxPercent": "الضريبة بالنسبة المئوية",
+    "taxHelper": "أدخل النسبة التي تنطبق على هذا العرض. لا يقترح التطبيق أي نسبة.",
+    "paymentTerms": "شروط الدفع",
+    "deliveryTerms": "التسليم",
+    "notes": "النطاق والاستثناءات",
+    "position": "الترتيب",
+    "sentOn": "تاريخ الإرسال",
+    "answeredOn": "تاريخ الرد",
+    "answerNote": "ما قاله العميل",
+    "answerNoteHelper": "مثل سبب الرفض أو ما طلبه."
+  },
+  "form": {
+    "pricing": "الخصم والضريبة"
+  },
+  "discounts": {
+    "none": "بدون خصم",
+    "percent": "نسبة مئوية",
+    "amount": "مبلغ"
+  },
+  "terms": {
+    "title": "الشروط"
+  },
+  "totals": {
+    "title": "الإجماليات",
+    "subtotal": "المجموع الفرعي",
+    "discount": "الخصم",
+    "discountPercent": "الخصم ({{percent}})",
+    "tax": "الضريبة",
+    "taxPercent": "الضريبة ({{percent}})",
+    "total": "الإجمالي"
+  },
+  "costs": {
+    "title": "التكلفة والهامش",
+    "total": "التكلفة",
+    "margin": "الهامش",
+    "marginPercent": "نسبة الهامش",
+    "missingTitle": "تكاليف ناقصة",
+    "missing": "بنود بلا تكلفة: {{lines}}. يحتاج كل بند إلى تكلفته قبل إرسال عرض السعر للاعتماد."
+  },
+  "bill": {
+    "empty": "لا يوجد جدول كميات بعد",
+    "emptyHint": "أضف قسماً، مثل \"الأجهزة الميدانية\"، ثم بنوده."
+  },
+  "sections": {
+    "heading": "{{no}}. {{title}}",
+    "new": "إضافة قسم",
+    "edit": "تعديل القسم",
+    "subtotal": "إجمالي القسم",
+    "noLines": "لا توجد بنود بعد",
+    "deleteMessage": "تُحذف بنوده معه.",
+    "fields": {
+      "title": "العنوان",
+      "titleHelper": "مثل \"الأجهزة الميدانية\" أو \"التشغيل التجريبي\"."
+    }
+  },
+  "lines": {
+    "new": "إضافة بند",
+    "edit": "تعديل البند",
+    "pricing": "الكمية والسعر",
+    "measure": "{{quantity}} {{unit}} × {{price}}",
+    "cost": "التكلفة: {{amount}}",
+    "noCost": "لا تكلفة بعد",
+    "inCurrency": "{{label}} ({{currency}})",
+    "deleteMessage": "تُحسب الإجماليات من جديد بدونه.",
+    "fields": {
+      "kind": "النوع",
+      "description": "الوصف",
+      "section": "القسم",
+      "quantity": "الكمية",
+      "unit": "الوحدة",
+      "unitHelper": "مثل قطعة أو متر أو مقطوعية.",
+      "unitPrice": "سعر الوحدة",
+      "unitCost": "تكلفة الوحدة",
+      "unitCostHelper": "ما يكلفه البند: لا يظهر للعميل أبداً."
+    }
+  },
+  "kinds": {
+    "equipment": "معدات",
+    "labor": "عمالة",
+    "installation": "تركيب",
+    "engineering": "هندسة",
+    "subcontractor": "مقاول من الباطن",
+    "shipping_customs": "الشحن والجمارك",
+    "other": "أخرى"
+  },
+  "revisions": {
+    "title": "النسخ",
+    "number": "النسخة {{no}}",
+    "by": "أعدّها"
+  },
+  "compare": {
+    "title": "مقارنة النسخ",
+    "with": "مقارنة مع {{revision}}",
+    "line": "{{measure}} = {{amount}}",
+    "none": "—",
+    "changed": "تغيّر",
+    "added": "أُضيف",
+    "removed": "حُذف"
+  },
+  "pdf": {
+    "open": "فتح ملف PDF",
+    "draft": "فتح مسودة PDF",
+    "language": "بأي لغة؟",
+    "draftMessage": "إلى أن يُعتمد، يكون ملف PDF مسودةً للمراجعة موسومةً بذلك.",
+    "making": "جارٍ تجهيز ملف PDF…"
+  },
+  "validation": {
+    "percent": "أدخل نسبة من 0 إلى 100، بمنزلتين عشريتين على الأكثر.",
+    "amount": "أدخل مبلغاً، مثل 1500 أو 1500.25، بأربع منازل عشرية على الأكثر.",
+    "quantity": "أدخل كمية أكبر من صفر، بأربع منازل عشرية على الأكثر."
+  }
+}

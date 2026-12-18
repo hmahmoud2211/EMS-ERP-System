@@ -564,6 +564,10 @@
     "crm": {
       "title": "Customers and sales",
       "about": "Customers, leads, and the pipeline"
+    },
+    "sales": {
+      "title": "Quotations",
+      "about": "Quotations, their bills of quantities, and their revisions"
     }
   },
   "values": {
@@ -604,7 +608,11 @@
     "contacted": "Contacted",
     "qualified": "Qualified",
     "disqualified": "Disqualified",
-    "planned": "Planned"
+    "planned": "Planned",
+    "sent": "Sent",
+    "accepted": "Accepted",
+    "expired": "Expired",
+    "superseded": "Superseded"
   },
   "files": {
     "add": "Add a file",
