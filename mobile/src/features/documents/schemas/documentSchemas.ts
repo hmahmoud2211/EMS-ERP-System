@@ -93,3 +93,14 @@ export function createRetentionPolicySchema(t: TFunction) {
     .superRefine(requireOneName(t, 'name_en', 'name_ar'));
 }
 export type RetentionPolicyValues = z.infer<ReturnType<typeof createRetentionPolicySchema>>;
+
+/** `DocumentLinkCreate`: a document of the library for a record (D-125). */
+export function createLinkSchema(t: TFunction) {
+  return z
+    .object({ document_id: z.string().nullable() })
+    .refine(({ document_id: id }) => id !== null, {
+      path: ['document_id'],
+      message: t('validation.required'),
+    });
+}
+export type LinkValues = z.infer<ReturnType<typeof createLinkSchema>>;

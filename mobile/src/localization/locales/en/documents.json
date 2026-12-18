@@ -107,5 +107,17 @@
       "delete": "Archive it, and delete it 30 days later"
     },
     "days": "{{days}} days"
+  },
+  "records": {
+    "title": "Documents",
+    "none": "No documents yet",
+    "add": "Add a document",
+    "remove": "Remove",
+    "removeTitle": "Remove “{{title}}” from here?",
+    "removeMessage": "It stays in the library, for whoever reads it there.",
+    "removed": "Removed from here",
+    "added": "The document is added",
+    "pickHelper": "One of the library's documents that you can read.",
+    "uploadNew": "Upload a new one"
   }
 }

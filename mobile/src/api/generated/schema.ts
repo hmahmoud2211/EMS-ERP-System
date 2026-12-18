@@ -3807,6 +3807,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/document-links": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Documents List Links
+         * @description A record's documents: those the caller reads in the library, and the internal ones. `404`
+         *     for a record they don't see.
+         */
+        get: operations["documents_list_links"];
+        put?: never;
+        /** Documents Create Link */
+        post: operations["documents_create_link"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-links/{link_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Documents Delete Link
+         * @description The document stays in the library.
+         */
+        delete: operations["documents_delete_link"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/calendar-days": {
         parameters: {
             query?: never;
@@ -9847,7 +9889,8 @@ export interface components {
         /**
          * DocumentCreate
          * @description A draft owned by the caller, whose first version is `file_id`: a file they uploaded for
-         *     `documents.version`. Its category's retention policy applies to it.
+         *     `documents.version`. Its category's retention policy applies to it. With `link`, it is one of
+         *     that record's documents too, from the start (D-125).
          */
         DocumentCreate: {
             title: components["schemas"]["Title"];
@@ -9868,6 +9911,7 @@ export interface components {
             expires_on?: string | null;
             /** @default 30 */
             remind_days_before: components["schemas"]["RemindDays"];
+            link?: components["schemas"]["LinkTo"] | null;
         };
         /** DocumentDownloadRead */
         DocumentDownloadRead: {
@@ -9886,6 +9930,45 @@ export interface components {
              * Format: date-time
              */
             occurred_at: string;
+        };
+        /**
+         * DocumentLinkCreate
+         * @description A document of the library that the caller reads, for a record that they may change.
+         */
+        DocumentLinkCreate: {
+            record_type: components["schemas"]["RecordType"];
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            /**
+             * Document Id
+             * Format: uuid
+             */
+            document_id: string;
+        };
+        /** DocumentLinkRead */
+        DocumentLinkRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Record Type */
+            record_type: string;
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+            document: components["schemas"]["DocumentListItem"];
+            created_by: components["schemas"]["UserSummary"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** DocumentListItem */
         DocumentListItem: {
@@ -13364,6 +13447,19 @@ export interface components {
         };
         LineDescription: string;
         Lines: components["schemas"]["JournalLineWrite"][];
+        /**
+         * LinkTo
+         * @description A record of another module, such as a customer (`crm.customer`), that the caller may
+         *     change.
+         */
+        LinkTo: {
+            record_type: components["schemas"]["RecordType"];
+            /**
+             * Record Id
+             * Format: uuid
+             */
+            record_id: string;
+        };
         /** ListResponse[AccountRead] */
         ListResponse_AccountRead_: {
             /** Items */
@@ -13482,6 +13578,12 @@ export interface components {
         ListResponse_DocumentDownloadRead_: {
             /** Items */
             items: components["schemas"]["DocumentDownloadRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[DocumentLinkRead] */
+        ListResponse_DocumentLinkRead_: {
+            /** Items */
+            items: components["schemas"]["DocumentLinkRead"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[DocumentListItem] */
@@ -15343,6 +15445,7 @@ export interface components {
          * @enum {string}
          */
         RecordStatus: "active" | "inactive";
+        RecordType: string;
         /**
          * RecoveryCodesRead
          * @description Shown once. Each code works once, in place of a TOTP code.
@@ -41338,6 +41441,265 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    documents_list_links: {
+        parameters: {
+            query: {
+                record_type: string;
+                record_id: string;
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, title */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("draft" | "in_review" | "returned" | "approved" | "rejected" | "archived")[];
+                /** @description Filter: status ne */
+                status__ne?: ("draft" | "in_review" | "returned" | "approved" | "rejected" | "archived")[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_DocumentLinkRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    documents_create_link: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DocumentLinkCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLinkRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    documents_delete_link: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                link_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

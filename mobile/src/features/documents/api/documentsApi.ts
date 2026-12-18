@@ -11,6 +11,7 @@ export type FolderRead = Schema<'FolderRead'>;
 export type CategoryRead = Schema<'CategoryRead'>;
 export type RetentionPolicyRead = Schema<'RetentionPolicyRead'>;
 export type RetentionAction = Schema<'RetentionAction'>;
+export type DocumentLinkRead = Schema<'DocumentLinkRead'>;
 
 type Headers = Record<string, string>;
 const inDocument = (id: string, part: string) => `/documents/${encodeURIComponent(id)}/${part}`;
@@ -65,3 +66,11 @@ export const retentionPoliciesApi = resourceApi<
   Schema<'RetentionPolicyCreate'>,
   Schema<'RetentionPolicyUpdate'>
 >('/retention-policies');
+
+/** Documents of other modules' records (D-125): `record_type` and `record_id` filter the list. */
+export const documentLinksApi = resourceApi<
+  DocumentLinkRead,
+  DocumentLinkRead,
+  Schema<'DocumentLinkCreate'>,
+  never
+>('/document-links');

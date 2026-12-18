@@ -5,6 +5,7 @@ import { completing, uploadRoutes } from '@tests/utils/files';
 import { page } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import { envelope, type MockAnswer, type MockHandler } from '@tests/utils/mockTransport';
+import { router } from 'expo-router';
 import { act, fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { Alert, type AlertButton } from 'react-native';
 
@@ -114,6 +115,23 @@ describe('a new document', () => {
       remind_days_before: 30,
     });
     await waitFor(() => expect(router.getPathname()).toBe('/documents/doc-1'));
+  });
+
+  it("started from another module's record is kept for it, and the record is next", async () => {
+    answerApi(formsApi({ 'post /documents': created(syntheticDocument()) }));
+    const app = await startApp('/documents');
+    const params = { recordType: 'crm.customer', recordId: 'c-1' };
+    await act(async () => router.push({ pathname: '/documents/upload', params }));
+    await attach('plan.pdf');
+    await fireEvent.changeText(screen.getByLabelText('Title, required'), 'Company profile');
+    await save();
+    await waitFor(() => expect(requestsTo('post', '/documents')).toHaveLength(1));
+    expect(sent('post', '/documents')).toMatchObject({
+      file_id: 'file-plan.pdf',
+      title: 'Company profile',
+      link: { record_type: 'crm.customer', record_id: 'c-1' },
+    });
+    await waitFor(() => expect(app.getPathname()).toBe('/documents'));
   });
 });
 

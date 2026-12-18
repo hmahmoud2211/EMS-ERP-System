@@ -107,6 +107,7 @@ export const APP_ICONS = [
   'information-outline',
   'key-outline',
   'link-variant',
+  'link-variant-off',
   'lock-open-outline',
   'lock-outline',
   'login',

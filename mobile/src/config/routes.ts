@@ -185,6 +185,8 @@ export const ROUTES = {
   newFolder: '/documents/folders/new',
   editFolder: '/documents/folders/[folderId]/edit',
   uploadDocument: '/documents/upload',
+  // A document of the library for a record of another module, such as a customer (D-125).
+  linkDocument: '/documents/link',
   document: '/documents/[documentId]',
   editDocument: '/documents/[documentId]/edit',
   newDocumentVersion: '/documents/[documentId]/versions/new',

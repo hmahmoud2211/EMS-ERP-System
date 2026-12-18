@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useMemo } from 'react';
 
+import type { Schema } from '@/api';
 import { ROUTES } from '@/config/routes';
 import { usePeopleSource } from '@/features/employees';
 import { type ActionHeaders } from '@/hooks/useActionKey';
@@ -16,37 +17,54 @@ import {
   toDocumentBody,
   toDocumentValues,
 } from '../utils/documentValues';
-import { documents, folders, useCategorySource, useFolderSource } from './useDocumentQueries';
+import {
+  documentLinks,
+  documents,
+  folders,
+  useCategorySource,
+  useFolderSource,
+} from './useDocumentQueries';
 import { useLevels } from './useLevels';
 
 const FIELDS = Object.keys(EMPTY_DOCUMENT).filter(
   (field) => field !== 'is_new',
 ) as (keyof DocumentValues)[];
 
-const send = {
+type LinkTo = Schema<'LinkTo'>;
+
+const sender = (link: LinkTo | null) => ({
   create: ({ file_id, fields }: DocumentBody, headers?: ActionHeaders) =>
-    documentsApi.create({ ...fields, file_id }, headers),
+    documentsApi.create({ ...fields, file_id, ...(link && { link }) }, headers),
   update: (id: string, { fields, owner_user_id, version }: DocumentBody & { version: number }) =>
     documentsApi.update(id, { ...fields, owner_user_id, version }),
+});
+
+/** A new document opens in the form's place; an edited one is under it already. One started
+ * from a record goes back to it, where it is now (D-125). */
+const afterSave = (linked: boolean) => (document: DocumentRead, created: boolean) => {
+  if ((!created || linked) && router.canGoBack()) router.back();
+  else router.replace({ pathname: ROUTES.document, params: { documentId: document.id } });
 };
 
-/** A new document opens in the form's place; an edited one is under it already. */
-function afterSave(document: DocumentRead, created: boolean) {
-  if (!created && router.canGoBack()) router.back();
-  else router.replace({ pathname: ROUTES.document, params: { documentId: document.id } });
-}
-
-/** A new document in the folder it was started from, or a document's details. */
+/** A new document in the folder or for the record it was started from, or a document's details. */
 export function useDocumentFormScreen() {
   const name = useLocalizedName();
   const { can } = usePermissions();
-  const { folderId } = useLocalSearchParams<{ folderId?: string }>();
+  const { folderId, recordType, recordId } = useLocalSearchParams<{
+    folderId?: string;
+    recordType?: string;
+    recordId?: string;
+  }>();
+  const link = useMemo(
+    () => (recordType && recordId ? { record_type: recordType, record_id: recordId } : null),
+    [recordType, recordId],
+  );
   const form = useRecordForm({
     param: 'documentId',
     permissions: { create: 'documents.create', update: 'documents.update' },
     useRecord: documents.useOne,
-    send,
-    refresh: [documents.keys.all],
+    send: useMemo(() => sender(link), [link]),
+    refresh: [documents.keys.all, documentLinks.keys.all],
     schema: createDocumentSchema,
     empty: useMemo(() => ({ ...EMPTY_DOCUMENT, folder_id: folderId ?? null }), [folderId]),
     toValues: toDocumentValues,
@@ -58,7 +76,7 @@ export function useDocumentFormScreen() {
       created: 'documents.done.uploaded',
       saved: 'records.done.saved',
     },
-    onSaved: afterSave,
+    onSaved: afterSave(link !== null),
   });
   const { record } = form;
   const startedIn = folders.useOne(folderId, can('documents.view')).data;

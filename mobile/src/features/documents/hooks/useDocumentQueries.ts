@@ -4,12 +4,19 @@ import { useMemo } from 'react';
 import { fetchAllPages, resourceQueries, useInfiniteListQuery } from '@/api';
 import { useRecordOption } from '@/hooks/useRecordOption';
 
-import { categoriesApi, documentsApi, foldersApi, retentionPoliciesApi } from '../api/documentsApi';
+import {
+  categoriesApi,
+  documentLinksApi,
+  documentsApi,
+  foldersApi,
+  retentionPoliciesApi,
+} from '../api/documentsApi';
 
 export const documents = resourceQueries('documents', documentsApi);
 export const folders = resourceQueries('document-folders', foldersApi);
 export const categories = resourceQueries('document-categories', categoriesApi);
 export const retentionPolicies = resourceQueries('retention-policies', retentionPoliciesApi);
+export const documentLinks = resourceQueries('document-links', documentLinksApi);
 
 /** A folder's own folders, or the ones at the top: tens, not thousands. */
 export function useSubfoldersQuery(parentId: string | null, enabled: boolean) {
@@ -58,4 +65,13 @@ export function useCategorySource() {
 export function useRetentionPolicySource() {
   const toOption = useRecordOption();
   return useMemo(() => retentionPolicies.source(toOption, ACTIVE), [toOption]);
+}
+
+/** Documents of the library to link to a record: those the user reads. */
+export function useDocumentSource() {
+  return useMemo(
+    () =>
+      documents.source((item) => ({ id: item.id, label: item.title, description: item.number })),
+    [],
+  );
 }
