@@ -64,6 +64,9 @@ ANNOUNCES: Final = "communication.announcements.publish"
 CRM_VIEW: Final = "crm.view"
 CRM_ACTIVITIES: Final = "crm.activities.manage"
 CRM_WRITES: Final = (CRM_VIEW, "crm.create", "crm.update")
+SALES_VIEW: Final = "sales.view"
+SALES_COSTS: Final = (SALES_VIEW, "sales.quotations.cost_view")
+SALES_WRITES: Final = (*SALES_COSTS, "sales.create", "sales.update")
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
 RESTRICTED_PROFILE_VIEWS: Final = (
@@ -117,6 +120,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             TIMESHEETS_VIEW,
             ANNOUNCES,
             CRM_VIEW,
+            *SALES_COSTS,
             "audit.view",
             "approvals.requests.view",
             "approvals.workflows.view",
@@ -141,6 +145,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             TIMESHEETS_VIEW,
             ANNOUNCES,
             CRM_VIEW,
+            *SALES_COSTS,
             "audit.view",
             "settings.view",
             "approvals.requests.view",
@@ -163,6 +168,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             TIMESHEETS_VIEW,
             ANNOUNCES,
             CRM_VIEW,
+            SALES_VIEW,
             "approvals.requests.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
@@ -256,6 +262,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *FINANCE_VIEWS,
             *LEDGER_WRITES,
             CRM_VIEW,
+            *SALES_COSTS,
             "finance.accounts.manage",
             "finance.fiscal_years.manage",
             "finance.periods.lock",
@@ -272,6 +279,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *FINANCE_VIEWS,
             *LEDGER_WRITES,
             CRM_VIEW,
+            SALES_VIEW,
         ),
     ),
     "sales_manager": (
@@ -286,17 +294,19 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "crm.delete",
             "crm.pipeline.manage",
             CRM_ACTIVITIES,
+            *SALES_WRITES,
+            "sales.delete",
         ),
     ),
     "sales_engineer": (
         False,
         "internal",
-        {**OWN_DOCUMENTS, **at("own", *CRM_WRITES, CRM_ACTIVITIES)},
+        {**OWN_DOCUMENTS, **at("own", *CRM_WRITES, CRM_ACTIVITIES, *SALES_WRITES)},
     ),
     "project_manager": (
         False,
         "internal",
-        {**OWN_DOCUMENTS, **at("own", "calendar.events.create"), **at(ORG, CRM_VIEW)},
+        {**OWN_DOCUMENTS, **at("own", "calendar.events.create"), **at(ORG, CRM_VIEW, SALES_VIEW)},
     ),
     "project_engineer": (False, "internal", OWN_DOCUMENTS),
     "site_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
@@ -367,6 +377,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "documents.restricted.view",
             *FINANCE_VIEWS,
             CRM_VIEW,
+            *SALES_COSTS,
         ),
     ),
     "external_customer": (False, "external_customer", {}),

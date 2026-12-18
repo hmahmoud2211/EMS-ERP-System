@@ -1,0 +1,34 @@
+{
+  "permissions": {
+    "sales": {
+      "view": "View quotations",
+      "create": "Prepare quotations",
+      "update": "Change quotations, send them for approval and to the customer, and write down the customer's answer",
+      "delete": "Delete quotations never sent for approval",
+      "quotations": {
+        "cost_view": "See what quotations cost and their margins"
+      }
+    }
+  },
+  "errors": {
+    "sales": {
+      "revision_locked": "This revision can no longer change. Make a new revision to change it.",
+      "quotation_submitted": "This quotation was sent for approval, so it is kept with its history.",
+      "discount_exceeds": "The discount is more than the lines come to.",
+      "nothing_offered": "Add the lines of what is offered first.",
+      "costs_missing": "Every line needs its cost before the quotation goes for approval.",
+      "validity_passed": "The day this quotation is valid until has passed.",
+      "approval_unavailable": "There is no approval set up for quotations yet. Ask whoever sets up approvals.",
+      "boq_full": "The bill of quantities is as long as it can be."
+    }
+  },
+  "notifications": {
+    "sales": {
+      "quotation_assigned": {
+        "title": "New quotation",
+        "body": "This quotation is yours from now on: {name}.",
+        "preview": "You have a new quotation"
+      }
+    }
+  }
+}

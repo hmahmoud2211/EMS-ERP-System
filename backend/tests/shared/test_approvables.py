@@ -106,12 +106,13 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
     assert jobs == {"approvals.escalate_overdue"}
     assert registry.scheduled_jobs["approvals.escalate_overdue"].every == timedelta(minutes=15)
     # Its own generic requests (D-090), documents (D-092), attendance's requests (D-104), leave
-    # (D-107), and timesheets (D-109).
+    # (D-107), timesheets (D-109), and quotations (D-126).
     assert set(registry.approvals.types) == {
         "approvals.generic_request",
         "attendance.correction",
         "attendance.overtime_request",
         "documents.document",
         "leave.request",
+        "sales.quotation",
         "timesheets.timesheet",
     }

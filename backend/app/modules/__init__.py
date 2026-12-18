@@ -24,4 +24,5 @@ INSTALLED_MODULES: tuple[str, ...] = (
     "employee_services",
     "communication",
     "crm",
+    "sales",
 )
