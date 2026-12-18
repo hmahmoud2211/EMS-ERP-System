@@ -106,3 +106,18 @@ export function useCustomerSource() {
     [name],
   );
 }
+
+/** A customer's open opportunities to pick from, by title and number, for a quotation (D-126). */
+export function useOpportunitySource(customerId: string | null) {
+  return useMemo(
+    () =>
+      opportunities.source(
+        (item) => ({ id: item.id, label: item.title, description: item.number }),
+        {
+          outcome: 'open',
+          customer_id: customerId ?? '',
+        },
+      ),
+    [customerId],
+  );
+}

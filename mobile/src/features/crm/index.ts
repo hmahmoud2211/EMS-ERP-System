@@ -1,5 +1,9 @@
 export { FollowUpsWidget } from './components/FollowUpsWidget';
+export { OwnerField } from './components/OwnerField';
 export { PipelineWidget } from './components/PipelineWidget';
+export { useContactOptions } from './hooks/useContactOptions';
+export { useCustomerSource, useOpportunitySource } from './hooks/useCrmQueries';
+export { useOwnerChoice } from './hooks/useOwnerChoice';
 export { ActivitiesScreen } from './screens/ActivitiesScreen';
 export { ActivityFormScreen } from './screens/ActivityFormScreen';
 export { ActivityScreen } from './screens/ActivityScreen';
