@@ -2,6 +2,15 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-18: the documents of a customer and an opportunity
+
+A document of the library can belong to other modules' records, starting with customers and opportunities (P4-03, D-125).
+
+- **A customer's details and an opportunity's page list their documents.** Whoever may change the record adds one of the library or uploads a new one for it, and takes one off with a swipe. The document stays in the library.
+- **Whoever sees the record reads its internal documents,** with their versions. Confidential and restricted ones still need the library's permissions.
+- A customer or an opportunity with documents is not deleted: it is deactivated, as before.
+- Later modules, such as tenders and contracts, register their records the same way.
+
 ## 2026-12-17: Phase 4 starts: customers, leads, and the pipeline
 
 The CRM, in the API and in the app (P4-01, P4-02, and P4-04; D-121 to D-124). The module is off by default until Phase 4 is signed off.

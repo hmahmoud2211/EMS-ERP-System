@@ -268,6 +268,8 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | **Confidential** | Contracts, quotations, project financials, supplier prices, financial reports, confidential documents | IDs only | **Generic text only** ("New item awaiting your approval") plus a deep link | Short time-to-live, scoped keys | Only for approved offline workflows (Rule §21) | Allowed, with permissions; external providers only by explicit admin authorization | `*.export`, audit-logged |
 | **Restricted** | Salaries, payslips, bank accounts, national IDs, medical documents, incidents and disciplinary records, credentials, MFA secrets, audit log | **Never** | **Never.** Generic text only. | Not cached | **Never** (no offline payroll or finance without an approved policy) | Only for authorized users; **never sent to external providers** unless an admin explicitly authorizes it for that class | Step-up required, audit-logged, watermarked user and timestamp where possible |
 
+A library document's level also says who reads it on another module's record, such as a customer: an internal one opens to whoever sees the record, and a confidential or restricted one only to whoever the library's permissions already let read it (D-125).
+
 ## 8. Encryption
 
 **In transit**

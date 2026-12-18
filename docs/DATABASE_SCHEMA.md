@@ -996,6 +996,7 @@ erDiagram
   retention_policies |o--o{ document_categories : "default for"
   documents ||--|{ document_versions : versions
   document_versions ||--|| stored_files : "is (§8)"
+  documents ||--o{ document_links : "belongs to records"
 
   document_folders {
     uuid id PK
@@ -1055,6 +1056,13 @@ erDiagram
     string change_note
     timestamptz approved_at
   }
+  document_links {
+    uuid id PK
+    uuid organization_id FK
+    uuid document_id FK
+    string record_type "crm.customer, crm.opportunity"
+    uuid record_id "not a foreign key"
+  }
 ```
 
 **As built (P2-06, D-092; migration `38991f04d1f6`):**
@@ -1064,7 +1072,15 @@ erDiagram
 - A tag filter uses a GIN index on `tags`. Partial indexes serve the expiry and retention jobs.
 - `reminded_for` and `retention_applied_at` are the jobs' bookkeeping and are not audited.
 - Who downloaded a document is in `file_downloads` (§8).
-- `document_links`, which attaches a library document to another module's record, comes with the first module that needs it.
+
+**`document_links` as built (P4-03, D-125; migration `9d5e36b7fce5`):**
+
+- It attaches a library document to another module's record. `record_type` names a type that a module registered with the kernel, such as `crm.customer`.
+- `record_id` is not a foreign key, as the table serves many modules' tables. The module that owns the record refuses to delete one that has documents (`409 record_in_use`).
+- `document_id` refers to `documents` with `organization_id`, and deleting the document deletes its links.
+- Unique: a document on a record, once. An index on `(organization_id, record_type, record_id)` serves a record's list.
+- It has `created_by`, `updated_by`, and the timestamps, and is audited as `documents.document_link`.
+- There is no `link_role` (D-125): the document's category says what it is.
 
 ## 12. Calendar (module `calendar`, Phase 2, built in P2-07)
 

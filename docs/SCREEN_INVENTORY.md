@@ -134,7 +134,8 @@ As built in P2-10 (D-096). Every screen shows Access denied without its grant, a
 |---|---|---|---|
 | Documents browser | `/documents`, `/documents/folders/[folderId]` | S | `documents.view`. One folder at a time; a search or a status looks through all of them. |
 | New or edited folder | `/documents/folders/new`, `/documents/folders/[folderId]/edit` | F | `documents.folders.manage` |
-| Upload a document | `/documents/upload` | F | `documents.create` |
+| Upload a document | `/documents/upload` | F | `documents.create`. Started from a record (`recordType`, `recordId`): also the right to change it, and the record is next (D-125). |
+| Add a document to a record: one of the library, or a new one | `/documents/link` | F | `documents.view`, and the right to change the record (D-125) |
 | Document detail and versions | `/documents/[documentId]` | D | `documents.view`, plus the confidentiality permissions; also the approvers of a document in approval, without any documents permission (D-092). A file opens in the system's viewer, so there is no preview screen. |
 | Edit details, new version | `/documents/[documentId]/edit`, `/documents/[documentId]/versions/new` | F | `documents.update` |
 | Download history | `/documents/[documentId]/downloads` | L | Whoever may change the document |
@@ -291,7 +292,7 @@ A narrow grant reaches the records of the people in it, so two people may see di
 |---|---|---|---|
 | CRM: the open pipeline in figures, and the way to each part | `/crm` | S | `crm.view`, or `crm.pipeline.manage` for the set-up alone |
 | Customers | `/crm/customers` | L | `crm.view` |
-| A customer: details, contacts, sales, and activity in tabs | `/crm/customers/[customerId]` | D | `crm.view` |
+| A customer: details with its documents (P4-03), contacts, sales, and activity in tabs | `/crm/customers/[customerId]` | D | `crm.view` |
 | Customer form | `/crm/customers/new`, `/crm/customers/[customerId]/edit` | F | `crm.create` / `crm.update` |
 | A contact of a customer | `/crm/customers/[customerId]/contacts/new`, `/[contactId]` | F | `crm.update` |
 | How satisfied a customer is, and a new answer | `/crm/customers/[customerId]/ratings` (`/new`) | L, F | `crm.view` / `crm.update` |
@@ -300,7 +301,7 @@ A narrow grant reaches the records of the people in it, so two people may see di
 | Lead form | `/crm/leads/new`, `/crm/leads/[leadId]/edit` | F | `crm.create` / `crm.update` |
 | Qualify a lead | `/crm/leads/[leadId]/qualify` | F | `crm.create` over whoever follows it up |
 | **Pipeline** as a board, a list, and a calendar | `/crm/pipeline` | S | `crm.view` |
-| An opportunity, with its way through the stages | `/crm/opportunities/[opportunityId]` | D | `crm.view` |
+| An opportunity, with its documents (P4-03) and its way through the stages | `/crm/opportunities/[opportunityId]` | D | `crm.view` |
 | Opportunity form | `/crm/opportunities/new`, `/crm/opportunities/[opportunityId]/edit` | F | `crm.create` / `crm.update` |
 | Move it to another stage | `/crm/opportunities/[opportunityId]/move` | F | `crm.update` |
 | Activities: what is planned, and what was done | `/crm/activities` | L | `crm.view` |
@@ -309,7 +310,7 @@ A narrow grant reaches the records of the people in it, so two people may see di
 | Pipeline stages | `/crm/stages` (`/new`, `/[stageId]`) | L, F | `crm.pipeline.manage` |
 | Segments, lead sources, and reasons for losing, in the same two screens | `/crm/lists/[list]` (`/new`, `/[entryId]`) | L, F | `crm.pipeline.manage` |
 
-**Phase 4 so far:** 29 new route files, for 281 in all.
+**Phase 4 so far:** 30 new route files, for 282 in all.
 
 ### To Come
 
@@ -317,7 +318,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 4 | `crm` | The documents of a customer and of an opportunity (P4-03) | Documents | — |
 | 4 | `sales` | Quotations list, **quotation builder with BOQ sections** (S), revision history and compare, PDF preview | Approval (G) | — |
 | 4 | `tenders` | Tenders list, detail, form, deadlines calendar, tender documents | Documents, approval | — |
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
@@ -362,6 +362,7 @@ As built through P1-24 (D-080, D-081, D-083, D-084), some names differ from the 
 - P3-03 added `StepsScreen` with `ProgressIndicator`, and photos in `AppAvatar` and `IdentityHeader`.
 - The redesign (D-114 to D-119) added the glass (`GlassSurface`, `GlassHeader`, `GlassBottomNav`), the app's own `ScreenHeader`, `FloatingActionButton`, `KPICard`, `HeroCard`, `BentoGrid` (in place of `DashboardGrid`), `ModuleCard`, `QuickActionButton` (the planned `QuickActionCard`), `SortButton` (the planned `SortSelector`), `SwipeRow`, `TimelineItem` (the planned `Timeline`), and the charts. `StatCard` went.
 - P4-04 added `Board`. A customer is an `IdentityHeader` and `ListItem`s, so `CustomerCard` isn't needed.
+- P4-03 made the CRM's `RelatedGroup` shared, for a record's documents.
 - Still to come with their first screens: `AppModal` and `FilterSheet`.
 
 ## 6. Screens Constrained on Mobile (candidates for the deferred web app)

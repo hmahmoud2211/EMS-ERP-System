@@ -310,6 +310,22 @@ A short list that comes whole, such as `{items}` from `/me/sessions` or `/time-z
 <ListGroup title={t('more.settings')}><ListItem title={t('preferences.title')} icon="tune-variant" onPress={openPreferences} /></ListGroup>
 ```
 
+### RelatedGroup
+
+**Purpose:** what belongs to a record, on the record's page: its first ones under a heading, "Show more" for the next page, and "Add" for whoever may (P4-04, shared since P4-03). Without any it says so on a card, and while it loads, fails, or waits for the network, it shows the state components (Rule §19). A customer's contacts and business, the activities of a customer or an opportunity, and a record's documents use it.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `title`, `empty` | `string` | Translated: the heading, and what it says without any |
+| `query` | `DataListQuery<Item>` | A paged list query, such as `useList` of a feature's `resourceQueries` |
+| `add` | `{ label, onPress } \| null \| false` | The button says "Add"; `label` is what a screen reader hears, such as "Add a document" |
+| `renderItem` | `(item, last) => ReactElement` | A row; `last` for a timeline's end |
+| `timeline` | `boolean` | The items stand on one card instead of as rows with separators |
+
+```tsx
+<RelatedGroup title={t('documents.records.title')} query={query} empty={t('documents.records.none')} add={add} renderItem={(link) => <DocumentRow document={link.document} onPress={() => open(link)} swipe={removal(link)} />} />
+```
+
 ### SearchBar
 
 **Purpose:** a search field with a magnifier and a clear button. The screen debounces the value with `useDebouncedValue` (300 ms, `@/hooks/useDebouncedValue`) and searches on the server. It has no padding at its sides: the screen's gutter, or the sheet around it, gives that.
@@ -1149,6 +1165,14 @@ For a module's own records that an employee sends and somebody decides, such as 
 - `RECORD_TEXT_MAX` is the longest reason or comment that such a record keeps.
 
 In tests, `@tests/utils/approvals` has an approval in each status (`syntheticApproval`).
+
+## Related: A Record's Documents (D-125)
+
+For another module's record that keeps documents of the library, such as a customer or an opportunity. They are in `@/features/documents`:
+
+- **`RecordDocuments`** with `record: { type, id, canChange }` is the section on the record's page: the documents, opening one, "Add a document" for whoever may change the record, and taking one off with a swipe, after confirming. `type` is the record type that the module registered with the API, such as `crm.customer`, and `canChange` what the API said of the record (`can_update`). Nothing shows while the documents module is off.
+- Adding one opens `/documents/link` with `recordType` and `recordId`: a document of the library, or a new one. The upload form takes the same two parameters, sends `link`, and goes back to the record once saved.
+- **`DocumentRow`** takes `swipe`, a `SwipeAction` of `ListItem`.
 
 ## Related: Days and Months in Words (P3-09)
 

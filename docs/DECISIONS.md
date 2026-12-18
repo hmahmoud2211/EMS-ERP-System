@@ -2603,6 +2603,30 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Each record is made as its owner,** so that nobody is notified of what the seed gives them.
 - The module stays off until somebody switches it on, like every module of a phase that isn't signed off.
 
+### D-125 · 2026-12-18 · Accepted — The documents of a record (P4-03)
+
+**Context.** A customer's company profile, a signed offer, or a tender's papers belong in the library (D-092), with their versions, approval, and confidentiality, and also on the record they concern. Files that only one record has, such as an employee's contract, stay with it through the file service.
+
+**How a document belongs to a record**
+
+- **One table for every module,** `document_links`: a document, a record type such as `crm.customer`, and the record's id. A record may have many documents, and a document many records, each once.
+- **The table has no foreign key to the record,** as it serves many modules' tables. A module registers its record types with the kernel (`registry.document_links`), saying for each who sees a record and who may change it. A type that nobody registered, or whose module is off, opens nothing.
+- **A record with documents is not deleted** (`409 record_in_use`): it is deactivated, as before. Deleting a document takes it off its records.
+- The CRM registers customers and opportunities. Tenders and contracts come with their modules.
+
+**Who reads and who links**
+
+- **Whoever sees a record reads its internal documents** there, with their versions and files: those marked internal, in no folder or in an internal one. A sales engineer reads the profile of their own customer without a grant over the library. Above internal, the library's own rules hold, record or no record. Reading through a record changes nothing in the library: there, they still see only what their grants reach.
+- **Linking** needs a document that the caller reads in the library, and a record that they may change. In the CRM that is `crm.update` over the record's owner. A record the caller doesn't see is `422` (`404` in a list of its documents). One they see and may not change is `403`. A document there already is `409`.
+- **Taking one off** needs the same right over the record. The document stays in the library, for whoever reads it there.
+- **A new document can start on a record** (`link` with `POST /documents`), after the same check, in one transaction.
+
+**The app.** A customer's details and an opportunity's page list their documents. Whoever may change the record adds one of the library or a new one, and takes one off with a swipe, after confirming. Nothing shows while the organization keeps no documents. `RelatedGroup` moved to the shared components.
+
+**Deviation from the Phase 0 plan:** no `link_role`. The document's category says what it is. Plans that name a role (expense receipts, a ticket's signature and site photos) decide with their module whether those are library documents at all: files that only one record has go through the file service.
+
+**For the owner to confirm:** that whoever sees a record reads its internal documents, without a grant over the library. The alternative is that they read only what the library's grants already give them, so a sales engineer would need `documents.view`.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
