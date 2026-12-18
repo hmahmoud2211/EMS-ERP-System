@@ -11,6 +11,7 @@ import uuid
 import httpx
 import pytest
 
+from app.integrations.object_storage import ObjectStorage
 from app.modules.sales.permissions import VIEW
 from app.modules.sales.routers import ROUTERS
 from app.modules.sales.tests.endpoints import (
@@ -33,13 +34,14 @@ each_protected = pytest.mark.parametrize("endpoint", PROTECTED, ids=endpoint_id)
 
 
 @pytest.fixture
-async def records(quoting: Quoting) -> SalesRecords:
+async def records(quoting: Quoting, storage: ObjectStorage) -> SalesRecords:
+    """The quotation's PDF goes to the run's bucket."""
     return await sales_records(quoting, await quoting.person())
 
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 19
+    assert len(ENDPOINTS) == 20
 
 
 @each_endpoint

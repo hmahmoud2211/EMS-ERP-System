@@ -30,5 +30,38 @@
         "preview": "لديك عرض سعر جديد"
       }
     }
+  },
+  "pdfs": {
+    "sales": {
+      "quotation": {
+        "title": "عرض سعر",
+        "reference": "عرض السعر {number}، النسخة {revision}",
+        "number": "رقم العرض",
+        "revision": "النسخة",
+        "date": "التاريخ",
+        "valid_until": "صالح حتى",
+        "currency": "العملة",
+        "to": "إلى",
+        "attention": "عناية: {name}",
+        "subject": "الموضوع",
+        "no": "م",
+        "description": "الوصف",
+        "unit": "الوحدة",
+        "quantity": "الكمية",
+        "unit_price": "سعر الوحدة",
+        "amount": "القيمة",
+        "section_total": "إجمالي القسم",
+        "subtotal": "المجموع الفرعي",
+        "discount": "الخصم",
+        "discount_percent": "الخصم ({percent})",
+        "tax": "الضريبة ({percent})",
+        "total": "الإجمالي ({currency})",
+        "payment_terms": "شروط الدفع",
+        "delivery_terms": "التسليم",
+        "notes": "ملاحظات",
+        "draft": "مسودة",
+        "draft_note": "مسودة للمراجعة: ليست عرضاً حتى تُعتمد."
+      }
+    }
   }
 }

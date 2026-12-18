@@ -1,0 +1,114 @@
+{% extends "frame.html" %}
+{% block style %}
+.heading { margin-top: 1mm; }
+.heading > tbody > tr > td { vertical-align: top; padding: 0; }
+.to .label { color: #64748B; font-size: 8pt; }
+.to .name { font-size: 10.5pt; font-weight: 700; }
+.to .attention { margin-top: 1.5mm; font-weight: 700; }
+.facts { width: auto; margin-{{ start }}: auto; }
+.facts th { color: #64748B; font-weight: 400; padding: 0.5mm 0; padding-{{ end }}: 5mm; }
+.facts td { font-weight: 700; padding: 0.5mm 0; text-align: end; }
+.draft-note { color: #B91C1C; font-weight: 700; margin-bottom: 3mm; }
+.subject { margin: 6mm 0 3mm; }
+.subject .label { color: #64748B; }
+.subject .text { font-weight: 700; }
+.lines thead { display: table-header-group; }
+.lines tr { page-break-inside: avoid; }
+.lines th {
+  font-size: 8pt; padding: 1.6mm 1.4mm; background: #F1F5F9;
+  border-bottom: 0.5mm solid {{ frame.color }};
+}
+.lines td { padding: 1.4mm; border-bottom: 0.2mm solid #E2E8F0; vertical-align: top; }
+.lines .no { width: 9mm; }
+.lines .unit { width: 14mm; }
+.lines .qty { width: 16mm; }
+.lines .money { width: 28mm; }
+.lines .description { white-space: pre-line; }
+.lines .part td { font-weight: 700; background: #F8FAFC; }
+.lines .part-total td { font-weight: 700; color: #475569; }
+.totals { width: 90mm; margin-top: 4mm; margin-{{ start }}: auto; page-break-inside: avoid; }
+.totals th { font-weight: 400; padding: 1.2mm 1.4mm; }
+.totals td { padding: 1.2mm 1.4mm; }
+.totals .total th, .totals .total td {
+  font-weight: 700; font-size: 10pt; border-top: 0.5mm solid {{ frame.color }};
+}
+.term { page-break-inside: avoid; }
+.term p { white-space: pre-line; }
+{% endblock %}
+{% block content %}
+<h1>{{ frame.title }}</h1>
+{% if draft %}
+<p class="draft-note">{{ t('pdfs.sales.quotation.draft_note') }}</p>
+{% endif %}
+<table class="heading">
+  <tr>
+    <td class="to">
+      <div class="label">{{ t('pdfs.sales.quotation.to') }}</div>
+      <div class="name">{{ customer.name | natural }}</div>
+      {% for line in customer.lines %}
+      <div class="muted">{{ line | natural }}</div>
+      {% endfor %}
+      {% if attention %}
+      <div class="attention">{{ attention }}</div>
+      {% endif %}
+    </td>
+    <td>
+      <table class="facts">
+        {% for fact in facts %}
+        <tr><th>{{ fact.label }}</th><td>{{ fact.value }}</td></tr>
+        {% endfor %}
+      </table>
+    </td>
+  </tr>
+</table>
+<p class="subject">
+  <span class="label">{{ t('pdfs.sales.quotation.subject') }}:</span>
+  <span class="text">{{ subject | natural }}</span>
+</p>
+<table class="lines">
+  <thead>
+    <tr>
+      <th class="no">{{ t('pdfs.sales.quotation.no') }}</th>
+      <th>{{ t('pdfs.sales.quotation.description') }}</th>
+      <th class="unit">{{ t('pdfs.sales.quotation.unit') }}</th>
+      <th class="qty num">{{ t('pdfs.sales.quotation.quantity') }}</th>
+      <th class="money num">{{ t('pdfs.sales.quotation.unit_price') }}</th>
+      <th class="money num">{{ t('pdfs.sales.quotation.amount') }}</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for part in parts %}
+    <tr class="part"><td>{{ part.number }}</td><td colspan="5">{{ part.title | natural }}</td></tr>
+    {% for row in part.rows %}
+    <tr>
+      <td>{{ row.number }}</td>
+      <td class="description">{{ row.description | natural }}</td>
+      <td>{{ row.unit | natural }}</td>
+      <td class="num">{{ row.quantity }}</td>
+      <td class="num">{{ row.unit_price }}</td>
+      <td class="num">{{ row.amount }}</td>
+    </tr>
+    {% endfor %}
+    <tr class="part-total">
+      <td></td>
+      <td colspan="4">{{ t('pdfs.sales.quotation.section_total') }}</td>
+      <td class="num">{{ part.subtotal }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<table class="totals">
+  {% for figure in totals %}
+  <tr{% if figure.total %} class="total"{% endif %}>
+    <th>{{ figure.label }}</th>
+    <td class="num">{{ figure.value }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% for term in terms %}
+<div class="term">
+  <h2>{{ term.label }}</h2>
+  <p>{{ term.value | natural }}</p>
+</div>
+{% endfor %}
+{% endblock %}

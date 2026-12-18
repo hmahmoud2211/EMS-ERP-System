@@ -108,6 +108,13 @@ ENDPOINTS: Final[tuple[SalesEndpoint, ...]] = (
     Endpoint("DELETE", ITEM, permissions.DELETE, "quotation"),
     Endpoint("GET", f"{ITEM}/revisions", MEMBER, "quotation"),
     FirstRevision("GET", f"{OF_QUOTATION}/revisions/{{id}}", MEMBER, "quotation"),
+    FirstRevision(
+        "POST",
+        f"{OF_QUOTATION}/revisions/{{id}}/pdf",
+        MEMBER,
+        "quotation",
+        lambda _: {"language": "en"},
+    ),
     Endpoint("POST", f"{ACTIONS}/submit", permissions.UPDATE, "quotation", _version),
     Endpoint("POST", f"{ACTIONS}/withdraw", permissions.UPDATE, "quotation", _version),
     Endpoint("POST", f"{ACTIONS}/send", permissions.UPDATE, "approved", _version),

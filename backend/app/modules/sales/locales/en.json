@@ -30,5 +30,38 @@
         "preview": "You have a new quotation"
       }
     }
+  },
+  "pdfs": {
+    "sales": {
+      "quotation": {
+        "title": "Quotation",
+        "reference": "Quotation {number}, revision {revision}",
+        "number": "Quotation no.",
+        "revision": "Revision",
+        "date": "Date",
+        "valid_until": "Valid until",
+        "currency": "Currency",
+        "to": "To",
+        "attention": "Attention: {name}",
+        "subject": "Subject",
+        "no": "No.",
+        "description": "Description",
+        "unit": "Unit",
+        "quantity": "Qty",
+        "unit_price": "Unit price",
+        "amount": "Amount",
+        "section_total": "Total of the section",
+        "subtotal": "Subtotal",
+        "discount": "Discount",
+        "discount_percent": "Discount ({percent})",
+        "tax": "Tax ({percent})",
+        "total": "Total ({currency})",
+        "payment_terms": "Payment terms",
+        "delivery_terms": "Delivery",
+        "notes": "Notes",
+        "draft": "DRAFT",
+        "draft_note": "A draft for checking: not an offer until it is approved."
+      }
+    }
   }
 }
