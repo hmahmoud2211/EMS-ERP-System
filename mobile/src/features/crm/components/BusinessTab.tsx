@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
+import { RelatedGroup } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { usePermissions } from '@/permissions';
 
@@ -10,7 +11,6 @@ import { useLeadRow } from '../hooks/useLeadRow';
 import { useOpportunityRow } from '../hooks/useOpportunityRow';
 import { LeadRow } from './LeadRow';
 import { OpportunityRow } from './OpportunityRow';
-import { RelatedGroup } from './RelatedGroup';
 
 /** What a customer may buy: the opportunities and the leads of it that the user sees. */
 export function BusinessTab({ customer }: { customer: CustomerRead }) {

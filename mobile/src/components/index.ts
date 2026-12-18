@@ -133,6 +133,7 @@ export { RecordRow, type RecordRowProps } from './RecordRow';
 export { RecordsPicker, type RecordsPickerProps } from './RecordsPicker';
 export { RecordStatusRow, type RecordStatusRowProps } from './RecordStatusRow';
 export { RecordTreeRow, type RecordTreeRowProps } from './RecordTreeRow';
+export { RelatedGroup, type RelatedGroupProps } from './RelatedGroup';
 export { ScreenContainer, type ScreenContainerProps } from './ScreenContainer';
 export { SearchBar, type SearchBarProps } from './SearchBar';
 export { SectionHeader, type SectionHeaderProps } from './SectionHeader';

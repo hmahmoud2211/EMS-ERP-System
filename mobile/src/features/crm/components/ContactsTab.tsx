@@ -3,14 +3,13 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { wholeListQuery } from '@/api';
-import { ListItem, StatusBadge } from '@/components';
+import { ListItem, RelatedGroup, StatusBadge } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { joinDetails } from '@/localization';
 
 import type { ContactRead, CustomerRead } from '../api/crmApi';
 import { useContactsQuery } from '../hooks/useCrmQueries';
 import { ContactSheet } from './ContactSheet';
-import { RelatedGroup } from './RelatedGroup';
 
 /** The people to talk to at a customer, the primary one first. A tap offers to call, to write,
  * and to change the entry. */

@@ -1,14 +1,13 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { ActivityItem } from '@/components';
+import { ActivityItem, RelatedGroup } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { joinDetails } from '@/localization';
 import { usePermissions } from '@/permissions';
 
 import { useActivityText } from '../hooks/useActivityText';
 import { activities, PLAN } from '../hooks/useCrmQueries';
-import { RelatedGroup } from './RelatedGroup';
 
 export type ActivitiesOf = { customerId: string } | { leadId: string } | { opportunityId: string };
 

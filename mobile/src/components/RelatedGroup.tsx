@@ -3,17 +3,16 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
 import type { DataListQuery } from '@/api';
-import {
-  AppButton,
-  AppCard,
-  AppText,
-  ErrorState,
-  ListGroup,
-  ListSkeleton,
-  OfflineState,
-  SectionHeader,
-} from '@/components';
 import { createStyles } from '@/theme';
+
+import { AppButton } from './AppButton';
+import { AppCard } from './AppCard';
+import { AppText } from './AppText';
+import { ListGroup } from './ListGroup';
+import { SectionHeader } from './SectionHeader';
+import { ErrorState } from './states/ErrorState';
+import { ListSkeleton } from './states/ListSkeleton';
+import { OfflineState } from './states/OfflineState';
 
 export interface RelatedGroupProps<Item> {
   /** Translated. */
@@ -72,7 +71,7 @@ export function RelatedGroup<Item extends { id: string }>({
       )}
       {query.hasNextPage && (
         <AppButton
-          label={t('crm.showMore')}
+          label={t('actions.showMore')}
           onPress={() => void query.fetchNextPage()}
           loading={query.isFetchingNextPage}
           variant="tertiary"
