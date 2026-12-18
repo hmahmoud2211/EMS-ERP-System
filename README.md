@@ -23,6 +23,7 @@ Enterprise resource planning for **Engineering Management Systems (EMS)**: a Rea
 - Docker Desktop (running)
 - [uv](https://docs.astral.sh/uv/) for Python. It installs the pinned Python version itself.
 - Node.js 24
+- Pango, with which the API lays out PDFs (D-127): `brew install pango` on a Mac, or `libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0` on Debian and Ubuntu. The API starts without it; making a PDF needs it.
 
 ## Local Setup
 

@@ -309,7 +309,7 @@ A library document's level also says who reads it on another module's record, su
 | Input validation | Pydantic schemas with `extra="forbid"`, length and range limits, enum validation, decimal-string parsing. A JSON body size limit (default 1 MB). *As built (P1-12):* `BodySizeLimitMiddleware` refuses a declared `Content-Length` over `REQUEST_BODY_MAX_BYTES` before reading, and stops a chunked body at the limit (`413 payload_too_large`). |
 | Mass assignment | Separate Create and Update schemas. Fields the server controls (`organization_id`, `status`, `version`, `created_by`, `approved_by`, numbers) are never accepted. |
 | SQL injection | Only the SQLAlchemy ORM or Core with bound parameters. No SQL built from strings. Any `text()` must use bound parameters and be reviewed. Configuration never supplies SQL (Rule §4). |
-| XSS and template injection | No user-supplied HTML is rendered. PDF and email templates use autoescaping (Jinja2). Rich text is not supported at first; if it is added later, it goes through a sanitizing allowlist. Uploaded HTML and SVG are rejected. |
+| XSS and template injection | No user-supplied HTML is rendered. PDF and email templates use autoescaping (Jinja2). Rich text is not supported at first; if it is added later, it goes through a sanitizing allowlist. Uploaded HTML and SVG are rejected. *As built (P4-06, D-127):* a PDF template is code, never something a user writes. Every value is escaped, a missing one is an error (`StrictUndefined`), and text in the page margins is escaped as a CSS string. While it is laid out, a document loads only the bundled fonts and `data:` images: any other file and every network address are refused, so a value can't make the server fetch anything. |
 | CSRF | Not applicable to the bearer-token mobile API. **Required** (SameSite cookies plus CSRF tokens) if a future web client ever uses cookie authentication. |
 | CORS | **Off by default**, because mobile doesn't need it. If the web app arrives, only explicit origins are allowed, never `*` with credentials. |
 | Security headers (Nginx) | HSTS, `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`, `Content-Security-Policy: frame-ancestors 'none'`. `Cache-Control: no-store` on authenticated API responses. |
@@ -338,6 +338,8 @@ A library document's level also says who reads it on another module's record, su
 - **Who may download** is decided by the record the file belongs to, at each request. A file in no record is its uploader's only. Every URL handed out is recorded, for every file.
 - **A URL works for whoever holds it**, for 5 minutes. It is never logged, and a storage error names only its kind.
 - **Credentials:** the API needs a key limited to its bucket. The bucket is private, and `create-bucket` makes it.
+- **Files the API makes** (P4-06, D-127), such as a quotation's PDF, are not inspected: the API wrote every byte. A kept one belongs to its record from the start. A preview belongs to no record, so only whoever asked for it downloads it, and the cleanup job deletes it within a day.
+- **A quotation's PDF never holds a cost or a margin:** it is built from what the revision offers, and none of its fields can hold one.
 
 ## 12. Logging and Redaction
 

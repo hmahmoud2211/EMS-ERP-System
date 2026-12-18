@@ -105,7 +105,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 - **Accepted:** settled by the rules, or decided explicitly by the owner.
 - **Proposed:** an architecture decision that becomes Accepted when the owner signs off Phase 0.
-- **The owner signed off Phase 0 on 2026-12-14.** D-016 to D-041 are now Accepted. D-042 stays Proposed until its Phase 4 verification.
+- **The owner signed off Phase 0 on 2026-12-14.** D-016 to D-041 are now Accepted. D-042 stayed Proposed until its Phase 4 verification, and was accepted with D-127.
 
 ### D-011 · 2026-12-14 · Accepted — FastAPI replaces Django/DRF
 
@@ -442,9 +442,9 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
 **Why:** Rules §17 and §18.
 
-### D-042 · 2026-12-14 · Proposed — PDF engine
+### D-042 · 2026-12-14 · Accepted (verified 2026-12-18, D-127) — PDF engine
 
-**Decision:** WeasyPrint is proposed for server-side bilingual PDFs. It is verified in Phase 4 for correct Arabic text shaping before it is adopted (R-006).
+**Decision:** WeasyPrint is proposed for server-side bilingual PDFs. It is verified in Phase 4 for correct Arabic text shaping before it is adopted (R-006). It was verified in P4-06 and adopted (D-127).
 
 **Why:** Requirements §12 and §29 call for bilingual and Arabic PDFs.
 
@@ -2691,6 +2691,51 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - Every line needs its cost before approval.
 - Accepting doesn't move the opportunity to won.
 - An answer given in time is written down after the quotation expired.
+
+### D-127 · 2026-12-18 · Accepted — Documents as PDFs, and the quotation's (P4-06)
+
+**Context.** Requirements §11, §12, and §29 ask for branded quotations in Arabic and English. D-042 proposed WeasyPrint, to be verified for Arabic first (R-006).
+
+**The engine (D-042 is now Accepted)**
+
+- **WeasyPrint 70 makes the PDF** from HTML and CSS, with Pango and HarfBuzz shaping the text. Arabic was checked by eye on rendered pages: the letters join, lam-alef ligatures form, tables and page margins mirror, and numbers, dates, and codes keep their order.
+- **Pango and HarfBuzz are system libraries:** Homebrew on a Mac (`brew install pango`), apt in CI (`libpango-1.0-0`, `libpangoft2-1.0-0`, `libharfbuzz-subset0`), and the server image in Phase 11. They load only when a document is made, so the API starts without them.
+- **Jinja2 3.1 fills the templates.** It and WeasyPrint are the only new dependencies, both BSD-licensed: no other library lays out Arabic correctly from HTML.
+- **The fonts are the app's own** (DESIGN_SYSTEM §4), bundled with the backend under the SIL Open Font License: Inter for Latin text and IBM Plex Sans Arabic for Arabic. An Arabic document sets its Latin text in Plex too.
+- **A document fetches nothing.** It loads its bundled fonts and `data:` images only: no other file, and no network.
+- **A template is code,** never something a user writes. Every value is escaped, and a missing one is an error. Text in the page margins is escaped for CSS.
+- **Direction is in the text,** because WeasyPrint supports neither `unicode-bidi: isolate` nor `dir="auto"`. A number, a date, or a code is isolated left to right (U+2066 … U+2069). What a user wrote is isolated line by line in the direction of its first letter (U+2068 … U+2069), so an English address keeps its order in an Arabic document.
+- **Digits are Western in both languages**, Q-010's default. Dates name the month (18 December 2026, 18 ديسمبر 2026). Amounts have the currency's minor units.
+- **Every document has the same frame:**
+  - the organization's brand colour, as a band, or the app's;
+  - its logo;
+  - its letterhead: the trade name in the document's language, else the legal name; the head office's address, phone, and email; and the tax and commercial registration numbers;
+  - the document's reference and "Page N of M" at the foot of each page;
+  - and, on a draft, a watermark.
+- **A page takes a few hundred milliseconds,** in a thread, so the API goes on answering others.
+
+**The organization's logo** (with D-074)
+
+- `PUT /branding/logo` takes the caller's upload for `settings.logo`: a JPEG, PNG, or WebP, under `settings.branding.manage`. `DELETE /branding/logo` removes it.
+- Any member downloads it. `BrandingRead`, in the bootstrap too, gives its `logo_file_id`.
+- A logo waiting for its malware scan isn't used.
+
+**The quotation's PDF**
+
+- **`POST /quotations/{id}/revisions/{no}/pdf`,** with `{"language": "en"}` or `"ar"`, returns the file. The language is the customer's, which may not be the user's; left out, it is the request's (`Accept-Language`, API_CONVENTIONS §15). The app downloads it with `/files/{id}/download-url`. Whoever reads the quotation may ask, its approvers among them (D-126).
+- **An approved revision's PDF is kept.** It is made the first time somebody asks in a language. After that, the same file is given every time (`quotation_pdfs`: one per revision and language), so what the customer received stays as it was, even when the letterhead changes. It is the revision's file: whoever reads the quotation downloads it. Its date is the day of the approval, where the organization is.
+- **Before approval, a preview.** It is marked as a draft on every page, and made again at every request. It is the caller's own: nobody else downloads it, and the cleanup job deletes it within a day.
+- **It never holds a cost or a margin.** The document is built from what the revision offers, and none of its fields can hold a cost. This is tested in both languages.
+- **It shows:**
+  - the customer, and the contact it is for;
+  - the number, the revision, the date, the validity, and the currency;
+  - the subject;
+  - the bill of quantities, numbered by section (1, then 1.1), with each section's total;
+  - the subtotal, the discount and the tax with their percentages, and the total;
+  - the payment terms, delivery, and notes.
+- **The file is named** like `QUO-2026-00001-R2-en.pdf`, or `QUO-2026-00001-R2-draft-en.pdf` for a preview.
+
+**Later:** the screens for the PDF and the logo (P4-07). Invoices, purchase orders, and payslips use the same frame when they come.
 
 ## Open — Technical (decide when first needed; no owner input needed)
 

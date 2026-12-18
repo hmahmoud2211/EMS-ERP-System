@@ -643,7 +643,7 @@ erDiagram
 |---|---|---|
 | `feature_flags` | As above, plus `created_by_id`, `updated_by_id`, `created_at`, `updated_at`. Only choices that differ from a flag's default are stored; the flags and their defaults are declared in code. | |
 | `module_settings` | As above, plus the authorship and timestamp columns | |
-| `organization_brandings` | As above, plus the authorship and timestamp columns | The logo (`documents`, Phase 2) |
+| `organization_brandings` | As above, plus the authorship and timestamp columns. The logo is its file in `stored_files` (purpose `settings.logo`, entity type `settings.branding`; P4-06, D-127): no column | |
 | `password_policies` | §4, plus `mfa_required` and the authorship and timestamp columns | |
 | `document_sequences` | As above, plus the authorship and timestamp columns (P2-02, migration `973ffce7d0f7`, D-088). A row exists only when the organization replaced the type's default format. | |
 | `document_sequence_counters` | As above, plus the timestamp columns (P2-02). One row per type, series, and period, created by the first number. `series` came in P2-09 (migration `c68a9bf2736c`, D-095). | |
@@ -1967,6 +1967,14 @@ erDiagram
 | `quotation_lines` | `revision_id`, `section_id`, `position`, `kind`, `description`, `unit`, `quantity numeric(18,4)`, `unit_price`, `unit_cost`, `amount`, `cost_amount`, `version` | In a section of its own revision (a composite foreign key). Quantity above zero, price and cost not negative. A cost has its amount, and no cost has none. Deleted with the section |
 
 Costs (`unit_cost`, `cost_amount`, `cost_total`) leave the API only with `sales.quotations.cost_view`, and the audit trail records them as `"[REDACTED]"`.
+
+**The quotation's PDF as built (P4-06, D-127; migration `3db36d98ec2e`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `quotation_pdfs` | `revision_id`, `language` (`en` or `ar`), `file_id` | One for each revision and language, and one for each file. The revision and the file are the organization's (composite foreign keys). Deleted with the revision; its file can't be deleted while it is kept |
+
+The file is in `stored_files`, the revision's own (entity type `sales.quotation_revision`, purpose `sales.quotation_pdf`). A preview before approval is a file of nobody's, so only whoever asked for it reads it, and the cleanup job deletes it within a day.
 
 ## 18. Projects (Phase 5)
 

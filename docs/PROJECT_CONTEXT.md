@@ -128,7 +128,7 @@ The ERP must serve:
 | R-003 | **Mobile-only administration** of complex configuration: workflow designer, permission grid, Gantt, reconciliation, wide reports | Medium | Simplified mobile versions (SCREEN_INVENTORY §6). Client-agnostic APIs. Review web priority at the Phase 4 gate (Q-017). |
 | R-004 | Offline sync conflicts or data loss | High | Narrow offline scope, idempotency keys, `version` conflict detection, conflict UI, sync tests |
 | R-005 | Sensitive HR and payroll data exposed on devices | High | No offline caching of restricted data, MFA and step-up, field masking, screenshot protection for payslips, generic push text |
-| R-006 | Arabic RTL layout and PDF shaping defects | Medium | RTL tests in CI, RTL screenshots at every gate, WeasyPrint verified in Phase 4 |
+| R-006 | Arabic RTL layout and PDF shaping defects | Medium | RTL tests in CI, RTL screenshots at every gate. **PDFs: mitigated in P4-06 (D-127).** WeasyPrint was verified on rendered Arabic pages and adopted; direction marks keep numbers, dates, and what users wrote in order, because WeasyPrint supports neither `unicode-bidi: isolate` nor `dir="auto"`. |
 | R-007 | Android not verified until Android Studio is available (D-020) | Medium | Only cross-platform APIs, no platform forks without a test. Android verification is a release-candidate gate. |
 | R-008 | Write contention on the audit hash chain | Low | One chain per organization. Monitored under performance tests. |
 | R-009 | List and report performance on large datasets | Medium | Keyset pagination, indexes, async reports, performance tests at 10× A-004 |

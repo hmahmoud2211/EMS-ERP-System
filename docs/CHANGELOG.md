@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-18: the quotation as a PDF
+
+A quotation's revision as a PDF, in English or Arabic, with the organization's letterhead, logo, and brand colour (P4-06, D-127). The app's screens for it come next.
+
+- **An approved revision's PDF is kept.** It is made the first time somebody asks for it in a language, and the same file is given every time after, so what the customer received stays as it was. Whoever reads the quotation downloads it.
+- **Before approval, a preview.** It says on every page that it is a draft, only whoever asked for it can download it, and it is deleted within a day.
+- **It never shows a cost or a margin,** whoever asks for it.
+- **Arabic reads correctly:** the letters join, the tables and page margins mirror, and numbers, dates, codes, and English names keep their order. The fonts are the app's own.
+- **The organization's logo** can be set in the API, under `settings.branding.manage`, and appears on its documents. Every later document, such as invoices and purchase orders, uses the same frame.
+- The API needs Pango on the machine to make a PDF (`brew install pango` on a Mac). It starts without it.
+
 ## 2026-12-18: quotations in the API
 
 Quotations with their bill of quantities, in the API (P4-05, D-126). The module is off by default until Phase 4 is signed off. The screens and the PDF come next.
