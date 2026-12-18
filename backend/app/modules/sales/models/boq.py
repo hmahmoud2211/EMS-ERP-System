@@ -63,7 +63,9 @@ class QuotationLine(
     """Something offered: how many, at what price, and what it costs."""
 
     __tablename__ = "quotation_lines"
-    __audit__ = AuditPolicy(LINE)
+    # The trail is read under `audit.view`, which `sales.quotations.cost_view` doesn't follow:
+    # that a cost changed shows, never what it is (D-126).
+    __audit__ = AuditPolicy(LINE, redacted=frozenset({"unit_cost", "cost_amount"}))
 
     revision_id: Mapped[uuid.UUID]
     section_id: Mapped[uuid.UUID]

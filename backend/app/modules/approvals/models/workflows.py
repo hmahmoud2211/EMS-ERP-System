@@ -161,7 +161,9 @@ class WorkflowStep(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
 
 class WorkflowInstance(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, VersionMixin, Base):
     __tablename__ = "workflow_instances"
-    __audit__ = AuditPolicy("approvals.workflow_instance")
+    # The facts copy values of the record, whose own trail records them as its module decides,
+    # such as a quotation's margin, which it never records (D-126).
+    __audit__ = AuditPolicy("approvals.workflow_instance", redacted=frozenset({"facts"}))
 
     workflow_version_id: Mapped[uuid.UUID]
     entity_type: Mapped[str] = mapped_column(String(100))

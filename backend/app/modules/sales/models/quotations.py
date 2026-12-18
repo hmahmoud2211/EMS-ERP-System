@@ -93,7 +93,8 @@ class QuotationRevision(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, Timesta
     status and the dates of what happened to it change."""
 
     __tablename__ = "quotation_revisions"
-    __audit__ = AuditPolicy(REVISION)
+    # Its costs, as a line's, never reach the trail (D-126).
+    __audit__ = AuditPolicy(REVISION, redacted=frozenset({"cost_total"}))
 
     quotation_id: Mapped[uuid.UUID]
     revision_no: Mapped[int] = mapped_column(SmallInteger)
