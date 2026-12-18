@@ -82,6 +82,12 @@ async def test_an_approved_revision_keeps_one_pdf_in_each_language(
     assert (await made(client, manager, quotation_id))["id"] == english["id"]
     arabic = await made(client, manager, quotation_id, "ar")
     assert arabic["file_name"] == f"{number}-R1-ar.pdf"
+    as_asked = await client.post(
+        f"{QUOTATIONS}/{quotation_id}/revisions/1/pdf",
+        headers=manager.headers | {"Accept-Language": "ar"},
+        json={},
+    )
+    assert as_asked.json()["id"] == arabic["id"]
 
     revision = await quoting.current(quotation_id)
     kept = await quoting.office.all(QuotationPdf, QuotationPdf.revision_id == revision.id)

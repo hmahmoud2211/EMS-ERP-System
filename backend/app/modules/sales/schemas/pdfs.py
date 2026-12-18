@@ -8,4 +8,7 @@ from app.shared.schemas.base import RequestSchema
 
 
 class QuotationPdfCreate(RequestSchema):
-    language: Literal["en", "ar"] = Field(description="The language the customer reads")
+    language: Literal["en", "ar"] | None = Field(
+        default=None,
+        description="The customer's language. Left out, the request's (`Accept-Language`).",
+    )

@@ -102709,20 +102709,24 @@
       "QuotationPdfCreate": {
         "properties": {
           "language": {
-            "type": "string",
-            "enum": [
-              "en",
-              "ar"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "ar"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Language",
-            "description": "The language the customer reads"
+            "description": "The customer's language. Left out, the request's (`Accept-Language`)."
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "language"
-        ],
         "title": "QuotationPdfCreate"
       },
       "QuotationRead": {

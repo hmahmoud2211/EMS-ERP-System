@@ -15851,10 +15851,9 @@ export interface components {
         QuotationPdfCreate: {
             /**
              * Language
-             * @description The language the customer reads
-             * @enum {string}
+             * @description The customer's language. Left out, the request's (`Accept-Language`).
              */
-            language: "en" | "ar";
+            language?: ("en" | "ar") | null;
         };
         /** QuotationRead */
         QuotationRead: {

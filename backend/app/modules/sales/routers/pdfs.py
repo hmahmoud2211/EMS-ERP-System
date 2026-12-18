@@ -8,6 +8,7 @@ import uuid
 
 from fastapi import APIRouter
 
+from app.core.request_context import locale_var
 from app.core.resources import Resources
 from app.modules.sales.routers.common import ITEM, TAGS, ReadDesk
 from app.modules.sales.schemas.pdfs import QuotationPdfCreate
@@ -28,7 +29,6 @@ async def make_pdf(
     """An approved revision's PDF is kept with it: the same file every time, for whoever reads the
     quotation. Before its approval the PDF is a preview marked as a draft, which only the caller
     downloads, for a day. Never with costs or margins."""
-    file = await QuotationPdfs(desk, resources.storage).make(
-        quotation_id, revision_no, payload.language
-    )
+    language = payload.language or locale_var.get()
+    file = await QuotationPdfs(desk, resources.storage).make(quotation_id, revision_no, language)
     return FileRead.model_validate(file)
