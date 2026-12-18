@@ -5,7 +5,8 @@ Quotations name a customer, somebody there to address, and the opportunity they 
 - `check_customer`: one in use that the caller sees, locked until their transaction ends;
 - `check_contact`: somebody who still works at that customer, or nobody;
 - `check_opportunity`: an open one of that customer that the caller sees, or none;
-- `parties`: how the customers, contacts, and opportunities show on others' records, whoever's.
+- `parties`: how the customers, contacts, and opportunities show on others' records, whoever's;
+- `addressee`: a customer as a document is addressed to them (D-127).
 
 Each check refuses with `422`, naming the field.
 """
@@ -24,17 +25,20 @@ from app.modules.crm.schemas.contacts import ContactSummary
 from app.modules.crm.schemas.customers import CustomerSummary
 from app.modules.crm.schemas.opportunities import OpportunitySummary
 from app.modules.crm.services.access import CrmDesk
+from app.modules.crm.services.addressees import Addressee, addressee
 from app.modules.crm.services.references import check_contact as _check_contact
 from app.modules.crm.services.references import chosen_customer, invalid
 from app.modules.crm.services.related import Named, Related
 from app.shared.registries import ModuleRegistry
 
 __all__ = [
+    "Addressee",
     "ContactSummary",
     "CustomerSummary",
     "Named",
     "OpportunitySummary",
     "Parties",
+    "addressee",
     "check_contact",
     "check_customer",
     "check_opportunity",

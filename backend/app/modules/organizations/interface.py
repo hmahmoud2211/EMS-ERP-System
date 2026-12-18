@@ -10,6 +10,7 @@
 - `departments_over`: the same, the departments whose announcements, events, and request types
   somebody is meant to see.
 - `active_organizations`: summaries of the active organizations, for the bootstrap.
+- `letterhead`: the organization as its documents show who issues them (D-127).
 - Usage-check targets, under which higher modules register checks (`app.shared.services.usage`).
 """
 
@@ -41,6 +42,7 @@ from app.modules.organizations.schemas.common import (
     OrganizationSummary,
     TeamSummary,
 )
+from app.modules.organizations.services.letterhead import Letterhead, letterhead
 from app.shared.services.scope import OrgScope
 
 __all__ = [
@@ -54,6 +56,7 @@ __all__ = [
     "DepartmentSummary",
     "JobPosition",
     "JobPositionSummary",
+    "Letterhead",
     "Organization",
     "OrganizationSummary",
     "RecordStatus",
@@ -65,6 +68,7 @@ __all__ = [
     "find",
     "find_all",
     "find_codes",
+    "letterhead",
     "mapped_locations",
     "usage",
 ]
