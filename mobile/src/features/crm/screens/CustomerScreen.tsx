@@ -1,15 +1,17 @@
 import { useTranslation } from 'react-i18next';
 
 import { AccessDeniedScreen, ActionList, AppTabs, QueryState, ScreenContainer } from '@/components';
+import { RecordDocuments } from '@/features/documents';
 
 import { BusinessTab } from '../components/BusinessTab';
 import { ContactsTab } from '../components/ContactsTab';
 import { CustomerDetails } from '../components/CustomerDetails';
 import { CustomerHeader } from '../components/CustomerHeader';
 import { RecordActivities } from '../components/RecordActivities';
+import { CRM_RECORD_TYPES } from '../constants/recordTypes';
 import { useCustomerScreen } from '../hooks/useCustomerScreen';
 
-/** A customer: its details, the people to talk to, its business, and what was said and planned. */
+/** A customer: its details and documents, the people to talk to, its business, and what was said and planned. */
 export function CustomerScreen() {
   const { t } = useTranslation();
   const { allowed, query, customer, title, tabs, actions } = useCustomerScreen();
@@ -28,6 +30,13 @@ export function CustomerScreen() {
       {tabs.value === 'details' && (
         <>
           <CustomerDetails customer={customer} />
+          <RecordDocuments
+            record={{
+              type: CRM_RECORD_TYPES.customer,
+              id: customer.id,
+              canChange: customer.can_update,
+            }}
+          />
           <ActionList title={t('actions.title')} items={actions} />
         </>
       )}
