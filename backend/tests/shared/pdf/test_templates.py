@@ -30,6 +30,12 @@ def test_values_are_escaped_and_a_missing_one_is_refused(tmp_path: Path) -> None
         templates.render("value.html", "en")
 
 
+def test_what_a_user_wrote_is_escaped_and_isolated(tmp_path: Path) -> None:
+    templates = page(tmp_path, "natural.html", "{{ value | natural }}")
+    rendered = templates.render("natural.html", "ar", value="<b>Synthetic Co.</b>")
+    assert rendered == f"{chr(0x2068)}&lt;b&gt;Synthetic Co.&lt;/b&gt;{chr(0x2069)}"
+
+
 @pytest.mark.parametrize(
     ("locale", "direction", "start"), [("en", "ltr", "left"), ("ar", "rtl", "right")]
 )

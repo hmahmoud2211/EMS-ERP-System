@@ -2,7 +2,10 @@
 
 Digits are Western (0-9) in both languages, the app's default (Q-010). A number or a code is
 isolated (U+2066 ... U+2069): beside Arabic, the parts of 2026-12-31 or of -1,000.00 would trade
-places otherwise. WeasyPrint doesn't support `unicode-bidi: isolate`, so the marks are in the text.
+places otherwise. What a user wrote is isolated line by line in the direction of its first letter
+(U+2068 ... U+2069), as `dir="auto"` would: an English address keeps its order in an Arabic
+document. WeasyPrint supports neither `unicode-bidi: isolate` nor `dir="auto"`, so the marks are in
+the text.
 """
 
 from datetime import date
@@ -12,6 +15,7 @@ from typing import Final
 from app.core.i18n import translate
 
 LEFT_TO_RIGHT: Final = "\u2066"
+FIRST_STRONG: Final = "\u2068"
 POP: Final = "\u2069"
 
 
@@ -19,9 +23,20 @@ def isolated(text: str) -> str:
     return f"{LEFT_TO_RIGHT}{text}{POP}"
 
 
+def natural(text: str) -> str:
+    """Each line in the direction its first letter sets. A line break ends an isolate, so each
+    line has its own."""
+    return "\n".join(f"{FIRST_STRONG}{line}{POP}" if line else line for line in text.split("\n"))
+
+
 def plain(value: Decimal) -> str:
     """Grouped, without trailing zeros: 1,250 and 2.5."""
     return isolated(f"{value.normalize():,f}")
+
+
+def percent(value: Decimal) -> str:
+    """14%, with the sign on the number's side in Arabic text too."""
+    return isolated(f"{value.normalize():,f}%")
 
 
 def amount(value: Decimal, places: int) -> str:

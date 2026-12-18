@@ -49,9 +49,9 @@ th { font-weight: 700; text-align: start; }
     <td class="logo-cell"><img src="{{ frame.logo }}" alt=""></td>
     {% endif %}
     <td class="issuer">
-      <div class="name">{{ frame.issuer.name }}</div>
+      <div class="name">{{ frame.issuer.name | natural }}</div>
       {% for line in frame.issuer.lines %}
-      <div>{{ line }}</div>
+      <div>{{ line | natural }}</div>
       {% endfor %}
     </td>
   </tr>
