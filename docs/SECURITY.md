@@ -211,7 +211,7 @@ refresh(T1) again ──► after reuse interval ──► THEFT ASSUMED: revoke
 | Router | `Depends(require_permission("<permission_id>"))` | The action permission exists in the active organization. The app refuses to start if a route declares no access rule, more than one, or an unregistered permission. With no authenticator or resolver registered, it denies (D-051). |
 | Service | Policy functions in each module's `permissions.py` | Record data scope (own, team, department, branch, organization, all); state rules; separation of duties; amount-based limits |
 | Repository | A scoped query base that every tenant repository **must** use | `organization_id`, plus branch, department, or project predicates **from the principal**, never from client input. Repositories without scope must be marked global explicitly. |
-| Schema | Field masking | Restricted fields are left out of responses unless the field permission is held (e.g. `employees.salary.view`, `employees.bank_accounts.view`). Input schemas reject writes to fields the user can't write. *As built (P1-12):* `app/shared/services/masking.py` (`FieldMask`) unsets the hidden fields and the route declares `response_model_exclude_unset=True`. No Phase 1 field is restricted yet. |
+| Schema | Field masking | Restricted fields are left out of responses unless the field permission is held (e.g. `employees.salary.view`, `employees.bank_accounts.view`). Input schemas reject writes to fields the user can't write. *As built (P1-12):* `app/shared/services/masking.py` (`FieldMask`) unsets the hidden fields and the route declares `response_model_exclude_unset=True`. No Phase 1 field is restricted yet. Quotations are the first (P4-05, D-126): costs and margins leave the API only where `sales.quotations.cost_view` covers the quotation's owner, and a request that sends a cost without it is `403`. |
 | Approval engine | Separation-of-duties checks | No self-approval (`403 self_approval_forbidden`). The preparer cannot authorize payments, payroll, or journal postings where the rules require separation. Delegation never passes approval to the requester. |
 | Database | Constraints, an append-only audit trigger, and least-privilege grants | Last line of defense for integrity |
 
@@ -373,7 +373,7 @@ A library document's level also says who reads it on another module's record, su
 **Redaction**
 
 - Restricted fields are recorded as `"[REDACTED]"`: the trail shows that they changed, never their values.
-- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted. Personal details and emergency contacts are redacted in every field (P3-01), and so is everything of a bank account that says whose or where it is (P3-02).
+- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted. Personal details and emergency contacts are redacted in every field (P3-01), and so is everything of a bank account that says whose or where it is (P3-02). A quotation's costs are redacted, because the trail reaches people who don't see costs. So are an approval's facts, which copy values of the record, such as its margin (P4-05, D-126).
 
 **As built (P1-13, D-073)**
 

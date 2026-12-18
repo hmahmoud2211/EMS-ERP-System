@@ -182,7 +182,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P4-02 | Must | Leads and opportunities, API: lead sources, leads and their qualification, configurable stages that are mapped to won or lost, probability, value, and expected closing, the reasons for losing, and activities (calls, meetings, follow-ups) with reminders. **Done** (2026-12-17) |
 | P4-03 | Must | Documents of a record: library documents linked to customers and opportunities, and later to tenders and contracts, with their versions, approval, and confidentiality (`document_links`, deferred from P2-06). **Done** (2026-12-18) |
 | P4-04 | Must | CRM screens: customers with their contacts and history, leads, the pipeline as a board, a list, and a calendar, activities, and the setup of stages, sources, reasons, and segments. **Done** (2026-12-17) |
-| P4-05 | Must | Quotations, API: the bill of quantities in sections, cost kinds, margin, and discount, immutable revisions, approval through the engine (SoD-07), and the customer's answer |
+| P4-05 | Must | Quotations, API: the bill of quantities in sections, cost kinds, margin, and discount, immutable revisions, approval through the engine (SoD-07), and the customer's answer. **Done** (2026-12-18) |
 | P4-06 | Must | The quotation as a PDF: branded, in Arabic and English (WeasyPrint, R-006), and kept with its revision |
 | P4-07 | Must | Quotation screens: the list, the builder section by section, revisions side by side, the PDF, and the approval |
 | P4-08 | Must | Tenders, API and screens: RFQs, RFPs, and public and private tenders, deadlines with reminders, documents, technical and commercial offers, submission, and award |
@@ -194,11 +194,11 @@ Each module gets its API first and its screens next, so it can be tried before t
 **Phase 4 acceptance criteria**
 
 - [x] Pipeline stages are configurable, and each is mapped to open, won, or lost. *P4-02 and P4-04 (D-122, D-123).*
-- [ ] An approved quotation revision can't change, and a new revision keeps the history.
+- [x] An approved quotation revision can't change, and a new revision keeps the history. *P4-05 (D-126): `409 sales.revision_locked`, tested.*
 - [ ] The bilingual, branded quotation PDF renders Arabic correctly (R-006).
 - [ ] A quotation becomes one contract at most, only once it is approved and accepted, and the contract is approved too (Workflow A, steps 1 to 7).
-- [ ] Costs and margins are shown only with their permission (tested), and never in a customer's document.
-- [ ] Whoever prepared a quotation can't approve it (SoD-07, tested).
+- [ ] Costs and margins are shown only with their permission (tested), and never in a customer's document. *The API part is done and tested in P4-05; the PDF is P4-06.*
+- [x] Whoever prepared a quotation can't approve it (SoD-07, tested). *P4-05 (D-126): neither its sender nor its owner, through the engine.*
 - [ ] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs.
 - [ ] The owner has signed off.
 

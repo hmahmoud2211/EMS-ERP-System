@@ -2627,6 +2627,71 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **For the owner to confirm:** that whoever sees a record reads its internal documents, without a grant over the library. The alternative is that they read only what the library's grants already give them, so a sales engineer would need `documents.view`.
 
+### D-126 · 2026-12-18 · Accepted — Quotations and their bill of quantities (P4-05)
+
+**Context.** Requirements §11 asks for quotations with a bill of quantities, costs, margin, discount, revisions, an internal approval, and the customer's answer. BUSINESS_WORKFLOWS A2 to A5 and SoD-07 say how. The module is `sales`, after `crm` (ARCHITECTURE §7).
+
+**A quotation and its revisions**
+
+- **A quotation** (`QUO-{YYYY}-#####`, numbered yearly) is for a customer, and may be for one of its open opportunities. It has an owner. What the customer is offered belongs to its revisions: the title, the contact it is addressed to, the currency, the validity, a discount (a percentage or an amount, not both), a tax percentage, the payment and delivery terms, notes, and the bill of quantities.
+- **No tax rate is proposed** (Q-004): whoever prepares the quotation enters one, or none.
+- **One revision is current.** Its terms and bill of quantities change while it is a draft or returned (`409 sales.revision_locked`).
+- **Revising** copies the current revision into a new draft. It works from approved, rejected, sent, declined, or expired. An approved or sent revision becomes `superseded`. A rejected, declined, or expired one keeps its status. Only one revision at a time is worked on: the database allows one draft, in-review, or returned revision per quotation.
+- **One version for everything.** The quotation shows its current revision's title and status. Any change to the revision or its bill of quantities moves the quotation's `version` on, so whoever sends it for approval has read the latest. Sections and lines also have their own versions.
+
+**The bill of quantities**
+
+- **Sections** (at most 50) **hold lines** (at most 500). A line has a kind (equipment, labor, installation, engineering, subcontractor, shipping and customs, other), a description, a unit, a quantity, a unit price, and a unit cost.
+- **Each line's amount is rounded** half up to the currency's minor units (ACCOUNTING_RULES §9), and so is its cost. Then:
+  - the subtotal adds the lines;
+  - the discount is rounded the same way;
+  - tax is charged on what is left after the discount;
+  - the total is the subtotal less the discount plus the tax;
+  - the margin is the value before tax less the costs, also as a percentage of that value. Lines without a cost are left out of the margin, and counted.
+- **The revision stores its totals**, counted again at every change.
+
+**Approval (SoD-07)**
+
+- **Through the engine,** with the organization's request type for quotations and its workflow. Without one, submitting is `409 sales.approval_unavailable`.
+- **Submitting needs:** something offered (`sales.nothing_offered`), every line costed (`sales.costs_missing`), and a validity date that hasn't passed (`sales.validity_passed`, or `422` without one).
+- **A workflow can route** by the value before tax with its currency (`amount`), and by the facts `margin_percent` and `discount_percent`.
+- **Neither whoever sends it nor its owner approves it.** The owner is the preparer. When the owner sends it, the preparer is whoever opened the revision, if that is somebody else. The engine excludes both (SoD-01).
+- **What the outcome does:**
+  - An approved revision changes no more.
+  - A returned revision is changed and goes back into the same approval.
+  - Withdrawing makes it a draft again: from returned, or from in review where the workflow allows it.
+- **Approvers read the quotation** while they decide, without `sales.view`. They see costs only with `sales.quotations.cost_view`.
+
+**Sending and the customer's answer**
+
+- **Send** an approved revision. `sent_on` is today by default. It can't be in the future, before the approval, or after the validity.
+- **Accept or decline.** `answered_on` is today by default, between `sent_on` and today. An acceptance also falls within the validity. Accepting needs an `Idempotency-Key` (BUSINESS_WORKFLOWS A5).
+- **A daily job expires** sent revisions whose validity passed, by the UTC date. An answer given in time can still be written down after that.
+- **Accepting doesn't move the opportunity:** its owner does that in the CRM. Turning an accepted revision into a contract (A6) is Phase 5.
+
+**Access and costs**
+
+- **A quotation is its owner's.** The scopes of `sales.view`, `sales.create`, `sales.update`, and `sales.delete` reach owners. Another owner must be somebody the caller's grant covers (`422 owner_user_id`). That person is notified (`sales.quotation_assigned`).
+- **Costs and margins need `sales.quotations.cost_view`** (sensitive) over the owner. Without it, they are left out of responses, not sent as null, and a request that sends a cost is `403`.
+- **The audit trail never holds a cost or a margin.** It is read under `audit.view`, which reaches people `sales.quotations.cost_view` doesn't, such as `hr_manager`. A line's `unit_cost` and `cost_amount`, and a revision's `cost_total`, are recorded as `"[REDACTED]"`: the trail shows that they changed, not what they are. An approval instance's `facts` are redacted in the engine's trail for every entity type, because they copy values of the record (here the margin), and the record's own trail records those as its module decides.
+- **The customer is one the caller sees in the CRM** (`crm.view`). The contact is one of that customer's, and the opportunity is an open one of theirs. The `crm` module offers these checks through its interface.
+- **Only a quotation never sent for approval is deleted** (`409 sales.quotation_submitted`).
+
+**Deviations from PERMISSIONS §4.3:**
+
+- No `sales.quotations.submit`: sending for approval is part of `sales.update`.
+- No `sales.quotations.approve`: the workflow decides who approves. An **A** in the role matrix is a capability, routed by the resolver (PERMISSIONS §6).
+- No `sales.boq.manage`: the bill of quantities is part of the quotation.
+- `sales.export` waits for the shared export service.
+
+**Later:** the PDF (P4-06), and the screens and the seed (P4-07). A quotation keeps no documents of the library yet (D-125): that comes with the screens if the owner wants it.
+
+**For the owner to confirm:**
+
+- Every line needs its cost before approval.
+- Accepting doesn't move the opportunity to won.
+- An answer given in time is written down after the quotation expired.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

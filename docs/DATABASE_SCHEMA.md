@@ -1923,9 +1923,10 @@ erDiagram
   tenders ||--o{ tender_documents : includes
   tenders }o--o| opportunities : "tracks"
   tenders ||--o{ quotations : "technical and commercial offers"
-  quotations ||--|{ quotation_revisions : "versioned"
-  quotation_revisions ||--|{ quotation_lines : contains
-  quotation_revisions ||--o{ boq_items : "bill of quantities"
+  customers ||--o{ quotations : "quoted to"
+  quotations ||--|{ quotation_revisions : "revised as"
+  quotation_revisions ||--o{ quotation_sections : "bill of quantities"
+  quotation_sections ||--o{ quotation_lines : contains
   quotations ||--o| contracts : "converted to"
   contracts ||--o{ contract_amendments : amended_by
   contracts ||--o{ variation_orders : varied_by
@@ -1936,7 +1937,7 @@ erDiagram
 | Entity | Notes |
 |---|---|
 | `customers`, `leads`, `pipeline_stages`, `opportunities`, `crm_activities`, and their lists | **As built** below (P4-01, P4-02) |
-| `quotations` / `quotation_revisions` | **Each revision is immutable once submitted.** Lines cover equipment, labor, installation, engineering, subcontractor, shipping and customs, discount, and margin. Cost and margin columns are restricted (`sales.quotations.cost_view`). |
+| `quotations`, `quotation_revisions`, `quotation_sections`, `quotation_lines` | **As built** below (P4-05). A revision changes no more once it went for approval, unless it is returned |
 | `contracts` | Created through the approved conversion workflow (Workflow A). Value, retention %, advance payment, warranty period, status. |
 | `variation_orders` | Workflow G. Approved variations create a contract amendment and adjust the budget and milestones. |
 | `payment_milestones` | Percentage or amount, due trigger, invoice link |
@@ -1955,6 +1956,17 @@ erDiagram
 | `opportunities` | `number`, `title`, `customer_id`, `contact_id`, `owner_user_id`, `stage_id` with `outcome`, `probability`, `estimated_value` with `currency_code`, `expected_close_on`, `source_id`, `lead_id`, `description`, `lost_reason_id`, `closed_at`, `search_text` | The outcome is its stage's, the contact its customer's (composite foreign keys). One for each lead. Lost has a reason, and what is closed has a time |
 | `opportunity_stage_changes` | `opportunity_id`, `from_stage_id`, `to_stage_id`, `note` | To another stage. Added to, never changed. Deleted with the opportunity |
 | `crm_activities` | `kind`, `subject`, `status`, `scheduled_at`, `owner_user_id`, `customer_id`, `contact_id`, `lead_id`, `opportunity_id`, `notes`, `result`, `done_at`, `remind_minutes_before`, `reminded_for` | With a customer or a lead. Its opportunity and contact are its customer's. What is done has a time |
+
+**Quotations as built (P4-05, D-126; migration `20d6845dbc2a`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `quotations` | `number`, `customer_id`, `opportunity_id`, `owner_user_id`, `revision_no` (the current one), `title` and `status` (the current revision's), `search_text`, `version` | Number unique in the organization. The opportunity is the customer's (a composite foreign key to `opportunities (organization_id, customer_id, id)`) |
+| `quotation_revisions` | `quotation_id`, `revision_no`, `status`, `title`, `contact_id`, `currency_code`, `valid_until`, `discount_percent` or `discount_amount`, `tax_percent`, `payment_terms`, `delivery_terms`, `notes`, the totals `subtotal`, `discount_total`, `tax_total`, `total`, and `cost_total` (all `numeric(19,4)`), `submitted_at`, `approved_at`, `sent_on`, `answered_on`, `answer_note` | Numbered once in each quotation. One discount, percentages from 0 to 100, totals not negative and a discount no more than the subtotal. One revision at a time in draft, in review, or returned (the partial unique index `uq_quotation_revisions_working`). What was sent has the day it was sent, and nothing else has one, unless superseded after. What was answered has the day of the answer, not before it was sent. The contact is the quotation's organization's. Deleted with the quotation |
+| `quotation_sections` | `revision_id`, `position`, `title`, `version` | Deleted with the revision |
+| `quotation_lines` | `revision_id`, `section_id`, `position`, `kind`, `description`, `unit`, `quantity numeric(18,4)`, `unit_price`, `unit_cost`, `amount`, `cost_amount`, `version` | In a section of its own revision (a composite foreign key). Quantity above zero, price and cost not negative. A cost has its amount, and no cost has none. Deleted with the section |
+
+Costs (`unit_cost`, `cost_amount`, `cost_total`) leave the API only with `sales.quotations.cost_view`, and the audit trail records them as `"[REDACTED]"`.
 
 ## 18. Projects (Phase 5)
 

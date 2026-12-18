@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-18: quotations in the API
+
+Quotations with their bill of quantities, in the API (P4-05, D-126). The module is off by default until Phase 4 is signed off. The screens and the PDF come next.
+
+- **A quotation is for a customer,** and may be for one of its open opportunities. What it offers is in revisions: whom it is addressed to, the currency, the validity, a discount, the tax that whoever prepares it enters, the terms, and the bill of quantities.
+- **The bill of quantities** is in sections and lines: equipment, labor, installation, engineering, subcontractors, shipping and customs, and others. Each line is rounded to the currency, and the totals are counted again at every change.
+- **Costs and the margin** show only to whoever has `sales.quotations.cost_view` for the quotation's owner. Without it they are left out, and a cost sent is refused. The audit trail shows that a cost changed, never what it is.
+- **A revision goes for approval** through the organization's workflow for quotations, once every line has its cost. Neither whoever sends it nor its owner approves it (SoD-07). An approved revision changes no more: a new revision is a copy, and the earlier one stays as it was.
+- **The customer's answer:** an approved revision is sent, then accepted or declined, on the days the customer gave. One not answered in time expires.
+- Global search finds quotations. Whoever is put in charge of one by somebody else is told.
+
 ## 2026-12-18: the documents of a customer and an opportunity
 
 A document of the library can belong to other modules' records, starting with customers and opportunities (P4-03, D-125).
