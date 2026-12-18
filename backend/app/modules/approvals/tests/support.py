@@ -304,6 +304,28 @@ async def approval_of(session: AsyncSession, entity_id: uuid.UUID) -> WorkflowIn
     return (await session.execute(statement)).scalar_one()
 
 
+async def latest_approval(session: AsyncSession, entity_id: uuid.UUID) -> WorkflowInstance:
+    """The record's latest approval, for a record approved more than once."""
+    statement = (
+        select(WorkflowInstance)
+        .where(WorkflowInstance.entity_id == entity_id)
+        .order_by(WorkflowInstance.id.desc())
+        .limit(1)
+        .execution_options(populate_existing=True)
+    )
+    return (await session.execute(statement)).scalar_one()
+
+
+async def assignees(session: AsyncSession, instance_id: uuid.UUID) -> list[uuid.UUID | None]:
+    """Whom the approval's tasks are for, in order: None where nobody may approve."""
+    statement = (
+        select(WorkflowTask.assignee_user_id)
+        .where(WorkflowTask.workflow_instance_id == instance_id)
+        .order_by(WorkflowTask.id)
+    )
+    return list((await session.execute(statement)).scalars())
+
+
 async def approvals_of(session: AsyncSession, entity_id: uuid.UUID) -> list[str]:
     """The status of each approval the record had, oldest first."""
     statement = (
