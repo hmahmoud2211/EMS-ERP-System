@@ -5,6 +5,7 @@ from app.modules.documents.models import (
     Document,
     DocumentCategory,
     DocumentFolder,
+    DocumentLink,
     RetentionPolicy,
 )
 from app.shared.models.files import FileDownload
@@ -84,4 +85,18 @@ DOWNLOAD_SPEC = QuerySpec(
         FilterField("occurred_at", FileDownload.occurred_at, FieldType.DATETIME),
     ),
     sorts=(SortField("occurred_at", FileDownload.occurred_at, FieldType.DATETIME),),
+)
+
+# A record's documents: the latest link first. The list joins each link's document.
+LINK_SPEC = QuerySpec(
+    tiebreaker=DocumentLink.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField("status", Document.status, FieldType.CHOICE, choices=tuple(DocumentStatus)),
+    ),
+    sorts=(
+        SortField("created_at", DocumentLink.created_at, FieldType.DATETIME),
+        SortField("title", Document.title, FieldType.STRING),
+    ),
+    search_columns=(Document.title, Document.number),
 )

@@ -20,6 +20,7 @@ from app.modules.documents.tests.endpoints import (
     document_records,
     placeholder_records,
 )
+from app.modules.documents.tests.shelves import Shelves
 from app.modules.documents.tests.support import Library
 from app.shared.registries import ModuleRegistry
 from app.shared.services.scope import DataScope
@@ -35,13 +36,13 @@ NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "
 
 
 @pytest.fixture
-async def records(library: Library, registry: ModuleRegistry) -> DocumentRecords:
-    return await document_records(library, registry)
+async def records(library: Library, registry: ModuleRegistry, shelves: Shelves) -> DocumentRecords:
+    return await document_records(library, registry, shelves)
 
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {(e.method, e.path): e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 30
+    assert len(ENDPOINTS) == 33
 
 
 @each_endpoint
@@ -108,10 +109,11 @@ async def test_cannot_reach_another_organizations_record(
     library: Library,
     elsewhere: Library,
     registry: ModuleRegistry,
+    shelves: Shelves,
     records: DocumentRecords,
     endpoint: DocumentEndpoint,
 ) -> None:
-    theirs = await document_records(elsewhere, registry)
+    theirs = await document_records(elsewhere, registry, shelves)
     caller = library.caller(records.librarian, *ALL_PERMISSIONS)
     response = await send(client, endpoint, caller.headers, theirs)
     assert error_code(response) == (404, "not_found")

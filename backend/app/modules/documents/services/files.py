@@ -11,7 +11,7 @@ from app.core.permissions import Member
 from app.modules.documents.models import DOCUMENT_TYPE, Document, DocumentVersion
 from app.modules.documents.permissions import MODULE_ID
 from app.modules.documents.repositories.documents import DocumentRepository
-from app.modules.documents.services.access import DocumentAccess
+from app.modules.documents.services.desk import DocumentDesk
 from app.shared.registries import ModuleRegistry
 from app.shared.services.files.attachments import FileOwner, attach
 from app.shared.services.files.kinds import ATTACHMENTS, DRAWINGS, FilePurpose
@@ -55,14 +55,11 @@ async def add_version(
 
 
 class DocumentReader:
-    """The module's `MayRead`: whoever may read a document may download any of its versions."""
+    """The module's `MayRead`: whoever may read a document may download any of its versions, also
+    as its reviewer or through a record (D-125)."""
 
     def __init__(self, registry: ModuleRegistry) -> None:
         self.registry = registry
 
     async def __call__(self, session: AsyncSession, member: Member, document_id: uuid.UUID) -> bool:
-        access = DocumentAccess(session, self.registry, member)
-        repository = DocumentRepository(session, member.organization_id)
-        if await repository.matches(document_id, await access.readable()):
-            return True
-        return await access.reviewing(document_id)
+        return await DocumentDesk(session, self.registry, member).reads(document_id)

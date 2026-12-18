@@ -6,6 +6,7 @@ from app.modules.documents.routers import (
     documents,
     files,
     folders,
+    links,
     retention_policies,
     versions,
 )
@@ -18,4 +19,5 @@ ROUTERS = (
     documents.router,
     versions.router,
     actions.router,
+    links.router,
 )

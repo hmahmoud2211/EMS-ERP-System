@@ -2,8 +2,10 @@
 
 The records are one organization's: the librarian's, who calls every endpoint. The documents belong
 to a colleague, so a scope decides whether the librarian reaches them: a draft, one in review under
-a workflow that can be withdrawn from, and one archived. The files are the librarian's own upload
-and the draft's. No endpoint needs storage here: `test_files_api.py` moves real bytes.
+a workflow that can be withdrawn from, and one archived. Another of the colleague's documents is on
+a shelf that the librarian looks after (`shelves.py`), which lets them read it, and only it. The
+files are the librarian's own upload and the draft's. No endpoint needs storage here:
+`test_files_api.py` moves real bytes.
 """
 
 import uuid
@@ -16,6 +18,7 @@ from app.modules.approvals.tests.support import Person
 from app.modules.documents import permissions
 from app.modules.documents.enums import DocumentStatus
 from app.modules.documents.models import DOCUMENT_TYPE
+from app.modules.documents.tests.shelves import SHELF, Shelves, link
 from app.modules.documents.tests.support import DOCUMENTS, Library
 from app.shared.registries import ModuleRegistry
 from app.shared.services.approvables import ApprovalSubject
@@ -34,6 +37,8 @@ class DocumentRecords:
     policy_id: uuid.UUID
     upload_id: uuid.UUID
     file_id: uuid.UUID
+    shelf_id: uuid.UUID
+    link_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -42,11 +47,13 @@ class DocumentRecords:
 
 def placeholder_records() -> DocumentRecords:
     """Random ids, for requests that are refused before any record is looked up."""
-    ids = [uuid.uuid7() for _ in range(8)]
+    ids = [uuid.uuid7() for _ in range(10)]
     return DocumentRecords(Person(uuid.uuid7(), uuid.uuid7()), *ids)
 
 
-async def document_records(library: Library, registry: ModuleRegistry) -> DocumentRecords:
+async def document_records(
+    library: Library, registry: ModuleRegistry, shelves: Shelves
+) -> DocumentRecords:
     librarian, owner, approver = [await library.person() for _ in range(3)]
     way = await library.approved_by(approver, cancellable_in_review=True)
     document_id = await library.document(owner)
@@ -64,6 +71,9 @@ async def document_records(library: Library, registry: ModuleRegistry) -> Docume
     file_id = await library.version(document_id, owner)
     upload_id = await library.upload(librarian)
     await library.session.commit()
+    shelf_id = shelves.shelf(changers=(librarian,))
+    shelved_id = await library.document(owner)
+    link_id = await link(library.session, library.organization_id, shelved_id, shelf_id)
     return DocumentRecords(
         librarian,
         document_id,
@@ -74,6 +84,8 @@ async def document_records(library: Library, registry: ModuleRegistry) -> Docume
         await library.policy(),
         upload_id,
         file_id,
+        shelf_id,
+        link_id,
     )
 
 
@@ -93,6 +105,14 @@ def _document(records: DocumentRecords) -> dict[str, Any]:
     return {"title": "Synthetic document", "file_id": str(records.upload_id)}
 
 
+def _link(records: DocumentRecords) -> dict[str, Any]:
+    return {
+        "document_id": str(records.archived_id),
+        "record_type": SHELF,
+        "record_id": str(records.shelf_id),
+    }
+
+
 def _version(records: DocumentRecords) -> dict[str, Any]:
     return {"version": 1, "file_id": str(records.upload_id)}
 
@@ -110,6 +130,7 @@ FILES = "/api/v1/files"
 FOLDERS = "/api/v1/document-folders"
 CATEGORIES = "/api/v1/document-categories"
 POLICIES = "/api/v1/retention-policies"
+LINKS = "/api/v1/document-links"
 DOCUMENT = f"{DOCUMENTS}/{{id}}"
 ACTION = f"{DOCUMENT}/actions"
 VIEW, CREATE, UPDATE = permissions.VIEW, permissions.CREATE, permissions.UPDATE
@@ -154,6 +175,9 @@ ENDPOINTS: Final[list[DocumentEndpoint]] = [
         "document",
         lambda r: {"version": 1, "retention_policy_id": str(r.policy_id)},
     ),
+    Endpoint("GET", LINKS, MEMBER, "shelf", query=f"record_type={SHELF}&record_id={{id}}"),
+    Endpoint("POST", LINKS, MEMBER, "link", _link),
+    Endpoint("DELETE", f"{LINKS}/{{id}}", MEMBER, "link"),
 ]
 # The documents a narrow grant must reach.
 DOCUMENT_RESOURCES: Final = frozenset({"document", "pending", "archived"})

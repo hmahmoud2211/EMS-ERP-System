@@ -1,7 +1,8 @@
 """Fixtures for the `documents` module: an organization with a library, and a client (D-092).
 
-The client installs the module with those it uses, all switched on. Grants come from the grant
-table (D-057); `test_visibility.py` also covers narrow scopes with it.
+The client installs the module with those it uses, all switched on, and a synthetic kind of record
+that documents are linked to (`shelves.py`). Grants come from the grant table (D-057);
+`test_visibility.py` also covers narrow scopes with it.
 """
 
 from collections.abc import AsyncIterator
@@ -14,6 +15,7 @@ from app.core.config import Settings
 from app.main import build_registry
 from app.modules.access.tests.factories import AccessFactories, AccessRecords
 from app.modules.approvals.tests.support import Staff
+from app.modules.documents.tests.shelves import Shelves
 from app.modules.documents.tests.support import MODULES, Library
 from app.shared.registries import ModuleRegistry
 from app.shared.services.jobs import JobContext
@@ -58,9 +60,16 @@ def elsewhere(
 
 
 @pytest.fixture
-def registry() -> ModuleRegistry:
+def shelves() -> Shelves:
+    return Shelves()
+
+
+@pytest.fixture
+def registry(shelves: Shelves) -> ModuleRegistry:
     """For jobs and dispatch, which run outside a request."""
-    return build_registry(MODULES)
+    registry = build_registry(MODULES)
+    shelves.register(registry)
+    return registry
 
 
 @pytest.fixture
@@ -70,7 +79,9 @@ def jobs(db_session: AsyncSession, registry: ModuleRegistry, settings: Settings)
 
 @pytest.fixture
 async def client(
-    settings: Settings, db_session: AsyncSession, grants: GrantTable
+    settings: Settings, db_session: AsyncSession, grants: GrantTable, shelves: Shelves
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async with module_client(settings, db_session, grants, *MODULES) as test_client:
+    async with module_client(
+        settings, db_session, grants, *MODULES, extend=shelves.register
+    ) as test_client:
         yield test_client

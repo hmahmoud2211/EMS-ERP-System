@@ -16,6 +16,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.shared.services.approvables import ApprovalRegistry
 from app.shared.services.files.registry import FileRegistry
 from app.shared.services.jobs import ScheduledJob
+from app.shared.services.linked_records import LinkRegistry
 from app.shared.services.notification_types import (
     NotificationRegistry,
     NotificationSink,
@@ -87,6 +88,8 @@ class ModuleRegistry:
     files: FileRegistry = field(default_factory=FileRegistry)
     # Each module's record types that global search finds (D-094).
     search: SearchRegistry = field(default_factory=SearchRegistry)
+    # The record types that library documents can be linked to (D-125).
+    document_links: LinkRegistry = field(default_factory=LinkRegistry)
     # What modules give a new organization, such as a sales pipeline to start from (D-122).
     organization_setups: list[OrganizationSetup] = field(default_factory=list)
 

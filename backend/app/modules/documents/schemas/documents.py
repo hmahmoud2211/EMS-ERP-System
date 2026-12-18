@@ -17,6 +17,7 @@ from app.modules.documents.models.documents import (
 )
 from app.modules.documents.schemas.catalogs import CatalogSummary, RetentionPolicySummary
 from app.modules.documents.schemas.folders import FolderSummary
+from app.modules.documents.schemas.records import LinkTo
 from app.modules.users.interface import UserSummary
 from app.shared.schemas.base import ActionRequest, RequestSchema, ResponseSchema, UpdateSchema
 from app.shared.schemas.files import FileRead
@@ -46,7 +47,8 @@ type Tags = Annotated[
 
 class DocumentCreate(RequestSchema):
     """A draft owned by the caller, whose first version is `file_id`: a file they uploaded for
-    `documents.version`. Its category's retention policy applies to it."""
+    `documents.version`. Its category's retention policy applies to it. With `link`, it is one of
+    that record's documents too, from the start (D-125)."""
 
     title: Title
     file_id: uuid.UUID
@@ -57,6 +59,7 @@ class DocumentCreate(RequestSchema):
     tags: Tags = Field(default_factory=list)
     expires_on: date | None = None
     remind_days_before: RemindDays = 30
+    link: LinkTo | None = None
 
 
 class DocumentUpdate(UpdateSchema):

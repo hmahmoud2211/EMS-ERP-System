@@ -23,11 +23,17 @@ class DocumentDesk:
         self.repository = DocumentRepository(session, caller.organization_id)
 
     async def to_read(self, document_id: uuid.UUID) -> Document:
-        """One the caller may read, also as its reviewer."""
-        readable = await self.repository.matches(document_id, await self.access.readable())
-        if not readable and not await self.access.reviewing(document_id):
+        """One the caller may read, also as its reviewer or through a record (D-125)."""
+        if not await self.reads(document_id):
             raise AppError(ErrorCode.NOT_FOUND)
         return found(await self.repository.document(document_id))
+
+    async def reads(self, document_id: uuid.UUID) -> bool:
+        if await self.repository.matches(document_id, await self.access.readable()):
+            return True
+        if await self.access.reviewing(document_id):
+            return True
+        return await self.access.through_records(document_id)
 
     async def allows(self, document_id: uuid.UUID, permission: str) -> bool:
         """Whether the caller reads the document and their `permission` covers its owner."""

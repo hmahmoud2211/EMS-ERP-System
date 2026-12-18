@@ -13,6 +13,7 @@ from app.modules.documents.models import (
     DOCUMENT_TYPE,
     Document,
     DocumentCategory,
+    DocumentLink,
     DocumentVersion,
     RetentionPolicy,
 )
@@ -26,6 +27,7 @@ from app.modules.documents.schemas.documents import (
     VersionRead,
 )
 from app.modules.documents.schemas.folders import FolderSummary
+from app.modules.documents.schemas.links import DocumentLinkRead
 from app.modules.documents.services.desk import DocumentDesk
 from app.modules.documents.services.retention import retained_until
 from app.modules.users.interface import user_summaries
@@ -76,6 +78,23 @@ class DocumentViews:
                 )
             )
         return items
+
+    async def links(self, links: Collection[DocumentLink]) -> list[DocumentLinkRead]:
+        documents = await self.repository.by_id({each.document_id for each in links})
+        items = {each.id: each for each in await self.list_items(list(documents.values()))}
+        linkers = {each.created_by_id for each in links if each.created_by_id is not None}
+        users = await user_summaries(self.session, linkers)
+        return [
+            DocumentLinkRead(
+                id=link.id,
+                record_type=link.record_type,
+                record_id=link.record_id,
+                document=items[link.document_id],
+                created_by=users.get(link.created_by_id) if link.created_by_id else None,
+                created_at=link.created_at,
+            )
+            for link in links
+        ]
 
     async def read(self, document: Document) -> DocumentRead:
         [item] = await self.list_items([document])

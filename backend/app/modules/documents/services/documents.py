@@ -28,6 +28,7 @@ from app.modules.documents.schemas.documents import DocumentCreate, DocumentUpda
 from app.modules.documents.services.catalogs import chosen
 from app.modules.documents.services.desk import DocumentDesk
 from app.modules.documents.services.files import add_version
+from app.modules.documents.services.links import DocumentLinks
 from app.modules.documents.services.retention import remove, retained_until
 from app.modules.settings.interface import allocate_number
 from app.modules.users.interface import may_take
@@ -57,8 +58,11 @@ class DocumentService:
         return await self.repository.page(await self.access.readable(), query)
 
     async def create(self, payload: DocumentCreate) -> Document:
-        values = payload.model_dump(exclude={"file_id"})
+        values = payload.model_dump(exclude={"file_id", "link"})
         category = await self._check(values)
+        links = DocumentLinks(self.session, self.registry, self.caller)
+        if payload.link is not None:
+            await links.check_record(payload.link, prefix="link.")
         today = datetime.now(UTC).date()
         document = Document(
             id=uuid.uuid7(),
@@ -75,6 +79,8 @@ class DocumentService:
         self.repository.add(document)
         await self.session.flush()
         await add_version(self.session, document, payload.file_id, None, self.user_id)
+        if payload.link is not None:
+            links.add(document.id, payload.link)
         await self.session.commit()
         await self.session.refresh(document)
         return document

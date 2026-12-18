@@ -35,6 +35,10 @@ class DocumentRepository:
             statement = statement.with_for_update().execution_options(populate_existing=True)
         return (await self.session.execute(statement)).scalar_one_or_none()
 
+    async def by_id(self, document_ids: Collection[uuid.UUID]) -> dict[uuid.UUID, Document]:
+        statement = self._documents().where(Document.id.in_(document_ids))
+        return {each.id: each for each in (await self.session.execute(statement)).scalars()}
+
     async def matches(self, document_id: uuid.UUID, condition: ColumnElement[bool]) -> bool:
         statement = self._documents().where(Document.id == document_id, condition)
         return bool((await self.session.execute(select(statement.exists()))).scalar_one())
