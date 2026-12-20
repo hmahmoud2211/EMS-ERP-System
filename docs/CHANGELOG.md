@@ -2,6 +2,19 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-20: the quotation screens
+
+Quotations in the app, under Work (P4-07, D-128). The module is off by default until Phase 4 is signed off.
+
+- **The list** shows each quotation's customer, total, and revision, and what is being prepared, in review, approved, sent, or answered.
+- **A quotation's page** shows its totals, its bill of quantities section by section, and its terms. While it may change, sections and lines are added and changed from there, and the API counts the totals again at each change.
+- **Costs and the margin** show only to whoever may see them, with the lines still missing a cost. Nobody else sees a cost field.
+- **Approval, then the customer:** it goes for approval from its page; once approved it is recorded as sent, then as accepted or declined, on the day the customer gave, with what they said.
+- **Revisions:** a new one starts as a copy; earlier ones open as they were kept, and two are compared side by side with every difference marked.
+- **The PDF** opens in English or Arabic, as a draft until it is approved.
+- **The organization's logo** is set on the Branding screen, and appears on its documents.
+- **The synthetic seed** has three quotations: one being prepared, one with the general manager to approve, and one the customer accepted.
+
 ## 2026-12-18: the quotation as a PDF
 
 A quotation's revision as a PDF, in English or Arabic, with the organization's letterhead, logo, and brand colour (P4-06, D-127). The app's screens for it come next.

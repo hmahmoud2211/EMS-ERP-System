@@ -184,7 +184,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P4-04 | Must | CRM screens: customers with their contacts and history, leads, the pipeline as a board, a list, and a calendar, activities, and the setup of stages, sources, reasons, and segments. **Done** (2026-12-17) |
 | P4-05 | Must | Quotations, API: the bill of quantities in sections, cost kinds, margin, and discount, immutable revisions, approval through the engine (SoD-07), and the customer's answer. **Done** (2026-12-18) |
 | P4-06 | Must | The quotation as a PDF: branded, in Arabic and English (WeasyPrint, R-006), and kept with its revision. **Done** (2026-12-18) |
-| P4-07 | Must | Quotation screens: the list, the builder section by section, revisions side by side, the PDF, and the approval |
+| P4-07 | Must | Quotation screens: the list, the builder section by section, revisions side by side, the PDF, and the approval. With them, the logo on the Branding screen, and the seed's quotations. **Done** (2026-12-20) |
 | P4-08 | Must | Tenders, API and screens: RFQs, RFPs, and public and private tenders, deadlines with reminders, documents, technical and commercial offers, submission, and award |
 | P4-09 | Must | Contracts, API: conversion of an accepted quotation or an awarded tender, once; approval; milestones, advance payment, retention, guarantees and warranty with reminders; amendments and variation orders (Workflow G, steps 1 to 5 and 7) |
 | P4-10 | Must | Contract screens |

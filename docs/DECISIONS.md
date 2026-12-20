@@ -2737,6 +2737,19 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Later:** the screens for the PDF and the logo (P4-07). Invoices, purchase orders, and payslips use the same frame when they come.
 
+### D-128 · 2026-12-20 · Accepted — The quotation screens, the logo, and the seed's quotations (P4-07)
+
+- **Quotations are under Work,** after the CRM, at `/sales`. A quotation also opens from an approval and from a search.
+- **A quotation is one page:** whom it is for, its totals, its bill of quantities section by section, and its terms. While the current revision may change (a draft, or one returned), a press on a section or a line opens its form, and "Add a section" and "Add a line" are on the page. The bill is never edited in place: each change is a request, answered with the whole quotation and its totals counted by the API. The app never adds amounts up.
+- **A new quotation opens on its page,** to build its bill. Its customer is chosen once, then kept. A contact and an opportunity are the customer's, so choosing another customer clears them. Whoever sees no pipeline isn't offered an opportunity.
+- **Costs show only when the API sends them** (`sales.quotations.cost_view`). Then a line's form has its unit cost, the page shows the cost and the margin, and lines still without a cost are pointed out, as approval needs them. Without the grant the form has no cost field, and no cost is ever sent.
+- **What happens with the customer is one form,** `/sales/[id]/customer` with the step `send`, `accept`, or `decline`. The day is today unless another is given, and never later than today, nor before the approval or the sending. Accepting sends an `Idempotency-Key`, as every action does.
+- **Whoever may change a quotation may take it back** out of its approval, not only whoever sent it (D-126). Approvals' `useSentRecord` takes `changer` for that.
+- **Revisions:** a list, newest first; each opens read-only, as it was kept. Two are compared side by side: the totals, each section with its lines, and the terms. A new revision copies its parts with new ids, so sections are matched by title and lines by description, and each difference is marked as changed, added, or removed.
+- **The PDF opens in the system's viewer,** in the language chosen for the customer. Before approval it is a draft, and the language sheet says so. An approved revision's comes back the same each time (D-127).
+- **The logo is on the Branding screen,** under "On documents". It is uploaded for `settings.logo` like any file, then given to the branding on Save. Taking it off deletes it. Without `settings.branding.manage` it is shown, not changed.
+- **The seed** adds a request type and workflow for quotations, with the direct manager to approve, and three quotations: one in draft, one with the general manager to approve, and one approved by them, sent, and accepted, ready to become a contract (P4-09). Each is made and answered as its owner. No tax is proposed (Q-004).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

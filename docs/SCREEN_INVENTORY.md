@@ -310,7 +310,24 @@ A narrow grant reaches the records of the people in it, so two people may see di
 | Pipeline stages | `/crm/stages` (`/new`, `/[stageId]`) | L, F | `crm.pipeline.manage` |
 | Segments, lead sources, and reasons for losing, in the same two screens | `/crm/lists/[list]` (`/new`, `/[entryId]`) | L, F | `crm.pipeline.manage` |
 
-**Phase 4 so far:** 30 new route files, for 282 in all.
+### Quotations (`sales`, P4-07, D-128)
+
+A quotation is shown to whoever it is of, whoever covers them, and whoever is asked to approve it (D-126). What one may do with it comes from the API with it.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Quotations, with what is being prepared, in review, approved, sent, and answered | `/sales` | L | `sales.view` |
+| A quotation: its totals, its bill of quantities section by section, its terms, its approval, and what may be done next, the PDF among it | `/sales/[quotationId]` | S | The module on; the API decides |
+| New quotation, and the terms of the current revision | `/sales/new`, `/sales/[quotationId]/edit` | F | `sales.create` / `sales.update` |
+| A section of the bill | `/sales/[quotationId]/sections/new`, `/[sectionId]` | F | `sales.update` |
+| A line of the bill; its cost with `sales.quotations.cost_view` | `/sales/[quotationId]/lines/new`, `/[lineId]` | F | `sales.update` |
+| Sent, accepted, or declined: the day, and what the customer said | `/sales/[quotationId]/customer?step=` | F | `sales.update` |
+| Its revisions, and one as it was kept | `/sales/[quotationId]/revisions`, `/[revisionNo]` | L, D | The module on; the API decides |
+| Two revisions side by side | `/sales/[quotationId]/compare?from=&to=` | S | The module on; the API decides |
+
+The Branding screen (`/admin/settings/branding`) has the logo that documents show, under "On documents" (D-128).
+
+**Phase 4 so far:** 42 new route files, for 298 in all.
 
 ### To Come
 
@@ -318,7 +335,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 4 | `sales` | Quotations list, **quotation builder with BOQ sections** (S), revision history and compare, PDF preview | Approval (G) | — |
 | 4 | `tenders` | Tenders list, detail, form, deadlines calendar, tender documents | Documents, approval | — |
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
 | 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
