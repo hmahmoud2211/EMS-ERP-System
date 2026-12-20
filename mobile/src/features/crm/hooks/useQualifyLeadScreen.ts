@@ -11,7 +11,8 @@ import { useApiForm } from '@/validation/useApiForm';
 
 import { type LeadQualify, leadsApi } from '../api/crmApi';
 import { createQualifySchema, type QualifyValues } from '../schemas/pipelineSchemas';
-import { CREATE, leads, PIPELINE_KEYS, useCustomerSource } from './useCrmQueries';
+import { CREATE, leads, PIPELINE_KEYS } from './useCrmQueries';
+import { useCustomerSource } from './useCrmSources';
 import { useCrmText } from './useCrmText';
 import { useSameName } from './useSameName';
 import { useStageChoices } from './useStageChoices';

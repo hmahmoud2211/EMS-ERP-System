@@ -18,7 +18,8 @@ import {
 } from '../utils/activityValues';
 import { ACTIVITY_ICONS, ACTIVITY_KINDS } from '../utils/looks';
 import { useContactOptions } from './useContactOptions';
-import { activities, PLAN, useCustomerSource } from './useCrmQueries';
+import { activities, PLAN } from './useCrmQueries';
+import { useCustomerSource } from './useCrmSources';
 import { useCrmText } from './useCrmText';
 import { useOwnerChoice } from './useOwnerChoice';
 import { useStartedFrom } from './useStartedFrom';

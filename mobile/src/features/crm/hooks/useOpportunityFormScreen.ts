@@ -15,14 +15,8 @@ import {
   toOpportunityValues,
 } from '../utils/pipelineValues';
 import { useContactOptions } from './useContactOptions';
-import {
-  CREATE,
-  customers,
-  opportunities,
-  PIPELINE_KEYS,
-  UPDATE,
-  useCustomerSource,
-} from './useCrmQueries';
+import { CREATE, customers, opportunities, PIPELINE_KEYS, UPDATE } from './useCrmQueries';
+import { useCustomerSource } from './useCrmSources';
 import { useCrmText } from './useCrmText';
 import { useCurrencyCodes } from './useCurrencyCodes';
 import { useOwnerChoice } from './useOwnerChoice';
