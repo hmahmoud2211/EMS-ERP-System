@@ -22,8 +22,15 @@ from app.core.permissions import Member
 from app.core.security import Principal
 from app.modules.access.models import Role, RoleAssignment
 from app.modules.access.services.effective import effective_access
+from app.modules.approvals.enums import TaskStatus
 from app.modules.approvals.interface import GENERIC_REQUEST, available_types
-from app.modules.approvals.models import FormDefinition, RequestType, WorkflowDefinition
+from app.modules.approvals.models import (
+    FormDefinition,
+    RequestType,
+    WorkflowDefinition,
+    WorkflowInstance,
+    WorkflowTask,
+)
 from app.modules.attendance.enums import WorkMode
 from app.modules.attendance.models import (
     CORRECTION,
@@ -72,6 +79,14 @@ from app.modules.organizations.models import (
     Organization,
     Team,
 )
+from app.modules.sales.enums import RevisionStatus
+from app.modules.sales.models import (
+    QUOTATION,
+    Quotation,
+    QuotationLine,
+    QuotationRevision,
+    QuotationSection,
+)
 from app.modules.timesheets.models import TIMESHEET, ActivityCode
 from app.modules.users.models import User
 from app.modules.users.services.passwords import passwords_for
@@ -108,8 +123,8 @@ EXPECTED = {
     LeavePolicyStep: 3,
     ActivityCode: 5,
     FormDefinition: 3,
-    WorkflowDefinition: 7,
-    RequestType: 7,
+    WorkflowDefinition: 8,
+    RequestType: 8,
     EmployeeService: 3,
     Announcement: 1,
     CustomerSegment: 3,
@@ -118,6 +133,10 @@ EXPECTED = {
     Lead: 3,
     Opportunity: 7,
     CrmActivity: 5,
+    Quotation: 3,
+    QuotationRevision: 3,
+    QuotationSection: 4,
+    QuotationLine: 10,
     CostCenter: 5,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -255,6 +274,8 @@ async def test_every_record_is_labelled_synthetic(
         EmergencyContact.name,
         *(CustomerSegment.name_en, Customer.name_en, CustomerContact.name),
         *(Lead.subject, Lead.contact_name, Opportunity.title, CrmActivity.subject),
+        *(Quotation.title, QuotationSection.title, QuotationLine.description),
+        *(QuotationRevision.payment_terms, QuotationRevision.delivery_terms),
     ):
         of_demo = select(column).where(column.class_.organization_id == organization_id)
         for name in (await db_session.execute(of_demo)).scalars():
@@ -308,7 +329,7 @@ async def test_the_technician_works_a_rota_at_the_plant(
 
 
 @pytest.mark.usefixtures("bootstrapped")
-@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME, LEAVE_REQUEST, TIMESHEET])
+@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME, LEAVE_REQUEST, TIMESHEET, QUOTATION])
 async def test_what_employees_ask_for_has_somebody_to_approve_it(
     runtime: Runtime, db_session: AsyncSession, entity_type: str
 ) -> None:
@@ -382,6 +403,49 @@ async def test_the_sales_team_has_a_pipeline_of_its_own(
         assert set(found.scalars()) == sales, owner.__name__
     told = select(OutboxEvent.event_type).where(OutboxEvent.event_type.like("crm.%"))
     assert list((await db_session.execute(told)).scalars()) == []
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_sales_team_has_a_quotation_at_each_step(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """A draft, one with the sales manager's manager to approve, and one approved by them, sent,
+    and accepted: never by its owner (SoD-07). Every line has its cost, and no tax is proposed."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    revisions = select(
+        QuotationRevision.status,
+        QuotationRevision.tax_percent,
+        QuotationRevision.cost_total,
+        QuotationRevision.total,
+    ).where(QuotationRevision.organization_id == organization_id)
+    found = list(await db_session.execute(revisions))
+    assert Counter(status for status, *_ in found) == {
+        RevisionStatus.DRAFT: 1,
+        RevisionStatus.IN_REVIEW: 1,
+        RevisionStatus.ACCEPTED: 1,
+    }
+    for _, tax, cost, total in found:
+        assert tax is None
+        assert 0 < cost < total
+    uncosted = select(func.count()).where(
+        QuotationLine.organization_id == organization_id, QuotationLine.unit_cost.is_(None)
+    )
+    assert (await db_session.execute(uncosted)).scalar_one() == 0
+    approvers = (
+        select(WorkflowTask.status, User.email)
+        .join(User, User.id == WorkflowTask.assignee_user_id)
+        .join(WorkflowInstance, WorkflowInstance.id == WorkflowTask.workflow_instance_id)
+        .where(
+            WorkflowInstance.organization_id == organization_id,
+            WorkflowInstance.entity_type == QUOTATION,
+        )
+    )
+    manager = f"general.manager@{EMAIL_DOMAIN}"
+    assert sorted(await db_session.execute(approvers)) == [
+        (TaskStatus.APPROVED, manager),
+        (TaskStatus.PENDING, manager),
+    ]
 
 
 @pytest.mark.usefixtures("bootstrapped")

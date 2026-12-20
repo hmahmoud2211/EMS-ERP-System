@@ -1,5 +1,5 @@
 """Synthetic approvals (D-089): a direct manager decides on what their people ask for in Phase 3's
-modules. Nobody can ask for any of it without a request type."""
+modules, and on their quotations (D-126). Nobody can ask for any of it without a request type."""
 
 import uuid
 from functools import partial
@@ -19,6 +19,7 @@ from app.modules.approvals.services.versions import VersionService
 from app.modules.approvals.services.workflows import WorkflowService
 from app.modules.attendance.models import CORRECTION, OVERTIME
 from app.modules.leave.models import LEAVE_REQUEST
+from app.modules.sales.models import QUOTATION
 from app.modules.timesheets.models import TIMESHEET
 
 # (code of the workflow and of the request type, what it is for, English name, Arabic name, icon)
@@ -44,6 +45,13 @@ APPROVED_BY_THE_MANAGER: Final = (
         "Synthetic timesheet",
         "كشف ساعات تجريبي",
         "timetable",
+    ),
+    (
+        "synthetic_quotation",
+        QUOTATION,
+        "Synthetic quotation",
+        "عرض سعر تجريبي",
+        "file-document-outline",
     ),
 )
 
