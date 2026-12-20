@@ -1,11 +1,20 @@
 import { useTranslation } from 'react-i18next';
 
-import { AppText, FormScreen, FormSection, FormTextField, NoticeCard } from '@/components';
+import {
+  AppText,
+  FormFileUpload,
+  FormScreen,
+  FormSection,
+  FormTextField,
+  NoticeCard,
+} from '@/components';
 
 import { BrandPreview } from '../components/BrandPreview';
 import { useBrandingScreen } from '../hooks/useBrandingScreen';
+import { LOGO_PURPOSE } from '../schemas/brandingSchema';
 
-/** The organization's colours in the app, with a preview in both appearances. */
+/** The organization's colours in the app, with a preview in both appearances, and the logo its
+ * documents show. */
 export function BrandingScreen() {
   const { t } = useTranslation();
   const { control, editable, draft, unreadable, screen } = useBrandingScreen();
@@ -35,6 +44,16 @@ export function BrandingScreen() {
       )}
       <FormSection title={t('settings.branding.preview')}>
         <BrandPreview branding={draft} />
+      </FormSection>
+      <FormSection title={t('settings.branding.documents')}>
+        <FormFileUpload
+          control={control}
+          name="logo"
+          label={t('settings.branding.logo')}
+          helper={t('settings.branding.logoHelper')}
+          purpose={LOGO_PURPOSE}
+          disabled={!editable}
+        />
       </FormSection>
     </FormScreen>
   );

@@ -9,12 +9,14 @@ import { usePermissions } from '@/permissions';
 import { type BrandColor, type Branding, createTheme, useTheme } from '@/theme';
 import { useApiForm } from '@/validation/useApiForm';
 
-import { settingsApi } from '../api/settingsApi';
+import { type BrandingRead, settingsApi } from '../api/settingsApi';
 import { PREVIEW_MODES } from '../components/BrandPreview';
 import {
   BRANDING_FIELDS,
   brandingSchema,
+  type BrandingValues,
   EMPTY_BRANDING,
+  logoChange,
   toBrandingBody,
   toBrandingValues,
   toDraftBranding,
@@ -43,9 +45,24 @@ function useUnreadable(branding: Branding): string[] {
   });
 }
 
+/** The colours, then the logo if it changed: one it replaces is deleted by the API (D-127). */
+async function saveBranding({
+  values,
+  current,
+}: {
+  values: BrandingValues;
+  current?: BrandingRead;
+}) {
+  await settingsApi.replaceBranding(toBrandingBody(values));
+  const logo = logoChange(values, current);
+  if (logo === null) await settingsApi.removeLogo();
+  else if (logo !== undefined) await settingsApi.setLogo(logo);
+}
+
 /**
  * The organization's colours (DESIGN_SYSTEM §6): typed as `#RRGGBB`, previewed in both
- * appearances, then saved; the bootstrap refreshes, so the app takes them on at once.
+ * appearances, then saved; the bootstrap refreshes, so the app takes them on at once. And the
+ * logo its documents show, such as a quotation's PDF.
  */
 export function useBrandingScreen() {
   const { t } = useTranslation();
@@ -54,13 +71,11 @@ export function useBrandingScreen() {
   const allowed = can('settings.view');
   const editable = can('settings.branding.manage');
   const query = useBrandingQuery(allowed);
-  const replace = useStepUpMutation(
-    settingsApi.replaceBranding,
-    refreshAfter(settingsKeys.branding),
-  );
+  const replace = useStepUpMutation(saveBranding, refreshAfter(settingsKeys.branding));
+  const logoName = t('settings.branding.logoName');
   const values = useMemo(
-    () => (query.data ? toBrandingValues(query.data) : undefined),
-    [query.data],
+    () => (query.data ? toBrandingValues(query.data, logoName) : undefined),
+    [query.data, logoName],
   );
   const { form, formError, submitWith, unsaved } = useApiForm({
     schema: brandingSchema,
@@ -72,7 +87,7 @@ export function useBrandingScreen() {
   const draft = toDraftBranding({ ...EMPTY_BRANDING, ...typed });
   const unreadable = useUnreadable(draft);
   const save = submitWith(async (input) => {
-    await replace.mutateAsync(toBrandingBody(input));
+    await replace.mutateAsync({ values: input, current: query.data });
     toast(t('settings.branding.saved'));
   }, isStepUpCancelled);
   return {

@@ -42,4 +42,9 @@ export const settingsApi = {
     put<PasswordPolicyRead>('/password-policy', body),
   branding: (signal?: AbortSignal) => get<BrandingRead>('/branding', signal),
   replaceBranding: (body: BrandingUpdate) => put<BrandingRead>('/branding', body),
+  /** The caller's own upload for `settings.logo`; it replaces the logo before it (D-127). */
+  setLogo: (fileId: string) => put<BrandingRead>('/branding/logo', { file_id: fileId }),
+  removeLogo: async () => {
+    await apiClient.delete('/branding/logo');
+  },
 };

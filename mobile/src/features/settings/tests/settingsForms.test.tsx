@@ -1,8 +1,10 @@
+import { getDocumentAsync } from 'expo-document-picker';
 import { apiRoutes, resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
+import { completing, uploadRoutes } from '@tests/utils/files';
 import { adminBootstrap } from '@tests/utils/fixtures';
 import { answerApi, requestsTo } from '@tests/utils/mockApi';
 import type { MockAnswer, MockHandler } from '@tests/utils/mockTransport';
-import { fireEvent, screen } from 'expo-router/testing-library';
+import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import type { Schema } from '@/api';
 import { saveSession } from '@/storage/sessionStorage';
@@ -38,16 +40,22 @@ const echo =
 
 const sent = (url: string) => JSON.parse(String(requestsTo('put', url)[0]?.data));
 
-function formsApi(permissions: Record<string, string>, policy = POLICY) {
+function formsApi(
+  permissions: Record<string, string>,
+  policy = POLICY,
+  logo: string | null = null,
+) {
+  const branding = { primary_color: null, secondary_color: null, logo_file_id: logo };
   return apiRoutes(
     {
       'get /password-policy': { status: 200, data: policy },
       'put /password-policy': echo({ ...POLICY, customized: true }),
-      'get /branding': {
-        status: 200,
-        data: { primary_color: null, secondary_color: null, logo_file_id: null },
-      },
-      'put /branding': echo({}),
+      'get /branding': { status: 200, data: branding },
+      'put /branding': echo(branding),
+      'put /branding/logo': echo(branding),
+      'delete /branding/logo': { status: 204, data: null },
+      ...uploadRoutes,
+      ...completing('logo.png'),
     },
     { '/me/bootstrap': adminBootstrap({ 'settings.view': 'organization', ...permissions }) },
   );
@@ -134,5 +142,61 @@ describe('branding', () => {
 
     expect(await screen.findByText('Branding saved')).toBeOnTheScreen();
     expect(sent('/branding')).toEqual({ primary_color: '#FFEB3B', secondary_color: null });
+  });
+});
+
+describe('the logo', () => {
+  const save = async (url: string, method: 'put' | 'delete') => {
+    await fireEvent.press(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(requestsTo(method, url)).toHaveLength(1));
+  };
+
+  it('leaves one that stays alone', async () => {
+    answerApi(formsApi({ 'settings.branding.manage': 'organization' }, POLICY, 'logo-1'));
+    await startApp('/admin/settings/branding');
+    expect(await screen.findByText('Current logo')).toBeOnTheScreen();
+    await save('/branding', 'put');
+    expect(requestsTo('put', '/branding/logo')).toHaveLength(0);
+    expect(requestsTo('delete', '/branding/logo')).toHaveLength(0);
+  });
+
+  it('takes it off', async () => {
+    answerApi(formsApi({ 'settings.branding.manage': 'organization' }, POLICY, 'logo-1'));
+    await startApp('/admin/settings/branding');
+    await fireEvent.press(await screen.findByRole('button', { name: 'Remove Current logo' }));
+    await save('/branding/logo', 'delete');
+  });
+
+  it('uploads one for documents, then gives it to the branding', async () => {
+    answerApi(formsApi({ 'settings.branding.manage': 'organization' }));
+    await startApp('/admin/settings/branding');
+    jest.mocked(getDocumentAsync).mockResolvedValueOnce({
+      canceled: false,
+      assets: [
+        {
+          uri: 'file:///cache/picked/logo.png',
+          name: 'logo.png',
+          size: 10,
+          mimeType: 'image/png',
+          lastModified: 0,
+        },
+      ],
+    });
+    await fireEvent.press(await screen.findByRole('button', { name: 'Add a file: Logo' }));
+    await fireEvent.press(screen.getByRole('button', { name: 'Choose a file' }));
+    const complete = '/files/upload-sessions/logo.png/actions/complete';
+    await waitFor(() => expect(requestsTo('post', complete)).toHaveLength(1));
+    expect(JSON.parse(String(requestsTo('post', '/files/upload-sessions')[0]?.data))).toMatchObject(
+      { purpose: 'settings.logo' },
+    );
+    await save('/branding/logo', 'put');
+    expect(sent('/branding/logo')).toEqual({ file_id: 'file-logo.png' });
+  });
+
+  it('is shown, but not changed, without the grant', async () => {
+    answerApi(formsApi({}, POLICY, 'logo-1'));
+    await startApp('/admin/settings/branding');
+    expect(await screen.findByText('Current logo')).toBeOnTheScreen();
+    expect(screen.getByRole('button', { name: 'Remove Current logo' })).toBeDisabled();
   });
 });

@@ -85,7 +85,11 @@
     "saved": "Branding saved",
     "inLight": "the light appearance",
     "inDark": "the dark appearance",
-    "inBoth": "either appearance"
+    "inBoth": "either appearance",
+    "documents": "On documents",
+    "logo": "Logo",
+    "logoName": "Current logo",
+    "logoHelper": "Shown on quotations and the organization's other documents. A JPEG, PNG, or WebP image."
   },
   "currencies": {
     "title": "Currencies",
