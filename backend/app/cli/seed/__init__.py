@@ -23,6 +23,7 @@ from app.cli.seed.profiles import seed_profiles
 from app.cli.seed.sales import seed_sales
 from app.cli.seed.seeding import Seeding
 from app.cli.seed.structure import seed_structure
+from app.cli.seed.tenders import seed_tenders
 from app.cli.seed.timesheets import seed_timesheets
 from app.core.config import Environment
 from app.modules.access.services.provisioning import system_role_holders
@@ -51,6 +52,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     await seed_communication(seeding)
     await seed_crm(seeding)
     await seed_sales(seeding)
+    await seed_tenders(seeding)
     return _summary(seeding)
 
 

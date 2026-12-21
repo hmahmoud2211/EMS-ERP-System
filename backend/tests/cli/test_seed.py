@@ -87,6 +87,8 @@ from app.modules.sales.models import (
     QuotationRevision,
     QuotationSection,
 )
+from app.modules.tenders.enums import DeadlineKind, TenderKind, TenderStatus
+from app.modules.tenders.models import Tender, TenderDeadline
 from app.modules.timesheets.models import TIMESHEET, ActivityCode
 from app.modules.users.models import User
 from app.modules.users.services.passwords import passwords_for
@@ -137,6 +139,8 @@ EXPECTED = {
     QuotationRevision: 3,
     QuotationSection: 4,
     QuotationLine: 10,
+    Tender: 3,
+    TenderDeadline: 6,
     CostCenter: 5,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -276,6 +280,7 @@ async def test_every_record_is_labelled_synthetic(
         *(Lead.subject, Lead.contact_name, Opportunity.title, CrmActivity.subject),
         *(Quotation.title, QuotationSection.title, QuotationLine.description),
         *(QuotationRevision.payment_terms, QuotationRevision.delivery_terms),
+        *(Tender.title, Tender.description),
     ):
         of_demo = select(column).where(column.class_.organization_id == organization_id)
         for name in (await db_session.execute(of_demo)).scalars():
@@ -446,6 +451,35 @@ async def test_the_sales_team_has_a_quotation_at_each_step(
         (TaskStatus.APPROVED, manager),
         (TaskStatus.PENDING, manager),
     ]
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_sales_team_has_tenders_to_prepare_and_one_handed_in(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """Two being prepared, one of them with its site visit, and one handed in with the accepted
+    quotation, waiting for the issuer: every deadline still to come."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    tenders = select(
+        Tender.kind, Tender.status, Tender.quotation_id.is_not(None), Tender.submitted_revision_no
+    ).where(Tender.organization_id == organization_id)
+    assert sorted(await db_session.execute(tenders)) == [
+        (TenderKind.PUBLIC_TENDER, TenderStatus.OPEN, False, None),
+        (TenderKind.RFP, TenderStatus.SUBMITTED, True, 1),
+        (TenderKind.RFQ, TenderStatus.OPEN, True, None),
+    ]
+    deadlines = select(TenderDeadline.kind, TenderDeadline.due_at).where(
+        TenderDeadline.organization_id == organization_id
+    )
+    found = list(await db_session.execute(deadlines))
+    assert Counter(kind for kind, _ in found) == {
+        DeadlineKind.SUBMISSION: 3,
+        DeadlineKind.SITE_VISIT: 1,
+        DeadlineKind.CLARIFICATIONS: 1,
+        DeadlineKind.BID_OPENING: 1,
+    }
+    assert all(due_at > datetime.now(UTC) for _, due_at in found)
 
 
 @pytest.mark.usefixtures("bootstrapped")
