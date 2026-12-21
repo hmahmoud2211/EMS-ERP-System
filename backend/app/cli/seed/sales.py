@@ -72,7 +72,7 @@ async def _quotation(seeding: Seeding, offer: Offer) -> Quotation:
     quotation = await QuotationApprovals(desk).submit(quotation.id, submit)
     if offer.stage is Stage.IN_REVIEW:
         return quotation
-    await _approve(seeding, quotation.id)
+    await approve(seeding, QUOTATION, quotation.id)
     answers = QuotationAnswers(desk)
     send = QuotationSend(version=await _version(desk, quotation.id))
     quotation = await answers.send(quotation.id, send)
@@ -114,15 +114,15 @@ async def _section_at(desk: SalesDesk, quotation: Quotation, position: int) -> u
     return section_id
 
 
-async def _approve(seeding: Seeding, quotation_id: uuid.UUID) -> None:
-    """Its pending task, approved by whom it was given to."""
+async def approve(seeding: Seeding, entity_type: str, entity_id: uuid.UUID) -> None:
+    """Its pending task, approved by whom it was given to. Contracts are approved alike."""
     statement = (
         select(WorkflowTask.id, WorkflowTask.assignee_user_id)
         .join(WorkflowInstance, WorkflowInstance.id == WorkflowTask.workflow_instance_id)
         .where(
             WorkflowInstance.organization_id == seeding.organization_id,
-            WorkflowInstance.entity_type == QUOTATION,
-            WorkflowInstance.entity_id == quotation_id,
+            WorkflowInstance.entity_type == entity_type,
+            WorkflowInstance.entity_id == entity_id,
             WorkflowTask.status == TaskStatus.PENDING,
             WorkflowTask.assignee_user_id.is_not(None),
         )

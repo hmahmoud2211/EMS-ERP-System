@@ -13,6 +13,7 @@ from app.cli.seed.attendance import seed_attendance
 from app.cli.seed.background import seed_background
 from app.cli.seed.calendar import seed_calendar
 from app.cli.seed.communication import seed_communication
+from app.cli.seed.contracts import seed_contracts
 from app.cli.seed.crm import seed_crm
 from app.cli.seed.data import ORGANIZATION, PEOPLE
 from app.cli.seed.employee_services import seed_employee_services
@@ -53,6 +54,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     await seed_crm(seeding)
     await seed_sales(seeding)
     await seed_tenders(seeding)
+    await seed_contracts(seeding)
     return _summary(seeding)
 
 

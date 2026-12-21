@@ -43,6 +43,15 @@ from app.modules.attendance.services.days import work_days
 from app.modules.calendar.interface import work_schedule
 from app.modules.calendar.models import WorkCalendar
 from app.modules.communication.models import Announcement
+from app.modules.contracts.enums import ContractStatus, VariationStatus
+from app.modules.contracts.models import (
+    CONTRACT,
+    VARIATION,
+    Contract,
+    ContractGuarantee,
+    ContractMilestone,
+    ContractVariation,
+)
 from app.modules.crm.enums import ActivityStatus, StageOutcome
 from app.modules.crm.models import (
     CrmActivity,
@@ -125,8 +134,8 @@ EXPECTED = {
     LeavePolicyStep: 3,
     ActivityCode: 5,
     FormDefinition: 3,
-    WorkflowDefinition: 8,
-    RequestType: 8,
+    WorkflowDefinition: 10,
+    RequestType: 10,
     EmployeeService: 3,
     Announcement: 1,
     CustomerSegment: 3,
@@ -141,6 +150,10 @@ EXPECTED = {
     QuotationLine: 10,
     Tender: 3,
     TenderDeadline: 6,
+    Contract: 1,
+    ContractMilestone: 2,
+    ContractGuarantee: 1,
+    ContractVariation: 1,
     CostCenter: 5,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -281,6 +294,13 @@ async def test_every_record_is_labelled_synthetic(
         *(Quotation.title, QuotationSection.title, QuotationLine.description),
         *(QuotationRevision.payment_terms, QuotationRevision.delivery_terms),
         *(Tender.title, Tender.description),
+        *(
+            Contract.title,
+            ContractMilestone.title,
+            ContractGuarantee.issuer,
+            ContractGuarantee.note,
+        ),
+        *(ContractVariation.title, ContractVariation.description),
     ):
         of_demo = select(column).where(column.class_.organization_id == organization_id)
         for name in (await db_session.execute(of_demo)).scalars():
@@ -334,7 +354,9 @@ async def test_the_technician_works_a_rota_at_the_plant(
 
 
 @pytest.mark.usefixtures("bootstrapped")
-@pytest.mark.parametrize("entity_type", [CORRECTION, OVERTIME, LEAVE_REQUEST, TIMESHEET, QUOTATION])
+@pytest.mark.parametrize(
+    "entity_type", [CORRECTION, OVERTIME, LEAVE_REQUEST, TIMESHEET, QUOTATION, CONTRACT, VARIATION]
+)
 async def test_what_employees_ask_for_has_somebody_to_approve_it(
     runtime: Runtime, db_session: AsyncSession, entity_type: str
 ) -> None:
@@ -598,3 +620,26 @@ async def test_the_password_is_asked_for_once(runtime: Runtime) -> None:
         "Password for the synthetic accounts: ",
         "Password for the synthetic accounts again: ",
     ]
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_accepted_quotation_became_a_signed_contract(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """Approved by the owner's manager and signed, with milestones that come to its value, a bond,
+    and a variation being drafted."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    contract = (
+        await db_session.execute(
+            select(Contract).where(Contract.organization_id == organization_id)
+        )
+    ).scalar_one()
+    assert contract.status == ContractStatus.ACTIVE
+    assert (contract.quotation_id is not None, contract.currency_code) == (True, "USD")
+    milestones = select(ContractMilestone.amount).where(
+        ContractMilestone.contract_id == contract.id
+    )
+    assert sum((await db_session.execute(milestones)).scalars()) == contract.value
+    variation = select(ContractVariation.status).where(ContractVariation.contract_id == contract.id)
+    assert (await db_session.execute(variation)).scalar_one() == VariationStatus.DRAFT
