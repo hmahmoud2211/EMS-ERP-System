@@ -191,6 +191,17 @@ export const ROUTES = {
   quotationRevision: '/sales/[quotationId]/revisions/[revisionNo]',
   // Two revisions side by side: `from` and `to`.
   compareRevisions: '/sales/[quotationId]/compare',
+  // Tenders (SCREEN_INVENTORY §4): from Work, from notifications, and from a search; the
+  // deadlines of them all, too. `outcome` says what became of one.
+  tenders: '/tenders',
+  newTender: '/tenders/new',
+  tenderDeadlines: '/tenders/deadlines',
+  tender: '/tenders/[tenderId]',
+  editTender: '/tenders/[tenderId]/edit',
+  tenderOffers: '/tenders/[tenderId]/offers',
+  tenderOutcome: '/tenders/[tenderId]/outcome',
+  newTenderDeadline: '/tenders/[tenderId]/deadlines/new',
+  tenderDeadline: '/tenders/[tenderId]/deadlines/[deadlineId]',
   // Announcements: from More, from Home, and from notifications.
   announcements: '/communication',
   newAnnouncement: '/communication/new',

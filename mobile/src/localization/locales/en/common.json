@@ -568,6 +568,10 @@
     "sales": {
       "title": "Quotations",
       "about": "Quotations, their bills of quantities, and their revisions"
+    },
+    "tenders": {
+      "title": "Tenders",
+      "about": "RFQs, RFPs, and tenders, their deadlines, offers, and outcome"
     }
   },
   "values": {
@@ -610,6 +614,9 @@
     "disqualified": "Disqualified",
     "planned": "Planned",
     "sent": "Sent",
+    "submitted": "Submitted",
+    "awarded": "Awarded",
+    "lost": "Lost",
     "accepted": "Accepted",
     "expired": "Expired",
     "superseded": "Superseded"

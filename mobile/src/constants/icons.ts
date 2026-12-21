@@ -103,6 +103,7 @@ export const APP_ICONS = [
   'folder-plus-outline',
   'form-select',
   'form-textbox-password',
+  'gavel',
   'handshake-outline',
   'help-circle-outline',
   'history',

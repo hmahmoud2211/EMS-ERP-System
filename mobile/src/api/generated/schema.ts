@@ -7311,6 +7311,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/tenders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenders List Tenders
+         * @description The soonest submission deadline first.
+         */
+        get: operations["tenders_list_tenders"];
+        put?: never;
+        /**
+         * Tenders Create Tender
+         * @description Open, with its submission deadline.
+         */
+        post: operations["tenders_create_tender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Tenders Get Tender */
+        get: operations["tenders_get_tender"];
+        put?: never;
+        post?: never;
+        /**
+         * Tenders Delete Tender
+         * @description An open one without documents. `409 tenders.tender_kept` otherwise.
+         */
+        delete: operations["tenders_delete_tender"];
+        options?: never;
+        head?: never;
+        /**
+         * Tenders Update Tender
+         * @description The owner at any time; the rest, the offers among them, while it is open.
+         */
+        patch: operations["tenders_update_tender"];
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/actions/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tenders Submit Tender
+         * @description Handed in by its deadline, with the offers it asks for: the technical document, and the
+         *     quotation, whose current revision was approved.
+         */
+        post: operations["tenders_submit_tender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/actions/award": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tenders Award Tender
+         * @description Won, for `awarded_value`. A contract may follow (P4-09).
+         */
+        post: operations["tenders_award_tender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/actions/lose": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tenders Lose Tender */
+        post: operations["tenders_lose_tender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/actions/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tenders Decline Tender
+         * @description Not bidding, and why.
+         */
+        post: operations["tenders_decline_tender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tenders Cancel Tender
+         * @description The issuer called it off.
+         */
+        post: operations["tenders_cancel_tender"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tender-deadlines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Tenders List Deadlines
+         * @description Of the tenders the caller sees, the soonest first: `filter[due_at][gte]` for those to
+         *     come.
+         */
+        get: operations["tenders_list_deadlines"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/deadlines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Tenders Create Deadline
+         * @description While the tender is pending: open, or handed in.
+         */
+        post: operations["tenders_create_deadline"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/tenders/{tender_id}/deadlines/{deadline_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Tenders Delete Deadline
+         * @description Any but the submission deadline (`409 tenders.deadline_required`).
+         */
+        delete: operations["tenders_delete_deadline"];
+        options?: never;
+        head?: never;
+        /**
+         * Tenders Update Deadline
+         * @description The submission deadline moves the tender's, while it is open.
+         */
+        patch: operations["tenders_update_deadline"];
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -10029,6 +10241,65 @@ export interface components {
             work_mode: components["schemas"]["WorkMode"];
             business_location: components["schemas"]["BusinessLocationSummary"] | null;
             shift: components["schemas"]["ShiftSummary"] | null;
+        };
+        /** DeadlineCreate */
+        DeadlineCreate: {
+            /** @description Any but `submission`, which the tender has already */
+            kind: components["schemas"]["DeadlineKind"];
+            /**
+             * Title
+             * @description Needed for `other`
+             */
+            title?: string | null;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            remind_minutes_before?: components["schemas"]["DeadlineReminder"] | null;
+        };
+        /**
+         * DeadlineKind
+         * @enum {string}
+         */
+        DeadlineKind: "site_visit" | "clarifications" | "submission" | "bid_opening" | "other";
+        /** DeadlineRead */
+        DeadlineRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["DeadlineKind"];
+            /** Title */
+            title: string | null;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Remind Minutes Before */
+            remind_minutes_before: number | null;
+            /** Version */
+            version: number;
+        };
+        DeadlineReminder: number;
+        /**
+         * DeadlineUpdate
+         * @description The submission deadline keeps its kind.
+         */
+        DeadlineUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            kind?: components["schemas"]["DeadlineKind"] | null;
+            /** Title */
+            title?: string | null;
+            /** Due At */
+            due_at?: string | null;
+            remind_minutes_before?: components["schemas"]["DeadlineReminder"] | null;
         };
         /**
          * DecisionRequest
@@ -14262,6 +14533,12 @@ export interface components {
             items: components["schemas"]["TeamRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[TenderListItem] */
+        ListResponse_TenderListItem_: {
+            /** Items */
+            items: components["schemas"]["TenderListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[TimesheetBoardItem] */
         ListResponse_TimesheetBoardItem_: {
             /** Items */
@@ -14272,6 +14549,12 @@ export interface components {
         ListResponse_TimesheetListItem_: {
             /** Items */
             items: components["schemas"]["TimesheetListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[UpcomingDeadline] */
+        ListResponse_UpcomingDeadline_: {
+            /** Items */
+            items: components["schemas"]["UpcomingDeadline"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[UserListItem] */
@@ -15846,6 +16129,23 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** QuotationOffer */
+        QuotationOffer: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            /** @description The current revision's */
+            status: components["schemas"]["RevisionStatus"];
+            /** Revision No */
+            revision_no: number;
+            total: components["schemas"]["Money"];
         };
         /** QuotationPdfCreate */
         QuotationPdfCreate: {
@@ -17700,6 +18000,303 @@ export interface components {
             /** Department Id */
             department_id?: string | null;
         };
+        /** TenderAward */
+        TenderAward: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Outcome On */
+            outcome_on?: string | null;
+            note?: components["schemas"]["TenderNote"] | null;
+            /** @description In the tender's currency */
+            awarded_value: components["schemas"]["TenderValue"];
+        };
+        /** TenderBrief */
+        TenderBrief: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            kind: components["schemas"]["TenderKind"];
+            /** Title */
+            title: string;
+            status: components["schemas"]["TenderStatus"];
+        };
+        /**
+         * TenderCreate
+         * @description Open, with its submission deadline. Another owner must be somebody whose tenders the
+         *     caller may create.
+         */
+        TenderCreate: {
+            /**
+             * Opportunity Id
+             * @description An open one of the issuer's
+             */
+            opportunity_id?: string | null;
+            /** @description The issuer's own number */
+            reference?: components["schemas"]["TenderReference"] | null;
+            description?: components["schemas"]["TenderDescription"] | null;
+            /** @description In the tender's currency */
+            estimated_value?: components["schemas"]["TenderValue"] | null;
+            kind: components["schemas"]["TenderKind"];
+            /** Title */
+            title: string;
+            /**
+             * Customer Id
+             * Format: uuid
+             * @description The issuer
+             */
+            customer_id: string;
+            /**
+             * Owner User Id
+             * @description By default the caller
+             */
+            owner_user_id?: string | null;
+            /** Currency Code */
+            currency_code: string;
+            /**
+             * Submission Due At
+             * Format: date-time
+             */
+            submission_due_at: string;
+            submission_remind_minutes_before?: components["schemas"]["DeadlineReminder"] | null;
+            /**
+             * Needs Technical Offer
+             * @default true
+             */
+            needs_technical_offer: boolean;
+            /**
+             * Needs Commercial Offer
+             * @default true
+             */
+            needs_commercial_offer: boolean;
+        };
+        /**
+         * TenderDecline
+         * @description Not bidding.
+         */
+        TenderDecline: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Outcome On */
+            outcome_on?: string | null;
+            /** @description Why not */
+            note: components["schemas"]["TenderNote"];
+        };
+        TenderDescription: string;
+        /**
+         * TenderKind
+         * @description How the issuer asks (requirements §12).
+         * @enum {string}
+         */
+        TenderKind: "rfq" | "rfp" | "public_tender" | "private_tender";
+        /** TenderListItem */
+        TenderListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            kind: components["schemas"]["TenderKind"];
+            /** Title */
+            title: string;
+            status: components["schemas"]["TenderStatus"];
+            customer: components["schemas"]["CustomerSummary"];
+            opportunity: components["schemas"]["OpportunitySummary"] | null;
+            owner: components["schemas"]["UserSummary"] | null;
+            /** Reference */
+            reference: string | null;
+            estimated_value: components["schemas"]["Money"] | null;
+            /**
+             * Submission Due At
+             * Format: date-time
+             */
+            submission_due_at: string;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        TenderNote: string;
+        /**
+         * TenderOutcome
+         * @description By default today. Not in the future, nor before it was handed in.
+         */
+        TenderOutcome: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Outcome On */
+            outcome_on?: string | null;
+            note?: components["schemas"]["TenderNote"] | null;
+        };
+        /** TenderRead */
+        TenderRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            kind: components["schemas"]["TenderKind"];
+            /** Title */
+            title: string;
+            status: components["schemas"]["TenderStatus"];
+            customer: components["schemas"]["CustomerSummary"];
+            opportunity: components["schemas"]["OpportunitySummary"] | null;
+            owner: components["schemas"]["UserSummary"] | null;
+            /** Reference */
+            reference: string | null;
+            estimated_value: components["schemas"]["Money"] | null;
+            /**
+             * Submission Due At
+             * Format: date-time
+             */
+            submission_due_at: string;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Description */
+            description: string | null;
+            /** Currency Code */
+            currency_code: string;
+            /** Needs Technical Offer */
+            needs_technical_offer: boolean;
+            /** Needs Commercial Offer */
+            needs_commercial_offer: boolean;
+            /** Quotation Id */
+            quotation_id: string | null;
+            /** @description The quotation, if the caller sees it */
+            commercial_offer: components["schemas"]["QuotationOffer"] | null;
+            /** Technical Link Id */
+            technical_link_id: string | null;
+            /** Submitted At */
+            submitted_at: string | null;
+            /**
+             * Submitted Revision No
+             * @description Of the quotation handed in
+             */
+            submitted_revision_no: number | null;
+            /** Outcome On */
+            outcome_on: string | null;
+            /** Outcome Note */
+            outcome_note: string | null;
+            awarded_value: components["schemas"]["Money"] | null;
+            /**
+             * Deadlines
+             * @description The soonest first
+             */
+            deadlines: components["schemas"]["DeadlineRead"][];
+            created_by: components["schemas"]["UserSummary"] | null;
+            /** Can Update */
+            can_update: boolean;
+            /** Can Delete */
+            can_delete: boolean;
+            /** Can Submit */
+            can_submit: boolean;
+            /** Can Manage Documents */
+            can_manage_documents: boolean;
+        };
+        TenderReference: string;
+        /**
+         * TenderStatus
+         * @description Where a tender stands (BUSINESS_WORKFLOWS §9).
+         * @enum {string}
+         */
+        TenderStatus: "open" | "submitted" | "awarded" | "lost" | "declined" | "cancelled";
+        /**
+         * TenderSubmit
+         * @description With the offers it asks for, by its deadline.
+         */
+        TenderSubmit: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /**
+             * Submitted At
+             * @description By default now. Not in the future
+             */
+            submitted_at?: string | null;
+        };
+        /**
+         * TenderUpdate
+         * @description The owner at any time; the rest while it is open (`409 tenders.tender_closed`). The offers
+         *     are a quotation to the issuer and one of the tender's own document links.
+         */
+        TenderUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /**
+             * Opportunity Id
+             * @description An open one of the issuer's
+             */
+            opportunity_id?: string | null;
+            /** @description The issuer's own number */
+            reference?: components["schemas"]["TenderReference"] | null;
+            description?: components["schemas"]["TenderDescription"] | null;
+            /** @description In the tender's currency */
+            estimated_value?: components["schemas"]["TenderValue"] | null;
+            kind?: components["schemas"]["TenderKind"] | null;
+            /** Title */
+            title?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** Currency Code */
+            currency_code?: string | null;
+            /** Submission Due At */
+            submission_due_at?: string | null;
+            /** Needs Technical Offer */
+            needs_technical_offer?: boolean | null;
+            /** Needs Commercial Offer */
+            needs_commercial_offer?: boolean | null;
+            /**
+             * Quotation Id
+             * @description The commercial offer
+             */
+            quotation_id?: string | null;
+            /**
+             * Technical Link Id
+             * @description The technical offer: one of the tender's document links
+             */
+            technical_link_id?: string | null;
+        };
+        /** @example 1250.50 */
+        TenderValue: string;
         TermsText: string;
         Text: string;
         /** TextField */
@@ -18072,6 +18669,30 @@ export interface components {
         UnreadCount: {
             /** Unread */
             unread: number;
+        };
+        /**
+         * UpcomingDeadline
+         * @description In the list of every tender's deadlines.
+         */
+        UpcomingDeadline: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["DeadlineKind"];
+            /** Title */
+            title: string | null;
+            /**
+             * Due At
+             * Format: date-time
+             */
+            due_at: string;
+            /** Remind Minutes Before */
+            remind_minutes_before: number | null;
+            /** Version */
+            version: number;
+            tender: components["schemas"]["TenderBrief"];
         };
         /**
          * UploadSessionCreate
@@ -64798,6 +65419,1327 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_list_tenders: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, number, submission_due_at, title, updated_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: status eq */
+                status?: ("open" | "submitted" | "awarded" | "lost" | "declined" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("open" | "submitted" | "awarded" | "lost" | "declined" | "cancelled")[];
+                /** @description Filter: kind eq */
+                kind?: ("rfq" | "rfp" | "public_tender" | "private_tender")[];
+                /** @description Filter: kind ne */
+                kind__ne?: ("rfq" | "rfp" | "public_tender" | "private_tender")[];
+                /** @description Filter: customer_id eq */
+                customer_id?: string[];
+                /** @description Filter: customer_id ne */
+                customer_id__ne?: string[];
+                /** @description Filter: opportunity_id eq */
+                opportunity_id?: string[];
+                /** @description Filter: opportunity_id isnull */
+                opportunity_id__isnull?: boolean;
+                /** @description Filter: opportunity_id ne */
+                opportunity_id__ne?: string[];
+                /** @description Filter: owner_user_id eq */
+                owner_user_id?: string[];
+                /** @description Filter: owner_user_id ne */
+                owner_user_id__ne?: string[];
+                /** @description Filter: submission_due_at eq */
+                submission_due_at?: string[];
+                /** @description Filter: submission_due_at gt */
+                submission_due_at__gt?: string;
+                /** @description Filter: submission_due_at gte */
+                submission_due_at__gte?: string;
+                /** @description Filter: submission_due_at lt */
+                submission_due_at__lt?: string;
+                /** @description Filter: submission_due_at lte */
+                submission_due_at__lte?: string;
+                /** @description Filter: submission_due_at ne */
+                submission_due_at__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_TenderListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_create_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_get_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_delete_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_update_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_submit_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderSubmit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_award_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderAward"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_lose_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderOutcome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_decline_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderDecline"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_cancel_tender: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TenderOutcome"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TenderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_list_deadlines: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: due_at */
+                sort?: string;
+                /** @description Filter: due_at eq */
+                due_at?: string[];
+                /** @description Filter: due_at gt */
+                due_at__gt?: string;
+                /** @description Filter: due_at gte */
+                due_at__gte?: string;
+                /** @description Filter: due_at lt */
+                due_at__lt?: string;
+                /** @description Filter: due_at lte */
+                due_at__lte?: string;
+                /** @description Filter: due_at ne */
+                due_at__ne?: string[];
+                /** @description Filter: kind eq */
+                kind?: ("site_visit" | "clarifications" | "submission" | "bid_opening" | "other")[];
+                /** @description Filter: kind ne */
+                kind__ne?: ("site_visit" | "clarifications" | "submission" | "bid_opening" | "other")[];
+                /** @description Filter: tender_id eq */
+                tender_id?: string[];
+                /** @description Filter: tender_id ne */
+                tender_id__ne?: string[];
+                /** @description Filter: status eq */
+                status?: ("open" | "submitted" | "awarded" | "lost" | "declined" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("open" | "submitted" | "awarded" | "lost" | "declined" | "cancelled")[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_UpcomingDeadline_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_create_deadline: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeadlineCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeadlineRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_delete_deadline: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+                deadline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    tenders_update_deadline: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                tender_id: string;
+                deadline_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeadlineUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DeadlineRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

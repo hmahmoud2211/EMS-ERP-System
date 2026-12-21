@@ -77,6 +77,16 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/crm/activities/${ID}$`),
     route: (activityId) => ({ pathname: ROUTES.crmActivity, params: { activityId } }),
   },
+  // A quotation or a tender somebody was put in charge of, or was asked to approve, a reminder of
+  // a tender's deadline, and what a search found.
+  {
+    pattern: new RegExp(`^/sales/quotations/${ID}$`),
+    route: (quotationId) => ({ pathname: ROUTES.quotation, params: { quotationId } }),
+  },
+  {
+    pattern: new RegExp(`^/tenders/${ID}$`),
+    route: (tenderId) => ({ pathname: ROUTES.tender, params: { tenderId } }),
+  },
   // A day of one's own that was closed without a check-out.
   { pattern: /^\/attendance$/, route: () => ROUTES.attendance },
   { pattern: /^\/calendar$/, route: () => ROUTES.calendar },

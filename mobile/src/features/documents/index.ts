@@ -10,5 +10,6 @@ export { LinkDocumentScreen } from './screens/LinkDocumentScreen';
 export { NewVersionScreen } from './screens/NewVersionScreen';
 export { RecordDocuments, type RecordDocumentsProps } from './components/RecordDocuments';
 export type { LinkedRecord } from './hooks/useRecordDocuments';
+export { useRecordLinks } from './hooks/useRecordLinks';
 export { RetentionPoliciesScreen } from './screens/RetentionPoliciesScreen';
 export { RetentionPolicyFormScreen } from './screens/RetentionPolicyFormScreen';

@@ -1,0 +1,107 @@
+{
+  "title": "Tenders",
+  "one": "Tender",
+  "new": "New tender",
+  "edit": "Change the tender",
+  "deleteMessage": "It was never handed in and has no documents, so nothing of it is kept.",
+  "list": {
+    "search": "Search by number, title, or the issuer's reference",
+    "empty": "No tenders yet",
+    "show": "Show",
+    "mine": "Mine",
+    "closed": "Lost, not bid for, or called off",
+    "soonest": "Deadline, soonest first",
+    "due": "Due {{time}}"
+  },
+  "kinds": {
+    "rfq": "Request for quotation",
+    "rfp": "Request for proposal",
+    "public_tender": "Public tender",
+    "private_tender": "Private tender"
+  },
+  "deadlines": {
+    "upcoming": "Upcoming deadlines",
+    "none": "No deadlines ahead",
+    "title": "Deadlines",
+    "new": "New deadline",
+    "edit": "Change the deadline",
+    "deleteMessage": "The tender is no longer held to it.",
+    "kinds": {
+      "site_visit": "Site visit",
+      "clarifications": "Questions to the issuer",
+      "submission": "Submission",
+      "bid_opening": "Bid opening",
+      "other": "Other"
+    },
+    "fields": {
+      "kind": "What it is",
+      "title": "Name",
+      "date": "Day",
+      "time": "Time",
+      "reminder": "Remind me"
+    }
+  },
+  "offers": {
+    "title": "Offers",
+    "about": "What the tender is handed in with. Submitting it checks that each offer it asks for is chosen, and that the quotation is approved.",
+    "technical": "Technical offer",
+    "commercial": "Commercial offer",
+    "missing": "Not chosen yet",
+    "none": "None",
+    "handedIn": "Revision {{no}} handed in",
+    "choose": "Choose the offers"
+  },
+  "actions": {
+    "edit": "Change the tender",
+    "submit": "Record as handed in",
+    "award": "Record as won",
+    "lose": "Record as lost",
+    "decline": "Record as not bid for",
+    "cancel": "Record as called off"
+  },
+  "submit": {
+    "title": "Handed in?",
+    "message": "Record that the tender was handed in to its issuer, with its offers as they are now. Its terms can't be changed after this."
+  },
+  "done": {
+    "submitted": "Recorded as handed in",
+    "awarded": "Recorded as won",
+    "lost": "Recorded as lost",
+    "declined": "Recorded as not bid for",
+    "cancelled": "Recorded as called off"
+  },
+  "fields": {
+    "kind": "Kind",
+    "title": "Title",
+    "number": "Number",
+    "reference": "Issuer's reference",
+    "referenceHelper": "The number the issuer gave it, as on their documents.",
+    "customer": "Issuer",
+    "opportunity": "Opportunity",
+    "owner": "In charge",
+    "ownerHelper": "Told of it, and reminded of its deadlines.",
+    "submissionDue": "Submission deadline",
+    "dueDate": "Day it is due",
+    "dueTime": "Time it is due",
+    "reminder": "Remind me",
+    "needsTechnical": "Asks for a technical offer",
+    "needsCommercial": "Asks for a commercial offer",
+    "currency": "Currency",
+    "estimatedValue": "Estimated value",
+    "description": "Description",
+    "submittedAt": "Handed in",
+    "outcomeOn": "On",
+    "awardedValue": "Won for",
+    "awardedValueIn": "Won for, in {{currency}}",
+    "outcomeNote": "Note",
+    "declineReason": "Why it wasn't bid for"
+  },
+  "form": {
+    "submission": "Submission",
+    "value": "Value"
+  },
+  "validation": {
+    "amount": "Enter an amount, with up to 4 decimal places",
+    "anOffer": "It asks for one offer at least"
+  }
+}

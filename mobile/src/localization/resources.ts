@@ -18,6 +18,7 @@ import arSales from './locales/ar/sales.json';
 import arSearch from './locales/ar/search.json';
 import arSettings from './locales/ar/settings.json';
 import arSync from './locales/ar/sync.json';
+import arTenders from './locales/ar/tenders.json';
 import arTimesheets from './locales/ar/timesheets.json';
 import arUsers from './locales/ar/users.json';
 import arWorkflows from './locales/ar/workflows.json';
@@ -41,6 +42,7 @@ import enSales from './locales/en/sales.json';
 import enSearch from './locales/en/search.json';
 import enSettings from './locales/en/settings.json';
 import enSync from './locales/en/sync.json';
+import enTenders from './locales/en/tenders.json';
 import enTimesheets from './locales/en/timesheets.json';
 import enUsers from './locales/en/users.json';
 import enWorkflows from './locales/en/workflows.json';
@@ -76,6 +78,7 @@ export const resources = {
       search: enSearch,
       settings: enSettings,
       sync: enSync,
+      tenders: enTenders,
       timesheets: enTimesheets,
       users: enUsers,
       workflows: enWorkflows,
@@ -103,6 +106,7 @@ export const resources = {
       search: arSearch,
       settings: arSettings,
       sync: arSync,
+      tenders: arTenders,
       timesheets: arTimesheets,
       users: arUsers,
       workflows: arWorkflows,
