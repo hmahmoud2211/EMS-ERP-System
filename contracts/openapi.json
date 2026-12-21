@@ -78883,7 +78883,7 @@
           "tenders"
         ],
         "summary": "Tenders List Deadlines",
-        "description": "Of the tenders the caller sees, the soonest first: `filter[due_at][gte]` for those to\ncome.",
+        "description": "Of the tenders the caller sees, the soonest first: `due_at__gte` for those to\ncome.",
         "operationId": "tenders_list_deadlines",
         "parameters": [
           {

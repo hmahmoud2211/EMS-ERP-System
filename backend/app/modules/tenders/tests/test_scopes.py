@@ -2,7 +2,6 @@
 
 import httpx
 
-from app.modules.documents.models import DocumentLink
 from app.modules.sales.tests.support import reach_of
 from app.modules.tenders.models import TENDER
 from app.modules.tenders.permissions import CREATE, DOCUMENTS_MANAGE, UPDATE, VIEW
@@ -46,5 +45,4 @@ async def test_documents_are_linked_where_documents_manage_reaches(
         body = {"document_id": str(document_id), "record_type": TENDER, "record_id": str(tender_id)}
         response = await client.post(LINKS, json=body, headers=caller.headers)
         assert response.status_code == expected, response.text
-    links = await tendering.office.all(DocumentLink, DocumentLink.record_type == TENDER)
-    assert [link.record_id for link in links] == [mine]
+    assert await tendering.library.linked(TENDER) == [mine]

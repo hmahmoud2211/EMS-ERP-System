@@ -7467,7 +7467,7 @@ export interface paths {
         };
         /**
          * Tenders List Deadlines
-         * @description Of the tenders the caller sees, the soonest first: `filter[due_at][gte]` for those to
+         * @description Of the tenders the caller sees, the soonest first: `due_at__gte` for those to
          *     come.
          */
         get: operations["tenders_list_deadlines"];

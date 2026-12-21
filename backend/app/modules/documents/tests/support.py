@@ -26,6 +26,7 @@ from app.modules.documents.models import (
     Document,
     DocumentCategory,
     DocumentFolder,
+    DocumentLink,
     DocumentVersion,
     RetentionPolicy,
 )
@@ -206,6 +207,33 @@ class Library:
             .execution_options(populate_existing=True)
         )
         return (await self.session.execute(statement)).scalar_one()
+
+    async def link(
+        self, document_id: uuid.UUID, record_type: str, record_id: uuid.UUID
+    ) -> uuid.UUID:
+        """The document linked to another module's record, as its API would leave it."""
+        link = DocumentLink(
+            id=uuid.uuid7(),
+            organization_id=self.organization_id,
+            document_id=document_id,
+            record_type=record_type,
+            record_id=record_id,
+        )
+        self.session.add(link)
+        await self.session.commit()
+        return link.id
+
+    async def linked(self, record_type: str) -> list[uuid.UUID]:
+        """The records of the type that documents are linked to, the earliest link first."""
+        statement = (
+            select(DocumentLink.record_id)
+            .where(
+                DocumentLink.organization_id == self.organization_id,
+                DocumentLink.record_type == record_type,
+            )
+            .order_by(DocumentLink.id)
+        )
+        return list((await self.session.execute(statement)).scalars())
 
     async def exists(self, document_id: uuid.UUID) -> bool:
         statement = select(select(Document.id).where(Document.id == document_id).exists())

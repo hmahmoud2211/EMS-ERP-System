@@ -15,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.approvals.tests.support import Person
 from app.modules.crm.tests.support import SalesOffice
-from app.modules.documents.models import DocumentLink
 from app.modules.documents.tests.support import Library
 from app.modules.sales.tests.support import MODULES as SALES_MODULES
 from app.modules.sales.tests.support import Quoting
@@ -126,12 +125,7 @@ class Tendering:
     async def link(self, tender_id: uuid.UUID, owner: Person) -> uuid.UUID:
         """A document of the library, linked to the tender."""
         document_id = await self.library.document(owner, title="Synthetic technical offer")
-        link = DocumentLink(
-            **self.office.ids(), document_id=document_id, record_type=TENDER, record_id=tender_id
-        )
-        self.session.add(link)
-        await self.session.commit()
-        return link.id
+        return await self.library.link(document_id, TENDER, tender_id)
 
     async def reload(self, tender_id: uuid.UUID) -> Tender:
         statement = (
