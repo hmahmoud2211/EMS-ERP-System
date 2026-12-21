@@ -13,12 +13,10 @@ from dataclasses import dataclass
 from decimal import ROUND_HALF_UP, Decimal
 from typing import Final
 
+from app.shared.services.rounding import rounded
+
 HUNDRED: Final = Decimal(100)
 _PERCENT_PLACES: Final = Decimal("0.01")
-
-
-def rounded(value: Decimal, minor_units: int) -> Decimal:
-    return value.quantize(Decimal(1).scaleb(-minor_units), rounding=ROUND_HALF_UP)
 
 
 @dataclass(frozen=True, slots=True)

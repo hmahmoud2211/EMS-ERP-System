@@ -4,7 +4,8 @@ from decimal import Decimal
 
 import pytest
 
-from app.modules.sales.services.totals import LineFigures, Terms, line_figures, rounded, totals
+from app.modules.sales.services.totals import LineFigures, Terms, line_figures, totals
+from app.shared.services.rounding import rounded
 
 NO_TERMS = Terms(None, None, None)
 

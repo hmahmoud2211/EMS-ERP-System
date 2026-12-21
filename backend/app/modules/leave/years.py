@@ -1,19 +1,22 @@
 """Leave years, and months of service (D-107): plain arithmetic over dates."""
 
-from calendar import monthrange
 from dataclasses import dataclass
 from datetime import date, timedelta
 from typing import Final
 
-MONTHS: Final = 12
+from app.shared.services.dates import MONTHS, add_months
+
+__all__ = [
+    "MONTHS",
+    "ONE_DAY",
+    "LeaveYear",
+    "add_months",
+    "months_served",
+    "year_of",
+    "years_between",
+]
+
 ONE_DAY: Final = timedelta(days=1)
-
-
-def add_months(on: date, months: int) -> date:
-    """The same day of another month, or its last one where it is shorter."""
-    index = on.year * MONTHS + on.month - 1 + months
-    year, month = index // MONTHS, index % MONTHS + 1
-    return date(year, month, min(on.day, monthrange(year, month)[1]))
 
 
 def months_served(joined_on: date, on: date) -> int:
