@@ -79,7 +79,8 @@ class Quotation(
         ),
         UniqueConstraint("organization_id", "number"),
         UniqueConstraint("organization_id", "id"),
-        Index(None, "organization_id", "customer_id"),
+        # A tender's commercial offer refers to it with the customer, so it is the issuer's.
+        UniqueConstraint("organization_id", "customer_id", "id"),
         Index(None, "organization_id", "customer_id", "opportunity_id"),
         Index(None, "organization_id", "owner_user_id", "status"),
         search_index(),

@@ -1,0 +1,38 @@
+{
+  "permissions": {
+    "tenders": {
+      "view": "View tenders",
+      "create": "Open tenders",
+      "update": "Change tenders and their deadlines and offers, decline them, and write down their cancellation",
+      "delete": "Delete open tenders entered by mistake",
+      "submit": "Hand tenders in, and write down whether they were won",
+      "documents": {
+        "manage": "Link documents to tenders and take them off"
+      }
+    }
+  },
+  "errors": {
+    "tenders": {
+      "tender_closed": "This tender was handed in or has come to an end, so it no longer changes.",
+      "offer_missing": "Add the offers this tender asks for first.",
+      "offer_unapproved": "The quotation needs to be approved before the tender is handed in.",
+      "deadline_passed": "The submission deadline had passed.",
+      "tender_kept": "This tender is kept: it was handed in, or it has documents.",
+      "deadline_required": "The submission deadline stays with the tender. Move it instead."
+    }
+  },
+  "notifications": {
+    "tenders": {
+      "tender_assigned": {
+        "title": "New tender",
+        "body": "This tender is yours from now on: {name}.",
+        "preview": "You have a new tender"
+      },
+      "deadline_due": {
+        "title": "Tender deadline",
+        "body": "A deadline is coming up: {name}.",
+        "preview": "One of your tenders has a deadline coming up"
+      }
+    }
+  }
+}
