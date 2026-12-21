@@ -75,6 +75,17 @@ describe('links from the API', () => {
     }
   });
 
+  it('opens the quotation or the tender that somebody is told about or found', () => {
+    expect(appLinkRoute(`/sales/quotations/${ID}`)).toEqual({
+      pathname: '/sales/[quotationId]',
+      params: { quotationId: ID },
+    });
+    expect(appLinkRoute(`/tenders/${ID}`)).toEqual({
+      pathname: '/tenders/[tenderId]',
+      params: { tenderId: ID },
+    });
+  });
+
   it.each([
     null,
     undefined,
@@ -94,6 +105,10 @@ describe('links from the API', () => {
     `/timesheets/activities/${ID}`,
     '/crm/pipeline',
     `/crm/opportunities/${ID}/move`,
+    `/sales/${ID}`,
+    `/sales/quotations/${ID}/revisions`,
+    '/tenders/deadlines',
+    `/tenders/${ID}/offers`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });
