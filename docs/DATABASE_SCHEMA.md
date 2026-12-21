@@ -1920,9 +1920,11 @@ erDiagram
   customers }o--o| customer_segments : "kind of"
   opportunities }o--o| lost_reasons : "lost for"
   opportunities ||--o{ quotations : quoted_by
-  tenders ||--o{ tender_documents : includes
-  tenders }o--o| opportunities : "tracks"
-  tenders ||--o{ quotations : "technical and commercial offers"
+  customers ||--o{ tenders : issues
+  tenders }o--o| opportunities : "part of"
+  tenders |o--o| quotations : "commercial offer"
+  tenders |o--o| document_links : "technical offer"
+  tenders ||--|{ tender_deadlines : "held to"
   customers ||--o{ quotations : "quoted to"
   quotations ||--|{ quotation_revisions : "revised as"
   quotation_revisions ||--o{ quotation_sections : "bill of quantities"
@@ -1938,6 +1940,7 @@ erDiagram
 |---|---|
 | `customers`, `leads`, `pipeline_stages`, `opportunities`, `crm_activities`, and their lists | **As built** below (P4-01, P4-02) |
 | `quotations`, `quotation_revisions`, `quotation_sections`, `quotation_lines` | **As built** below (P4-05). A revision changes no more once it went for approval, unless it is returned |
+| `tenders`, `tender_deadlines` | **As built** below (P4-08). The tender's documents are library documents linked to it (`document_links`, D-125), so there is no `tender_documents` table |
 | `contracts` | Created through the approved conversion workflow (Workflow A). Value, retention %, advance payment, warranty period, status. |
 | `variation_orders` | Workflow G. Approved variations create a contract amendment and adjust the budget and milestones. |
 | `payment_milestones` | Percentage or amount, due trigger, invoice link |
@@ -1975,6 +1978,15 @@ Costs (`unit_cost`, `cost_amount`, `cost_total`) leave the API only with `sales.
 | `quotation_pdfs` | `revision_id`, `language` (`en` or `ar`), `file_id` | One for each revision and language, and one for each file. The revision and the file are the organization's (composite foreign keys). Deleted with the revision; its file can't be deleted while it is kept |
 
 The file is in `stored_files`, the revision's own (entity type `sales.quotation_revision`, purpose `sales.quotation_pdf`). A preview before approval is a file of nobody's, so only whoever asked for it reads it, and the cleanup job deletes it within a day.
+
+**Tenders as built (P4-08, D-129; migration `ee84ac88b08e`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `tenders` | `number`, `kind`, `title`, `customer_id`, `opportunity_id`, `owner_user_id`, `reference`, `description`, `currency_code`, `estimated_value numeric(19,4)`, `submission_due_at`, `needs_technical_offer`, `needs_commercial_offer`, `quotation_id`, `technical_link_id`, `status`, `submitted_at`, `submitted_revision_no`, `outcome_on`, `outcome_note`, `awarded_value numeric(19,4)`, `search_text`, `version` | Number unique in the organization. The opportunity and the quotation are the customer's (composite foreign keys to `opportunities` and `quotations (organization_id, customer_id, id)`). A quotation is the offer of one tender at most. The technical offer is one of the organization's document links; deleting the link clears it (`ON DELETE SET NULL (technical_link_id)`). It asks for one offer at least. Values are not negative. What was handed in has its time, what came to an end has its day, and only an award has its value |
+| `tender_deadlines` | `tender_id`, `kind`, `title`, `due_at`, `remind_minutes_before` (up to four weeks), `reminded_for` | One submission deadline for each tender. `other` has a title. Deleted with the tender. A partial index on `due_at` serves the reminder job |
+
+`quotations` gained a unique constraint on `(organization_id, customer_id, id)` for the tender's foreign key. It replaces the index on `(organization_id, customer_id)`.
 
 ## 18. Projects (Phase 5)
 

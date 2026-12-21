@@ -2,6 +2,20 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-21: tenders
+
+Tenders in the API and the app, under Work (P4-08, D-129). The module is off by default until Phase 4 is signed off.
+
+- **RFQs, RFPs, and public and private tenders** from a customer, each with its owner, the issuer's reference, an estimated value, and a submission deadline. A tender may be part of one of the customer's opportunities.
+- **Deadlines:** the submission, site visits, the last day for clarifications, the opening of the bids, and others. The owner is reminded of each one ahead of time, once, and again if it moves. Every coming deadline is in one list.
+- **Offers:** the technical offer is one of the tender's documents, the commercial offer a quotation to the same customer.
+- **Handing in** needs the offers the tender asks for, an approved quotation, and the deadline not passed. The revision of the quotation handed in is kept.
+- **The outcome:** awarded for a value, lost, not bid for (with a reason), or cancelled by the issuer, on the day it happened.
+- **The documents** of the tender: the issuer's documents, clarifications, and offers, from the library.
+- **Who may do what:** the sales manager everything; a sales engineer prepares the team's tenders but doesn't hand them in; the general manager and the CEO hand them in and record the outcome.
+- **The synthetic seed** has three tenders: one being prepared with its site visit, one whose quotation waits for approval, and one handed in, waiting for the issuer.
+- A notification about a quotation now opens it in the app.
+
 ## 2026-12-20: the quotation screens
 
 Quotations in the app, under Work (P4-07, D-128). The module is off by default until Phase 4 is signed off.

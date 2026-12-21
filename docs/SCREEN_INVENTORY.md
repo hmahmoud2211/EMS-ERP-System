@@ -327,7 +327,21 @@ A quotation is shown to whoever it is of, whoever covers them, and whoever is as
 
 The Branding screen (`/admin/settings/branding`) has the logo that documents show, under "On documents" (D-128).
 
-**Phase 4 so far:** 42 new route files, for 298 in all.
+### Tenders (`tenders`, P4-08, D-129)
+
+A tender is shown to whoever it is of and whoever covers them. What one may do with it comes from the API with it.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Tenders: mine, open, submitted, awarded, and closed, the soonest submission first | `/tenders` | L | `tenders.view` |
+| Every coming deadline of the tenders one sees | `/tenders/deadlines` | L | `tenders.view` |
+| A tender: whom it is for, what may be done next, its offers, its deadlines, and its documents | `/tenders/[tenderId]` | D | `tenders.view` |
+| New tender, and its terms while it is open | `/tenders/new`, `/tenders/[tenderId]/edit` | F | `tenders.create` / `tenders.update` |
+| Its offers: the quotation and the technical document | `/tenders/[tenderId]/offers` | F | `tenders.update` |
+| A deadline, with its reminder | `/tenders/[tenderId]/deadlines/new`, `/[deadlineId]` | F | `tenders.update` |
+| Awarded, lost, not bid for, or cancelled: the day and a note, and the value of an award | `/tenders/[tenderId]/outcome?outcome=` | F | `tenders.submit` (award, loss) / `tenders.update` |
+
+**Phase 4 so far:** 51 new route files, for 307 in all.
 
 ### To Come
 
@@ -335,7 +349,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
-| 4 | `tenders` | Tenders list, detail, form, deadlines calendar, tender documents | Documents, approval | — |
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
 | 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
 | 6 | `procurement` | Purchase requests (L, D, F), RFQs, **supplier quotation comparison** (S), purchase orders, **goods receipt** (S, barcode scan), quality inspection, supplier invoices and match exceptions, suppliers, price lists | Approval (G) | — |

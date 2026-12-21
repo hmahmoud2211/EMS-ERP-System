@@ -2750,6 +2750,52 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **The logo is on the Branding screen,** under "On documents". It is uploaded for `settings.logo` like any file, then given to the branding on Save. Taking it off deletes it. Without `settings.branding.manage` it is shown, not changed.
 - **The seed** adds a request type and workflow for quotations, with the direct manager to approve, and three quotations: one in draft, one with the general manager to approve, and one approved by them, sent, and accepted, ready to become a contract (P4-09). Each is made and answered as its owner. No tax is proposed (Q-004).
 
+### D-129 · 2026-12-21 · Accepted — Tenders (P4-08)
+
+**Context.** Requirements §12 asks for RFQs, RFPs, and public and private tenders, with their deadlines and reminders, documents, technical and commercial offers, submission, and award. The module is `tenders`, after `sales` (ARCHITECTURE §7). It is off until the owner switches `module.tenders` on, as `crm` and `sales` are.
+
+**A tender**
+
+- **A tender** (`TND-{YYYY}-#####`, numbered yearly) is a customer's request for an offer: an RFQ, an RFP, a public tender, or a private one. It is from a customer the caller sees in the CRM, and may be part of one of that customer's open opportunities. It has an owner, the issuer's own reference, a description, a currency with an estimated value, and a submission deadline.
+- **It asks for a technical offer, a commercial offer, or both.** The commercial offer is a quotation to the same customer (sales). The technical offer is one of the library documents linked to the tender (D-125). Unlinking that document clears it, in the database. A quotation is the offer of one tender at most.
+- **Its lifecycle:** `open → submitted → awarded / lost`; `open → declined` (the organization doesn't bid); `open` or `submitted → cancelled` (the issuer called it off). Its terms, deadlines, and offers change while it is open (`409 tenders.tender_closed`). The owner changes at any time.
+- **Submitting** needs `tenders.submit`, the offers it asks for (`409 tenders.offer_missing`), and a quotation whose current revision is approved, sent, or accepted (`409 tenders.offer_unapproved`). The tender keeps the number of the revision handed in. `submitted_at` is now by default; it can't be in the future or after the submission deadline (`409 tenders.deadline_passed`).
+- **The outcome** has a day, today by default, never in the future nor before it was handed in, and an optional note. Award and loss need `tenders.submit`; the award records `awarded_value` and needs an `Idempotency-Key`. Declining needs a reason. Declining and cancelling need `tenders.update`.
+- **An award changes nothing else:** not the opportunity, not the quotation. A contract may be made from it in P4-09.
+- **Only an open tender without documents is deleted** (`409 tenders.tender_kept`), with its deadlines.
+
+**Deadlines and reminders**
+
+- **A tender has dates it is held to:** its submission, a site visit, the last day for clarifications, the opening of the bids, or another one, named. The submission deadline is made with the tender and moves with its `submission_due_at`, only while it is open. It is never deleted (`409 tenders.deadline_required`).
+- **Deadlines change while the tender is pending** (open or submitted): a bid opening is often set after the tender was handed in. Each change moves the tender's `version` on.
+- **Reminders:** a deadline may be reminded of up to four weeks ahead. A job runs every minute and tells the owner once for each time (`tenders.deadline_due`, high priority, no email: it would arrive late). A deadline that moves is reminded of again. The submission deadline is reminded of only while the tender is open, and nothing is reminded of once it closed.
+- **`/tender-deadlines`** lists the deadlines of every tender the caller sees, the soonest first, filtered by time, kind, tender, and the tender's status.
+
+**Access**
+
+- **A tender is its owner's.** The scopes of `tenders.view`, `tenders.create`, `tenders.update`, `tenders.delete`, and `tenders.submit` reach owners. What the caller can't see is `404`; what they see but may not change is `403`. Another owner must be somebody the caller's grant covers (`422 owner_user_id`). That person is told (`tenders.tender_assigned`).
+- **`tenders.documents.manage`** over the owner links documents and takes them off. Whoever sees the tender reads its documents, as the documents module decides (D-125).
+- **The commercial offer shows** only to whoever sees the quotation in sales.
+- **Default grants** (PERMISSIONS §6.3): the sales manager has all of them for the organization; a sales engineer prepares the team's tenders but doesn't hand them in; the general manager and the CEO see them and hand them in; the finance manager, a department manager, and the auditor see them.
+- **Tenders are in the global search** for whoever sees them (D-094).
+
+**In the app**
+
+- **Tenders are under Work,** after quotations, at `/tenders`. A tender also opens from a notification and from a search.
+- **The list** shows the soonest submission first. It filters by mine, open, submitted, awarded, and closed, and sorts by deadline, newest, number, and title. A button opens every coming deadline.
+- **A tender is one page:** whom it is for and what it is worth, what may be done next, its offers, its deadlines, and its documents. The offers screen chooses the quotation and the technical document. The outcome screen writes down an award, a loss, no bid, or a cancellation.
+- **Every action sends an `Idempotency-Key`,** as the award must.
+
+**Deviations from PERMISSIONS §4.3:** `tenders.delete` is added, for a tender opened by mistake.
+
+**The seed** adds three tenders: a public tender being prepared, with a site visit and a clarifications deadline; an RFQ whose quotation is still with its approver; and an RFP handed in with the accepted quotation, waiting for the issuer.
+
+**For the owner to confirm:**
+
+- A tender can't be handed in after its submission deadline.
+- An award doesn't move the opportunity or the quotation.
+- A sales engineer prepares tenders but doesn't hand them in; the general manager and the CEO may.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

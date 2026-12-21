@@ -149,6 +149,7 @@ Ticket lifecycle (requirements §17): `open → assigned → in_progress → wai
 | Generic approvable request | `draft → submitted → in_review → approved / rejected / returned / cancelled` (ARCHITECTURE §10) |
 | CRM opportunity | Configurable stages. Default: New Lead → Contacted → Qualified → Technical Evaluation → Quotation → Negotiation → **Won / Lost** (requirements §11). Lost requires a reason. |
 | Quotation revision | `draft → submitted → in_review → approved → sent → accepted / declined / expired`. A new revision supersedes the old one, which is kept read-only. |
+| Tender (RFQ, RFP, public or private tender) | `open → submitted → awarded / lost`; `open → declined` (no bid, with a reason); `open` or `submitted → cancelled` (by the issuer). It is handed in by its submission deadline, with the offers it asks for: a technical document and a quotation whose current revision was approved. Its deadlines are reminded of while it is pending. An award may become a contract (A6, P4-09) (D-129). |
 | Contract | `draft → in_review → approved → active → completed / terminated`. Amendments are versioned. |
 | Project | `planning → active ⇄ on_hold → completed → closed`, plus `cancelled` |
 | Purchase order | `draft → submitted → approved → sent → partially_received → received → billed → closed`, plus `cancelled` (only before any receipt) |
