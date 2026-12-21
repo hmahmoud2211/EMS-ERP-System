@@ -14,7 +14,7 @@ from decimal import Decimal
 from app.core.exceptions import FieldErrorCode
 from app.modules.contracts.exceptions import ContractError, contract_error
 from app.modules.contracts.models import Contract
-from app.modules.contracts.schemas.contracts import ContractCreate
+from app.modules.contracts.schemas.contracts import CustomerContractCreate
 from app.modules.contracts.services.access import ContractDesk
 from app.modules.contracts.services.checks import invalid
 from app.modules.sales import interface as sales
@@ -35,7 +35,7 @@ class Source:
     terms: sales.Terms | None = None
 
 
-async def source_of(desk: ContractDesk, payload: ContractCreate) -> Source:
+async def source_of(desk: ContractDesk, payload: CustomerContractCreate) -> Source:
     """`422` naming the field for one the caller doesn't see or that isn't agreed yet, and `409
     contracts.already_converted` for one that became a contract."""
     if payload.quotation_id is not None and payload.tender_id is not None:

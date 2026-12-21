@@ -19,11 +19,11 @@ from app.modules.contracts.routers.common import (
 )
 from app.modules.contracts.schemas.contracts import (
     ContractComplete,
-    ContractRead,
     ContractSign,
     ContractSubmit,
     ContractTerminate,
     ContractWithdraw,
+    CustomerContractRead,
 )
 from app.modules.contracts.services.approval import ContractApprovals
 from app.modules.contracts.services.lifecycle import ContractLifecycle
@@ -35,7 +35,7 @@ router = APIRouter(prefix=f"{ITEM}/actions", tags=TAGS)
 @router.post("/submit", name="contracts_submit_contract", **OPTIONS)
 async def submit_contract(
     contract_id: uuid.UUID, payload: ContractSubmit, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """For approval, through the organization's workflow for contracts, with its dates and
     milestones that come to its value. Neither whoever sends it nor its owner approves it
     (SoD-07)."""
@@ -46,7 +46,7 @@ async def submit_contract(
 @router.post("/withdraw", name="contracts_withdraw_contract", **OPTIONS)
 async def withdraw_contract(
     contract_id: uuid.UUID, payload: ContractWithdraw, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """Out of its approval: a draft again."""
     contract = await ContractApprovals(desk).withdraw(contract_id, payload)
     return await ContractViews(desk).read(contract)
@@ -55,7 +55,7 @@ async def withdraw_contract(
 @router.post("/sign", name="contracts_sign_contract", **OPTIONS)
 async def sign_contract(
     contract_id: uuid.UUID, payload: ContractSign, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """Signed by both sides: active."""
     contract = await ContractLifecycle(desk).sign(contract_id, payload)
     return await ContractViews(desk).read(contract)
@@ -64,7 +64,7 @@ async def sign_contract(
 @router.post("/complete", name="contracts_complete_contract", **OPTIONS)
 async def complete_contract(
     contract_id: uuid.UUID, payload: ContractComplete, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """Carried out. Its warranty ends `warranty_months` later."""
     contract = await ContractLifecycle(desk).complete(contract_id, payload)
     return await ContractViews(desk).read(contract)
@@ -73,7 +73,7 @@ async def complete_contract(
 @router.post("/terminate", name="contracts_terminate_contract", **OPTIONS)
 async def terminate_contract(
     contract_id: uuid.UUID, payload: ContractTerminate, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """Ended early, and why."""
     contract = await ContractLifecycle(desk).terminate(contract_id, payload)
     return await ContractViews(desk).read(contract)

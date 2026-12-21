@@ -12,7 +12,13 @@ from typing import ClassVar
 from pydantic import Field
 
 from app.modules.contracts.enums import ContractStatus
-from app.modules.contracts.schemas.common import Note, Percent, RemindDays, Terms, Value
+from app.modules.contracts.schemas.common import (
+    ContractNote,
+    ContractRemindDays,
+    Percent,
+    Terms,
+    Value,
+)
 from app.modules.contracts.schemas.guarantees import GuaranteeRead
 from app.modules.contracts.schemas.milestones import MilestoneRead
 from app.modules.contracts.schemas.variations import AmendmentRead
@@ -31,10 +37,10 @@ class _Terms(RequestSchema):
         default=None, description="Held back from each invoice until the warranty ends"
     )
     warranty_months: int | None = Field(default=None, ge=0, le=120, description="From completion")
-    warranty_remind_days_before: RemindDays | None = None
+    warranty_remind_days_before: ContractRemindDays | None = None
 
 
-class ContractCreate(_Terms):
+class CustomerContractCreate(_Terms):
     """Converts an accepted quotation, or an awarded tender, once: one of the two (`422` naming
     `tender_id` for both). The customer,
     the opportunity, the owner, the currency, the value before tax, the tax percentage, the
@@ -48,7 +54,7 @@ class ContractCreate(_Terms):
     )
 
 
-class ContractUpdate(_Terms, UpdateSchema):
+class CustomerContractUpdate(_Terms, UpdateSchema):
     """The owner at any time; the rest while it is a draft or returned
     (`409 contracts.contract_locked`)."""
 
@@ -76,7 +82,7 @@ class ContractSubmit(ActionRequest):
 
 
 class ContractWithdraw(ActionRequest):
-    comment: Note | None = None
+    comment: ContractNote | None = None
 
 
 class ContractSign(ActionRequest):
@@ -93,10 +99,10 @@ class ContractComplete(ActionRequest):
 
 class ContractTerminate(ActionRequest):
     terminated_on: Day | None = Field(default=None, description="By default today")
-    reason: Note
+    reason: ContractNote
 
 
-class ContractListItem(ResponseSchema):
+class CustomerContractListItem(ResponseSchema):
     id: uuid.UUID
     number: str
     title: str
@@ -120,7 +126,7 @@ class SourceSummary(ResponseSchema):
     tender_id: uuid.UUID | None
 
 
-class ContractRead(ContractListItem):
+class CustomerContractRead(CustomerContractListItem):
     source: SourceSummary
     currency_code: str
     tax_percent: PlainDecimal | None

@@ -10,7 +10,7 @@ from app.modules.contracts import permissions
 from app.modules.contracts.enums import UNAPPROVED, ContractStatus
 from app.modules.contracts.exceptions import ContractError, contract_error
 from app.modules.contracts.models import CONTRACT, Contract
-from app.modules.contracts.schemas.contracts import ContractCreate, ContractUpdate
+from app.modules.contracts.schemas.contracts import CustomerContractCreate, CustomerContractUpdate
 from app.modules.contracts.services.access import ContractDesk
 from app.modules.contracts.services.checks import check_editable, invalid
 from app.modules.contracts.services.numbers import next_number
@@ -37,7 +37,7 @@ class ContractService:
         self.session = desk.session
         self.organization_id = desk.organization_id
 
-    async def create(self, payload: ContractCreate) -> Contract:
+    async def create(self, payload: CustomerContractCreate) -> Contract:
         desk = self.desk
         source = await source_of(desk, payload)
         owner = payload.owner_user_id or source.owner_user_id
@@ -69,7 +69,7 @@ class ContractService:
         await tell_owner(desk, contract)
         return await self._committed(contract)
 
-    async def update(self, contract_id: uuid.UUID, payload: ContractUpdate) -> Contract:
+    async def update(self, contract_id: uuid.UUID, payload: CustomerContractUpdate) -> Contract:
         desk = self.desk
         contract = await desk.to_change(contract_id, permissions.UPDATE, payload.version)
         changes = payload.changes()

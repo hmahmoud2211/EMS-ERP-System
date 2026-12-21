@@ -18,7 +18,11 @@ from app.cli.seed.seeding import Seeding
 from app.modules.contracts import permissions
 from app.modules.contracts.enums import GuaranteeKind
 from app.modules.contracts.models import CONTRACT, Contract
-from app.modules.contracts.schemas.contracts import ContractCreate, ContractSign, ContractSubmit
+from app.modules.contracts.schemas.contracts import (
+    ContractSign,
+    ContractSubmit,
+    CustomerContractCreate,
+)
 from app.modules.contracts.schemas.guarantees import GuaranteeCreate
 from app.modules.contracts.schemas.milestones import MilestoneCreate
 from app.modules.contracts.schemas.variations import VariationCreate
@@ -58,7 +62,7 @@ async def _contract(seeding: Seeding, title: str, owner: str) -> Contract:
     )
     quotation_id = (await seeding.session.execute(quotation)).scalar_one()
     contract = await ContractService(desk).create(
-        ContractCreate(
+        CustomerContractCreate(
             quotation_id=quotation_id,
             starts_on=today(),
             ends_on=today() + timedelta(days=120),

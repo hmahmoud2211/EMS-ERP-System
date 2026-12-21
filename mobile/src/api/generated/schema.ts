@@ -10021,35 +10021,70 @@ export interface components {
             /** Completed On */
             completed_on?: string | null;
         };
+        /** ContractCreate */
+        ContractCreate: {
+            /**
+             * Employment Type Id
+             * Format: uuid
+             */
+            employment_type_id: string;
+            /**
+             * Reference
+             * @description The number on the paper, if it has one
+             */
+            reference?: string | null;
+            /**
+             * Ends On
+             * @description The last day as agreed. Null: open-ended
+             */
+            ends_on?: string | null;
+            /** Probation Ends On */
+            probation_ends_on?: string | null;
+            /** Notice Days */
+            notice_days?: number | null;
+            /**
+             * Remind Days Before
+             * @description How many days before it ends a reminder goes out
+             * @default 30
+             */
+            remind_days_before: number;
+            /**
+             * File Ids
+             * @description Every file it has: the caller's uploads for `employees.paper`, and those it already has that stay. It gives up the others
+             */
+            file_ids?: string[];
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ended On
+             * @description The last day it was in force, where it ended before `ends_on`
+             */
+            ended_on?: string | null;
+        };
         /**
          * ContractList
          * @description Every contract of the employee, the latest first.
          */
         ContractList: {
             /** Items */
-            items: components["schemas"]["app__modules__employees__schemas__contracts__ContractRead"][];
+            items: components["schemas"]["ContractRead"][];
         };
-        /** ContractListItem */
-        ContractListItem: {
+        ContractNote: string;
+        /** ContractRead */
+        ContractRead: {
             /**
              * Id
              * Format: uuid
              */
             id: string;
-            /** Number */
-            number: string;
-            /** Title */
-            title: string;
-            status: components["schemas"]["ContractStatus"];
-            customer: components["schemas"]["CustomerSummary"];
-            opportunity: components["schemas"]["OpportunitySummary"] | null;
-            owner: components["schemas"]["UserSummary"] | null;
-            /** @description Before tax */
-            value: components["schemas"]["Money"];
-            /** Starts On */
-            starts_on: string | null;
-            /** Ends On */
-            ends_on: string | null;
+            /**
+             * Employee Id
+             * Format: uuid
+             */
+            employee_id: string;
             /** Version */
             version: number;
             /**
@@ -10062,7 +10097,32 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+            employment_type: components["schemas"]["EmploymentTypeSummary"];
+            /** Reference */
+            reference: string | null;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /** Ends On */
+            ends_on: string | null;
+            /** Ended On */
+            ended_on: string | null;
+            /** Probation Ends On */
+            probation_ends_on: string | null;
+            /** Notice Days */
+            notice_days: number | null;
+            /**
+             * Remind Days Before
+             * @description How many days before the agreed end, and before the end of the probation, HR is reminded
+             */
+            remind_days_before: number;
+            /** Files */
+            files: components["schemas"]["FileRead"][];
         };
+        /** @description Days before */
+        ContractRemindDays: number;
         /**
          * ContractSign
          * @description By default today; not in the future, nor before its approval.
@@ -10107,7 +10167,39 @@ export interface components {
              * @description By default today
              */
             terminated_on?: string | null;
-            reason: components["schemas"]["app__modules__contracts__schemas__common__Note"];
+            reason: components["schemas"]["ContractNote"];
+        };
+        /** ContractUpdate */
+        ContractUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Employment Type Id */
+            employment_type_id?: string | null;
+            /** Reference */
+            reference?: string | null;
+            /** Starts On */
+            starts_on?: string | null;
+            /**
+             * Ends On
+             * @description The last day as agreed. Null: open-ended
+             */
+            ends_on?: string | null;
+            /**
+             * Ended On
+             * @description The last day it was in force, where it ended before `ends_on`
+             */
+            ended_on?: string | null;
+            /** Probation Ends On */
+            probation_ends_on?: string | null;
+            /** Notice Days */
+            notice_days?: number | null;
+            /** Remind Days Before */
+            remind_days_before?: number | null;
+            /** File Ids */
+            file_ids?: string[] | null;
         };
         /** ContractWithdraw */
         ContractWithdraw: {
@@ -10116,7 +10208,7 @@ export interface components {
              * @description The version the client last read (D-030)
              */
             version: number;
-            comment?: components["schemas"]["app__modules__contracts__schemas__common__Note"] | null;
+            comment?: components["schemas"]["ContractNote"] | null;
         };
         /** CorrectedStay */
         CorrectedStay: {
@@ -10329,6 +10421,206 @@ export interface components {
             debit: string;
             /** Credit */
             credit: string;
+        };
+        /**
+         * CustomerContractCreate
+         * @description Converts an accepted quotation, or an awarded tender, once: one of the two (`422` naming
+         *     `tender_id` for both). The customer,
+         *     the opportunity, the owner, the currency, the value before tax, the tax percentage, the
+         *     expected cost, and the payment terms are copied from it.
+         */
+        CustomerContractCreate: {
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /** @description Of the value */
+            advance_percent?: components["schemas"]["Percent"] | null;
+            /** @description Held back from each invoice until the warranty ends */
+            retention_percent?: components["schemas"]["Percent"] | null;
+            /**
+             * Warranty Months
+             * @description From completion
+             */
+            warranty_months?: number | null;
+            warranty_remind_days_before?: components["schemas"]["ContractRemindDays"] | null;
+            /**
+             * Quotation Id
+             * @description Its revision was accepted
+             */
+            quotation_id?: string | null;
+            /**
+             * Tender Id
+             * @description It was awarded
+             */
+            tender_id?: string | null;
+            /**
+             * Title
+             * @description By default the source's
+             */
+            title?: string | null;
+            /**
+             * Owner User Id
+             * @description By default the source's owner
+             */
+            owner_user_id?: string | null;
+        };
+        /** CustomerContractListItem */
+        CustomerContractListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["ContractStatus"];
+            customer: components["schemas"]["CustomerSummary"];
+            opportunity: components["schemas"]["OpportunitySummary"] | null;
+            owner: components["schemas"]["UserSummary"] | null;
+            /** @description Before tax */
+            value: components["schemas"]["Money"];
+            /** Starts On */
+            starts_on: string | null;
+            /** Ends On */
+            ends_on: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** CustomerContractRead */
+        CustomerContractRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["ContractStatus"];
+            customer: components["schemas"]["CustomerSummary"];
+            opportunity: components["schemas"]["OpportunitySummary"] | null;
+            owner: components["schemas"]["UserSummary"] | null;
+            /** @description Before tax */
+            value: components["schemas"]["Money"];
+            /** Starts On */
+            starts_on: string | null;
+            /** Ends On */
+            ends_on: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            source: components["schemas"]["SourceSummary"];
+            /** Currency Code */
+            currency_code: string;
+            /** Tax Percent */
+            tax_percent: string | null;
+            /** Payment Terms */
+            payment_terms: string | null;
+            /** Advance Percent */
+            advance_percent: string;
+            advance: components["schemas"]["Money"];
+            /** Retention Percent */
+            retention_percent: string;
+            retention: components["schemas"]["Money"];
+            /** Warranty Months */
+            warranty_months: number;
+            /** Warranty Remind Days Before */
+            warranty_remind_days_before: number | null;
+            /** Warranty Ends On */
+            warranty_ends_on: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Signed On */
+            signed_on: string | null;
+            /** Completed On */
+            completed_on: string | null;
+            /** Terminated On */
+            terminated_on: string | null;
+            /** Termination Reason */
+            termination_reason: string | null;
+            /** Milestones */
+            milestones: components["schemas"]["MilestoneRead"][];
+            /** @description Equal to the value before approval */
+            milestones_total: components["schemas"]["Money"];
+            /** Guarantees */
+            guarantees: components["schemas"]["GuaranteeRead"][];
+            /** Amendments */
+            amendments: components["schemas"]["AmendmentRead"][];
+            /** Expected Cost */
+            expected_cost?: string | null;
+            /**
+             * Margin
+             * @description The value less the cost
+             */
+            margin?: string | null;
+            /** Margin Percent */
+            margin_percent?: string | null;
+            /** Can Update */
+            can_update: boolean;
+            /** Can Delete */
+            can_delete: boolean;
+            /** Can Manage Variations */
+            can_manage_variations: boolean;
+            /** Can Answer Variations */
+            can_answer_variations: boolean;
+            /** Can See Financials */
+            can_see_financials: boolean;
+        };
+        /**
+         * CustomerContractUpdate
+         * @description The owner at any time; the rest while it is a draft or returned
+         *     (`409 contracts.contract_locked`).
+         */
+        CustomerContractUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Starts On */
+            starts_on?: string | null;
+            /** Ends On */
+            ends_on?: string | null;
+            /** @description Of the value */
+            advance_percent?: components["schemas"]["Percent"] | null;
+            /** @description Held back from each invoice until the warranty ends */
+            retention_percent?: components["schemas"]["Percent"] | null;
+            /**
+             * Warranty Months
+             * @description From completion
+             */
+            warranty_months?: number | null;
+            warranty_remind_days_before?: components["schemas"]["ContractRemindDays"] | null;
+            /** Title */
+            title?: string | null;
+            /** Owner User Id */
+            owner_user_id?: string | null;
+            /** @description Before tax */
+            value?: components["schemas"]["Value"] | null;
+            payment_terms?: components["schemas"]["Terms"] | null;
         };
         /**
          * CustomerCreate
@@ -10940,7 +11232,7 @@ export interface components {
             /** Expires On */
             expires_on?: string | null;
             /** @default 30 */
-            remind_days_before: components["schemas"]["app__modules__documents__schemas__documents__RemindDays"];
+            remind_days_before: components["schemas"]["RemindDays"];
             link?: components["schemas"]["LinkTo"] | null;
         };
         /** DocumentDownloadRead */
@@ -11194,7 +11486,7 @@ export interface components {
             tags?: components["schemas"]["Tags"] | null;
             /** Expires On */
             expires_on?: string | null;
-            remind_days_before?: components["schemas"]["app__modules__documents__schemas__documents__RemindDays"] | null;
+            remind_days_before?: components["schemas"]["RemindDays"] | null;
             /** Owner User Id */
             owner_user_id?: string | null;
         };
@@ -11205,7 +11497,7 @@ export interface components {
              * @description The version the client last read (D-030)
              */
             version: number;
-            comment?: components["schemas"]["app__modules__documents__schemas__documents__Note"] | null;
+            comment?: components["schemas"]["Note"] | null;
         };
         /** DownloadUrlRead */
         DownloadUrlRead: {
@@ -12821,8 +13113,8 @@ export interface components {
              */
             expires_on?: string | null;
             /** @description Needs `expires_on` */
-            remind_days_before?: components["schemas"]["app__modules__contracts__schemas__common__RemindDays"] | null;
-            note?: components["schemas"]["app__modules__contracts__schemas__common__Note"] | null;
+            remind_days_before?: components["schemas"]["ContractRemindDays"] | null;
+            note?: components["schemas"]["ContractNote"] | null;
         };
         /**
          * GuaranteeKind
@@ -12899,8 +13191,8 @@ export interface components {
             issued_on?: string | null;
             /** Expires On */
             expires_on?: string | null;
-            remind_days_before?: components["schemas"]["app__modules__contracts__schemas__common__RemindDays"] | null;
-            note?: components["schemas"]["app__modules__contracts__schemas__common__Note"] | null;
+            remind_days_before?: components["schemas"]["ContractRemindDays"] | null;
+            note?: components["schemas"]["ContractNote"] | null;
         };
         /**
          * HandOverRequest
@@ -14753,16 +15045,16 @@ export interface components {
             items: components["schemas"]["CategoryRead"][];
             page: components["schemas"]["PageInfo"];
         };
-        /** ListResponse[ContractListItem] */
-        ListResponse_ContractListItem_: {
-            /** Items */
-            items: components["schemas"]["ContractListItem"][];
-            page: components["schemas"]["PageInfo"];
-        };
         /** ListResponse[CostCenterRead] */
         ListResponse_CostCenterRead_: {
             /** Items */
             items: components["schemas"]["CostCenterRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[CustomerContractListItem] */
+        ListResponse_CustomerContractListItem_: {
+            /** Items */
+            items: components["schemas"]["CustomerContractListItem"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[CustomerListItem] */
@@ -15471,6 +15763,7 @@ export interface components {
         "NotOf-Output": {
             not: components["schemas"]["Condition-Output"];
         };
+        Note: string;
         Notes: string;
         /** NotificationRead */
         NotificationRead: {
@@ -16147,7 +16440,7 @@ export interface components {
             /** Emergency Contacts */
             emergency_contacts: components["schemas"]["EmergencyContactRead"][];
             /** Contracts */
-            contracts: components["schemas"]["app__modules__employees__schemas__contracts__ContractRead"][];
+            contracts: components["schemas"]["ContractRead"][];
             /** Bank Accounts */
             bank_accounts: components["schemas"]["BankAccountRead"][];
             /** Qualifications */
@@ -17012,6 +17305,7 @@ export interface components {
          * @enum {string}
          */
         Relationship: "spouse" | "parent" | "child" | "sibling" | "relative" | "friend" | "other";
+        RemindDays: number;
         /** @example 15 */
         RemindMinutes: number;
         Reminder: number;
@@ -19007,7 +19301,7 @@ export interface components {
             cost_center_id?: string | null;
             /** Minutes */
             minutes: number;
-            note?: components["schemas"]["app__modules__timesheets__schemas__sheets__Note"] | null;
+            note?: components["schemas"]["Note"] | null;
         };
         /** TimesheetListItem */
         TimesheetListItem: {
@@ -19483,13 +19777,13 @@ export interface components {
             version: number;
             /** Answered On */
             answered_on?: string | null;
-            note?: components["schemas"]["app__modules__contracts__schemas__common__Note"] | null;
+            note?: components["schemas"]["ContractNote"] | null;
         };
         /** VariationCreate */
         VariationCreate: {
             /** Title */
             title: string;
-            description?: components["schemas"]["app__modules__contracts__schemas__variations__Description"] | null;
+            description?: components["schemas"]["VariationDescription"] | null;
             /** @description Added to the value; negative takes off it */
             amount: components["schemas"]["Change"];
             /**
@@ -19505,6 +19799,7 @@ export interface components {
              */
             bill_on?: string | null;
         };
+        VariationDescription: string;
         /** VariationRead */
         VariationRead: {
             /**
@@ -19584,7 +19879,7 @@ export interface components {
             version: number;
             /** Title */
             title?: string | null;
-            description?: components["schemas"]["app__modules__contracts__schemas__variations__Description"] | null;
+            description?: components["schemas"]["VariationDescription"] | null;
             amount?: components["schemas"]["Change"] | null;
             extension_days?: components["schemas"]["ExtensionDays"] | null;
             cost_estimate?: components["schemas"]["Value"] | null;
@@ -19598,7 +19893,7 @@ export interface components {
              * @description The version the client last read (D-030)
              */
             version: number;
-            comment?: components["schemas"]["app__modules__contracts__schemas__common__Note"] | null;
+            comment?: components["schemas"]["ContractNote"] | null;
         };
         /**
          * VersionCreate
@@ -19615,7 +19910,7 @@ export interface components {
              * Format: uuid
              */
             file_id: string;
-            change_note?: components["schemas"]["app__modules__documents__schemas__documents__Note"] | null;
+            change_note?: components["schemas"]["Note"] | null;
         };
         /**
          * VersionList
@@ -20059,304 +20354,8 @@ export interface components {
         WorkingWeek: components["schemas"]["WorkingHours"][];
         app__modules__approvals__schemas__request_types__Description: string;
         app__modules__calendar__schemas__events__Description: string;
-        app__modules__contracts__schemas__common__Note: string;
-        /** @description Days before */
-        app__modules__contracts__schemas__common__RemindDays: number;
-        /**
-         * ContractCreate
-         * @description Converts an accepted quotation, or an awarded tender, once: one of the two (`422` naming
-         *     `tender_id` for both). The customer,
-         *     the opportunity, the owner, the currency, the value before tax, the tax percentage, the
-         *     expected cost, and the payment terms are copied from it.
-         */
-        app__modules__contracts__schemas__contracts__ContractCreate: {
-            /** Starts On */
-            starts_on?: string | null;
-            /** Ends On */
-            ends_on?: string | null;
-            /** @description Of the value */
-            advance_percent?: components["schemas"]["Percent"] | null;
-            /** @description Held back from each invoice until the warranty ends */
-            retention_percent?: components["schemas"]["Percent"] | null;
-            /**
-             * Warranty Months
-             * @description From completion
-             */
-            warranty_months?: number | null;
-            warranty_remind_days_before?: components["schemas"]["app__modules__contracts__schemas__common__RemindDays"] | null;
-            /**
-             * Quotation Id
-             * @description Its revision was accepted
-             */
-            quotation_id?: string | null;
-            /**
-             * Tender Id
-             * @description It was awarded
-             */
-            tender_id?: string | null;
-            /**
-             * Title
-             * @description By default the source's
-             */
-            title?: string | null;
-            /**
-             * Owner User Id
-             * @description By default the source's owner
-             */
-            owner_user_id?: string | null;
-        };
-        /** ContractRead */
-        app__modules__contracts__schemas__contracts__ContractRead: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /** Number */
-            number: string;
-            /** Title */
-            title: string;
-            status: components["schemas"]["ContractStatus"];
-            customer: components["schemas"]["CustomerSummary"];
-            opportunity: components["schemas"]["OpportunitySummary"] | null;
-            owner: components["schemas"]["UserSummary"] | null;
-            /** @description Before tax */
-            value: components["schemas"]["Money"];
-            /** Starts On */
-            starts_on: string | null;
-            /** Ends On */
-            ends_on: string | null;
-            /** Version */
-            version: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            source: components["schemas"]["SourceSummary"];
-            /** Currency Code */
-            currency_code: string;
-            /** Tax Percent */
-            tax_percent: string | null;
-            /** Payment Terms */
-            payment_terms: string | null;
-            /** Advance Percent */
-            advance_percent: string;
-            advance: components["schemas"]["Money"];
-            /** Retention Percent */
-            retention_percent: string;
-            retention: components["schemas"]["Money"];
-            /** Warranty Months */
-            warranty_months: number;
-            /** Warranty Remind Days Before */
-            warranty_remind_days_before: number | null;
-            /** Warranty Ends On */
-            warranty_ends_on: string | null;
-            /** Approved At */
-            approved_at: string | null;
-            /** Signed On */
-            signed_on: string | null;
-            /** Completed On */
-            completed_on: string | null;
-            /** Terminated On */
-            terminated_on: string | null;
-            /** Termination Reason */
-            termination_reason: string | null;
-            /** Milestones */
-            milestones: components["schemas"]["MilestoneRead"][];
-            /** @description Equal to the value before approval */
-            milestones_total: components["schemas"]["Money"];
-            /** Guarantees */
-            guarantees: components["schemas"]["GuaranteeRead"][];
-            /** Amendments */
-            amendments: components["schemas"]["AmendmentRead"][];
-            /** Expected Cost */
-            expected_cost?: string | null;
-            /**
-             * Margin
-             * @description The value less the cost
-             */
-            margin?: string | null;
-            /** Margin Percent */
-            margin_percent?: string | null;
-            /** Can Update */
-            can_update: boolean;
-            /** Can Delete */
-            can_delete: boolean;
-            /** Can Manage Variations */
-            can_manage_variations: boolean;
-            /** Can Answer Variations */
-            can_answer_variations: boolean;
-            /** Can See Financials */
-            can_see_financials: boolean;
-        };
-        /**
-         * ContractUpdate
-         * @description The owner at any time; the rest while it is a draft or returned
-         *     (`409 contracts.contract_locked`).
-         */
-        app__modules__contracts__schemas__contracts__ContractUpdate: {
-            /**
-             * Version
-             * @description The version the client last read (D-030)
-             */
-            version: number;
-            /** Starts On */
-            starts_on?: string | null;
-            /** Ends On */
-            ends_on?: string | null;
-            /** @description Of the value */
-            advance_percent?: components["schemas"]["Percent"] | null;
-            /** @description Held back from each invoice until the warranty ends */
-            retention_percent?: components["schemas"]["Percent"] | null;
-            /**
-             * Warranty Months
-             * @description From completion
-             */
-            warranty_months?: number | null;
-            warranty_remind_days_before?: components["schemas"]["app__modules__contracts__schemas__common__RemindDays"] | null;
-            /** Title */
-            title?: string | null;
-            /** Owner User Id */
-            owner_user_id?: string | null;
-            /** @description Before tax */
-            value?: components["schemas"]["Value"] | null;
-            payment_terms?: components["schemas"]["Terms"] | null;
-        };
-        app__modules__contracts__schemas__variations__Description: string;
         app__modules__documents__schemas__documents__Description: string;
-        app__modules__documents__schemas__documents__Note: string;
-        app__modules__documents__schemas__documents__RemindDays: number;
-        /** ContractCreate */
-        app__modules__employees__schemas__contracts__ContractCreate: {
-            /**
-             * Employment Type Id
-             * Format: uuid
-             */
-            employment_type_id: string;
-            /**
-             * Reference
-             * @description The number on the paper, if it has one
-             */
-            reference?: string | null;
-            /**
-             * Ends On
-             * @description The last day as agreed. Null: open-ended
-             */
-            ends_on?: string | null;
-            /** Probation Ends On */
-            probation_ends_on?: string | null;
-            /** Notice Days */
-            notice_days?: number | null;
-            /**
-             * Remind Days Before
-             * @description How many days before it ends a reminder goes out
-             * @default 30
-             */
-            remind_days_before: number;
-            /**
-             * File Ids
-             * @description Every file it has: the caller's uploads for `employees.paper`, and those it already has that stay. It gives up the others
-             */
-            file_ids?: string[];
-            /**
-             * Starts On
-             * Format: date
-             */
-            starts_on: string;
-            /**
-             * Ended On
-             * @description The last day it was in force, where it ended before `ends_on`
-             */
-            ended_on?: string | null;
-        };
-        /** ContractRead */
-        app__modules__employees__schemas__contracts__ContractRead: {
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-            /**
-             * Employee Id
-             * Format: uuid
-             */
-            employee_id: string;
-            /** Version */
-            version: number;
-            /**
-             * Created At
-             * Format: date-time
-             */
-            created_at: string;
-            /**
-             * Updated At
-             * Format: date-time
-             */
-            updated_at: string;
-            employment_type: components["schemas"]["EmploymentTypeSummary"];
-            /** Reference */
-            reference: string | null;
-            /**
-             * Starts On
-             * Format: date
-             */
-            starts_on: string;
-            /** Ends On */
-            ends_on: string | null;
-            /** Ended On */
-            ended_on: string | null;
-            /** Probation Ends On */
-            probation_ends_on: string | null;
-            /** Notice Days */
-            notice_days: number | null;
-            /**
-             * Remind Days Before
-             * @description How many days before the agreed end, and before the end of the probation, HR is reminded
-             */
-            remind_days_before: number;
-            /** Files */
-            files: components["schemas"]["FileRead"][];
-        };
-        /** ContractUpdate */
-        app__modules__employees__schemas__contracts__ContractUpdate: {
-            /**
-             * Version
-             * @description The version the client last read (D-030)
-             */
-            version: number;
-            /** Employment Type Id */
-            employment_type_id?: string | null;
-            /** Reference */
-            reference?: string | null;
-            /** Starts On */
-            starts_on?: string | null;
-            /**
-             * Ends On
-             * @description The last day as agreed. Null: open-ended
-             */
-            ends_on?: string | null;
-            /**
-             * Ended On
-             * @description The last day it was in force, where it ended before `ends_on`
-             */
-            ended_on?: string | null;
-            /** Probation Ends On */
-            probation_ends_on?: string | null;
-            /** Notice Days */
-            notice_days?: number | null;
-            /** Remind Days Before */
-            remind_days_before?: number | null;
-            /** File Ids */
-            file_ids?: string[] | null;
-        };
         app__modules__sales__schemas__boq__Description: string;
-        app__modules__timesheets__schemas__sheets__Note: string;
     };
     responses: never;
     parameters: never;
@@ -29139,7 +29138,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__modules__employees__schemas__contracts__ContractCreate"];
+                "application/json": components["schemas"]["ContractCreate"];
             };
         };
         responses: {
@@ -29149,7 +29148,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__employees__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["ContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -29238,7 +29237,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__employees__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["ContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -29390,7 +29389,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__modules__employees__schemas__contracts__ContractUpdate"];
+                "application/json": components["schemas"]["ContractUpdate"];
             };
         };
         responses: {
@@ -29400,7 +29399,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__employees__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["ContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -67887,7 +67886,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ListResponse_ContractListItem_"];
+                    "application/json": components["schemas"]["ListResponse_CustomerContractListItem_"];
                 };
             };
             /** @description Bad Request */
@@ -67958,7 +67957,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractCreate"];
+                "application/json": components["schemas"]["CustomerContractCreate"];
             };
         };
         responses: {
@@ -67968,7 +67967,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68056,7 +68055,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68215,7 +68214,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractUpdate"];
+                "application/json": components["schemas"]["CustomerContractUpdate"];
             };
         };
         responses: {
@@ -68225,7 +68224,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68317,7 +68316,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68409,7 +68408,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68501,7 +68500,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68593,7 +68592,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68685,7 +68684,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68777,7 +68776,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68866,7 +68865,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -68959,7 +68958,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -69051,7 +69050,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -69140,7 +69139,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -69233,7 +69232,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */
@@ -69326,7 +69325,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["app__modules__contracts__schemas__contracts__ContractRead"];
+                    "application/json": components["schemas"]["CustomerContractRead"];
                 };
             };
             /** @description Bad Request */

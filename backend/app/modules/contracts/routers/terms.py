@@ -11,7 +11,7 @@ from app.modules.contracts.routers.common import (
     TAGS,
     UpdateDesk,
 )
-from app.modules.contracts.schemas.contracts import ContractRead
+from app.modules.contracts.schemas.contracts import CustomerContractRead
 from app.modules.contracts.schemas.guarantees import (
     GuaranteeCreate,
     GuaranteeRelease,
@@ -35,7 +35,7 @@ GUARANTEE = "/guarantees/{guarantee_id}"
 )
 async def add_milestone(
     contract_id: uuid.UUID, payload: MilestoneCreate, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """After the others, while its terms change (`409 contracts.contract_locked`)."""
     contract = await Milestones(desk).add(contract_id, payload)
     return await ContractViews(desk).read(contract)
@@ -44,7 +44,7 @@ async def add_milestone(
 @router.patch(MILESTONE, name="contracts_update_milestone", **OPTIONS)
 async def update_milestone(
     contract_id: uuid.UUID, milestone_id: uuid.UUID, payload: MilestoneUpdate, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     contract = await Milestones(desk).update(contract_id, milestone_id, payload)
     return await ContractViews(desk).read(contract)
 
@@ -52,7 +52,7 @@ async def update_milestone(
 @router.delete(MILESTONE, name="contracts_delete_milestone", **OPTIONS)
 async def delete_milestone(
     contract_id: uuid.UUID, milestone_id: uuid.UUID, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """Those after it move up."""
     contract = await Milestones(desk).remove(contract_id, milestone_id)
     return await ContractViews(desk).read(contract)
@@ -66,7 +66,7 @@ async def delete_milestone(
 )
 async def add_guarantee(
     contract_id: uuid.UUID, payload: GuaranteeCreate, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """To a contract that is neither rejected nor terminated."""
     contract = await Guarantees(desk).add(contract_id, payload)
     return await ContractViews(desk).read(contract)
@@ -75,7 +75,7 @@ async def add_guarantee(
 @router.patch(GUARANTEE, name="contracts_update_guarantee", **OPTIONS)
 async def update_guarantee(
     contract_id: uuid.UUID, guarantee_id: uuid.UUID, payload: GuaranteeUpdate, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """While it is active (`409 contracts.guarantee_released`)."""
     contract = await Guarantees(desk).update(contract_id, guarantee_id, payload)
     return await ContractViews(desk).read(contract)
@@ -84,7 +84,7 @@ async def update_guarantee(
 @router.post(f"{GUARANTEE}/actions/release", name="contracts_release_guarantee", **OPTIONS)
 async def release_guarantee(
     contract_id: uuid.UUID, guarantee_id: uuid.UUID, payload: GuaranteeRelease, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """Given back by the customer."""
     contract = await Guarantees(desk).release(contract_id, guarantee_id, payload)
     return await ContractViews(desk).read(contract)
@@ -93,7 +93,7 @@ async def release_guarantee(
 @router.delete(GUARANTEE, name="contracts_delete_guarantee", **OPTIONS)
 async def delete_guarantee(
     contract_id: uuid.UUID, guarantee_id: uuid.UUID, desk: UpdateDesk
-) -> ContractRead:
+) -> CustomerContractRead:
     """One entered by mistake."""
     contract = await Guarantees(desk).remove(contract_id, guarantee_id)
     return await ContractViews(desk).read(contract)

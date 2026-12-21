@@ -8,7 +8,7 @@ from pydantic import Field, StringConstraints
 
 from app.modules.contracts.enums import GuaranteeKind, GuaranteeStatus
 from app.modules.contracts.models.guarantees import ISSUER_MAX_LENGTH, REFERENCE_MAX_LENGTH
-from app.modules.contracts.schemas.common import Amount, Note, RemindDays
+from app.modules.contracts.schemas.common import Amount, ContractNote, ContractRemindDays
 from app.shared.schemas.base import ActionRequest, RequestSchema, ResponseSchema, UpdateSchema
 from app.shared.schemas.fields import CurrencyCode, Day
 from app.shared.schemas.money import Money
@@ -31,8 +31,10 @@ class GuaranteeCreate(RequestSchema):
     )
     issued_on: Day | None = None
     expires_on: Day | None = Field(default=None, description="None: until it is given back")
-    remind_days_before: RemindDays | None = Field(default=None, description="Needs `expires_on`")
-    note: Note | None = None
+    remind_days_before: ContractRemindDays | None = Field(
+        default=None, description="Needs `expires_on`"
+    )
+    note: ContractNote | None = None
 
 
 class GuaranteeUpdate(UpdateSchema):
@@ -49,8 +51,8 @@ class GuaranteeUpdate(UpdateSchema):
     currency_code: CurrencyCode | None = None
     issued_on: Day | None = None
     expires_on: Day | None = None
-    remind_days_before: RemindDays | None = None
-    note: Note | None = None
+    remind_days_before: ContractRemindDays | None = None
+    note: ContractNote | None = None
 
 
 class GuaranteeRelease(ActionRequest):

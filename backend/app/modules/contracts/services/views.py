@@ -16,8 +16,8 @@ from app.modules.contracts.models import (
 )
 from app.modules.contracts.schemas.contracts import (
     FINANCIAL_FIELDS,
-    ContractListItem,
-    ContractRead,
+    CustomerContractListItem,
+    CustomerContractRead,
     SourceSummary,
 )
 from app.modules.contracts.schemas.guarantees import GuaranteeRead
@@ -40,7 +40,7 @@ class ContractViews:
         self.desk = desk
         self.session = desk.session
 
-    async def list_items(self, contracts: Collection[Contract]) -> list[ContractListItem]:
+    async def list_items(self, contracts: Collection[Contract]) -> list[CustomerContractListItem]:
         named = await parties(
             self.session,
             self.desk.registry,
@@ -50,7 +50,7 @@ class ContractViews:
         )
         owners = await user_summaries(self.session, {each.owner_user_id for each in contracts})
         return [
-            ContractListItem(
+            CustomerContractListItem(
                 id=contract.id,
                 number=contract.number,
                 title=contract.title,
@@ -68,7 +68,7 @@ class ContractViews:
             for contract in contracts
         ]
 
-    async def read(self, contract: Contract) -> ContractRead:
+    async def read(self, contract: Contract) -> CustomerContractRead:
         desk = self.desk
         [item] = await self.list_items([contract])
         currency, value = contract.currency_code, contract.value
@@ -88,7 +88,7 @@ class ContractViews:
         financials = await desk.may(permissions.FINANCIALS_VIEW, contract.id)
         active = contract.status == ContractStatus.ACTIVE
         cost = contract.expected_cost
-        read = ContractRead(
+        read = CustomerContractRead(
             **item.model_dump(),
             source=SourceSummary(
                 quotation_id=contract.quotation_id,

@@ -14153,7 +14153,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__modules__employees__schemas__contracts__ContractCreate"
+                "$ref": "#/components/schemas/ContractCreate"
               }
             }
           }
@@ -14164,7 +14164,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__employees__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/ContractRead"
                 }
               }
             }
@@ -14300,7 +14300,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__employees__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/ContractRead"
                 }
               }
             }
@@ -14423,7 +14423,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__modules__employees__schemas__contracts__ContractUpdate"
+                "$ref": "#/components/schemas/ContractUpdate"
               }
             }
           }
@@ -14434,7 +14434,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__employees__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/ContractRead"
                 }
               }
             }
@@ -80150,7 +80150,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/ListResponse_ContractListItem_"
+                  "$ref": "#/components/schemas/ListResponse_CustomerContractListItem_"
                 }
               }
             }
@@ -80253,7 +80253,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractCreate"
+                "$ref": "#/components/schemas/CustomerContractCreate"
               }
             }
           }
@@ -80264,7 +80264,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -80391,7 +80391,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -80503,7 +80503,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractUpdate"
+                "$ref": "#/components/schemas/CustomerContractUpdate"
               }
             }
           }
@@ -80514,7 +80514,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -80767,7 +80767,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -80904,7 +80904,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -81041,7 +81041,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -81178,7 +81178,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -81315,7 +81315,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -81452,7 +81452,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -81598,7 +81598,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -81732,7 +81732,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -81868,7 +81868,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -82015,7 +82015,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -82149,7 +82149,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -82295,7 +82295,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/app__modules__contracts__schemas__contracts__ContractRead"
+                  "$ref": "#/components/schemas/CustomerContractRead"
                 }
               }
             }
@@ -90233,11 +90233,115 @@
         "title": "ContractComplete",
         "description": "By default today; not in the future, nor before it was signed. The warranty runs from it."
       },
+      "ContractCreate": {
+        "properties": {
+          "employment_type_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Employment Type Id"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference",
+            "description": "The number on the paper, if it has one"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On",
+            "description": "The last day as agreed. Null: open-ended"
+          },
+          "probation_ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probation Ends On"
+          },
+          "notice_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Days"
+          },
+          "remind_days_before": {
+            "type": "integer",
+            "maximum": 365.0,
+            "minimum": 0.0,
+            "title": "Remind Days Before",
+            "description": "How many days before it ends a reminder goes out",
+            "default": 30
+          },
+          "file_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 10,
+            "title": "File Ids",
+            "description": "Every file it has: the caller's uploads for `employees.paper`, and those it already has that stay. It gives up the others"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On",
+            "description": "The last day it was in force, where it ended before `ends_on`"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "employment_type_id",
+          "starts_on"
+        ],
+        "title": "ContractCreate"
+      },
       "ContractList": {
         "properties": {
           "items": {
             "items": {
-              "$ref": "#/components/schemas/app__modules__employees__schemas__contracts__ContractRead"
+              "$ref": "#/components/schemas/ContractRead"
             },
             "type": "array",
             "title": "Items"
@@ -90250,74 +90354,22 @@
         "title": "ContractList",
         "description": "Every contract of the employee, the latest first."
       },
-      "ContractListItem": {
+      "ContractNote": {
+        "type": "string",
+        "maxLength": 1000,
+        "minLength": 1
+      },
+      "ContractRead": {
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
             "title": "Id"
           },
-          "number": {
+          "employee_id": {
             "type": "string",
-            "title": "Number"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ContractStatus"
-          },
-          "customer": {
-            "$ref": "#/components/schemas/CustomerSummary"
-          },
-          "opportunity": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/OpportunitySummary"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "owner": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UserSummary"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "value": {
-            "$ref": "#/components/schemas/Money",
-            "description": "Before tax"
-          },
-          "starts_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On"
+            "format": "uuid",
+            "title": "Employee Id"
           },
           "version": {
             "type": "integer",
@@ -90332,25 +90384,110 @@
             "type": "string",
             "format": "date-time",
             "title": "Updated At"
+          },
+          "employment_type": {
+            "$ref": "#/components/schemas/EmploymentTypeSummary"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "starts_on": {
+            "type": "string",
+            "format": "date",
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On"
+          },
+          "probation_ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probation Ends On"
+          },
+          "notice_days": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Days"
+          },
+          "remind_days_before": {
+            "type": "integer",
+            "title": "Remind Days Before",
+            "description": "How many days before the agreed end, and before the end of the probation, HR is reminded"
+          },
+          "files": {
+            "items": {
+              "$ref": "#/components/schemas/FileRead"
+            },
+            "type": "array",
+            "title": "Files"
           }
         },
         "type": "object",
         "required": [
           "id",
-          "number",
-          "title",
-          "status",
-          "customer",
-          "opportunity",
-          "owner",
-          "value",
-          "starts_on",
-          "ends_on",
+          "employee_id",
           "version",
           "created_at",
-          "updated_at"
+          "updated_at",
+          "employment_type",
+          "reference",
+          "starts_on",
+          "ends_on",
+          "ended_on",
+          "probation_ends_on",
+          "notice_days",
+          "remind_days_before",
+          "files"
         ],
-        "title": "ContractListItem"
+        "title": "ContractRead"
+      },
+      "ContractRemindDays": {
+        "type": "integer",
+        "maximum": 90.0,
+        "minimum": 0.0,
+        "description": "Days before"
       },
       "ContractSign": {
         "properties": {
@@ -90447,7 +90584,7 @@
             "description": "By default today"
           },
           "reason": {
-            "$ref": "#/components/schemas/app__modules__contracts__schemas__common__Note"
+            "$ref": "#/components/schemas/ContractNote"
           }
         },
         "additionalProperties": false,
@@ -90457,6 +90594,141 @@
           "reason"
         ],
         "title": "ContractTerminate"
+      },
+      "ContractUpdate": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          },
+          "employment_type_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Employment Type Id"
+          },
+          "reference": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 50,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reference"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On",
+            "description": "The last day as agreed. Null: open-ended"
+          },
+          "ended_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ended On",
+            "description": "The last day it was in force, where it ended before `ends_on`"
+          },
+          "probation_ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Probation Ends On"
+          },
+          "notice_days": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Notice Days"
+          },
+          "remind_days_before": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 365.0,
+                "minimum": 0.0,
+                "description": "How many days before it ends a reminder goes out"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Remind Days Before"
+          },
+          "file_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "type": "array",
+                "maxItems": 10,
+                "description": "Every file it has: the caller's uploads for `employees.paper`, and those it already has that stay. It gives up the others"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "File Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "ContractUpdate"
       },
       "ContractWithdraw": {
         "properties": {
@@ -90469,7 +90741,7 @@
           "comment": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__Note"
+                "$ref": "#/components/schemas/ContractNote"
               },
               {
                 "type": "null"
@@ -91075,6 +91347,707 @@
         ],
         "title": "CurrencyTotal",
         "description": "What a currency's lines add up to."
+      },
+      "CustomerContractCreate": {
+        "properties": {
+          "starts_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "advance_percent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Percent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the value"
+          },
+          "retention_percent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Percent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Held back from each invoice until the warranty ends"
+          },
+          "warranty_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 120.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warranty Months",
+            "description": "From completion"
+          },
+          "warranty_remind_days_before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContractRemindDays"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quotation_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Quotation Id",
+            "description": "Its revision was accepted"
+          },
+          "tender_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tender Id",
+            "description": "It was awarded"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title",
+            "description": "By default the source's"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id",
+            "description": "By default the source's owner"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "CustomerContractCreate",
+        "description": "Converts an accepted quotation, or an awarded tender, once: one of the two (`422` naming\n`tender_id` for both). The customer,\nthe opportunity, the owner, the currency, the value before tax, the tax percentage, the\nexpected cost, and the payment terms are copied from it."
+      },
+      "CustomerContractListItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ContractStatus"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerSummary"
+          },
+          "opportunity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpportunitySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Before tax"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "title",
+          "status",
+          "customer",
+          "opportunity",
+          "owner",
+          "value",
+          "starts_on",
+          "ends_on",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "CustomerContractListItem"
+      },
+      "CustomerContractRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ContractStatus"
+          },
+          "customer": {
+            "$ref": "#/components/schemas/CustomerSummary"
+          },
+          "opportunity": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/OpportunitySummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "owner": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "value": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Before tax"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "source": {
+            "$ref": "#/components/schemas/SourceSummary"
+          },
+          "currency_code": {
+            "type": "string",
+            "title": "Currency Code"
+          },
+          "tax_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Tax Percent"
+          },
+          "payment_terms": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payment Terms"
+          },
+          "advance_percent": {
+            "type": "string",
+            "title": "Advance Percent"
+          },
+          "advance": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "retention_percent": {
+            "type": "string",
+            "title": "Retention Percent"
+          },
+          "retention": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "warranty_months": {
+            "type": "integer",
+            "title": "Warranty Months"
+          },
+          "warranty_remind_days_before": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warranty Remind Days Before"
+          },
+          "warranty_ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warranty Ends On"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "signed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Signed On"
+          },
+          "completed_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed On"
+          },
+          "terminated_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Terminated On"
+          },
+          "termination_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Termination Reason"
+          },
+          "milestones": {
+            "items": {
+              "$ref": "#/components/schemas/MilestoneRead"
+            },
+            "type": "array",
+            "title": "Milestones"
+          },
+          "milestones_total": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Equal to the value before approval"
+          },
+          "guarantees": {
+            "items": {
+              "$ref": "#/components/schemas/GuaranteeRead"
+            },
+            "type": "array",
+            "title": "Guarantees"
+          },
+          "amendments": {
+            "items": {
+              "$ref": "#/components/schemas/AmendmentRead"
+            },
+            "type": "array",
+            "title": "Amendments"
+          },
+          "expected_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Cost"
+          },
+          "margin": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin",
+            "description": "The value less the cost"
+          },
+          "margin_percent": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Margin Percent"
+          },
+          "can_update": {
+            "type": "boolean",
+            "title": "Can Update"
+          },
+          "can_delete": {
+            "type": "boolean",
+            "title": "Can Delete"
+          },
+          "can_manage_variations": {
+            "type": "boolean",
+            "title": "Can Manage Variations"
+          },
+          "can_answer_variations": {
+            "type": "boolean",
+            "title": "Can Answer Variations"
+          },
+          "can_see_financials": {
+            "type": "boolean",
+            "title": "Can See Financials"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "title",
+          "status",
+          "customer",
+          "opportunity",
+          "owner",
+          "value",
+          "starts_on",
+          "ends_on",
+          "version",
+          "created_at",
+          "updated_at",
+          "source",
+          "currency_code",
+          "tax_percent",
+          "payment_terms",
+          "advance_percent",
+          "advance",
+          "retention_percent",
+          "retention",
+          "warranty_months",
+          "warranty_remind_days_before",
+          "warranty_ends_on",
+          "approved_at",
+          "signed_on",
+          "completed_on",
+          "terminated_on",
+          "termination_reason",
+          "milestones",
+          "milestones_total",
+          "guarantees",
+          "amendments",
+          "can_update",
+          "can_delete",
+          "can_manage_variations",
+          "can_answer_variations",
+          "can_see_financials"
+        ],
+        "title": "CustomerContractRead"
+      },
+      "CustomerContractUpdate": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          },
+          "starts_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts On"
+          },
+          "ends_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends On"
+          },
+          "advance_percent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Percent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Of the value"
+          },
+          "retention_percent": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Percent"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Held back from each invoice until the warranty ends"
+          },
+          "warranty_months": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 120.0,
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warranty Months",
+            "description": "From completion"
+          },
+          "warranty_remind_days_before": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ContractRemindDays"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          },
+          "owner_user_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Owner User Id"
+          },
+          "value": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Value"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Before tax"
+          },
+          "payment_terms": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Terms"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "CustomerContractUpdate",
+        "description": "The owner at any time; the rest while it is a draft or returned\n(`409 contracts.contract_locked`)."
       },
       "CustomerCreate": {
         "properties": {
@@ -93187,7 +94160,7 @@
             "title": "Expires On"
           },
           "remind_days_before": {
-            "$ref": "#/components/schemas/app__modules__documents__schemas__documents__RemindDays",
+            "$ref": "#/components/schemas/RemindDays",
             "default": 30
           },
           "link": {
@@ -93878,7 +94851,7 @@
           "remind_days_before": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__documents__schemas__documents__RemindDays"
+                "$ref": "#/components/schemas/RemindDays"
               },
               {
                 "type": "null"
@@ -93917,7 +94890,7 @@
           "comment": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__documents__schemas__documents__Note"
+                "$ref": "#/components/schemas/Note"
               },
               {
                 "type": "null"
@@ -98399,7 +99372,7 @@
           "remind_days_before": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__RemindDays"
+                "$ref": "#/components/schemas/ContractRemindDays"
               },
               {
                 "type": "null"
@@ -98410,7 +99383,7 @@
           "note": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__Note"
+                "$ref": "#/components/schemas/ContractNote"
               },
               {
                 "type": "null"
@@ -98679,7 +99652,7 @@
           "remind_days_before": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__RemindDays"
+                "$ref": "#/components/schemas/ContractRemindDays"
               },
               {
                 "type": "null"
@@ -98689,7 +99662,7 @@
           "note": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__Note"
+                "$ref": "#/components/schemas/ContractNote"
               },
               {
                 "type": "null"
@@ -103882,26 +104855,6 @@
         ],
         "title": "ListResponse[CategoryRead]"
       },
-      "ListResponse_ContractListItem_": {
-        "properties": {
-          "items": {
-            "items": {
-              "$ref": "#/components/schemas/ContractListItem"
-            },
-            "type": "array",
-            "title": "Items"
-          },
-          "page": {
-            "$ref": "#/components/schemas/PageInfo"
-          }
-        },
-        "type": "object",
-        "required": [
-          "items",
-          "page"
-        ],
-        "title": "ListResponse[ContractListItem]"
-      },
       "ListResponse_CostCenterRead_": {
         "properties": {
           "items": {
@@ -103921,6 +104874,26 @@
           "page"
         ],
         "title": "ListResponse[CostCenterRead]"
+      },
+      "ListResponse_CustomerContractListItem_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/CustomerContractListItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page"
+        ],
+        "title": "ListResponse[CustomerContractListItem]"
       },
       "ListResponse_CustomerListItem_": {
         "properties": {
@@ -106028,6 +107001,11 @@
           "not"
         ],
         "title": "NotOf"
+      },
+      "Note": {
+        "type": "string",
+        "maxLength": 500,
+        "minLength": 1
       },
       "Notes": {
         "type": "string",
@@ -108179,7 +109157,7 @@
           },
           "contracts": {
             "items": {
-              "$ref": "#/components/schemas/app__modules__employees__schemas__contracts__ContractRead"
+              "$ref": "#/components/schemas/ContractRead"
             },
             "type": "array",
             "title": "Contracts"
@@ -110685,6 +111663,11 @@
         ],
         "title": "Relationship",
         "description": "Who an emergency contact is to the employee."
+      },
+      "RemindDays": {
+        "type": "integer",
+        "maximum": 365.0,
+        "minimum": 0.0
       },
       "RemindMinutes": {
         "type": "integer",
@@ -116749,7 +117732,7 @@
           "note": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__timesheets__schemas__sheets__Note"
+                "$ref": "#/components/schemas/Note"
               },
               {
                 "type": "null"
@@ -117982,7 +118965,7 @@
           "note": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__Note"
+                "$ref": "#/components/schemas/ContractNote"
               },
               {
                 "type": "null"
@@ -118009,7 +118992,7 @@
           "description": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__variations__Description"
+                "$ref": "#/components/schemas/VariationDescription"
               },
               {
                 "type": "null"
@@ -118057,6 +119040,11 @@
           "amount"
         ],
         "title": "VariationCreate"
+      },
+      "VariationDescription": {
+        "type": "string",
+        "maxLength": 4000,
+        "minLength": 1
       },
       "VariationRead": {
         "properties": {
@@ -118273,7 +119261,7 @@
           "description": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__variations__Description"
+                "$ref": "#/components/schemas/VariationDescription"
               },
               {
                 "type": "null"
@@ -118342,7 +119330,7 @@
           "comment": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__Note"
+                "$ref": "#/components/schemas/ContractNote"
               },
               {
                 "type": "null"
@@ -118373,7 +119361,7 @@
           "change_note": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__documents__schemas__documents__Note"
+                "$ref": "#/components/schemas/Note"
               },
               {
                 "type": "null"
@@ -119665,1007 +120653,14 @@
         "maxLength": 2000,
         "minLength": 1
       },
-      "app__modules__contracts__schemas__common__Note": {
-        "type": "string",
-        "maxLength": 1000,
-        "minLength": 1
-      },
-      "app__modules__contracts__schemas__common__RemindDays": {
-        "type": "integer",
-        "maximum": 90.0,
-        "minimum": 0.0,
-        "description": "Days before"
-      },
-      "app__modules__contracts__schemas__contracts__ContractCreate": {
-        "properties": {
-          "starts_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On"
-          },
-          "advance_percent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Percent"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Of the value"
-          },
-          "retention_percent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Percent"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Held back from each invoice until the warranty ends"
-          },
-          "warranty_months": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 120.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Warranty Months",
-            "description": "From completion"
-          },
-          "warranty_remind_days_before": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__RemindDays"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "quotation_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Quotation Id",
-            "description": "Its revision was accepted"
-          },
-          "tender_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tender Id",
-            "description": "It was awarded"
-          },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title",
-            "description": "By default the source's"
-          },
-          "owner_user_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Owner User Id",
-            "description": "By default the source's owner"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "title": "ContractCreate",
-        "description": "Converts an accepted quotation, or an awarded tender, once: one of the two (`422` naming\n`tender_id` for both). The customer,\nthe opportunity, the owner, the currency, the value before tax, the tax percentage, the\nexpected cost, and the payment terms are copied from it."
-      },
-      "app__modules__contracts__schemas__contracts__ContractRead": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "number": {
-            "type": "string",
-            "title": "Number"
-          },
-          "title": {
-            "type": "string",
-            "title": "Title"
-          },
-          "status": {
-            "$ref": "#/components/schemas/ContractStatus"
-          },
-          "customer": {
-            "$ref": "#/components/schemas/CustomerSummary"
-          },
-          "opportunity": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/OpportunitySummary"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "owner": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/UserSummary"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "value": {
-            "$ref": "#/components/schemas/Money",
-            "description": "Before tax"
-          },
-          "starts_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On"
-          },
-          "version": {
-            "type": "integer",
-            "title": "Version"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          },
-          "source": {
-            "$ref": "#/components/schemas/SourceSummary"
-          },
-          "currency_code": {
-            "type": "string",
-            "title": "Currency Code"
-          },
-          "tax_percent": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Tax Percent"
-          },
-          "payment_terms": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Payment Terms"
-          },
-          "advance_percent": {
-            "type": "string",
-            "title": "Advance Percent"
-          },
-          "advance": {
-            "$ref": "#/components/schemas/Money"
-          },
-          "retention_percent": {
-            "type": "string",
-            "title": "Retention Percent"
-          },
-          "retention": {
-            "$ref": "#/components/schemas/Money"
-          },
-          "warranty_months": {
-            "type": "integer",
-            "title": "Warranty Months"
-          },
-          "warranty_remind_days_before": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Warranty Remind Days Before"
-          },
-          "warranty_ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Warranty Ends On"
-          },
-          "approved_at": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date-time"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Approved At"
-          },
-          "signed_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Signed On"
-          },
-          "completed_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completed On"
-          },
-          "terminated_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Terminated On"
-          },
-          "termination_reason": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Termination Reason"
-          },
-          "milestones": {
-            "items": {
-              "$ref": "#/components/schemas/MilestoneRead"
-            },
-            "type": "array",
-            "title": "Milestones"
-          },
-          "milestones_total": {
-            "$ref": "#/components/schemas/Money",
-            "description": "Equal to the value before approval"
-          },
-          "guarantees": {
-            "items": {
-              "$ref": "#/components/schemas/GuaranteeRead"
-            },
-            "type": "array",
-            "title": "Guarantees"
-          },
-          "amendments": {
-            "items": {
-              "$ref": "#/components/schemas/AmendmentRead"
-            },
-            "type": "array",
-            "title": "Amendments"
-          },
-          "expected_cost": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Expected Cost"
-          },
-          "margin": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Margin",
-            "description": "The value less the cost"
-          },
-          "margin_percent": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Margin Percent"
-          },
-          "can_update": {
-            "type": "boolean",
-            "title": "Can Update"
-          },
-          "can_delete": {
-            "type": "boolean",
-            "title": "Can Delete"
-          },
-          "can_manage_variations": {
-            "type": "boolean",
-            "title": "Can Manage Variations"
-          },
-          "can_answer_variations": {
-            "type": "boolean",
-            "title": "Can Answer Variations"
-          },
-          "can_see_financials": {
-            "type": "boolean",
-            "title": "Can See Financials"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "number",
-          "title",
-          "status",
-          "customer",
-          "opportunity",
-          "owner",
-          "value",
-          "starts_on",
-          "ends_on",
-          "version",
-          "created_at",
-          "updated_at",
-          "source",
-          "currency_code",
-          "tax_percent",
-          "payment_terms",
-          "advance_percent",
-          "advance",
-          "retention_percent",
-          "retention",
-          "warranty_months",
-          "warranty_remind_days_before",
-          "warranty_ends_on",
-          "approved_at",
-          "signed_on",
-          "completed_on",
-          "terminated_on",
-          "termination_reason",
-          "milestones",
-          "milestones_total",
-          "guarantees",
-          "amendments",
-          "can_update",
-          "can_delete",
-          "can_manage_variations",
-          "can_answer_variations",
-          "can_see_financials"
-        ],
-        "title": "ContractRead"
-      },
-      "app__modules__contracts__schemas__contracts__ContractUpdate": {
-        "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Version",
-            "description": "The version the client last read (D-030)"
-          },
-          "starts_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On"
-          },
-          "advance_percent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Percent"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Of the value"
-          },
-          "retention_percent": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Percent"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Held back from each invoice until the warranty ends"
-          },
-          "warranty_months": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 120.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Warranty Months",
-            "description": "From completion"
-          },
-          "warranty_remind_days_before": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/app__modules__contracts__schemas__common__RemindDays"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "title": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 200,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Title"
-          },
-          "owner_user_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Owner User Id"
-          },
-          "value": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Value"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "description": "Before tax"
-          },
-          "payment_terms": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Terms"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "version"
-        ],
-        "title": "ContractUpdate",
-        "description": "The owner at any time; the rest while it is a draft or returned\n(`409 contracts.contract_locked`)."
-      },
-      "app__modules__contracts__schemas__variations__Description": {
-        "type": "string",
-        "maxLength": 4000,
-        "minLength": 1
-      },
       "app__modules__documents__schemas__documents__Description": {
         "type": "string",
         "maxLength": 2000,
         "minLength": 1
       },
-      "app__modules__documents__schemas__documents__Note": {
-        "type": "string",
-        "maxLength": 500,
-        "minLength": 1
-      },
-      "app__modules__documents__schemas__documents__RemindDays": {
-        "type": "integer",
-        "maximum": 365.0,
-        "minimum": 0.0
-      },
-      "app__modules__employees__schemas__contracts__ContractCreate": {
-        "properties": {
-          "employment_type_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Employment Type Id"
-          },
-          "reference": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 50,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reference",
-            "description": "The number on the paper, if it has one"
-          },
-          "ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On",
-            "description": "The last day as agreed. Null: open-ended"
-          },
-          "probation_ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Probation Ends On"
-          },
-          "notice_days": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 365.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notice Days"
-          },
-          "remind_days_before": {
-            "type": "integer",
-            "maximum": 365.0,
-            "minimum": 0.0,
-            "title": "Remind Days Before",
-            "description": "How many days before it ends a reminder goes out",
-            "default": 30
-          },
-          "file_ids": {
-            "items": {
-              "type": "string",
-              "format": "uuid"
-            },
-            "type": "array",
-            "maxItems": 10,
-            "title": "File Ids",
-            "description": "Every file it has: the caller's uploads for `employees.paper`, and those it already has that stay. It gives up the others"
-          },
-          "starts_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Starts On"
-          },
-          "ended_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ended On",
-            "description": "The last day it was in force, where it ended before `ends_on`"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "employment_type_id",
-          "starts_on"
-        ],
-        "title": "ContractCreate"
-      },
-      "app__modules__employees__schemas__contracts__ContractRead": {
-        "properties": {
-          "id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Id"
-          },
-          "employee_id": {
-            "type": "string",
-            "format": "uuid",
-            "title": "Employee Id"
-          },
-          "version": {
-            "type": "integer",
-            "title": "Version"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Created At"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "title": "Updated At"
-          },
-          "employment_type": {
-            "$ref": "#/components/schemas/EmploymentTypeSummary"
-          },
-          "reference": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reference"
-          },
-          "starts_on": {
-            "type": "string",
-            "format": "date",
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On"
-          },
-          "ended_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ended On"
-          },
-          "probation_ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Probation Ends On"
-          },
-          "notice_days": {
-            "anyOf": [
-              {
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notice Days"
-          },
-          "remind_days_before": {
-            "type": "integer",
-            "title": "Remind Days Before",
-            "description": "How many days before the agreed end, and before the end of the probation, HR is reminded"
-          },
-          "files": {
-            "items": {
-              "$ref": "#/components/schemas/FileRead"
-            },
-            "type": "array",
-            "title": "Files"
-          }
-        },
-        "type": "object",
-        "required": [
-          "id",
-          "employee_id",
-          "version",
-          "created_at",
-          "updated_at",
-          "employment_type",
-          "reference",
-          "starts_on",
-          "ends_on",
-          "ended_on",
-          "probation_ends_on",
-          "notice_days",
-          "remind_days_before",
-          "files"
-        ],
-        "title": "ContractRead"
-      },
-      "app__modules__employees__schemas__contracts__ContractUpdate": {
-        "properties": {
-          "version": {
-            "type": "integer",
-            "minimum": 1.0,
-            "title": "Version",
-            "description": "The version the client last read (D-030)"
-          },
-          "employment_type_id": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "uuid"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Employment Type Id"
-          },
-          "reference": {
-            "anyOf": [
-              {
-                "type": "string",
-                "maxLength": 50,
-                "minLength": 1
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Reference"
-          },
-          "starts_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Starts On"
-          },
-          "ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ends On",
-            "description": "The last day as agreed. Null: open-ended"
-          },
-          "ended_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Ended On",
-            "description": "The last day it was in force, where it ended before `ends_on`"
-          },
-          "probation_ends_on": {
-            "anyOf": [
-              {
-                "type": "string",
-                "format": "date"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Probation Ends On"
-          },
-          "notice_days": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 365.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Notice Days"
-          },
-          "remind_days_before": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 365.0,
-                "minimum": 0.0,
-                "description": "How many days before it ends a reminder goes out"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Remind Days Before"
-          },
-          "file_ids": {
-            "anyOf": [
-              {
-                "items": {
-                  "type": "string",
-                  "format": "uuid"
-                },
-                "type": "array",
-                "maxItems": 10,
-                "description": "Every file it has: the caller's uploads for `employees.paper`, and those it already has that stay. It gives up the others"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "File Ids"
-          }
-        },
-        "additionalProperties": false,
-        "type": "object",
-        "required": [
-          "version"
-        ],
-        "title": "ContractUpdate"
-      },
       "app__modules__sales__schemas__boq__Description": {
         "type": "string",
         "maxLength": 1000,
-        "minLength": 1
-      },
-      "app__modules__timesheets__schemas__sheets__Note": {
-        "type": "string",
-        "maxLength": 500,
         "minLength": 1
       }
     }

@@ -17,10 +17,10 @@ from app.modules.contracts.routers.common import (
     ViewDesk,
 )
 from app.modules.contracts.schemas.contracts import (
-    ContractCreate,
-    ContractListItem,
-    ContractRead,
-    ContractUpdate,
+    CustomerContractCreate,
+    CustomerContractListItem,
+    CustomerContractRead,
+    CustomerContractUpdate,
 )
 from app.modules.contracts.services.contracts import ContractService
 from app.modules.contracts.services.views import ContractViews
@@ -36,7 +36,7 @@ list_query = ListQueryDependency(CONTRACT_SPEC)
 async def list_contracts(
     desk: ViewDesk,
     query: Annotated[ListQuery, Depends(list_query)],
-) -> ListResponse[ContractListItem]:
+) -> ListResponse[CustomerContractListItem]:
     """The newest first."""
     page = await desk.page(query)
     return listed(page, await ContractViews(desk).list_items(page.items))
@@ -50,11 +50,11 @@ async def list_contracts(
     responses=CONFLICT_RESPONSES,
 )
 async def create_contract(
-    payload: ContractCreate,
+    payload: CustomerContractCreate,
     desk: CreateDesk,
     request: Request,
     response: Response,
-) -> ContractRead:
+) -> CustomerContractRead:
     """A draft, from a quotation whose current revision the customer accepted or from a tender
     that was awarded: each becomes one contract at most (`409 contracts.already_converted`)."""
     contract = await ContractService(desk).create(payload)
@@ -63,7 +63,7 @@ async def create_contract(
 
 
 @router.get(ITEM, name="contracts_get_contract", response_model_exclude_unset=True)
-async def get_contract(contract_id: uuid.UUID, desk: ReadDesk) -> ContractRead:
+async def get_contract(contract_id: uuid.UUID, desk: ReadDesk) -> CustomerContractRead:
     """Also for its approvers, and those of its variations, while they decide."""
     return await ContractViews(desk).read(await desk.to_read(contract_id))
 
@@ -76,9 +76,9 @@ async def get_contract(contract_id: uuid.UUID, desk: ReadDesk) -> ContractRead:
 )
 async def update_contract(
     contract_id: uuid.UUID,
-    payload: ContractUpdate,
+    payload: CustomerContractUpdate,
     desk: UpdateDesk,
-) -> ContractRead:
+) -> CustomerContractRead:
     """The owner at any time; its terms while it is a draft or returned."""
     contract = await ContractService(desk).update(contract_id, payload)
     return await ContractViews(desk).read(contract)

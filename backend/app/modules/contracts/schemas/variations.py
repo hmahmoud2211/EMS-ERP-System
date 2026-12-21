@@ -13,12 +13,12 @@ from pydantic import Field, StringConstraints
 
 from app.modules.contracts.enums import VariationStatus
 from app.modules.contracts.models.variations import DESCRIPTION_MAX_LENGTH
-from app.modules.contracts.schemas.common import Change, Note, Value
+from app.modules.contracts.schemas.common import Change, ContractNote, Value
 from app.shared.schemas.base import ActionRequest, RequestSchema, ResponseSchema, UpdateSchema
 from app.shared.schemas.fields import Day, Name
 from app.shared.schemas.money import PlainDecimal
 
-type Description = Annotated[
+type VariationDescription = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=DESCRIPTION_MAX_LENGTH)
 ]
 type ExtensionDays = Annotated[int, Field(ge=0, le=3650)]
@@ -26,7 +26,7 @@ type ExtensionDays = Annotated[int, Field(ge=0, le=3650)]
 
 class VariationCreate(RequestSchema):
     title: Name
-    description: Description | None = None
+    description: VariationDescription | None = None
     amount: Change = Field(description="Added to the value; negative takes off it")
     extension_days: ExtensionDays = Field(default=0, description="Added to the end")
     cost_estimate: Value | None = Field(
@@ -41,7 +41,7 @@ class VariationUpdate(UpdateSchema):
     non_nullable: ClassVar[frozenset[str]] = frozenset({"title", "amount", "extension_days"})
 
     title: Name | None = None
-    description: Description | None = None
+    description: VariationDescription | None = None
     amount: Change | None = None
     extension_days: ExtensionDays | None = None
     cost_estimate: Value | None = None
@@ -55,14 +55,14 @@ class VariationSubmit(ActionRequest):
 
 
 class VariationWithdraw(ActionRequest):
-    comment: Note | None = None
+    comment: ContractNote | None = None
 
 
 class VariationAnswer(ActionRequest):
     """By default today; not in the future, nor before its internal approval."""
 
     answered_on: Day | None = None
-    note: Note | None = None
+    note: ContractNote | None = None
 
 
 class VariationRead(ResponseSchema):
