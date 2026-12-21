@@ -68,6 +68,7 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "module.crm": False,
         "module.sales": False,
         "module.tenders": False,
+        "module.contracts": False,
         # Nobody's location is asked for unless the organization turns it on (D-104).
         "attendance.location_check": False,
         "notifications.email": True,

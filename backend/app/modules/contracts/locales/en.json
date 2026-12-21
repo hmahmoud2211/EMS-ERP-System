@@ -1,0 +1,52 @@
+{
+  "permissions": {
+    "contracts": {
+      "view": "View contracts",
+      "create": "Convert accepted quotations and awarded tenders into contracts",
+      "update": "Change contracts, their milestones, guarantees, and documents, send them for approval, and sign, complete, or terminate them",
+      "delete": "Delete contracts never approved",
+      "financials": {
+        "view": "See the expected cost and margin of contracts, and the cost estimates of variations"
+      },
+      "variations": {
+        "manage": "Raise variation orders, estimate them, and send them for approval"
+      },
+      "amendments": {
+        "manage": "Record the customer's answer to variations, which amends the contract"
+      }
+    }
+  },
+  "errors": {
+    "contracts": {
+      "already_converted": "This quotation or tender is already a contract.",
+      "contract_locked": "This contract went for approval, so its terms no longer change here.",
+      "milestones_unbalanced": "The milestones need to add up to the contract's value first.",
+      "approval_unavailable": "There is no approval set up for this yet. Ask an administrator.",
+      "contract_kept": "This contract is kept: it was approved, or it has documents.",
+      "contract_inactive": "Variations are raised and answered while the contract is active.",
+      "variation_locked": "This variation went for approval, so it no longer changes here.",
+      "estimate_missing": "Add the variation's cost estimate first.",
+      "value_too_low": "This reduction is larger than what is left of the contract's value.",
+      "guarantee_released": "This guarantee was given back, so it no longer changes."
+    }
+  },
+  "notifications": {
+    "contracts": {
+      "contract_assigned": {
+        "title": "New contract",
+        "body": "This contract is yours from now on: {name}.",
+        "preview": "You have a new contract"
+      },
+      "guarantee_expiring": {
+        "title": "Guarantee expiring",
+        "body": "A bank guarantee of this contract expires soon: {name}.",
+        "preview": "A guarantee of one of your contracts expires soon"
+      },
+      "warranty_ending": {
+        "title": "Warranty ending",
+        "body": "The warranty of this contract ends soon: {name}.",
+        "preview": "The warranty of one of your contracts ends soon"
+      }
+    }
+  }
+}
