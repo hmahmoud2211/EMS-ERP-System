@@ -2892,6 +2892,17 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 *Amended 2026-12-23:* the owner signed Phase 4 off and kept the four accepted advisories. The Phase 4 modules are on by default since then.
 
+### D-134 · 2026-12-23 · Accepted — Claude's folder, so every session starts the same
+
+**Context.** The owner asked for one folder with everything related to Claude, so that every session is the same. How the owner drives the work, what they asked for, and what was learned were kept in memory notes on one computer, and the walk-through scripts in a cache folder beside them, with paths into that computer's home folder.
+
+- **`.claude/` in the repository** ([README](../.claude/README.md)), committed and pushed at the owner's choice. Claude Code reads it in every session on any computer.
+- **`.claude/rules/working-agreement.md`** holds the owner's standing instructions: what their words authorize, what is always asked first, keeping the computer light, reports, privacy, and the lessons of the gates. CLAUDE.md imports it, so it is loaded with the rules. A standing instruction from the owner goes there, not into one computer's memory.
+- **Slash commands** (`.claude/commands/`) for the usual steps: `/resume`, `/next-item`, `/item-checks`, `/phase-gate`, `/sign-off`.
+- **The walk-through kit** (`.claude/walk/`): the Phase 4 scripts, cleaned up, with paths worked out from where they live. A run's passwords, authenticator secrets, pictures, and logs stay in `~/.cache/ems-erp-gate`, readable by the owner only; nothing secret is in the repository. `phase4/` is the example a later gate copies.
+- **Where the work stands** stays in IMPLEMENTATION_STATUS and the git history, never in the folder or in memory.
+- Nothing here is part of the product, and no check or limit applies to it beyond the secret scan.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

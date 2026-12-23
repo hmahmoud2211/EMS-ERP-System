@@ -507,6 +507,7 @@
 | | **Docs:** the [gate report](gates/PHASE_4_GATE.md) with its pictures; D-133; PROJECT_CONTEXT (Q-017, R-003); TESTING; CLAUDE.md; DEVELOPMENT_ROADMAP §7; COMPONENT_LIBRARY; DESIGN_SYSTEM; CHANGELOG |
 | 2026-12-23 | `chore/phase-4-gate` is in `main`, and `main` and every branch are pushed to GitHub at the owner's request. |
 | 2026-12-23 | **Phase 4 signed off by the owner,** who kept the four accepted advisories (D-133). On branch `chore/phase-4-sign-off`, its four modules are on by default (`crm`, `sales`, `tenders`, `contracts`), and the tests no longer switch them on themselves. Phase 5 starts by writing its backlog. |
+| 2026-12-23 | **Claude's folder** (`.claude/`, D-134), on branch `chore/claude-folder`, at the owner's request: the working agreement (imported by CLAUDE.md), five slash commands, and the simulator walk-through kit, so every session on every computer starts the same. No product code changed. |
 
 ## Modules
 

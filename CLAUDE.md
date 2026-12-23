@@ -2,6 +2,12 @@
 
 **Read this file before every task.** It summarizes the project's permanent, mandatory engineering rules. The full rules are in [docs/DEVELOPMENT_RULES.md](docs/DEVELOPMENT_RULES.md), referred to below as **Rule §N**. If this file and DEVELOPMENT_RULES.md disagree, DEVELOPMENT_RULES.md wins. Update the two together.
 
+## How Claude Works Here
+
+[.claude/](.claude/README.md) holds everything Claude uses on this project, so every session starts the same: the working agreement below, slash commands for the usual steps (`/resume`, `/next-item`, `/item-checks`, `/phase-gate`, `/sign-off`), and the simulator walk-through kit. Where the work stands is in [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md) and the git history, never in memory.
+
+@.claude/rules/working-agreement.md
+
 ## Project Purpose
 
 EMS ERP is the enterprise resource planning system for **Engineering Management Systems (EMS)**. EMS is an engineering company working in BMS, SCADA, water and wastewater automation, industrial automation, IoT, AI, digital twins, data centers, electrical and control systems, software, and maintenance. Egypt is the first market; the system must also support international operations.
@@ -422,4 +428,5 @@ Docs are created when they first have real content. There are no empty placehold
 | [docs/gates/PHASE_2_GATE.md](docs/gates/PHASE_2_GATE.md) | Phase 2 gate report: the same for approvals, documents, calendar, search, and the ledger | exists (signed off 2026-12-16) |
 | [docs/gates/PHASE_3_GATE.md](docs/gates/PHASE_3_GATE.md) | Phase 3 gate report: the same for HR, attendance, leave, timesheets, employee services, and announcements | exists (signed off 2026-12-17) |
 | [docs/gates/PHASE_4_GATE.md](docs/gates/PHASE_4_GATE.md) | Phase 4 gate report: the same for the CRM, quotations, tenders, and contracts, with the quotation's PDF pages | exists (signed off 2026-12-23) |
+| [.claude/README.md](.claude/README.md) | Claude's folder: the working agreement, the slash commands, and the walk-through kit | exists |
 | docs/DEPLOYMENT.md | Deployment, backup and restore runbooks | Phase 11 |
