@@ -4,10 +4,11 @@ null, where `contracts.financials.view` doesn't cover the contract's owner, as f
 from collections.abc import Sequence
 from typing import Final
 
+from app.modules.approvals.interface import RecordApproval, current_approval
 from app.modules.contracts import permissions
-from app.modules.contracts.enums import VariationStatus
-from app.modules.contracts.models import Contract, ContractVariation
-from app.modules.contracts.schemas.variations import VariationRead
+from app.modules.contracts.enums import ContractStatus, VariationStatus
+from app.modules.contracts.models import VARIATION, Contract, ContractVariation
+from app.modules.contracts.schemas.variations import VariationDetail, VariationRead
 from app.modules.contracts.services.access import ContractDesk
 from app.shared.services.masking import without
 
@@ -23,9 +24,20 @@ async def variation_reads(
 
 async def variation_read(
     desk: ContractDesk, contract: Contract, variation: ContractVariation
-) -> VariationRead:
+) -> VariationDetail:
+    """With its approval and what the caller may do with it."""
     [read] = await variation_reads(desk, contract, [variation])
-    return read
+    state = await current_approval(desk.session, desk.organization_id, VARIATION, variation.id)
+    active = contract.status == ContractStatus.ACTIVE
+    # A cost estimate left out of the read stays out: the routes leave unset fields out.
+    return VariationDetail(
+        **read.model_dump(exclude_unset=True),
+        contract_title=contract.title,
+        currency_code=contract.currency_code,
+        approval=RecordApproval.model_validate(state) if state is not None else None,
+        can_manage=active and await desk.may(permissions.VARIATIONS_MANAGE, contract.id),
+        can_answer=active and await desk.may(permissions.AMENDMENTS_MANAGE, contract.id),
+    )
 
 
 def _read(contract: Contract, variation: ContractVariation, *, financials: bool) -> VariationRead:

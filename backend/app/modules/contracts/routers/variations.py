@@ -18,6 +18,7 @@ from app.modules.contracts.routers.common import (
 )
 from app.modules.contracts.schemas.variations import (
     VariationCreate,
+    VariationDetail,
     VariationRead,
     VariationUpdate,
 )
@@ -44,7 +45,7 @@ async def list_variations(contract_id: uuid.UUID, desk: ReadDesk) -> list[Variat
 )
 async def create_variation(
     contract_id: uuid.UUID, payload: VariationCreate, desk: VariationsDesk
-) -> VariationRead:
+) -> VariationDetail:
     """A draft, on an active contract (`409 contracts.contract_inactive`)."""
     variation = await Variations(desk).create(contract_id, payload)
     return await variation_read(desk, await desk.to_read(contract_id), variation)
@@ -55,7 +56,7 @@ async def create_variation(
     name="contracts_get_variation",
     response_model_exclude_unset=True,
 )
-async def get_variation(variation_id: uuid.UUID, desk: ReadDesk) -> VariationRead:
+async def get_variation(variation_id: uuid.UUID, desk: ReadDesk) -> VariationDetail:
     """Also for its approvers, while they decide."""
     contract, variation = await desk.variation(variation_id)
     return await variation_read(desk, contract, variation)
@@ -67,7 +68,7 @@ async def update_variation(
     variation_id: uuid.UUID,
     payload: VariationUpdate,
     desk: VariationsDesk,
-) -> VariationRead:
+) -> VariationDetail:
     """While it is a draft or returned (`409 contracts.variation_locked`)."""
     variation = await Variations(desk).update(contract_id, variation_id, payload)
     return await variation_read(desk, await desk.to_read(contract_id), variation)

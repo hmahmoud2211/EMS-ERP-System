@@ -11,6 +11,7 @@ from typing import ClassVar
 
 from pydantic import Field
 
+from app.modules.approvals.interface import RecordApproval
 from app.modules.contracts.enums import ContractStatus
 from app.modules.contracts.schemas.common import (
     ContractNote,
@@ -147,6 +148,7 @@ class CustomerContractRead(CustomerContractListItem):
     milestones_total: Money = Field(description="Equal to the value before approval")
     guarantees: list[GuaranteeRead]
     amendments: list[AmendmentRead]
+    approval: RecordApproval | None = Field(description="Its latest, whatever became of it")
     # Left out without `contracts.financials.view`.
     expected_cost: PlainDecimal | None = None
     margin: PlainDecimal | None = Field(default=None, description="The value less the cost")

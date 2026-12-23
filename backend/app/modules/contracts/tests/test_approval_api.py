@@ -20,6 +20,8 @@ async def test_needs_a_way_to_approve_contracts(
     contract_id = await contracting.contract(await contracting.person())
     response = await act(client, contracting, manager, contract_id, "submit")
     assert error_code(response) == (409, "contracts.approval_unavailable")
+    read = await client.get(f"{CONTRACTS}/{contract_id}", headers=manager.headers)
+    assert read.json()["approval"] is None
 
 
 async def test_goes_for_approval_with_its_dates_and_balanced_milestones(
@@ -46,6 +48,8 @@ async def test_is_approved_through_its_workflow_by_somebody_else(
     assert submitted.json()["status"] == "in_review"
     instance = await approval_of(contracting.session, contract_id)
     assert await assignees(contracting.session, instance.id) == [approver.user_id]
+    # Its page follows the approval, and whoever sent it may withdraw it through it.
+    assert submitted.json()["approval"]["workflow_instance_id"] == str(instance.id)
     # The approver reads it while they decide, without any permission of the module.
     reader = contracting.caller(approver)
     seen = await client.get(f"{CONTRACTS}/{contract_id}", headers=reader.headers)

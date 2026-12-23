@@ -11,6 +11,7 @@ from typing import Annotated, ClassVar
 
 from pydantic import Field, StringConstraints
 
+from app.modules.approvals.interface import RecordApproval
 from app.modules.contracts.enums import VariationStatus
 from app.modules.contracts.models.variations import DESCRIPTION_MAX_LENGTH
 from app.modules.contracts.schemas.common import Change, ContractNote, Value
@@ -84,6 +85,16 @@ class VariationRead(ResponseSchema):
     answer_note: str | None
     version: int
     created_at: datetime
+
+
+class VariationDetail(VariationRead):
+    """One variation, as its page and its approvers read it."""
+
+    contract_title: str
+    currency_code: str = Field(description="The contract's: its amounts are in it")
+    approval: RecordApproval | None = Field(description="Its latest, whatever became of it")
+    can_manage: bool = Field(description="Changing it and sending it, while the contract is active")
+    can_answer: bool = Field(description="Recording the customer's answer")
 
 
 class AmendmentRead(ResponseSchema):

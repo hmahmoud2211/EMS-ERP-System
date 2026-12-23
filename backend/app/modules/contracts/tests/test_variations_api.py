@@ -40,6 +40,10 @@ async def test_is_raised_on_an_active_contract(
     read = raised.json()
     assert (read["variation_no"], read["status"], read["cost_estimate"]) == (1, "draft", "90.0000")
     assert read["number"].endswith(" V1")
+    contract = await contracting.reload(active)
+    assert read["contract_title"] == contract.title
+    assert read["currency_code"] == contract.currency_code
+    assert (read["approval"], read["can_manage"], read["can_answer"]) == (None, True, True)
     nothing = {"title": "Synthetic", "amount": "0", "extension_days": 0}
     response = await client.post(
         f"{CONTRACTS}/{active}/variations", json=nothing, headers=manager.headers
@@ -77,9 +81,14 @@ async def test_goes_for_approval_with_its_estimate(
     variation_id = await contracting.variation(contract_id)
     submitted = await act_on_variation(client, contracting, manager, variation_id, "submit")
     assert submitted.json()["status"] == "in_review", submitted.text
+    assert submitted.json()["approval"]["status"] == "in_review"
     reader = contracting.caller(approver)
     for path in (f"{VARIATIONS}/{variation_id}", f"{CONTRACTS}/{contract_id}"):
         assert (await client.get(path, headers=reader.headers)).status_code == 200
+    # The approver decides on it, but neither changes it nor answers for the customer.
+    seen = (await client.get(f"{VARIATIONS}/{variation_id}", headers=reader.headers)).json()
+    assert (seen["can_manage"], seen["can_answer"]) == (False, False)
+    assert "cost_estimate" not in seen
     locked = await client.patch(
         f"{CONTRACTS}/{contract_id}/variations/{variation_id}",
         json={"version": 2, "title": "Synthetic renamed"},

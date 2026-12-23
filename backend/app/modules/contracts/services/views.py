@@ -5,6 +5,7 @@ where `contracts.financials.view` doesn't cover the owner."""
 from collections.abc import Collection
 from decimal import Decimal
 
+from app.modules.approvals.interface import RecordApproval, current_approval
 from app.modules.contracts import permissions
 from app.modules.contracts.enums import UNAPPROVED, ContractStatus, GuaranteeKind, GuaranteeStatus
 from app.modules.contracts.models import (
@@ -86,6 +87,7 @@ class ContractViews:
             order_by=(ContractAmendment.amendment_no,),
         )
         financials = await desk.may(permissions.FINANCIALS_VIEW, contract.id)
+        state = await current_approval(self.session, desk.organization_id, CONTRACT, contract.id)
         active = contract.status == ContractStatus.ACTIVE
         cost = contract.expected_cost
         read = CustomerContractRead(
@@ -118,6 +120,7 @@ class ContractViews:
             ),
             guarantees=[_guarantee(each) for each in guarantees],
             amendments=[AmendmentRead.model_validate(each) for each in amendments],
+            approval=RecordApproval.model_validate(state) if state is not None else None,
             expected_cost=cost,
             margin=None if cost is None else value - cost,
             margin_percent=margin_percent(value, cost),

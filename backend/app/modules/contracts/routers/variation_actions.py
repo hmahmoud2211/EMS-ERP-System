@@ -15,7 +15,7 @@ from app.modules.contracts.routers.common import OPTIONS, TAGS, AmendmentsDesk, 
 from app.modules.contracts.routers.variations import VARIATION
 from app.modules.contracts.schemas.variations import (
     VariationAnswer,
-    VariationRead,
+    VariationDetail,
     VariationSubmit,
     VariationWithdraw,
 )
@@ -32,7 +32,7 @@ async def submit_variation(
     variation_id: uuid.UUID,
     payload: VariationSubmit,
     desk: VariationsDesk,
-) -> VariationRead:
+) -> VariationDetail:
     """For internal approval, through the organization's workflow for variations, with its cost
     estimate (`409 contracts.estimate_missing`). Neither whoever sends it nor the contract's owner
     approves it (SoD-07)."""
@@ -46,7 +46,7 @@ async def withdraw_variation(
     variation_id: uuid.UUID,
     payload: VariationWithdraw,
     desk: VariationsDesk,
-) -> VariationRead:
+) -> VariationDetail:
     """Out of its approval: a draft again."""
     variation = await VariationApprovals(desk).withdraw(contract_id, variation_id, payload)
     return await variation_read(desk, await desk.to_read(contract_id), variation)
@@ -63,7 +63,7 @@ async def accept_variation(
     variation_id: uuid.UUID,
     payload: VariationAnswer,
     desk: AmendmentsDesk,
-) -> VariationRead:
+) -> VariationDetail:
     """The customer agreed: the contract is amended. Its value moves by the amount and its end by
     the days; more value adds a milestone, less reduces them from the last one back."""
     variation = await VariationAnswers(desk).accept(contract_id, variation_id, payload)
@@ -76,6 +76,6 @@ async def decline_variation(
     variation_id: uuid.UUID,
     payload: VariationAnswer,
     desk: AmendmentsDesk,
-) -> VariationRead:
+) -> VariationDetail:
     variation = await VariationAnswers(desk).decline(contract_id, variation_id, payload)
     return await variation_read(desk, await desk.to_read(contract_id), variation)
