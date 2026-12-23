@@ -14,6 +14,7 @@ export { CrmScreen } from './screens/CrmScreen';
 export { CustomerFormScreen } from './screens/CustomerFormScreen';
 export { CustomerScreen } from './screens/CustomerScreen';
 export { CustomersScreen } from './screens/CustomersScreen';
+export { ImportCustomersScreen } from './screens/ImportCustomersScreen';
 export { LeadFormScreen } from './screens/LeadFormScreen';
 export { LeadScreen } from './screens/LeadScreen';
 export { LeadsScreen } from './screens/LeadsScreen';

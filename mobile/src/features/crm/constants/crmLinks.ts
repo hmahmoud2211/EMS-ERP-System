@@ -7,6 +7,7 @@ import type { CrmListId } from '../api/setUpApi';
 
 const VIEW = ['crm.view'];
 const SET_UP = ['crm.pipeline.manage'];
+const CREATE = ['crm.create'];
 
 interface CrmListText {
   title: TranslationKey;
@@ -84,6 +85,14 @@ export const CRM_LINKS: readonly HubLink[] = [
     route: ROUTES.pipelineStages,
     icon: 'timeline-clock-outline',
     permissions: SET_UP,
+  },
+  {
+    key: 'importCustomers',
+    group: 'crm.hub.setUp',
+    title: 'crm.import.title',
+    route: ROUTES.importCustomers,
+    icon: 'upload-outline',
+    permissions: CREATE,
   },
   ...CRM_LIST_IDS.map((list) => ({
     key: list,

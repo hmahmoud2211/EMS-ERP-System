@@ -146,6 +146,7 @@ export const ROUTES = {
   crm: '/crm',
   customers: '/crm/customers',
   newCustomer: '/crm/customers/new',
+  importCustomers: '/crm/customers/import',
   customer: '/crm/customers/[customerId]',
   editCustomer: '/crm/customers/[customerId]/edit',
   newCustomerContact: '/crm/customers/[customerId]/contacts/new',

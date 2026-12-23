@@ -303,5 +303,39 @@
     "expected": "By likelihood",
     "followUps": "My follow-ups",
     "nothingPlanned": "Nothing planned."
+  },
+  "import": {
+    "title": "Import customers",
+    "intro": "Add many customers and their contacts at once from a CSV file, such as those of another system. The file is checked first, and nothing is added while it has a problem. You are their account manager.",
+    "prepareMessage": "In the first row, write the headings. Below it, each contact has a row, up to 500; a customer with nobody to talk to yet has a row of its own. Rows with the same customer_ref are one customer, whose details go on its first row. Save the file as “CSV UTF-8”.",
+    "contactColumns": "Any of these in a row adds a contact. The first of each customer is the primary one:",
+    "counts": "Customers: {{customers}}. Contacts: {{contacts}}.",
+    "problemsMessage": "Correct them in the file, then remove it here and add it again. If something is missing in the app, such as a segment, add it and check again.",
+    "confirmTitle": "Import the customers?",
+    "confirmMessage": "Customers: {{customers}}. Contacts: {{contacts}}. Afterwards each one is changed on its own page.",
+    "done": "Customers imported",
+    "columns": {
+      "customer_ref": "The file's own name for the customer, such as C-1. Rows with the same one are the same customer.",
+      "kind": "company or individual. Empty: a company.",
+      "name_en": "The name in English. One of the two names is enough.",
+      "name_ar": "The name in Arabic.",
+      "segment": "The name of one of the segments, in English or in Arabic.",
+      "tax_registration_no": "The tax registration number.",
+      "commercial_registration_no": "The commercial registration number.",
+      "email": "The customer's email.",
+      "phone": "The customer's phone.",
+      "website": "The website, such as https://example.com.",
+      "country": "The two-letter country code, such as EG.",
+      "city": "The city.",
+      "address": "The address.",
+      "currency": "The three-letter currency code, such as EGP. Empty: the organization's.",
+      "notes": "Anything else to know.",
+      "allow_same_name": "yes when another customer has the same name and they are two different customers.",
+      "contact_name": "The contact's name.",
+      "contact_job_title": "The contact's job title.",
+      "contact_email": "The contact's email.",
+      "contact_phone": "The contact's phone.",
+      "contact_mobile": "The contact's mobile."
+    }
   }
 }
