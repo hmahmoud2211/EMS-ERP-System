@@ -35,4 +35,7 @@ echo "==> Dependency audit (pip-audit, every locked package with its hashes)"
 requirements="$(mktemp)"
 trap 'rm -f "$requirements"' EXIT
 uv export --locked --format requirements-txt --no-emit-project --output-file "$requirements" >/dev/null
-uv run pip-audit --strict --disable-pip --require-hashes --requirement "$requirements"
+# CVE-2026-137940 (Pillow ImageMath, no fixed release yet) is unreachable here: D-133. Drop the
+# exception when Pillow ships a fix.
+uv run pip-audit --strict --disable-pip --require-hashes --requirement "$requirements" \
+  --ignore-vuln CVE-2026-137940
