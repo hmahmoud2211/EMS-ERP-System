@@ -36,8 +36,10 @@ async def employment_type_code(session: AsyncSession, records: ProfileRecords) -
 async def upload(
     session: AsyncSession, storage: ObjectStorage, caller: Caller, content: bytes, **values: Any
 ) -> str:
-    """The caller's inspected upload of a file of employees; returns its id."""
-    return await upload_csv(session, storage, caller, content, PURPOSE, **values)
+    """The caller's inspected upload of a file of employees, unless `values` give another
+    purpose; returns its id."""
+    purpose = values.pop("purpose", PURPOSE)
+    return await upload_csv(session, storage, caller, content, purpose, **values)
 
 
 @dataclass
