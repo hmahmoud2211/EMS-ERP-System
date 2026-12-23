@@ -4,9 +4,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Final
 
-from pydantic import BaseModel, ValidationError
-
-from app.core.error_handlers import field_detail, schema_details
+from app.core.error_handlers import field_detail
 from app.core.exceptions import FieldErrorCode
 from app.modules.employees.exceptions import EmployeesError, employees_error
 from app.modules.employees.models import Employee
@@ -16,14 +14,14 @@ from app.modules.employees.services.imports.columns import (
     CONTRACT_COLUMNS,
     EMPLOYEE_COLUMNS,
     MANAGER,
-    CellError,
-    Column,
     ImportColumn,
-    by_field,
 )
-from app.modules.employees.services.imports.problems import ImportProblem, Issues
-from app.modules.employees.services.imports.references import References
-from app.modules.employees.services.imports.sheet import Row
+from app.modules.employees.services.imports.problems import ImportProblem
+from app.modules.employees.services.imports.sheet import Row, code_of, has_contract
+from app.shared.services.imports.cells import by_field
+from app.shared.services.imports.parts import References, read_part
+from app.shared.services.imports.problems import ImportProblem as FileProblem
+from app.shared.services.imports.problems import Issues
 
 EMPLOYEE_FIELDS: Final = by_field({**EMPLOYEE_COLUMNS, ImportColumn.MANAGER: MANAGER})
 CONTRACT_FIELDS: Final = by_field(CONTRACT_COLUMNS)
@@ -47,7 +45,7 @@ def read_rows(rows: Sequence[Row], references: References) -> list[Entry]:
     for row in rows:
         entry = _read(row, references)
         entries.append(entry)
-        code = row.code
+        code = code_of(row)
         if code is None:
             continue
         if code in by_code:
@@ -59,7 +57,7 @@ def read_rows(rows: Sequence[Row], references: References) -> list[Entry]:
     managers = references.get(Employee, {}).keys() | by_code.keys()
     for entry in entries:
         if entry.manager is not None and entry.manager not in managers:
-            entry.issues.add(ImportProblem.UNKNOWN_CODE, ImportColumn.MANAGER)
+            entry.issues.add(FileProblem.UNKNOWN_CODE, ImportColumn.MANAGER)
     _find_loops(by_code)
     return sorted(entries, key=lambda entry: len(_chain(entry, by_code)))
 
@@ -68,48 +66,12 @@ def _read(row: Row, references: References) -> Entry:
     issues = Issues(row.line)
     if not row.cells.keys() & {ImportColumn.FULL_NAME_EN, ImportColumn.FULL_NAME_AR}:
         issues.add(ImportProblem.NO_NAME, ImportColumn.FULL_NAME_EN)
-    employee = _part(EmployeeCreate, row, EMPLOYEE_COLUMNS, references, issues)
+    employee = read_part(EmployeeCreate, row, EMPLOYEE_COLUMNS, references, issues)
     contract = None
-    if row.has_contract:
-        contract = _part(FirstContract, row, CONTRACT_COLUMNS, references, issues)
+    if has_contract(row):
+        contract = read_part(FirstContract, row, CONTRACT_COLUMNS, references, issues)
     manager = row.cells.get(ImportColumn.MANAGER)
     return Entry(issues, employee, contract, MANAGER.read(manager) if manager else None)
-
-
-def _part[SchemaT: BaseModel](
-    schema: type[SchemaT],
-    row: Row,
-    columns: Mapping[ImportColumn, Column],
-    references: References,
-    issues: Issues,
-) -> SchemaT | None:
-    values, unread = {}, set()
-    for name, column in columns.items():
-        cell = row.cells.get(name)
-        if cell is None:
-            continue
-        try:
-            values[column.field] = _value(cell, column, references)
-        except CellError as error:
-            issues.add(error.problem, name)
-            unread.add(column.field)
-    try:
-        part = schema.model_validate(values)
-    except ValidationError as error:
-        details = [each for each in schema_details(error) if each.field not in unread]
-        issues.add_details(details, by_field(columns))
-        return None
-    return None if unread else part
-
-
-def _value(cell: str, column: Column, references: References) -> object:
-    value = column.read(cell)
-    if column.names is None:
-        return value
-    record_id = references[column.names].get(value)
-    if record_id is None:
-        raise CellError(ImportProblem.UNKNOWN_CODE)
-    return record_id
 
 
 def _chain(entry: Entry, by_code: Mapping[str, Entry]) -> dict[str, Entry]:

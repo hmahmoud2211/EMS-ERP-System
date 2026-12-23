@@ -34,7 +34,20 @@
     "client_upgrade_required": "Update the app to continue.",
     "rate_limited": "Too many requests. Try again shortly.",
     "internal_error": "Something went wrong. Try again later.",
-    "service_unavailable": "The service is temporarily unavailable."
+    "service_unavailable": "The service is temporarily unavailable.",
+    "imports": {
+      "not_utf8": "The file's letters can't be read. Save it as “CSV UTF-8”, and choose it again.",
+      "missing_column": "The file needs a column with this heading.",
+      "unknown_column": "There is no such column. Check its spelling, or remove it.",
+      "repeated_column": "This heading is there more than once.",
+      "unreadable_row": "This row can't be read. Check its quotation marks.",
+      "no_heading": "This row has something in a column without a heading.",
+      "not_a_date": "Write the date with the year first, such as 2026-01-31.",
+      "not_yes_or_no": "Write yes or no.",
+      "not_a_number": "Write a whole number, such as 30.",
+      "unknown_code": "Nothing in the organization has this code.",
+      "unknown_name": "Nothing in the organization has this name."
+    }
   },
   "fields": {
     "required": "This field is required.",

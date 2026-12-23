@@ -12,9 +12,7 @@ from app.modules.employees.models import Employee, EmploymentType
 from app.modules.employees.services.imports.columns import COLUMNS
 from app.modules.employees.services.imports.sheet import Row
 from app.modules.organizations.interface import find_codes
-
-# model -> code -> id.
-type References = dict[type[Any], dict[str, uuid.UUID]]
+from app.shared.services.imports.parts import References
 
 
 async def find_references(

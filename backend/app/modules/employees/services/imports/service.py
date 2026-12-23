@@ -1,8 +1,7 @@
 """Importing employees from a CSV file, with their contracts (Q-013, D-112).
 
-The check adds every row the way the import does, through the same services, and takes it all back.
-So a file that passes can be imported, and the file can't bring in what the form would refuse. The
-import is all or nothing: with any problem, nothing is written.
+The check adds every row the way the import does, through the same services, and takes it all back
+(D-132). The import is all or nothing: with any problem, nothing is written.
 
 Somebody who may add an employee one by one may import them: `employees.create`, and
 `employees.contracts.manage` for a file with contracts.
@@ -24,7 +23,7 @@ from app.modules.employees.permissions import CONTRACTS_MANAGE, MODULE_ID
 from app.modules.employees.services.base import EmployeeServiceBase
 from app.modules.employees.services.contracts import ContractService
 from app.modules.employees.services.employees import EmployeeService
-from app.modules.employees.services.imports.problems import ImportProblem, Issue, Issues
+from app.modules.employees.services.imports.problems import ImportProblem
 from app.modules.employees.services.imports.references import find_references
 from app.modules.employees.services.imports.rows import (
     CONTRACT_FIELDS,
@@ -32,20 +31,15 @@ from app.modules.employees.services.imports.rows import (
     Entry,
     read_rows,
 )
-from app.modules.employees.services.imports.sheet import (
-    MAX_BYTES,
-    MAX_EMPLOYEES,
-    Row,
-    Sheet,
-    read_sheet,
-)
+from app.modules.employees.services.imports.sheet import RULES, Row, Sheet, has_contract
 from app.shared.models.files import StoredFile
 from app.shared.services.files.kinds import CSV, FilePurpose
-from app.shared.services.files.reading import done_with, own_upload, read_bytes
+from app.shared.services.files.reading import done_with
+from app.shared.services.imports.problems import MAX_ISSUES, Issue
+from app.shared.services.imports.uploads import ImportFile, by_row, read_upload, rehearse
 
 IMPORT: Final = FilePurpose(f"{MODULE_ID}.import", (CSV,))
-# A file with the wrong column filled in has the same problem in every row.
-MAX_ISSUES: Final = 100
+FILE: Final = ImportFile(IMPORT, RULES, too_large=ImportProblem.TOO_LARGE)
 
 
 @dataclass(frozen=True, slots=True)
@@ -75,11 +69,7 @@ class EmployeeImportService(EmployeeServiceBase):
 
     async def check(self, file_id: uuid.UUID) -> ImportOutcome:
         _, sheet = await self._read(file_id)
-        attempt = await self.session.begin_nested()
-        try:
-            return await self._add(sheet)
-        finally:
-            await attempt.rollback()
+        return await rehearse(self.session, lambda: self._add(sheet))
 
     async def run(self, file_id: uuid.UUID) -> ImportOutcome:
         file, sheet = await self._read(file_id)
@@ -91,18 +81,8 @@ class EmployeeImportService(EmployeeServiceBase):
         return outcome
 
     async def _read(self, file_id: uuid.UUID) -> tuple[StoredFile, Sheet]:
-        file = await own_upload(
-            self.session,
-            self.scope.organization_id,
-            file_id,
-            purpose=IMPORT,
-            uploaded_by=self.user_id,
-        )
-        if file.size_bytes > MAX_BYTES:
-            issues = Issues()
-            issues.add(ImportProblem.TOO_LARGE, max=MAX_EMPLOYEES)
-            return file, Sheet([], issues)
-        return file, read_sheet(await read_bytes(self.storage, file))
+        uploader = (self.scope.organization_id, self.user_id)
+        return await read_upload(self.session, self.storage, uploader, file_id, FILE)
 
     async def _add(self, sheet: Sheet) -> ImportOutcome:
         """In the caller's transaction."""
@@ -117,15 +97,14 @@ class EmployeeImportService(EmployeeServiceBase):
             added = await self._add_entry(entry, managers, contracts)
             if added is not None:
                 managers[added.employee_code] = added.id
-        issues = [issue for entry in entries for issue in entry.issues]
         return ImportOutcome(
             employees=len(rows),
-            contracts=sum(row.has_contract for row in rows),
-            all_issues=sorted(issues, key=lambda issue: issue.line or 0),
+            contracts=sum(has_contract(row) for row in rows),
+            all_issues=by_row(entry.issues for entry in entries),
         )
 
     async def _contracts(self, rows: Sequence[Row]) -> ContractService | None:
-        if not any(row.has_contract for row in rows):
+        if not any(has_contract(row) for row in rows):
             return None
         return ContractService(self.session, await self.access.acting_under(CONTRACTS_MANAGE))
 

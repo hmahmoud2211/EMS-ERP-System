@@ -13,8 +13,6 @@ from app.integrations.object_storage import ObjectStorage
 from app.modules.employees.events import EMPLOYEE_ONBOARDED
 from app.modules.employees.models import Employee, EmploymentContract
 from app.modules.employees.permissions import CONTRACTS_MANAGE, CREATE
-from app.modules.employees.services.imports.service import MAX_ISSUES
-from app.modules.employees.services.imports.sheet import MAX_BYTES
 from app.modules.employees.tests.api import set_status
 from app.modules.employees.tests.imports import (
     CHECK,
@@ -32,6 +30,8 @@ from app.modules.organizations.interface import Department
 from app.shared.models.audit import AuditEvent
 from app.shared.models.files import FileStatus, StoredFile
 from app.shared.models.outbox import OutboxEvent
+from app.shared.services.imports.problems import MAX_ISSUES
+from app.shared.services.imports.sheet import MAX_BYTES
 from tests.support.access import Caller, GrantTable, caller_with
 from tests.support.api import error_code, field_errors
 
@@ -149,7 +149,7 @@ async def test_one_problem_stops_the_whole_import(
     assert await _imported(db_session) == {}
     # The file is still there, to be checked again.
     assert problems_in(await importer.check_file(file_id)) == [
-        (3, "department", "employees.import.unknown_code")
+        (3, "department", "imports.unknown_code")
     ]
 
 
@@ -158,15 +158,15 @@ CELLS: list[tuple[Cells, str, str]] = [
     ({"full_name_en": "x" * 201}, "full_name_en", "too_long"),
     ({"work_email": "nobody"}, "work_email", "invalid_format"),
     ({"work_phone": "2.01E+11"}, "work_phone", "invalid_format"),
-    ({"branch": "NOWHERE"}, "branch", "employees.import.unknown_code"),
-    ({"team": "NOWHERE"}, "team", "employees.import.unknown_code"),
-    ({"job_position": "NOWHERE"}, "job_position", "employees.import.unknown_code"),
-    ({"manager": "NOBODY"}, "manager", "employees.import.unknown_code"),
-    ({"joined_on": "3/4/2024"}, "joined_on", "employees.import.not_a_date"),
-    ({"joined_on": "2024-02-30"}, "joined_on", "employees.import.not_a_date"),
-    ({"joined_on": "45413"}, "joined_on", "employees.import.not_a_date"),
-    ({"is_team_lead": "maybe"}, "is_team_lead", "employees.import.not_yes_or_no"),
-    ({"employment_type": "NOTHING"}, "employment_type", "employees.import.unknown_code"),
+    ({"branch": "NOWHERE"}, "branch", "imports.unknown_code"),
+    ({"team": "NOWHERE"}, "team", "imports.unknown_code"),
+    ({"job_position": "NOWHERE"}, "job_position", "imports.unknown_code"),
+    ({"manager": "NOBODY"}, "manager", "imports.unknown_code"),
+    ({"joined_on": "3/4/2024"}, "joined_on", "imports.not_a_date"),
+    ({"joined_on": "2024-02-30"}, "joined_on", "imports.not_a_date"),
+    ({"joined_on": "45413"}, "joined_on", "imports.not_a_date"),
+    ({"is_team_lead": "maybe"}, "is_team_lead", "imports.not_yes_or_no"),
+    ({"employment_type": "NOTHING"}, "employment_type", "imports.unknown_code"),
     ({"contract_reference": "SYN-C1"}, "employment_type", "required"),
 ]
 
@@ -182,9 +182,9 @@ async def test_names_the_cell_with_a_problem(
 @pytest.mark.parametrize(
     ("cells", "column", "code"),
     [
-        ({"notice_days": "a month"}, "notice_days", "employees.import.not_a_number"),
+        ({"notice_days": "a month"}, "notice_days", "imports.not_a_number"),
         ({"notice_days": "9999"}, "notice_days", "out_of_range"),
-        ({"notice_days": "9" * 5000}, "notice_days", "employees.import.not_a_number"),
+        ({"notice_days": "9" * 5000}, "notice_days", "imports.not_a_number"),
         ({"contract_ends_on": "2024-04-30"}, "contract_ends_on", "out_of_range"),
         ({"probation_ends_on": "2024-04-30"}, "probation_ends_on", "out_of_range"),
         ({"contract_reference": "x" * 51}, "contract_reference", "too_long"),
@@ -203,18 +203,18 @@ async def test_finds_every_unreadable_cell_of_a_row_at_once(importer: Importer) 
     found = await importer.problems(row, importer.person(2))
     assert set(found) == {
         (2, "full_name_en", "employees.import.no_name"),
-        (2, "branch", "employees.import.unknown_code"),
+        (2, "branch", "imports.unknown_code"),
         (2, "joined_on", "required"),
         (2, "work_email", "invalid_format"),
-        (2, "employment_type", "employees.import.unknown_code"),
-        (2, "contract_ends_on", "employees.import.not_a_date"),
+        (2, "employment_type", "imports.unknown_code"),
+        (2, "contract_ends_on", "imports.not_a_date"),
     }
 
 
 async def test_what_cant_be_read_isnt_blamed_twice(importer: Importer) -> None:
     """Such as a team lead without a team, when it is the team's code that is wrong."""
     row = importer.person(1, team="NOWHERE", is_team_lead="yes")
-    assert await importer.problems(row) == [(2, "team", "employees.import.unknown_code")]
+    assert await importer.problems(row) == [(2, "team", "imports.unknown_code")]
 
 
 async def test_follows_the_rules_of_the_form(
@@ -290,8 +290,8 @@ async def test_a_managers_problem_is_theirs_alone(importer: Importer) -> None:
         importer.person(4, team=None, is_team_lead="yes"),
     ]
     expected: list[Problem] = [
-        (2, "employment_type", "employees.import.unknown_code"),
-        (3, "branch", "employees.import.unknown_code"),
+        (2, "employment_type", "imports.unknown_code"),
+        (3, "branch", "imports.unknown_code"),
         (5, "team", "required"),
     ]
     assert await importer.problems(*rows) == expected
@@ -321,7 +321,7 @@ async def test_another_organizations_codes_are_unknown(
 ) -> None:
     theirs = await placement_codes(db_session, profile_b)
     row = importer.person(1, employment_type=await employment_type_code(db_session, profile_b))
-    unknown = "employees.import.unknown_code"
+    unknown = "imports.unknown_code"
     assert set(await importer.problems(row | theirs)) == {
         (2, column, unknown) for column in (*theirs, "employment_type")
     }
@@ -396,6 +396,4 @@ async def test_says_when_the_file_is_too_large_or_unreadable(importer: Importer)
     exact = await importer.upload_bytes(content, size_bytes=MAX_BYTES)
     assert (await importer.check_file(exact))["issue_count"] == 0
     unreadable = await importer.upload_bytes("اسم".encode("cp1256"))
-    assert problems_in(await importer.check_file(unreadable)) == [
-        (None, None, "employees.import.not_utf8")
-    ]
+    assert problems_in(await importer.check_file(unreadable)) == [(None, None, "imports.not_utf8")]

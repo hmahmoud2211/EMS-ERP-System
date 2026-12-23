@@ -1,10 +1,16 @@
-"""Reading a CSV file of employees: its separator, headings, and rows (D-112)."""
+"""Reading a CSV file of employees: its separator, headings, and rows (D-112, D-132)."""
 
 import pytest
 
 from app.modules.employees.services.imports.columns import ImportColumn
 from app.modules.employees.services.imports.problems import ImportProblem
-from app.modules.employees.services.imports.sheet import MAX_EMPLOYEES, read_sheet
+from app.modules.employees.services.imports.sheet import (
+    MAX_EMPLOYEES,
+    code_of,
+    has_contract,
+    read_sheet,
+)
+from app.shared.services.imports.problems import ImportProblem as FileProblem
 
 HEADINGS = "employee_code,branch,department,joined_on"
 ROW = "SYN-1,CAI,ENG,2024-05-01"
@@ -22,7 +28,7 @@ def _problems(content: str | bytes) -> list[tuple[int | None, str | None, str]]:
 def test_reads_whatever_a_spreadsheet_writes(separator: str, start: str, end: str) -> None:
     text = start + end.join([HEADINGS, ROW, ""]).replace(",", separator)
     ((row),) = read_sheet(text.encode()).rows
-    assert (row.line, row.code, row.has_contract) == (2, "SYN-1", False)
+    assert (row.line, code_of(row), has_contract(row)) == (2, "SYN-1", False)
     assert row.cells == {
         ImportColumn.EMPLOYEE_CODE: "SYN-1",
         ImportColumn.BRANCH: "CAI",
@@ -34,7 +40,7 @@ def test_reads_whatever_a_spreadsheet_writes(separator: str, start: str, end: st
 def test_headings_may_be_written_freely() -> None:
     sheet = read_sheet(b"  Joined On ,DEPARTMENT,Branch,Employee-Code\n2024-05-01,ENG,CAI,syn-1\n")
     ((row),) = sheet.rows
-    assert row.code == "SYN-1"
+    assert code_of(row) == "SYN-1"
     assert row.cells[ImportColumn.JOINED_ON] == "2024-05-01"
 
 
@@ -62,17 +68,17 @@ def test_empty_columns_without_a_heading_are_ignored() -> None:
 @pytest.mark.parametrize(
     ("content", "problems"),
     [
-        ("\n", [(1, name, ImportProblem.MISSING_COLUMN) for name in HEADINGS.split(",")]),
+        ("\n", [(1, name, FileProblem.MISSING_COLUMN) for name in HEADINGS.split(",")]),
         ("﻿", [(None, None, ImportProblem.NO_EMPLOYEES)]),
         (f"{HEADINGS}\n,,,\n", [(None, None, ImportProblem.NO_EMPLOYEES)]),
-        (f"{HEADINGS}\n".encode() + b"\xe3\xcd\xe3\xcf", [(None, None, ImportProblem.NOT_UTF8)]),
-        (f'{HEADINGS}\n{ROW}\n"SYN', [(3, None, ImportProblem.UNREADABLE_ROW)]),
-        (f"{HEADINGS}\n{ROW},left over", [(2, None, ImportProblem.NO_HEADING)]),
-        (f"{HEADINGS},Salary\n{ROW},1", [(1, "Salary", ImportProblem.UNKNOWN_COLUMN)]),
-        (f"{HEADINGS},Branch\n{ROW},CAI", [(1, "branch", ImportProblem.REPEATED_COLUMN)]),
+        (f"{HEADINGS}\n".encode() + b"\xe3\xcd\xe3\xcf", [(None, None, FileProblem.NOT_UTF8)]),
+        (f'{HEADINGS}\n{ROW}\n"SYN', [(3, None, FileProblem.UNREADABLE_ROW)]),
+        (f"{HEADINGS}\n{ROW},left over", [(2, None, FileProblem.NO_HEADING)]),
+        (f"{HEADINGS},Salary\n{ROW},1", [(1, "Salary", FileProblem.UNKNOWN_COLUMN)]),
+        (f"{HEADINGS},Branch\n{ROW},CAI", [(1, "branch", FileProblem.REPEATED_COLUMN)]),
         (
             "employee_code,branch,department\nS,C,E",
-            [(1, "joined_on", ImportProblem.MISSING_COLUMN)],
+            [(1, "joined_on", FileProblem.MISSING_COLUMN)],
         ),
     ],
 )

@@ -13323,7 +13323,7 @@ export interface components {
             column: components["schemas"]["ImportColumn"] | string | null;
             /**
              * Code
-             * @description A field code, or one of `employees.*`
+             * @description A field code, one of `imports.*`, or one of the module's own
              */
             code: string;
             /**
