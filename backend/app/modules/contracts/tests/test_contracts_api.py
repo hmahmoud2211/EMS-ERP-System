@@ -10,7 +10,6 @@ import httpx
 from app.modules.contracts.enums import ContractStatus
 from app.modules.contracts.permissions import CREATE, UPDATE, VIEW
 from app.modules.contracts.tests.support import CONTRACTS, Contracting, today
-from app.modules.tenders.enums import TenderStatus
 from tests.support.access import Caller
 from tests.support.api import error_code, field_errors
 
@@ -50,7 +49,7 @@ async def test_converts_an_awarded_tender_for_the_value_it_won(
     quotation_id = await contracting.quoting.quotation(owner, "accepted", customer_id=customer_id)
     tender_id = await contracting.tendering.tender(
         owner,
-        TenderStatus.AWARDED,
+        "awarded",
         customer_id=customer_id,
         quotation_id=quotation_id,
         submitted_revision_no=1,

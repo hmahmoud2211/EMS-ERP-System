@@ -89,6 +89,7 @@ class ContractAmendment(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, Timesta
     __table_args__ = (
         same_organization("contract_id", "contracts", ondelete="CASCADE"),
         same_organization("variation_id", "contract_variations"),
+        UniqueConstraint("organization_id", "id"),
         UniqueConstraint("organization_id", "contract_id", "amendment_no"),
         # One amendment for each variation.
         UniqueConstraint("organization_id", "variation_id"),

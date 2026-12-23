@@ -111,6 +111,8 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
         "approvals.generic_request",
         "attendance.correction",
         "attendance.overtime_request",
+        "contracts.contract",
+        "contracts.variation",
         "documents.document",
         "leave.request",
         "sales.quotation",
