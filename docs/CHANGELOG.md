@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-23: the Phase 4 gate
+
+The gate of Phase 4 (P4-12, D-133): [the report](gates/PHASE_4_GATE.md) waits for the owner's sign-off. The CRM, sales, tenders, and contracts stay off by default until then.
+
+- **Added: Workflow A as one test,** from a lead to a signed contract, over the API.
+- **Added: a race test:** one quotation converted twice at the same moment becomes one contract, and the other request gets `409`.
+- **Fixed: a record that isn't there says "Not found",** with the API's message and the reference, and without a Retry that can't bring it back. The API doesn't say whether it doesn't exist or is kept from the user, and neither does the app.
+- **Fixed: two tests that had fallen behind the phase:** the role templates' grants now include tenders and contracts, and a search test no longer counts a tender as a record with no page.
+- **Changed: the dependency audits accept four advisories by id,** each out of the app's reach and with no fix yet but a downgrade: one in Pillow, three in npm packages under Expo and react-native-svg. Any other high or critical advisory still fails. The app's audit is read by `scripts/ci/npm-audit-gate.mjs`, which has self-tests.
+
 ## 2026-12-23: importing customers, and quotations on Home
 
 Customers and their contacts from a file, and the sales figures on Home (P4-11, D-132). The CRM and sales are off by default until Phase 4 is signed off.

@@ -100,7 +100,7 @@ The ERP must serve:
 | Q-014 | Legal entities and branches at go-live; base currency and fiscal-year start for each | **Accepted:** one organization at go-live, EMS Egypt (EGP, Africa/Cairo, January–December fiscal year; A-001, A-002). More companies and branches can be added later. | 1 · **default accepted 2026-12-14** |
 | Q-015 | Timesheets arrive in Phase 3, projects in Phase 5. Is it acceptable for Phase-3 timesheets to use activity codes and cost centers, with project and task links added in Phase 5? | Yes | 3 |
 | Q-016 | Customer and supplier portals: is the mobile app acceptable for external users, or is a web portal required (the deferred web app)? | Mobile first | 9 |
-| Q-017 | When should the deferred web admin app be considered? See SCREEN_INVENTORY §6. | Review at the Phase 4 gate | 4 |
+| Q-017 | When should the deferred web admin app be considered? See SCREEN_INVENTORY §6. | Reviewed at the Phase 4 gate (D-133): stays deferred, as nothing in Phases 1 to 4 needed a wider screen. Review again at the Phase 6 gate, before the finance back-office. Starting one is the owner's decision. | 6 |
 | Q-018 | Push gateway: Expo's push service (free, a third-party relay) or direct APNs and FCM? | Generic payloads only, either way. Decide in Phase 2. Built without a gateway and switched off until then (D-091). | 2 |
 | Q-019 | Attendance: is location-based check-in wanted? Which biometric device vendors and models are in use? | Location off by default; devices later | 3 |
 | Q-020 | Is the restaurant module wanted? What are the subsidy rules? Should it integrate with finance? | Optional, isolated, no finance integration | 9 |
@@ -125,7 +125,7 @@ The ERP must serve:
 |---|---|---|---|
 | R-001 | **Scope size.** About 38 modules could lead to shallow implementation. | High | Strict phase gates and acceptance criteria (ROADMAP). Feature flags hide unfinished modules. A module "definition of done" (requirements §35). |
 | R-002 | **Regulatory correctness** of payroll, tax, and e-invoicing | High | Effective-dated, specialist-validated rules (Q-004, Q-005). No compliance claims. Adapters off by default. |
-| R-003 | **Mobile-only administration** of complex configuration: workflow designer, permission grid, Gantt, reconciliation, wide reports | Medium | Simplified mobile versions (SCREEN_INVENTORY §6). Client-agnostic APIs. Review web priority at the Phase 4 gate (Q-017). |
+| R-003 | **Mobile-only administration** of complex configuration: workflow designer, permission grid, Gantt, reconciliation, wide reports | Medium | Simplified mobile versions (SCREEN_INVENTORY §6). Client-agnostic APIs. Web priority reviewed at the Phase 4 gate, and again at the Phase 6 gate (Q-017). |
 | R-004 | Offline sync conflicts or data loss | High | Narrow offline scope, idempotency keys, `version` conflict detection, conflict UI, sync tests |
 | R-005 | Sensitive HR and payroll data exposed on devices | High | No offline caching of restricted data, MFA and step-up, field masking, screenshot protection for payslips, generic push text |
 | R-006 | Arabic RTL layout and PDF shaping defects | Medium | RTL tests in CI, RTL screenshots at every gate. **PDFs: mitigated in P4-06 (D-127).** WeasyPrint was verified on rendered Arabic pages and adopted; direction marks keep numbers, dates, and what users wrote in order, because WeasyPrint supports neither `unicode-bidi: isolate` nor `dir="auto"`. |

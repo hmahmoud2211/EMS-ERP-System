@@ -189,17 +189,17 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P4-09 | Must | Contracts, API: conversion of an accepted quotation or an awarded tender, once; approval; milestones, advance payment, retention, guarantees and warranty with reminders; amendments and variation orders (Workflow G, steps 1 to 5 and 7). With them, the seed's contract. **Done** (2026-12-21) |
 | P4-10 | Must | Contract screens. **Done** (2026-12-23) |
 | P4-11 | Should | Importing customers and their contacts from a file (Q-013), and the sales figures on Home. **Done** (2026-12-23) |
-| P4-12 | Must | Phase gate: Workflow A, steps 1 to 7, end to end, the full suites, screenshots (EN/AR × light/dark), docs, and the review of the web admin app (Q-017) |
+| P4-12 | Must | Phase gate: Workflow A, steps 1 to 7, end to end, the full suites, screenshots (EN/AR × light/dark), docs, and the review of the web admin app (Q-017). **Done** ([gate report](gates/PHASE_4_GATE.md)); waiting for the owner's sign-off. |
 
 **Phase 4 acceptance criteria**
 
 - [x] Pipeline stages are configurable, and each is mapped to open, won, or lost. *P4-02 and P4-04 (D-122, D-123).*
 - [x] An approved quotation revision can't change, and a new revision keeps the history. *P4-05 (D-126): `409 sales.revision_locked`, tested.*
-- [x] The bilingual, branded quotation PDF renders Arabic correctly (R-006). *P4-06 (D-127): rendered pages checked by eye in both languages, and the fonts, direction marks, and layout tested. Its pages go into the Phase 4 gate report.*
-- [ ] A quotation becomes one contract at most, only once it is approved and accepted, and the contract is approved too (Workflow A, steps 1 to 7).
+- [x] The bilingual, branded quotation PDF renders Arabic correctly (R-006). *P4-06 (D-127): rendered pages checked by eye in both languages, and the fonts, direction marks, and layout tested. Its pages are in the [Phase 4 gate report](gates/PHASE_4_GATE.md), §2.3.*
+- [x] A quotation becomes one contract at most, only once it is approved and accepted, and the contract is approved too (Workflow A, steps 1 to 7). *P4-09 (D-130) and the gate (D-133): `tests/workflows/test_sales_to_contract.py`, and a race test of two conversions at once.*
 - [x] Costs and margins are shown only with their permission (tested), and never in a customer's document. *The API in P4-05 (D-126); the PDF in P4-06 (D-127), which no field of can hold a cost, tested in both languages.*
 - [x] Whoever prepared a quotation can't approve it (SoD-07, tested). *P4-05 (D-126): neither its sender nor its owner, through the engine.*
-- [ ] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs.
+- [x] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs. *The [gate report](gates/PHASE_4_GATE.md), §2.7, §3, and §5.*
 - [ ] The owner has signed off.
 
 **Not in this phase:** projects and their budgets (Phase 5), the product catalogue behind a bill of quantities (Phase 6; until then a line is described by hand), customer invoices and payments (Phase 7), installed assets, service tickets, and maintenance history of a customer (Phase 8), and the customer portal (Phase 9). No tax rate is proposed: whoever prepares a quotation enters it (Q-004).

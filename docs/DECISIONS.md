@@ -2877,6 +2877,19 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the file EMS has is still to be seen (Q-013); suppliers, products, and opening balances come with their modules.
 
+### D-133 · 2026-12-23 · Accepted — The Phase 4 gate (P4-12)
+
+**Context.** The gate checks the phase as a whole ([report](gates/PHASE_4_GATE.md)). Each module has its own tests; no test followed one sale from a lead to a signed contract.
+
+- **Workflow A has its test,** `backend/tests/workflows/test_sales_to_contract.py`, beside Workflow D's (D-113): steps 1 to 7 over the API, as the sales engineer, the sales manager, and the general manager would. Phase 5 continues it with the project.
+- **Contracts have a race test** (`contracts/tests/test_concurrency.py`): the same quotation converted twice at once becomes one contract. The database's unique index decides, and the service turns its refusal into `409 duplicate_record`.
+- **A missing record says "Not found"** (`ErrorState`, for any `404`), with the API's message and the reference, but without Retry, which can't bring it back. The API doesn't say whether the record doesn't exist or is kept from the caller (SECURITY §4), and the app doesn't either.
+- **The walk-through's general manager signs in with a synthetic authenticator,** as the role requires two-step verification. Its secret was kept only for the walk-through and deleted with its database.
+- **The role templates' test knows tenders and contracts.** P4-08 and P4-09 seeded their grants as in PERMISSIONS §6.3, but `access/tests/test_templates.py` wasn't told, and only the gate's full run reaches it. Its table now holds both columns, written out from §6.3. The project engineer's `V·proj` waits for projects (Phase 5), like the project manager's narrower scope (D-130).
+- **One Pillow advisory is accepted until Pillow fixes it:** CVE-2026-137940 (GHSA-rr9w-vmjp-9cg9). `ImageMath`'s integer divide and modulo crash on a crafted 32-bit TIFF. Pillow 13.0.0 is the latest release and lists no fix. Nothing in the app or WeasyPrint calls `ImageMath`, and uploads open only JPEG, PNG, and WebP (D-092). `scripts/ci/backend-checks.sh` ignores that advisory by its id, and only it: any other one still fails the build. Remove the exception when a fixed Pillow is released.
+- **Three npm advisories are accepted by id, as out of the app's reach.** All three are high, published after the lock last changed, and fixed only by a downgrade to Expo 52 or react-native-svg 10. GHSA-rwwr-mcmf-whxp is in `plist`, which Expo's config plugins use to read the project's own files at build time; it isn't in the app. GHSA-42h4-gpjh-8xhf is in `domutils`, under react-native-svg's CSS entry, which the app never imports (it draws with `Svg` and `Circle` alone). GHSA-67qx-9g9r-35qr is `domutils`' feed parser, which nothing calls. `npm audit` can't leave out one advisory, so `scripts/ci/npm-audit-gate.mjs` reads its report: any other high or critical advisory still fails the build, and an accepted one that npm stops reporting is named, to be taken off the list. It amends the audit step of D-076; the script has self-tests beside the file-length check's.
+- **The web admin app stays deferred (Q-017).** Nothing in Phases 1 to 4 needed a wider screen. The finance back-office is where a phone is weakest, so the question comes back at the Phase 6 gate, before Phase 7. Starting a web app remains the owner's decision.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
