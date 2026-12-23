@@ -19,7 +19,17 @@
       "list_full": "This list is as long as it can be.",
       "open_business": "Somebody still works on a lead or an opportunity of this customer.",
       "stage_required": "The pipeline needs a stage of each kind in use: open, won, and lost.",
-      "stage_occupied": "There are open opportunities in this stage. Move them first."
+      "stage_occupied": "There are open opportunities in this stage. Move them first.",
+      "import_has_problems": "The file has problems, so nothing was imported. Check it again to see them.",
+      "import": {
+        "too_large": "The file is too large. Import at most {max} contacts at a time.",
+        "no_customers": "The file has no customers. The first row is for the headings, and each contact has a row below it.",
+        "too_many_rows": "The file has more than {max} rows. Split it by customer.",
+        "no_reference": "Enter the customer's reference: rows with the same one are the same customer.",
+        "no_name": "Enter the customer's name, in English or in Arabic.",
+        "details_on_later_row": "The customer's details go on its first row, row {line}.",
+        "no_contact": "This row adds nothing: enter a contact, or remove it."
+      }
     }
   },
   "notifications": {

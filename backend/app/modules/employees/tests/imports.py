@@ -1,8 +1,5 @@
 """Files of synthetic employees for the import tests (D-112)."""
 
-import csv
-import io
-import uuid
 from dataclasses import dataclass
 from typing import Any, Final
 
@@ -13,16 +10,12 @@ from app.integrations.object_storage import ObjectStorage
 from app.modules.employees.models import Employee, EmploymentType
 from app.modules.employees.tests.profiles import ProfileRecords
 from app.modules.organizations.interface import Branch, Department, JobPosition, Team
-from tests.support.access import Caller, ensure_test_user
-from tests.support.files import stored_file
+from tests.support.access import Caller
+from tests.support.imports import Cells, Problem, as_csv, problems_in, upload_csv
 
 IMPORTS: Final = "/api/v1/employee-imports"
 CHECK: Final = f"{IMPORTS}/actions/check"
 PURPOSE: Final = "employees.import"
-
-type Cells = dict[str, str]
-# (row, column, code) of a problem.
-type Problem = tuple[int | None, str | None, str]
 
 
 async def placement_codes(session: AsyncSession, records: ProfileRecords) -> Cells:
@@ -40,33 +33,11 @@ async def employment_type_code(session: AsyncSession, records: ProfileRecords) -
     return (await session.get_one(EmploymentType, records.employment_type_id)).code
 
 
-def as_csv(*rows: Cells, delimiter: str = ",") -> bytes:
-    """With a heading for every column that any of the rows has."""
-    headings = list(dict.fromkeys(name for row in rows for name in row))
-    content = io.StringIO()
-    writer = csv.DictWriter(content, headings, restval="", delimiter=delimiter)
-    writer.writeheader()
-    writer.writerows(rows)
-    return content.getvalue().encode()
-
-
 async def upload(
     session: AsyncSession, storage: ObjectStorage, caller: Caller, content: bytes, **values: Any
 ) -> str:
-    """The caller's inspected upload, with its bytes; returns its id."""
-    file_id = values.pop("id", None) or uuid.uuid7()
-    await storage.write(f"files/{file_id}", io.BytesIO(content), "text/csv")
-    defaults: dict[str, Any] = {
-        "id": file_id,
-        "purpose": PURPOSE,
-        "file_name": "Synthetic.csv",
-        "content_type": "text/csv",
-        "size_bytes": len(content),
-    }
-    await ensure_test_user(session, caller.user_id)
-    await stored_file(session, caller.organization_id, caller.user_id, **(defaults | values))
-    await session.commit()
-    return str(file_id)
+    """The caller's inspected upload of a file of employees; returns its id."""
+    return await upload_csv(session, storage, caller, content, PURPOSE, **values)
 
 
 @dataclass
@@ -120,7 +91,3 @@ class Importer:
 
     async def problems(self, *rows: Cells) -> list[Problem]:
         return problems_in(await self.check(*rows))
-
-
-def problems_in(answer: dict[str, Any]) -> list[Problem]:
-    return [(issue["line"], issue["column"], issue["code"]) for issue in answer["issues"]]

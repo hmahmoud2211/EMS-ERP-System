@@ -40,11 +40,12 @@ from app.modules.employees.tests.endpoints import (
     placeholder_records,
 )
 from app.modules.employees.tests.factories import StaffRecords
-from app.modules.employees.tests.imports import IMPORTS, as_csv, placement_codes, upload
+from app.modules.employees.tests.imports import IMPORTS, placement_codes, upload
 from app.modules.employees.tests.profiles import ProfileRecords
 from app.shared.services.scope import DataScope, Reach
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable, caller_with
 from tests.support.api import declared_routes, endpoint_id, error_code, field_errors, send
+from tests.support.imports import as_csv
 
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 NARROW_SCOPES = [scope for scope in DataScope if scope not in {"organization", "all"}]

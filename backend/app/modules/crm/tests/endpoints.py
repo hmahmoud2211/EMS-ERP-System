@@ -25,6 +25,9 @@ from app.modules.crm.tests.support import (
 from tests.support.api import Endpoint
 
 ITEM: Final = f"{CUSTOMERS}/{{id}}"
+CUSTOMER_IMPORTS: Final = "/api/v1/customer-imports"
+# What the import endpoints are given: the test that expects them to succeed uploads it first.
+IMPORT_FILE_ID: Final = uuid.uuid7()
 OF_CUSTOMER: Final = f"{CUSTOMERS}/{{parent}}"
 
 
@@ -91,6 +94,10 @@ def _named(_: CrmRecords) -> dict[str, Any]:
 
 def _renamed(records: CrmRecords) -> dict[str, Any]:
     return _named(records) | {"version": 1}
+
+
+def _import_file(_: CrmRecords) -> dict[str, Any]:
+    return {"file_id": str(IMPORT_FILE_ID)}
 
 
 def _moved(records: CrmRecords) -> dict[str, Any]:
@@ -232,6 +239,10 @@ OF_THE_ORGANIZATION: Final[tuple[CrmEndpoint, ...]] = (
 )
 CREATIONS: Final[tuple[CrmEndpoint, ...]] = (
     Endpoint("POST", CUSTOMERS, permissions.CREATE, "customer", _named),
+    Endpoint(
+        "POST", f"{CUSTOMER_IMPORTS}/actions/check", permissions.CREATE, "customer", _import_file
+    ),
+    Endpoint("POST", CUSTOMER_IMPORTS, permissions.CREATE, "customer", _import_file),
     Endpoint(
         "POST",
         LEADS,

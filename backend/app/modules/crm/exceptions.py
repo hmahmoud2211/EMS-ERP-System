@@ -16,6 +16,8 @@ class CrmError(StrEnum):
     STAGE_REQUIRED = "crm.stage_required"
     # A stage with open opportunities stays in use.
     STAGE_OCCUPIED = "crm.stage_occupied"
+    # The check of the file found something wrong: nothing was imported.
+    IMPORT_HAS_PROBLEMS = "crm.import_has_problems"
 
 
 def crm_error(code: CrmError, details: Sequence[ErrorDetail] = ()) -> AppError:

@@ -5,6 +5,7 @@ from app.modules.crm.routers import (
     catalogs,
     contacts,
     customers,
+    imports,
     leads,
     opportunities,
     stages,
@@ -13,6 +14,7 @@ from app.modules.crm.routers import (
 ROUTERS = (
     customers.router,
     contacts.router,
+    imports.router,
     leads.router,
     opportunities.router,
     activities.router,

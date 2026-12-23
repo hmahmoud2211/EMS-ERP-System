@@ -9,11 +9,15 @@ import uuid
 
 import httpx
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.integrations.object_storage import ObjectStorage
 from app.modules.crm.permissions import ACTIVITIES_MANAGE, CREATE, VIEW
 from app.modules.crm.routers import ROUTERS
 from app.modules.crm.tests.endpoints import (
+    CUSTOMER_IMPORTS,
     ENDPOINTS,
+    IMPORT_FILE_ID,
     OF_THE_ORGANIZATION,
     OWNED,
     CrmEndpoint,
@@ -33,6 +37,7 @@ from app.modules.crm.tests.support import (
 )
 from tests.support.access import TEST_USER_HEADER, Caller
 from tests.support.api import declared_routes, endpoint_id, error_code, field_errors, send
+from tests.support.imports import as_csv, upload_csv
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
 CHANGES = [e for e in OWNED if e.permission != VIEW]
@@ -46,7 +51,7 @@ async def records(office: SalesOffice) -> CrmRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 51
+    assert len(ENDPOINTS) == 53
 
 
 @each_endpoint
@@ -67,9 +72,17 @@ async def test_requires_an_active_organization(
 
 @each_endpoint
 async def test_the_rule_and_crm_view_are_enough(
-    client: httpx.AsyncClient, office: SalesOffice, records: CrmRecords, endpoint: CrmEndpoint
+    client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    storage: ObjectStorage,
+    office: SalesOffice,
+    records: CrmRecords,
+    endpoint: CrmEndpoint,
 ) -> None:
     caller = office.caller(await office.person(), VIEW, endpoint.permission)
+    if endpoint.path.startswith(CUSTOMER_IMPORTS):
+        content = as_csv({"customer_ref": "C1", "name_en": f"Synthetic {uuid.uuid7().hex[-8:]}"})
+        await upload_csv(db_session, storage, caller, content, "crm.import", id=IMPORT_FILE_ID)
     response = await send(client, endpoint, caller.headers, records)
     if endpoint.path == f"{STAGES}/actions/reorder":
         # The table's request doesn't name every stage: `test_stages_api.py` does.
