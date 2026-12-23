@@ -87,6 +87,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
   | `crm` | The customers whose account manager is in reach, the leads and opportunities whose sales representative is, and the activities of whoever does them. Here a narrow grant also allows changes to what it reaches, as with documents. Whoever sees a lead or an opportunity sees its customer, and whoever sees any of them sees its activities. Whoever may change a customer or an opportunity adds documents of the library that they read to it, and takes them off (D-125). The lists of §4.3 are the organization's (D-121, D-122). |
   | `sales` | The quotations whose owner is in reach. Here a narrow grant also allows changes to what it reaches, as in the CRM. `sales.quotations.cost_view` shows costs and margins of the quotations whose owner it reaches. A quotation's approvers read it while they decide, without a grant. Its customer is one the caller sees in the CRM (D-126). Whoever reads a quotation may have its PDF, which never shows costs; an approved revision's kept PDF is downloaded by whoever reads the quotation, and a preview only by whoever asked for it (D-127). |
   | `tenders` | The tenders whose owner is in reach. Here a narrow grant also allows changes to what it reaches, as in sales. The commercial offer shows only to whoever sees the quotation in sales. Whoever sees a tender reads its documents, as the documents module decides (D-125, D-129). |
+  | `contracts` | The contracts whose owner is in reach, and a narrow grant also allows changes to what it reaches. Their approvers, and those of their variations, read them while they decide. The figures show where `contracts.financials.view` reaches (D-130). |
 
 ## 4. Permission Catalogue
 
@@ -159,7 +160,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
 | `crm` | view, create, update, delete (customers, leads, and opportunities of the people in its reach; `create` also qualifies a lead) · `crm.pipeline.manage` (stages, segments, lead sources, and reasons for losing; organization-wide grants only, and `crm.view` at any scope reads them) · `crm.activities.manage` (calls, meetings, and follow-ups of the people in its reach). Seeing a lead or an opportunity shows its customer too. · export (with the export service). **Built (P4-01 and P4-02, D-121, D-122).** |
 | `sales` | view, create, update (also the bill of quantities, a new revision, sending for approval and to the customer, and the customer's answer), delete (a quotation never sent for approval), for the quotations of the people in its reach · `sales.quotations.cost_view`* (costs and margins of those quotations) · export (with the export service). Approving is the workflow's, routed by its resolvers. **Built (P4-05, D-126).** |
 | `tenders` | view, create, update (also the deadlines, the offers, not bidding, and the issuer's cancellation), delete (an open tender without documents, opened by mistake), for the tenders of the people in its reach · `tenders.submit` (handing a tender in, and whether it was won or lost: an **A** in the role matrix) · `tenders.documents.manage` (linking library documents to those tenders and taking them off) (D-129) |
-| `contracts` | view, create, update · `contracts.approve` · `contracts.amendments.manage` · `contracts.variations.manage` · `contracts.financials.view`* |
+| `contracts` | view, create (converting an accepted quotation or an awarded tender), update (also the milestones, the guarantees, the documents, sending for approval, signing, completing, and terminating), delete (one never approved), for the contracts of the people in its reach · `contracts.financials.view`* (the expected cost, the margin, and the cost estimates of variations) · `contracts.variations.manage` (raising variation orders and sending them for approval) · `contracts.amendments.manage` (the customer's answer, which amends the contract). Approving a contract or a variation is the workflow's, routed by its resolvers. **Built (P4-09, D-130).** |
 | `projects` | view, create, update, delete, export · `projects.members.manage` · `projects.tasks.manage` · `projects.budgets.view`, `projects.budgets.manage`, `projects.budgets.approve` · `projects.costs.view`* · `projects.site_reports.submit` · `projects.engineering_docs.manage` · `projects.change_requests.approve` |
 | `procurement` | view · `procurement.requests.create` · `procurement.rfqs.manage` · `procurement.quotations.compare` · `procurement.orders.create`, `procurement.orders.approve` · `procurement.receipts.create` · `procurement.inspections.record` · `procurement.supplier_invoices.manage` · `procurement.match_exceptions.approve`* · `procurement.suppliers.manage` · `procurement.suppliers.bank_details.manage`* (SoD-09) |
 | `inventory` | view · `inventory.products.manage` · `inventory.warehouses.manage` · `inventory.moves.create` · `inventory.reservations.manage` · `inventory.counts.manage` · `inventory.adjustments.approve`* · `inventory.negative_stock.approve`* · `inventory.valuation.view`* |
@@ -390,14 +391,14 @@ The finance manager posts entries, so by default they don't choose the amount ab
 | Role | crm | sales (quotations, BOQ) | tenders | contracts | projects |
 |---|---|---|---|---|---|
 | super_admin | all | all\* | all | all\* | all\* |
-| ceo | VX·all | VAX·all\* | VAX·all | VAX·all\* | VAX·all\* |
-| general_manager | VX·org | VAX·org\* | VAX·org | VAX·org\* | VAX·org\* |
+| ceo | VX·all | VAX·all\* | VAX·all | V·all\* | VAX·all\* |
+| general_manager | VX·org | VAX·org\* | VAX·org | V·org\* | VAX·org\* |
 | department_manager | V·dept | V·dept | V·dept | V·dept | VA·dept |
-| finance_manager | V·org | V·org\* | V·org | VA·org\* (financial terms) | V·org\* (costs) |
-| accountant | V·org | V·org | — | V·org\* | V·org\* |
-| sales_manager | VCEDAXM·org | VCEDAX·org\* | VCEDAX·org | VCEX·org\* | V·org |
+| finance_manager | V·org | V·org\* | V·org | V·org\* (financial terms) | V·org\* (costs) |
+| accountant | V·org | V·org | — | V·org | V·org\* |
+| sales_manager | VCEDAXM·org | VCEDAX·org\* | VCEDAX·org | VCED·org\* (and variations, amendments) | V·org |
 | sales_engineer | VCE·own (with their activities) | VCE·own\* | VCE·team | V·own | V·own (their customers) |
-| project_manager | V·org | V·org | — | V·proj\* | VCEAX·proj\* |
+| project_manager | V·org | V·org | — | V·org | VCEAX·proj\* |
 | project_engineer | — | — | — | V·proj | VCE·proj |
 | site_engineer | — | — | — | — | VE·proj (tasks, site reports, inspections) |
 | procurement_manager | — | — | — | V·org | V·org |
@@ -405,10 +406,12 @@ The finance manager posts entries, so by default they don't choose the amount ab
 | warehouse_manager | — | — | — | — | V·br |
 | maintenance_engineer | V·own (customer details for tickets) | — | — | — | V·proj (when assigned) |
 | employee | — | — | — | — | V·proj (projects they belong to) |
-| auditor | VX·all | VX·all\* | VX·all | VX·all\* | VX·all\* |
+| auditor | VX·all | VX·all\* | VX·all | V·all\* | VX·all\* |
 | hr_manager, hr_officer, warehouse_keeper, it_admin | — | — | — | — | — |
 | external_customer | Portal: their projects (approved progress), quotations (view and accept where enabled), invoices, payment status, service tickets (§7) | | | | |
 | external_supplier | — | — | — | — | — |
+
+**Contracts as built (D-130):** approving a contract or a variation is the workflow's, not a permission, so no role holds an **A** for them. The sales manager manages variations and records the customer's answer until engineering projects carry contracts out (Phase 5); the project manager sees contracts organization-wide until projects give it a project scope. Export comes with the export service.
 
 ### 6.4 Operations
 

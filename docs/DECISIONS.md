@@ -2796,6 +2796,52 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - An award doesn't move the opportunity or the quotation.
 - A sales engineer prepares tenders but doesn't hand them in; the general manager and the CEO may.
 
+### D-130 · 2026-12-21 · Accepted — Contracts (P4-09)
+
+**Context.** Requirements §13 and Workflow A, steps 6 and 7, ask for a contract made from what the customer agreed to, with its approval, payment milestones, advance payment, retention, guarantees, and warranty; Workflow G asks for variation orders that amend it. The module is `contracts`, after `tenders` (ARCHITECTURE §7). It is off until the owner switches `module.contracts` on. This item is the API; the screens are P4-10.
+
+**A contract**
+
+- **A contract** (`CON-{YYYY}-#####`, numbered yearly) is converted once from a quotation whose current revision the customer accepted, or from a tender that was awarded (`409 contracts.already_converted`). The caller must see the source (`422` naming `quotation_id` or `tender_id`). A tender's contract also takes the tender's commercial offer, which isn't converted again.
+- **It copies what was agreed:** the customer, the opportunity, the owner (unless another is named), the currency, the value before tax, the tax percentage, the expected cost, and the payment terms. The value is the revision's subtotal less its discount, or the value the tender was awarded for. The other figures come from the revision, the one the tender handed in for a tender's.
+- **Its terms:** the start and end days, the advance and the retention as percentages of the value, and the warranty in months from completion, with an optional reminder before it ends. The advance and the retention are shown as amounts, rounded to the currency; they are not milestones, and nothing is posted to the ledger before Phase 7.
+- **Milestones** (up to 50) split the value into parts billed on a day or on an event. Before it goes for approval they must add up to the value, and it needs its days (`409 contracts.milestones_unbalanced`, `422 starts_on`).
+- **Its lifecycle:** `draft → in_review → approved / rejected / returned`; `returned → in_review`; `in_review` or `returned → draft` (withdrawn); `approved → active` (signed by both); `active → completed`, from which the warranty runs; `approved` or `active → terminated`, with a reason. Its terms and milestones change while it is a draft or returned (`409 contracts.contract_locked`); the owner changes at any time. Days are never in the future nor before what they follow.
+- **Only one never approved, without documents, is deleted** (`409 contracts.contract_kept`), with its milestones and guarantees. Its source may then be converted again.
+
+**Approval**
+
+- **Through the engine** (D-089), with a request type for contracts (`409 contracts.approval_unavailable` without one). A workflow may route by the value (`amount`), the margin, the advance, and the retention. Neither whoever sends it nor its owner approves it (SoD-07). Its approvers read it while they decide, without any permission of the module.
+
+**Guarantees and the warranty**
+
+- **Bank guarantees** (advance payment, performance, retention, warranty, other) are added while the contract matters: neither rejected nor terminated. Each has its bank, reference, amount and currency (the contract's by default), issue and expiry days, and an optional reminder before it expires (which needs the expiry). It is released when the customer gives it back; then it changes no more (`409 contracts.guarantee_released`). One entered by mistake is deleted.
+- **Reminders:** a job runs every hour and tells the owner once for each day: before an active guarantee expires (`contracts.guarantee_expiring`, high priority), and before a completed contract's warranty ends (`contracts.warranty_ending`). One that moves is reminded of again.
+
+**Variation orders (Workflow G, steps 1 to 5 and 7)**
+
+- **Raised while the contract is active** (`409 contracts.contract_inactive`), numbered per contract. A variation changes the value (`amount`, negative to reduce it), the end (`extension_days`), or both. Its text and figures change while it is a draft or returned (`409 contracts.variation_locked`); only a draft is deleted.
+- **Internal approval** goes through the engine, with a request type for variations, and needs the cost estimate (`409 contracts.estimate_missing`) and a reduction no larger than the value (`409 contracts.value_too_low`). A workflow may route by the size of the change (`amount`), the change itself, the days it adds, and its margin. SoD-07 applies as for the contract.
+- **The customer's answer** to an approved variation is recorded with `contracts.amendments.manage`; accepting needs an `Idempotency-Key`. Accepted, it amends the contract at once and an amendment keeps the value and the end before and after. **G7:** more value adds a milestone, due when the variation says; less value reduces the milestones from the last one back and deletes those it uses up. The amendment is announced (`contracts.contract.amended`) for engineering projects to adjust their budgets (G6, Phase 5).
+
+**Access**
+
+- **A contract is its owner's.** The scopes of the module's permissions reach owners, as for tenders. `contracts.update` also links documents (D-125). `contracts.financials.view` (sensitive) shows the expected cost, the margin, and the cost estimates of variations, and is needed to write a cost estimate; where it doesn't reach they are left out of responses, not sent as null, and the cost estimates are redacted from the audit log.
+- **Default grants** (PERMISSIONS §6.3): the sales manager has all of them for the organization, until engineering projects carry contracts out (Phase 5); a sales engineer sees their own; the CEO, the auditor, the general manager, and the finance manager see them with their figures; the accountant, the project manager, the procurement manager, and a department manager see them.
+- **Contracts are in the global search** for whoever sees them (D-094).
+
+**Deviations from PERMISSIONS §4.3:** `contracts.delete` and `contracts.amendments.manage` are added; `contracts.financials.view` is the module's figure permission.
+
+**Shared code:** rounding to a currency (`shared/services/rounding.py`) moved out of sales, and adding months (`shared/services/dates.py`) out of leave, so contracts reuse both. The API's schemas of a customer's contract are `CustomerContract*`, beside the employment contracts' `Contract*` (D-100): OpenAPI component names are global, and a shared name would rename the other module's.
+
+**The seed** converts the accepted quotation into a contract, approved by the owner's manager and signed, with two milestones, a performance bond, and a variation being drafted. It adds request types for contracts and variations, approved by the direct manager.
+
+**For the owner to confirm:**
+
+- A contract's value is before tax; tax is added on invoices (Phase 7).
+- A reduction takes off the last milestones first.
+- The sales manager manages contracts and their variations until engineering projects take them over.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

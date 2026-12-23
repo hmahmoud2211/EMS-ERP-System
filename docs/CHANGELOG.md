@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-21: contracts in the API
+
+Contracts in the API (P4-09, D-130); their screens are next (P4-10). The module is off by default until Phase 4 is signed off.
+
+- **A contract is converted once** from a quotation the customer accepted, or from a tender that was awarded. It copies the customer, the value before tax, the expected cost, the tax, and the payment terms, so nothing is typed twice.
+- **Its terms:** start and end days, the advance and the retention as percentages, and a warranty in months from completion. Payment milestones split its value and must add up to it before approval.
+- **Approval** goes through the organization's workflow for contracts; neither whoever sends it nor its owner approves it. Then it is signed, carried out to completion, or terminated with a reason.
+- **Bank guarantees** (advance payment, performance, retention, warranty) are kept with the contract and released when given back. The owner is reminded before one expires and before the warranty ends.
+- **Variation orders** are raised on an active contract with a cost estimate, approved internally, then accepted or declined by the customer. Acceptance amends the contract: its value and end move, a record of the amendment is kept, and its milestones follow.
+- **Figures** (the expected cost, the margin, and the cost estimates) show only to those who may see them.
+- **The synthetic seed** converts the accepted quotation into a signed contract, with two milestones, a performance bond, and a variation being drafted.
+
 ## 2026-12-21: tenders
 
 Tenders in the API and the app, under Work (P4-08, D-129). The module is off by default until Phase 4 is signed off.

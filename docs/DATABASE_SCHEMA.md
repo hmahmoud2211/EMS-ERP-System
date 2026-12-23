@@ -1988,6 +1988,16 @@ The file is in `stored_files`, the revision's own (entity type `sales.quotation_
 
 `quotations` gained a unique constraint on `(organization_id, customer_id, id)` for the tender's foreign key. It replaces the index on `(organization_id, customer_id)`.
 
+**Contracts as built (P4-09, D-130; migrations `0f7f18c8b946` and `2aef96ce20f3`, which gave the amendments the `(organization_id, id)` key of every tenant table, D-054):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `contracts` | `number`, `title`, `customer_id`, `opportunity_id`, `owner_user_id`, `quotation_id`, `revision_no`, `tender_id`, `currency_code`, `value numeric(19,4)` (before tax), `tax_percent`, `expected_cost numeric(19,4)` (redacted in the audit log), `payment_terms`, `starts_on`, `ends_on`, `advance_percent`, `retention_percent`, `warranty_months`, `warranty_remind_days_before`, `warranty_ends_on`, `warranty_reminded_for`, `status`, `approved_at`, `signed_on`, `completed_on`, `terminated_on`, `termination_reason`, `search_text`, `version` | Number unique in the organization. Made from a quotation (with its revision number) or a tender, each converted once (partial unique indexes `uq_contracts_quotation`, `uq_contracts_tender`). The opportunity and the quotation are the customer's (composite foreign keys). Figures and percentages in range; it starts before it ends. Approved ones have their time, signed ones their day, completed ones their day and the warranty's end, terminated ones their day and reason. A partial index on `warranty_ends_on` serves the reminder job |
+| `contract_milestones` | `contract_id`, `position`, `title`, `amount numeric(19,4)`, `due_on`, `variation_id`, `version` | Positive amount and position. Deleted with the contract. `variation_id` names the accepted variation that added it |
+| `contract_guarantees` | `contract_id`, `kind`, `issuer`, `reference`, `amount numeric(19,4)`, `currency_code`, `issued_on`, `expires_on`, `remind_days_before` (up to 90), `reminded_for`, `status`, `released_on`, `note`, `version` | Positive amount; issued before it expires; a reminder needs the expiry; released ones have their day. Deleted with the contract. A partial index on `expires_on` of active ones with a reminder serves the reminder job |
+| `contract_variations` | `contract_id`, `variation_no`, `title`, `description`, `amount numeric(19,4)` (negative reduces), `extension_days` (up to 3650), `cost_estimate numeric(19,4)` (redacted in the audit log), `bill_on`, `status`, `submitted_at`, `approved_at`, `answered_on`, `answer_note`, `version` | Numbered once per contract. It changes the value or the end. Approved ones have their time; answered ones their day. Deleted with the contract |
+| `contract_amendments` | `contract_id`, `amendment_no`, `variation_id`, `value_before`, `value_after`, `ends_on_before`, `ends_on_after`, `made_on` | Written once, never changed. One for each variation; numbered once per contract; the value stays not negative |
+
 ## 18. Projects (Phase 5)
 
 ```mermaid

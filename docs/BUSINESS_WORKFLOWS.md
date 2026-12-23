@@ -44,11 +44,11 @@ flowchart LR
 | A3 | Submit for internal approval | sales → approvals | `sales.update` | `draft → in_review` (a returned revision goes back into its own approval) | Tx. One active workflow instance per record | **Built (P4-05).** Needs lines with their costs, and a validity that hasn't passed. The workflow may route by value, margin, and discount |
 | A4 | Approve | approvals | Resolver routing (e.g. sales manager, then GM above a threshold). **SoD-07** | `approved`, `rejected`, or `returned`. **The revision is locked**, and later changes need a new revision. | Tx | **Built (P4-05).** Neither the sender nor the owner approves it. The engine tells the requester the outcome |
 | A5 | Send; the customer accepts (internally, or in the portal in Phase 9) | sales | `sales.update` / `portals.customer.access` | `approved → sent → accepted` or `declined`; `sent → expired` after the validity | Tx. Idem key on the acceptance | **Built internally (P4-05).** The days sent and answered are the customer's. An answer given in time is written down after it expired. The opportunity is moved in the CRM |
-| A6 | Convert to a contract | contracts | `contracts.create` | Contract `draft`, copying the revision once (no re-entry) | Tx. **Unique**: one contract per accepted revision | — |
-| A7 | Approve the contract | approvals | Resolver (GM, finance manager for the financial terms) | `approved → active` | Tx | Event `contracts.contract_activated` |
+| A6 | Convert to a contract | contracts | `contracts.create` | Contract `draft`, copying the accepted revision, or the awarded tender with the revision it handed in, once (no re-entry) | Tx. **Unique**: one contract per quotation and per tender | **Built (P4-09, D-130).** The value is before tax; the cost, tax, and payment terms are copied. Whoever is put in charge is told (`contracts.contract.assigned`) |
+| A7 | Approve the contract, and sign it | contracts → approvals | `contracts.update` sends it; resolver routing approves (e.g. GM, finance manager for the financial terms). **SoD-07** | `draft → in_review → approved / rejected / returned`; `approved → active` when signed | Tx. One active workflow instance per record | **Built (P4-09).** Needs its days and milestones that come to its value. The workflow may route by value, margin, advance, and retention. Neither the sender nor the owner approves it |
 | A8 | Create the project from the contract | projects | `projects.create` | Project `planning`. The finance interface creates its analytic account. | Tx. **Unique**: one project per contract, unless multi-project contracts are enabled (Q-list) | Event `projects.project_created` |
 | A9 | Approve the project budget | projects → approvals | `projects.budgets.manage` / `projects.budgets.approve` | Budget `approved` | Tx | — |
-| A10 | Generate billing milestones from the contract terms | contracts | `contracts.update` | Milestones `planned` | Tx | — |
+| A10 | Generate billing milestones from the contract terms | contracts | `contracts.update` | Milestones `planned` | Tx | **Milestones built (P4-09):** entered with the contract before its approval; the advance and the retention are percentages of the value, not milestones |
 | A11 | Invoice a milestone | finance | `finance.invoices.create` → `finance.invoices.post` | Invoice `draft → posted`. Milestone `invoiced`. | Tx. Gapless invoice number. Posting key. | Posting `customer_invoice` (retention split out). Event `finance.invoice_posted`. E-invoicing adapter only when `finance.e_invoicing` is on. |
 | A12 | Record the customer payment and allocate it | finance | `finance.payments.prepare` → `finance.payments.authorize` (**SoD-03**) | Payment `posted`. Invoice `partially_paid` or `paid` | Tx. Idem key | Posting `customer_payment` |
 | A13 | Reports | finance, reporting | `finance.reports.view` | — | Read-only | Project profitability shows revenue and cost by analytic account |
@@ -134,13 +134,13 @@ Ticket lifecycle (requirements §17): `open → assigned → in_progress → wai
 
 | # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
 |---|---|---|---|---|---|---|
-| G1 | Raise a variation request | contracts | `contracts.variations.manage` (scope `proj`) | Variation `draft → submitted` | Tx | — |
-| G2 | Technical review and cost estimate | contracts, projects | Project manager, engineers | `estimated` | Tx | — |
-| G3 | Internal approval | approvals | Resolver (PM → GM above a threshold) | `internally_approved` | Tx | — |
-| G4 | Customer approval (signed document or portal) | contracts | `contracts.update` / portal | `customer_approved` | Tx. Idem key | Audit `contracts.variation.customer_approved` |
-| G5 | Contract amendment | contracts | System on G4 | Amendment `active`. Contract value updated. | Same Tx as G4 | Event `contracts.contract_amended` |
+| G1 | Raise a variation request | contracts | `contracts.variations.manage` (scope `proj`; the contract's owner until Phase 5) | Variation `draft`, on an active contract | Tx | **Built (P4-09, D-130).** It changes the value (a negative amount reduces it), the end, or both |
+| G2 | Technical review and cost estimate | contracts, projects | Project manager, engineers | The cost estimate is written on the draft | Tx | **Built (P4-09).** The estimate needs `contracts.financials.view` |
+| G3 | Internal approval | approvals | Resolver (PM → GM above a threshold). **SoD-07** | `draft → in_review → approved / rejected / returned` | Tx | **Built (P4-09).** Needs the estimate, and a reduction no larger than the value. The workflow may route by the size of the change, the change, the days, and the margin |
+| G4 | Customer approval (signed document or portal) | contracts | `contracts.amendments.manage` / portal (Phase 9) | `approved → accepted` or `declined` | Tx. Idem key | **Built internally (P4-09).** The day answered is the customer's |
+| G5 | Contract amendment | contracts | System on G4 | Amendment written, never changed. Contract value and end updated. | Same Tx as G4 | **Built (P4-09).** Event `contracts.contract.amended` |
 | G6 | Budget adjustment | projects | Handler for `contracts.contract_amended` | Budget revision `approved` (automatic or through workflow, configurable) | Tx | — |
-| G7 | Billing milestones updated | contracts | System | Milestones revised. Already-invoiced milestones never change. | Tx | No posting until invoicing (Workflow A11) |
+| G7 | Billing milestones updated | contracts | System | Milestones revised: more value adds a milestone; less reduces them from the last one back. Already-invoiced milestones never change (from Phase 7). | Same Tx as G4 | **Built (P4-09).** No posting until invoicing (Workflow A11) |
 
 ## 9. Core Document Lifecycles
 
@@ -149,8 +149,9 @@ Ticket lifecycle (requirements §17): `open → assigned → in_progress → wai
 | Generic approvable request | `draft → submitted → in_review → approved / rejected / returned / cancelled` (ARCHITECTURE §10) |
 | CRM opportunity | Configurable stages. Default: New Lead → Contacted → Qualified → Technical Evaluation → Quotation → Negotiation → **Won / Lost** (requirements §11). Lost requires a reason. |
 | Quotation revision | `draft → submitted → in_review → approved → sent → accepted / declined / expired`. A new revision supersedes the old one, which is kept read-only. |
-| Tender (RFQ, RFP, public or private tender) | `open → submitted → awarded / lost`; `open → declined` (no bid, with a reason); `open` or `submitted → cancelled` (by the issuer). It is handed in by its submission deadline, with the offers it asks for: a technical document and a quotation whose current revision was approved. Its deadlines are reminded of while it is pending. An award may become a contract (A6, P4-09) (D-129). |
-| Contract | `draft → in_review → approved → active → completed / terminated`. Amendments are versioned. |
+| Tender (RFQ, RFP, public or private tender) | `open → submitted → awarded / lost`; `open → declined` (no bid, with a reason); `open` or `submitted → cancelled` (by the issuer). It is handed in by its submission deadline, with the offers it asks for: a technical document and a quotation whose current revision was approved. Its deadlines are reminded of while it is pending. An award may become a contract (A6) (D-129, D-130). |
+| Contract | `draft → in_review → approved / rejected / returned`; `returned → in_review`; `in_review` or `returned → draft` (withdrawn); `approved → active` (signed) `→ completed`, from which the warranty runs; `approved` or `active → terminated`, with a reason. Its terms and milestones change only before approval; afterwards only accepted variations change it, each with its amendment. Guarantees are released when given back; their expiry and the warranty's end are reminded of (D-130). |
+| Variation order | `draft → in_review → approved / rejected / returned`; `returned → in_review`; `in_review` or `returned → draft`; `approved → accepted` (amends the contract) or `declined` (D-130). |
 | Project | `planning → active ⇄ on_hold → completed → closed`, plus `cancelled` |
 | Purchase order | `draft → submitted → approved → sent → partially_received → received → billed → closed`, plus `cancelled` (only before any receipt) |
 | Journal entry | `draft → posted → reversed`. A reversal creates a new linked entry. |
