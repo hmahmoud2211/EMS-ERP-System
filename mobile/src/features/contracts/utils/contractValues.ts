@@ -3,21 +3,48 @@ import { plainDecimal } from '@/utils/decimals';
 import { orNull, toWholeNumber } from '@/validation/fields';
 
 import type {
+  ContractCreate,
   ContractRead,
   ContractUpdate,
   GuaranteeCreate,
   GuaranteeRead,
   MilestoneCreate,
   MilestoneRead,
-  VariationCreate,
-  VariationRead,
 } from '../api/contractsApi';
 import type {
   ContractValues,
+  ConvertValues,
   GuaranteeValues,
   MilestoneValues,
-  VariationValues,
 } from '../schemas/contractSchemas';
+
+/** A new contract's source, from the route of the quotation's or the tender's page. */
+export function emptyConvert(source: { quotationId?: string; tenderId?: string }): ConvertValues {
+  return {
+    source: source.tenderId ? 'tender' : 'quotation',
+    quotation_id: source.quotationId ?? null,
+    tender_id: source.tenderId ?? null,
+    title: '',
+    owner_user_id: null,
+    starts_on: null,
+    ends_on: null,
+  };
+}
+
+/** One of the two sources, and what isn't left to it. */
+export function toConvertBody(values: ConvertValues): ContractCreate {
+  const source =
+    values.source === 'quotation'
+      ? { quotation_id: values.quotation_id }
+      : { tender_id: values.tender_id };
+  return {
+    ...source,
+    title: orNull(values.title),
+    ...(values.owner_user_id === null ? {} : { owner_user_id: values.owner_user_id }),
+    starts_on: values.starts_on,
+    ends_on: values.ends_on,
+  };
+}
 
 /** A contract's terms in the form's fields. */
 export function toContractValues(contract: ContractRead): ContractValues {
@@ -104,35 +131,3 @@ export const toGuaranteeBody = (values: GuaranteeValues): GuaranteeCreate => ({
   remind_days_before: toWholeNumber(values.remind_days_before),
   note: orNull(values.note),
 });
-
-export const EMPTY_VARIATION: VariationValues = {
-  title: '',
-  description: '',
-  amount: '',
-  extension_days: '0',
-  cost_estimate: '',
-  bill_on: null,
-};
-
-export const toVariationValues = (variation: VariationRead): VariationValues => ({
-  title: variation.title,
-  description: variation.description ?? '',
-  amount: plainDecimal(variation.amount),
-  extension_days: String(variation.extension_days),
-  cost_estimate: variation.cost_estimate ? plainDecimal(variation.cost_estimate) : '',
-  bill_on: variation.bill_on,
-});
-
-/** The cost estimate goes only from whoever may see it: the API refuses it from anybody else. */
-export function toVariationBody(values: VariationValues, costs: boolean): VariationCreate {
-  return {
-    title: values.title,
-    description: orNull(values.description),
-    amount: normalDecimal(values.amount),
-    extension_days: toWholeNumber(values.extension_days) ?? 0,
-    ...(costs
-      ? { cost_estimate: values.cost_estimate.trim() ? normalDecimal(values.cost_estimate) : null }
-      : {}),
-    bill_on: values.bill_on,
-  };
-}

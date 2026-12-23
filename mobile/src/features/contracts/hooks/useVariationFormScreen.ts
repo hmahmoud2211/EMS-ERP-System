@@ -7,7 +7,7 @@ import { goBack } from '@/navigation/goBack';
 import { type VariationCreate, type VariationDetail, variationsApi } from '../api/contractsApi';
 import { VARIATION_EDITABLE } from '../constants/contractLooks';
 import { createVariationSchema, type VariationValues } from '../schemas/contractSchemas';
-import { EMPTY_VARIATION, toVariationBody, toVariationValues } from '../utils/contractValues';
+import { EMPTY_VARIATION, toVariationBody, toVariationValues } from '../utils/variationValues';
 import { AFTER_VARIATION_CHANGE, contracts, useVariationQuery } from './useContractQueries';
 
 const FIELDS = Object.keys(EMPTY_VARIATION) as (keyof VariationValues)[];

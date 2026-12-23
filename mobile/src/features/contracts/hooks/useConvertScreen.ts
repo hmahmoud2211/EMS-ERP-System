@@ -10,10 +10,10 @@ import { useAwardedTenderSource, useTenderName } from '@/features/tenders';
 import type { ActionHeaders } from '@/hooks/useActionKey';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { usePermissions } from '@/permissions';
-import { orNull } from '@/validation/fields';
 
 import { type ContractCreate, type ContractRead, contractsApi } from '../api/contractsApi';
 import { type ConvertValues, createConvertSchema } from '../schemas/contractSchemas';
+import { emptyConvert, toConvertBody } from '../utils/contractValues';
 import { AFTER_CONTRACT_CHANGE, contracts, CREATE, UPDATE } from './useContractQueries';
 
 const FIELDS: (keyof ConvertValues)[] = [
@@ -24,21 +24,6 @@ const FIELDS: (keyof ConvertValues)[] = [
   'starts_on',
   'ends_on',
 ];
-
-/** One of the two sources, and what isn't left to it. */
-function toBody(values: ConvertValues): ContractCreate {
-  const source =
-    values.source === 'quotation'
-      ? { quotation_id: values.quotation_id }
-      : { tender_id: values.tender_id };
-  return {
-    ...source,
-    title: orNull(values.title),
-    ...(values.owner_user_id === null ? {} : { owner_user_id: values.owner_user_id }),
-    starts_on: values.starts_on,
-    ends_on: values.ends_on,
-  };
-}
 
 /**
  * A contract made from an accepted quotation or a won tender (D-130), once: it takes the customer,
@@ -59,19 +44,11 @@ export function useConvertScreen() {
     },
     refresh: AFTER_CONTRACT_CHANGE,
     schema: createConvertSchema,
-    empty: {
-      source: params.tenderId ? 'tender' : 'quotation',
-      quotation_id: params.quotationId ?? null,
-      tender_id: params.tenderId ?? null,
-      title: '',
-      owner_user_id: null,
-      starts_on: null,
-      ends_on: null,
-    },
+    empty: emptyConvert(params),
     toValues: () => {
       throw new Error('A contract is changed in its own form.');
     },
-    toBody,
+    toBody: toConvertBody,
     apiFields: FIELDS,
     titles: {
       create: 'contracts.new',
