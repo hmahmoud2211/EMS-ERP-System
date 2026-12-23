@@ -125,7 +125,7 @@ describe('what people are told', () => {
   it('may be gone', async () => {
     answerApi(newsApi({ [`get ${ONE}`]: { status: 404, data: envelope('not_found') } }));
     await startApp('/communication/a-1');
-    expect(await button('Try again')).toBeOnTheScreen();
+    expect(await screen.findByText('Not found')).toBeOnTheScreen();
   });
 });
 

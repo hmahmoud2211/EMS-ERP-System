@@ -114,7 +114,8 @@ describe('one customer', () => {
   it('that the user may not see is not there', async () => {
     answerCrm({ [`get ${ONE}`]: { status: 404, data: envelope('not_found') } });
     await startApp('/crm/customers/c-1');
-    expect(await button('Try again')).toBeOnTheScreen();
+    expect(await screen.findByText('Not found')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
   });
 });
 

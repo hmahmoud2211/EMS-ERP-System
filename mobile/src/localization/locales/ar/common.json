@@ -151,6 +151,7 @@
   "states": {
     "errorTitle": "حدث خطأ ما",
     "offlineTitle": "أنت غير متصل",
+    "notFoundTitle": "غير موجود",
     "reference": "المرجع: {{reference}}",
     "accessDeniedTitle": "لا تملك صلاحية الوصول",
     "accessDeniedMessage": "ليست لديك صلاحية لفتح هذا. اطلبها من المسؤول إن كنت تحتاجها.",

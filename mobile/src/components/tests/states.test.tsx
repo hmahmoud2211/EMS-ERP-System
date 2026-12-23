@@ -88,15 +88,33 @@ describe('QueryState', () => {
   it('shows a failure with Retry', async () => {
     const error = new ApiError({
       kind: 'response',
-      status: 404,
-      code: 'not_found',
-      serverMessage: 'Not found.',
+      status: 503,
+      code: 'service_unavailable',
+      serverMessage: 'Not available now.',
     });
     const failed = query({ isPending: false, fetchStatus: 'idle', error });
     await renderWithProviders(<QueryState query={failed} />);
 
-    expect(screen.getByText('Not found.')).toBeOnTheScreen();
+    expect(screen.getByText('Something went wrong')).toBeOnTheScreen();
+    expect(screen.getByText('Not available now.')).toBeOnTheScreen();
     await fireEvent.press(screen.getByRole('button', { name: 'Try again' }));
     expect(failed.refetch).toHaveBeenCalled();
+  });
+
+  it('says a record is missing, without a Retry that cannot help', async () => {
+    const error = new ApiError({
+      kind: 'response',
+      status: 404,
+      code: 'not_found',
+      serverMessage: 'Not found.',
+      requestId: 'req-1',
+    });
+    const failed = query({ isPending: false, fetchStatus: 'idle', error });
+    await renderWithProviders(<QueryState query={failed} />);
+
+    expect(screen.getByText('Not found')).toBeOnTheScreen();
+    expect(screen.getByText('Not found.')).toBeOnTheScreen();
+    expect(screen.queryByRole('button', { name: 'Try again' })).toBeNull();
+    expect(screen.getByText(/req-1/)).toBeOnTheScreen();
   });
 });

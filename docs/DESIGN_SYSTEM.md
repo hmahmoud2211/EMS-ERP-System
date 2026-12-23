@@ -546,7 +546,7 @@ ScreenContainer    backdrop, safe areas, gutter, keyboard
 | `LoadingState` / `ListSkeleton` | Initial load | Skeletons mirror the final layout, with one band of light passing over all of them. Show them only after a 300 ms delay to avoid flicker. Spinners are only for short actions and app bootstrap. |
 | `EmptyState` | No data | Icon (64), title, description, and an optional permission-aware action. Variants: *nothing yet*, *no results for these filters* (action: clear filters). Permission denied and offline have their own states (`AccessDeniedState`, `OfflineState`). |
 | `ConnectionBanner` | The device is offline, or changes made on it haven't arrived | A warning strip at the top of every screen (`ScreenContainer`): what is shown may be out of date, or how many changes wait or weren't accepted. With changes, it opens the list of them (D-105). |
-| `ErrorState` | Request failed | A translated message (mapped from the error code), a Retry button, and a small LTR-isolated "Reference: {requestId}" for support. Never fake data (Rule §19). |
+| `ErrorState` | Request failed | A translated message (mapped from the error code), a Retry button, and a small LTR-isolated "Reference: {requestId}" for support. A missing record (`404`) is titled "Not found", without Retry. Never fake data (Rule §19). |
 | `AppToast` (`useToast`) | An operation succeeded | Non-blocking, at the top of the screen, clear of the tab bar and the keyboard, for 3.5 s. Announced to screen readers, with a short vibration. Never used for errors that need action. Undo comes with the first action that can be undone. |
 
 ### Overlays: When to Use Which

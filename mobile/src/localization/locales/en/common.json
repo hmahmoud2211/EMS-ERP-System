@@ -151,6 +151,7 @@
   "states": {
     "errorTitle": "Something went wrong",
     "offlineTitle": "You're offline",
+    "notFoundTitle": "Not found",
     "reference": "Reference: {{reference}}",
     "accessDeniedTitle": "No access",
     "accessDeniedMessage": "You don't have permission to open this. Ask your administrator if you need it.",

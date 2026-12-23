@@ -1103,7 +1103,7 @@ For figures from the API only: never sample data, and never a zero for what isn'
 
 ### ErrorState
 
-**Purpose:** a failed request. It shows the API's message (`apiErrorMessage`), a Retry when `onRetry` is given, and the request id as a reference. A network failure or timeout shows the offline title and icon. It never shows stale or invented data in place of the answer.
+**Purpose:** a failed request. It shows the API's message (`apiErrorMessage`), a Retry when `onRetry` is given, and the request id as a reference. A network failure or timeout shows the offline title and icon. A record that isn't there, or that the API keeps from the user (`404`), says "Not found", with no Retry, as trying again can't help. It never shows stale or invented data in place of the answer.
 
 | Prop | Type | Notes |
 |---|---|---|
