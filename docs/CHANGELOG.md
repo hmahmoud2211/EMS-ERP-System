@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-23: Phase 4 signed off
+
+The owner signed Phase 4 off and kept the four accepted advisories (D-133). The CRM, sales, tenders, and contracts are on by default, unless an organization switches them off.
+
 ## 2026-12-23: the Phase 4 gate
 
 The gate of Phase 4 (P4-12, D-133): [the report](gates/PHASE_4_GATE.md) waits for the owner's sign-off. The CRM, sales, tenders, and contracts stay off by default until then.

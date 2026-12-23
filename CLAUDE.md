@@ -421,5 +421,5 @@ Docs are created when they first have real content. There are no empty placehold
 | [docs/gates/PHASE_1_GATE.md](docs/gates/PHASE_1_GATE.md) | Phase 1 gate report: acceptance criteria, evidence, simulator screenshots | exists (signed off 2026-12-15) |
 | [docs/gates/PHASE_2_GATE.md](docs/gates/PHASE_2_GATE.md) | Phase 2 gate report: the same for approvals, documents, calendar, search, and the ledger | exists (signed off 2026-12-16) |
 | [docs/gates/PHASE_3_GATE.md](docs/gates/PHASE_3_GATE.md) | Phase 3 gate report: the same for HR, attendance, leave, timesheets, employee services, and announcements | exists (signed off 2026-12-17) |
-| [docs/gates/PHASE_4_GATE.md](docs/gates/PHASE_4_GATE.md) | Phase 4 gate report: the same for the CRM, quotations, tenders, and contracts, with the quotation's PDF pages | exists (waiting for the owner's sign-off) |
+| [docs/gates/PHASE_4_GATE.md](docs/gates/PHASE_4_GATE.md) | Phase 4 gate report: the same for the CRM, quotations, tenders, and contracts, with the quotation's PDF pages | exists (signed off 2026-12-23) |
 | docs/DEPLOYMENT.md | Deployment, backup and restore runbooks | Phase 11 |

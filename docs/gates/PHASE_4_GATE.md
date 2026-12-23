@@ -1,6 +1,6 @@
 # Phase 4 Gate Report: CRM, Sales, Tenders, and Contracts
 
-> **Status:** **Waiting for the owner's sign-off (§7).** Every other acceptance criterion in DEVELOPMENT_ROADMAP §7 is met, with the evidence below. The four Phase 4 modules stay switched off by default until the owner signs off. Phase 5 doesn't start before then.
+> **Status:** **Signed off by the owner on 2026-12-23 (§7).** Every acceptance criterion in DEVELOPMENT_ROADMAP §7 is met, with the evidence below. The four Phase 4 modules are on by default, and Phase 5 may start. The owner kept the accepted advisories (§6); the other open items stay open.
 > **Date:** 2026-12-23 · **Item:** P4-12, on branch `chore/phase-4-gate`
 > **Related:** [DEVELOPMENT_ROADMAP.md](../DEVELOPMENT_ROADMAP.md) §7 · [IMPLEMENTATION_STATUS.md](../IMPLEMENTATION_STATUS.md) · [BUSINESS_WORKFLOWS.md](../BUSINESS_WORKFLOWS.md) §2 · [PERMISSIONS.md](../PERMISSIONS.md) · [DECISIONS.md](../DECISIONS.md) D-121 to D-133
 > **Data:** every person, company, number, and account shown here is synthetic and labelled as such.
@@ -31,7 +31,7 @@ All twelve Phase 4 items (P4-01 to P4-12) are done.
 | 5 | Costs and margins are shown only with their permission, and never in a customer's document | **Met** | §2.5 |
 | 6 | Whoever prepared a quotation can't approve it (SoD-07) | **Met** | §2.6 |
 | 7 | The module definition of done holds for every module: permissions, isolation, green checks, the simulator, docs | **Met** | §2.7, §3, §5 |
-| 8 | The owner has signed off | **Pending** | §7 |
+| 8 | The owner has signed off | **Met** (2026-12-23) | §7 |
 
 **The whole way through, as one test:** `tests/workflows/test_sales_to_contract.py` follows Workflow A, steps 1 to 7 (BUSINESS_WORKFLOWS §2), over the API, as the people would. A sales engineer qualifies a lead and prices a quotation, which can't become a contract yet. Their sales manager approves it; the engineer can't. The approved revision is locked, sent, and accepted, and the opportunity is moved to won. The quotation becomes a contract once, with the value it agreed. The general manager approves the contract, and it is signed and active.
 
@@ -158,7 +158,7 @@ Looking at the app on a device found one defect, which is fixed with a test. The
 3. **Fixed: the role templates' test didn't know tenders or contracts.** P4-08 and P4-09 seeded their grants as the role matrix says (PERMISSIONS §6.3), but the test that holds every template's grants wasn't told, and each item ran only its own modules' tests. The table now has both columns, written out from §6.3 (`e58fb39`).
 4. **Fixed: a search test used a tender as a record with no page.** Tenders got their page in P4-08. The test now uses a kind of record from a newer API, which no phase will give a page (`224a9d7`).
 5. **Accepted for now: one Pillow advisory** (CVE-2026-137940), a crash in `ImageMath` on a crafted TIFF. There is no fixed Pillow yet, nothing here calls `ImageMath`, and uploads open only JPEG, PNG, and WebP. The backend's audit lets this one through by its id until a fix is released (`5e590e7`, D-133).
-6. **Accepted for now: three high npm advisories,** in `plist` (Expo's build-time config tooling) and `domutils` (react-native-svg's CSS entry, which the app never imports). npm's only fix is a downgrade to Expo 52. `npm audit` can't leave out one advisory, so a small script with self-tests now reads its report and fails on any other high or critical one (`36067bb`, D-133). **Your call:** these two acceptances are the kind the owner may prefer to decide; they can be reverted, and the checks then fail until the packages are fixed.
+6. **Accepted for now: three high npm advisories,** in `plist` (Expo's build-time config tooling) and `domutils` (react-native-svg's CSS entry, which the app never imports). npm's only fix is a downgrade to Expo 52. `npm audit` can't leave out one advisory, so a small script with self-tests now reads its report and fails on any other high or critical one (`36067bb`, D-133). The owner kept both acceptances when signing off (§7).
 
 **Recorded, not changed**
 
@@ -194,7 +194,7 @@ None of these blocks the gate's criteria. Each has an answer built in today, nam
 
 | Question | What happens today |
 |---|---|
-| May the dependency audits accept advisories that are out of the app's reach and have no fix but a downgrade? (§4, items 5 and 6; D-133) | Yes, four, each by its id: one in Pillow, three in npm packages under Expo and react-native-svg. Any other high or critical advisory fails the checks, and an accepted one that is fixed is named for removal. Saying no means the checks fail until those packages are fixed. |
+| May the dependency audits accept advisories that are out of the app's reach and have no fix but a downgrade? (§4, items 5 and 6; D-133) | Yes, four, each by its id: one in Pillow, three in npm packages under Expo and react-native-svg. Any other high or critical advisory fails the checks, and an accepted one that is fixed is named for removal. **Answered by the owner at sign-off: keep them.** |
 
 **How a sale moves**
 
@@ -233,6 +233,8 @@ The review the roadmap asked for at this gate. Four phases in, every screen buil
 
 | Role | Name | Date | Decision |
 |---|---|---|---|
-| Owner | | | Pending |
+| Owner | The owner | 2026-12-23 | Signed off; the advisories kept |
 
-Signing off means three things: Phase 4 is accepted, its four modules (`crm`, `sales`, `tenders`, and `contracts`) are switched on by default (they are off until their phase passes, MODULE_REGISTRY §5), and Phase 5 may start. Answers to the questions in §6 may come with it, or later.
+The owner's words: "Phase 4 signed off, keep the advisories".
+
+Signing off meant three things: Phase 4 is accepted, its four modules (`crm`, `sales`, `tenders`, and `contracts`) are switched on by default (they were off until their phase passed, MODULE_REGISTRY §5), and Phase 5 may start. Of the questions in §6, only the advisories were answered: they stay accepted. The others keep today's answers.

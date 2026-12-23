@@ -1,6 +1,6 @@
 # Development Roadmap
 
-> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 signed off 2026-12-16 ([gate report](gates/PHASE_2_GATE.md)). Phase 3 signed off 2026-12-17 ([gate report](gates/PHASE_3_GATE.md)). Phase 4 is in progress.
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 signed off 2026-12-16 ([gate report](gates/PHASE_2_GATE.md)). Phase 3 signed off 2026-12-17 ([gate report](gates/PHASE_3_GATE.md)). Phase 4 signed off 2026-12-23 ([gate report](gates/PHASE_4_GATE.md)). Phase 5 is next.
 > **Source:** Requirements §36, adjusted for the engineering rules: the web app is deferred (D-012) and the backend is FastAPI (D-011).
 > **Gate rule:** No phase starts until the previous phase meets its acceptance criteria **and** the owner has signed it off (requirements §38 rule 22). Unfinished or unvalidated modules stay behind feature flags (MODULE_REGISTRY §5).
 
@@ -189,7 +189,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 | P4-09 | Must | Contracts, API: conversion of an accepted quotation or an awarded tender, once; approval; milestones, advance payment, retention, guarantees and warranty with reminders; amendments and variation orders (Workflow G, steps 1 to 5 and 7). With them, the seed's contract. **Done** (2026-12-21) |
 | P4-10 | Must | Contract screens. **Done** (2026-12-23) |
 | P4-11 | Should | Importing customers and their contacts from a file (Q-013), and the sales figures on Home. **Done** (2026-12-23) |
-| P4-12 | Must | Phase gate: Workflow A, steps 1 to 7, end to end, the full suites, screenshots (EN/AR × light/dark), docs, and the review of the web admin app (Q-017). **Done** ([gate report](gates/PHASE_4_GATE.md)); waiting for the owner's sign-off. |
+| P4-12 | Must | Phase gate: Workflow A, steps 1 to 7, end to end, the full suites, screenshots (EN/AR × light/dark), docs, and the review of the web admin app (Q-017). **Done** ([gate report](gates/PHASE_4_GATE.md)); signed off 2026-12-23. |
 
 **Phase 4 acceptance criteria**
 
@@ -200,7 +200,7 @@ Each module gets its API first and its screens next, so it can be tried before t
 - [x] Costs and margins are shown only with their permission (tested), and never in a customer's document. *The API in P4-05 (D-126); the PDF in P4-06 (D-127), which no field of can hold a cost, tested in both languages.*
 - [x] Whoever prepared a quotation can't approve it (SoD-07, tested). *P4-05 (D-126): neither its sender nor its owner, through the engine.*
 - [x] The module definition of done (§2) holds for every module: permissions, isolation, checks green, simulator verification, docs. *The [gate report](gates/PHASE_4_GATE.md), §2.7, §3, and §5.*
-- [ ] The owner has signed off.
+- [x] The owner has signed off. *The owner signed off Phase 4 on 2026-12-23.*
 
 **Not in this phase:** projects and their budgets (Phase 5), the product catalogue behind a bill of quantities (Phase 6; until then a line is described by hand), customer invoices and payments (Phase 7), installed assets, service tickets, and maintenance history of a customer (Phase 8), and the customer portal (Phase 9). No tax rate is proposed: whoever prepares a quotation enters it (Q-004).
 

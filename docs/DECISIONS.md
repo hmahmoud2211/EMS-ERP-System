@@ -2890,6 +2890,8 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Three npm advisories are accepted by id, as out of the app's reach.** All three are high, published after the lock last changed, and fixed only by a downgrade to Expo 52 or react-native-svg 10. GHSA-rwwr-mcmf-whxp is in `plist`, which Expo's config plugins use to read the project's own files at build time; it isn't in the app. GHSA-42h4-gpjh-8xhf is in `domutils`, under react-native-svg's CSS entry, which the app never imports (it draws with `Svg` and `Circle` alone). GHSA-67qx-9g9r-35qr is `domutils`' feed parser, which nothing calls. `npm audit` can't leave out one advisory, so `scripts/ci/npm-audit-gate.mjs` reads its report: any other high or critical advisory still fails the build, and an accepted one that npm stops reporting is named, to be taken off the list. It amends the audit step of D-076; the script has self-tests beside the file-length check's.
 - **The web admin app stays deferred (Q-017).** Nothing in Phases 1 to 4 needed a wider screen. The finance back-office is where a phone is weakest, so the question comes back at the Phase 6 gate, before Phase 7. Starting a web app remains the owner's decision.
 
+*Amended 2026-12-23:* the owner signed Phase 4 off and kept the four accepted advisories. The Phase 4 modules are on by default since then.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
