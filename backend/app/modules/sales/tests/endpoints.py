@@ -96,6 +96,7 @@ def _line(records: SalesRecords) -> dict[str, Any]:
 ACTIONS: Final = f"{ITEM}/actions"
 ENDPOINTS: Final[tuple[SalesEndpoint, ...]] = (
     Endpoint("GET", QUOTATIONS, permissions.VIEW, "quotation"),
+    Endpoint("GET", f"{QUOTATIONS}/summary", permissions.VIEW, "quotation"),
     Endpoint("POST", QUOTATIONS, permissions.CREATE, "quotation", _opened),
     Endpoint("GET", ITEM, MEMBER, "quotation"),
     Endpoint(

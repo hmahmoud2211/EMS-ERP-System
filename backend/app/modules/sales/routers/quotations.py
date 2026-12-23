@@ -9,7 +9,9 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, Request, Response, status
 
+from app.modules.sales.permissions import VIEW
 from app.modules.sales.repositories.specs import QUOTATION_SPEC
+from app.modules.sales.repositories.summary import sums_by_status
 from app.modules.sales.routers.common import (
     CONFLICT_RESPONSES,
     ITEM,
@@ -28,7 +30,9 @@ from app.modules.sales.schemas.quotations import (
     RevisionList,
     RevisionRead,
 )
+from app.modules.sales.schemas.summary import QuotationSummary
 from app.modules.sales.services.quotations import QuotationService
+from app.modules.sales.services.summary import quotation_summary
 from app.modules.sales.services.views import QuotationViews
 from app.shared.http import set_location
 from app.shared.schemas.pagination import ListResponse, listed
@@ -45,6 +49,20 @@ async def list_quotations(
 ) -> ListResponse[QuotationListItem]:
     page = await desk.page(query)
     return listed(page, await QuotationViews(desk).list_items(page.items))
+
+
+@router.get(
+    "/quotations/summary",
+    name="sales_summarize_quotations",
+    openapi_extra=list_query.openapi_extra,
+)
+async def summarize(
+    desk: ViewDesk, query: Annotated[ListQuery, Depends(list_query)]
+) -> QuotationSummary:
+    """How many quotations are in each status, and what they come to: over all that the list would
+    show with the same filters and search. Sorting and paging make no difference."""
+    visible = desk.quotations.scoped(await desk.owned(VIEW))
+    return quotation_summary(await sums_by_status(desk.session, visible, query))
 
 
 @router.post(

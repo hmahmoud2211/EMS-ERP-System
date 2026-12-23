@@ -41,7 +41,7 @@ async def records(quoting: Quoting, storage: ObjectStorage) -> SalesRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 20
+    assert len(ENDPOINTS) == 21
 
 
 @each_endpoint

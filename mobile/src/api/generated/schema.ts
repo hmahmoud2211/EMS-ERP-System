@@ -6518,6 +6518,48 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/customer-imports/actions/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crm Check Import
+         * @description What is wrong with the file, row by row. Nothing is written.
+         */
+        post: operations["crm_check_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/customer-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Crm Import Customers
+         * @description Adds every customer and contact in the file, or nothing: `409 crm.import_has_problems` when
+         *     the check would find anything. The caller is their account manager. The file is deleted after
+         *     it.
+         */
+        post: operations["crm_import_customers"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/leads": {
         parameters: {
             query?: never;
@@ -7015,6 +7057,27 @@ export interface paths {
          *     quotations the caller may create.
          */
         post: operations["sales_create_quotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/quotations/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Sales Summarize Quotations
+         * @description How many quotations are in each status, and what they come to: over all that the list would
+         *     show with the same filters and search. Sorting and paging make no difference.
+         */
+        get: operations["sales_summarize_quotations"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -10423,6 +10486,12 @@ export interface components {
             credit: string;
         };
         /**
+         * CustomerColumn
+         * @description In the order the app suggests them.
+         * @enum {string}
+         */
+        CustomerColumn: "customer_ref" | "kind" | "name_en" | "name_ar" | "segment" | "tax_registration_no" | "commercial_registration_no" | "email" | "phone" | "website" | "country" | "city" | "address" | "currency" | "notes" | "allow_same_name" | "contact_name" | "contact_job_title" | "contact_email" | "contact_phone" | "contact_mobile";
+        /**
          * CustomerContractCreate
          * @description Converts an accepted quotation, or an awarded tender, once: one of the two (`422` naming
          *     `tender_id` for both). The customer,
@@ -10669,6 +10738,65 @@ export interface components {
              * @description The account manager. By default the caller
              */
             owner_user_id?: string | null;
+        };
+        /** CustomerImportCheck */
+        CustomerImportCheck: {
+            /** Customers */
+            customers: number;
+            /** Contacts */
+            contacts: number;
+            /**
+             * Issue Count
+             * @description Zero: the file can be imported
+             */
+            issue_count: number;
+            /**
+             * Issues
+             * @description The first hundred, by row
+             */
+            issues: components["schemas"]["CustomerImportIssue"][];
+        };
+        /** CustomerImportIssue */
+        CustomerImportIssue: {
+            /**
+             * Line
+             * @description The row of the sheet, where the headings are row 1. Null: the whole file
+             */
+            line: number | null;
+            /**
+             * Column
+             * @description The heading. One that isn't known is as the file has it
+             */
+            column: components["schemas"]["CustomerColumn"] | string | null;
+            /**
+             * Code
+             * @description A field code, one of `imports.*`, or one of the module's own
+             */
+            code: string;
+            /**
+             * Message
+             * @description In the language of the request, for whoever filled it in
+             */
+            message: string;
+        };
+        /**
+         * CustomerImportRead
+         * @description What the file has, whether or not it can be imported.
+         */
+        CustomerImportRead: {
+            /** Customers */
+            customers: number;
+            /** Contacts */
+            contacts: number;
+        };
+        /** CustomerImportRequest */
+        CustomerImportRequest: {
+            /**
+             * File Id
+             * Format: uuid
+             * @description The caller's upload for `crm.import`, a CSV file
+             */
+            file_id: string;
         };
         /**
          * CustomerKind
@@ -17112,6 +17240,15 @@ export interface components {
             request_type_id?: string | null;
         };
         /**
+         * QuotationSummary
+         * @description The statuses in their order, each with what the caller sees in it. One without any
+         *     quotation is left out.
+         */
+        QuotationSummary: {
+            /** Statuses */
+            statuses: components["schemas"]["StatusTotals"][];
+        };
+        /**
          * QuotationUpdate
          * @description The owner and the opportunity at any time; the rest while the current revision is a draft
          *     or returned (`409 sales.revision_locked`).
@@ -18565,6 +18702,17 @@ export interface components {
             /** Active */
             active?: boolean | null;
             probability?: components["schemas"]["Percent"] | null;
+        };
+        /** StatusTotals */
+        StatusTotals: {
+            status: components["schemas"]["RevisionStatus"];
+            /** Count */
+            count: number;
+            /**
+             * Values
+             * @description The current revisions' totals, with tax
+             */
+            values: components["schemas"]["Money"][];
         };
         /**
          * StayRead
@@ -61314,6 +61462,186 @@ export interface operations {
             };
         };
     };
+    crm_check_import: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerImportCheck"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    crm_import_customers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CustomerImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CustomerImportRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     crm_list_leads: {
         parameters: {
             query?: {
@@ -64911,6 +65239,124 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sales_summarize_quotations: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, number, title, updated_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: status eq */
+                status?: ("draft" | "in_review" | "returned" | "approved" | "rejected" | "sent" | "accepted" | "declined" | "expired" | "superseded")[];
+                /** @description Filter: status ne */
+                status__ne?: ("draft" | "in_review" | "returned" | "approved" | "rejected" | "sent" | "accepted" | "declined" | "expired" | "superseded")[];
+                /** @description Filter: customer_id eq */
+                customer_id?: string[];
+                /** @description Filter: customer_id ne */
+                customer_id__ne?: string[];
+                /** @description Filter: opportunity_id eq */
+                opportunity_id?: string[];
+                /** @description Filter: opportunity_id isnull */
+                opportunity_id__isnull?: boolean;
+                /** @description Filter: opportunity_id ne */
+                opportunity_id__ne?: string[];
+                /** @description Filter: owner_user_id eq */
+                owner_user_id?: string[];
+                /** @description Filter: owner_user_id ne */
+                owner_user_id__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationSummary"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
