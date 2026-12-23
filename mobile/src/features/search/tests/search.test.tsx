@@ -36,13 +36,14 @@ const MANUAL: SearchResult = {
   link: `/documents/${uuid('2')}`,
 };
 /** From an API newer than the app: a kind and a page it doesn't have. */
-const TENDER: SearchResult = {
-  entity_type: 'tenders.tender',
+// A kind from a newer API, with a link this app has no page for.
+const UNKNOWN: SearchResult = {
+  entity_type: 'newer.record',
   entity_id: uuid('3'),
   title: 'Pump station (synthetic)',
   subtitle: null,
   starts_at: null,
-  link: `/tenders/${uuid('3')}`,
+  link: `/newer-records/${uuid('3')}`,
 };
 
 const found = (items: SearchResult[], has_more = false): MockAnswer => ({
@@ -102,7 +103,7 @@ describe('the search', () => {
   });
 
   it('shows a match it can’t open without a way in', async () => {
-    answerApi(apiRoutes({ 'get /search': found([TENDER]) }, { '/me/bootstrap': MEMBER }));
+    answerApi(apiRoutes({ 'get /search': found([UNKNOWN]) }, { '/me/bootstrap': MEMBER }));
     await startApp('/search');
     await type('pump');
     expect(await screen.findByText('Pump station (synthetic)')).toBeOnTheScreen();
