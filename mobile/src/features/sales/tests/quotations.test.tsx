@@ -7,7 +7,7 @@ import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { saveSession } from '@/storage/sessionStorage';
 
 import { answerSales, asked, button, offered, press, sent } from './salesApp';
-import { ENGINEER, listed, NOW, ok, quotation } from './salesFixtures';
+import { ENGINEER, listed, MANAGER, NOW, ok, quotation } from './salesFixtures';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -84,6 +84,15 @@ describe('one quotation', () => {
     await startApp('/sales/q-1');
     expect(await screen.findByText(/Field instruments/)).toBeOnTheScreen();
     expect(offered(...ACTIONS)).toEqual(names);
+  });
+
+  it('makes an accepted one into a contract, for whoever may make one', async () => {
+    const accepted = quotation({ status: 'accepted' });
+    answerSales({ [`get ${ONE}`]: ok(accepted) }, { ...MANAGER, 'contracts.create': 'own' });
+    const router = await startApp('/sales/q-1');
+    await press('Make a contract');
+    await waitFor(() => expect(router.getPathname()).toBe('/contracts/new'));
+    expect(router.getSearchParams()).toMatchObject({ quotationId: 'q-1' });
   });
 
   it('offers only what the API says the user may, and hides costs it left out', async () => {

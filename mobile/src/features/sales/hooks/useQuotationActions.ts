@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import type { ActionItem, SheetChoice } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useRequestTypeChoice } from '@/features/approvals';
+import { useContractOffer } from '@/hooks/useContractOffer';
 import { useDeleteAction } from '@/hooks/useDeleteAction';
 import { useRecordAction } from '@/hooks/useRecordAction';
 import { goBack } from '@/navigation/goBack';
@@ -28,7 +29,8 @@ interface Act {
  */
 export function useQuotationActions(quotation: QuotationRead | undefined) {
   const { t } = useTranslation();
-  const { can, moduleOn } = usePermissions();
+  const { moduleOn } = usePermissions();
+  const offerContract = useContractOffer();
   const [choosing, setChoosing] = useState(false);
   const { run } = useRecordAction(
     ({ id, action, ...body }: Act, headers) => quotationsApi.act(id, action, body, headers),
@@ -95,16 +97,7 @@ export function useQuotationActions(quotation: QuotationRead | undefined) {
       onPress: () => void run({ send, confirm, done: t('sales.done.revised') }),
     });
   }
-  // Made into a contract once (D-130): the contract's form says if it already was.
-  if (status === 'accepted' && moduleOn('contracts') && can('contracts.create')) {
-    items.push({
-      key: 'contract',
-      label: t('sales.actions.contract'),
-      icon: 'file-certificate-outline',
-      onPress: () =>
-        router.push({ pathname: ROUTES.newCustomerContract, params: { quotationId: id } }),
-    });
-  }
+  if (status === 'accepted') items.push(...offerContract({ quotationId: id }));
   if (quotation.revision_no > 1) {
     items.push({
       key: 'revisions',

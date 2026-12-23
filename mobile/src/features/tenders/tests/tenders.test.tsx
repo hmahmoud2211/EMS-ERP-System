@@ -8,7 +8,7 @@ import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 import { saveSession } from '@/storage/sessionStorage';
 
 import { answerTenders, asked, button, headerOf, offered, press, sent, type } from './tendersApp';
-import { ENGINEER, listed, NOW, OFFER, ok, PROPOSAL, tender } from './tendersFixtures';
+import { ENGINEER, listed, MANAGER, NOW, OFFER, ok, PROPOSAL, tender } from './tendersFixtures';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -112,6 +112,15 @@ describe('one tender', () => {
     await startApp(ONE);
     expect(await screen.findByText('Wastewater plant SCADA')).toBeOnTheScreen();
     expect(offered(...ACTIONS)).toEqual(names);
+  });
+
+  it('makes a won one into a contract, for whoever may make one', async () => {
+    const won = tender({ status: 'awarded' });
+    answerTenders({ [`get ${ONE}`]: ok(won) }, { ...MANAGER, 'contracts.create': 'own' });
+    const router = await startApp(ONE);
+    await press('Make a contract');
+    await waitFor(() => expect(router.getPathname()).toBe('/contracts/new'));
+    expect(router.getSearchParams()).toMatchObject({ tenderId: 't-1' });
   });
 
   it('leaves handing it in and whether it was won to whoever may', async () => {

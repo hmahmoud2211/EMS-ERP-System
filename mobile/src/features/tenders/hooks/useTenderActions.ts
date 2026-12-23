@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next';
 
 import type { ActionItem } from '@/components';
 import { ROUTES } from '@/config/routes';
+import { useContractOffer } from '@/hooks/useContractOffer';
 import { useDeleteAction } from '@/hooks/useDeleteAction';
 import { useRecordAction } from '@/hooks/useRecordAction';
 import { goBack } from '@/navigation/goBack';
-import { usePermissions } from '@/permissions';
 
 import { type TenderRead, tendersApi } from '../api/tendersApi';
 import { OUTCOME_LOOKS, outcomesAfter } from '../constants/tenderLooks';
@@ -19,7 +19,7 @@ import { AFTER_TENDER_CHANGE } from './useTenderQueries';
  */
 export function useTenderActions(tender: TenderRead | undefined) {
   const { t } = useTranslation();
-  const { can, moduleOn } = usePermissions();
+  const offerContract = useContractOffer();
   const { run } = useRecordAction(
     ({ id, version }: Pick<TenderRead, 'id' | 'version'>, headers) =>
       tendersApi.act(id, 'submit', { version }, headers),
@@ -70,15 +70,6 @@ export function useTenderActions(tender: TenderRead | undefined) {
         router.push({ pathname: ROUTES.tenderOutcome, params: { ...params, outcome } }),
     });
   }
-  // Made into a contract once (D-130): the contract's form says if it already was.
-  if (tender.status === 'awarded' && moduleOn('contracts') && can('contracts.create')) {
-    items.push({
-      key: 'contract',
-      label: t('tenders.actions.contract'),
-      icon: 'file-certificate-outline',
-      onPress: () =>
-        router.push({ pathname: ROUTES.newCustomerContract, params: { tenderId: tender.id } }),
-    });
-  }
+  if (tender.status === 'awarded') items.push(...offerContract({ tenderId: tender.id }));
   return [...items, ...removing];
 }

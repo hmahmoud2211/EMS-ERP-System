@@ -27,7 +27,7 @@ const WATER = {
   name_ar: 'مياه الدلتا',
 };
 
-const MODULES = ['sales', 'crm', 'approvals', 'employees', 'settings'];
+const MODULES = ['sales', 'crm', 'approvals', 'employees', 'settings', 'contracts'];
 
 /** Over the organization's quotations, with their costs. */
 export const MANAGER: Record<string, string> = {

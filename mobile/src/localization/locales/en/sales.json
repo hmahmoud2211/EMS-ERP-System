@@ -14,7 +14,6 @@
     "answered": "Answered or expired"
   },
   "actions": {
-    "contract": "Make a contract",
     "edit": "Change the terms",
     "send": "Record as sent",
     "accept": "Record as accepted",

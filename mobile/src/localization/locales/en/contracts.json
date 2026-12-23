@@ -26,6 +26,7 @@
     "open": "Open the contract"
   },
   "actions": {
+    "make": "Make a contract",
     "edit": "Change the terms",
     "sign": "Record as signed",
     "complete": "Record as completed",
