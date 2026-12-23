@@ -1146,6 +1146,7 @@ These live in `@/permissions`, not here, because they read the session (D-080):
 
 - **`useRecordAction(send, refreshKeys)`** (`@/hooks/useRecordAction`) is the way to act on a record: `run({ send, confirm?, done })` asks first when told to, sends it once, refreshes the queries, and says in a toast that it worked or why it didn't. It resolves `true` only when it worked. `send` is plain data: a repeat of the same carries the same `Idempotency-Key` (`useActionKey`).
 - **`apiProblemMessage(error, t)`** (`@/api`) is the API's message with its first detail.
+- **`useContractOffer()`** (`@/hooks/useContractOffer`) gives "Make a contract" for an accepted quotation or a won tender, `offer({ quotationId })` or `offer({ tenderId })`, to whoever may make one while contracts are on (P4-10, D-131). It is shared because sales and tenders may not reach the contracts feature.
 - **`knownIcon(name, fallback)`** (`@/constants/icons`) takes an icon from the API only when the app has it (P3-12).
 - **`filesAs(field)`** (`@/validation/uploads`), with `withRenamedFields`, puts the API's errors about `file_ids` on the form's own field. `MAX_FILES` is the most files that a record takes (P3-12).
 - **`filesApi`** (`@/api`) uploads a file for a purpose and gives its short-lived download URL.

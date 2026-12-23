@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-23: contract screens
+
+The contracts of P4-09 in the app, under Work (P4-10, D-131). The module is off by default until Phase 4 is signed off.
+
+- **The list** shows each contract with its customer, value, and days: mine, being prepared, in review, approved or active, completed, and closed.
+- **A contract's page** has its approval and what may be done next, its terms, its cost and margin for whoever may see them, its milestones (with a notice while they don't come to the value), its guarantees, its variations and amendments, and its documents.
+- **A contract is made** from an accepted quotation's or a won tender's page ("Make a contract"), or from the list. One already made from it is opened instead.
+- **Signing, completing, and terminating** each take a day, and terminating takes the reason why.
+- **Milestones and guarantees** are added and changed on forms of their own; a guarantee given back is recorded as such.
+- **A variation order** has a page of its own, with its approval. Raising it asks for a cost estimate only from whoever sees figures; the customer's answer is recorded on its own form, and accepting amends the contract.
+- **The API** now says which approval a contract and a variation are in, and what the caller may do with a variation.
+
 ## 2026-12-21: contracts in the API
 
 Contracts in the API (P4-09, D-130); their screens are next (P4-10). The module is off by default until Phase 4 is signed off.

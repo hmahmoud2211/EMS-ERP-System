@@ -341,7 +341,26 @@ A tender is shown to whoever it is of and whoever covers them. What one may do w
 | A deadline, with its reminder | `/tenders/[tenderId]/deadlines/new`, `/[deadlineId]` | F | `tenders.update` |
 | Awarded, lost, not bid for, or cancelled: the day and a note, and the value of an award | `/tenders/[tenderId]/outcome?outcome=` | F | `tenders.submit` (award, loss) / `tenders.update` |
 
-**Phase 4 so far:** 51 new route files, for 307 in all.
+### Contracts (`contracts`, P4-10, D-131)
+
+A contract is shown to whoever it is of, whoever covers them, and whoever is asked to approve it, and so is a variation (D-130). What one may do with either comes from the API with it.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Contracts: mine, being prepared, in review, approved or active, completed, and closed, the newest first | `/contracts` | L | `contracts.view` |
+| A contract: its value and days, its approval and what may be done next, its terms, its cost and margin with `contracts.financials.view`, its milestones, guarantees, variations, amendments, and documents | `/contracts/[contractId]` | S | The module on; the API decides |
+| New contract, from an accepted quotation or a won tender, which the quotation's or the tender's page names (`?quotationId=`, `?tenderId=`); one already made says so and opens it | `/contracts/new` | F | `contracts.create` |
+| Its terms, while it is a draft or returned | `/contracts/[contractId]/edit` | F | `contracts.update` |
+| Signed, completed, or terminated: the day, and why it was terminated | `/contracts/[contractId]/step?step=` | F | `contracts.update` |
+| A milestone | `/contracts/[contractId]/milestones/new`, `/[milestoneId]` | F | `contracts.update` |
+| A guarantee, and its release | `/contracts/[contractId]/guarantees/new`, `/[guaranteeId]` | F | `contracts.update` |
+| A variation order: what it changes, its approval, and what may be done next | `/contracts/variations/[variationId]` | D | The module on; the API decides |
+| New variation order, and one that is a draft or returned; its cost estimate with `contracts.financials.view` | `/contracts/[contractId]/variations/new`, `/contracts/variations/[variationId]/edit` | F | `contracts.variations.manage` |
+| Accepted or declined by the customer: the day, and what they said | `/contracts/variations/[variationId]/answer?answer=` | F | `contracts.amendments.manage` |
+
+An accepted quotation and a won tender offer "Make a contract" on their pages, with `contracts.create`.
+
+**Phase 4 so far:** 64 new route files, for 320 in all.
 
 ### To Come
 

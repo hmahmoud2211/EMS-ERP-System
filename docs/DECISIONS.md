@@ -2842,6 +2842,24 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - A reduction takes off the last milestones first.
 - The sales manager manages contracts and their variations until engineering projects take them over.
 
+### D-131 · 2026-12-23 · Accepted — Contract screens (P4-10)
+
+**Context.** P4-10 puts the contracts of D-130 in the app, under Work, after tenders (SCREEN_INVENTORY §4).
+
+**Decisions**
+
+- **A contract's page** follows the quotation's: its card, its approval with what may be done next, its terms, and, with `contracts.financials.view`, its cost and margin. Then its milestones (changed while it is a draft or returned, with a notice while they don't come to the value), its guarantees, its variations and amendments, and its documents. Signing, completing, and terminating open one form, whose `step` says which, as the quotation's customer steps do (D-128).
+- **The API now says which approval a contract and a variation are in** (`approval`, the `RecordApproval` of D-104), as quotations and leave do, so the page shows the approval's progress and whoever sent it may withdraw it. A variation read on its own is a `VariationDetail`: its contract's title and currency, its approval, and whether the caller may change it (`can_manage`) and answer for the customer (`can_answer`), as a contract has `can_manage_variations`. The list of a contract's variations stays `VariationRead`, so it reads no approvals.
+- **A variation has a page of its own** (`/contracts/variations/[variationId]`), as its approvers open it from `/contract-variations/{id}`. The approvals engine opens contracts and variations through `recordRoute`, and notifications and the search through the allowlist of links (D-091).
+- **A contract is made from the quotation's or the tender's page**, which offers "Make a contract" once it is accepted or won, with `contracts.create` and the module on; or from the list, choosing an accepted quotation or a won tender. The form asks the list whether one was made from it already (`?quotation_id=`, `?tender_id=`): if so it says which and opens it, instead of sending what the API would refuse (`409 contracts.already_converted`). Sales and tenders don't import contracts, which imports them for their pickers, so no feature depends on another in a circle.
+- **Only the conversion's essentials are asked when making one**: the source, the title, the owner, and the days. The advance, retention, warranty, value, and payment terms are changed in the contract's own form, as the API copies them from the source.
+- **Whether a percentage is right** (`isPercent`) moved to `validation/decimals.ts`; CRM and sales had their own copies, and contracts would have been the third.
+- **"Make a contract" is one shared hook** (`useContractOffer`, `@/hooks`), which the quotation's and the tender's actions use, as the two pages would otherwise build the same item. A contract's page links back to its quotation or tender only for whoever may open it (`sales.view`, `tenders.view`).
+- **A milestone's or a guarantee's form** takes the part it saved from the contract the API answers with (`changedPart`): the one of its id, or the one the contract didn't have before.
+- **The `brandingLogo` route is gone.** P4-07 left it in the registry without a screen, as the logo went on the Branding screen (D-128); the route registry's test found it.
+
+**Not in this item:** the sales figures on Home (P4-11).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
