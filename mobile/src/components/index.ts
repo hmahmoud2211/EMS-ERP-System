@@ -109,6 +109,17 @@ export { type HubSection, HubSections, type HubSectionsProps } from './HubSectio
 export { IconButton, type IconButtonProps } from './IconButton';
 export { IconTile, type IconTileProps } from './IconTile';
 export { IdentityHeader, type IdentityHeaderProps } from './IdentityHeader';
+export {
+  ImportCheckCard,
+  type ImportCheckCardProps,
+  type ImportCheckResult,
+  type ImportIssueItem,
+} from './ImportCheckCard';
+export {
+  type ImportColumnGroup,
+  ImportColumnsCard,
+  type ImportColumnsCardProps,
+} from './ImportColumnsCard';
 export { KPICard, type KPICardProps } from './KPICard';
 export { LifecycleBadge, type LifecycleBadgeProps } from './LifecycleBadge';
 export { ListCard, ListGap } from './ListCard';

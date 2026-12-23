@@ -700,5 +700,22 @@
     "publish": "Publish",
     "publishTitle": "Publish this version?",
     "publishedNow": "Published"
+  },
+  "imports": {
+    "prepare": "Prepare the file",
+    "prepareNumbers": "A spreadsheet may drop the zeros that codes and phone numbers start with. Format those columns as text first.",
+    "share": "Share the headings",
+    "showColumns": "What each column holds",
+    "hideColumns": "Hide the columns",
+    "needed": "needed",
+    "file": "CSV file",
+    "fileHelper": "It is deleted after the import, or within a day.",
+    "ready": "No problems found",
+    "problems": "Problems: {{count}}",
+    "row": "Row {{row}}",
+    "wholeFile": "The file",
+    "more": "Only the first {{shown}} of {{count}} are shown.",
+    "checkAgain": "Check again",
+    "run": "Import"
   }
 }

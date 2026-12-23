@@ -1,30 +1,40 @@
 import { useTranslation } from 'react-i18next';
 
-import { AppText, FormFileUpload, FormScreen } from '@/components';
+import {
+  AppText,
+  FormFileUpload,
+  FormScreen,
+  ImportCheckCard,
+  ImportColumnsCard,
+} from '@/components';
 
-import { ImportCheck } from '../components/ImportCheck';
-import { ImportColumns } from '../components/ImportColumns';
 import { IMPORT } from '../constants/choices';
 import { useImportEmployeesScreen } from '../hooks/useImportEmployeesScreen';
 
 /** Many employees at once, from a CSV file (D-112): `/employees/import`. */
 export function ImportEmployeesScreen() {
   const { t } = useTranslation();
-  const { screen, control, check, contracts, shareHeadings } = useImportEmployeesScreen();
+  const { screen, control, check, ready, columns } = useImportEmployeesScreen();
   return (
     <FormScreen {...screen}>
       <AppText>{t('employees.import.intro')}</AppText>
-      <ImportColumns contracts={contracts} onShare={shareHeadings} />
+      <ImportColumnsCard {...columns} />
       <FormFileUpload
         control={control}
         name="files"
-        label={t('employees.import.file')}
-        helper={t('employees.import.fileHelper')}
+        label={t('imports.file')}
+        helper={t('imports.fileHelper')}
         purpose={IMPORT}
         filesOnly
         disabled={screen.saving}
       />
-      {check && <ImportCheck check={check} />}
+      {check && (
+        <ImportCheckCard
+          check={check}
+          ready={ready}
+          advice={t('employees.import.problemsMessage')}
+        />
+      )}
     </FormScreen>
   );
 }
