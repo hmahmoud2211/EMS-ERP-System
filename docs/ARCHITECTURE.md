@@ -255,6 +255,7 @@ Registries hold **code** that the module registered. Configuration stored in the
 | Notifications (in-app, email; push without a gateway)         | `shared/services/notification_types.py` (types), `app_links.py` (routes), `modules/notifications` (recording, API, delivery) (D-091) | 2 (built) |
 | Live updates (WebSocket)                                       | `shared/services/live.py` (messages after the commit, Redis), `modules/notifications` (the socket) (D-091) | 2 (built) |
 | Files (presigned URLs, inspection, scanning, download history)  | `shared/services/files/` (D-092), `integrations/object_storage.py`, `integrations/clamav.py`, `modules/documents` (the `/files` API) | 2 (built) |
+| Importing records from a CSV file (sheet, cells, problems, the check) | `shared/services/imports/`, `shared/schemas/imports.py` (D-112, D-132) | 4 (built) |
 | Working days, hours, and holidays                              | `modules/calendar/interface.py` (`work_schedule`, D-093)          | 2 (built) |
 | Background jobs and scheduling                                 | `workers/` (Celery and beat, D-087), `shared/services/jobs.py` (module jobs, D-089) | 2 (built) |
 | Accounting posting interface                                   | `modules/finance/interface.py`, `shared/services/postings.py` (kinds) (D-095) | 2 (built) |

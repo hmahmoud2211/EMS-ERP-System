@@ -2,6 +2,14 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-23: importing customers, and quotations on Home
+
+Customers and their contacts from a file, and the sales figures on Home (P4-11, D-132). The CRM and sales are off by default until Phase 4 is signed off.
+
+- **Importing customers:** a CSV file with a row for each contact, where rows with the same `customer_ref` are one customer, whose details are on its first row. The file is checked as soon as it is added, with each problem's row and column, and nothing is imported while it has one. Whoever imports becomes the account manager. The screen is in the CRM's set-up.
+- **Home** shows how many quotations wait for the customer's answer and what they come to, in each currency, for whoever sees quotations. The API counts the quotations by status (`GET /quotations/summary`).
+- **One import for every module:** reading the file, its cells, its problems, and the check are now shared, in the API and the app; the employee import uses them. Its generic problems now have `imports.*` codes.
+
 ## 2026-12-23: contract screens
 
 The contracts of P4-09 in the app, under Work (P4-10, D-131). The module is off by default until Phase 4 is signed off.

@@ -2860,6 +2860,23 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the sales figures on Home (P4-11).
 
+### D-132 · 2026-12-23 · Accepted — Importing customers, the shared import, and the sales figures on Home (P4-11)
+
+**Context.** P4-11 imports customers and their contacts from a file (Q-013), the second import after the employees' (D-112), and puts sales figures on Home.
+
+**Decisions**
+
+- **What two imports have in common is in the shared layer.** In the API, `shared/services/imports/`: reading a CSV file (UTF-8, the headings, the rows, their limits), reading a cell (a day, yes or no, a whole number, a code, a word), the problems and their first hundred, reading a part of a row into a module's schema, taking the caller's upload, and rehearsing the import in a savepoint for the check. In the app, `ImportColumnsCard`, `ImportCheckCard`, and `useFileImport`. The employee import is rewritten on them and behaves as before.
+- **The generic problems have codes of their own, `imports.*`** (such as `imports.not_a_date` and `imports.unknown_code`), with their messages in the core catalog; a module keeps only its own, such as `employees.import.repeated_code` and `crm.import.no_name`. The employee import's generic codes were `employees.import.*` until now; the app never read them.
+- **A file of customers has a row for each contact.** Rows with the same `customer_ref`, the file's own name for a customer, are one customer: its details are on its first row, and a later row with details is a problem (`crm.import.details_on_later_row`). A customer with nobody to talk to yet has a row of its own. The first contact of each customer is the primary one. At most 500 rows.
+- **The segment is named, in English or in Arabic,** as segments have no code (`imports.unknown_name` otherwise). The kind, the country, and the currency are as the API takes them; `allow_same_name` is as the customer form's confirmation.
+- **Whoever imports is the customers' account manager,** as with a customer made on the form. It takes `crm.create`, at any scope. Each customer and contact goes through the same service as the form, so its rules, duplicates by name included, and its audit apply. All or nothing: `409 crm.import_has_problems` when something changed since the check.
+- **The screen is in the CRM's set-up** (`/crm/customers/import`), for whoever has `crm.create`.
+- **`GET /quotations/summary`** counts the quotations in each status and sums their current revisions' totals by currency, over what the caller's list would show, with the list's filters. The money is never added across currencies.
+- **Home shows the quotations awaiting the customer's answer** (`sent`): how many, and what they come to, for whoever has `sales.view` while sales is on. It opens the quotations. The open pipeline was already there (P4-04).
+
+**Not in this item:** the file EMS has is still to be seen (Q-013); suppliers, products, and opening balances come with their modules.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

@@ -38,7 +38,7 @@ Since the redesign (D-116) the floating navigation shows four destinations over 
 
 | Screen | Route | Type | Phase-1 behaviour |
 |---|---|---|---|
-| Home | `/home` | S | A greeting; an overview card with the day and up to a few figures of the user's role, one for each list they may see; checking in and out; the quick actions; the permitted widgets: one's week, leave, and hours with their charts, where the team stands today, who is away, the orders waiting for one's department, announcements, and the account's security; then what happened last (D-111, D-118). A notice while the role needs MFA (D-083). |
+| Home | `/home` | S | A greeting; an overview card with the day and up to a few figures of the user's role, one for each list they may see; checking in and out; the quick actions; the permitted widgets: one's week, leave, and hours with their charts, where the team stands today, who is away, the open pipeline and one's follow-ups, the quotations awaiting the customer's answer (D-132), the orders waiting for one's department, announcements, and the account's security; then what happened last (D-111, D-118). A notice while the role needs MFA (D-083). |
 | Modules | `/work` | S | Every module the user can open, from the registry, grouped by category and with a search: those they work in, their workspace, and administration. |
 | Requests | `/requests` | S | Joined in Phase 2 (§3). Shown while `module.approvals` is on and the user may open it. |
 | Notifications | `/notifications` | L | Joined in Phase 2 (§3). Shown while `module.notifications` is on. |
@@ -294,6 +294,7 @@ A narrow grant reaches the records of the people in it, so two people may see di
 | Customers | `/crm/customers` | L | `crm.view` |
 | A customer: details with its documents (P4-03), contacts, sales, and activity in tabs | `/crm/customers/[customerId]` | D | `crm.view` |
 | Customer form | `/crm/customers/new`, `/crm/customers/[customerId]/edit` | F | `crm.create` / `crm.update` |
+| Import customers and their contacts from a file (P4-11, D-132) | `/crm/customers/import` | F | `crm.create`. Opened from the CRM's set-up. |
 | A contact of a customer | `/crm/customers/[customerId]/contacts/new`, `/[contactId]` | F | `crm.update` |
 | How satisfied a customer is, and a new answer | `/crm/customers/[customerId]/ratings` (`/new`) | L, F | `crm.view` / `crm.update` |
 | Leads | `/crm/leads` | L | `crm.view` |

@@ -698,6 +698,17 @@ It asks the screen to scroll with `useBringIntoView` (`@/hooks/useBringIntoView`
 
 `usePickFiles(limit)` (`@/hooks/usePickFiles`) picks from one place and says with a toast when that didn't work. Both ways use it.
 
+### ImportColumnsCard and ImportCheckCard
+
+**Purpose:** a file to import (D-112, D-132). `ImportColumnsCard` says how to prepare it, shares the headings, and explains each column on demand, the needed ones marked. `ImportCheckCard` shows the check of the file: loading, its error with Retry, "No problems found" with what it holds, or the problems with their row and column, the first hundred, and "Check again".
+
+| Prop | Type | Notes |
+|---|---|---|
+| `message`, `groups`, `required`, `describe`, `onShare` | `ImportColumnsCard` | `groups` of `{ title?, columns }`; `describe(column)` is its explanation |
+| `check`, `ready`, `advice` | `ImportCheckCard` | The check's query; `ready(check)` says what the file holds; `advice`, how to put problems right |
+
+`useFileImport(options)` (`@/hooks/useFileImport`) holds the file's field, checks it once it is uploaded (only again when asked), and imports it once confirmed, checking again when the API says something changed (`hasProblems`). The employees and the customers use it.
+
 ### CodeAndNames
 
 **Purpose:** a set-up record's code, then its name in English and in Arabic, one of them at least (P2-10).
@@ -995,6 +1006,8 @@ onSuccess: () => toast(t('users.saved'));
 | `children`, `note` | `ReactNode`, `string` | Under that, such as a `MeterBar` or `MiniBars`; and what it says, in words |
 | `onPress` | `() => void` | |
 | `query`, or `loading`, `error`, `onRetry` | | As `DashboardWidget` |
+
+On Home: the open pipeline (`PipelineWidget`, crm) and the quotations awaiting an answer (`QuotationsWidget`, sales, D-132).
 
 ### ModuleCard and QuickActionButton
 
