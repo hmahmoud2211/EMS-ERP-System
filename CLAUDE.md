@@ -412,6 +412,7 @@ Docs are created when they first have real content. There are no empty placehold
 | [docs/MODULE_REGISTRY.md](docs/MODULE_REGISTRY.md) | Canonical module ids, navigation, feature flags | exists |
 | [docs/DATABASE_SCHEMA.md](docs/DATABASE_SCHEMA.md) | Data model and ERD | exists (Phases 1–2 at column level) |
 | [docs/PERMISSIONS.md](docs/PERMISSIONS.md) | Permission catalogue, data scopes, role matrix, SoD | exists |
+| [docs/ROLES_AND_FEATURES.md](docs/ROLES_AND_FEATURES.md) | What each role can do, in plain words, as built | exists (through Phase 4) |
 | [docs/BUSINESS_WORKFLOWS.md](docs/BUSINESS_WORKFLOWS.md) | Workflows A–G and document lifecycles | exists |
 | [docs/ACCOUNTING_RULES.md](docs/ACCOUNTING_RULES.md) | Ledger invariants, posting kinds, multi-currency | exists |
 | [docs/API_CONVENTIONS.md](docs/API_CONVENTIONS.md) | Endpoint, error, pagination, idempotency conventions | exists |

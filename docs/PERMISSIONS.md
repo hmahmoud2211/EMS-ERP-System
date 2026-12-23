@@ -507,6 +507,8 @@ These actions require a password or TOTP confirmation from the last 5 minutes. W
 
 ## 10. Maintenance of this Document
 
+[ROLES_AND_FEATURES.md](ROLES_AND_FEATURES.md) says what each role can do in plain words, from the seeded templates and this catalogue's descriptions. Update it whenever a template's grants change.
+
 - A permission is added in the module's `permissions.py`, then synced, then added to §4 and to the matrix in the **same** change.
 - Template defaults change only through a data migration and a DECISIONS entry.
 - The organization's own role edits live in the database and are audited.
