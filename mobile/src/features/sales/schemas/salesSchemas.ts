@@ -1,13 +1,12 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
-import { compareDecimals, normalDecimal } from '@/components';
+import { normalDecimal } from '@/components';
 import { isZeroDecimal } from '@/utils/decimals';
-import { isDecimal } from '@/validation/decimals';
+import { isDecimal, isPercent } from '@/validation/decimals';
 import { optionalText, requiredText } from '@/validation/fields';
 
 // The API's limits (`app.modules.sales.schemas`), so most mistakes show before sending.
-const PERCENT = { whole: 3, decimals: 2 } as const;
 const AMOUNT = { whole: 15, decimals: 4 } as const;
 const QUANTITY = { whole: 14, decimals: 4 } as const;
 const TITLE_MAX = 200;
@@ -17,9 +16,6 @@ const DESCRIPTION_MAX = 1000;
 const UNIT_MAX = 20;
 export const ANSWER_MAX = 1000;
 
-/** From 0 to 100, with two decimals at most. */
-export const isPercent = (text: string) =>
-  isDecimal(text, PERCENT) && compareDecimals(normalDecimal(text), '100') !== 1;
 const isAmount = (text: string) => isDecimal(text, AMOUNT);
 const isQuantity = (text: string) =>
   isDecimal(text, QUANTITY) && !isZeroDecimal(normalDecimal(text));

@@ -16,3 +16,10 @@ export function isDecimal(text: string, { whole, decimals }: DecimalDigits): boo
 export function isPositiveDecimal(text: string, digits: DecimalDigits): boolean {
   return isDecimal(text, digits) && compareDecimals(normalDecimal(text), '0') === 1;
 }
+
+/** A percentage from 0 to 100, with two decimals at most, as the API stores one. */
+export function isPercent(text: string): boolean {
+  return (
+    isDecimal(text, { whole: 3, decimals: 2 }) && compareDecimals(normalDecimal(text), '100') !== 1
+  );
+}

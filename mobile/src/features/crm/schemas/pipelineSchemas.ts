@@ -1,8 +1,7 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
-import { compareDecimals, normalDecimal } from '@/components';
-import { isDecimal } from '@/validation/decimals';
+import { isDecimal, isPercent } from '@/validation/decimals';
 import {
   emailField,
   optionalText,
@@ -26,9 +25,6 @@ const money = (t: TFunction) =>
       path: ['currency'],
       message: t('crm.validation.currency'),
     });
-
-const isPercent = (text: string) =>
-  isDecimal(text, { whole: 3, decimals: 2 }) && compareDecimals(normalDecimal(text), '100') !== 1;
 
 /** From 0 to 100, with two decimals at most. */
 const percent = (t: TFunction) =>
