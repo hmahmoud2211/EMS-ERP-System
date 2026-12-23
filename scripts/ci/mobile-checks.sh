@@ -24,6 +24,7 @@ echo "==> Jest"
 npm test -- --ci
 
 # Expo's own build tooling carries moderate advisories with no fix in this SDK (D-076):
-# the gate is high and critical findings in the app's runtime dependencies.
+# the gate is high and critical findings in the app's runtime dependencies, but for the few
+# accepted by id in the script, each out of the app's reach (D-133).
 echo "==> Dependency audit (runtime dependencies, high and critical)"
-npm audit --omit=dev --audit-level=high
+node ../scripts/ci/npm-audit-gate.mjs
