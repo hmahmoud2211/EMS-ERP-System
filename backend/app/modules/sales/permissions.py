@@ -27,5 +27,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(COST_VIEW, sensitive=True),
 )
 
-# Off until the owner signs Phase 4 off (MODULE_REGISTRY §5).
-MODULE_FLAG: Final = FeatureFlagDefinition("module.sales", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.sales", default=True)

@@ -18,7 +18,6 @@ from app.modules.approvals.tests.requests import request_type
 from app.modules.approvals.tests.support import Person, latest_task, published_workflow, user_step
 from app.modules.crm.tests.support import MODULES as CRM_MODULES
 from app.modules.crm.tests.support import SalesOffice
-from app.modules.crm.tests.support import switched_on as crm_switched_on
 from app.modules.sales.enums import LineKind, RevisionStatus
 from app.modules.sales.models import (
     QUOTATION,
@@ -28,8 +27,6 @@ from app.modules.sales.models import (
     QuotationSection,
 )
 from app.modules.sales.permissions import PERMISSIONS
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import Reach
 from tests.support.access import Caller
 
@@ -52,13 +49,6 @@ def today() -> date:
 def days(count: int) -> date:
     """Today, give or take."""
     return today() + timedelta(days=count)
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The modules' flags start off until Phase 4 passes its gate."""
-    crm_switched_on(registry)
-    flag = FeatureFlagDefinition("module.sales", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 def reach_of(*people: Person) -> Reach:

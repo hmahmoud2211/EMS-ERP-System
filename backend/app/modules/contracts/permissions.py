@@ -37,5 +37,4 @@ PERMISSIONS: Final = (
     PermissionDefinition(AMENDMENTS_MANAGE),
 )
 
-# Off until the owner signs Phase 4 off (MODULE_REGISTRY §5).
-MODULE_FLAG: Final = FeatureFlagDefinition("module.contracts", default=False)
+MODULE_FLAG: Final = FeatureFlagDefinition("module.contracts", default=True)

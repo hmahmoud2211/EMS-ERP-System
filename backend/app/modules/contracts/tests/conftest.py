@@ -13,7 +13,7 @@ from app.core.config import Settings
 from app.main import build_registry
 from app.modules.access.tests.factories import AccessFactories, AccessRecords
 from app.modules.approvals.tests.support import Staff
-from app.modules.contracts.tests.support import ALL_PERMISSIONS, MODULES, Contracting, switched_on
+from app.modules.contracts.tests.support import ALL_PERMISSIONS, MODULES, Contracting
 from app.modules.crm.tests.support import SalesOffice
 from app.modules.sales.tests.support import Quoting
 from app.modules.tenders.tests.support import Tendering
@@ -77,9 +77,7 @@ async def manager(contracting: Contracting) -> Caller:
 @pytest.fixture
 def registry() -> ModuleRegistry:
     """For jobs and dispatch, which run outside a request."""
-    registry = build_registry(MODULES)
-    switched_on(registry)
-    return registry
+    return build_registry(MODULES)
 
 
 @pytest.fixture
@@ -91,7 +89,5 @@ def jobs(db_session: AsyncSession, registry: ModuleRegistry, settings: Settings)
 async def client(
     settings: Settings, db_session: AsyncSession, grants: GrantTable
 ) -> AsyncIterator[httpx.AsyncClient]:
-    async with module_client(
-        settings, db_session, grants, *MODULES, extend=switched_on
-    ) as test_client:
+    async with module_client(settings, db_session, grants, *MODULES) as test_client:
         yield test_client

@@ -37,9 +37,6 @@ from app.modules.documents.tests.support import Library
 from app.modules.sales.tests.support import ApprovalWay, Quoting
 from app.modules.tenders.tests.support import MODULES as TENDER_MODULES
 from app.modules.tenders.tests.support import Tendering
-from app.modules.tenders.tests.support import switched_on as tenders_switched_on
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from tests.support.access import Caller
 
 MODULES: Final = (*TENDER_MODULES, "contracts")
@@ -55,13 +52,6 @@ _VARIATION_APPROVED: Final = frozenset({VariationStatus.APPROVED, *_ANSWERED})
 
 def today() -> date:
     return datetime.now(UTC).date()
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The modules' flags start off until Phase 4 passes its gate."""
-    tenders_switched_on(registry)
-    flag = FeatureFlagDefinition("module.contracts", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 @dataclass

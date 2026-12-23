@@ -19,7 +19,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import Settings
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Person, Staff, approval_of, assignees
-from app.modules.contracts.tests.support import MODULES, Contracting, switched_on
+from app.modules.contracts.tests.support import MODULES, Contracting
 from app.modules.crm.tests.support import LEADS, OPPORTUNITIES, SalesOffice
 from app.modules.sales.tests.support import QUOTATIONS, Quoting, decide
 from app.modules.tenders.tests.support import Tendering
@@ -87,7 +87,7 @@ async def sale(settings: Settings, db_session: AsyncSession) -> AsyncIterator[Sa
     records = await factories.organization_with_access(db_session)
     office = SalesOffice(db_session, Staff(db_session, factories, records), grants)
     contracting = Contracting(Tendering(Quoting(office)))
-    async with module_client(settings, db_session, grants, *MODULES, extend=switched_on) as client:
+    async with module_client(settings, db_session, grants, *MODULES) as client:
         await office.stages()
         sales_manager, general_manager = await office.person(), await office.person()
         await contracting.quoting.approved_by(sales_manager)

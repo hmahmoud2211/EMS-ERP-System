@@ -18,12 +18,9 @@ from app.modules.crm.tests.support import SalesOffice
 from app.modules.documents.tests.support import Library
 from app.modules.sales.tests.support import MODULES as SALES_MODULES
 from app.modules.sales.tests.support import Quoting
-from app.modules.sales.tests.support import switched_on as sales_switched_on
 from app.modules.tenders.enums import CLOSED, HANDED_IN, DeadlineKind, TenderKind, TenderStatus
 from app.modules.tenders.models import TENDER, Tender, TenderDeadline
 from app.modules.tenders.permissions import PERMISSIONS
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from tests.support.access import Caller
 
 MODULES: Final = (*SALES_MODULES, "tenders")
@@ -35,13 +32,6 @@ LINKS: Final = "/api/v1/document-links"
 
 def soon(days: int = 14) -> datetime:
     return datetime.now(UTC).replace(microsecond=0) + timedelta(days=days)
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The modules' flags start off until Phase 4 passes its gate."""
-    sales_switched_on(registry)
-    flag = FeatureFlagDefinition("module.tenders", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 @dataclass

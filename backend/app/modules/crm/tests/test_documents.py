@@ -11,6 +11,8 @@ from app.modules.crm.models import CUSTOMER, OPPORTUNITY
 from app.modules.crm.permissions import DELETE, UPDATE, VIEW
 from app.modules.crm.tests.support import CUSTOMERS, MODULES, OPPORTUNITIES, SalesOffice, reach_of
 from app.modules.documents.tests.support import DOCUMENTS, Library
+from app.shared.registries import ModuleRegistry
+from app.shared.services.configuration import FeatureFlagDefinition
 from tests.support.access import Caller, GrantTable
 from tests.support.api import error_code, field_errors
 from tests.support.http import module_client
@@ -133,6 +135,12 @@ async def test_a_record_that_keeps_documents_is_not_deleted(
         ).status_code == 200
 
 
+def crm_switched_off(registry: ModuleRegistry) -> None:
+    """The CRM off, as an organization may switch it off."""
+    flag = FeatureFlagDefinition("module.crm", default=False)
+    registry.feature_flags[flag.key] = flag
+
+
 async def test_with_the_crm_switched_off_its_records_open_no_document(
     settings: Settings, db_session: AsyncSession, grants: GrantTable, office: SalesOffice
 ) -> None:
@@ -141,7 +149,9 @@ async def test_with_the_crm_switched_off_its_records_open_no_document(
     caller = office.caller(manager, VIEW, UPDATE)
     customer_id = await office.customer(manager)
     document_id = await library.document(manager)
-    async with module_client(settings, db_session, grants, *MODULES) as client:
+    async with module_client(
+        settings, db_session, grants, *MODULES, extend=crm_switched_off
+    ) as client:
         listing = await documents_of(client, caller, CUSTOMER, customer_id)
         assert error_code(listing) == (404, "not_found")
         refused = await attach(client, caller, document_id, CUSTOMER, customer_id)

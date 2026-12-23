@@ -33,8 +33,6 @@ from app.modules.crm.permissions import PERMISSIONS
 from app.modules.crm.services.setup import set_up_pipeline
 from app.modules.crm.services.stages import pipeline
 from app.modules.finance.interface import PartnerKind, SourceRef, keep_partner
-from app.shared.registries import ModuleRegistry
-from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import DataScope, Reach
 from tests.support.access import Caller, GrantTable
 
@@ -53,12 +51,6 @@ OPPORTUNITIES: Final = "/api/v1/opportunities"
 ACTIVITIES: Final = "/api/v1/crm-activities"
 # When the activities made here take place, unless a test says otherwise.
 LONG_AGO: Final = datetime(2026, 11, 2, 9, tzinfo=UTC)
-
-
-def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 4 passes its gate."""
-    flag = FeatureFlagDefinition("module.crm", default=True)
-    registry.feature_flags[flag.key] = flag
 
 
 def reach_of(*people: Person) -> Reach:

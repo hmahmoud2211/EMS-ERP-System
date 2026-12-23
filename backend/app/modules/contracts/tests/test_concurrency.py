@@ -24,7 +24,7 @@ from app.modules.contracts.permissions import CREATE
 from app.modules.contracts.schemas.contracts import CustomerContractCreate
 from app.modules.contracts.services.access import ContractDesk
 from app.modules.contracts.services.contracts import ContractService
-from app.modules.contracts.tests.support import MODULES, switched_on
+from app.modules.contracts.tests.support import MODULES
 from app.modules.crm.tests.support import SalesOffice
 from app.modules.sales.tests.support import Quoting
 from app.shared.registries import ModuleRegistry
@@ -68,7 +68,6 @@ async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
     grant = Grant(CREATE, DataScope.ORGANIZATION)
     caller = AccessContext(Principal(owner.user_id), org.organization_id, grant, everything)
     registry = build_registry(MODULES)
-    switched_on(registry)
     try:
         yield Race(sessions, registry, caller, quotation_id)
     finally:
