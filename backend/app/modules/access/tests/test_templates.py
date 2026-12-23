@@ -67,6 +67,27 @@ CRM_WRITES: Final = (CRM_VIEW, "crm.create", "crm.update")
 SALES_VIEW: Final = "sales.view"
 SALES_COSTS: Final = (SALES_VIEW, "sales.quotations.cost_view")
 SALES_WRITES: Final = (*SALES_COSTS, "sales.create", "sales.update")
+# Tenders and customer contracts, as in PERMISSIONS §6.3: handing a tender in is its "A" (D-129);
+# approving a contract is the workflow's, so no template holds an "A" for contracts (D-130).
+TENDERS_VIEW: Final = "tenders.view"
+TENDERS_DECIDE: Final = (TENDERS_VIEW, "tenders.submit")
+TENDERS_WRITES: Final = (
+    TENDERS_VIEW,
+    "tenders.create",
+    "tenders.update",
+    "tenders.documents.manage",
+)
+TENDERS_ALL: Final = (*TENDERS_WRITES, "tenders.delete", "tenders.submit")
+DEALS_VIEW: Final = "contracts.view"
+DEALS_COSTS: Final = (DEALS_VIEW, "contracts.financials.view")
+DEALS_ALL: Final = (
+    *DEALS_COSTS,
+    "contracts.create",
+    "contracts.update",
+    "contracts.delete",
+    "contracts.variations.manage",
+    "contracts.amendments.manage",
+)
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
 RESTRICTED_PROFILE_VIEWS: Final = (
@@ -121,6 +142,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             *SALES_COSTS,
+            *TENDERS_DECIDE,
+            *DEALS_COSTS,
             "audit.view",
             "approvals.requests.view",
             "approvals.workflows.view",
@@ -146,6 +169,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             *SALES_COSTS,
+            *TENDERS_DECIDE,
+            *DEALS_COSTS,
             "audit.view",
             "settings.view",
             "approvals.requests.view",
@@ -169,6 +194,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             SALES_VIEW,
+            TENDERS_VIEW,
+            DEALS_VIEW,
             "approvals.requests.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
@@ -263,6 +290,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEDGER_WRITES,
             CRM_VIEW,
             *SALES_COSTS,
+            TENDERS_VIEW,
+            *DEALS_COSTS,
             "finance.accounts.manage",
             "finance.fiscal_years.manage",
             "finance.periods.lock",
@@ -280,6 +309,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEDGER_WRITES,
             CRM_VIEW,
             SALES_VIEW,
+            DEALS_VIEW,
         ),
     ),
     "sales_manager": (
@@ -296,21 +326,35 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CRM_ACTIVITIES,
             *SALES_WRITES,
             "sales.delete",
+            *TENDERS_ALL,
+            *DEALS_ALL,
         ),
     ),
     "sales_engineer": (
         False,
         "internal",
-        {**OWN_DOCUMENTS, **at("own", *CRM_WRITES, CRM_ACTIVITIES, *SALES_WRITES)},
+        {
+            **OWN_DOCUMENTS,
+            **at("own", *CRM_WRITES, CRM_ACTIVITIES, *SALES_WRITES, DEALS_VIEW),
+            **at("team", *TENDERS_WRITES),
+        },
     ),
     "project_manager": (
         False,
         "internal",
-        {**OWN_DOCUMENTS, **at("own", "calendar.events.create"), **at(ORG, CRM_VIEW, SALES_VIEW)},
+        {
+            **OWN_DOCUMENTS,
+            **at("own", "calendar.events.create"),
+            **at(ORG, CRM_VIEW, SALES_VIEW, DEALS_VIEW),
+        },
     ),
     "project_engineer": (False, "internal", OWN_DOCUMENTS),
     "site_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
-    "procurement_manager": (False, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
+    "procurement_manager": (
+        False,
+        "internal",
+        at(ORG, "organizations.view", *DOCUMENT_WRITES, DEALS_VIEW),
+    ),
     "purchasing_officer": (False, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
     "warehouse_manager": (False, "internal", at("branch", "organizations.view", *DOCUMENT_WRITES)),
     "warehouse_keeper": (
@@ -378,6 +422,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *FINANCE_VIEWS,
             CRM_VIEW,
             *SALES_COSTS,
+            TENDERS_VIEW,
+            *DEALS_COSTS,
         ),
     ),
     "external_customer": (False, "external_customer", {}),
