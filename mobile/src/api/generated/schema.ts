@@ -10569,6 +10569,8 @@ export interface components {
             guarantees: components["schemas"]["GuaranteeRead"][];
             /** Amendments */
             amendments: components["schemas"]["AmendmentRead"][];
+            /** @description Its latest, whatever became of it */
+            approval: components["schemas"]["RecordApproval"] | null;
             /** Expected Cost */
             expected_cost?: string | null;
             /**
@@ -19800,6 +19802,76 @@ export interface components {
             bill_on?: string | null;
         };
         VariationDescription: string;
+        /**
+         * VariationDetail
+         * @description One variation, as its page and its approvers read it.
+         */
+        VariationDetail: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Contract Id
+             * Format: uuid
+             */
+            contract_id: string;
+            /**
+             * Number
+             * @description The contract's number and its own
+             */
+            number: string;
+            /** Variation No */
+            variation_no: number;
+            /** Title */
+            title: string;
+            /** Description */
+            description: string | null;
+            /** Amount */
+            amount: string;
+            /** Extension Days */
+            extension_days: number;
+            /** Cost Estimate */
+            cost_estimate?: string | null;
+            /** Bill On */
+            bill_on: string | null;
+            status: components["schemas"]["VariationStatus"];
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Answered On */
+            answered_on: string | null;
+            /** Answer Note */
+            answer_note: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Contract Title */
+            contract_title: string;
+            /**
+             * Currency Code
+             * @description The contract's: its amounts are in it
+             */
+            currency_code: string;
+            /** @description Its latest, whatever became of it */
+            approval: components["schemas"]["RecordApproval"] | null;
+            /**
+             * Can Manage
+             * @description Changing it and sending it, while the contract is active
+             */
+            can_manage: boolean;
+            /**
+             * Can Answer
+             * @description Recording the customer's answer
+             */
+            can_answer: boolean;
+        };
         /** VariationRead */
         VariationRead: {
             /**
@@ -69496,7 +69568,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VariationRead"];
+                    "application/json": components["schemas"]["VariationDetail"];
                 };
             };
             /** @description Bad Request */
@@ -69584,7 +69656,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VariationRead"];
+                    "application/json": components["schemas"]["VariationDetail"];
                 };
             };
             /** @description Bad Request */
@@ -69755,7 +69827,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VariationRead"];
+                    "application/json": components["schemas"]["VariationDetail"];
                 };
             };
             /** @description Bad Request */
@@ -69848,7 +69920,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VariationRead"];
+                    "application/json": components["schemas"]["VariationDetail"];
                 };
             };
             /** @description Bad Request */
@@ -69941,7 +70013,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VariationRead"];
+                    "application/json": components["schemas"]["VariationDetail"];
                 };
             };
             /** @description Bad Request */
@@ -70034,7 +70106,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VariationRead"];
+                    "application/json": components["schemas"]["VariationDetail"];
                 };
             };
             /** @description Bad Request */
@@ -70127,7 +70199,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["VariationRead"];
+                    "application/json": components["schemas"]["VariationDetail"];
                 };
             };
             /** @description Bad Request */

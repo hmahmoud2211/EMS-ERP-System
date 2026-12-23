@@ -82549,7 +82549,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VariationRead"
+                  "$ref": "#/components/schemas/VariationDetail"
                 }
               }
             }
@@ -82676,7 +82676,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VariationRead"
+                  "$ref": "#/components/schemas/VariationDetail"
                 }
               }
             }
@@ -82811,7 +82811,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VariationRead"
+                  "$ref": "#/components/schemas/VariationDetail"
                 }
               }
             }
@@ -83084,7 +83084,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VariationRead"
+                  "$ref": "#/components/schemas/VariationDetail"
                 }
               }
             }
@@ -83231,7 +83231,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VariationRead"
+                  "$ref": "#/components/schemas/VariationDetail"
                 }
               }
             }
@@ -83378,7 +83378,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VariationRead"
+                  "$ref": "#/components/schemas/VariationDetail"
                 }
               }
             }
@@ -83524,7 +83524,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/VariationRead"
+                  "$ref": "#/components/schemas/VariationDetail"
                 }
               }
             }
@@ -91818,6 +91818,17 @@
             "type": "array",
             "title": "Amendments"
           },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordApproval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its latest, whatever became of it"
+          },
           "expected_cost": {
             "anyOf": [
               {
@@ -91908,6 +91919,7 @@
           "milestones_total",
           "guarantees",
           "amendments",
+          "approval",
           "can_update",
           "can_delete",
           "can_manage_variations",
@@ -119045,6 +119057,190 @@
         "type": "string",
         "maxLength": 4000,
         "minLength": 1
+      },
+      "VariationDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "contract_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Contract Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number",
+            "description": "The contract's number and its own"
+          },
+          "variation_no": {
+            "type": "integer",
+            "title": "Variation No"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "extension_days": {
+            "type": "integer",
+            "title": "Extension Days"
+          },
+          "cost_estimate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cost Estimate"
+          },
+          "bill_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bill On"
+          },
+          "status": {
+            "$ref": "#/components/schemas/VariationStatus"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "answered_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered On"
+          },
+          "answer_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer Note"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "contract_title": {
+            "type": "string",
+            "title": "Contract Title"
+          },
+          "currency_code": {
+            "type": "string",
+            "title": "Currency Code",
+            "description": "The contract's: its amounts are in it"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordApproval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its latest, whatever became of it"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage",
+            "description": "Changing it and sending it, while the contract is active"
+          },
+          "can_answer": {
+            "type": "boolean",
+            "title": "Can Answer",
+            "description": "Recording the customer's answer"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "contract_id",
+          "number",
+          "variation_no",
+          "title",
+          "description",
+          "amount",
+          "extension_days",
+          "bill_on",
+          "status",
+          "submitted_at",
+          "approved_at",
+          "answered_on",
+          "answer_note",
+          "version",
+          "created_at",
+          "contract_title",
+          "currency_code",
+          "approval",
+          "can_manage",
+          "can_answer"
+        ],
+        "title": "VariationDetail",
+        "description": "One variation, as its page and its approvers read it."
       },
       "VariationRead": {
         "properties": {
