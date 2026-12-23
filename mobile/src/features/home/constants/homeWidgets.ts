@@ -5,6 +5,7 @@ import { AnnouncementsWidget } from '@/features/communication';
 import { FollowUpsWidget, PipelineWidget } from '@/features/crm';
 import { OpenOrdersWidget } from '@/features/employee-services';
 import { AwayWidget, LeaveWidget } from '@/features/leave';
+import { QuotationsWidget } from '@/features/sales';
 import { TimesheetWidget } from '@/features/timesheets';
 import type { EntryRequirement } from '@/permissions';
 
@@ -33,6 +34,11 @@ export const HOME_WIDGETS: readonly HomeWidget[] = [
     id: 'pipeline',
     requires: { module: 'crm', permissions: { permission: 'crm.view' } },
     Component: PipelineWidget,
+  },
+  {
+    id: 'quotations',
+    requires: { module: 'sales', permissions: { permission: 'sales.view' } },
+    Component: QuotationsWidget,
   },
   {
     id: 'hours',

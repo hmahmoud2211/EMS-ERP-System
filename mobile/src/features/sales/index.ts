@@ -3,6 +3,7 @@ export {
   useQuotationName,
   useQuotationSource,
 } from './hooks/useQuotationSource';
+export { QuotationsWidget } from './components/QuotationsWidget';
 export { CompareRevisionsScreen } from './screens/CompareRevisionsScreen';
 export { CustomerStepScreen } from './screens/CustomerStepScreen';
 export { LineFormScreen } from './screens/LineFormScreen';

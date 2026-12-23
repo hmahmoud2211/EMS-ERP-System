@@ -19,6 +19,14 @@ export const quotations = resourceQueries('sales-quotations', quotationsApi, { c
  * approvals of whoever sent it or decides. */
 export const AFTER_QUOTATION_CHANGE = [quotations.keys.all, ...AFTER_APPROVAL_ACTION];
 
+/** The count and value of quotations by status, kept fresh with their lists. */
+export function useQuotationSummaryQuery() {
+  return useQuery({
+    queryKey: [...quotations.keys.lists(), 'summary'],
+    queryFn: ({ signal }) => quotationsApi.summary(signal),
+  });
+}
+
 /** Its revisions, the newest first. */
 export function useRevisionsQuery(quotationId: string, enabled: boolean) {
   return useQuery({

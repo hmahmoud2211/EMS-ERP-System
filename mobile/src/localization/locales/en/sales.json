@@ -155,5 +155,8 @@
     "percent": "Enter a percentage from 0 to 100, with at most 2 decimal places.",
     "amount": "Enter an amount, such as 1500 or 1500.25, with at most 4 decimal places.",
     "quantity": "Enter a quantity above zero, with at most 4 decimal places."
+  },
+  "widgets": {
+    "sent": "Quotations awaiting an answer"
   }
 }

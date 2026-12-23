@@ -163,3 +163,28 @@ describe('one quotation', () => {
     await waitFor(() => expect(router.getPathname()).toBe('/sales'));
   });
 });
+
+describe('Home', () => {
+  const SUMMARY = {
+    statuses: [
+      { status: 'draft', count: 5, values: [{ amount: '90000.0000', currency: 'EGP' }] },
+      { status: 'sent', count: 2, values: [{ amount: '1500000.0000', currency: 'EGP' }] },
+    ],
+  };
+
+  it('shows how many wait for an answer, and what they come to', async () => {
+    answerSales({ 'get /quotations/summary': ok(SUMMARY) });
+    const router = await startApp('/home');
+    const sentOnes = await button('Quotations awaiting an answer');
+    await waitFor(() => expect(sentOnes).toHaveAccessibilityValue({ text: /^2, EGP.*1,500,000/ }));
+    await press('Quotations awaiting an answer');
+    await waitFor(() => expect(router.getPathname()).toBe('/sales'));
+  });
+
+  it('counts none when nothing was sent', async () => {
+    answerSales({ 'get /quotations/summary': ok({ statuses: [] }) }, ENGINEER);
+    await startApp('/home');
+    const sentOnes = await button('Quotations awaiting an answer');
+    await waitFor(() => expect(sentOnes).toHaveAccessibilityValue({ text: '0' }));
+  });
+});

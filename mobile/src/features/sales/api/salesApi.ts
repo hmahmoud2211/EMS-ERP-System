@@ -15,6 +15,7 @@ export type SectionCreate = Schema<'SectionCreate'>;
 export type SectionUpdate = Schema<'SectionUpdate'>;
 export type LineCreate = Schema<'LineCreate'>;
 export type LineUpdate = Schema<'LineUpdate'>;
+export type QuotationSummary = Schema<'QuotationSummary'>;
 export type PdfLanguage = NonNullable<Schema<'QuotationPdfCreate'>['language']>;
 
 const one = (id: string) => `/quotations/${encodeURIComponent(id)}`;
@@ -26,6 +27,11 @@ const part = (id: string, kind: 'sections' | 'lines', partId?: string) =>
  * hooks (Rule §8). */
 export const quotationsApi = {
   ...resourceApi<QuotationListItem, QuotationRead, QuotationCreate, QuotationUpdate>('/quotations'),
+  /** How many are in each status, and what they come to: over all that the list would show. */
+  async summary(signal?: AbortSignal): Promise<QuotationSummary> {
+    const { data } = await apiClient.get<QuotationSummary>('/quotations/summary', { signal });
+    return data;
+  },
   /** All of its revisions, the newest first. */
   async revisions(id: string, signal?: AbortSignal): Promise<RevisionSummary[]> {
     const { data } = await apiClient.get<Schema<'RevisionList'>>(`${one(id)}/revisions`, {
