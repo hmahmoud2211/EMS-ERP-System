@@ -84,6 +84,14 @@ describe('links from the API', () => {
       pathname: '/tenders/[tenderId]',
       params: { tenderId: ID },
     });
+    expect(appLinkRoute(`/contracts/${ID}`)).toEqual({
+      pathname: '/contracts/[contractId]',
+      params: { contractId: ID },
+    });
+    expect(appLinkRoute(`/contract-variations/${ID}`)).toEqual({
+      pathname: '/contracts/variations/[variationId]',
+      params: { variationId: ID },
+    });
   });
 
   it.each([
@@ -109,6 +117,8 @@ describe('links from the API', () => {
     `/sales/quotations/${ID}/revisions`,
     '/tenders/deadlines',
     `/tenders/${ID}/offers`,
+    `/contracts/${ID}/variations`,
+    `/contract-variations/${ID}/edit`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });
@@ -135,6 +145,14 @@ describe('the record a request is about', () => {
     expect(recordRoute('crm.opportunity', ID)).toEqual({
       pathname: '/crm/opportunities/[opportunityId]',
       params: { opportunityId: ID },
+    });
+    expect(recordRoute('contracts.contract', ID)).toEqual({
+      pathname: '/contracts/[contractId]',
+      params: { contractId: ID },
+    });
+    expect(recordRoute('contracts.variation', ID)).toEqual({
+      pathname: '/contracts/variations/[variationId]',
+      params: { variationId: ID },
     });
     expect(recordRoute('synthetic.thing', ID)).toBeNull();
   });

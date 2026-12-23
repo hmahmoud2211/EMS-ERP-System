@@ -202,6 +202,24 @@ export const ROUTES = {
   tenderOutcome: '/tenders/[tenderId]/outcome',
   newTenderDeadline: '/tenders/[tenderId]/deadlines/new',
   tenderDeadline: '/tenders/[tenderId]/deadlines/[deadlineId]',
+  // Contracts (SCREEN_INVENTORY §4): from Work, from notifications, from a search, and from an
+  // accepted quotation or a won tender, whose id a new one is made from (`quotationId`,
+  // `tenderId`). `step` says whether one is signed, completed, or terminated.
+  contracts: '/contracts',
+  newCustomerContract: '/contracts/new',
+  customerContract: '/contracts/[contractId]',
+  editContract: '/contracts/[contractId]/edit',
+  contractStep: '/contracts/[contractId]/step',
+  newContractMilestone: '/contracts/[contractId]/milestones/new',
+  contractMilestone: '/contracts/[contractId]/milestones/[milestoneId]',
+  newContractGuarantee: '/contracts/[contractId]/guarantees/new',
+  contractGuarantee: '/contracts/[contractId]/guarantees/[guaranteeId]',
+  newVariation: '/contracts/[contractId]/variations/new',
+  // A variation is read on its own, as its approvers open it. `answer` says whether the customer
+  // accepted or declined it.
+  variation: '/contracts/variations/[variationId]',
+  editVariation: '/contracts/variations/[variationId]/edit',
+  variationAnswer: '/contracts/variations/[variationId]/answer',
   // Announcements: from More, from Home, and from notifications.
   announcements: '/communication',
   newAnnouncement: '/communication/new',
@@ -276,7 +294,6 @@ export const ROUTES = {
   featureFlags: '/admin/settings/feature-flags',
   passwordPolicy: '/admin/settings/password-policy',
   branding: '/admin/settings/branding',
-  brandingLogo: '/admin/settings/logo',
   currencies: '/admin/settings/currencies',
   notificationTypes: '/admin/settings/notifications',
   documentSequences: '/admin/settings/sequences',

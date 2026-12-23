@@ -572,6 +572,10 @@
     "tenders": {
       "title": "Tenders",
       "about": "RFQs, RFPs, and tenders, their deadlines, offers, and outcome"
+    },
+    "contracts": {
+      "title": "Contracts",
+      "about": "Contracts, their milestones, guarantees, and variation orders"
     }
   },
   "values": {
@@ -619,7 +623,11 @@
     "lost": "Lost",
     "accepted": "Accepted",
     "expired": "Expired",
-    "superseded": "Superseded"
+    "superseded": "Superseded",
+    "active": "Active",
+    "completed": "Completed",
+    "terminated": "Terminated",
+    "released": "Released"
   },
   "files": {
     "add": "Add a file",

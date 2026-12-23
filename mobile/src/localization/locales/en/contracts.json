@@ -1,0 +1,191 @@
+{
+  "title": "Contracts",
+  "one": "Contract",
+  "new": "New contract",
+  "edit": "Change the contract",
+  "deleteMessage": "It was never approved and has no documents. What it was made from may be made into a contract again.",
+  "percent": "{{value}}%",
+  "list": {
+    "search": "Search by number or title",
+    "empty": "No contracts yet",
+    "show": "Show",
+    "mine": "Mine",
+    "preparing": "Being prepared",
+    "underWay": "Approved or active",
+    "closed": "Rejected or terminated",
+    "valueHigh": "Value, highest first",
+    "runs": "{{from}} to {{to}}"
+  },
+  "convert": {
+    "about": "A contract is made once, from a quotation its customer accepted or from a tender that was won. It takes the customer, the value, the tax, the expected cost, and the payment terms from it.",
+    "from": "Made from",
+    "quotation": "An accepted quotation",
+    "tender": "A won tender",
+    "madeTitle": "Already a contract",
+    "made": "{{number}} was made from it. A quotation or a tender becomes one contract at most.",
+    "open": "Open the contract"
+  },
+  "actions": {
+    "edit": "Change the terms",
+    "sign": "Record as signed",
+    "complete": "Record as completed",
+    "terminate": "Terminate",
+    "quotation": "Open the quotation",
+    "tender": "Open the tender"
+  },
+  "steps": {
+    "sign": "Signed by both sides: what it says is now being done.",
+    "complete": "What it says was done. Its warranty runs from this day.",
+    "terminate": "Ended before it was done. Its guarantees stay until they are given back."
+  },
+  "done": {
+    "created": "Contract made",
+    "signed": "Recorded as signed",
+    "completed": "Recorded as completed",
+    "terminated": "Terminated"
+  },
+  "fields": {
+    "title": "Title",
+    "titleHelper": "By default, the quotation's or the tender's.",
+    "number": "Number",
+    "customer": "Customer",
+    "opportunity": "Opportunity",
+    "owner": "In charge",
+    "ownerHelper": "Told of it, and reminded of its guarantees and warranty.",
+    "quotation": "Quotation",
+    "tender": "Tender",
+    "valueIn": "Value before tax, in {{currency}}",
+    "valueHelper": "What its milestones must add up to before it goes for approval.",
+    "tax": "Tax",
+    "startsOn": "Starts on",
+    "endsOn": "Ends on",
+    "advance": "Advance payment",
+    "advancePercent": "Advance payment, % of the value",
+    "retention": "Retention",
+    "retentionPercent": "Retention, % of each invoice",
+    "retentionHelper": "Held back until the warranty ends.",
+    "warranty": "Warranty",
+    "warrantyMonths": "Warranty, in months",
+    "warrantyHelper": "From the day it is completed.",
+    "warrantyEndsOn": "Warranty ends",
+    "warrantyRemind": "Reminder before the warranty ends",
+    "warrantyRemindDays": "Remind me, days before the warranty ends",
+    "remindHelper": "Empty: no reminder.",
+    "paymentTerms": "Payment terms",
+    "signedOn": "Signed on",
+    "completedOn": "Completed on",
+    "terminatedOn": "Terminated on",
+    "terminationReason": "Why it was terminated"
+  },
+  "terms": {
+    "title": "Terms"
+  },
+  "figures": {
+    "title": "Cost and margin",
+    "expectedCost": "Expected cost",
+    "margin": "Margin",
+    "marginPercent": "Margin, %"
+  },
+  "milestones": {
+    "title": "Milestones",
+    "new": "New milestone",
+    "edit": "Change the milestone",
+    "onEvent": "On an event",
+    "deleteMessage": "The contract's value is no longer billed in it.",
+    "unbalancedTitle": "The milestones don't add up yet",
+    "unbalanced": "They come to {{total}} of {{value}}. They must add up to the value before it goes for approval.",
+    "fields": {
+      "title": "What it is for",
+      "titleHelper": "Such as \"Delivery of the panels\".",
+      "amountIn": "Amount before tax, in {{currency}}",
+      "dueOn": "Due on",
+      "dueOnHelper": "Empty: billed on an event, such as a handover."
+    }
+  },
+  "guarantees": {
+    "title": "Guarantees",
+    "new": "New guarantee",
+    "edit": "The guarantee",
+    "expires": "Expires {{day}}",
+    "deleteMessage": "Only for one entered by mistake: one given back is released instead.",
+    "release": "Record as given back",
+    "releaseTitle": "Given back?",
+    "releaseMessage": "The customer gave the guarantee back to its bank today. It changes no more after this.",
+    "released": "Recorded as given back",
+    "kinds": {
+      "advance_payment": "Advance payment",
+      "performance": "Performance",
+      "retention": "Retention",
+      "warranty": "Warranty",
+      "other": "Other"
+    },
+    "form": {
+      "days": "Days"
+    },
+    "fields": {
+      "kind": "Kind",
+      "issuer": "Bank",
+      "reference": "Reference",
+      "currency": "Currency",
+      "amount": "Amount",
+      "issuedOn": "Issued on",
+      "expiresOn": "Expires on",
+      "expiresOnHelper": "Empty: until it is given back.",
+      "remindDays": "Remind me, days before it expires",
+      "note": "Note"
+    }
+  },
+  "variations": {
+    "title": "Variation orders",
+    "one": "Variation order",
+    "new": "New variation order",
+    "edit": "Change the variation",
+    "extends": "{{days}} longer",
+    "openContract": "Open the contract",
+    "deleteMessage": "It was never sent for approval, so nothing of it is kept.",
+    "acceptAbout": "Accepting amends the contract at once: its value and end move, and its milestones follow.",
+    "actions": {
+      "accept": "Record as accepted",
+      "decline": "Record as declined"
+    },
+    "done": {
+      "accepted": "Accepted: the contract is amended",
+      "declined": "Recorded as declined"
+    },
+    "form": {
+      "change": "What it changes"
+    },
+    "fields": {
+      "number": "Number",
+      "contract": "Contract",
+      "title": "Title",
+      "description": "Description",
+      "amountIn": "Change in value, in {{currency}}",
+      "amountHelper": "Before tax. A minus sign takes it off the value.",
+      "extension": "Adds to the end",
+      "extensionDays": "Days added to the end",
+      "costEstimate": "Cost estimate",
+      "costEstimateIn": "Cost estimate, in {{currency}}",
+      "costEstimateHelper": "Needed before it goes for approval.",
+      "billOn": "What it adds is billed on",
+      "billOnHelper": "Empty: on an event.",
+      "answeredOn": "Answered on",
+      "answerNote": "What the customer said"
+    }
+  },
+  "amendments": {
+    "title": "Amendments",
+    "number": "Amendment {{no}}",
+    "value": "{{before}} to {{after}}",
+    "ends": "Ends {{day}}"
+  },
+  "validation": {
+    "amount": "Enter an amount, with up to 4 decimal places",
+    "positive": "Enter an amount above zero, with up to 4 decimal places",
+    "change": "Enter an amount, with a minus sign to take it off, and up to 4 decimal places",
+    "noChange": "It changes the value, the end, or both",
+    "percent": "Enter a percentage from 0 to 100, with up to 2 decimal places",
+    "endsBeforeStart": "It ends on or after the day it starts",
+    "expiryForReminder": "A reminder needs the day it expires"
+  }
+}

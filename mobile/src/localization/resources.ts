@@ -5,6 +5,7 @@ import arAudit from './locales/ar/audit.json';
 import arCalendar from './locales/ar/calendar.json';
 import arCommon from './locales/ar/common.json';
 import arCommunication from './locales/ar/communication.json';
+import arContracts from './locales/ar/contracts.json';
 import arCrm from './locales/ar/crm.json';
 import arDocuments from './locales/ar/documents.json';
 import arEmployees from './locales/ar/employees.json';
@@ -29,6 +30,7 @@ import enAudit from './locales/en/audit.json';
 import enCalendar from './locales/en/calendar.json';
 import enCommon from './locales/en/common.json';
 import enCommunication from './locales/en/communication.json';
+import enContracts from './locales/en/contracts.json';
 import enCrm from './locales/en/crm.json';
 import enDocuments from './locales/en/documents.json';
 import enEmployees from './locales/en/employees.json';
@@ -65,6 +67,7 @@ export const resources = {
       audit: enAudit,
       calendar: enCalendar,
       communication: enCommunication,
+      contracts: enContracts,
       crm: enCrm,
       documents: enDocuments,
       employees: enEmployees,
@@ -93,6 +96,7 @@ export const resources = {
       audit: arAudit,
       calendar: arCalendar,
       communication: arCommunication,
+      contracts: arContracts,
       crm: arCrm,
       documents: arDocuments,
       employees: arEmployees,
