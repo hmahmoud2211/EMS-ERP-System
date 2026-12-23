@@ -28,7 +28,7 @@ interface Act {
  */
 export function useQuotationActions(quotation: QuotationRead | undefined) {
   const { t } = useTranslation();
-  const { moduleOn } = usePermissions();
+  const { can, moduleOn } = usePermissions();
   const [choosing, setChoosing] = useState(false);
   const { run } = useRecordAction(
     ({ id, action, ...body }: Act, headers) => quotationsApi.act(id, action, body, headers),
@@ -93,6 +93,16 @@ export function useQuotationActions(quotation: QuotationRead | undefined) {
       label: t('sales.actions.revise'),
       icon: 'file-replace-outline',
       onPress: () => void run({ send, confirm, done: t('sales.done.revised') }),
+    });
+  }
+  // Made into a contract once (D-130): the contract's form says if it already was.
+  if (status === 'accepted' && moduleOn('contracts') && can('contracts.create')) {
+    items.push({
+      key: 'contract',
+      label: t('sales.actions.contract'),
+      icon: 'file-certificate-outline',
+      onPress: () =>
+        router.push({ pathname: ROUTES.newCustomerContract, params: { quotationId: id } }),
     });
   }
   if (quotation.revision_no > 1) {

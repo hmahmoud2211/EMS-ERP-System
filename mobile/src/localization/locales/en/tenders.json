@@ -52,6 +52,7 @@
     "choose": "Choose the offers"
   },
   "actions": {
+    "contract": "Make a contract",
     "edit": "Change the tender",
     "submit": "Record as handed in",
     "award": "Record as won",
