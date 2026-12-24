@@ -2036,7 +2036,9 @@ erDiagram
 erDiagram
   suppliers ||--o{ supplier_contacts : employs
   suppliers }o--o{ supplier_categories : "classified"
-  suppliers ||--o{ supplier_price_lists : offers
+  suppliers ||--o{ supplier_prices : offers
+  suppliers ||--o{ supplier_bank_accounts : "paid to"
+  products ||--o{ supplier_prices : "priced in"
   purchase_requests ||--|{ purchase_request_lines : contains
   purchase_requests ||--o{ rfqs : "sourced via"
   rfqs ||--o{ supplier_quotations : receives
@@ -2063,6 +2065,18 @@ erDiagram
 - Exceptions require `procurement.match_exceptions.approve`.
 
 **Duplicate supplier invoices** are blocked by `uq_supplier_invoices` on `(organization_id, supplier_id, supplier_invoice_no)`.
+
+**Suppliers as built (P6-06, D-166; migration `3053f03e132d`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `supplier_categories` | `code`, `name_en`, `name_ar`, `status`, `version` | Code unique in the organization; a name in either language |
+| `suppliers` | `number`, `name_en`, `name_ar`, `tax_registration_no`, `commercial_registration_no`, `email`, `phone`, `website`, `country_code`, `city`, `address`, `currency_code`, `payment_terms_days`, `payment_terms_note`, `lead_time_days`, `notes`, `approval_status` (`unreviewed`, `approved`, `refused`), `approval_decided_at`, `approval_decided_by_id`, `approval_note`, `finance_partner_id`, `status`, `search_text`, `version` | Number and tax registration number unique in the organization; terms and lead time from 0 to 730 days; decided by somebody exactly when approved or refused; a refusal has a reason; the partner is the organization's |
+| `supplier_category_links` | `supplier_id`, `category_id` | A category once for a supplier |
+| `supplier_contacts` | `supplier_id`, `name`, `job_title`, `email`, `phone`, `mobile`, `is_primary`, `active`, `version` | One primary for a supplier, who is active |
+| `supplier_evaluations` | `supplier_id`, `evaluated_on`, `quality`, `delivery`, `price`, `service`, `comment` | Scores from 1 to 5 |
+| `supplier_prices` | `supplier_id`, `product_id`, `supplier_part_number`, `unit_price numeric(19,4)`, `currency_code`, `min_quantity numeric(18,4)`, `lead_time_days`, `valid_from`, `valid_until`, `version` | Two prices for the same supplier, product, currency, and quantity never overlap in time (`ex_supplier_prices_no_overlap`); nothing below zero |
+| `supplier_bank_accounts` | `supplier_id`, `replaces_id`, the bank details with `number_sealed` and `number_ending`, `status` (`pending`, `approved`, `rejected`, `cancelled`, `closed`), `requested_by_id`, `decided_by_id`, `decided_at`, `decision_note`, `version` | **The decider isn't the requester** (SoD-09). **The details and the decision never change,** by trigger (`supplier_bank_accounts_keep_details`). One request at a time to replace an account |
 
 ## 20. Inventory (Phase 6)
 

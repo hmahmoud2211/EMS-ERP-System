@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: suppliers
+
+The sixth item of Phase 6 (P6-06, D-166), in the API. The `procurement` module is off by default until Phase 6 is signed off, and its screens come with P6-12.
+
+- **Suppliers** with their categories, contacts, payment terms, lead times, documents, and evaluations. Search finds them, and the ledger knows each as a partner.
+- **The approved list:** a supplier is approved or refused, with who decided and why.
+- **Prices** for the products of the catalogue, by currency and quantity, for a time.
+- **Bank accounts** are paid to once somebody else than the requester approves them (SoD-09). Their details never change: other details are another account.
+- **New permissions:** `procurement.view`, `procurement.suppliers.manage`, `procurement.suppliers.approve`, `procurement.prices.view`, and `procurement.bank_details.manage`.
+- **After pulling:** `uv run alembic upgrade head`.
+
 ## 2026-12-24: stock in the app, and counts without a network
 
 The fifth item of Phase 6 (P6-05, D-165). The `inventory` module is off by default until Phase 6 is signed off.

@@ -3063,6 +3063,49 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** screens for reorder points and for the exceptions to negative stock. Both have their API (D-163), but neither the backlog nor SCREEN_INVENTORY lists a screen for them, so they need a place in the backlog. A real source for a reservation or an issue comes with projects (P6-15).
 
+### D-166 · 2026-12-24 · Accepted — Suppliers, their prices, and bank accounts a second person confirms (P6-06)
+
+**Context.** Purchasing needs to know whom it buys from, at what price, and where the money goes. SoD-09 wants a second person behind every change of a supplier's bank details, as a changed account number is a common way to steal a payment.
+
+**Suppliers**
+
+- They belong to the whole organization. `procurement.view` at any scope reads them with their categories, contacts, and evaluations. Everything else needs an organization-wide grant.
+- Each is a partner of the ledger from the start (D-095), and has a number (`SUP-00001`), categories the organization chooses (none come with the system), payment terms in days with a note, and a usual lead time. Documents of the library can be linked to it, and search finds it.
+- Its tax and commercial registration numbers are kept as stated. Nothing checks them with an authority.
+
+**The approved list**
+
+- A supplier is `unreviewed`, `approved`, or `refused`, with who decided, when, and why. A refusal needs its reason, and an inactive supplier can't be approved.
+- **For the owner to decide:** whoever entered a supplier may also approve it. No SoD rule says otherwise, so none was invented. Whether a purchase order needs an approved supplier is settled with P6-09.
+
+**Prices**
+
+- **One flat list, `supplier_prices`,** in place of the planned `supplier_price_lists`: a price is of one supplier, product, and currency, from a quantity on, for a time. Two for the same never overlap in time, which the database holds too.
+- They are Confidential (SECURITY §7), so they have a permission of their own, and the audit trail says that a price changed and not to what.
+
+**Bank accounts (SoD-09)**
+
+- **By permission, not by the workflow engine,** as with adjustments (D-163): one person with `procurement.bank_details.manage` asks, and another one approves or rejects. The service refuses the requester (`403 procurement.own_request`), and so does a check in the database.
+- **An account's details never change,** and a trigger enforces it. Other details are another account, which may name the one it replaces. The old one is paid to until the new one is approved, and is closed in that moment.
+- Only an `approved` account may be paid to. Payments (Phase 7) must read that status.
+- Closing takes one person, as it only stops payments. Only the requester withdraws a request.
+- The number is sealed (AES-GCM), and lists show its ending. Reading it in full is a request of its own, and is recorded.
+
+**Evaluations** score quality, delivery, price, and service from 1 to 5, and the overall score is their plain average. One is removed, never edited.
+
+**Permissions**
+
+- **Two are new to the catalogue:** `procurement.suppliers.approve` and `procurement.prices.view`.
+- **One is renamed:** `procurement.suppliers.bank_details.manage` is `procurement.bank_details.manage`, since an identifier has at most three parts.
+- The purchasing officer sees prices, although the matrix gives that role no star: it can't compare or order without them.
+
+**Shared by it**
+
+- The two-person rule, sealed numbers, and bank details were in `inventory` and `employees`. They are in `app/shared` now, and so are the check of a currency and the website field.
+- `inventory` has an interface: `check_product` and `named_products`.
+
+**Not in this item:** the screens (P6-12), an import from a file (P6-14), the seed's suppliers (proposed with P6-12), and a notice to those who can approve an account.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
