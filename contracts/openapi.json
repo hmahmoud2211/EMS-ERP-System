@@ -69521,9 +69521,8 @@
             "description": "Internal Server Error"
           }
         },
-        "x-permissions": [
-          "inventory.view"
-        ]
+        "x-access": "member",
+        "x-module": "inventory"
       },
       "post": {
         "tags": [
@@ -69760,9 +69759,8 @@
             "description": "Internal Server Error"
           }
         },
-        "x-permissions": [
-          "inventory.view"
-        ]
+        "x-access": "member",
+        "x-module": "inventory"
       },
       "patch": {
         "tags": [

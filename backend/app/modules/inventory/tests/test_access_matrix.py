@@ -1,6 +1,7 @@
 """Every endpoint: authentication, its rule, organization isolation, and narrow grants (D-057).
 
 Each test runs once per endpoint of `endpoints.py`, whose first test checks it lists every route.
+Reading units of measure needs membership alone (D-172).
 """
 
 import uuid
@@ -24,11 +25,12 @@ from app.modules.inventory.tests.support import (
     BY_BARCODE,
     MODULES,
     PRODUCTS,
+    UNITS,
     Stockroom,
 )
 from app.shared.services.scope import DataScope
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable
-from tests.support.api import declared_routes, endpoint_id, error_code, send
+from tests.support.api import MEMBER, declared_routes, endpoint_id, error_code, send
 from tests.support.http import module_client
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
@@ -37,6 +39,7 @@ STOCK_RECORDS = {
     *("warehouse", "location", "operation", "serial"),
     *("reservation", "adjustment", "exception", "count", "rule"),
 }
+PROTECTED = [endpoint for endpoint in ENDPOINTS if endpoint.permission != MEMBER]
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 
 
@@ -83,7 +86,7 @@ async def test_the_rule_is_enough(
         assert response.status_code in {200, 201, 204}, response.text
 
 
-@each_endpoint
+@pytest.mark.parametrize("endpoint", PROTECTED, ids=endpoint_id)
 async def test_denies_a_caller_without_the_endpoint_permission(
     client: httpx.AsyncClient,
     stockroom: Stockroom,
@@ -146,6 +149,17 @@ async def test_a_narrow_grant_reads_the_whole_catalogue_and_no_stock(
     else:
         # A branch, a warehouse, or an issue that the grant doesn't reach.
         assert error_code(response) == (422, "validation_error")
+
+
+async def test_a_member_without_the_catalogue_reads_the_units_alone(
+    client: httpx.AsyncClient, stockroom: Stockroom, records: InventoryRecords
+) -> None:
+    caller = stockroom.caller(await stockroom.person())
+    units = await client.get(UNITS, headers=caller.headers)
+    assert units.status_code == 200, units.text
+    assert units.json()["items"]
+    denied = await client.get(PRODUCTS, headers=caller.headers)
+    assert error_code(denied) == (403, "permission_denied")
 
 
 async def test_the_module_is_off_until_its_phase_is_signed_off(

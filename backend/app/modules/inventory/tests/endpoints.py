@@ -31,7 +31,7 @@ from app.modules.inventory.tests.support import (
     WAREHOUSES,
     Stockroom,
 )
-from tests.support.api import Endpoint
+from tests.support.api import MEMBER, Endpoint
 
 BARCODE: Final = "SYN-0001"
 
@@ -210,14 +210,18 @@ def _rejection(_: InventoryRecords) -> dict[str, Any]:
 
 
 def _of(
-    path: str, resource: str, new: Any, manage: str = permissions.PRODUCTS_MANAGE
+    path: str,
+    resource: str,
+    new: Any,
+    manage: str = permissions.PRODUCTS_MANAGE,
+    view: str = permissions.VIEW,
 ) -> tuple[InventoryEndpoint, ...]:
     """What every kind of record has."""
     item = f"{path}/{{id}}"
     return (
-        Endpoint("GET", path, permissions.VIEW, resource),
+        Endpoint("GET", path, view, resource),
         Endpoint("POST", path, manage, resource, new),
-        Endpoint("GET", item, permissions.VIEW, resource),
+        Endpoint("GET", item, view, resource),
         Endpoint("PATCH", item, manage, resource, _renamed),
         Endpoint("DELETE", item, manage, resource),
         Endpoint("POST", f"{item}/actions/activate", manage, f"idle_{resource}", _version),
@@ -256,7 +260,7 @@ ENDPOINTS: Final[tuple[InventoryEndpoint, ...]] = (
     Endpoint("GET", BY_BARCODE, permissions.VIEW, "product", query=f"code={BARCODE}"),
     *_of(CATEGORIES, "category", _entry),
     *_of(MANUFACTURERS, "manufacturer", _entry),
-    *_of(UNITS, "unit", _entry),
+    *_of(UNITS, "unit", _entry, view=MEMBER),
     *_of(WAREHOUSES, "warehouse", _warehouse, permissions.WAREHOUSES_MANAGE),
     *_of(LOCATIONS, "location", _location, permissions.WAREHOUSES_MANAGE),
     Endpoint("POST", RECEIPTS, permissions.MOVES_CREATE, "operation", _stocked, keyed=True),

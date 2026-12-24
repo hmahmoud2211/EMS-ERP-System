@@ -4,13 +4,25 @@ import uuid
 from collections.abc import Mapping
 from typing import Any, ClassVar, Final
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.permissions import Member
 from app.modules.inventory.exceptions import InventoryError, inventory_error
 from app.modules.inventory.models import Manufacturer, ProductCategory, UnitOfMeasure
+from app.shared.repositories.records import RecordRepository
 from app.shared.schemas.base import RequestSchema
 from app.shared.services.catalogs import CatalogService
 from app.shared.services.integrity import guarded_write
 from app.shared.services.locks import lock_for_transaction
-from app.shared.services.records import ACTIVE, INACTIVE, ReferenceCheck, apply, change_status
+from app.shared.services.query import ListQuery, Page
+from app.shared.services.records import (
+    ACTIVE,
+    INACTIVE,
+    ReferenceCheck,
+    apply,
+    change_status,
+    found,
+)
 from app.shared.services.tree import is_within, move_subtree, path_under
 
 _CATEGORIES_LOCK: Final = "inventory.product_categories"
@@ -19,6 +31,19 @@ _CATEGORIES_LOCK: Final = "inventory.product_categories"
 class UnitService(CatalogService[UnitOfMeasure]):
     model = UnitOfMeasure
     constraints: ClassVar[Mapping[str, str]] = {"uq_units_of_measure_organization_id_code": "code"}
+
+
+class UnitReader:
+    """The units, for any member of the organization (D-172)."""
+
+    def __init__(self, session: AsyncSession, member: Member) -> None:
+        self.units = RecordRepository(session, UnitOfMeasure, member.organization_id)
+
+    async def page(self, query: ListQuery) -> Page[UnitOfMeasure]:
+        return await self.units.page(query)
+
+    async def get(self, unit_id: uuid.UUID) -> UnitOfMeasure:
+        return found(await self.units.get(unit_id))
 
 
 class ManufacturerService(CatalogService[Manufacturer]):

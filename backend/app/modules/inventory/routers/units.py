@@ -1,4 +1,5 @@
-"""Units of measure: `/units-of-measure` (D-161). Whoever sees the catalogue reads the list."""
+"""Units of measure: `/units-of-measure` (D-161). Any member of the organization reads the
+list, as other modules count in them too (D-172)."""
 
 import uuid
 from typing import Annotated
@@ -11,10 +12,10 @@ from app.modules.inventory.routers.common import (
     CONFLICT_RESPONSES,
     TAGS,
     CanManageProducts,
-    CanView,
+    IsMember,
 )
 from app.modules.inventory.schemas.catalogs import UnitCreate, UnitRead, UnitUpdate
-from app.modules.inventory.services.catalogs import UnitService
+from app.modules.inventory.services.catalogs import UnitReader, UnitService
 from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse
@@ -27,9 +28,9 @@ ITEM = "/{unit_id}"
 
 @router.get("", name="inventory_list_units", openapi_extra=list_query.openapi_extra)
 async def list_units(
-    session: DbSession, access: CanView, query: Annotated[ListQuery, Depends(list_query)]
+    session: DbSession, member: IsMember, query: Annotated[ListQuery, Depends(list_query)]
 ) -> ListResponse[UnitRead]:
-    page = await UnitService(session, access).page(query)
+    page = await UnitReader(session, member).page(query)
     return ListResponse[UnitRead].from_page(page, UnitRead)
 
 
@@ -52,8 +53,8 @@ async def create_unit(
 
 
 @router.get(ITEM, name="inventory_get_unit")
-async def get_unit(unit_id: uuid.UUID, session: DbSession, access: CanView) -> UnitRead:
-    return UnitRead.model_validate(await UnitService(session, access).get(unit_id))
+async def get_unit(unit_id: uuid.UUID, session: DbSession, member: IsMember) -> UnitRead:
+    return UnitRead.model_validate(await UnitReader(session, member).get(unit_id))
 
 
 @router.patch(ITEM, name="inventory_update_unit", responses=CONFLICT_RESPONSES)
