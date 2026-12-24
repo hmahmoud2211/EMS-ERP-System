@@ -1,6 +1,7 @@
 """Counts, and the adjustments that come of them (D-163)."""
 
 import uuid
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 from app.modules.inventory.tests.floor import Floor, done, made
@@ -151,3 +152,49 @@ async def test_a_line_that_cannot_be_put_right_is_named(floor: Floor) -> None:
     assert field_errors(response) == {(f"lines.{line['id']}.unit_cost", "required")}
     current = await floor.client.get(url, headers=floor.caller.headers)
     assert current.json()["status"] == "open"
+
+
+def at(moment: datetime) -> str:
+    return moment.isoformat()
+
+
+async def put_right(floor: Floor, url: str, *lines: dict[str, Any]) -> dict[str, Any]:
+    [line, *_] = made(await put(floor, url, *lines))["lines"]
+    found: dict[str, Any] = line
+    return found
+
+
+async def test_whoever_looked_last_is_right_whenever_it_arrives(floor: Floor) -> None:
+    product_id = await floor.stockroom.product()
+    done(await floor.receive(product_id, "5", unit_cost="1"))
+    url = await begin(floor)
+    earlier, later = datetime.now(UTC), datetime.now(UTC) + timedelta(milliseconds=1)
+    seen = saw(floor, product_id, "5", counted_at=at(later))
+    assert (await put_right(floor, url, seen))["counted_quantity"] == "5.0000"
+    late = await put_right(floor, url, saw(floor, product_id, "2", counted_at=at(earlier)))
+    assert late["counted_quantity"] == "5.0000"
+    # Sent again, as a phone does that heard no answer.
+    assert (await put_right(floor, url, seen))["counted_at"] == late["counted_at"]
+    assert (await put_right(floor, url, saw(floor, product_id, "4")))["counted_quantity"] == (
+        "4.0000"
+    )
+
+
+async def test_a_line_carries_what_a_phone_needs_to_find_it(floor: Floor) -> None:
+    done(await floor.receive(await floor.stockroom.product(), "1", unit_cost="1"))
+    [line] = await lines_of(floor, await begin(floor))
+    assert line["product"]["tracking"] == "none"
+    assert "barcode" in line["product"]
+
+
+async def test_nothing_is_counted_before_the_count_or_after_now(floor: Floor) -> None:
+    product_id = await floor.stockroom.product()
+    url = await begin(floor)
+    for minutes in (-5, 5):
+        wrong = at(datetime.now(UTC) + timedelta(minutes=minutes))
+        response = await put(floor, url, saw(floor, product_id, "0", counted_at=wrong))
+        assert field_errors(response) == {("lines.0.counted_at", "out_of_range")}
+    # A clock that is a little off.
+    near = at(datetime.now(UTC) + timedelta(minutes=1))
+    line = await put_right(floor, url, saw(floor, product_id, "0", counted_at=near))
+    assert datetime.fromisoformat(line["counted_at"]) <= datetime.now(UTC)

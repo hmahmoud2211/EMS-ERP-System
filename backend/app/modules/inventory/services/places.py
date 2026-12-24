@@ -6,6 +6,7 @@ from typing import Any, Protocol
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.inventory.enums import Tracking
 from app.modules.inventory.models import (
     Lot,
     Product,
@@ -15,6 +16,7 @@ from app.modules.inventory.models import (
     Warehouse,
 )
 from app.modules.inventory.schemas.catalogs import UnitSummary
+from app.modules.inventory.schemas.counts import CountedProduct
 from app.modules.inventory.schemas.moves import (
     LotSummary,
     SerialSummary,
@@ -66,6 +68,17 @@ class StockNames:
                 unit=UnitSummary.model_validate(units[each.unit_id]),
             )
             for each in products.values()
+        }
+
+    async def counted(self, ids: set[uuid.UUID]) -> dict[uuid.UUID, CountedProduct]:
+        products: dict[uuid.UUID, Product] = await self._named(Product, ids)
+        return {
+            product_id: CountedProduct(
+                **dict(summary),
+                barcode=products[product_id].barcode,
+                tracking=Tracking(products[product_id].tracking),
+            )
+            for product_id, summary in (await self.products(ids)).items()
         }
 
     async def places(self, location_ids: set[uuid.UUID | None]) -> dict[Any, StockPlace]:

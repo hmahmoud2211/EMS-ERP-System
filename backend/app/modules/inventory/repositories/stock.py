@@ -4,16 +4,14 @@ import uuid
 from collections.abc import Collection, Sequence
 from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any, NamedTuple
+from typing import Any
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.inventory.models import (
-    Lot,
     ProductCost,
-    SerialNumber,
     StockMove,
     StockQuant,
     StorageLocation,
@@ -28,15 +26,6 @@ class Held:
     quantity: Decimal
     reserved: Decimal
     damaged: Decimal
-
-
-class Label(NamedTuple):
-    """A place, as people see it: a product in a bin, with the numbers on its label."""
-
-    product_id: uuid.UUID
-    location_id: uuid.UUID
-    lot_number: str | None
-    serial_number: str | None
 
 
 class StockRepository:
@@ -144,28 +133,3 @@ class StockRepository:
         )
         rows: Any = await self.session.execute(statement)
         return [Held(*row) for row in rows]
-
-    async def labelled(
-        self, location_ids: Collection[uuid.UUID], product_ids: Collection[uuid.UUID] | None = None
-    ) -> dict[Label, Decimal]:
-        """What is in the bins, by the lots and serial numbers on the labels."""
-        statement = (
-            select(
-                StockQuant.product_id,
-                StockQuant.location_id,
-                Lot.number,
-                SerialNumber.number,
-                StockQuant.quantity,
-            )
-            .outerjoin(Lot, Lot.id == StockQuant.lot_id)
-            .outerjoin(SerialNumber, SerialNumber.id == StockQuant.serial_id)
-            .where(
-                StockQuant.organization_id == self.organization_id,
-                StockQuant.location_id.in_(location_ids),
-                StockQuant.quantity != 0,
-            )
-        )
-        if product_ids is not None:
-            statement = statement.where(StockQuant.product_id.in_(product_ids))
-        rows: Any = await self.session.execute(statement)
-        return {Label(*place): quantity for *place, quantity in rows}

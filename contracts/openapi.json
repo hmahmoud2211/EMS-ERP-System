@@ -105394,7 +105394,7 @@
             "title": "Id"
           },
           "product": {
-            "$ref": "#/components/schemas/StockedProduct"
+            "$ref": "#/components/schemas/CountedProduct"
           },
           "location": {
             "$ref": "#/components/schemas/StockPlace"
@@ -105550,6 +105550,19 @@
           },
           "counted_quantity": {
             "$ref": "#/components/schemas/CountedQuantity"
+          },
+          "counted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted At",
+            "description": "When it was seen, if the phone had no connection then. Left out: now. It is compared with what the ledger had at that moment, and is ignored where somebody counted the same place later"
           }
         },
         "additionalProperties": false,
@@ -105560,6 +105573,74 @@
           "counted_quantity"
         ],
         "title": "CountedLine"
+      },
+      "CountedProduct": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProductKind"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/UnitSummary"
+          },
+          "barcode": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Barcode"
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/Tracking"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "name_en",
+          "name_ar",
+          "unit",
+          "barcode",
+          "tracking"
+        ],
+        "title": "CountedProduct",
+        "description": "With what a phone needs to find it by its barcode while it has no connection."
       },
       "CountedQuantity": {
         "type": "string",

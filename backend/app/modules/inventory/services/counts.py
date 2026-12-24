@@ -19,8 +19,8 @@ from app.modules.inventory.models import (
     StorageLocation,
     Warehouse,
 )
+from app.modules.inventory.repositories.labelled import LabelledStock
 from app.modules.inventory.repositories.reach import StockReach
-from app.modules.inventory.repositories.stock import StockRepository
 from app.modules.inventory.schemas.counts import InventoryCountCreate
 from app.modules.inventory.services.adjustments import AdjustmentService
 from app.modules.inventory.services.corrections import Difference, try_out
@@ -60,7 +60,7 @@ class CountService:
         """With a line for everything that the ledger says is there."""
         await self._hold_warehouse(payload.warehouse_id)
         bins = await self._bins(payload)
-        expected = await StockRepository(self.session, self.organization_id).labelled(bins)
+        expected = await LabelledStock(self.session, self.organization_id).now(bins)
         now = datetime.now(UTC).date()
         count = InventoryCount(
             id=uuid.uuid7(),

@@ -8,6 +8,7 @@ import asyncio
 import uuid
 from collections.abc import AsyncIterator, Coroutine
 from dataclasses import dataclass
+from datetime import timedelta
 from decimal import Decimal
 from typing import Any
 
@@ -19,13 +20,14 @@ from app.core.exceptions import AppError
 from app.core.permissions import AccessContext
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff
-from app.modules.inventory.models import ProductCost, StockMove, StockOperation
+from app.modules.inventory.models import InventoryCount, ProductCost, StockMove, StockOperation
 from app.modules.inventory.schemas.adjustments import StockAdjustmentCreate
-from app.modules.inventory.schemas.counts import InventoryCountCreate
+from app.modules.inventory.schemas.counts import CountLinesPut, InventoryCountCreate
 from app.modules.inventory.schemas.operations import StockReturnCreate, StockTransferCreate
 from app.modules.inventory.schemas.requests import ApproveRequest
 from app.modules.inventory.schemas.reservations import StockReservationCreate
 from app.modules.inventory.services.adjustments import AdjustmentService
+from app.modules.inventory.services.count_lines import CountLines
 from app.modules.inventory.services.counts import CountService
 from app.modules.inventory.services.operations import StockOperations
 from app.modules.inventory.services.reservations import ReservationService
@@ -117,10 +119,17 @@ class Race:
             service = AdjustmentService(session, self.approver)
             await service.approve(adjustment_id, ApproveRequest(version=1))
 
-    async def count(self) -> None:
+    async def count(self) -> InventoryCount:
         async with self.sessions() as session:
             payload = InventoryCountCreate(warehouse_id=self.warehouse_id)
-            await CountService(session, self.caller).create(payload)
+            return await CountService(session, self.caller).create(payload)
+
+    async def saw(self, count_id: uuid.UUID, *lines: dict[str, Any]) -> list[Decimal | None]:
+        """What the ledger had of each."""
+        async with self.sessions() as session:
+            payload = CountLinesPut.model_validate({"lines": lines})
+            _, saved = await CountLines(session, self.caller).put(count_id, payload)
+            return [line.expected_quantity for line in saved]
 
     async def on_hand(self) -> list[Decimal]:
         async with self.sessions() as session:
@@ -270,3 +279,33 @@ async def test_an_adjustment_is_carried_out_once(race: Race) -> None:
 async def test_two_counts_of_a_warehouse_never_begin_together(race: Race) -> None:
     result = await outcomes(*[race.count() for _ in range(3)])
     assert result == ["done", *["inventory.count_in_progress"] * 2]
+
+
+async def test_what_was_seen_without_a_network_is_compared_with_that_moment(race: Race) -> None:
+    """Stock moved between looking and arriving (D-165). Here and not beside the other counts, as
+    every move needs a time of its own, which a transaction gives it."""
+    first, second = race.products
+    cost = {"unit_cost": Decimal(1)}
+    await race.receive(race.line(first, 10, **cost))
+    count = await race.count()
+    await race.issue(race.line(first, 1))
+    between = (await race.receive(race.line(first, 2))).created_at + timedelta(microseconds=1)
+    await asyncio.sleep(0.01)
+    item = race.line(race.numbered_id, 1, serial_numbers=["SYN-1"])
+    await race.receive(race.line(second, 5, **cost), item | cost)
+    await race.issue(race.line(first, 3))
+    await race.transfer(4, race.here, race.there)
+
+    def seen(product_id: uuid.UUID, place: uuid.UUID, **values: Any) -> dict[str, Any]:
+        line = {"product_id": product_id, "location_id": place, "counted_quantity": Decimal(1)}
+        return line | {"counted_at": between} | values
+
+    one = {"serial_number": "SYN-1"}
+    places = seen(first, race.here), seen(first, race.there), seen(second, race.here)
+    then = await race.saw(count.id, *places, seen(race.numbered_id, race.here, **one))
+    assert then == [11, 0, 0, 0]
+    at_once = [line | {"counted_at": None} for line in places]
+    now = await race.saw(
+        count.id, *at_once, seen(race.numbered_id, race.here, counted_at=None, **one)
+    )
+    assert now == [4, 4, 5, 1]

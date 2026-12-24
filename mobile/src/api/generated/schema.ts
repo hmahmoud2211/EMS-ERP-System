@@ -11635,7 +11635,7 @@ export interface components {
              * Format: uuid
              */
             id: string;
-            product: components["schemas"]["StockedProduct"];
+            product: components["schemas"]["CountedProduct"];
             location: components["schemas"]["StockPlace"];
             /** Lot Number */
             lot_number: string | null;
@@ -11686,6 +11686,33 @@ export interface components {
             lot_number?: components["schemas"]["LabelNumber"] | null;
             serial_number?: components["schemas"]["LabelNumber"] | null;
             counted_quantity: components["schemas"]["CountedQuantity"];
+            /**
+             * Counted At
+             * @description When it was seen, if the phone had no connection then. Left out: now. It is compared with what the ledger had at that moment, and is ignored where somebody counted the same place later
+             */
+            counted_at?: string | null;
+        };
+        /**
+         * CountedProduct
+         * @description With what a phone needs to find it by its barcode while it has no connection.
+         */
+        CountedProduct: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            kind: components["schemas"]["ProductKind"];
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
+            unit: components["schemas"]["UnitSummary"];
+            /** Barcode */
+            barcode: string | null;
+            tracking: components["schemas"]["Tracking"];
         };
         /** @example 1250.50 */
         CountedQuantity: string;

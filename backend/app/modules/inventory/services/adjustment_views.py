@@ -126,7 +126,7 @@ class CountViews:
     async def lines(
         self, count: InventoryCount, lines: Sequence[InventoryCountLine]
     ) -> list[CountLineRead]:
-        products = await self.names.products({each.product_id for each in lines})
+        products = await self.names.counted({each.product_id for each in lines})
         places = await self.names.places({each.location_id for each in lines})
         is_open = count.status == CountStatus.OPEN
         return [

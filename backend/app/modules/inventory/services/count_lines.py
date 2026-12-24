@@ -2,7 +2,8 @@
 
 import uuid
 from collections.abc import Sequence
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
+from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -14,7 +15,7 @@ from app.modules.inventory.models import (
     Product,
     StorageLocation,
 )
-from app.modules.inventory.repositories.stock import Label, StockRepository
+from app.modules.inventory.repositories.labelled import Label, LabelledStock
 from app.modules.inventory.schemas.counts import CountedLine, CountLinesPut
 from app.modules.inventory.services.bins import NOTHING
 from app.modules.inventory.services.counts import CountService
@@ -22,6 +23,9 @@ from app.modules.inventory.services.lines import Bin, Line, LineChecks
 from app.modules.inventory.services.tracked import ONE
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.query import ListQuery, Page, paginate
+
+# How far a phone's clock may be off without anybody noticing (as in attendance, D-104).
+_CLOCK_OFF: Final = timedelta(minutes=2)
 
 
 class CountLines:
@@ -47,14 +51,17 @@ class CountLines:
     async def put(
         self, count_id: uuid.UUID, payload: CountLinesPut
     ) -> tuple[InventoryCount, list[InventoryCountLine]]:
-        """Several people count at once, so it takes no version: the last word on a place holds."""
+        """Several people count at once, so it takes no version: whoever looked last at a place is
+        right, also when what somebody else saw before arrives after it (D-165)."""
         count = await self.counts.open_one(count_id)
-        await self._check(payload.lines, count.warehouse_id)
+        now = datetime.now(UTC)
+        await self._check(payload.lines, count, now)
         labels = [_label(each) for each in payload.lines]
         products = {label.product_id for label in labels}
         locations = {label.location_id for label in labels}
-        stock = StockRepository(self.session, self.organization_id)
-        expected = await stock.labelled(locations, products)
+        stock = LabelledStock(self.session, self.organization_id)
+        earlier = [each.counted_at for each in payload.lines if each.counted_at]
+        ledger = await stock.since(locations, products, min(earlier, default=now))
         there = await self.lines.all(
             InventoryCountLine.count_id == count_id,
             InventoryCountLine.product_id.in_(products),
@@ -72,28 +79,41 @@ class CountLines:
                     **label._asdict(),
                 )
                 self.session.add(line)
-            line.expected_quantity = expected.get(label, NOTHING)
-            line.counted_quantity = each.counted_quantity
-            line.counted_at = datetime.now(UTC)
-            line.counted_by_id = self.access.principal.user_id
             saved.append(line.id)
+            seen_at = now if each.counted_at is None else _within(count, each.counted_at, now)
+            if line.counted_at is not None and line.counted_at > seen_at:
+                continue
+            line.expected_quantity = ledger.held(label, each.counted_at)
+            line.counted_quantity = each.counted_quantity
+            line.counted_at = seen_at
+            line.counted_by_id = self.access.principal.user_id
         await self.session.commit()
         fresh = {each.id: each for each in await self.lines.all(InventoryCountLine.id.in_(saved))}
         return count, [fresh[line_id] for line_id in saved]
 
-    async def _check(self, lines: Sequence[CountedLine], warehouse_id: uuid.UUID) -> None:
+    async def _check(
+        self, lines: Sequence[CountedLine], count: InventoryCount, now: datetime
+    ) -> None:
         checks = LineChecks(self.session, self.organization_id)
-        named = [_line(number, each, warehouse_id) for number, each in enumerate(lines)]
+        named = [_line(number, each, count.warehouse_id) for number, each in enumerate(lines)]
         await checks.check_bins(named)
         await checks.check_products(named)
         seen: set[Label] = set()
         for each, line in zip(lines, named, strict=True):
             if each.serial_number and each.counted_quantity not in {NOTHING, ONE}:
                 checks.wrong(line.at("counted_quantity"), FieldErrorCode.OUT_OF_RANGE)
+            if each.counted_at and not (
+                count.created_at - _CLOCK_OFF <= each.counted_at <= now + _CLOCK_OFF
+            ):
+                checks.wrong(line.at("counted_at"), FieldErrorCode.OUT_OF_RANGE)
             if _label(each) in seen:
                 checks.wrong(line.field, FieldErrorCode.NOT_UNIQUE)
             seen.add(_label(each))
         checks.references.raise_if_any()
+
+
+def _within(count: InventoryCount, seen_at: datetime, now: datetime) -> datetime:
+    return min(max(seen_at, count.created_at), now)
 
 
 def _label(line: CountedLine | InventoryCountLine) -> Label:

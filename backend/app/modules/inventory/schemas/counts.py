@@ -4,9 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Final
 
-from pydantic import Field
+from pydantic import AwareDatetime, Field
 
-from app.modules.inventory.enums import CountStatus, StockRequestStatus
+from app.modules.inventory.enums import CountStatus, StockRequestStatus, Tracking
 from app.modules.inventory.schemas.moves import StockedProduct, StockPlace
 from app.modules.inventory.schemas.operations import MAX_QUANTITY, LabelNumber, OperationNote
 from app.modules.inventory.schemas.warehouses import WarehouseSummary
@@ -36,6 +36,12 @@ class CountedLine(RequestSchema):
     lot_number: LabelNumber | None = None
     serial_number: LabelNumber | None = None
     counted_quantity: CountedQuantity
+    counted_at: AwareDatetime | None = Field(
+        default=None,
+        description="When it was seen, if the phone had no connection then. Left out: now. It is "
+        "compared with what the ledger had at that moment, and is ignored where somebody counted "
+        "the same place later",
+    )
 
 
 class CountLinesPut(RequestSchema):
@@ -45,9 +51,16 @@ class CountLinesPut(RequestSchema):
     lines: list[CountedLine] = Field(min_length=1, max_length=MAX_COUNTED)
 
 
+class CountedProduct(StockedProduct):
+    """With what a phone needs to find it by its barcode while it has no connection."""
+
+    barcode: str | None
+    tracking: Tracking
+
+
 class CountLineRead(ResponseSchema):
     id: uuid.UUID
-    product: StockedProduct
+    product: CountedProduct
     location: StockPlace
     lot_number: str | None
     serial_number: str | None
