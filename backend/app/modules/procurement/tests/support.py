@@ -21,7 +21,6 @@ from app.modules.approvals.tests.support import (
 )
 from app.modules.employees.tests.profiles import IBAN
 from app.modules.finance.interface import PartnerKind, SourceRef, keep_partner
-from app.modules.inventory.models import Product
 from app.modules.inventory.tests.support import Stockroom
 from app.modules.procurement.models import (
     PURCHASE_REQUEST,
@@ -174,15 +173,14 @@ class PurchasingOffice(Stockroom):
         unit_id = await self.unit()
         for position, quantity in enumerate(quantities, start=1):
             product_id = products[position - 1] if position <= len(products) else None
-            product = await self.reload(Product, product_id) if product_id else None
             await self.add(
                 PurchaseRequestLine(
                     **self.ids(),
                     purchase_request_id=ids["id"],
                     position=position,
                     product_id=product_id,
-                    description=None if product else "Synthetic cable trays",
-                    unit_id=product.unit_id if product else unit_id,
+                    description=None if product_id else "Synthetic cable trays",
+                    unit_id=await self.unit_of(product_id) if product_id else unit_id,
                     quantity=quantity,
                 )
             )

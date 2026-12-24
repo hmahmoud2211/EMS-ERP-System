@@ -137,6 +137,9 @@ class Stockroom:
             defaults["unit_id"] = await self.unit()
         return await self.add(Product(**self.ids(), **(defaults | values)))
 
+    async def unit_of(self, product_id: uuid.UUID) -> uuid.UUID:
+        return (await self.session.get_one(Product, product_id)).unit_id
+
     async def specification(self, product_id: uuid.UUID, position: int, **values: Any) -> uuid.UUID:
         defaults = {"label_en": f"Synthetic label {position}", "text_value": "Synthetic"}
         record = ProductSpecification(
