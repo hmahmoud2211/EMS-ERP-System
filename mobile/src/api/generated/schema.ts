@@ -8136,6 +8136,249 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/rfqs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement List Rfqs
+         * @description Those for the purchase requests that the caller's grant reaches.
+         */
+        get: operations["procurement_list_rfqs"];
+        put?: never;
+        /**
+         * Procurement Create Rfq
+         * @description A draft, for an approved purchase request (`409 procurement.request_not_approved`).
+         */
+        post: operations["procurement_create_rfq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement Get Rfq
+         * @description Without the prices, which are in its comparison.
+         */
+        get: operations["procurement_get_rfq"];
+        put?: never;
+        post?: never;
+        /**
+         * Procurement Delete Rfq
+         * @description A draft.
+         */
+        delete: operations["procurement_delete_rfq"];
+        options?: never;
+        head?: never;
+        /**
+         * Procurement Update Rfq
+         * @description While it is a draft. Once sent, only its last day to answer changes.
+         */
+        patch: operations["procurement_update_rfq"];
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Add Rfq Supplier
+         * @description Also once it is sent, until a quotation is selected.
+         */
+        post: operations["procurement_add_rfq_supplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}/suppliers/{asked_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Procurement Remove Rfq Supplier
+         * @description From a draft. One that was asked stays.
+         */
+        delete: operations["procurement_remove_rfq_supplier"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}/suppliers/{asked_id}/actions/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Decline Rfq Supplier
+         * @description The supplier won't quote. A quotation written down after all undoes it.
+         */
+        post: operations["procurement_decline_rfq_supplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}/actions/send": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Send Rfq
+         * @description Says that the suppliers were asked. The system transmits nothing to them.
+         */
+        post: operations["procurement_send_rfq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Cancel Rfq
+         * @description One that was sent, and that nothing came of.
+         */
+        post: operations["procurement_cancel_rfq"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}/comparison": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement Compare Quotations
+         * @description The quotations side by side, in one currency.
+         */
+        get: operations["procurement_compare_quotations"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/rfqs/{rfq_id}/actions/select": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Select Quotation
+         * @description Closes it. `409 version_conflict` when a quotation changed since it was compared. Another
+         *     quotation of a closed one may be selected in place of the first.
+         */
+        post: operations["procurement_select_quotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-quotations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement List Supplier Quotations
+         * @description `supplier_id` is what a supplier has quoted so far.
+         */
+        get: operations["procurement_list_supplier_quotations"];
+        put?: never;
+        /**
+         * Procurement Create Supplier Quotation
+         * @description From a supplier that was asked, while the request for quotation is sent
+         *     (`409 procurement.rfq_locked`).
+         */
+        post: operations["procurement_create_supplier_quotation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-quotations/{quotation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Procurement Get Supplier Quotation */
+        get: operations["procurement_get_supplier_quotation"];
+        put?: never;
+        post?: never;
+        /**
+         * Procurement Delete Supplier Quotation
+         * @description One written down by mistake, or taken back by the supplier.
+         */
+        delete: operations["procurement_delete_supplier_quotation"];
+        options?: never;
+        head?: never;
+        /**
+         * Procurement Update Supplier Quotation
+         * @description Until one is selected.
+         */
+        patch: operations["procurement_update_supplier_quotation"];
+        trace?: never;
+    };
     "/api/v1/customers": {
         parameters: {
             query?: never;
@@ -11750,6 +11993,106 @@ export interface components {
         /** @example 08:30 */
         ClockTime: string;
         Comment: string;
+        /** ComparedLine */
+        ComparedLine: {
+            /**
+             * Rfq Line Id
+             * Format: uuid
+             */
+            rfq_line_id: string;
+            /** Unit Price */
+            unit_price: string;
+            /**
+             * Amount
+             * @description For the quantity that was asked for
+             */
+            amount: string;
+            /** Note */
+            note: string | null;
+            /** Compared Amount */
+            compared_amount: string | null;
+            /** Is Lowest */
+            is_lowest: boolean;
+        };
+        /**
+         * ComparedQuotation
+         * @description One column of the comparison.
+         */
+        ComparedQuotation: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Rfq Id
+             * Format: uuid
+             */
+            rfq_id: string;
+            supplier: components["schemas"]["SupplierSummary"];
+            /** Reference */
+            reference: string | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Valid Until */
+            valid_until: string | null;
+            /** @description With the delivery, before tax */
+            total: components["schemas"]["Money"];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["ComparedLine"][];
+            /** Delivery Cost */
+            delivery_cost: string;
+            /** Compared Total */
+            compared_total: string | null;
+            /**
+             * Is Complete
+             * @description It has a price for every line
+             */
+            is_complete: boolean;
+            /**
+             * Is Lowest
+             * @description Among the complete ones. False while they can't be told
+             */
+            is_lowest: boolean;
+            /**
+             * Is Late
+             * @description Received after the last day to answer
+             */
+            is_late: boolean;
+            /**
+             * Is Expired
+             * @description On the day compared
+             */
+            is_expired: boolean;
+            /** Lead Time Days */
+            lead_time_days: number | null;
+            /** Payment Terms Days */
+            payment_terms_days: number | null;
+            /** Notes */
+            notes: string | null;
+            approval_status: components["schemas"]["SupplierApproval"];
+            /**
+             * Performance
+             * @description The supplier's overall score so far
+             * @example 4.3
+             */
+            performance: string | null;
+        };
         /** Comparison */
         Comparison: {
             /**
@@ -17520,6 +17863,12 @@ export interface components {
             items: components["schemas"]["RetentionPolicyRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[RfqListItem] */
+        ListResponse_RfqListItem_: {
+            /** Items */
+            items: components["schemas"]["RfqListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[RoleListItem] */
         ListResponse_RoleListItem_: {
             /** Items */
@@ -17626,6 +17975,12 @@ export interface components {
         ListResponse_SupplierPriceRead_: {
             /** Items */
             items: components["schemas"]["SupplierPriceRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[SupplierQuotationListItem] */
+        ListResponse_SupplierQuotationListItem_: {
+            /** Items */
+            items: components["schemas"]["SupplierQuotationListItem"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[TaskListItem] */
@@ -19889,6 +20244,52 @@ export interface components {
             note?: components["schemas"]["AnswerNote"] | null;
         };
         /**
+         * QuotationComparison
+         * @description Side by side, in one currency: the one they all quote in, or the base currency at the rates
+         *     of the day compared.
+         */
+        QuotationComparison: {
+            /**
+             * Rfq Id
+             * Format: uuid
+             */
+            rfq_id: string;
+            /**
+             * Version
+             * @description Send it with the selection
+             */
+            version: number;
+            status: components["schemas"]["RfqStatus"];
+            /**
+             * Compared On
+             * Format: date
+             * @description Today, or the day one was selected
+             */
+            compared_on: string;
+            /**
+             * Currency Code
+             * @description Of what is compared. Null without quotations
+             */
+            currency_code: string | null;
+            /**
+             * Currencies Without Rate
+             * @description Their quotations aren't compared, and no lowest is named
+             */
+            currencies_without_rate: string[];
+            /** Lines */
+            lines: components["schemas"]["RfqLineRead"][];
+            /** Quotations */
+            quotations: components["schemas"]["ComparedQuotation"][];
+            /**
+             * Suppliers
+             * @description All that were asked, also without one
+             */
+            suppliers: components["schemas"]["RfqSupplierRead"][];
+            selection: components["schemas"]["SelectionRead"] | null;
+            /** Selection Reason */
+            selection_reason: string | null;
+        };
+        /**
          * QuotationCreate
          * @description Its first revision, a draft without lines.
          */
@@ -19966,6 +20367,7 @@ export interface components {
              */
             updated_at: string;
         };
+        QuotationNotes: string;
         /** QuotationOffer */
         QuotationOffer: {
             /**
@@ -20129,6 +20531,8 @@ export interface components {
             version: number;
             comment?: components["schemas"]["AnswerNote"] | null;
         };
+        /** @example 1250.50 */
+        QuotedPrice: string;
         /** RadioField */
         RadioField: {
             /**
@@ -20812,6 +21216,261 @@ export interface components {
              */
             created_at: string;
         };
+        /** RfqCancel */
+        RfqCancel: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            reason: components["schemas"]["CancelReason"];
+        };
+        /** RfqContact */
+        RfqContact: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+        };
+        /**
+         * RfqCreate
+         * @description For an approved purchase request: all of its lines, or some of them.
+         */
+        RfqCreate: {
+            /**
+             * Purchase Request Id
+             * Format: uuid
+             */
+            purchase_request_id: string;
+            /**
+             * Title
+             * @description Null: the purchase request's
+             */
+            title?: string | null;
+            /** @description What the suppliers are told */
+            notes?: components["schemas"]["RfqNotes"] | null;
+            /** Respond By */
+            respond_by?: string | null;
+            /** @description Of the purchase request. Null: all of them */
+            request_line_ids?: components["schemas"]["RfqLineIds"] | null;
+            /** Suppliers */
+            suppliers?: components["schemas"]["RfqSupplierWrite"][];
+        };
+        /** RfqDecline */
+        RfqDecline: {
+            note?: components["schemas"]["PurchaseLineText"] | null;
+        };
+        RfqLineIds: string[];
+        /**
+         * RfqLineRead
+         * @description As the purchase request says it, without the price that was expected.
+         */
+        RfqLineRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Request Line Id
+             * Format: uuid
+             */
+            request_line_id: string;
+            product: components["schemas"]["NamedProduct"] | null;
+            /** Description */
+            description: string | null;
+            unit: components["schemas"]["UnitSummary"];
+            /** Quantity */
+            quantity: string;
+            /** Note */
+            note: string | null;
+        };
+        /** RfqListItem */
+        RfqListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            purchase_request: components["schemas"]["RfqRequestSummary"];
+            /** Respond By */
+            respond_by: string | null;
+            status: components["schemas"]["RfqStatus"];
+            /** Supplier Count */
+            supplier_count: number;
+            /** Quotation Count */
+            quotation_count: number;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        RfqNotes: string;
+        /** RfqRead */
+        RfqRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            purchase_request: components["schemas"]["RfqRequestSummary"];
+            /** Respond By */
+            respond_by: string | null;
+            status: components["schemas"]["RfqStatus"];
+            /** Supplier Count */
+            supplier_count: number;
+            /** Quotation Count */
+            quotation_count: number;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Notes */
+            notes: string | null;
+            /** Lines */
+            lines: components["schemas"]["RfqLineRead"][];
+            /** Suppliers */
+            suppliers: components["schemas"]["RfqSupplierRead"][];
+            /** Sent At */
+            sent_at: string | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            selection: components["schemas"]["SelectionRead"] | null;
+            /** Can Manage */
+            can_manage: boolean;
+            /** Can View Prices */
+            can_view_prices: boolean;
+            /** Can Select */
+            can_select: boolean;
+        };
+        /**
+         * RfqRequestSummary
+         * @description The purchase request that it is for.
+         */
+        RfqRequestSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["PurchaseRequestStatus"];
+        };
+        /**
+         * RfqSelect
+         * @description `version` is the comparison's: a quotation written down since is a version conflict.
+         */
+        RfqSelect: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /**
+             * Quotation Id
+             * Format: uuid
+             */
+            quotation_id: string;
+            reason: components["schemas"]["SelectionReason"];
+        };
+        /**
+         * RfqSend
+         * @description The suppliers have it. Nothing is transmitted to them by the system (Phase 9).
+         */
+        RfqSend: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+        };
+        /**
+         * RfqStatus
+         * @description Where a request for quotation stands (BUSINESS_WORKFLOWS §9, B4 and B5).
+         * @enum {string}
+         */
+        RfqStatus: "draft" | "sent" | "closed" | "cancelled";
+        /** RfqSupplierRead */
+        RfqSupplierRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            supplier: components["schemas"]["SupplierSummary"];
+            contact: components["schemas"]["RfqContact"] | null;
+            response: components["schemas"]["SupplierResponse"];
+            /** Quotation Id */
+            quotation_id: string | null;
+            /** Declined At */
+            declined_at: string | null;
+            /** Decline Note */
+            decline_note: string | null;
+        };
+        /** RfqSupplierWrite */
+        RfqSupplierWrite: {
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
+            /**
+             * Contact Id
+             * @description One of the supplier's
+             */
+            contact_id?: string | null;
+        };
+        /**
+         * RfqUpdate
+         * @description While it is a draft. Once it is sent, only `respond_by` changes.
+         */
+        RfqUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Title */
+            title?: string | null;
+            notes?: components["schemas"]["RfqNotes"] | null;
+            /** Respond By */
+            respond_by?: string | null;
+            request_line_ids?: components["schemas"]["RfqLineIds"] | null;
+        };
         /**
          * RoleCreate
          * @description A custom role of the active organization. At least one name is required (D-018).
@@ -21225,6 +21884,25 @@ export interface components {
              */
             searchable: boolean;
         };
+        /**
+         * SelectionRead
+         * @description Why is told with the comparison, as it may name prices.
+         */
+        SelectionRead: {
+            /**
+             * Quotation Id
+             * Format: uuid
+             */
+            quotation_id: string;
+            supplier: components["schemas"]["SupplierSummary"];
+            selected_by: components["schemas"]["UserSummary"] | null;
+            /**
+             * Selected At
+             * Format: date-time
+             */
+            selected_at: string;
+        };
+        SelectionReason: string;
         /**
          * SerialNumberRead
          * @description Its history is `/stock-moves?serial_id=`.
@@ -22869,6 +23547,195 @@ export interface components {
             /** Valid Until */
             valid_until?: string | null;
         };
+        /**
+         * SupplierQuotationCreate
+         * @description What a supplier that was asked answered. A line left out wasn't quoted.
+         */
+        SupplierQuotationCreate: {
+            /**
+             * Rfq Id
+             * Format: uuid
+             */
+            rfq_id: string;
+            /**
+             * Supplier Id
+             * Format: uuid
+             */
+            supplier_id: string;
+            /**
+             * Reference
+             * @description The supplier's number for it
+             */
+            reference?: string | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /**
+             * Valid Until
+             * @description The last day it holds
+             */
+            valid_until?: string | null;
+            /** Currency Code */
+            currency_code: string;
+            /**
+             * @description For everything, beside the prices
+             * @default 0
+             */
+            delivery_cost: components["schemas"]["QuotedPrice"];
+            /** Lead Time Days */
+            lead_time_days?: number | null;
+            /** Payment Terms Days */
+            payment_terms_days?: number | null;
+            notes?: components["schemas"]["QuotationNotes"] | null;
+            lines: components["schemas"]["SupplierQuotationLines"];
+        };
+        /** SupplierQuotationLineRead */
+        SupplierQuotationLineRead: {
+            /**
+             * Rfq Line Id
+             * Format: uuid
+             */
+            rfq_line_id: string;
+            /** Unit Price */
+            unit_price: string;
+            /**
+             * Amount
+             * @description For the quantity that was asked for
+             */
+            amount: string;
+            /** Note */
+            note: string | null;
+        };
+        /** SupplierQuotationLineWrite */
+        SupplierQuotationLineWrite: {
+            /**
+             * Rfq Line Id
+             * Format: uuid
+             */
+            rfq_line_id: string;
+            /** @description For one of the line's unit, before tax */
+            unit_price: components["schemas"]["QuotedPrice"];
+            /** @description Such as the make offered */
+            note?: components["schemas"]["PurchaseLineText"] | null;
+        };
+        SupplierQuotationLines: components["schemas"]["SupplierQuotationLineWrite"][];
+        /** SupplierQuotationListItem */
+        SupplierQuotationListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Rfq Id
+             * Format: uuid
+             */
+            rfq_id: string;
+            supplier: components["schemas"]["SupplierSummary"];
+            /** Reference */
+            reference: string | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Valid Until */
+            valid_until: string | null;
+            /** @description With the delivery, before tax */
+            total: components["schemas"]["Money"];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** SupplierQuotationRead */
+        SupplierQuotationRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Rfq Id
+             * Format: uuid
+             */
+            rfq_id: string;
+            supplier: components["schemas"]["SupplierSummary"];
+            /** Reference */
+            reference: string | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Valid Until */
+            valid_until: string | null;
+            /** @description With the delivery, before tax */
+            total: components["schemas"]["Money"];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Currency Code */
+            currency_code: string;
+            /** Delivery Cost */
+            delivery_cost: string;
+            /** Lines Total */
+            lines_total: string;
+            /** Lead Time Days */
+            lead_time_days: number | null;
+            /** Payment Terms Days */
+            payment_terms_days: number | null;
+            /** Notes */
+            notes: string | null;
+            /** Lines */
+            lines: components["schemas"]["SupplierQuotationLineRead"][];
+        };
+        /**
+         * SupplierQuotationUpdate
+         * @description Until one of the quotations is selected.
+         */
+        SupplierQuotationUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Reference */
+            reference?: string | null;
+            /** Received On */
+            received_on?: string | null;
+            /** Valid Until */
+            valid_until?: string | null;
+            /** Currency Code */
+            currency_code?: string | null;
+            delivery_cost?: components["schemas"]["QuotedPrice"] | null;
+            /** Lead Time Days */
+            lead_time_days?: number | null;
+            /** Payment Terms Days */
+            payment_terms_days?: number | null;
+            notes?: components["schemas"]["QuotationNotes"] | null;
+            /** @description All of them */
+            lines?: components["schemas"]["SupplierQuotationLines"] | null;
+        };
         /** SupplierRead */
         SupplierRead: {
             /**
@@ -22953,6 +23820,12 @@ export interface components {
              */
             note: string;
         };
+        /**
+         * SupplierResponse
+         * @description What a supplier that was asked said.
+         * @enum {string}
+         */
+        SupplierResponse: "waiting" | "quoted" | "declined";
         /** @description 5 is the best */
         SupplierScore: number;
         /** SupplierSummary */
@@ -76298,6 +77171,1555 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PurchaseRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_list_rfqs: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, number, respond_by, updated_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: status eq */
+                status?: ("draft" | "sent" | "closed" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("draft" | "sent" | "closed" | "cancelled")[];
+                /** @description Filter: purchase_request_id eq */
+                purchase_request_id?: string[];
+                /** @description Filter: purchase_request_id ne */
+                purchase_request_id__ne?: string[];
+                /** @description Filter: respond_by eq */
+                respond_by?: string[];
+                /** @description Filter: respond_by gt */
+                respond_by__gt?: string;
+                /** @description Filter: respond_by gte */
+                respond_by__gte?: string;
+                /** @description Filter: respond_by isnull */
+                respond_by__isnull?: boolean;
+                /** @description Filter: respond_by lt */
+                respond_by__lt?: string;
+                /** @description Filter: respond_by lte */
+                respond_by__lte?: string;
+                /** @description Filter: respond_by ne */
+                respond_by__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_RfqListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_create_rfq: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_get_rfq: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_delete_rfq: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_update_rfq: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_add_rfq_supplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqSupplierWrite"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_remove_rfq_supplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+                asked_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_decline_rfq_supplier: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+                asked_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqDecline"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_send_rfq: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqSend"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_cancel_rfq: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_compare_quotations: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QuotationComparison"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_select_quotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rfq_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RfqSelect"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RfqRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_list_supplier_quotations: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, received_on */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: rfq_id eq */
+                rfq_id?: string[];
+                /** @description Filter: rfq_id ne */
+                rfq_id__ne?: string[];
+                /** @description Filter: supplier_id eq */
+                supplier_id?: string[];
+                /** @description Filter: supplier_id ne */
+                supplier_id__ne?: string[];
+                /** @description Filter: received_on eq */
+                received_on?: string[];
+                /** @description Filter: received_on gt */
+                received_on__gt?: string;
+                /** @description Filter: received_on gte */
+                received_on__gte?: string;
+                /** @description Filter: received_on lt */
+                received_on__lt?: string;
+                /** @description Filter: received_on lte */
+                received_on__lte?: string;
+                /** @description Filter: received_on ne */
+                received_on__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_SupplierQuotationListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_create_supplier_quotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierQuotationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierQuotationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_get_supplier_quotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierQuotationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_delete_supplier_quotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_update_supplier_quotation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                quotation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierQuotationUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierQuotationRead"];
                 };
             };
             /** @description Bad Request */
