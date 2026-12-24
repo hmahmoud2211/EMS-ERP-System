@@ -18,6 +18,7 @@ from app.modules.inventory.models import (
     StockMove,
     StockQuant,
     StockReservation,
+    StockRevaluation,
 )
 from app.modules.inventory.permissions import MOVES_CREATE
 from app.modules.inventory.schemas.operations import StockIssueCreate, StockReceiptCreate
@@ -89,9 +90,15 @@ async def move_stock(stockroom: Stockroom) -> Moved:
     )
 
 
+async def worth_of(session: AsyncSession, product_id: uuid.UUID) -> Decimal:
+    """What all of the product that is on hand is worth."""
+    statement = select(ProductCost.value).where(ProductCost.product_id == product_id)
+    return (await session.execute(statement)).scalar_one()
+
+
 async def assert_reconciled(session: AsyncSession, organization_id: uuid.UUID) -> None:
-    """What is on hand, and what it is worth, is the sum of the moves (BUSINESS_WORKFLOWS §12), and
-    what is reserved is the sum of the active reservations."""
+    """What is on hand, and what it is worth, is the sum of the moves (BUSINESS_WORKFLOWS §12)
+    and of the costs added since, and what is reserved is the sum of the active reservations."""
     moves = (
         await session.execute(select(StockMove).where(StockMove.organization_id == organization_id))
     ).scalars()
@@ -108,6 +115,9 @@ async def assert_reconciled(session: AsyncSession, organization_id: uuid.UUID) -
             came_in = move.to_location_id is not None
             worth = move.value - move.cost_variance if came_in else -move.value
             value[move.product_id] += worth
+    mine = StockRevaluation.organization_id == organization_id
+    for added in (await session.execute(select(StockRevaluation).where(mine))).scalars():
+        value[added.product_id] += added.value
     kept: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
     active = select(StockReservation).where(
         StockReservation.organization_id == organization_id,
@@ -117,8 +127,8 @@ async def assert_reconciled(session: AsyncSession, organization_id: uuid.UUID) -
     for each in (await session.execute(fresh)).scalars():
         key = each.product_id, each.location_id, each.lot_id, each.serial_id
         kept[key] += each.quantity - each.issued_quantity
-    mine = StockQuant.organization_id == organization_id
-    quants = select(StockQuant).where(mine).execution_options(populate_existing=True)
+    of_bins = StockQuant.organization_id == organization_id
+    quants = select(StockQuant).where(of_bins).execution_options(populate_existing=True)
     for quant in (await session.execute(quants)).scalars():
         key = quant.product_id, quant.location_id, quant.lot_id, quant.serial_id
         assert held.pop(key, Decimal(0)) == quant.quantity

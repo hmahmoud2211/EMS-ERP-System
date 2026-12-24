@@ -10,6 +10,8 @@ Purchasing names the products of the catalogue (D-166, D-167):
   `named_units`, the units alone;
 - `PurchasedStock`: stock that comes in with a goods receipt, and goes back to its supplier, in
   the caller's transaction (D-170);
+- `StockCosts`: costs that become known after goods came in, such as customs, which make what is
+  in stock worth more (D-171);
 - `check_warehouse`: one in use that a scope reaches, or `422`; `in_warehouses`: the condition that
   a record's warehouse is reached; `named_warehouses`, and `named_places` for bins:
   how they show.
@@ -31,17 +33,20 @@ from app.modules.inventory.schemas.warehouses import WarehouseSummary
 from app.modules.inventory.services.items import WantedItem, check_items
 from app.modules.inventory.services.places import StockNames
 from app.modules.inventory.services.purchases import BoughtGoods, Goods, PurchasedStock
+from app.modules.inventory.services.revaluing import AddedCost, StockCosts
 from app.modules.inventory.services.sources import Source
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.records import ReferenceCheck
 from app.shared.services.scope import OrgScope
 
 __all__ = [
+    "AddedCost",
     "BoughtGoods",
     "Goods",
     "NamedProduct",
     "PurchasedStock",
     "Source",
+    "StockCosts",
     "StockPlace",
     "UnitSummary",
     "WantedItem",

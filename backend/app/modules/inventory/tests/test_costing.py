@@ -38,6 +38,17 @@ def test_the_last_one_takes_what_is_left() -> None:
     assert cost.average_cost == Decimal("33.3333")  # For the next receipt that states none.
 
 
+def test_a_cost_that_comes_later_moves_the_average_alone() -> None:
+    cost = nothing()
+    costing.add(cost, Decimal(8), Decimal(80), 2)
+    costing.revalue(cost, Decimal(10))
+    assert (cost.quantity, cost.value, cost.average_cost) == tuple(
+        Decimal(each) for each in ("8", "90", "11.25")
+    )
+    costing.revalue(cost, Decimal(-10))
+    assert (cost.value, cost.average_cost) == (Decimal(80), Decimal(10))
+
+
 @pytest.mark.parametrize("minor_units", [0, 2, 3])
 def test_no_value_is_made_or_lost(minor_units: int) -> None:
     chance = random.Random(minor_units)  # noqa: S311  # Synthetic numbers, the same every time.

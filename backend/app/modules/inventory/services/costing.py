@@ -45,6 +45,12 @@ def add(cost: ProductCost, quantity: Decimal, value: Decimal, minor_units: int) 
     return variance
 
 
+def revalue(cost: ProductCost, value: Decimal) -> None:
+    """What is in stock is worth more, or less, and there is as much of it as before."""
+    cost.value += value
+    cost.average_cost = rounded(cost.value / cost.quantity, COST_PLACES)
+
+
 def take(cost: ProductCost, quantity: Decimal, minor_units: int) -> Decimal:
     """What goes out leaves the average as it is. Returns what it was worth: its share of what
     there is, and the average for what goes below zero."""

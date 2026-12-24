@@ -8,7 +8,15 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
 
-from app.modules.inventory.models import ProductCost, StockMove, StockOperation, StockQuant
+from app.modules.inventory.models import (
+    ProductCost,
+    StockMove,
+    StockOperation,
+    StockQuant,
+    StockRevaluation,
+)
+from app.modules.inventory.services.revaluing import AddedCost, StockCosts
+from app.modules.inventory.services.sources import Source
 from app.modules.inventory.tests.stocked import Moved, move_stock
 from app.modules.inventory.tests.support import Stockroom
 from tests.support.constraints import violated_constraint
@@ -32,6 +40,31 @@ async def test_the_ledger_is_only_added_to(
     with pytest.raises(DBAPIError):
         async with stockroom.session.begin_nested():
             await stockroom.session.execute(text(statement.format(table)))
+
+
+async def test_nor_are_costs_that_came_later_changed(stockroom: Stockroom, moved: Moved) -> None:
+    source = Source("synthetic.record", uuid.uuid7())
+    costs = StockCosts(stockroom.session, stockroom.organization_id)
+    # Six of the ten are left to carry their part.
+    added = await costs.add([AddedCost(moved.product_id, Decimal(10), Decimal(5))], source)
+    assert added == [Decimal(3)]
+    await costs.take_back(source)
+    twice = StockRevaluation(
+        **stockroom.ids(),
+        product_id=moved.product_id,
+        quantity=0,
+        value=ONE,
+        variance=0,
+        currency_code="EGP",
+        source_type=source.type,
+        source_id=source.id,
+    )
+    name = await violated_constraint(stockroom.session, twice)
+    assert name == "ck_stock_revaluations_nothing_carries_nothing"
+    for statement in ("UPDATE {} SET updated_at = now()", "DELETE FROM {}", "TRUNCATE {} CASCADE"):
+        with pytest.raises(DBAPIError):
+            async with stockroom.session.begin_nested():
+                await stockroom.session.execute(text(statement.format("stock_revaluations")))
 
 
 @pytest.mark.parametrize(
