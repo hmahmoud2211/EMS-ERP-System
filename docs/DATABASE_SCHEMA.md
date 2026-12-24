@@ -2087,7 +2087,7 @@ erDiagram
 | Entity | Notes |
 |---|---|
 | `products` | Type (equipment, spare part, consumable, service), brand, model number, part number, barcode (unique per organization), tracking (`none`, `lot`, `serial`), specifications as typed attribute rows, soft delete |
-| `stock_moves` | **Immutable ledger.** Quantity `numeric(18,4)`, unit cost `numeric(19,4)`, move type, source document (`source_type`, `source_id`), lot or serial, posted flag. Idempotency key unique per source line. |
+| `stock_moves` | **Immutable ledger** (as built: below). Quantity `numeric(18,4)`, unit cost `numeric(19,4)`, move type, source document (`source_type`, `source_id`), lot or serial, posted flag. Idempotency key unique per source line. |
 | `stock_quants` | `CHECK (quantity >= 0)`. Updated `FOR UPDATE` in the same transaction as the move. `reserved_quantity <= quantity`. |
 | `stock_reservations` | Against a project or work order source. Released when issued or cancelled. |
 | `serial_numbers` | Status: in stock, issued, installed, under warranty, in repair, scrapped. Linked to `installed_equipment`. |
@@ -2103,6 +2103,21 @@ erDiagram
 | `product_specifications` | `product_id`, `position`, `label_en`, `label_ar`, `text_value`, `number_value numeric(18,6)`, `yes_no_value`, `number_unit`, `version` | A label in either language and exactly one value; a unit only with a number; each position once. Deleted with the product |
 
 A product out of use is `inactive`, as other records are, in place of the soft delete first planned.
+
+**Warehouses and stock as built (P6-02, D-162; migration `539e564a8e0e`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `warehouses` | `code`, `name_en`, `name_ar`, `branch_id`, `address`, `status`, `version` | Code unique in the organization; a name in either language; the branch is the organization's |
+| `storage_locations` | `warehouse_id`, `code`, `name_en`, `name_ar`, `status`, `version` | Code unique in the warehouse. Deleted with the warehouse, which is refused once stock went through |
+| `lots` | `product_id`, `number`, `expires_on` | Number unique for the product |
+| `serial_numbers` | `product_id`, `number`, `status` (`in_stock`, `issued`; Phase 8 adds the others) | Number unique for the product |
+| `stock_operations` | `number`, `kind` (`receipt`, `issue`, `transfer`, `return`), `warehouse_id`, `to_warehouse_id`, `note` | **Append-only,** by trigger. Only a transfer has a second warehouse |
+| `stock_moves` | `operation_id`, `position`, `kind`, `product_id`, `lot_id`, `serial_id`, `quantity numeric(18,4)`, `from_location_id`, `to_location_id`, `returned_move_id`, `unit_cost numeric(19,4)`, `value numeric(19,4)`, `currency_code` | **Append-only,** by trigger. The ends fit the kind, and differ; a quantity above zero, and one for a serial number; only a return names an issue's move |
+| `stock_quants` | `product_id`, `location_id`, `lot_id`, `serial_id`, `quantity` | One row for a place (`uq_stock_quants_place`); never below zero; a serial number in one bin at most |
+| `product_costs` | `product_id`, `quantity`, `value`, `average_cost`, `currency_code` | One row for a product; neither total below zero; no value without stock |
+
+`stock_quants` and `product_costs` are the running totals of the moves. An operation is recorded whole or not at all, so there is no `posted` flag, and the `Idempotency-Key` is the request's (API_CONVENTIONS §9). `source_type` and `source_id` come with the first source, and `reserved_quantity` with reservations (P6-03).
 
 ## 21. Maintenance and Field Service (Phase 8)
 

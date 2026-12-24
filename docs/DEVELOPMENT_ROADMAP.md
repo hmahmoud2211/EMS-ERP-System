@@ -213,7 +213,7 @@ Built at the same time as Phase 5, by somebody else (D-160). Its number stays 7a
 | # | Priority | Item |
 |---|---|---|
 | P6-01 | Must | The product catalogue, API: products, spare parts, consumables, and services, with their number, category, manufacturer, brand, model and part numbers, barcode, unit, tracking (none, by lot, or by serial number), and typed specifications; the category tree, manufacturers, and units that an organization sets up; datasheets from the library; search. **Done** (2026-12-24) |
-| P6-02 | Must | Warehouses and stock, API: warehouses of a branch with their bins, the immutable ledger of moves, what is on hand in each bin, by lot and serial number, receipts, issues, transfers, and returns. Never below zero, also when two people move the same stock at once. |
+| P6-02 | Must | Warehouses and stock, API: warehouses of a branch with their bins, the immutable ledger of moves, what is on hand in each bin, by lot and serial number, receipts, issues, transfers, and returns. Never below zero, also when two people move the same stock at once. **Done** (2026-12-24) |
 | P6-03 | Must | Reservations, counts, and adjustments, API: stock kept for a source document, counts with their differences, damaged stock, adjustments approved by somebody else (SoD-08), the audited exception to negative stock, and reorder points. |
 | P6-04 | Must | Catalogue screens: products, their page and form, the set-up of categories, manufacturers, and units, and the barcode scanner with the camera. With them, the seed's products. |
 | P6-05 | Must | Stock screens: on hand by warehouse and bin, the ledger, receipts, issues, transfers, reservations, counts with drafts kept offline, adjustments, and the trace of a serial number. With them, the seed's stock. |
@@ -240,7 +240,7 @@ Built at the same time as Phase 5, by somebody else (D-160). Its number stays 7a
 - [ ] The module definition of done (§2) holds for both modules.
 - [ ] The owner has signed off.
 
-**Needs the owner's answer:** the valuation method (Q-002; the proposed default is the weighted average) before P6-02 records costs in a way that depends on it, and the approval thresholds and match tolerances, which are configured and never invented.
+**Needs the owner's answer:** the approval thresholds and match tolerances, which are configured and never invented. The valuation method is answered: the weighted average (Q-002, 2026-12-24).
 
 **Not in this phase:** posting to the ledger (the providers come with Phase 7; the documents are kept for it), supplier payments (Phase 7), requests from maintenance tickets and issues for work orders (Phase 8), and the supplier portal (Phase 9).
 

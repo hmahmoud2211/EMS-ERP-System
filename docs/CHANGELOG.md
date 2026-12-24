@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: warehouses and stock
+
+The second item of Phase 6 (P6-02, D-162), in the API. The `inventory` module is off by default until Phase 6 is signed off, and the stock screens come with P6-05.
+
+- **Warehouses** of a branch, with their bins. Neither goes out of use while something is in it.
+- **Receipts, issues, transfers, and returns,** each recorded whole or not at all, numbered, and never changed afterwards. Stock never goes below zero, also when two people move it at the same moment.
+- **What is on hand** in each bin, by lot and by serial number, and the ledger of every move, which is also the history of a serial number.
+- **What stock costs** is the weighted average, as the owner chose (Q-002): one for each product in the whole organization. Only whoever may see costs sees them, or states one on a receipt.
+- **Changed:** a product that has moved keeps its unit and its tracking.
+
 ## 2026-12-24: the product catalogue
 
 The first item of Phase 6 (P6-01, D-161), in the API. The `inventory` module is off by default until Phase 6 is signed off, and its screens come with P6-04.

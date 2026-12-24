@@ -85,7 +85,7 @@ The ERP must serve:
 | Id | Question | Proposed default | Phase |
 |---|---|---|---|
 | Q-001 | How is project revenue recognized: on billing, or by percentage of completion? | Billing-based (ACCOUNTING_RULES §12) | 7 |
-| Q-002 | Which inventory valuation method: weighted average or FIFO? | Weighted average | 6 |
+| Q-002 | Which inventory valuation method: weighted average or FIFO? | **Answered by the owner on 2026-12-24: weighted average** (D-162). The accountant validates it before Phase 7 posts it | 6 |
 | Q-003 | Will EMS provide its chart of accounts, or approve a proposed template? Who maps the control accounts? | EMS's accountant provides it | 2 |
 | Q-004 | Who supplies and validates the Egyptian income-tax and social-insurance rules, and how are they reviewed? | Specialist-validated, effective-dated rule versions | 7 |
 | Q-005 | E-invoicing and e-receipt scope: which legal entities are registered, credentials, timeline? | Adapter built but off (`finance.e_invoicing`) | 7 |

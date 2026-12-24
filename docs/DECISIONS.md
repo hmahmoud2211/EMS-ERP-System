@@ -2932,6 +2932,36 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the screens and the scanner (P6-04), what is in stock (P6-02), reorder points (P6-03), prices, which are a supplier's (P6-06), and pictures of products. What a product may still change once it has stock, such as its unit and its tracking, is decided with the stock in P6-02.
 
+### D-162 · 2026-12-24 · Accepted — Warehouses, stock, and what it cost (P6-02)
+
+**Context.** The owner chose the **weighted average** as the valuation method (Q-002, 2026-12-24). The accountant still validates it before Phase 7 posts it (ACCOUNTING_RULES §12). D-023 had settled an immutable ledger of moves with running totals beside it.
+
+**Warehouses**
+
+- A warehouse belongs to one branch, for good, and its bins to it. Otherwise the history that a branch sees would change with it. A new warehouse gets a first bin, `MAIN`, so a small one needs no thought about bins.
+- **A branch's grant reaches the branch's warehouses,** their stock, and the operations from or to them. An organization-wide grant reaches all of them. A department's, or one's own, reaches none: the department manager and the maintenance engineer read the catalogue, and their requests come with later items.
+- Neither a warehouse nor a bin goes out of use while something is in it, and a branch stays active while one of its warehouses is.
+
+**Moving stock**
+
+- An **operation** is a receipt, an issue, a transfer, or a return, with its moves and one number (`STK-2026-00001`). It is recorded whole or not at all, and needs an `Idempotency-Key`. PostgreSQL refuses to change or delete an operation or a move. A mistake is put right by another operation.
+- **One service writes stock** (`services/ledger.py`): the move, what is in the bin, and the cost, in one transaction. Each operation locks the products' cost rows first, in one order, so two moves of one product run one after the other, and two operations never wait for each other. The database also refuses a quantity below zero, and an item with a serial number in two bins.
+- **A serial number is received once.** After an issue it comes back by a return, never by a second receipt. A lot keeps its expiry date.
+- **A return names the issue's move,** and no more comes back than went out. It may come back to another warehouse.
+- **A transfer is one step,** by somebody whose grant reaches both warehouses. Stock on its way isn't followed.
+- An expired lot can still be issued, and its date shows. Refusing it would be a rule for the owner to give.
+- **Once a product has moved,** its unit and its tracking never change, and it can't become a service: the ledger counts by them. This is what D-161 left open. A product out of use receives nothing new, and what is left of it can go out.
+
+**Costs**
+
+- One average for a product **in the whole organization**, in its base currency. A receipt moves it. An issue and a transfer don't.
+- **A move's value is rounded to the currency's minor units,** as it will be posted, and the value in stock is exactly what came in less what went out. An issue takes its share of that value, and the last one takes all that is left, so no value stays behind without stock.
+- **A return comes back at what it was issued for,** not at today's average. Once all of an issue came back, so did all of its value.
+- **A cost is never guessed.** A receipt that states none comes in at the average, and the first receipt of a product must state one (`409 inventory.cost_unknown`). Zero is a cost, for what was free.
+- **Costs need `inventory.valuation.view`:** without it they are left out of every response, and a receipt can't state one (`403`). So a warehouse keeper can receive what already has an average, and the warehouse manager enters the first receipt of a new product. The audit trail records costs as redacted.
+
+**Not in this item:** where an issue goes to. `source_type` and `source_id` come with the first source: reservations (P6-03), purchase receipts (P6-10), and projects (P6-15). Until then, an operation has a note. Reservations, counts, adjustments, damaged stock, and the approved exception to negative stock are P6-03, the screens are P6-05, and posting to the ledger of accounts is Phase 7.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
