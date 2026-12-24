@@ -3006,6 +3006,35 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 - A rule for a product in a warehouse: a minimum, a reorder point at or above it, and how much to order. `/reorder-rules/due` lists what to order: the available quantity is at the point, or below. What is already ordered isn't counted until purchase orders exist (P6-09).
 
+### D-164 · 2026-12-24 · Accepted — The catalogue's screens, and reading barcodes (P6-04)
+
+**Context.** The catalogue has had its API since P6-01 (D-161). Whoever stands in a warehouse has the product in their hand and not its number, so the app must find it by its barcode.
+
+**The camera**
+
+- **New dependency: `expo-camera`,** Expo's own package, which ARCHITECTURE §5 already named. It reads the codes on the device: nothing is sent anywhere, and no picture is taken or kept. Its microphone permission is switched off, as nothing records sound. Expo Go includes it; **a development build must be made again.**
+- **Opening a scanner is asking for the camera,** so the system's question comes at once, the first time only. Once it was refused, the screen says why it is needed and offers to allow it, or opens the settings when the system no longer asks.
+- **The barcode can always be typed,** also without a camera or its permission.
+- It reads EAN-13, EAN-8, UPC-A, UPC-E, ITF-14, Code 128, Code 39, Code 93, QR, and Data Matrix. What can't be a product's barcode (1 to 200 printable characters, as in the API) is said to be unreadable, and isn't sent.
+- `BarcodeCamera` is shared, since goods receipts (P6-13) scan too. Within a form it opens in `AppModal`, built now, so that what was entered stays.
+
+**Finding a product**
+
+- The product found opens over the scanner, which is ready for the next one on the way back. The camera is off while another screen is on top.
+- A barcode that no product has is said to be missing. Whoever manages the catalogue is offered a new product with it filled in.
+
+**The catalogue**
+
+- **A category in the filter covers the categories under it.** The app sends the ids of the whole branch, and the API takes at most 50 values in a filter. No organization is near that with the usual twelve categories; one with a branch of more than 50 needs a filter in the API that knows the tree.
+- The lists of categories, manufacturers, and units show only to whoever has `inventory.products.manage`. Everyone else sees them on the products.
+- A unit's decimal places can be chosen only when it is made (D-161).
+- Specifications are edited one at a time, up to 50, and saved with the product.
+- Products are read online only. Drafts of counts are the only offline work planned for this module (P6-05).
+
+**The seed** adds nine synthetic products of every kind and tracking, with two manufacturers and two categories. Their barcodes start with 2, the range GS1 leaves to each shop, so they are no real product's.
+
+**Not in this item:** what is in stock (P6-05), and pictures of products.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

@@ -86,6 +86,7 @@ Mobile (needs Node.js 24; run from `mobile/`):
   - `expo-haptics` is a mock: `expect(Haptics.selectionAsync).toHaveBeenCalled()`.
   - How the device draws glass is tested in `src/components/tests/glass.test.tsx`, with the platform, its version, and the user's setting for transparency. That text on it can be read is tested in `src/theme/tests/contrast.test.ts`.
   - Expo Go for the SDK has every native package of the redesign. A development build must be made again after pulling it.
+- The barcode camera (P6-04): `jest.setup.ts` replaces `expo-camera` with `@tests/utils/fakeCamera`. `setCamera(NOT_ASKED, REFUSED)` says what the device allows and what the user answers, `scan(code)` holds a barcode in front of it, and `camera()` is `null` while it is off. The simulator has no camera and shows an empty frame, so reading a real barcode is checked on a phone, in Expo Go or a development build made after P6-04.
 - That both platforms still build, without a device: `cd mobile && npx expo export --platform all --output-dir <a temporary folder>`.
 - A navigator's screen options: replace `Stack` in a `jest.mock('expo-router', …)` and read `jest.mocked(Stack).mock.lastCall?.[0].screenOptions` (`src/navigation/tests/statusBar.test.tsx`).
 - Phase gates: the evidence for each criterion, the walk-through on the simulator, and the screenshots are kept in `docs/gates/` ([Phase 1](gates/PHASE_1_GATE.md), [Phase 2](gates/PHASE_2_GATE.md), [Phase 3](gates/PHASE_3_GATE.md)). The Phase 1 walk-through was driven by temporary code until end-to-end tests run in CI (D-086).

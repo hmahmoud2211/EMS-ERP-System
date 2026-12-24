@@ -363,6 +363,25 @@ An accepted quotation and a won tender offer "Make a contract" on their pages, w
 
 **Phase 4 so far:** 64 new route files, for 320 in all.
 
+### Inventory (`inventory`, P6-04, D-164)
+
+The catalogue is the whole organization's (D-161). Changing it takes `inventory.products.manage` for the organization.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| The module's home: products, the scanner, and the catalogue's lists | `/inventory` | L | `inventory.view` |
+| Products, by kind and by category with those under it, searched by anything written on them | `/inventory/products` | L | `inventory.view` |
+| A product: what is written on it, its unit and tracking, its specifications, its documents, and what may be done with it | `/inventory/products/[productId]` | D | `inventory.view` |
+| New product (`?barcode=` from the scanner), and an existing one, with its specifications and the scanner for its barcode | `/inventory/products/new`, `/[productId]/edit` | F | `inventory.products.manage` |
+| **The barcode scanner**: the camera, or the barcode typed; the product found opens, and one that is missing can be added | `/inventory/scan` | S | `inventory.view` |
+| Categories, as an outline, and one of them | `/inventory/categories`, `/new`, `/[categoryId]` | L, F | `inventory.products.manage` |
+| Manufacturers, and one of them | `/inventory/manufacturers`, `/new`, `/[manufacturerId]` | L, F | `inventory.products.manage` |
+| Units of measure, and one of them | `/inventory/units`, `/new`, `/[unitId]` | L, F | `inventory.products.manage` |
+
+The scanner is a quick action too, and the search opens products.
+
+**Phase 6 so far:** 15 new route files.
+
 ### To Come
 
 The "Generic reuse" column lists the parts each module gets from shared screens (G): requests, approvals, documents, and dynamic forms.
@@ -372,7 +391,7 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
 | 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
 | 6 | `procurement` | Purchase requests (L, D, F), RFQs, **supplier quotation comparison** (S), purchase orders, **goods receipt** (S, barcode scan), quality inspection, supplier invoices and match exceptions, suppliers, price lists | Approval (G) | — |
-| 6 | `inventory` | Products (L, D, F), **barcode scanner** (S), stock by location, movement ledger, transfers, adjustments, **inventory count** (S), reservations, warehouses and bins, serial trace | Approval (G) | Count drafts |
+| 6 | `inventory` | Stock by location, movement ledger, transfers, adjustments, **inventory count** (S), reservations, warehouses and bins, serial trace | Approval (G) | Count drafts |
 | 7 | `finance` | Customer invoices, supplier invoices, payments (prepare and authorize), bank accounts, **bank reconciliation** (S, see §6), expense claims (self and review), budgets, financial reports viewer, fixed assets | Approval (G) | — |
 | 7 | `payroll` | Payroll runs (L, D), **run review** (S), my payslips with screenshot protection, compensation (restricted), loans and advances, payroll rules admin | Approval (G) | **Never** (restricted data) |
 | 8 | `maintenance` | Tickets (L, D, F), **work order execution** (S: checklist, parts, hours, photos), **signature capture** (S), service report, installed equipment, service contracts and SLAs, preventive plans | Approval, documents | Work orders, checklists, photos, signatures |

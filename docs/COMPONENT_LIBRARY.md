@@ -482,7 +482,7 @@ The checks that schemas share are in `@/validation`, each given `t`:
 |---|---|
 | `fields` | Texts, emails, phones, codes, names, whole numbers, and `orNull` for a body |
 | `choices` | `requiredChoice` and `requiredOneOf`, for a picker that starts empty; `requireOrder`, for days that follow one another |
-| `codes` | `countryField` and `currencyField`, by their shape; the API knows which exist |
+| `codes` | `countryField` and `currencyField`, by their shape; the API knows which exist. `websiteField`. `barcodeField` for a form, and `isBarcode` for what a scanner read (P6-04) |
 | `uploads` | `uploadedFiles`: the form waits for files on their way |
 
 Name the form's fields as the API names them (`new_password`), so its field errors land on them.
@@ -828,6 +828,26 @@ With `scroll`, it also brings a part of the screen into view when one asks throu
 | `title` | `string` | Translated; read out as a heading |
 | `children` | `ReactNode` | |
 
+### AppModal
+
+**Purpose:** a full screen for one focused task inside another, such as reading a barcode into a form (P6-04). What was entered below it stays. Close, the back button, or the screen reader's escape gesture leaves it. Its children are mounted only while it is open. A standard create or edit flow pushes a screen instead.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `visible`, `onClose` | `boolean`, `() => void` | |
+| `title` | `string` | Translated; read out as a heading |
+| `children` | `ReactNode` | |
+
+### BarcodeCamera
+
+**Purpose:** the camera that reads barcodes and QR codes, with its light (P6-04, D-164). It asks for the camera as it opens, and says what to do when that was refused or the camera doesn't work. No picture is taken or kept. Beside it, always offer to type the barcode.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `onScanned` | `(code: string) => void` | Only what can be a product's barcode. The camera goes on reading while it is shown, so show something else once a code has come |
+
+`useBarcodeCamera(onScanned)` (`@/hooks/useBarcodeCamera`) holds its permission, light, and state.
+
 ### ChoiceSheet
 
 **Purpose:** a short list of ways to go on, such as where to take a file from; one tap chooses (P2-10).
@@ -1136,7 +1156,7 @@ For figures from the API only: never sample data, and never a zero for what isn'
 
 ## Not Built Yet
 
-These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `AppModal` and `FilterSheet`. Lines and pies wait too: nothing in the API needs them yet. The employee and organization selectors are `RecordPicker` with a feature's `RecordSource` (D-084).
+These parts of the SCREEN_INVENTORY §5 set wait for the first screen that needs them (D-002, D-081): `FilterSheet`. Lines and pies wait too: nothing in the API needs them yet. The employee and organization selectors are `RecordPicker` with a feature's `RecordSource` (D-084).
 
 ## Related: Permission Components
 

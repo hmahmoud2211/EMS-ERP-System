@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: the catalogue in the app
+
+The fourth item of Phase 6 (P6-04, D-164). The `inventory` module is off by default until Phase 6 is signed off.
+
+- **Products** in the app: the list by kind and category, a product's page with its specifications and documents, and its form.
+- **The barcode scanner** finds a product with the camera, or by typing the barcode, and offers to add one that is missing. It is a quick action too.
+- **The catalogue's lists:** categories, manufacturers, and units of measure.
+- **The seed** has nine synthetic products.
+- **After pulling:** `npm ci`, and make a development build again, for the camera. Expo Go has it already.
+
 ## 2026-12-24: reservations, counts, and adjustments
 
 The third item of Phase 6 (P6-03, D-163), in the API. The `inventory` module is off by default until Phase 6 is signed off, and the stock screens come with P6-05.
