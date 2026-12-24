@@ -11,7 +11,7 @@ import type { CustomerListItem } from '../api/crmApi';
 import { CREATE, customers, VIEW } from './useCrmQueries';
 import { useCrmText } from './useCrmText';
 import { useMine } from './useMine';
-import { type ListView, useViewFilter } from './useViewFilter';
+import { type ListView, useViewFilter } from '@/hooks/useViewFilter';
 
 /** The customers that the user sees (D-121): everybody's, or those of the people they cover. */
 export function useCustomersScreen() {

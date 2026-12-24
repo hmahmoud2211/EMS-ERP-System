@@ -1,9 +1,7 @@
 import { router } from 'expo-router';
-import { useMemo } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { SelectOption } from '@/components';
 import { ROUTES } from '@/config/routes';
 import {
   useContactOptions,
@@ -11,7 +9,7 @@ import {
   useOpportunitySource,
   useOwnerChoice,
 } from '@/features/crm';
-import { useCurrencyOptions } from '@/features/settings';
+import { useCurrencyChoice } from '@/features/settings';
 import type { ActionHeaders } from '@/hooks/useActionKey';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { usePermissions } from '@/permissions';
@@ -74,8 +72,7 @@ export function useQuotationFormScreen() {
     name: ['customer_id', 'contact_id', 'discount'],
   });
   const opportunities = useOpportunitySource(customer);
-  const currencies = useCurrencyOptions(screen.allowed);
-  const chosenCurrency = record?.revision.currency_code;
+  const currencies = useCurrencyChoice(screen.allowed, record?.revision.currency_code);
   return {
     screen,
     fields: {
@@ -93,11 +90,7 @@ export function useQuotationFormScreen() {
       // Whoever sees no pipeline links none: the API would not show it to them.
       opportunities: customer && can('crm.view') ? opportunities : null,
       opportunityLabel: record?.opportunity?.title ?? null,
-      currencies: useMemo((): SelectOption[] => {
-        const options = currencies ?? [];
-        const kept = !chosenCurrency || options.some(({ value }) => value === chosenCurrency);
-        return kept ? options : [{ value: chosenCurrency, label: chosenCurrency }, ...options];
-      }, [currencies, chosenCurrency]),
+      currencies,
       discounts: [
         { value: 'none', label: t('sales.discounts.none') },
         { value: 'percent', label: t('sales.discounts.percent') },

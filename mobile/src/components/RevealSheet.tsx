@@ -1,7 +1,9 @@
 import { View } from 'react-native';
 
-import { BottomSheet, LtrText } from '@/components';
 import { createStyles } from '@/theme';
+
+import { BottomSheet } from './BottomSheet';
+import { LtrText } from './LtrText';
 
 export interface RevealSheetProps {
   /** Translated: which number it is. */
@@ -12,7 +14,7 @@ export interface RevealSheetProps {
   onClose: () => void;
 }
 
-/** A number the profile keeps back, in full for as long as the sheet is open. */
+/** A number that is kept back, such as a bank account's, in full for as long as the sheet is open. */
 export function RevealSheet({ title, value, onClose }: RevealSheetProps) {
   const styles = useStyles();
   return (

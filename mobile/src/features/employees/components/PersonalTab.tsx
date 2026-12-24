@@ -2,23 +2,22 @@ import { useQuery } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
-import { QueryState } from '@/components';
+import { QueryState, RevealSheet } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { usePermissions } from '@/permissions';
 
 import { bankAccountsQuery, personalQuery } from '../hooks/useProfileQueries';
-import { useReveal } from '../hooks/useReveal';
+import { useProfileReveal } from '../hooks/useProfileReveal';
 import { partLinks } from '../utils/partLinks';
 import { BankAccountsSection } from './BankAccountsSection';
 import { EmergencyContactsSection } from './EmergencyContactsSection';
 import { PersonalDetailsCard } from './PersonalDetailsCard';
-import { RevealSheet } from './RevealSheet';
 
 /** An employee's restricted details and emergency contacts (`employees.personal_details.view`). */
 function DetailsAndContacts({ employeeId }: { employeeId: string }) {
   const { t } = useTranslation();
   const { can } = usePermissions();
-  const reveal = useReveal(employeeId);
+  const reveal = useProfileReveal(employeeId);
   const query = useQuery(personalQuery(employeeId));
   if (!query.data) return <QueryState query={query} />;
   const manage = can('employees.personal_details.manage');
@@ -49,7 +48,7 @@ function DetailsAndContacts({ employeeId }: { employeeId: string }) {
 /** Where they are paid (`employees.bank_accounts.view`, which shows a number in full too). */
 function BankAccounts({ employeeId }: { employeeId: string }) {
   const { can } = usePermissions();
-  const reveal = useReveal(employeeId);
+  const reveal = useProfileReveal(employeeId);
   const query = useQuery(bankAccountsQuery(employeeId));
   if (!query.data) return <QueryState query={query} />;
   return (

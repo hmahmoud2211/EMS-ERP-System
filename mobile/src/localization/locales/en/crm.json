@@ -14,14 +14,6 @@
     "value": "Estimated value",
     "created": "Added on"
   },
-  "reach": {
-    "mobile": "Call the mobile",
-    "phone": "Call",
-    "email": "Write an email",
-    "website": "Open the website",
-    "failed": "This device has no app for that.",
-    "none": "No phone number or email yet."
-  },
   "validation": {
     "country": "Enter the two-letter country code, such as EG.",
     "value": "Enter an amount of 0 or more, with four decimals at most.",
@@ -72,22 +64,7 @@
     }
   },
   "contacts": {
-    "title": "Contacts",
-    "none": "Nobody to talk to yet.",
-    "new": "New contact",
-    "edit": "Edit contact",
-    "primary": "Primary",
-    "left": "Left",
     "nobody": "Nobody in particular",
-    "name": "Name",
-    "jobTitle": "Job title",
-    "mobile": "Mobile",
-    "phone": "Phone",
-    "email": "Email",
-    "isPrimary": "The first to talk to",
-    "primaryHelper": "It takes the place of the one before.",
-    "active": "Still there",
-    "activeHelper": "Switch it off for somebody who has left. What was said with them stays.",
     "deleteMessage": "Only a contact with no recorded activity can be deleted; otherwise mark that they left."
   },
   "ratings": {

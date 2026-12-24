@@ -35,10 +35,6 @@ export const SKILL_LEVELS = [
   'advanced',
   'expert',
 ] as const satisfies readonly Schema<'SkillLevel'>[];
-export const NUMBER_TYPES = [
-  'iban',
-  'local',
-] as const satisfies readonly Schema<'AccountNumberType'>[];
 
 /** What an upload is for (D-092): the papers of the HR record, the employee's photo, and a file of
  * employees to import. */

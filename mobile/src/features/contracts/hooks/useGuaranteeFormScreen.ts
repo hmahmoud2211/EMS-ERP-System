@@ -1,9 +1,9 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useEffect, useMemo } from 'react';
+import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import type { ActionItem, SelectOption } from '@/components';
-import { useCurrencyOptions } from '@/features/settings';
+import type { ActionItem } from '@/components';
+import { useCurrencyChoice } from '@/features/settings';
 import { useDeleteAction } from '@/hooks/useDeleteAction';
 import { useRecordAction } from '@/hooks/useRecordAction';
 import { useRecordForm } from '@/hooks/useRecordForm';
@@ -93,16 +93,11 @@ export function useGuaranteeFormScreen() {
           },
         ]
       : [];
-  const currencies = useCurrencyOptions(screen.allowed);
-  const chosen = record?.amount.currency ?? currency;
+  const currencies = useCurrencyChoice(screen.allowed, record?.amount.currency ?? currency);
   return {
     screen: { ...screen, actions: [...releasing, ...removing], readOnly: !active },
     control: form.control,
     kinds: GUARANTEE_KINDS.map((kind) => ({ value: kind, label: t(GUARANTEE_KIND_LABELS[kind]) })),
-    currencies: useMemo((): SelectOption[] => {
-      const options = currencies ?? [];
-      const kept = !chosen || options.some(({ value }) => value === chosen);
-      return kept ? options : [{ value: chosen, label: chosen }, ...options];
-    }, [currencies, chosen]),
+    currencies,
   };
 }

@@ -212,13 +212,7 @@
     "by": "By"
   },
   "lines": {
-    "title": "Lines",
-    "add": "Add a line",
-    "remove": "Remove this line",
-    "none": "Add at least one line.",
     "noProduct": "No product yet",
-    "incomplete": "Incomplete",
-    "openHint": "Opens it to change it",
     "what": "What to take",
     "onlyOf": "Only what there is of {{product}}.",
     "everything": "Show everything in stock",
@@ -235,8 +229,6 @@
     "cost": "Cost of one",
     "costHelper": "In your organization's own currency. Left empty, it comes in at its average cost.",
     "costProblem": "Enter an amount, such as 125.50, with four decimals at most.",
-    "wholeProblem": "Enter a whole number above zero.",
-    "quantityProblem": "Enter a number above zero, with at most this many decimals: {{decimals}}.",
     "manySerials": "Enter at most this many numbers: {{max}}.",
     "sameSerial": "The same serial number is there twice.",
     "labelProblem": "Use letters, digits, and signs of the Latin keyboard only, 100 at most."

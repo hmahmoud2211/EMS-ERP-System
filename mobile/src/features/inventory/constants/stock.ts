@@ -59,5 +59,4 @@ export const MAX_SERIALS = 200;
 export const MAX_NOTE = 500;
 
 /** A quantity and a cost as the API stores them. */
-export const QUANTITY = { whole: 9, decimals: 4 };
 export const COST = { whole: 12, decimals: 4 };

@@ -1,15 +1,16 @@
 import { ROUTES } from '@/config/routes';
+import { useSetUpForm } from '@/hooks/useSetUpForm';
 
 import { manufacturersApi } from '../api/catalogueApi';
 import { createManufacturerSchema } from '../schemas/setUpSchemas';
 import { EMPTY_MANUFACTURER, toManufacturerBody, toManufacturerValues } from '../utils/setUpValues';
-import { manufacturers, products } from './useCatalogueQueries';
-import { useSetUpForm } from './useSetUpForm';
+import { MANAGE, manufacturers, products } from './useCatalogueQueries';
 
 /** A new manufacturer, or one's names, country, website, and status. */
 export function useManufacturerFormScreen() {
   return useSetUpForm({
     param: 'manufacturerId',
+    permission: MANAGE,
     api: manufacturersApi,
     list: ROUTES.manufacturers,
     useRecord: manufacturers.useOne,

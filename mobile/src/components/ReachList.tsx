@@ -1,9 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
-import { ListGroup, ListItem } from '@/components';
+import { type Reachable, useReach } from '@/hooks/useReach';
 import { isolateLtr } from '@/localization';
 
-import { type Reachable, useReach } from '../hooks/useReach';
+import { ListGroup } from './ListGroup';
+import { ListItem } from './ListItem';
 
 export interface ReachListProps {
   /** Whose numbers and addresses; without any, nothing shows. */
@@ -12,7 +13,7 @@ export interface ReachListProps {
   title?: string;
 }
 
-/** The numbers and addresses of a customer, a lead, or a contact: a tap calls or writes. */
+/** The numbers and addresses of a customer, a supplier, a lead, or a contact: a tap calls or writes. */
 export function ReachList({ who, title }: ReachListProps) {
   const { t } = useTranslation();
   return (

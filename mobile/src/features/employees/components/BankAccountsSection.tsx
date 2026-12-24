@@ -38,15 +38,15 @@ export function BankAccountsSection({
             )
           }
           rows={[
-            { label: t('employees.bank.holder'), value: account.holder_name },
+            { label: t('bank.holder'), value: account.holder_name },
             {
-              label: t(`employees.numberTypes.${account.number_type}`),
+              label: t(`bank.numberTypes.${account.number_type}`),
               value: account.number_ending
-                ? t('employees.bank.ending', { ending: isolateLtr(account.number_ending) })
-                : t('employees.bank.hidden'),
+                ? t('bank.ending', { ending: isolateLtr(account.number_ending) })
+                : t('bank.hidden'),
             },
-            { label: t('employees.bank.swift'), value: account.swift_code, ltr: true },
-            { label: t('employees.bank.currency'), value: account.currency_code, ltr: true },
+            { label: t('bank.swift'), value: account.swift_code, ltr: true },
+            { label: t('bank.currency'), value: account.currency_code, ltr: true },
           ]}
           edit={
             onEdit && {
@@ -57,7 +57,7 @@ export function BankAccountsSection({
         >
           {onReveal && (
             <AppButton
-              label={t('employees.reveal.number')}
+              label={t('reveal.number')}
               icon="eye-outline"
               onPress={() => onReveal(account.id)}
               variant="secondary"

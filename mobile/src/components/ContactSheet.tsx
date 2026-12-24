@@ -1,17 +1,21 @@
 import { useTranslation } from 'react-i18next';
 import { ScrollView } from 'react-native';
 
-import { AppText, BottomSheet, ListGroup, ListItem } from '@/components';
 import { createStyles } from '@/theme';
 
-import type { ContactRead } from '../api/crmApi';
+import type { Contact } from '@/validation/contacts';
+
+import { AppText } from './AppText';
+import { BottomSheet } from './BottomSheet';
+import { ListGroup } from './ListGroup';
+import { ListItem } from './ListItem';
 import { ReachList } from './ReachList';
 
 export interface ContactSheetProps {
   /** Who was tapped; null keeps the sheet closed. */
-  contact: ContactRead | null;
+  contact: Contact | null;
   onClose: () => void;
-  /** Opens the entry's form, for whoever may change the customer. */
+  /** Opens the entry's form, for whoever may change it. */
   onEdit?: (contactId: string) => void;
 }
 
@@ -25,11 +29,11 @@ export function ContactSheet({ contact, onClose, onEdit }: ContactSheetProps) {
       <ScrollView contentContainerStyle={styles.body}>
         {contact?.job_title ? <AppText tone="secondary">{contact.job_title}</AppText> : null}
         {contact && <ReachList who={contact} />}
-        {silent && <AppText tone="secondary">{t('crm.reach.none')}</AppText>}
+        {silent && <AppText tone="secondary">{t('reach.none')}</AppText>}
         {contact && onEdit && (
           <ListGroup>
             <ListItem
-              title={t('crm.contacts.edit')}
+              title={t('contacts.edit')}
               icon="pencil-outline"
               onPress={() => onEdit(contact.id)}
             />

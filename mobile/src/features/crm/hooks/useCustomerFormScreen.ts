@@ -17,7 +17,7 @@ import {
 import { CREATE, customers, UPDATE } from './useCrmQueries';
 import { useCrmText } from './useCrmText';
 import { useOwnerChoice } from './useOwnerChoice';
-import { useSameName } from './useSameName';
+import { useSameCustomer } from './useSameCustomer';
 import { useEntrySource } from './useSetUpQueries';
 
 const FIELDS = Object.keys(EMPTY_CUSTOMER) as (keyof CustomerValues)[];
@@ -32,7 +32,7 @@ function afterSave(customer: CustomerRead, created: boolean) {
 export function useCustomerFormScreen() {
   const { t } = useTranslation();
   const text = useCrmText();
-  const keep = useSameName();
+  const keep = useSameCustomer();
   const form = useRecordForm({
     param: 'customerId',
     permissions: { create: CREATE, update: UPDATE },

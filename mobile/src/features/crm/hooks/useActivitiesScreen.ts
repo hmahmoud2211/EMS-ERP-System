@@ -15,7 +15,7 @@ import { useActivityText } from './useActivityText';
 import { activities, PLAN, VIEW } from './useCrmQueries';
 import { useCrmText } from './useCrmText';
 import { useMine } from './useMine';
-import { useViewFilter } from './useViewFilter';
+import { useViewFilter } from '@/hooks/useViewFilter';
 
 // What is ahead starts with what is due first, and what was done with the latest.
 const ORDER = { planned: 'scheduled_at', done: '-scheduled_at' } as const;

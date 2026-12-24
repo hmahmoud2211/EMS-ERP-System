@@ -14,7 +14,7 @@ import { createQualifySchema, type QualifyValues } from '../schemas/pipelineSche
 import { CREATE, leads, PIPELINE_KEYS } from './useCrmQueries';
 import { useCustomerSource } from './useCrmSources';
 import { useCrmText } from './useCrmText';
-import { useSameName } from './useSameName';
+import { useSameCustomer } from './useSameCustomer';
 import { useStageChoices } from './useStageChoices';
 
 const FIELDS = ['customer_id', 'title', 'stage_id', 'expected_close_on'] as const;
@@ -24,7 +24,7 @@ export function useQualifyLeadScreen() {
   const { t } = useTranslation();
   const toast = useToast();
   const text = useCrmText();
-  const keep = useSameName();
+  const keep = useSameCustomer();
   const { can } = usePermissions();
   const { leadId = '' } = useLocalSearchParams<{ leadId: string }>();
   const allowed = can(CREATE);

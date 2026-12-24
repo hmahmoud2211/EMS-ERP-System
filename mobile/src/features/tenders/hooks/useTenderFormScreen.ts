@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
-import { useCallback, useMemo } from 'react';
+import { useCallback } from 'react';
 import { useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 
-import type { SelectOption } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useReminderOptions } from '@/features/calendar';
 import { useCustomerSource, useOpportunitySource, useOwnerChoice } from '@/features/crm';
-import { useCurrencyOptions } from '@/features/settings';
+import { useCurrencyChoice } from '@/features/settings';
 import type { ActionHeaders } from '@/hooks/useActionKey';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { useTimeZone } from '@/localization';
@@ -66,8 +65,7 @@ export function useTenderFormScreen() {
   const { control } = form;
   const customer = useWatch({ control, name: 'customer_id' });
   const opportunities = useOpportunitySource(customer);
-  const currencies = useCurrencyOptions(screen.allowed);
-  const chosenCurrency = record?.currency_code;
+  const currencies = useCurrencyChoice(screen.allowed, record?.currency_code);
   return {
     screen,
     fields: {
@@ -81,11 +79,7 @@ export function useTenderFormScreen() {
       // Whoever sees no pipeline links none: the API would not show it to them.
       opportunities: customer && can('crm.view') ? opportunities : null,
       opportunityLabel: record?.opportunity?.title ?? null,
-      currencies: useMemo((): SelectOption[] => {
-        const options = currencies ?? [];
-        const kept = !chosenCurrency || options.some(({ value }) => value === chosenCurrency);
-        return kept ? options : [{ value: chosenCurrency, label: chosenCurrency }, ...options];
-      }, [currencies, chosenCurrency]),
+      currencies,
       reminders: useReminderOptions(null),
       owner: useOwnerChoice(editing ? UPDATE : CREATE, record?.owner),
     },

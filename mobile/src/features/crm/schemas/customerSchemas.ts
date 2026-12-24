@@ -2,13 +2,7 @@ import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
 import { websiteField } from '@/validation/codes';
-import {
-  emailField,
-  optionalText,
-  phoneField,
-  requiredText,
-  requireOneName,
-} from '@/validation/fields';
+import { emailField, optionalText, phoneField, requireOneName } from '@/validation/fields';
 
 const COUNTRY = /^[A-Za-z]{2}$/;
 
@@ -40,20 +34,6 @@ export function createCustomerSchema(t: TFunction) {
     .superRefine(requireOneName(t, 'name_en', 'name_ar'));
 }
 export type CustomerValues = z.infer<ReturnType<typeof createCustomerSchema>>;
-
-/** `ContactCreate` and `ContactUpdate`. */
-export function createContactSchema(t: TFunction) {
-  return z.object({
-    name: requiredText(t, 200),
-    job_title: optionalText(t, 100),
-    mobile: phoneField(t),
-    phone: phoneField(t),
-    email: emailField(t, { required: false }),
-    is_primary: z.boolean(),
-    active: z.boolean(),
-  });
-}
-export type ContactValues = z.infer<ReturnType<typeof createContactSchema>>;
 
 /** `RatingCreate`. */
 export function createRatingSchema(t: TFunction) {

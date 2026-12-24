@@ -1,11 +1,10 @@
 import { useTranslation } from 'react-i18next';
 
-import { AppCard, AppText, DetailRow } from '@/components';
+import { AppCard, AppText, DetailRow, ReachList } from '@/components';
 import { joinDetails } from '@/localization';
 
 import type { CustomerRead } from '../api/crmApi';
 import { useCrmText } from '../hooks/useCrmText';
-import { ReachList } from './ReachList';
 import { SatisfactionCard } from './SatisfactionCard';
 
 /** A customer's details: how to reach it, what goes on its papers, and how satisfied it is. */

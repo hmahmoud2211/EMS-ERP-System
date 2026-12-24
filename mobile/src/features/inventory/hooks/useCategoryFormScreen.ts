@@ -1,11 +1,11 @@
 import { ROUTES } from '@/config/routes';
 import { useLocalizedName } from '@/localization';
+import { useSetUpForm } from '@/hooks/useSetUpForm';
 
 import { categoriesApi } from '../api/catalogueApi';
 import { createCategorySchema } from '../schemas/setUpSchemas';
 import { EMPTY_CATEGORY, toCategoryBody, toCategoryValues } from '../utils/setUpValues';
-import { categories, products, useCatalogueSources } from './useCatalogueQueries';
-import { useSetUpForm } from './useSetUpForm';
+import { categories, MANAGE, products, useCatalogueSources } from './useCatalogueQueries';
 
 /** A new category, or one's names, its place in the tree, and its status. */
 export function useCategoryFormScreen() {
@@ -13,6 +13,7 @@ export function useCategoryFormScreen() {
   const sources = useCatalogueSources();
   const { record, ...form } = useSetUpForm({
     param: 'categoryId',
+    permission: MANAGE,
     api: categoriesApi,
     list: ROUTES.productCategories,
     useRecord: categories.useOne,

@@ -116,10 +116,6 @@
     "advanced": "Advanced",
     "expert": "Expert"
   },
-  "numberTypes": {
-    "iban": "IBAN",
-    "local": "Local account number"
-  },
   "parts": {
     "papers": "Papers",
     "papersHelper": "Photos or PDF files, up to {{max}}.",
@@ -170,11 +166,7 @@
     "nationalityHelper": "The two-letter country code, such as EG."
   },
   "reveal": {
-    "nationalId": "Show the national ID",
-    "number": "Show the account number",
-    "title": "Show it in full?",
-    "message": "Each time it is shown is recorded in the audit trail.",
-    "confirm": "Show"
+    "nationalId": "Show the national ID"
   },
   "contacts": {
     "title": "Emergency contacts",
@@ -197,19 +189,6 @@
     "edit": "Edit bank account",
     "editOf": "Edit bank account: {{name}}",
     "empty": "No bank accounts recorded",
-    "bank": "Bank",
-    "holder": "Account holder",
-    "holderHelper": "The name as the bank has it.",
-    "numberType": "Kind of number",
-    "number": "Account number",
-    "numberHelper": "It is stored encrypted and can't be changed later: another number is another account.",
-    "numberInvalid": "Enter 5 to 34 digits and letters.",
-    "ending": "Ends in {{ending}}",
-    "hidden": "Recorded",
-    "swift": "SWIFT code",
-    "swiftInvalid": "Enter the bank's 8 or 11 characters, such as NBEGEGCX.",
-    "currency": "Currency",
-    "currencyHelper": "The three-letter code, such as EGP.",
     "primary": "Primary",
     "makePrimary": "Make primary",
     "primaryTitle": "Pay to this account?",

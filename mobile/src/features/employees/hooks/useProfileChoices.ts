@@ -6,7 +6,6 @@ import type { SelectOption } from '@/components';
 import {
   GENDERS,
   MARITAL_STATUSES,
-  NUMBER_TYPES,
   QUALIFICATION_LEVELS,
   RELATIONSHIPS,
   SKILL_KINDS,
@@ -41,7 +40,6 @@ export function useProfileChoices() {
         t(`employees.qualificationLevels.${value}`),
       ),
       skillKinds: optionsOf(SKILL_KINDS, (value) => t(`employees.skillKinds.${value}`)),
-      numberTypes: optionsOf(NUMBER_TYPES, (value) => t(`employees.numberTypes.${value}`)),
     };
   }, [t]);
 }

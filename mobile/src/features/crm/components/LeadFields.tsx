@@ -37,18 +37,18 @@ export function LeadFields({ control, ...props }: LeadFieldsProps) {
           />
         )}
         <FormTextField control={control} name="contact_name" label={t('crm.leads.fields.person')} />
-        <FormTextField control={control} name="job_title" label={t('crm.contacts.jobTitle')} />
+        <FormTextField control={control} name="job_title" label={t('contacts.jobTitle')} />
         <FormTextField
           control={control}
           name="phone"
-          label={t('crm.contacts.phone')}
+          label={t('contacts.phone')}
           keyboardType="phone-pad"
           ltr
         />
         <FormTextField
           control={control}
           name="email"
-          label={t('crm.contacts.email')}
+          label={t('contacts.email')}
           keyboardType="email-address"
           autoCapitalize="none"
           ltr

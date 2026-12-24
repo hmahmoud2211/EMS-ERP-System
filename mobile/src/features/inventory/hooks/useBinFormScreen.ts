@@ -2,11 +2,11 @@ import { useLocalSearchParams } from 'expo-router';
 
 import { ROUTES } from '@/config/routes';
 import type { ActionHeaders } from '@/hooks/useActionKey';
+import { useSetUpForm } from '@/hooks/useSetUpForm';
 
 import { binsApi } from '../api/stockApi';
 import { createBinSchema } from '../schemas/setUpSchemas';
 import { type BinBody, EMPTY_BIN, toBinBody, toBinValues } from '../utils/setUpValues';
-import { useSetUpForm } from './useSetUpForm';
 import { bins, MANAGE_WAREHOUSES } from './useStockQueries';
 
 /** A new bin of a warehouse, or one's code, names, and status. */

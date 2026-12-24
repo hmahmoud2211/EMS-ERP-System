@@ -1,7 +1,7 @@
 import { orNull } from '@/validation/fields';
 
-import type { ContactRead, CustomerRead } from '../api/crmApi';
-import type { ContactValues, CustomerValues, RatingValues } from '../schemas/customerSchemas';
+import type { CustomerRead } from '../api/crmApi';
+import type { CustomerValues, RatingValues } from '../schemas/customerSchemas';
 
 export const EMPTY_CUSTOMER: CustomerValues = {
   kind: 'company',
@@ -62,38 +62,6 @@ export type CustomerBody = ReturnType<typeof toCustomerBody>;
 export function inChargeOf({ owner_user_id: owner }: { owner_user_id: string | null }) {
   return owner === null ? {} : { owner_user_id: owner };
 }
-
-export const EMPTY_CONTACT: ContactValues = {
-  name: '',
-  job_title: '',
-  mobile: '',
-  phone: '',
-  email: '',
-  is_primary: false,
-  active: true,
-};
-
-export const toContactValues = (contact: ContactRead): ContactValues => ({
-  name: contact.name,
-  job_title: contact.job_title ?? '',
-  mobile: contact.mobile ?? '',
-  phone: contact.phone ?? '',
-  email: contact.email ?? '',
-  is_primary: contact.is_primary,
-  active: contact.active,
-});
-
-export const toContactBody = (values: ContactValues) => ({
-  name: values.name,
-  job_title: orNull(values.job_title),
-  mobile: orNull(values.mobile),
-  phone: orNull(values.phone),
-  email: orNull(values.email),
-  // Somebody who has left isn't the one to talk to.
-  is_primary: values.is_primary && values.active,
-  active: values.active,
-});
-export type ContactBody = ReturnType<typeof toContactBody>;
 
 /** The form has checked that the score and the day are there. */
 export const toRatingBody = (values: RatingValues) => ({

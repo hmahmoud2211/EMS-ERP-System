@@ -2,14 +2,14 @@ import { useTranslation } from 'react-i18next';
 
 import type { ActionItem } from '@/components';
 import { useRecordAction } from '@/hooks/useRecordAction';
+import {
+  createBankDetailsSchema,
+  EMPTY_BANK_DETAILS,
+  toBankDetailsBody,
+} from '@/validation/bankDetails';
 
 import { type BankAccountCreate, bankAccountsApi } from '../api/profileApi';
-import { createBankAccountSchema } from '../schemas/personalSchemas';
-import {
-  EMPTY_BANK_ACCOUNT,
-  toBankAccountBody,
-  toBankAccountValues,
-} from '../utils/personalValues';
+import { toBankAccountValues } from '../utils/personalValues';
 import { useEmployeeTab } from './useEmployeeTab';
 import { usePartForm } from './usePartForm';
 import { afterProfileChange, bankAccountsQuery } from './useProfileQueries';
@@ -35,10 +35,10 @@ export function useBankAccountFormScreen() {
     },
     remove: api.remove,
     refresh,
-    schema: createBankAccountSchema,
-    empty: EMPTY_BANK_ACCOUNT,
+    schema: createBankDetailsSchema,
+    empty: EMPTY_BANK_DETAILS,
     toValues: toBankAccountValues,
-    toBody: toBankAccountBody,
+    toBody: toBankDetailsBody,
     titles: { create: 'employees.bank.new', update: 'employees.bank.edit' },
     nameOf: (account) => account.bank_name,
     deleteMessage: 'employees.bank.deleteMessage',

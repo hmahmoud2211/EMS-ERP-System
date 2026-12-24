@@ -8,7 +8,7 @@ import { usePermissions } from '@/permissions';
 
 import { CREATE, opportunities, VIEW } from './useCrmQueries';
 import { useMine } from './useMine';
-import { useViewFilter } from './useViewFilter';
+import { useViewFilter } from '@/hooks/useViewFilter';
 
 const TABS = ['board', 'list', 'calendar'] as const;
 type PipelineTab = (typeof TABS)[number];

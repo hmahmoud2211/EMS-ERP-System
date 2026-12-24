@@ -129,6 +129,10 @@
       },
       "timesheets": {
         "timesheet": "Timesheets"
+      },
+      "procurement": {
+        "purchase_request": "Purchase requests",
+        "purchase_order": "Purchase orders"
       }
     }
   },
@@ -306,7 +310,9 @@
     "country": "Use the two-letter code, such as EG.",
     "currency": "Use the three-letter code, such as EGP.",
     "website": "Enter a web address, such as https://example.com.",
-    "barcode": "Use letters, digits, and signs of the Latin keyboard only, 200 at most."
+    "barcode": "Use letters, digits, and signs of the Latin keyboard only, 200 at most.",
+    "wholeQuantity": "Enter a whole number above zero.",
+    "quantity": "Enter a number above zero, with at most this many decimals: {{decimals}}."
   },
   "home": {
     "greeting": {
@@ -584,6 +590,10 @@
     "inventory": {
       "title": "Inventory",
       "about": "Products, spare parts, and how they are set up"
+    },
+    "procurement": {
+      "title": "Purchasing",
+      "about": "Suppliers, purchase requests, and quotations"
     }
   },
   "values": {
@@ -738,5 +748,63 @@
     "settings": "Open settings",
     "brokenTitle": "The camera doesn't work",
     "brokenMessage": "Another app may be using it. Close this and try again."
+  },
+  "contacts": {
+    "title": "Contacts",
+    "none": "Nobody to talk to yet.",
+    "new": "New contact",
+    "edit": "Edit contact",
+    "primary": "Primary",
+    "left": "Left",
+    "name": "Name",
+    "jobTitle": "Job title",
+    "mobile": "Mobile",
+    "phone": "Phone",
+    "email": "Email",
+    "isPrimary": "The first to talk to",
+    "primaryHelper": "It takes the place of the one before.",
+    "active": "Still there",
+    "activeHelper": "Switch it off for somebody who has left. What names them stays."
+  },
+  "reach": {
+    "mobile": "Call the mobile",
+    "phone": "Call",
+    "email": "Write an email",
+    "website": "Open the website",
+    "failed": "This device has no app for that.",
+    "none": "No phone number or email yet."
+  },
+  "bank": {
+    "bank": "Bank",
+    "holder": "Account holder",
+    "holderHelper": "The name as the bank has it.",
+    "numberType": "Kind of number",
+    "number": "Account number",
+    "numberHelper": "It is stored encrypted and can't be changed later: another number is another account.",
+    "numberInvalid": "Enter 5 to 34 digits and letters.",
+    "ending": "Ends in {{ending}}",
+    "hidden": "Recorded",
+    "swift": "SWIFT code",
+    "swiftInvalid": "Enter the bank's 8 or 11 characters, such as NBEGEGCX.",
+    "currency": "Currency",
+    "currencyHelper": "The three-letter code, such as EGP.",
+    "numberTypes": {
+      "iban": "IBAN",
+      "local": "Local account number"
+    }
+  },
+  "reveal": {
+    "number": "Show the account number",
+    "title": "Show it in full?",
+    "message": "Each time it is shown is recorded in the audit trail.",
+    "confirm": "Show"
+  },
+  "lines": {
+    "title": "Lines",
+    "add": "Add a line",
+    "remove": "Remove this line",
+    "none": "Add at least one line.",
+    "incomplete": "Incomplete",
+    "openHint": "Opens it to change it"
   }
 }

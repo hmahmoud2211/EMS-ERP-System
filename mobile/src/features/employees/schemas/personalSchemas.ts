@@ -2,21 +2,18 @@ import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
 import { requiredOneOf } from '@/validation/choices';
-import { countryField, currencyField } from '@/validation/codes';
+import { countryField } from '@/validation/codes';
 import { emailField, optionalText, phoneField, requiredText } from '@/validation/fields';
 
 import {
   GENDERS,
   MARITAL_STATUSES,
   MAX_EMERGENCY_CONTACTS,
-  NUMBER_TYPES,
   RELATIONSHIPS,
 } from '../constants/choices';
-import { plainNumber } from '../utils/plainNumber';
+import { plainNumber } from '@/utils/plainNumber';
 
 const NATIONAL_ID = /^[A-Za-z0-9]{5,30}$/;
-const ACCOUNT = /^[A-Za-z0-9]{5,34}$/;
-const SWIFT = /^[A-Za-z]{6}[A-Za-z0-9]{2}([A-Za-z0-9]{3})?$/;
 
 /** `ContactDetailsUpdate`: what an employee may change of their own details. */
 export function createContactDetailsSchema(t: TFunction) {
@@ -66,27 +63,3 @@ export function createEmergencyContactsSchema(t: TFunction) {
   });
 }
 export type EmergencyContactsValues = z.infer<ReturnType<typeof createEmergencyContactsSchema>>;
-
-/** `BankAccountCreate` and `BankAccountUpdate`; only a new account takes its number here. */
-export function createBankAccountSchema(t: TFunction) {
-  return z
-    .object({
-      is_new: z.boolean(),
-      bank_name: requiredText(t, 200),
-      holder_name: requiredText(t, 200),
-      number_type: z.enum(NUMBER_TYPES),
-      number: z.string(),
-      swift_code: optionalText(t, 11).refine(
-        (value) => value === '' || SWIFT.test(value),
-        t('employees.bank.swiftInvalid'),
-      ),
-      currency_code: currencyField(t, { required: false }),
-    })
-    .superRefine(({ is_new, number }, context) => {
-      if (!is_new || ACCOUNT.test(plainNumber(number))) return;
-      const missing = number.trim() === '';
-      const message = t(missing ? 'validation.required' : 'employees.bank.numberInvalid');
-      context.addIssue({ code: 'custom', path: ['number'], message });
-    });
-}
-export type BankAccountValues = z.infer<ReturnType<typeof createBankAccountSchema>>;

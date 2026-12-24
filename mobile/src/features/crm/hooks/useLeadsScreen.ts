@@ -11,7 +11,7 @@ import type { LeadStatus } from '../api/crmApi';
 import { CREATE, leads, VIEW } from './useCrmQueries';
 import { useLeadRow } from './useLeadRow';
 import { useMine } from './useMine';
-import { useViewFilter } from './useViewFilter';
+import { useViewFilter } from '@/hooks/useViewFilter';
 
 const STATUSES: readonly LeadStatus[] = ['new', 'contacted', 'qualified', 'disqualified'];
 

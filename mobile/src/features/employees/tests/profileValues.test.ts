@@ -1,17 +1,15 @@
 import { createI18n } from '@/localization/i18n';
 import type { UploadItem } from '@/utils/uploads';
 
-import { createBankAccountSchema, createPersonalDetailsSchema } from '../schemas/personalSchemas';
+import { createPersonalDetailsSchema } from '../schemas/personalSchemas';
 import { toCertificationValues } from '../utils/careerValues';
 import { EMPTY_CONTRACT } from '../utils/contractValues';
 import { EMPTY_EMPLOYEE, toEmployeeBody, toEmployeeValues } from '../utils/employeeValues';
 import { toOnboardingBody } from '../utils/onboardingBody';
 import { certificateStatus, contractStatus } from '../utils/partStatus';
 import {
-  EMPTY_BANK_ACCOUNT,
   EMPTY_EMERGENCY_CONTACT,
   EMPTY_PERSONAL_DETAILS,
-  toBankAccountBody,
   toPersonalDetailsBody,
   toPersonalDetailsValues,
 } from '../utils/personalValues';
@@ -81,37 +79,6 @@ describe('restricted details', () => {
       schema.safeParse({ ...EMPTY_PERSONAL_DETAILS, national_id }).success;
     expect([valid(''), valid('A1234'), valid('29404120000000')]).toEqual([true, true, true]);
     expect([valid('1234'), valid('12_345'), valid('1'.repeat(31))]).toEqual([false, false, false]);
-  });
-});
-
-describe('a bank account', () => {
-  const schema = createBankAccountSchema(t);
-  const account = { ...EMPTY_BANK_ACCOUNT, bank_name: 'First Bank', holder_name: 'Hana Adel' };
-  const errors = (values: typeof account) =>
-    schema
-      .safeParse(values)
-      .error?.issues.map(({ path, message }) => `${path.join('.')}: ${message}`);
-
-  it('needs its number once, while it is new', () => {
-    expect(errors(account)).toEqual(['number: Fill in this field.']);
-    expect(errors({ ...account, number: '12-3' })).toEqual([
-      'number: Enter 5 to 34 digits and letters.',
-    ]);
-    expect(errors({ ...account, is_new: false })).toBeUndefined();
-  });
-
-  it('takes a SWIFT code of 8 or 11 characters', () => {
-    const swift = (swift_code: string) => errors({ ...account, number: '12345', swift_code });
-    expect(swift('TESTEGCX')).toBeUndefined();
-    expect(swift('TESTEGCX001')).toBeUndefined();
-    expect(swift('TESTEGCX0')).toEqual([
-      "swift_code: Enter the bank's 8 or 11 characters, such as NBEGEGCX.",
-    ]);
-  });
-
-  it('sends the number without the spaces people group it with', () => {
-    const body = toBankAccountBody({ ...account, number: 'EG38 0019-0005' });
-    expect(body).toMatchObject({ number: 'EG3800190005', swift_code: null, currency_code: null });
   });
 });
 

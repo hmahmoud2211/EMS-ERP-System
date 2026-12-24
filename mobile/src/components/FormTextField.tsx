@@ -17,6 +17,8 @@ export interface FormTextFieldProps<Values extends FieldValues> extends Omit<
   label: string;
   helper?: string;
   required?: boolean;
+  /** Read out instead of `label`, where several fields have the same one. */
+  accessibilityLabel?: string;
 }
 
 /**
@@ -30,6 +32,7 @@ export function FormTextField<Values extends FieldValues>({
   label,
   helper,
   required = false,
+  accessibilityLabel = label,
   ...inputProps
 }: FormTextFieldProps<Values>) {
   const { t } = useTranslation();
@@ -46,7 +49,9 @@ export function FormTextField<Values extends FieldValues>({
           onChangeText: field.onChange,
           onBlur: field.onBlur,
           invalid: error !== undefined,
-          accessibilityLabel: required ? t('forms.requiredLabel', { label }) : label,
+          accessibilityLabel: required
+            ? t('forms.requiredLabel', { label: accessibilityLabel })
+            : accessibilityLabel,
         };
         return (
           <FormFieldFrame

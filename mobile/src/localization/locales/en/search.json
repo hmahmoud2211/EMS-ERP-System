@@ -24,6 +24,11 @@
     },
     "inventory": {
       "product": "Products"
+    },
+    "procurement": {
+      "supplier": "Suppliers",
+      "purchase_request": "Purchase requests",
+      "rfq": "Requests for quotation"
     }
   },
   "more": "These are the best matches. Add a word to narrow them down.",

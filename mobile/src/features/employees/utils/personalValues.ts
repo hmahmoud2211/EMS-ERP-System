@@ -1,7 +1,8 @@
+import { plainNumber } from '@/utils/plainNumber';
+import type { BankDetailsValues } from '@/validation/bankDetails';
 import { orNull } from '@/validation/fields';
 
 import type {
-  BankAccountCreate,
   BankAccountRead,
   EmergencyContactCreate,
   EmergencyContactRead,
@@ -9,12 +10,10 @@ import type {
   PersonalDetailsRead,
 } from '../api/profileApi';
 import type {
-  BankAccountValues,
   ContactDetailsValues,
   EmergencyContactValues,
   PersonalDetailsValues,
 } from '../schemas/personalSchemas';
-import { plainNumber } from './plainNumber';
 
 export function toContactDetailsValues(details: PersonalDetailsRead): ContactDetailsValues {
   return {
@@ -94,17 +93,7 @@ export function toEmergencyContactBody(values: EmergencyContactValues): Emergenc
   };
 }
 
-export const EMPTY_BANK_ACCOUNT: BankAccountValues = {
-  is_new: true,
-  bank_name: '',
-  holder_name: '',
-  number_type: 'iban',
-  number: '',
-  swift_code: '',
-  currency_code: '',
-};
-
-export function toBankAccountValues(account: BankAccountRead): BankAccountValues {
+export function toBankAccountValues(account: BankAccountRead): BankDetailsValues {
   return {
     is_new: false,
     bank_name: account.bank_name,
@@ -113,16 +102,5 @@ export function toBankAccountValues(account: BankAccountRead): BankAccountValues
     number: '',
     swift_code: account.swift_code ?? '',
     currency_code: account.currency_code ?? '',
-  };
-}
-
-export function toBankAccountBody(values: BankAccountValues): BankAccountCreate {
-  return {
-    bank_name: values.bank_name,
-    holder_name: values.holder_name,
-    number_type: values.number_type,
-    number: plainNumber(values.number),
-    swift_code: orNull(values.swift_code),
-    currency_code: orNull(values.currency_code),
   };
 }

@@ -29,7 +29,7 @@ export function OperationScreen() {
   return (
     <ScreenContainer scroll title={title} named>
       <OperationCard operation={operation} when={when} />
-      <ListGroup title={t('inventory.lines.title')}>
+      <ListGroup title={t('lines.title')}>
         {operation.moves.map((each) => {
           const { open, ...row } = move(each);
           return (

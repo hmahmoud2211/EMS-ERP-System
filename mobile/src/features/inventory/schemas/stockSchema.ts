@@ -78,7 +78,7 @@ export function createStockSchema(kind: StockFormKind) {
       note: kind === 'reservation' ? requiredText(t, MAX_NOTE) : optionalText(t, MAX_NOTE),
       lines: z
         .array(lineSchema(t, kind))
-        .min(1, t('inventory.lines.none'))
+        .min(1, t('lines.none'))
         .max(MAX_LINES, t('validation.tooManyChoices', { max: MAX_LINES })),
     });
   };

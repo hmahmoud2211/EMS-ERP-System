@@ -1,12 +1,13 @@
 import type { Control, UseFormSetValue } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 
-import { AppButton, FormErrorMessage, FormSection } from '@/components';
+import { FormLines } from '@/components';
+import { useFormLines } from '@/hooks/useFormLines';
 
-import { useStockLines } from '../hooks/useStockLines';
+import { MAX_LINES } from '../constants/stock';
+import { useStockLineText } from '../hooks/useStockLineText';
 import type { StockFormKind, StockLineValues, StockValues } from '../schemas/stockSchema';
+import { emptyLine } from '../utils/stockValues';
 import { StockLineFields } from './StockLineFields';
-import { StockLineRow } from './StockLineRow';
 
 export interface StockLinesProps {
   control: Control<StockValues>;
@@ -21,33 +22,18 @@ export interface StockLinesProps {
 }
 
 /** The lines of a stock form: each as a row that opens to be changed. */
-export function StockLines({ control, way, ...fields }: StockLinesProps) {
-  const { t } = useTranslation();
-  const lines = useStockLines(control, way);
+export function StockLines({ way, ...fields }: StockLinesProps) {
+  const describe = useStockLineText();
+  const lines = useFormLines<StockValues, StockLineValues>(fields.control, {
+    emptyLine: () => emptyLine(way),
+    max: MAX_LINES,
+    isStarted: ({ product }) => product !== null,
+  });
   return (
-    <FormSection title={t('inventory.lines.title')}>
-      {lines.rows.map((row) =>
-        row.opened ? (
-          <StockLineFields
-            key={row.key}
-            {...fields}
-            control={control}
-            row={row}
-            onClose={lines.close}
-          />
-        ) : (
-          <StockLineRow key={row.key} row={row} />
-        ),
-      )}
-      {lines.error && <FormErrorMessage message={lines.error} />}
-      {lines.add && (
-        <AppButton
-          label={t('inventory.lines.add')}
-          icon="plus"
-          onPress={lines.add}
-          variant="secondary"
-        />
-      )}
-    </FormSection>
+    <FormLines
+      lines={lines}
+      describe={describe}
+      renderFields={({ index, line }) => <StockLineFields {...fields} index={index} line={line} />}
+    />
   );
 }

@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { Linking } from 'react-native';
 
-import { type AppIconName, useToast } from '@/components';
+import { useToast } from '@/components/AppToast';
+import type { AppIconName } from '@/constants/icons';
 
 export interface Reachable {
   mobile?: string | null;
@@ -28,7 +29,7 @@ export function useReach(who: Reachable | null | undefined): ReachItem[] {
   const { t } = useTranslation();
   const toast = useToast();
   const open = (url: string) => () => {
-    Linking.openURL(url).catch(() => toast(t('crm.reach.failed')));
+    Linking.openURL(url).catch(() => toast(t('reach.failed')));
   };
   const item = (
     key: keyof Reachable,
@@ -36,9 +37,7 @@ export function useReach(who: Reachable | null | undefined): ReachItem[] {
     link: (value: string) => string,
   ): ReachItem[] => {
     const value = who?.[key];
-    return value
-      ? [{ key, label: t(`crm.reach.${key}`), value, icon, open: open(link(value)) }]
-      : [];
+    return value ? [{ key, label: t(`reach.${key}`), value, icon, open: open(link(value)) }] : [];
   };
   return [
     ...item('mobile', 'cellphone', dialled),

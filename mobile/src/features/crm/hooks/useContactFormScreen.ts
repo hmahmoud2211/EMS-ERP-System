@@ -5,15 +5,16 @@ import { type ActionHeaders } from '@/hooks/useActionKey';
 import { useDeleteAction } from '@/hooks/useDeleteAction';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { goBack } from '@/navigation/goBack';
-
-import { contactsApi } from '../api/crmApi';
-import { type ContactValues, createContactSchema } from '../schemas/customerSchemas';
 import {
+  CONTACT_FIELDS,
   type ContactBody,
+  createContactSchema,
   EMPTY_CONTACT,
   toContactBody,
   toContactValues,
-} from '../utils/customerValues';
+} from '@/validation/contacts';
+
+import { contactsApi } from '../api/crmApi';
 import { customers, UPDATE, useContactQuery } from './useCrmQueries';
 
 const REFRESH = [customers.keys.all];
@@ -38,10 +39,10 @@ export function useContactFormScreen() {
     empty: EMPTY_CONTACT,
     toValues: toContactValues,
     toBody: toContactBody,
-    apiFields: Object.keys(EMPTY_CONTACT) as (keyof ContactValues)[],
+    apiFields: CONTACT_FIELDS,
     titles: {
-      create: 'crm.contacts.new',
-      update: 'crm.contacts.edit',
+      create: 'contacts.new',
+      update: 'contacts.edit',
       created: 'records.done.created',
       saved: 'records.done.saved',
     },

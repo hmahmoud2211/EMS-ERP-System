@@ -2,13 +2,12 @@ import type { FieldValues } from 'react-hook-form';
 
 import type { ResourceApi } from '@/api';
 import type { AppRoute } from '@/config/routes';
-import { type RecordFormOptions, useRecordForm } from '@/hooks/useRecordForm';
-import { type StatusRecord, useStatusActions } from '@/hooks/useStatusActions';
 import { useLocalizedName } from '@/localization';
 import { goBack } from '@/navigation/goBack';
 import { usePermissions } from '@/permissions';
 
-import { MANAGE } from './useCatalogueQueries';
+import { type RecordFormOptions, useRecordForm } from './useRecordForm';
+import { type StatusRecord, useStatusActions } from './useStatusActions';
 
 interface SetUpRecord extends StatusRecord {
   name_en: string | null;
@@ -23,16 +22,16 @@ export interface SetUpFormOptions<
   api: Pick<ResourceApi<unknown, unknown, unknown, unknown>, 'act' | 'remove'>;
   /** The list it belongs to, where a form opened from a link goes back to. */
   list: AppRoute;
-  /** The grant to set it up; the catalogue's unless given. */
-  permission?: string;
+  /** The grant to set it up. */
+  permission: string;
 }
 
-/** The form of what the module is set up with: what products choose from, such as a category, a
- * warehouse, or a bin, with taking it out of use and deleting it. */
+/** The form of what a module is set up with, such as a product category, a warehouse, or a supplier
+ * category, with taking it out of use and deleting it. */
 export function useSetUpForm<Read extends SetUpRecord, Values extends FieldValues, Body>({
   api,
   list,
-  permission = MANAGE,
+  permission,
   ...options
 }: SetUpFormOptions<Read, Values, Body>) {
   const name = useLocalizedName();

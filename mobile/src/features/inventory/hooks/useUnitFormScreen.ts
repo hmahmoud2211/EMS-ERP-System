@@ -3,13 +3,13 @@ import { useTranslation } from 'react-i18next';
 import { ROUTES } from '@/config/routes';
 import type { ActionHeaders } from '@/hooks/useActionKey';
 import { useFormatters } from '@/localization';
+import { useSetUpForm } from '@/hooks/useSetUpForm';
 
 import { unitsApi } from '../api/catalogueApi';
 import { MAX_DECIMAL_PLACES } from '../constants/products';
 import { createUnitSchema } from '../schemas/setUpSchemas';
 import { EMPTY_UNIT, toUnitBody, toUnitValues, type UnitBody } from '../utils/setUpValues';
-import { products, units } from './useCatalogueQueries';
-import { useSetUpForm } from './useSetUpForm';
+import { MANAGE, products, units } from './useCatalogueQueries';
 
 /** A new unit of measure, or one's names and status. How finely it is counted never changes. */
 export function useUnitFormScreen() {
@@ -17,6 +17,7 @@ export function useUnitFormScreen() {
   const format = useFormatters();
   const form = useSetUpForm({
     param: 'unitId',
+    permission: MANAGE,
     api: unitsApi,
     list: ROUTES.units,
     useRecord: units.useOne,

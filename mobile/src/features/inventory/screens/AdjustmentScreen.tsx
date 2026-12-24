@@ -37,7 +37,7 @@ export function AdjustmentScreen() {
           message={t('inventory.adjustments.waitsMessage')}
         />
       )}
-      <ListGroup title={t('inventory.lines.title')}>
+      <ListGroup title={t('lines.title')}>
         {adjustment.lines.map((each) => (
           <ListItem key={each.id} {...line(each)} icon={KIND_ICONS[each.product.kind]} />
         ))}
