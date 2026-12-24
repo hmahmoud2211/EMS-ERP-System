@@ -68,6 +68,9 @@ QUOTATIONS_COMPARE: Final = "procurement.quotations.compare"
 ORDERS_CREATE: Final = "procurement.orders.create"
 RECEIVES: Final = "procurement.receipts.create"
 INSPECTS: Final = "procurement.inspections.record"
+SEES_INVOICES: Final = "procurement.supplier_invoices.view"
+ENTERS_INVOICES: Final = "procurement.supplier_invoices.manage"
+DECIDES_ON_INVOICES: Final = "procurement.match_exceptions.approve"
 STOCK_COSTS: Final = "inventory.valuation.view"
 LEAVE_REQUESTS: Final = "leave.requests.manage"
 TIMESHEETS_VIEW: Final = "timesheets.view"
@@ -156,6 +159,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CRM_VIEW,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
+            SEES_INVOICES,
             SUPPLIERS_APPROVE,
             SUPPLIER_PRICES,
             STOCK_COSTS,
@@ -188,6 +192,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CRM_VIEW,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
+            SEES_INVOICES,
             SUPPLIERS_APPROVE,
             SUPPLIER_PRICES,
             STOCK_COSTS,
@@ -317,6 +322,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CRM_VIEW,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
+            SEES_INVOICES,
+            DECIDES_ON_INVOICES,
             SUPPLIER_PRICES,
             SUPPLIER_BANK_DETAILS,
             STOCK_COSTS,
@@ -341,6 +348,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CRM_VIEW,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
+            SEES_INVOICES,
             STOCK_COSTS,
             SALES_VIEW,
             DEALS_VIEW,
@@ -396,6 +404,9 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             DEALS_VIEW,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
+            SEES_INVOICES,
+            ENTERS_INVOICES,
+            DECIDES_ON_INVOICES,
             ASKS_FOR_PURCHASES,
             SUPPLIERS_MANAGE,
             SUPPLIERS_APPROVE,
@@ -417,6 +428,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *DOCUMENT_WRITES,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
+            SEES_INVOICES,
+            ENTERS_INVOICES,
             ASKS_FOR_PURCHASES,
             SUPPLIERS_MANAGE,
             SUPPLIER_PRICES,
@@ -533,6 +546,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             CRM_VIEW,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
+            SEES_INVOICES,
             SUPPLIER_PRICES,
             STOCK_COSTS,
             *SALES_COSTS,
