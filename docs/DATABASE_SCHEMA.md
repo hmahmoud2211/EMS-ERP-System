@@ -2046,7 +2046,10 @@ erDiagram
   rfq_suppliers ||--o| supplier_quotations : answers
   supplier_quotations ||--|{ supplier_quotation_lines : contains
   rfqs ||--o| supplier_selections : "closed by"
+  purchase_requests ||--o{ purchase_orders : "ordered by"
+  suppliers ||--o{ purchase_orders : "ordered from"
   purchase_orders ||--|{ purchase_order_lines : contains
+  purchase_orders ||--o{ purchase_order_revisions : "was before"
   purchase_orders ||--o{ goods_receipts : "received by"
   goods_receipts ||--|{ goods_receipt_lines : contains
   goods_receipts ||--o{ quality_inspections : inspected_by
@@ -2099,6 +2102,16 @@ erDiagram
 | `supplier_selections` | `rfq_id`, `quotation_id`, `selected_by_id`, `selected_at`, `reason` | One for each request for quotation, of a quotation of its own (a composite foreign key), with a reason |
 
 The comparison is worked out when it is read, so the `quotation_comparisons` first planned isn't a table. The audit trail records every quoted amount as `"[REDACTED]"`.
+
+**Purchase orders as built (P6-09, D-169; migration `41cd83ac5ccf`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `purchase_orders` | `number`, `title`, `supplier_id`, `contact_id`, `purchase_request_id`, `quotation_id`, `made_by_id`, `warehouse_id`, `delivery_address`, `delivery_terms`, `shipping_method`, `tracking_reference`, `expected_on`, `currency_code`, `delivery_cost`, `lines_total`, `total`, `committed_total` (all `numeric(19,4)`), `payment_terms_days`, `payment_terms_note`, `notes`, `status`, `revision_no`, `submitted_at`, `approved_at`, `approved_by_id`, `sent_at`, `cancelled_at`, `cancel_reason`, `search_text`, `version` | Number unique in the organization; the contact and the quotation are the supplier's (composite foreign keys); approved by somebody, and never by who made it (SoD-05); an approved or sent one commits to its total, and a cancelled one to nothing; the total is the lines with the delivery; cancelled with a reason |
+| `purchase_order_lines` | `purchase_order_id`, `purchase_request_line_id`, `quantity numeric(18,4)`, `unit_price numeric(19,4)`, `expected_on`, `note` | A line of the purchase request once in an order; a quantity above zero; a price not below zero. Deleted with the order |
+| `purchase_order_revisions` | `purchase_order_id`, `revision_no`, `status`, `total numeric(19,4)`, `lines` (JSON), `reason`, `changed_by_id` | Each revision once; it was approved, sent, or rejected |
+
+That orders stay within what was approved is held by the service, with the purchase request locked. The audit trail records every amount as `"[REDACTED]"`.
 
 ## 20. Inventory (Phase 6)
 
@@ -2299,7 +2312,7 @@ erDiagram
 | Documents | `draft`, `in_review`, `returned`, `approved`, `rejected`, `archived` |
 | Journal entries | `draft`, `posted`, `reversed` |
 | Accounting periods | `open`, `locked`, `closed` |
-| Purchase orders | `draft`, `submitted`, `approved`, `sent`, `partially_received`, `received`, `billed`, `closed`, `cancelled` |
+| Purchase orders | As built (D-169): `draft`, `in_review`, `returned`, `rejected`, `approved`, `sent`, `cancelled`. With receipts and invoices (P6-10, P6-11): `partially_received`, `received`, `billed`, `closed` |
 | Service tickets | `open`, `assigned`, `in_progress`, `waiting_for_parts`, `resolved`, `customer_verification`, `closed` (requirements §17) |
 | Opportunities | Stage (configurable) plus outcome `open`, `won`, `lost` |
 | Projects | `planning`, `active`, `on_hold`, `completed`, `closed`, `cancelled` |

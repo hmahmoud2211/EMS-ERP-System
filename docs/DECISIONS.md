@@ -3180,6 +3180,48 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the screens (P6-12), a printed request to hand to a supplier, taking a quoted price over into the supplier's price list, and a notice to the requester that a supplier was selected.
 
+### D-169 · 2026-12-24 · Accepted — Purchase orders (P6-09)
+
+**Context.** What was approved for purchase is ordered from a supplier, for a price that somebody other than the buyer agrees to (B6, SoD-05). From then on it is committed. Orders change after they are approved, and what a supplier may still deliver has to stay known.
+
+**What an order is for**
+
+- An order (`PO-2026-00001`) is always for **one approved purchase request**: from the selected quotation of a request for quotation, or directly, with a supplier, a currency, and prices given by whoever makes it.
+- Its lines name the request's lines, with a quantity and a price. A quotation fills both in, and either may be changed.
+- **Never more than was approved:** a line's quantity, with that of the request's other orders, stays within the request. Drafts count, so two buyers don't order the same goods. While an approved order is being changed, the greater of the old and the new quantity counts, since the supplier may still deliver the old one.
+- Approvers are told what the prices rest on (`price_basis`): `quoted`, `above_quotation`, or `unquoted`. A workflow may add a step for the last two.
+
+**Approval**
+
+- Through the approval engine, with a request type that the organization sets up. The `procurement.orders.approve` first planned **isn't a permission**: the workflow names the approvers, as with contracts (D-130).
+- **Neither whoever made it nor whoever sends it approves it (SoD-05).** The engine leaves both out, and a database check holds that the maker is never the approver.
+- **An order that no step applies to isn't sent** (`409 procurement.order_needs_approver`). The engine approves such a record at once, in the name of whoever sent it. For an order, that would be the buyer approving their own.
+- **The supplier must be on the approved list** (`409 procurement.supplier_not_approved`), which D-166 left open. An order for an unreviewed supplier can be drafted, and waits until the supplier is approved. This is the careful choice, and **the owner may relax it**.
+- The purchase request must still be approved, and the quotation still the selected one.
+
+**After approval**
+
+- "Sent" says that the supplier has it. **The system transmits nothing to a supplier** (Phase 9).
+- Only the contact, the expected day, the shipping method, and the tracking reference change freely. Anything else is a **revision**: with a reason, the order is a draft again, and is approved anew. `purchase_order_revisions` keeps what it was.
+- An order is cancelled with a reason, before anything is received (P6-10 adds that limit). A first draft is deleted instead, as nobody has decided on it.
+- **While an order stands, its purchase request can't be cancelled and no other quotation is selected** (`409 procurement.already_ordered`). This settles what D-167 and D-168 left open.
+
+**What is committed**
+
+- The total of the last approved revision, with its delivery, before tax. It holds while a further revision is prepared or was rejected, and ends when the order is cancelled. It is never posted (ACCOUNTING_RULES §6). Receipts lower it (P6-10).
+- `GET /purchase-orders/commitments` sums it for each currency, by supplier, request, department, warehouse, or source. Currencies aren't added together.
+
+**Who sees what**
+
+- Whoever sees a purchase request sees its orders, without amounts. The amounts, the earlier revisions, and the documents need `procurement.prices.view` or `procurement.orders.create` for the whole organization. An order's approvers see them while they decide.
+- The audit trail says that an order changed, and not its amounts.
+
+**Known limits:** somebody else with `procurement.orders.create` may change a draft that they don't send, and approve it if the workflow names them. The engine leaves out two people: the requester, and the maker or whoever sends a returned order again.
+
+**Shared by it:** `services/approval_flow` in the module, for purchase requests and orders.
+
+**Not in this item:** the screens and the seed's purchases (P6-13), a printed order to hand to a supplier, receipts and the statuses that follow them (P6-10, P6-11), taxes on an order (P6-11), and the commitments of a project with its budget (P6-15).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

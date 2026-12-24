@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: purchase orders
+
+The ninth item of Phase 6 (P6-09, D-169), in the API. The `procurement` module is off by default until Phase 6 is signed off, and the orders' screens come with P6-13.
+
+- **Purchase orders,** from a selected quotation or directly for an approved purchase request, and never for more than was approved.
+- **Approved by somebody else** than who made or sent them, through a request type that the organization sets up, and only for a supplier on the approved list.
+- **Changes after approval** are revisions: the earlier one is kept, and the new one is approved again. The expected day and the shipping change freely.
+- **What is committed,** for each currency, by supplier, request, department, warehouse, or source.
+- **An order holds its request:** neither the purchase request is cancelled nor another quotation selected while it stands.
+- **New permission:** `procurement.orders.create`.
+- **After pulling:** `uv run alembic upgrade head`.
+
 ## 2026-12-24: requests for quotation
 
 The eighth item of Phase 6 (P6-08, D-168), in the API. The `procurement` module is off by default until Phase 6 is signed off, and its screens come with P6-12.

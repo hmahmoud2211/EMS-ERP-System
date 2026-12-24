@@ -142,6 +142,8 @@ Requirements §13 asks for "budget, committed and actual" without counting anyth
 
 When a purchase-order line is received, its committed amount drops by exactly the received value, and the actual cost rises by the same amount. Tests assert that `budget − committed − actual` reconciles to the remaining budget at every step of Workflow B.
 
+**As built (P6-09, D-169):** an order commits to the total of its last approved revision, with its delivery and before tax, in its own currency, until it is cancelled. Receipts lower it from P6-10 on.
+
 ## 7. Multi-Currency
 
 - **Base currency:** each organization has one (default **EGP**). Transactions may be in any active currency (EGP, SAR, OMR, USD, EUR, plus configured ones).

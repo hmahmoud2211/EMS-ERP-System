@@ -220,7 +220,7 @@ Built at the same time as Phase 5, by somebody else (D-160). Its number stays 7a
 | P6-06 | Must | Suppliers, API: suppliers with their contacts, categories, approved list, price lists, lead times, and payment terms, the partner the ledger knows them by, bank details that a second person confirms (SoD-09), and evaluations. **Done** (2026-12-24) |
 | P6-07 | Must | Purchase requests, API: from a department, a warehouse, or a registered source, with the budget check through the `budget_provider`, and approval through the engine with thresholds. **Done** (2026-12-24) |
 | P6-08 | Must | Requests for quotation, API: sent to suppliers, their quotations written down, compared side by side, and one selected, with who chose it and why. **Done** (2026-12-24) |
-| P6-09 | Must | Purchase orders, API: from a selected quotation or an approved request, approved by somebody other than who made them (SoD-05), with shipping, delivery dates, changes, cancellation before any receipt, and what is committed. |
+| P6-09 | Must | Purchase orders, API: from a selected quotation or an approved request, approved by somebody other than who made them (SoD-05), with shipping, delivery dates, changes, cancellation before any receipt, and what is committed. **Done** (2026-12-24) |
 | P6-10 | Must | Goods receipts, API: partial deliveries, stock moves in the same transaction, quality inspection, and returns to the supplier. |
 | P6-11 | Must | Supplier invoices, API: entered once, matched against the order and the receipts within tolerances, exceptions approved by somebody not involved in the order (SoD-05), and import, customs, and other landed costs. |
 | P6-12 | Must | Procurement screens, first part: suppliers, purchase requests, requests for quotation, and the comparison. |
