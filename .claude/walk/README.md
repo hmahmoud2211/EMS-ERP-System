@@ -36,6 +36,7 @@ One heavy job at a time (`.claude/rules/working-agreement.md`): no test suite ru
 
 ## Traps met before
 
+- **"Open in Expo Go?" stays over the pictures** on a simulator that never answered it. Answer it once: `xcrun simctl spawn booted defaults write com.apple.launchservices.schemeapproval "com.apple.CoreSimulator.CoreSimulatorBridge-->exp" host.exp.Exponent`, then restart the simulator.
 - **Work in `~/.cache`, not `/private/tmp`:** a restart clears `/private/tmp`.
 - **Each authenticator code is accepted once**, and at most 5 in 5 minutes: `Walk.code` waits for a fresh 30-second step. After failures, wait 5 minutes.
 - **Shut the simulator down before stopping the gate server,** or the app's WebSocket keeps the port busy.
