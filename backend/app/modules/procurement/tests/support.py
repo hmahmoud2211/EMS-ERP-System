@@ -10,7 +10,6 @@ from typing import Any, Final
 import httpx
 
 from app.core.config import get_settings
-from app.modules.approvals.permissions import TASKS_ACT
 from app.modules.approvals.tests.requests import request_type
 from app.modules.approvals.tests.support import (
     Person,
@@ -51,6 +50,7 @@ PRICES: Final = "/api/v1/supplier-prices"
 ACCOUNTS: Final = "/api/v1/supplier-bank-accounts"
 REQUESTS: Final = "/api/v1/purchase-requests"
 TASKS: Final = "/api/v1/approval-tasks"
+TASKS_ACT: Final = "approvals.tasks.act"
 START: Final = date(2026, 1, 1)
 DETAILS: Final = {
     "bank_name": "Synthetic Bank",
