@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: goods receipts
+
+The tenth item of Phase 6 (P6-10, D-170), in the API. Their screens come with P6-13.
+
+- **Goods receipts,** whole or in part, and never for more than is still to come. The stock comes in with the same transaction, at the order's price and that day's exchange rate.
+- **Quality inspections:** how much is accepted and how much is rejected. What is rejected goes back to the supplier at once.
+- **Returns to the supplier,** with a reason. The goods leave the stock, and the order expects them again.
+- **Orders** say what came for them, become partly or fully received, and commit only to what is still to come. One whose rest won't come is closed. Orders are now also seen by whoever sees the warehouse they are delivered to.
+- **In the app,** the stock lists know returns to suppliers, and serial numbers that were sent back.
+- **New permissions:** `procurement.receipts.create` and `procurement.inspections.record`.
+- **After pulling:** `uv run alembic upgrade head`.
+
 ## 2026-12-24: purchase orders
 
 The ninth item of Phase 6 (P6-09, D-169), in the API. The `procurement` module is off by default until Phase 6 is signed off, and the orders' screens come with P6-13.

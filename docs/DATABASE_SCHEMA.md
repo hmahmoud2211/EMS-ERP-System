@@ -2054,7 +2054,10 @@ erDiagram
   goods_receipts ||--|{ goods_receipt_lines : contains
   goods_receipts ||--o{ quality_inspections : inspected_by
   purchase_orders ||--o{ supplier_invoices : "billed by"
-  purchase_orders ||--o{ purchase_returns : returned_by
+  goods_receipts ||--o{ purchase_returns : "sent back by"
+  purchase_returns ||--|{ purchase_return_lines : contains
+  quality_inspections ||--|{ quality_inspection_lines : contains
+  quality_inspections ||--o| purchase_returns : rejects
   purchase_orders ||--o{ landed_cost_allocations : "import costs"
   suppliers ||--o{ supplier_evaluations : rated_by
 ```
@@ -2112,6 +2115,19 @@ The comparison is worked out when it is read, so the `quotation_comparisons` fir
 | `purchase_order_revisions` | `purchase_order_id`, `revision_no`, `status`, `total numeric(19,4)`, `lines` (JSON), `reason`, `changed_by_id` | Each revision once; it was approved, sent, or rejected |
 
 That orders stay within what was approved is held by the service, with the purchase request locked. The audit trail records every amount as `"[REDACTED]"`.
+
+**Goods receipts as built (P6-10, D-170; migration `85b20f31b70d`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `goods_receipts` | `number`, `purchase_order_id`, `warehouse_id`, `received_on`, `received_by_id`, `delivery_note`, `note`, `exchange_rate numeric(18,8)`, `stock_operation_id`, `search_text` | Number unique in the organization; one stock operation at most, and then a warehouse; a rate above zero |
+| `goods_receipt_lines` | `goods_receipt_id`, `position`, `purchase_order_line_id`, `quantity`, `location_id`, `lot_number`, `serial_numbers` (JSON), `unit_cost numeric(19,4)`, `accepted_quantity`, `rejected_quantity`, `returned_quantity` (all quantities `numeric(18,4)`) | A quantity above zero; no more inspected or returned than came; what is rejected went back; a cost not below zero |
+| `quality_inspections` | `goods_receipt_id`, `inspected_on`, `inspected_by_id`, `note` | — |
+| `quality_inspection_lines` | `quality_inspection_id`, `goods_receipt_line_id`, `accepted_quantity`, `rejected_quantity`, `finding` | A line of the receipt once; it inspects something; a rejection has a finding |
+| `purchase_returns` | `number`, `goods_receipt_id`, `quality_inspection_id`, `returned_on`, `returned_by_id`, `reason` (`rejected`, `damaged`, `wrong_item`, `not_needed`, `correction`), `note`, `warehouse_id`, `stock_operation_id` | Number unique in the organization; `rejected` exactly for an inspection's, and one for each inspection |
+| `purchase_return_lines` | `purchase_return_id`, `position`, `goods_receipt_line_id`, `quantity`, `location_id`, `serial_numbers` (JSON) | A quantity above zero |
+
+The orders get `purchase_order_lines.received_quantity`, between zero and what was ordered, and `purchase_orders.closed_at` and `close_reason`, exactly for a closed one. A partly received order commits to no more than its total, and a received or closed one to nothing. The audit trail records a receipt's costs as `"[REDACTED]"`.
 
 ## 20. Inventory (Phase 6)
 
@@ -2187,6 +2203,12 @@ It also changes the tables of P6-02:
 - `stock_operations.adjustment_id`, exactly for an `adjustment`, and once for each.
 - `stock_moves.reservation_id`, only of an issue, and `cost_variance`, only of what comes in. An adjustment's move has one end.
 - `serial_numbers.status` gets `scrapped`.
+
+**Stock from suppliers as built (P6-10, D-170; migration `85b20f31b70d`):**
+
+- `stock_operations.source_type` and `source_id`: the record of another module that moved the stock, both or neither.
+- The kind `supplier_return`, for an operation with a source and for moves that leave a bin.
+- `serial_numbers.status` gets `sent_back`.
 - `product_costs` may be below zero, with a value of the same sign.
 
 ## 21. Maintenance and Field Service (Phase 8)
@@ -2312,7 +2334,7 @@ erDiagram
 | Documents | `draft`, `in_review`, `returned`, `approved`, `rejected`, `archived` |
 | Journal entries | `draft`, `posted`, `reversed` |
 | Accounting periods | `open`, `locked`, `closed` |
-| Purchase orders | As built (D-169): `draft`, `in_review`, `returned`, `rejected`, `approved`, `sent`, `cancelled`. With receipts and invoices (P6-10, P6-11): `partially_received`, `received`, `billed`, `closed` |
+| Purchase orders | As built (D-169, D-170): `draft`, `in_review`, `returned`, `rejected`, `approved`, `sent`, `partially_received`, `received`, `closed`, `cancelled`. With invoices (P6-11): `billed` |
 | Service tickets | `open`, `assigned`, `in_progress`, `waiting_for_parts`, `resolved`, `customer_verification`, `closed` (requirements §17) |
 | Opportunities | Stage (configurable) plus outcome `open`, `won`, `lost` |
 | Projects | `planning`, `active`, `on_hold`, `completed`, `closed`, `cancelled` |

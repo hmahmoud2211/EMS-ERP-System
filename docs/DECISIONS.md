@@ -3222,6 +3222,48 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the screens and the seed's purchases (P6-13), a printed order to hand to a supplier, receipts and the statuses that follow them (P6-10, P6-11), taxes on an order (P6-11), and the commitments of a project with its budget (P6-15).
 
+### D-170 · 2026-12-24 · Accepted — Goods receipts, inspections, and returns to the supplier (P6-10)
+
+**Context.** Suppliers deliver in parts, sometimes too much, sometimes damaged. Stock, what an order still expects, and what it commits to have to agree after every delivery (B7, B8), and one correction must not undo another.
+
+**A receipt**
+
+- A goods receipt (`GRN-2026-00001`) is for one order that the supplier has: `sent` or `partially_received`. Its lines name the order's lines, several for one of them when the goods come in different lots or go to different bins.
+- **Never more than is still to come** (`409 procurement.exceeds_order`, which says how much is left). No tolerance is invented: when a supplier delivers more and it is kept, the order is revised first or a second one is made. **The owner may set a tolerance.**
+- **The stock comes in with the same transaction,** through the ledger of `inventory` like every other move (D-162). What is kept in stock needs its bin, and its lot or serial numbers when it is tracked. Services and described items have none, and are only marked as received.
+- **Its cost** is the order's price at that day's exchange rate. Without a rate the receipt is refused (`409 procurement.rate_unknown`), as a cost isn't guessed. Delivery and landed costs join it with P6-11.
+- A receipt is never changed or deleted. A mistake is put right by a return with the reason `correction`, and a new receipt.
+- `Idempotency-Key` is required for receipts, inspections, and returns.
+
+**What becomes of the order**
+
+- A line keeps `received_quantity`: what came and didn't go back. The order becomes `partially_received`, and `received` once all of it came.
+- **What is committed** falls by exactly the price of what came. The order's delivery cost stays committed until all of it came. A received or closed order commits to nothing (ACCOUNTING_RULES §6).
+- After the first receipt an order can be neither cancelled nor revised, also when everything went back. `close`, with a reason, ends an order whose rest won't come, and the rest may be ordered again.
+- What goes back is expected again, unless the order is closed.
+
+**Inspection**
+
+- `procurement.inspections.record` says how much of a receipt's line is accepted and how much is rejected, in one go or several. A rejection says what was found.
+- **What is rejected goes back at once:** the same transaction makes the purchase return and takes the goods out of stock.
+- Inspecting is optional, and goods can be used before it: the requirements name no goods that must wait. **The owner may ask for a rule,** such as a bin for goods not yet inspected.
+
+**Returns**
+
+- A purchase return (`PRT-2026-00001`) names lines of one receipt, up to what came with them and didn't go back, with a reason: `damaged`, `wrong_item`, `not_needed`, or `correction`. `rejected` comes only from an inspection.
+- The goods leave from the bin they are in now, in any warehouse that the grant reaches. A serial number has to be one of that receipt's. It is then `sent_back`, and may be received again once it is repaired.
+- **They leave at the average cost,** like everything that goes out (D-162). The receipt keeps what they cost when they came. The difference between the two belongs to the posting of Phase 7, and **the accountant decides** on it.
+
+**Who does and sees what**
+
+- `procurement.receipts.create` writes receipts and returns, and `procurement.inspections.record` inspections, both within the grant's reach: the order, or the warehouse it is delivered to. A keeper receives for their branch's warehouse what another department ordered. For that, orders are now seen through their warehouse too.
+- Costs need `procurement.prices.view` or `procurement.orders.create`, as with orders. The audit trail doesn't show them.
+- The requirements set no rule that keeps the buyer, the receiver, and the inspector apart. **For the owner to decide.**
+
+**In `inventory`:** its interface gets `PurchasedStock`, which receives and sends back for the module that purchases. An operation says what record it came from (`source_type`, `source_id`). There is a new kind of move, `supplier_return`.
+
+**Not in this item:** the screens and the seed's receipts (P6-13); invoices, matching, and landed costs (P6-11); posting to the ledger of accounts (Phase 7); the event for assets that are delivered, which comes with the module that listens to it (Phase 8); goods delivered straight to a project (P6-15).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
