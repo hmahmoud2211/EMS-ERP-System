@@ -165,7 +165,8 @@
       "issue": "صرف",
       "transfer": "تحويل",
       "return": "إرجاع",
-      "adjustment": "تسوية"
+      "adjustment": "تسوية",
+      "supplier_return": "إرجاع إلى المورد"
     }
   },
   "operations": {
@@ -179,7 +180,8 @@
       "issue": "الصرف",
       "transfer": "التحويلات",
       "return": "الإرجاع",
-      "adjustment": "التسويات"
+      "adjustment": "التسويات",
+      "supplier_return": "الإرجاع إلى الموردين"
     },
     "new": {
       "receipt": "استلام مخزون",
@@ -263,7 +265,8 @@
     "status": {
       "in_stock": "في المخزون",
       "issued": "مصروف",
-      "scrapped": "مُستبعد"
+      "scrapped": "مُستبعد",
+      "sent_back": "أُعيد إلى المورد"
     }
   },
   "reservations": {

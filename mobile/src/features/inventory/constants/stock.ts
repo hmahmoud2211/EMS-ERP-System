@@ -10,6 +10,7 @@ export const MOVE_KINDS = [
   'transfer',
   'return',
   'adjustment',
+  'supplier_return',
 ] as const satisfies readonly MoveKind[];
 
 export const MOVE_ICONS: Record<MoveKind, AppIconName> = {
@@ -18,6 +19,7 @@ export const MOVE_ICONS: Record<MoveKind, AppIconName> = {
   transfer: 'swap-horizontal',
   return: 'undo-variant',
   adjustment: 'plus-minus-variant',
+  supplier_return: 'archive-arrow-up-outline',
 };
 
 /** What a form records at once; a return begins at its issue. */
@@ -30,11 +32,13 @@ export const SERIAL_STATUSES = [
   'in_stock',
   'issued',
   'scrapped',
+  'sent_back',
 ] as const satisfies readonly SerialStatus[];
 export const SERIAL_TONES: Record<SerialStatus, StatusTone> = {
   in_stock: 'success',
   issued: 'info',
   scrapped: 'neutral',
+  sent_back: 'neutral',
 };
 
 /** Why somebody may ask for an adjustment, and whether it takes out or brings in; a count gives its

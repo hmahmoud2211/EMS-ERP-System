@@ -139,6 +139,7 @@ export const issue = (overrides: Partial<OperationRead> = {}): OperationRead => 
   to_warehouse: null,
   note: 'For the synthetic job',
   adjustment_id: null,
+  source: null,
   created_by: ME,
   created_at: AT,
   moves: [

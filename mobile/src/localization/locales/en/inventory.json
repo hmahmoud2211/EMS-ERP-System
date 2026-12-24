@@ -165,7 +165,8 @@
       "issue": "Issue",
       "transfer": "Transfer",
       "return": "Return",
-      "adjustment": "Adjustment"
+      "adjustment": "Adjustment",
+      "supplier_return": "Return to the supplier"
     }
   },
   "operations": {
@@ -179,7 +180,8 @@
       "issue": "Issues",
       "transfer": "Transfers",
       "return": "Returns",
-      "adjustment": "Adjustments"
+      "adjustment": "Adjustments",
+      "supplier_return": "Returns to suppliers"
     },
     "new": {
       "receipt": "Receive stock",
@@ -263,7 +265,8 @@
     "status": {
       "in_stock": "In stock",
       "issued": "Issued",
-      "scrapped": "Written off"
+      "scrapped": "Written off",
+      "sent_back": "Sent back to its supplier"
     }
   },
   "reservations": {

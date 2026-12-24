@@ -8412,7 +8412,8 @@ export interface paths {
         };
         /**
          * Procurement Get Commitments
-         * @description What approved orders commit to and isn't received yet. The department, the warehouse, and
+         * @description What approved orders commit to and isn't received yet. An order's delivery cost is in it
+         *     until all of the order came. The department, the warehouse, and
          *     the source are those that the purchase request is for.
          */
         get: operations["procurement_get_commitments"];
@@ -8535,6 +8536,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchase-orders/{purchase_order_id}/actions/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Close Purchase Order
+         * @description One that came in part, when no more of it is expected. The rest isn't committed any more, and
+         *     may be ordered again.
+         */
+        post: operations["procurement_close_purchase_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/purchase-orders/{purchase_order_id}/actions/cancel": {
         parameters: {
             query?: never;
@@ -8549,6 +8571,111 @@ export interface paths {
          * @description Before anything is received. It commits to nothing any more.
          */
         post: operations["procurement_cancel_purchase_order"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goods-receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement List Goods Receipts
+         * @description For the orders, and in the warehouses, that the caller's grant reaches.
+         */
+        get: operations["procurement_list_goods_receipts"];
+        put?: never;
+        /**
+         * Procurement Create Goods Receipt
+         * @description Of an order that the supplier has. What is kept in stock is in it at once. `409
+         *     procurement.exceeds_order` for more than is still expected.
+         */
+        post: operations["procurement_create_goods_receipt"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goods-receipts/{goods_receipt_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Procurement Get Goods Receipt */
+        get: operations["procurement_get_goods_receipt"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/goods-receipts/{goods_receipt_id}/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Create Quality Inspection
+         * @description The receipt with it. What it rejects goes back to the supplier: it leaves the stock at once,
+         *     and a purchase return is made.
+         */
+        post: operations["procurement_create_quality_inspection"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-returns": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement List Purchase Returns
+         * @description Of the receipts that the caller's grant reaches.
+         */
+        get: operations["procurement_list_purchase_returns"];
+        put?: never;
+        /**
+         * Procurement Create Purchase Return
+         * @description What was in stock leaves it at once, and the order expects the goods again unless it is
+         *     closed. Also how a receipt that was written down wrongly is put right.
+         */
+        post: operations["procurement_create_purchase_return"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-returns/{purchase_return_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Procurement Get Purchase Return */
+        get: operations["procurement_get_purchase_return"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -15688,6 +15815,162 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        GoodsLabel: string;
+        /** GoodsReceiptCreate */
+        GoodsReceiptCreate: {
+            /**
+             * Purchase Order Id
+             * Format: uuid
+             */
+            purchase_order_id: string;
+            /**
+             * Warehouse Id
+             * @description Null: the one that the order is delivered to
+             */
+            warehouse_id?: string | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /**
+             * Delivery Note
+             * @description The supplier's number
+             */
+            delivery_note?: string | null;
+            note?: components["schemas"]["ReceiptNote"] | null;
+            /**
+             * Lines
+             * @description A line of the order may be there several times: for another lot, or bin
+             */
+            lines: components["schemas"]["GoodsReceiptLineWrite"][];
+        };
+        /** GoodsReceiptLineRead */
+        GoodsReceiptLineRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["NamedProduct"] | null;
+            /** Description */
+            description: string | null;
+            unit: components["schemas"]["UnitSummary"];
+            /** Quantity */
+            quantity: string;
+            location: components["schemas"]["StockPlace"] | null;
+            /** Serial Numbers */
+            serial_numbers: string[];
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** Lot Number */
+            lot_number: string | null;
+            /** Accepted Quantity */
+            accepted_quantity: string;
+            /** Rejected Quantity */
+            rejected_quantity: string;
+            /**
+             * Returned Quantity
+             * @description What was rejected too
+             */
+            returned_quantity: string;
+            /**
+             * Unit Cost
+             * @description In the base currency. Null without the right to see prices
+             */
+            unit_cost: string | null;
+        };
+        /** GoodsReceiptLineWrite */
+        GoodsReceiptLineWrite: {
+            /**
+             * Location Id
+             * @description The bin. Of a product that is kept in stock, and only then
+             */
+            location_id?: string | null;
+            /**
+             * Serial Numbers
+             * @description Of a product tracked by serial number: as many as the quantity
+             */
+            serial_numbers?: components["schemas"]["GoodsLabel"][];
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            /** @description Up to what is still expected */
+            quantity: components["schemas"]["WantedQuantity"];
+            /** @description Of a product tracked by lot, and only then */
+            lot_number?: components["schemas"]["GoodsLabel"] | null;
+            /**
+             * Expires On
+             * @description Of the lot
+             */
+            expires_on?: string | null;
+        };
+        /** GoodsReceiptListItem */
+        GoodsReceiptListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            purchase_order: components["schemas"]["ReceivedOrder"];
+            supplier: components["schemas"]["SupplierSummary"];
+            warehouse: components["schemas"]["WarehouseSummary"] | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Delivery Note */
+            delivery_note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** GoodsReceiptRead */
+        GoodsReceiptRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            purchase_order: components["schemas"]["ReceivedOrder"];
+            supplier: components["schemas"]["SupplierSummary"];
+            warehouse: components["schemas"]["WarehouseSummary"] | null;
+            /**
+             * Received On
+             * Format: date
+             */
+            received_on: string;
+            /** Delivery Note */
+            delivery_note: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            received_by: components["schemas"]["UserSummary"] | null;
+            /** Note */
+            note: string | null;
+            /** Stock Operation Id */
+            stock_operation_id: string | null;
+            /** Lines */
+            lines: components["schemas"]["GoodsReceiptLineRead"][];
+            /** Inspections */
+            inspections: components["schemas"]["QualityInspectionRead"][];
+            /** Can View Prices */
+            can_view_prices: boolean;
+        };
         /** GuaranteeCreate */
         GuaranteeCreate: {
             kind: components["schemas"]["GuaranteeKind"];
@@ -15924,6 +16207,33 @@ export interface components {
              * @description In the language of the request, for whoever filled it in
              */
             message: string;
+        };
+        /** @example 1250.50 */
+        InspectedQuantity: string;
+        /**
+         * InspectionLineWrite
+         * @description `location_id` and `serial_numbers` are those of what is rejected.
+         */
+        InspectionLineWrite: {
+            /**
+             * Location Id
+             * @description The bin. Of a product that is kept in stock, and only then
+             */
+            location_id?: string | null;
+            /**
+             * Serial Numbers
+             * @description Of a product tracked by serial number: as many as the quantity
+             */
+            serial_numbers?: components["schemas"]["GoodsLabel"][];
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            accepted_quantity: components["schemas"]["InspectedQuantity"];
+            rejected_quantity: components["schemas"]["InspectedQuantity"];
+            /** @description Needed for what is rejected */
+            finding?: components["schemas"]["ReceiptNote"] | null;
         };
         /** InstanceRead */
         InstanceRead: {
@@ -17855,6 +18165,12 @@ export interface components {
             items: components["schemas"]["GenericRequestListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[GoodsReceiptListItem] */
+        ListResponse_GoodsReceiptListItem_: {
+            /** Items */
+            items: components["schemas"]["GoodsReceiptListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[HolidayRead] */
         ListResponse_HolidayRead_: {
             /** Items */
@@ -18021,6 +18337,12 @@ export interface components {
         ListResponse_PurchaseRequestListItem_: {
             /** Items */
             items: components["schemas"]["PurchaseRequestListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[PurchaseReturnListItem] */
+        ListResponse_PurchaseReturnListItem_: {
+            /** Items */
+            items: components["schemas"]["PurchaseReturnListItem"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[QuotationListItem] */
@@ -18664,7 +18986,7 @@ export interface components {
          * MoveKind
          * @enum {string}
          */
-        MoveKind: "receipt" | "issue" | "transfer" | "return" | "adjustment";
+        MoveKind: "receipt" | "issue" | "transfer" | "return" | "adjustment" | "supplier_return";
         /** MultiSelectField */
         MultiSelectField: {
             /**
@@ -20108,6 +20430,18 @@ export interface components {
             reason: components["schemas"]["CancelReason"];
         };
         /**
+         * PurchaseOrderClose
+         * @description No more is expected, though not all of it came.
+         */
+        PurchaseOrderClose: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            reason: components["schemas"]["CancelReason"];
+        };
+        /**
          * PurchaseOrderCreate
          * @description From the selected quotation of `rfq_id`, or directly for the approved request
          *     `purchase_request_id`: exactly one of them. A quotation says the supplier, the currency, and
@@ -20175,6 +20509,11 @@ export interface components {
             unit: components["schemas"]["UnitSummary"];
             /** Quantity */
             quantity: string;
+            /**
+             * Received Quantity
+             * @description What came and didn't go back
+             */
+            received_quantity: string;
             /** Expected On */
             expected_on: string | null;
             /** Note */
@@ -20300,7 +20639,7 @@ export interface components {
             delivery_cost: string | null;
             /** Lines Total */
             lines_total: string | null;
-            /** @description Of its last approved revision, until received */
+            /** @description Of its last approved revision, less what was received */
             committed: components["schemas"]["Money"] | null;
             /** Revisions */
             revisions: components["schemas"]["PurchaseOrderRevisionRead"][];
@@ -20311,6 +20650,10 @@ export interface components {
             approved_by: components["schemas"]["UserSummary"] | null;
             /** Sent At */
             sent_at: string | null;
+            /** Closed At */
+            closed_at: string | null;
+            /** Close Reason */
+            close_reason: string | null;
             /** Cancelled At */
             cancelled_at: string | null;
             /** Cancel Reason */
@@ -20376,10 +20719,10 @@ export interface components {
         };
         /**
          * PurchaseOrderStatus
-         * @description Where a purchase order stands (BUSINESS_WORKFLOWS §9, B6). Receipts come with P6-10.
+         * @description Where a purchase order stands (BUSINESS_WORKFLOWS §9, B6 and B7).
          * @enum {string}
          */
-        PurchaseOrderStatus: "draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "cancelled";
+        PurchaseOrderStatus: "draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "closed" | "cancelled";
         /** PurchaseOrderSubmit */
         PurchaseOrderSubmit: {
             /**
@@ -20660,6 +21003,131 @@ export interface components {
             version: number;
             comment?: components["schemas"]["CancelReason"] | null;
         };
+        /** PurchaseReturnCreate */
+        PurchaseReturnCreate: {
+            /**
+             * Goods Receipt Id
+             * Format: uuid
+             */
+            goods_receipt_id: string;
+            /**
+             * Returned On
+             * Format: date
+             */
+            returned_on: string;
+            /** @description `rejected` is an inspection's, and not chosen here */
+            reason: components["schemas"]["ReturnReason"];
+            note?: components["schemas"]["ReceiptNote"] | null;
+            /**
+             * Warehouse Id
+             * @description Where the goods are now. Null: where they came
+             */
+            warehouse_id?: string | null;
+            /** Lines */
+            lines: components["schemas"]["PurchaseReturnLineWrite"][];
+        };
+        /** PurchaseReturnLineRead */
+        PurchaseReturnLineRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["NamedProduct"] | null;
+            /** Description */
+            description: string | null;
+            unit: components["schemas"]["UnitSummary"];
+            /** Quantity */
+            quantity: string;
+            location: components["schemas"]["StockPlace"] | null;
+            /** Serial Numbers */
+            serial_numbers: string[];
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Lot Number */
+            lot_number: string | null;
+        };
+        /** PurchaseReturnLineWrite */
+        PurchaseReturnLineWrite: {
+            /**
+             * Location Id
+             * @description The bin. Of a product that is kept in stock, and only then
+             */
+            location_id?: string | null;
+            /**
+             * Serial Numbers
+             * @description Of a product tracked by serial number: as many as the quantity
+             */
+            serial_numbers?: components["schemas"]["GoodsLabel"][];
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** @description Up to what came and didn't go back yet */
+            quantity: components["schemas"]["WantedQuantity"];
+        };
+        /** PurchaseReturnListItem */
+        PurchaseReturnListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            goods_receipt: components["schemas"]["ReturnedReceipt"];
+            purchase_order: components["schemas"]["ReceivedOrder"];
+            supplier: components["schemas"]["SupplierSummary"];
+            /**
+             * Returned On
+             * Format: date
+             */
+            returned_on: string;
+            reason: components["schemas"]["ReturnReason"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** PurchaseReturnRead */
+        PurchaseReturnRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            goods_receipt: components["schemas"]["ReturnedReceipt"];
+            purchase_order: components["schemas"]["ReceivedOrder"];
+            supplier: components["schemas"]["SupplierSummary"];
+            /**
+             * Returned On
+             * Format: date
+             */
+            returned_on: string;
+            reason: components["schemas"]["ReturnReason"];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            returned_by: components["schemas"]["UserSummary"] | null;
+            /** Note */
+            note: string | null;
+            warehouse: components["schemas"]["WarehouseSummary"] | null;
+            /** Quality Inspection Id */
+            quality_inspection_id: string | null;
+            /** Stock Operation Id */
+            stock_operation_id: string | null;
+            /** Lines */
+            lines: components["schemas"]["PurchaseReturnLineRead"][];
+        };
         /** PushDeviceCreate */
         PushDeviceCreate: {
             platform: components["schemas"]["PushPlatform"];
@@ -20771,6 +21239,64 @@ export interface components {
             completed_year?: number | null;
             /** File Ids */
             file_ids?: string[] | null;
+        };
+        /** QualityInspectionCreate */
+        QualityInspectionCreate: {
+            /**
+             * Inspected On
+             * Format: date
+             */
+            inspected_on: string;
+            note?: components["schemas"]["ReceiptNote"] | null;
+            /**
+             * Warehouse Id
+             * @description Where what is rejected is now. Null: where it came
+             */
+            warehouse_id?: string | null;
+            /** Lines */
+            lines: components["schemas"]["InspectionLineWrite"][];
+        };
+        /** QualityInspectionLineRead */
+        QualityInspectionLineRead: {
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            /** Accepted Quantity */
+            accepted_quantity: string;
+            /** Rejected Quantity */
+            rejected_quantity: string;
+            /** Finding */
+            finding: string | null;
+        };
+        /** QualityInspectionRead */
+        QualityInspectionRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Inspected On
+             * Format: date
+             */
+            inspected_on: string;
+            inspected_by: components["schemas"]["UserSummary"] | null;
+            /** Note */
+            note: string | null;
+            /**
+             * Purchase Return Id
+             * @description Of what it rejected
+             */
+            purchase_return_id: string | null;
+            /** Lines */
+            lines: components["schemas"]["QualityInspectionLineRead"][];
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** @example 1250.50 */
         Quantity: string;
@@ -21205,6 +21731,23 @@ export interface components {
             expires_on?: string | null;
             /** @description In the organization's base currency. Needs `inventory.valuation.view`. Without it, the product comes in at its average cost */
             unit_cost?: components["schemas"]["UnitCost"] | null;
+        };
+        ReceiptNote: string;
+        /**
+         * ReceivedOrder
+         * @description The order that the goods are of.
+         */
+        ReceivedOrder: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            status: components["schemas"]["PurchaseOrderStatus"];
         };
         /**
          * RecordApproval
@@ -21645,6 +22188,22 @@ export interface components {
              * @description The bin it goes to
              */
             location_id: string;
+        };
+        /**
+         * ReturnReason
+         * @description Why goods go back to their supplier.
+         * @enum {string}
+         */
+        ReturnReason: "rejected" | "damaged" | "wrong_item" | "not_needed" | "correction";
+        /** ReturnedReceipt */
+        ReturnedReceipt: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
         };
         /**
          * RevisionList
@@ -22476,7 +23035,7 @@ export interface components {
          * @description Where one numbered item is. Installation, warranty, and repair come with maintenance.
          * @enum {string}
          */
-        SerialStatus: "in_stock" | "issued" | "scrapped";
+        SerialStatus: "in_stock" | "issued" | "scrapped" | "sent_back";
         /** SerialSummary */
         SerialSummary: {
             /**
@@ -23350,6 +23909,8 @@ export interface components {
              * @description Of an adjustment: what was approved
              */
             adjustment_id: string | null;
+            /** @description What it was recorded for, if anything */
+            source: components["schemas"]["SourceRead"] | null;
             created_by: components["schemas"]["UserSummary"] | null;
             /**
              * Created At
@@ -23376,6 +23937,8 @@ export interface components {
              * @description Of an adjustment: what was approved
              */
             adjustment_id: string | null;
+            /** @description What it was recorded for, if anything */
+            source: components["schemas"]["SourceRead"] | null;
             created_by: components["schemas"]["UserSummary"] | null;
             /**
              * Created At
@@ -69916,9 +70479,9 @@ export interface operations {
                 /** @description Free-text search */
                 q?: string;
                 /** @description Filter: kind eq */
-                kind?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
+                kind?: ("receipt" | "issue" | "transfer" | "return" | "adjustment" | "supplier_return")[];
                 /** @description Filter: kind ne */
-                kind__ne?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
+                kind__ne?: ("receipt" | "issue" | "transfer" | "return" | "adjustment" | "supplier_return")[];
                 /** @description Filter: warehouse_id eq */
                 warehouse_id?: string[];
                 /** @description Filter: warehouse_id ne */
@@ -70654,9 +71217,9 @@ export interface operations {
                 /** @description Comma-separated; prefix '-' for descending. Allowed: created_at */
                 sort?: string;
                 /** @description Filter: kind eq */
-                kind?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
+                kind?: ("receipt" | "issue" | "transfer" | "return" | "adjustment" | "supplier_return")[];
                 /** @description Filter: kind ne */
-                kind__ne?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
+                kind__ne?: ("receipt" | "issue" | "transfer" | "return" | "adjustment" | "supplier_return")[];
                 /** @description Filter: product_id eq */
                 product_id?: string[];
                 /** @description Filter: product_id ne */
@@ -70906,9 +71469,9 @@ export interface operations {
                 /** @description Filter: product_id ne */
                 product_id__ne?: string[];
                 /** @description Filter: status eq */
-                status?: ("in_stock" | "issued" | "scrapped")[];
+                status?: ("in_stock" | "issued" | "scrapped" | "sent_back")[];
                 /** @description Filter: status ne */
-                status__ne?: ("in_stock" | "issued" | "scrapped")[];
+                status__ne?: ("in_stock" | "issued" | "scrapped" | "sent_back")[];
             };
             header?: {
                 /** @description The active organization (API_CONVENTIONS §8) */
@@ -79347,9 +79910,9 @@ export interface operations {
                 /** @description Include page.total */
                 include_total?: boolean;
                 /** @description Filter: status eq */
-                status?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "cancelled")[];
+                status?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "closed" | "cancelled")[];
                 /** @description Filter: status ne */
-                status__ne?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "cancelled")[];
+                status__ne?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "closed" | "cancelled")[];
                 /** @description Filter: supplier_id eq */
                 supplier_id?: string[];
                 /** @description Filter: supplier_id ne */
@@ -80263,6 +80826,98 @@ export interface operations {
             };
         };
     };
+    procurement_close_purchase_order: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                purchase_order_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseOrderClose"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOrderRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     procurement_cancel_purchase_order: {
         parameters: {
             query?: never;
@@ -80328,6 +80983,678 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_list_goods_receipts: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, number, received_on */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: purchase_order_id eq */
+                purchase_order_id?: string[];
+                /** @description Filter: purchase_order_id ne */
+                purchase_order_id__ne?: string[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id isnull */
+                warehouse_id__isnull?: boolean;
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+                /** @description Filter: received_on eq */
+                received_on?: string[];
+                /** @description Filter: received_on gt */
+                received_on__gt?: string;
+                /** @description Filter: received_on gte */
+                received_on__gte?: string;
+                /** @description Filter: received_on lt */
+                received_on__lt?: string;
+                /** @description Filter: received_on lte */
+                received_on__lte?: string;
+                /** @description Filter: received_on ne */
+                received_on__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_GoodsReceiptListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_create_goods_receipt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GoodsReceiptCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoodsReceiptRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_get_goods_receipt: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                goods_receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoodsReceiptRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_create_quality_inspection: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                goods_receipt_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QualityInspectionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GoodsReceiptRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_list_purchase_returns: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, number, returned_on */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: goods_receipt_id eq */
+                goods_receipt_id?: string[];
+                /** @description Filter: goods_receipt_id ne */
+                goods_receipt_id__ne?: string[];
+                /** @description Filter: reason eq */
+                reason?: ("rejected" | "damaged" | "wrong_item" | "not_needed" | "correction")[];
+                /** @description Filter: reason ne */
+                reason__ne?: ("rejected" | "damaged" | "wrong_item" | "not_needed" | "correction")[];
+                /** @description Filter: returned_on eq */
+                returned_on?: string[];
+                /** @description Filter: returned_on gt */
+                returned_on__gt?: string;
+                /** @description Filter: returned_on gte */
+                returned_on__gte?: string;
+                /** @description Filter: returned_on lt */
+                returned_on__lt?: string;
+                /** @description Filter: returned_on lte */
+                returned_on__lte?: string;
+                /** @description Filter: returned_on ne */
+                returned_on__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_PurchaseReturnListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_create_purchase_return: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseReturnCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturnRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_get_purchase_return: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                purchase_return_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseReturnRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };
