@@ -141,6 +141,7 @@ class SupplierCategoryLink(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Bas
             "category_id", "supplier_categories", name="fk_supplier_category_links_category"
         ),
         UniqueConstraint("supplier_id", "category_id"),
+        UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "category_id"),
     )
 

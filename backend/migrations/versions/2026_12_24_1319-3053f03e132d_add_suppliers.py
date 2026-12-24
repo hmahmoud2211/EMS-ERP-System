@@ -456,6 +456,9 @@ def upgrade() -> None:
         ),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_supplier_category_links")),
         sa.UniqueConstraint(
+            "organization_id", "id", name=op.f("uq_supplier_category_links_organization_id_id")
+        ),
+        sa.UniqueConstraint(
             "supplier_id",
             "category_id",
             name=op.f("uq_supplier_category_links_supplier_id_category_id"),
