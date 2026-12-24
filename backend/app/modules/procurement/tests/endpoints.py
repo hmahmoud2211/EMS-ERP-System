@@ -278,6 +278,11 @@ def _return(records: ProcurementRecords) -> dict[str, Any]:
     }
 
 
+def _closing(_: ProcurementRecords) -> dict[str, Any]:
+    """The receipt changed the order once."""
+    return {"version": 2, "reason": "Synthetic"}
+
+
 def _reasoned(_: ProcurementRecords) -> dict[str, Any]:
     return {"version": 1, "reason": "Synthetic"}
 
@@ -417,10 +422,10 @@ ORDER_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
         *(ORDERS, ORDERS_CREATE),
         *(("submit", "order", _version), ("withdraw", "order", _version)),
         *(("send", "approved_order", _version), ("revise", "approved_order", _reasoned)),
-        *(("cancel", "approved_order", _reasoned), ("close", "partial_order", _reasoned)),
+        *(("cancel", "approved_order", _reasoned), ("close", "partial_order", _closing)),
     ),
 )
-# Within the reach of a grant (`test_receipt_scopes`).
+# Within the reach of a grant (`test_receipts_api`, `test_returns_api`).
 RECEIPT_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
     Endpoint("GET", RECEIPTS, VIEW, "receipt"),
     Endpoint("POST", RECEIPTS, RECEIPTS_CREATE, "receipt", _delivery, keyed=True),
