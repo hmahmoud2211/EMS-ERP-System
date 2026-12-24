@@ -8,6 +8,7 @@ from app.modules.employees.tests.profiles import IBAN
 from app.modules.procurement.permissions import (
     BANK_DETAILS_MANAGE,
     PRICES_VIEW,
+    REQUESTS_CREATE,
     SUPPLIERS_APPROVE,
     SUPPLIERS_MANAGE,
     VIEW,
@@ -17,10 +18,11 @@ from app.modules.procurement.tests.support import (
     CATEGORIES,
     DETAILS,
     PRICES,
+    REQUESTS,
     SUPPLIERS,
     PurchasingOffice,
 )
-from tests.support.api import Endpoint
+from tests.support.api import MEMBER, Endpoint
 
 
 @dataclass(frozen=True)
@@ -35,6 +37,10 @@ class ProcurementRecords:
     product_id: uuid.UUID
     account_id: uuid.UUID
     approved_account_id: uuid.UUID
+    request_id: uuid.UUID
+    approved_request_id: uuid.UUID
+    warehouse_id: uuid.UUID
+    unit_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -50,6 +56,7 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
     """The accounts are another supplier's, so that the first one can be deleted."""
     supplier_id, paid_id = await office.supplier(), await office.supplier()
     asker, approver = await office.person(), await office.person()
+    await office.approved_by(approver)
     return ProcurementRecords(
         supplier_id=supplier_id,
         idle_supplier_id=await office.supplier(status="inactive"),
@@ -63,6 +70,10 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
         approved_account_id=await office.account(
             paid_id, asker.user_id, approved_by=approver.user_id
         ),
+        request_id=await office.request(asker.user_id),
+        approved_request_id=await office.request(asker.user_id, status="approved"),
+        warehouse_id=await office.warehouse(),
+        unit_id=await office.unit(),
     )
 
 
@@ -112,6 +123,20 @@ def _account(records: ProcurementRecords) -> dict[str, Any]:
     return DETAILS | {"supplier_id": str(records.supplier_id), "number": IBAN}
 
 
+def _request(records: ProcurementRecords) -> dict[str, Any]:
+    line = {"description": "Synthetic", "unit_id": str(records.unit_id), "quantity": "2"}
+    return {
+        "title": "Synthetic request",
+        "warehouse_id": str(records.warehouse_id),
+        "currency_code": "EGP",
+        "lines": [line],
+    }
+
+
+def _reasoned(_: ProcurementRecords) -> dict[str, Any]:
+    return {"version": 1, "reason": "Synthetic"}
+
+
 def _actions(
     path: str, permission: str, *actions: tuple[str, str, Any]
 ) -> tuple[ProcurementEndpoint, ...]:
@@ -125,7 +150,7 @@ _SUPPLIER: Final = f"{SUPPLIERS}/{{id}}"
 _CONTACTS: Final = f"{SUPPLIERS}/{{parent}}/contacts"
 _EVALUATIONS: Final = f"{SUPPLIERS}/{{parent}}/evaluations"
 
-ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
+SUPPLIER_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
     Endpoint("GET", SUPPLIERS, VIEW, "supplier"),
     Endpoint("POST", SUPPLIERS, SUPPLIERS_MANAGE, "supplier", _named),
     Endpoint("GET", _SUPPLIER, VIEW, "supplier"),
@@ -179,5 +204,24 @@ ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
         *(("cancel", "account", _version), ("close", "approved_account", _version)),
     ),
 )
+# Within the reach of a grant (`test_request_scopes`), and read by approvers without one.
+REQUEST_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
+    Endpoint("GET", REQUESTS, VIEW, "request"),
+    Endpoint("POST", REQUESTS, REQUESTS_CREATE, "request", _request),
+    Endpoint("GET", f"{REQUESTS}/{{id}}", MEMBER, "request"),
+    Endpoint(
+        *("PATCH", f"{REQUESTS}/{{id}}", REQUESTS_CREATE, "request"),
+        body=lambda _: {"version": 1, "title": "Synthetic, renamed"},
+    ),
+    Endpoint("DELETE", f"{REQUESTS}/{{id}}", REQUESTS_CREATE, "request"),
+    *_actions(
+        *(REQUESTS, REQUESTS_CREATE),
+        *(("submit", "request", _version), ("withdraw", "request", _version)),
+        ("cancel", "approved_request", _reasoned),
+    ),
+)
+ENDPOINTS: Final = (*SUPPLIER_ENDPOINTS, *REQUEST_ENDPOINTS)
+# A draft has no approval to withdraw.
+NEEDS_AN_APPROVAL: Final = frozenset({f"{REQUESTS}/{{id}}/actions/withdraw"})
 # What only whoever asked for it may do.
 OWN_ONLY: Final = frozenset({f"{ACCOUNTS}/{{id}}/actions/cancel"})

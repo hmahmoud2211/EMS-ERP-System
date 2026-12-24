@@ -10,11 +10,22 @@ from typing import Any, Final
 import httpx
 
 from app.core.config import get_settings
+from app.modules.approvals.permissions import TASKS_ACT
+from app.modules.approvals.tests.requests import request_type
+from app.modules.approvals.tests.support import (
+    Person,
+    latest_task,
+    published_workflow,
+    user_step,
+)
 from app.modules.employees.tests.profiles import IBAN
 from app.modules.finance.interface import PartnerKind, SourceRef, keep_partner
 from app.modules.inventory.tests.support import Stockroom
 from app.modules.procurement.models import (
+    PURCHASE_REQUEST,
     SUPPLIER,
+    PurchaseRequest,
+    PurchaseRequestLine,
     Supplier,
     SupplierBankAccount,
     SupplierCategory,
@@ -38,6 +49,8 @@ SUPPLIERS: Final = "/api/v1/suppliers"
 CATEGORIES: Final = "/api/v1/supplier-categories"
 PRICES: Final = "/api/v1/supplier-prices"
 ACCOUNTS: Final = "/api/v1/supplier-bank-accounts"
+REQUESTS: Final = "/api/v1/purchase-requests"
+TASKS: Final = "/api/v1/approval-tasks"
 START: Final = date(2026, 1, 1)
 DETAILS: Final = {
     "bank_name": "Synthetic Bank",
@@ -105,6 +118,66 @@ class PurchasingOffice(Stockroom):
         return await self.add(
             SupplierBankAccount(**ids, supplier_id=supplier_id, requested_by_id=asked_by, **record)
         )
+
+    async def request(self, asked_by: uuid.UUID, **values: Any) -> uuid.UUID:
+        """A draft for the organization's first department, with one described line. Another
+        `status` comes with the times that go with it."""
+        now, status = datetime.now(UTC), values.get("status", "draft")
+        if not {"department_id", "warehouse_id", "source_id"} & values.keys():
+            values["department_id"] = self.staff.records.department_id
+        if status != "draft":
+            values |= {"submitted_at": now, "budget_check": "not_checked"}
+        if status in {"approved", "cancelled"}:
+            values["approved_at"] = now
+        number = self.next()
+        defaults = {
+            "number": f"PR-TEST-{number:03d}",
+            "title": f"Synthetic request {number:03d}",
+            "currency_code": "EGP",
+        }
+        ids = self.ids()
+        await self.add(PurchaseRequest(**ids, requested_by_id=asked_by, **(defaults | values)))
+        await self.add(
+            PurchaseRequestLine(
+                **self.ids(),
+                purchase_request_id=ids["id"],
+                position=1,
+                description="Synthetic cable trays",
+                unit_id=await self.unit(),
+                quantity=3,
+            )
+        )
+        return ids["id"]
+
+    async def approved_by(
+        self, *approvers: Person, conditions: dict[int, dict[str, Any]] | None = None
+    ) -> uuid.UUID:
+        """The organization's request type for purchase requests: one step for each approver, with
+        the condition of its number, if any."""
+        steps = [
+            user_step(order, person, condition=(conditions or {}).get(order))
+            for order, person in enumerate(approvers, start=1)
+        ]
+        workflow_id = await published_workflow(
+            self.session, self.organization_id, steps, entity_type=PURCHASE_REQUEST
+        )
+        kind = await request_type(
+            self.session, self.organization_id, workflow_id, None, entity_type=PURCHASE_REQUEST
+        )
+        await self.session.commit()
+        return kind.id
+
+    async def decide(
+        self, client: httpx.AsyncClient, person: Person, action: str = "approve"
+    ) -> None:
+        """The person's latest approval task, decided."""
+        task_id = await latest_task(self.session, person)
+        response = await client.post(
+            f"{TASKS}/{task_id}/actions/{action}",
+            headers=self.caller(person, TASKS_ACT).headers,
+            json={"comment": "Synthetic reason"},
+        )
+        assert response.status_code == 200, response.text
 
 
 @dataclass(frozen=True)

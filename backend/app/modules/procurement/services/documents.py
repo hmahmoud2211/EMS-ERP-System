@@ -1,17 +1,18 @@
-"""Suppliers keep documents of the library, such as certificates and agreements (D-125, D-166).
-Whoever sees suppliers sees them, as the documents module decides, and whoever may change suppliers
-links them."""
+"""Suppliers keep documents of the library, such as certificates and agreements, and so do purchase
+requests, such as a specification (D-125, D-166, D-167). Whoever sees the record sees them, as the
+documents module decides, and whoever may change it links them."""
 
 import uuid
-from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Caller
-from app.modules.procurement.models import SUPPLIER, Supplier
+from app.modules.procurement.models import PURCHASE_REQUEST, SUPPLIER, Supplier
 from app.modules.procurement.permissions import SUPPLIERS_MANAGE, VIEW
 from app.modules.procurement.repositories.suppliers import SupplierRepository
 from app.modules.procurement.services.desk import may
+from app.modules.procurement.services.request_desk import RequestDesk
+from app.shared.registries import ModuleRegistry
 from app.shared.services.linked_records import LinkTarget
 
 
@@ -29,4 +30,17 @@ async def _changes(session: AsyncSession, caller: Caller, supplier_id: uuid.UUID
     return await may(caller, SUPPLIERS_MANAGE)
 
 
-LINK_TARGET: Final = LinkTarget(SUPPLIER, _reads, _changes)
+def link_targets(registry: ModuleRegistry) -> tuple[LinkTarget, ...]:
+    async def reads(session: AsyncSession, caller: Caller, request_id: uuid.UUID) -> bool:
+        return await RequestDesk(session, registry, caller).seen(request_id) is not None
+
+    async def changes(session: AsyncSession, caller: Caller, request_id: uuid.UUID) -> bool:
+        desk = RequestDesk(session, registry, caller)
+        if await desk.requests.get(request_id, lock=True) is None:
+            return False
+        return await desk.may_manage(request_id)
+
+    return (
+        LinkTarget(SUPPLIER, _reads, _changes),
+        LinkTarget(PURCHASE_REQUEST, reads, changes),
+    )

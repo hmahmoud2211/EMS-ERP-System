@@ -1,4 +1,4 @@
-"""Races, with real commits on separate connections (D-166).
+"""Races, with real commits on separate connections (D-166, D-167).
 
 These tests commit for real, so they delete what they create. The audit trail stays: it is
 append-only.
@@ -19,17 +19,21 @@ from app.core.config import get_settings
 from app.core.exceptions import AppError
 from app.core.permissions import AccessContext, Grant
 from app.core.security import Principal
+from app.main import build_registry
 from app.modules.access.tests.factories import AccessFactories
-from app.modules.approvals.tests.support import Staff
-from app.modules.procurement.models import SupplierBankAccount, SupplierPrice
+from app.modules.approvals.tests.support import Staff, approvals_of
+from app.modules.procurement.models import PurchaseRequest, SupplierBankAccount, SupplierPrice
 from app.modules.procurement.permissions import SUPPLIERS_MANAGE
 from app.modules.procurement.schemas.prices import SupplierPriceCreate
+from app.modules.procurement.schemas.requests import PurchaseRequestSubmit
 from app.modules.procurement.schemas.suppliers import SupplierCreate
 from app.modules.procurement.services.bank_accounts import SupplierBankAccountService
 from app.modules.procurement.services.desk import SupplierDesk
 from app.modules.procurement.services.prices import PriceService
+from app.modules.procurement.services.request_approval import RequestApprovals
+from app.modules.procurement.services.request_desk import RequestDesk
 from app.modules.procurement.services.suppliers import SupplierService
-from app.modules.procurement.tests.support import PurchasingOffice
+from app.modules.procurement.tests.support import MODULES, PurchasingOffice
 from app.shared.schemas.second_person import ApproveRequest, RejectRequest
 from app.shared.services.encryption import secret_box_for
 from app.shared.services.scope import DataScope
@@ -47,6 +51,7 @@ class Race:
     supplier_id: uuid.UUID
     product_id: uuid.UUID
     account_id: uuid.UUID
+    request_id: uuid.UUID
 
     async def both(self, *work: Work) -> list[str]:
         """The outcome of each of those who work at once: an error code, or `done`."""
@@ -78,10 +83,12 @@ async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
         asker, decider = await office.person(), await office.person()
         supplier_id, product_id = await office.supplier(), await office.product()
         account_id = await office.account(supplier_id, asker.user_id)
+        request_id = await office.request(asker.user_id)
+        await office.approved_by(decider, asker)
     try:
         yield Race(
             *(sessions, org.organization_id, decider.user_id),
-            *(supplier_id, product_id, account_id),
+            *(supplier_id, product_id, account_id, request_id),
         )
     finally:
         await purge(sessions, org.organization_id, [org.user_id, asker.user_id, decider.user_id])
@@ -130,3 +137,16 @@ async def test_a_bank_account_is_decided_on_once(race: Race) -> None:
         account = await session.get_one(SupplierBankAccount, race.account_id)
         assert account.status in {"approved", "rejected"}
         assert account.version == 2
+
+
+async def test_a_purchase_request_sent_twice_at_once_has_one_approval(race: Race) -> None:
+    registry = build_registry(MODULES)
+
+    async def submit(session: AsyncSession, access: AccessContext) -> None:
+        desk = RequestDesk(session, registry, access)
+        await RequestApprovals(desk).submit(race.request_id, PurchaseRequestSubmit(version=1))
+
+    assert await race.both(submit, submit) == ["done", "version_conflict"]
+    async with race.sessions() as session:
+        assert len(await approvals_of(session, race.request_id)) == 1
+        assert (await session.get_one(PurchaseRequest, race.request_id)).status == "in_review"

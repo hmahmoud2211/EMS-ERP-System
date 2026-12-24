@@ -11,6 +11,9 @@
       },
       "bank_details": {
         "manage": "Ask for suppliers' bank accounts, and approve those that others asked for"
+      },
+      "requests": {
+        "create": "Ask for purchases"
       }
     }
   },
@@ -22,7 +25,9 @@
       "price_overlaps": "This product already has a price from this supplier on some of these days, in this currency and from this quantity. End that one first.",
       "own_request": "You asked for this yourself, so somebody else has to decide on it.",
       "not_own_request": "Only the person who asked for this can withdraw it.",
-      "bank_account_unreadable": "This account number can't be read any more. Ask for the account again."
+      "bank_account_unreadable": "This account number can't be read any more. Ask for the account again.",
+      "request_locked": "This purchase request can't be changed any more.",
+      "approval_unavailable": "There is no approval set up for this yet. Ask an administrator."
     }
   }
 }

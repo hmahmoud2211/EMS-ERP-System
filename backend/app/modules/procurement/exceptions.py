@@ -22,6 +22,11 @@ class ProcurementError(StrEnum):
     NOT_OWN_REQUEST = "procurement.not_own_request"
     BANK_ACCOUNT_UNREADABLE = "procurement.bank_account_unreadable"
 
+    # A purchase request changes as a draft or once returned, and is deleted as a draft.
+    REQUEST_LOCKED = "procurement.request_locked"
+    # No request type with a published workflow for it, or approvals are off.
+    APPROVAL_UNAVAILABLE = "procurement.approval_unavailable"
+
 
 _STATUSES: Final = {ProcurementError.OWN_REQUEST: 403, ProcurementError.NOT_OWN_REQUEST: 403}
 

@@ -1,8 +1,9 @@
-"""Permissions of the `procurement` module (PERMISSIONS §4, D-166).
+"""Permissions of the `procurement` module (PERMISSIONS §4, D-166, D-167).
 
 Their descriptions are `permissions.procurement.*` in the module's catalogs. Suppliers are the whole
 organization's: `procurement.view` at any scope reads them with their contacts and evaluations.
-Everything else about them needs an organization-wide grant.
+Everything else about them needs an organization-wide grant. Purchase requests are within the reach
+of a grant, as `services/request_desk` says.
 """
 
 from typing import Final
@@ -21,6 +22,8 @@ SUPPLIERS_APPROVE: Final = "procurement.suppliers.approve"
 PRICES_VIEW: Final = "procurement.prices.view"
 # Asking for a bank account, and deciding on one that somebody else asked for (SoD-09).
 BANK_DETAILS_MANAGE: Final = "procurement.bank_details.manage"
+# Asking for something to be purchased, for what the grant reaches or one's own department (D-167).
+REQUESTS_CREATE: Final = "procurement.requests.create"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
@@ -28,6 +31,7 @@ PERMISSIONS: Final = (
     PermissionDefinition(SUPPLIERS_APPROVE),
     PermissionDefinition(PRICES_VIEW, sensitive=True),
     PermissionDefinition(BANK_DETAILS_MANAGE, sensitive=True),
+    PermissionDefinition(REQUESTS_CREATE),
 )
 
 # Off until the owner signs Phase 6 off (MODULE_REGISTRY §5).

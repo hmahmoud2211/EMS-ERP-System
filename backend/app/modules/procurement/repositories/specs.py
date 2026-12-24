@@ -3,8 +3,9 @@
 from typing import Final
 
 from app.modules.organizations.interface import RecordStatus
-from app.modules.procurement.enums import SupplierApproval
+from app.modules.procurement.enums import PurchaseRequestStatus, SupplierApproval
 from app.modules.procurement.models import (
+    PurchaseRequest,
     Supplier,
     SupplierBankAccount,
     SupplierCategory,
@@ -92,4 +93,30 @@ BANK_ACCOUNT_SPEC: Final = QuerySpec(
         FilterField("status", SupplierBankAccount.status, _CHOICE, choices=tuple(DecisionStatus)),
     ),
     sorts=(SortField("created_at", SupplierBankAccount.created_at, _DATETIME),),
+)
+
+# `status=approved` are those to be purchased.
+REQUEST_SPEC: Final = QuerySpec(
+    tiebreaker=PurchaseRequest.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField(
+            "status", PurchaseRequest.status, _CHOICE, choices=tuple(PurchaseRequestStatus)
+        ),
+        FilterField("requested_by_id", PurchaseRequest.requested_by_id, _UUID),
+        FilterField("department_id", PurchaseRequest.department_id, _UUID, nullable=True),
+        FilterField("warehouse_id", PurchaseRequest.warehouse_id, _UUID, nullable=True),
+        FilterField("source_type", PurchaseRequest.source_type, _STRING, nullable=True),
+        FilterField("source_id", PurchaseRequest.source_id, _UUID, nullable=True),
+        FilterField("needed_by", PurchaseRequest.needed_by, _DATE, nullable=True),
+        FilterField("created_at", PurchaseRequest.created_at, _DATETIME),
+    ),
+    sorts=(
+        SortField("created_at", PurchaseRequest.created_at, _DATETIME),
+        SortField("updated_at", PurchaseRequest.updated_at, _DATETIME),
+        SortField("number", PurchaseRequest.number, _STRING),
+        SortField("needed_by", PurchaseRequest.needed_by, _DATE, nullable=True),
+    ),
+    search_columns=(PurchaseRequest.number, PurchaseRequest.title),
+    allow_total=True,
 )

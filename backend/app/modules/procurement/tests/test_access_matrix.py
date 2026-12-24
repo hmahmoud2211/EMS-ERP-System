@@ -13,7 +13,9 @@ from app.modules.procurement.permissions import VIEW
 from app.modules.procurement.routers import ROUTERS
 from app.modules.procurement.tests.endpoints import (
     ENDPOINTS,
+    NEEDS_AN_APPROVAL,
     OWN_ONLY,
+    SUPPLIER_ENDPOINTS,
     ProcurementEndpoint,
     ProcurementRecords,
     placeholder_records,
@@ -27,10 +29,11 @@ from app.modules.procurement.tests.support import (
 )
 from app.shared.services.scope import DataScope
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable
-from tests.support.api import declared_routes, endpoint_id, error_code, send
+from tests.support.api import MEMBER, declared_routes, endpoint_id, error_code, send
 from tests.support.http import module_client
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
+PROTECTED = [endpoint for endpoint in ENDPOINTS if endpoint.permission != MEMBER]
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 
 
@@ -41,7 +44,7 @@ async def records(office: PurchasingOffice) -> ProcurementRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 36
+    assert len(ENDPOINTS) == 44
 
 
 @each_endpoint
@@ -69,15 +72,19 @@ async def test_the_rule_is_enough(
     records: ProcurementRecords,
     endpoint: ProcurementEndpoint,
 ) -> None:
-    caller = office.caller(await office.person(), endpoint.permission)
+    # A member reads a request with a view of it, or as its approver.
+    code = VIEW if endpoint.permission == MEMBER else endpoint.permission
+    caller = office.caller(await office.person(), code)
     response = await send(client, endpoint, caller.headers, records)
-    if endpoint.path in OWN_ONLY:
+    if endpoint.path in NEEDS_AN_APPROVAL:
+        assert error_code(response) == (409, "invalid_state_transition")
+    elif endpoint.path in OWN_ONLY:
         assert error_code(response) == (403, "procurement.not_own_request")
     else:
         assert response.status_code in {200, 201, 204}, response.text
 
 
-@each_endpoint
+@pytest.mark.parametrize("endpoint", PROTECTED, ids=endpoint_id)
 async def test_denies_a_caller_without_the_endpoint_permission(
     client: httpx.AsyncClient,
     office: PurchasingOffice,
@@ -115,7 +122,7 @@ async def test_cannot_reach_another_organizations_record(
     assert error_code(response) == (404, "not_found")
 
 
-@each_endpoint
+@pytest.mark.parametrize("endpoint", SUPPLIER_ENDPOINTS, ids=endpoint_id)
 async def test_a_narrow_grant_reads_suppliers_and_nothing_else(
     client: httpx.AsyncClient,
     office: PurchasingOffice,

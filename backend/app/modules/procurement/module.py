@@ -1,18 +1,21 @@
-"""Registers the `procurement` module with the kernel (ARCHITECTURE §6.3, D-166)."""
+"""Registers the `procurement` module with the kernel (ARCHITECTURE §6.3, D-166, D-167)."""
 
 from app.modules.procurement.permissions import MODULE_FLAG, MODULE_ID, PERMISSIONS
 from app.modules.procurement.routers import ROUTERS
-from app.modules.procurement.services.documents import LINK_TARGET
-from app.modules.procurement.services.numbers import SUPPLIER_NUMBERS
-from app.modules.procurement.services.search import SOURCE
+from app.modules.procurement.services.documents import link_targets
+from app.modules.procurement.services.numbers import DOCUMENT_TYPES
+from app.modules.procurement.services.request_approval import APPROVABLE_REQUEST
+from app.modules.procurement.services.search import SOURCES
 from app.shared.registries import ModuleRegistry
 
 
 def register(registry: ModuleRegistry) -> None:
     registry.add_permissions(MODULE_ID, *PERMISSIONS)
     registry.add_feature_flags(MODULE_ID, MODULE_FLAG)
-    registry.numbering.add(MODULE_ID, SUPPLIER_NUMBERS)
-    registry.search.add_sources(MODULE_ID, SOURCE)
-    registry.document_links.add_targets(MODULE_ID, LINK_TARGET)
+    for document_type in DOCUMENT_TYPES:
+        registry.numbering.add(MODULE_ID, document_type)
+    registry.approvals.add_types(MODULE_ID, APPROVABLE_REQUEST)
+    registry.search.add_sources(MODULE_ID, *SOURCES)
+    registry.document_links.add_targets(MODULE_ID, *link_targets(registry))
     for router in ROUTERS:
         registry.add_router(router)

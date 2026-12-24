@@ -1,4 +1,4 @@
-"""Suppliers in global search (D-094), for whoever sees them."""
+"""Suppliers and purchase requests in global search (D-094), for whoever sees them."""
 
 from collections.abc import Sequence
 from typing import Any, Final
@@ -7,8 +7,9 @@ from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Caller
-from app.modules.procurement.models import SUPPLIER, Supplier
+from app.modules.procurement.models import PURCHASE_REQUEST, SUPPLIER, PurchaseRequest, Supplier
 from app.modules.procurement.permissions import VIEW
+from app.modules.procurement.services.request_desk import RequestDesk
 from app.shared.registries import ModuleRegistry
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.search import Found, SearchSource
@@ -29,6 +30,27 @@ async def _describe(_: AsyncSession, suppliers: Sequence[Supplier]) -> list[Foun
     ]
 
 
-SOURCE: Final[SearchSource[Any]] = SearchSource(
-    SUPPLIER, "/procurement/suppliers/{id}", Supplier.id, Supplier.search_text, _visible, _describe
+async def _visible_requests(
+    session: AsyncSession, registry: ModuleRegistry, caller: Caller
+) -> Select[PurchaseRequest] | None:
+    if await caller.grant_for(VIEW) is None:
+        return None
+    desk = RequestDesk(session, registry, caller)
+    return desk.requests.scoped(await desk.reached(VIEW))
+
+
+async def _describe_requests(_: AsyncSession, requests: Sequence[PurchaseRequest]) -> list[Found]:
+    return [Found.plain(request.title, request.number) for request in requests]
+
+
+SOURCES: Final[tuple[SearchSource[Any], ...]] = (
+    SearchSource(
+        *(SUPPLIER, "/procurement/suppliers/{id}", Supplier.id, Supplier.search_text),
+        *(_visible, _describe),
+    ),
+    SearchSource(
+        *(PURCHASE_REQUEST, "/procurement/requests/{id}"),
+        *(PurchaseRequest.id, PurchaseRequest.search_text),
+        *(_visible_requests, _describe_requests),
+    ),
 )
