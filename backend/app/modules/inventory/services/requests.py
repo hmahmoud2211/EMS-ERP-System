@@ -6,18 +6,16 @@ The database refuses it too.
 
 import uuid
 from collections.abc import Collection
-from datetime import UTC, datetime
 from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import AppError, ErrorCode
 from app.core.permissions import AccessContext
-from app.modules.inventory.enums import StockRequestStatus
 from app.modules.inventory.exceptions import InventoryError, inventory_error
 from app.modules.inventory.models import NegativeStockException, StockAdjustment
 from app.modules.users.interface import UserSummary, user_summaries
-from app.shared.services.versioning import ensure_version
+from app.shared.models.second_person import DecisionStatus
+from app.shared.services import second_person
 
 type Request = StockAdjustment | NegativeStockException
 
@@ -26,30 +24,19 @@ def decide(
     request: Request,
     access: AccessContext,
     version: int,
-    status: StockRequestStatus,
+    status: DecisionStatus,
     note: str | None,
 ) -> None:
     """Approves or rejects it. The caller has it locked."""
-    _still_pending(request, version)
-    if request.requested_by_id == access.principal.user_id:
-        raise inventory_error(InventoryError.OWN_REQUEST)
-    request.status = status
-    request.decided_by_id = access.principal.user_id
-    request.decided_at = datetime.now(UTC)
-    request.decision_note = note
+    refusal = inventory_error(InventoryError.OWN_REQUEST)
+    second_person.decide(
+        request, access.principal.user_id, version, status, note, own_request=refusal
+    )
 
 
 def withdraw(request: Request, access: AccessContext, version: int) -> None:
-    _still_pending(request, version)
-    if request.requested_by_id != access.principal.user_id:
-        raise inventory_error(InventoryError.NOT_OWN_REQUEST)
-    request.status = StockRequestStatus.CANCELLED
-
-
-def _still_pending(request: Request, version: int) -> None:
-    ensure_version(request.version, version)
-    if request.status != StockRequestStatus.PENDING:
-        raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
+    refusal = inventory_error(InventoryError.NOT_OWN_REQUEST)
+    second_person.withdraw(request, access.principal.user_id, version, not_own_request=refusal)
 
 
 async def people_of(
@@ -63,7 +50,7 @@ async def people_of(
 def request_fields(request: Request, people: dict[uuid.UUID, UserSummary]) -> dict[str, Any]:
     decided_by_id = request.decided_by_id
     return {
-        "status": StockRequestStatus(request.status),
+        "status": DecisionStatus(request.status),
         "requested_by": people.get(request.requested_by_id),
         "decided_by": people.get(decided_by_id) if decided_by_id else None,
         "decided_at": request.decided_at,

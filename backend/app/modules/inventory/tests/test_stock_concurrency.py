@@ -24,7 +24,6 @@ from app.modules.inventory.models import InventoryCount, ProductCost, StockMove,
 from app.modules.inventory.schemas.adjustments import StockAdjustmentCreate
 from app.modules.inventory.schemas.counts import CountLinesPut, InventoryCountCreate
 from app.modules.inventory.schemas.operations import StockReturnCreate, StockTransferCreate
-from app.modules.inventory.schemas.requests import ApproveRequest
 from app.modules.inventory.schemas.reservations import StockReservationCreate
 from app.modules.inventory.services.adjustments import AdjustmentService
 from app.modules.inventory.services.count_lines import CountLines
@@ -36,6 +35,7 @@ from app.modules.inventory.services.warehouses import StorageLocationService
 from app.modules.inventory.tests.stocked import access, assert_reconciled, issue, receipt
 from app.modules.inventory.tests.support import Stockroom
 from app.shared.registries import ModuleRegistry
+from app.shared.schemas.second_person import ApproveRequest
 from app.shared.services.configuration import Configuration
 from tests.support.access import GrantTable
 from tests.support.database import DatabaseUrls

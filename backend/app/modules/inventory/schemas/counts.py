@@ -6,11 +6,12 @@ from typing import Annotated, Final
 
 from pydantic import AwareDatetime, Field
 
-from app.modules.inventory.enums import CountStatus, StockRequestStatus, Tracking
+from app.modules.inventory.enums import CountStatus, Tracking
 from app.modules.inventory.schemas.moves import StockedProduct, StockPlace
 from app.modules.inventory.schemas.operations import MAX_QUANTITY, LabelNumber, OperationNote
 from app.modules.inventory.schemas.warehouses import WarehouseSummary
 from app.modules.users.interface import UserSummary
+from app.shared.models.second_person import DecisionStatus
 from app.shared.schemas.base import RequestSchema, ResponseSchema
 from app.shared.schemas.money import DecimalText, PlainDecimal
 
@@ -79,7 +80,7 @@ class CountLinesRead(ResponseSchema):
 class CountAdjustment(ResponseSchema):
     id: uuid.UUID
     number: str
-    status: StockRequestStatus
+    status: DecisionStatus
 
 
 class InventoryCountListItem(ResponseSchema):

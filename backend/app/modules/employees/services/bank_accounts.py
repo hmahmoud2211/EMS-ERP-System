@@ -14,19 +14,13 @@ from app.core.exceptions import AppError, ErrorCode
 from app.core.permissions import AccessContext
 from app.modules.employees.exceptions import EmployeesError, employees_error
 from app.modules.employees.models import BankAccount
-from app.modules.employees.models.bank_accounts import NUMBER_ENDING_LENGTH
 from app.modules.employees.services.own import OwnRecord
 from app.modules.employees.services.parts import PartService
 from app.modules.employees.services.sealed import ACCOUNT_NUMBER
+from app.shared.models.bank_accounts import number_ending
 from app.shared.services.audit import record_event
 from app.shared.services.encryption import SecretBox
 from app.shared.services.versioning import ensure_version
-
-
-def number_ending(number: str) -> str | None:
-    """Its last characters, if most of it stays hidden."""
-    long_enough = len(number) >= 2 * NUMBER_ENDING_LENGTH
-    return number[-NUMBER_ENDING_LENGTH:] if long_enough else None
 
 
 class BankAccountService(PartService[BankAccount]):

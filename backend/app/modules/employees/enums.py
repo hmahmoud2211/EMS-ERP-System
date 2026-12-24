@@ -60,9 +60,3 @@ class SkillLevel(StrEnum):
     INTERMEDIATE = "intermediate"
     ADVANCED = "advanced"
     EXPERT = "expert"
-
-
-class AccountNumberType(StrEnum):
-    IBAN = "iban"
-    # The bank's own number, where there is no IBAN.
-    LOCAL = "local"

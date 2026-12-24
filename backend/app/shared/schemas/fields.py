@@ -1,5 +1,6 @@
 """Reusable request field types. Validation failures map to field codes in error_handlers.py."""
 
+import unicodedata
 from datetime import date, time
 from functools import cache
 from typing import Annotated
@@ -67,3 +68,15 @@ ClockTimeRead = Annotated[ClockTime, BeforeValidator(_as_clock)]
 
 # A date to plan with. The bounds leave room to count days from it, in any time zone.
 Day = Annotated[date, Field(ge=date(1900, 1, 1), le=date(2199, 12, 31))]
+
+
+def _plain(value: object) -> object:
+    """Without spaces and dashes, and with the digits of any keyboard as 0-9."""
+    if not isinstance(value, str):
+        return value
+    digits = (str(unicodedata.digit(char, char)) for char in value)
+    return "".join(digits).replace(" ", "").replace("-", "")
+
+
+# A number from a paper, such as a national ID or an IBAN. The field adds its own pattern.
+PlainNumber = Annotated[str, BeforeValidator(_plain), StringConstraints(to_upper=True)]

@@ -8,7 +8,7 @@ from typing import Any
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import AccessContext
-from app.modules.inventory.enums import AdjustmentReason, CountStatus, StockRequestStatus
+from app.modules.inventory.enums import AdjustmentReason, CountStatus
 from app.modules.inventory.models import (
     InventoryCount,
     InventoryCountLine,
@@ -34,6 +34,7 @@ from app.modules.inventory.services.places import StockNames
 from app.modules.inventory.services.requests import people_of, request_fields
 from app.modules.organizations.interface import Organization
 from app.modules.users.interface import user_summaries
+from app.shared.models.second_person import DecisionStatus
 from app.shared.repositories.records import RecordRepository
 from app.shared.schemas.money import money
 from app.shared.services.masking import without
@@ -114,7 +115,7 @@ class CountViews:
         total, counted = await self.counts.progress(count.id)
         made = await self.counts.adjustment(count.id)
         adjustment = (
-            CountAdjustment(id=made.id, number=made.number, status=StockRequestStatus(made.status))
+            CountAdjustment(id=made.id, number=made.number, status=DecisionStatus(made.status))
             if made
             else None
         )

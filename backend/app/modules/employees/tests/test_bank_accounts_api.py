@@ -13,8 +13,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
 from app.modules.employees.models import BankAccount
-from app.modules.employees.schemas.bank_accounts import is_iban
-from app.modules.employees.services.bank_accounts import number_ending
 from app.modules.employees.services.sealed import ACCOUNT_NUMBER
 from app.modules.employees.tests.endpoints import BANK_ACCOUNTS
 from app.modules.employees.tests.profiles import (
@@ -25,6 +23,8 @@ from app.modules.employees.tests.profiles import (
     iban,
 )
 from app.shared.models.audit import AuditEvent
+from app.shared.models.bank_accounts import number_ending
+from app.shared.schemas.bank_accounts import is_iban
 from app.shared.services.encryption import secret_box_for
 from tests.support.access import Caller
 from tests.support.api import error_code, field_errors

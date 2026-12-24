@@ -2,24 +2,13 @@
 
 from datetime import datetime
 
-from pydantic import Field
-
-from app.modules.inventory.enums import StockRequestStatus
-from app.modules.inventory.schemas.operations import OperationNote
 from app.modules.users.interface import UserSummary
-from app.shared.schemas.base import ActionRequest, ResponseSchema
-
-
-class ApproveRequest(ActionRequest):
-    note: OperationNote | None = None
-
-
-class RejectRequest(ActionRequest):
-    note: OperationNote = Field(description="Why, for whoever asked")
+from app.shared.models.second_person import DecisionStatus
+from app.shared.schemas.base import ResponseSchema
 
 
 class RequestRead(ResponseSchema):
-    status: StockRequestStatus
+    status: DecisionStatus
     requested_by: UserSummary | None
     decided_by: UserSummary | None
     decided_at: datetime | None

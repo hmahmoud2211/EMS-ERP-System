@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.error_handlers import field_detail
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.permissions import AccessContext
-from app.modules.inventory.enums import SerialStatus, StockRequestStatus, Tracking
+from app.modules.inventory.enums import SerialStatus, Tracking
 from app.modules.inventory.exceptions import InventoryError, inventory_error
 from app.modules.inventory.models import (
     NegativeStockException,
@@ -21,13 +21,14 @@ from app.modules.inventory.models import (
 from app.modules.inventory.permissions import NEGATIVE_STOCK_FLAG
 from app.modules.inventory.repositories.reach import StockReach
 from app.modules.inventory.schemas.adjustments import NegativeStockExceptionCreate
-from app.modules.inventory.schemas.requests import ApproveRequest, RejectRequest
 from app.modules.inventory.services.bins import NOTHING, Item
 from app.modules.inventory.services.ledger import StockLedger
 from app.modules.inventory.services.one_place import read_place
 from app.modules.inventory.services.requests import decide, withdraw
 from app.modules.inventory.services.tracked import TrackedItems
+from app.shared.models.second_person import DecisionStatus
 from app.shared.repositories.records import RecordRepository
+from app.shared.schemas.second_person import ApproveRequest, RejectRequest
 from app.shared.services.configuration import Configuration
 from app.shared.services.integrity import guarded_write
 from app.shared.services.query import ListQuery, Page, paginate
@@ -103,7 +104,7 @@ class NegativeStockService:
         self, exception_id: uuid.UUID, payload: ApproveRequest
     ) -> NegativeStockException:
         exception = await self.get(exception_id, lock=True)
-        decide(exception, self.access, payload.version, StockRequestStatus.APPROVED, payload.note)
+        decide(exception, self.access, payload.version, DecisionStatus.APPROVED, payload.note)
         await self._check_bin(exception)
         (await self._bin(exception)).negative_limit = exception.quantity
         await self.ledger.bins.keep()
@@ -113,7 +114,7 @@ class NegativeStockService:
         self, exception_id: uuid.UUID, payload: RejectRequest
     ) -> NegativeStockException:
         exception = await self.get(exception_id, lock=True)
-        decide(exception, self.access, payload.version, StockRequestStatus.REJECTED, payload.note)
+        decide(exception, self.access, payload.version, DecisionStatus.REJECTED, payload.note)
         return await self._committed(exception_id)
 
     async def cancel(self, exception_id: uuid.UUID, version: int) -> NegativeStockException:
@@ -125,13 +126,13 @@ class NegativeStockService:
         freedom back, so whoever asked for it may do it too."""
         exception = await self.get(exception_id, lock=True)
         ensure_version(exception.version, version)
-        if exception.status != StockRequestStatus.APPROVED:
+        if exception.status != DecisionStatus.APPROVED:
             raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
         quant = await self._bin(exception)
         if quant.quantity < 0:
             raise inventory_error(InventoryError.STILL_NEGATIVE)
         quant.negative_limit = NOTHING
-        exception.status = StockRequestStatus.CLOSED
+        exception.status = DecisionStatus.CLOSED
         await self.ledger.bins.keep()
         return await self._committed(exception_id)
 

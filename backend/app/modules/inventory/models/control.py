@@ -1,13 +1,11 @@
 """Stock kept for something, and stock put right (DATABASE_SCHEMA §20, D-163)."""
 
 import uuid
-from datetime import datetime
 from decimal import Decimal
 from typing import Final
 
 from sqlalchemy import (
     CheckConstraint,
-    ForeignKey,
     ForeignKeyConstraint,
     Index,
     SmallInteger,
@@ -15,15 +13,16 @@ from sqlalchemy import (
     UniqueConstraint,
     text,
 )
-from sqlalchemy.orm import Mapped, declared_attr, mapped_column
+from sqlalchemy.orm import Mapped, mapped_column
 
-from app.modules.inventory.enums import AdjustmentReason, ReservationStatus, StockRequestStatus
+from app.modules.inventory.enums import AdjustmentReason, ReservationStatus
 from app.modules.inventory.models.moves import NOTE_MAX_LENGTH
 from app.modules.inventory.models.stock import AMOUNT, QUANTITY
 from app.shared.models.audited import AuditPolicy
 from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import enum_check, same_organization
+from app.shared.models.second_person import DecidedMixin, decision_rules
 from app.shared.models.tenant import TenantMixin
 
 # The entity type of an adjustment, for its number.
@@ -78,34 +77,6 @@ class StockReservation(
         ),
         CheckConstraint("(source_type IS NULL) = (source_id IS NULL)", name="source_is_whole"),
         CheckConstraint("source_id IS NOT NULL OR note IS NOT NULL", name="kept_for_something"),
-    )
-
-
-class DecidedMixin:
-    """Asked for by one person, and decided on by another: the database holds them apart too."""
-
-    status: Mapped[str] = mapped_column(String(20), server_default=StockRequestStatus.PENDING.value)
-    decided_at: Mapped[datetime | None]
-    decision_note: Mapped[str | None] = mapped_column(String(NOTE_MAX_LENGTH))
-
-    @declared_attr
-    def requested_by_id(cls) -> Mapped[uuid.UUID]:  # noqa: N805  # SQLAlchemy passes the class.
-        return mapped_column(ForeignKey("users.id"))
-
-    @declared_attr
-    def decided_by_id(cls) -> Mapped[uuid.UUID | None]:  # noqa: N805
-        return mapped_column(ForeignKey("users.id"))
-
-
-def decision_rules() -> tuple[CheckConstraint, ...]:
-    return (
-        enum_check("status", StockRequestStatus),
-        CheckConstraint("decided_by_id <> requested_by_id", name="decided_by_another"),
-        CheckConstraint(
-            "(decided_by_id IS NOT NULL) = (status IN ('approved', 'rejected', 'closed'))"
-            " AND (decided_by_id IS NULL) = (decided_at IS NULL)",
-            name="decided_by_somebody",
-        ),
     )
 
 

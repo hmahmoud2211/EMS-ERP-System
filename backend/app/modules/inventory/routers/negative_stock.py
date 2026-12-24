@@ -19,12 +19,12 @@ from app.modules.inventory.schemas.adjustments import (
     NegativeStockExceptionCreate,
     NegativeStockExceptionRead,
 )
-from app.modules.inventory.schemas.requests import ApproveRequest, RejectRequest
 from app.modules.inventory.services.control_views import exception_reads
 from app.modules.inventory.services.negative_stock import NegativeStockService, ensure_allowed
 from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse, listed
+from app.shared.schemas.second_person import ApproveRequest, RejectRequest
 from app.shared.services.configuration import ConfigurationDependency, get_configuration
 from app.shared.services.query import ListQuery, ListQueryDependency
 

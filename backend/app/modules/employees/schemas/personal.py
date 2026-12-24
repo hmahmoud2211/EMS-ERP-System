@@ -11,12 +11,10 @@ from pydantic import Field, StringConstraints
 
 from app.modules.employees.enums import Gender, MaritalStatus, Relationship
 from app.modules.employees.schemas.background import PartRead
-from app.modules.employees.schemas.shared import PlainNumber
 from app.shared.schemas.base import RequestSchema, ResponseSchema, UpdateSchema
-from app.shared.schemas.fields import Address, CountryCode, Email, Name, Phone
+from app.shared.schemas.fields import Address, CountryCode, Email, Name, Phone, PlainNumber
 
 MAX_EMERGENCY_CONTACTS: Final = 5
-
 
 NationalId = Annotated[PlainNumber, StringConstraints(pattern=r"^[A-Za-z0-9]{5,30}$")]
 

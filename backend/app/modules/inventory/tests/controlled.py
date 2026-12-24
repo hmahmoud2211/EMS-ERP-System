@@ -13,7 +13,6 @@ from app.modules.inventory.schemas.adjustments import (
 )
 from app.modules.inventory.schemas.counts import InventoryCountCreate
 from app.modules.inventory.schemas.reorder import ReorderRuleCreate
-from app.modules.inventory.schemas.requests import ApproveRequest
 from app.modules.inventory.schemas.reservations import StockReservationCreate
 from app.modules.inventory.services.adjustments import AdjustmentService
 from app.modules.inventory.services.counts import CountService
@@ -23,6 +22,7 @@ from app.modules.inventory.services.reservations import ReservationService
 from app.modules.inventory.tests.stocked import Moved, access
 from app.modules.inventory.tests.support import Stockroom
 from app.shared.registries import ModuleRegistry
+from app.shared.schemas.second_person import ApproveRequest
 from app.shared.services.configuration import Configuration
 
 ONE = Decimal(1)

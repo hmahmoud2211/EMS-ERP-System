@@ -21,12 +21,12 @@ from app.modules.inventory.schemas.adjustments import (
     StockAdjustmentListItem,
     StockAdjustmentRead,
 )
-from app.modules.inventory.schemas.requests import ApproveRequest, RejectRequest
 from app.modules.inventory.services.adjustment_views import AdjustmentViews
 from app.modules.inventory.services.adjustments import AdjustmentService
 from app.shared.http import set_location
 from app.shared.schemas.base import ActionRequest
 from app.shared.schemas.pagination import ListResponse, listed
+from app.shared.schemas.second_person import ApproveRequest, RejectRequest
 from app.shared.services.query import ListQuery, ListQueryDependency
 
 router = APIRouter(prefix="/stock-adjustments", tags=TAGS)

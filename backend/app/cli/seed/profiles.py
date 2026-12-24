@@ -12,7 +12,6 @@ from sqlalchemy import select
 from app.cli.seed.data import EMAIL_DOMAIN, EMPLOYMENT_TYPES, JOINED_ON, PEOPLE, Person
 from app.cli.seed.seeding import Seeding
 from app.modules.employees.enums import (
-    AccountNumberType,
     EmployeeStatus,
     Gender,
     MaritalStatus,
@@ -41,6 +40,7 @@ from app.modules.employees.services.contracts import ContractService
 from app.modules.employees.services.emergency_contacts import EmergencyContactService
 from app.modules.employees.services.employment_types import EmploymentTypeService
 from app.modules.employees.services.personal import PersonalDetailsService
+from app.shared.models.bank_accounts import AccountNumberType
 from app.shared.services.encryption import secret_box_for
 
 

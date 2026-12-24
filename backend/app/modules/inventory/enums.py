@@ -60,18 +60,6 @@ class AdjustmentReason(StrEnum):
     CORRECTION = "correction"
 
 
-class StockRequestStatus(StrEnum):
-    """Of what somebody else has to approve."""
-
-    PENDING = "pending"
-    APPROVED = "approved"
-    REJECTED = "rejected"
-    # By whoever asked.
-    CANCELLED = "cancelled"
-    # Of an exception that was approved: it holds no more.
-    CLOSED = "closed"
-
-
 class CountStatus(StrEnum):
     OPEN = "open"
     COMPLETED = "completed"

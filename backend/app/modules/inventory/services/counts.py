@@ -10,7 +10,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError, ErrorCode
 from app.core.permissions import AccessContext
-from app.modules.inventory.enums import AdjustmentReason, CountStatus, StockRequestStatus
+from app.modules.inventory.enums import AdjustmentReason, CountStatus
 from app.modules.inventory.exceptions import InventoryError, inventory_error
 from app.modules.inventory.models import (
     InventoryCount,
@@ -26,6 +26,7 @@ from app.modules.inventory.services.adjustments import AdjustmentService
 from app.modules.inventory.services.corrections import Difference, try_out
 from app.modules.inventory.services.numbers import next_count_number
 from app.modules.inventory.services.operations import check_warehouse
+from app.shared.models.second_person import DecisionStatus
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.query import ListQuery, Page, paginate
 from app.shared.services.records import ReferenceCheck, found
@@ -139,7 +140,7 @@ class CountService:
         undecided = select(StockAdjustment.count_id).where(
             StockAdjustment.organization_id == self.organization_id,
             StockAdjustment.warehouse_id == warehouse_id,
-            StockAdjustment.status == StockRequestStatus.PENDING,
+            StockAdjustment.status == DecisionStatus.PENDING,
             StockAdjustment.count_id.is_not(None),
         )
         if await self.counts.any(

@@ -9,18 +9,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
 from app.core.permissions import AccessContext
-from app.modules.inventory.enums import AdjustmentReason, MoveKind, StockRequestStatus
+from app.modules.inventory.enums import AdjustmentReason, MoveKind
 from app.modules.inventory.models import StockAdjustment, StockAdjustmentLine
 from app.modules.inventory.repositories.reach import StockReach
 from app.modules.inventory.schemas.adjustments import StockAdjustmentCreate
-from app.modules.inventory.schemas.requests import ApproveRequest, RejectRequest
 from app.modules.inventory.services.access import sees_costs
 from app.modules.inventory.services.corrections import Corrections, Difference, try_out
 from app.modules.inventory.services.lines import LineChecks
 from app.modules.inventory.services.numbers import next_adjustment_number
 from app.modules.inventory.services.operations import check_warehouse
 from app.modules.inventory.services.requests import decide, withdraw
+from app.shared.models.second_person import DecisionStatus
 from app.shared.repositories.records import RecordRepository
+from app.shared.schemas.second_person import ApproveRequest, RejectRequest
 from app.shared.services.query import ListQuery, Page, paginate
 from app.shared.services.records import found
 
@@ -100,7 +101,7 @@ class AdjustmentService:
     async def approve(self, adjustment_id: uuid.UUID, payload: ApproveRequest) -> StockAdjustment:
         """Carries it out, on the stock as it is by now."""
         adjustment = await self.get(adjustment_id, lock=True)
-        decide(adjustment, self.access, payload.version, StockRequestStatus.APPROVED, payload.note)
+        decide(adjustment, self.access, payload.version, DecisionStatus.APPROVED, payload.note)
         await self._check_warehouse(adjustment.warehouse_id)
         lines = await RecordRepository(self.session, StockAdjustmentLine, self.organization_id).all(
             StockAdjustmentLine.adjustment_id == adjustment_id,
@@ -121,7 +122,7 @@ class AdjustmentService:
 
     async def reject(self, adjustment_id: uuid.UUID, payload: RejectRequest) -> StockAdjustment:
         adjustment = await self.get(adjustment_id, lock=True)
-        decide(adjustment, self.access, payload.version, StockRequestStatus.REJECTED, payload.note)
+        decide(adjustment, self.access, payload.version, DecisionStatus.REJECTED, payload.note)
         return await self._committed(adjustment_id)
 
     async def cancel(self, adjustment_id: uuid.UUID, version: int) -> StockAdjustment:

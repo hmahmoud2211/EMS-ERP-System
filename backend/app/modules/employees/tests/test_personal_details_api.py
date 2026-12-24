@@ -159,7 +159,7 @@ class TestTheNationalId:
         damaged = update(PersonalDetails).values(national_id_sealed=b"damaged")
         await db_session.execute(damaged)
         await db_session.commit()
-        with caplog.at_level(logging.ERROR, logger="ems.employees"):
+        with caplog.at_level(logging.ERROR, logger="ems.sealed"):
             assert (await profile.number()).status_code == 409
         assert "can't be opened" in caplog.text
         assert (await profile.read())["has_national_id"] is True

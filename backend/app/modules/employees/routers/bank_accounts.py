@@ -18,11 +18,11 @@ from app.modules.employees.routers.common import (
 from app.modules.employees.schemas.bank_accounts import (
     BankAccountCreate,
     BankAccountList,
-    BankAccountNumberRead,
     BankAccountRead,
     BankAccountUpdate,
 )
 from app.modules.employees.services.bank_accounts import BankAccountService
+from app.shared.schemas.bank_accounts import BankAccountNumberRead
 from app.shared.schemas.base import ActionRequest
 
 router = APIRouter(prefix="/employees/{employee_id}/bank-accounts", tags=TAGS)

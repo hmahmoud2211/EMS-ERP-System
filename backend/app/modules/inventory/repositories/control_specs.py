@@ -7,7 +7,6 @@ from app.modules.inventory.enums import (
     AdjustmentReason,
     CountStatus,
     ReservationStatus,
-    StockRequestStatus,
 )
 from app.modules.inventory.models import (
     InventoryCount,
@@ -19,6 +18,7 @@ from app.modules.inventory.models import (
     StockReservation,
     StorageLocation,
 )
+from app.shared.models.second_person import DecisionStatus
 from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
 
 _STRING, _CHOICE, _UUID, _DATETIME = (
@@ -47,7 +47,7 @@ ADJUSTMENT_SPEC: Final = QuerySpec(
     tiebreaker=StockAdjustment.id,
     default_sort=("-created_at",),
     filters=(
-        FilterField("status", StockAdjustment.status, _CHOICE, choices=tuple(StockRequestStatus)),
+        FilterField("status", StockAdjustment.status, _CHOICE, choices=tuple(DecisionStatus)),
         FilterField("reason", StockAdjustment.reason, _CHOICE, choices=tuple(AdjustmentReason)),
         FilterField("warehouse_id", StockAdjustment.warehouse_id, _UUID),
         FilterField("requested_by_id", StockAdjustment.requested_by_id, _UUID),
@@ -66,7 +66,7 @@ EXCEPTION_SPEC: Final = QuerySpec(
     default_sort=("-created_at",),
     filters=(
         FilterField(
-            "status", NegativeStockException.status, _CHOICE, choices=tuple(StockRequestStatus)
+            "status", NegativeStockException.status, _CHOICE, choices=tuple(DecisionStatus)
         ),
         FilterField("product_id", NegativeStockException.product_id, _UUID),
         FilterField("location_id", NegativeStockException.location_id, _UUID),
