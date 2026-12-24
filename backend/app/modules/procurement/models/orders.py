@@ -40,7 +40,7 @@ from app.shared.models.tenant import TenantMixin
 # The entity type of an order, for its number, its approval, its search results, and its documents.
 PURCHASE_ORDER: Final = "procurement.purchase_order"
 ORDER_NOTES_MAX_LENGTH: Final = 4000
-_WITH_SUPPLIER: Final = "'sent', 'partially_received', 'received', 'closed'"
+_WITH_SUPPLIER: Final = "'sent', 'partially_received', 'received', 'billed', 'closed'"
 _SETTLED: Final = f"'approved', {_WITH_SUPPLIER}"
 
 
@@ -143,7 +143,8 @@ class PurchaseOrder(
             " OR (committed_total IS NOT NULL AND committed_total = total))"
             " AND (status <> 'partially_received'"
             " OR (committed_total IS NOT NULL AND committed_total BETWEEN 0 AND total))"
-            " AND (status NOT IN ('received', 'closed', 'cancelled') OR committed_total IS NULL)",
+            " AND (status NOT IN ('received', 'billed', 'closed', 'cancelled')"
+            " OR committed_total IS NULL)",
             name="commits_what_was_approved",
         ),
         CheckConstraint(

@@ -1,4 +1,5 @@
-"""What became of an order with what came for it, and what still is to come (D-170)."""
+"""What became of an order with what came for it and what was billed, and what still is to come
+(D-170, D-171)."""
 
 import uuid
 from collections.abc import Mapping
@@ -7,8 +8,9 @@ from decimal import Decimal
 
 from app.core.exceptions import FieldErrorCode
 from app.modules.inventory.interface import NamedProduct, named_products
-from app.modules.procurement.enums import PurchaseOrderStatus
+from app.modules.procurement.enums import INVOICE_PAYABLE, PurchaseOrderStatus
 from app.modules.procurement.models import PurchaseOrder, PurchaseOrderLine, PurchaseRequestLine
+from app.modules.procurement.repositories.invoices import billed_of
 from app.modules.procurement.repositories.orders import lines_with_requested
 from app.modules.procurement.services.comparison import line_amount
 from app.modules.procurement.services.order_desk import OrderDesk
@@ -22,6 +24,8 @@ class OrderedLine:
     line: PurchaseOrderLine
     requested: PurchaseRequestLine
     product: NamedProduct | None
+    # By invoices that the organization owes.
+    billed: Decimal
 
     @property
     def stocked_id(self) -> uuid.UUID | None:
@@ -42,9 +46,13 @@ async def ordered_lines(desk: OrderDesk, order: PurchaseOrder) -> dict[uuid.UUID
         desk.organization_id,
         {asked.product_id for _, asked in lines if asked.product_id},
     )
+    billed = await billed_of(desk.session, desk.organization_id, order.id, INVOICE_PAYABLE)
     return {
         line.id: OrderedLine(
-            line, asked, products.get(asked.product_id) if asked.product_id else None
+            line,
+            asked,
+            products.get(asked.product_id) if asked.product_id else None,
+            billed.get(line.id, Decimal(0)),
         )
         for line, asked in lines
     }
@@ -57,7 +65,7 @@ def settle(order: PurchaseOrder, lines: Mapping[uuid.UUID, OrderedLine]) -> None
     if order.status == PurchaseOrderStatus.CLOSED:
         return
     if all(each.left == 0 for each in lines.values()):
-        order.status, order.committed_total = PurchaseOrderStatus.RECEIVED, None
+        order.status, order.committed_total = _all_came(lines), None
         return
     order.status = PurchaseOrderStatus.PARTIALLY_RECEIVED
     received = sum(
@@ -65,6 +73,18 @@ def settle(order: PurchaseOrder, lines: Mapping[uuid.UUID, OrderedLine]) -> None
         Decimal(0),
     )
     order.committed_total = order.total - received
+
+
+async def settle_bills(desk: OrderDesk, order: PurchaseOrder) -> None:
+    """After an invoice, or a decision on one, was written to the database."""
+    if order.status in {PurchaseOrderStatus.RECEIVED, PurchaseOrderStatus.BILLED}:
+        order.status = _all_came(await ordered_lines(desk, order))
+
+
+def _all_came(lines: Mapping[uuid.UUID, OrderedLine]) -> PurchaseOrderStatus:
+    if all(each.billed >= each.line.quantity for each in lines.values()):
+        return PurchaseOrderStatus.BILLED
+    return PurchaseOrderStatus.RECEIVED
 
 
 def stock_problems(

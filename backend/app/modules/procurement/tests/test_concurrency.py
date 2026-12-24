@@ -1,4 +1,4 @@
-"""Races, with real commits on separate connections (D-166 to D-170).
+"""Races, with real commits on separate connections (D-166 to D-171).
 
 These tests commit for real, so they delete what they create. The audit trail stays: it is
 append-only.
@@ -10,6 +10,7 @@ from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
 from datetime import date
 from decimal import Decimal
+from typing import Any
 
 import pytest
 from sqlalchemy import func, select
@@ -22,7 +23,7 @@ from app.core.security import Principal
 from app.main import build_registry
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff, approvals_of
-from app.modules.procurement.enums import ReturnReason
+from app.modules.procurement.enums import ReturnReason, SpreadBasis
 from app.modules.procurement.models import (
     GoodsReceipt,
     GoodsReceiptLine,
@@ -34,6 +35,7 @@ from app.modules.procurement.models import (
     SupplierQuotation,
 )
 from app.modules.procurement.permissions import SUPPLIERS_MANAGE
+from app.modules.procurement.schemas.invoices import ChargesSpread, SupplierInvoiceCreate
 from app.modules.procurement.schemas.orders import PurchaseOrderCreate, PurchaseOrderLineWrite
 from app.modules.procurement.schemas.prices import SupplierPriceCreate
 from app.modules.procurement.schemas.quotations import (
@@ -51,6 +53,8 @@ from app.modules.procurement.schemas.rfqs import RfqSelect
 from app.modules.procurement.schemas.suppliers import SupplierCreate
 from app.modules.procurement.services.bank_accounts import SupplierBankAccountService
 from app.modules.procurement.services.desk import SupplierDesk
+from app.modules.procurement.services.invoice_desk import InvoiceDesk
+from app.modules.procurement.services.invoicing import SupplierInvoicing
 from app.modules.procurement.services.order_desk import OrderDesk
 from app.modules.procurement.services.order_making import NewOrders
 from app.modules.procurement.services.prices import PriceService
@@ -62,6 +66,7 @@ from app.modules.procurement.services.request_desk import RequestDesk
 from app.modules.procurement.services.rfq_desk import RfqDesk
 from app.modules.procurement.services.selection import select_quotation
 from app.modules.procurement.services.sending_back import PurchaseReturns
+from app.modules.procurement.services.spreading import spread
 from app.modules.procurement.services.suppliers import SupplierService
 from app.modules.procurement.tests.support import MODULES, PurchasingOffice
 from app.shared.schemas.second_person import ApproveRequest, RejectRequest
@@ -92,6 +97,7 @@ class Race:
     sent_line_id: uuid.UUID
     receipt_id: uuid.UUID
     receipt_line_id: uuid.UUID
+    invoice_id: uuid.UUID
 
     async def both(self, *work: Work) -> list[str]:
         """The outcome of each of those who work at once: an error code, or `done`."""
@@ -141,13 +147,14 @@ async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
         receipt_id = await office.goods_receipt(sent_id, asker.user_id, 2)
         came = select(GoodsReceiptLine.id).where(GoodsReceiptLine.goods_receipt_id == receipt_id)
         receipt_line_id = (await setup.execute(came)).scalar_one()
+        invoice_id = await office.invoice(supplier_id, asker.user_id, status="matched")
     try:
         yield Race(
             *(sessions, org.organization_id, decider.user_id),
             *(supplier_id, product_id, account_id, request_id),
             *(rfq_id, rfq_line_id, quotation_id, quoting_id),
             *(wanted_id, wanted_line_id),
-            *(sent_id, sent_line_id, receipt_id, receipt_line_id),
+            *(sent_id, sent_line_id, receipt_id, receipt_line_id, invoice_id),
         )
     finally:
         await purge(sessions, org.organization_id, [org.user_id, asker.user_id, decider.user_id])
@@ -303,6 +310,44 @@ async def test_the_same_goods_go_back_once(race: Race) -> None:
         await PurchaseReturns(ReceiptDesk(orders)).create(payload)
 
     assert await race.both(send_back, send_back) == ["done", "procurement.exceeds_receipt"]
+
+
+async def test_a_suppliers_invoice_is_entered_once(race: Race) -> None:
+    """Two spellings of one number, for an order and for charges alone, which lock nothing in
+    common."""
+    registry = build_registry(MODULES)
+    common: dict[str, Any] = {"invoice_date": date(2026, 1, 5), "currency_code": "EGP"}
+    common |= {"tax_total": "0", "total": "10"}
+    line = {"order_line_id": race.sent_line_id, "quantity": "1", "unit_price": "10"}
+    for_order = {"purchase_order_id": race.sent_id, "lines": [line]}
+    alone = {"supplier_id": race.supplier_id, "charges": [{"kind": "customs", "amount": "10"}]}
+
+    def entering(number: str, values: dict[str, Any]) -> Work:
+        payload = SupplierInvoiceCreate.model_validate(
+            common | {"supplier_invoice_no": number} | values
+        )
+
+        async def enter(session: AsyncSession, access: AccessContext) -> None:
+            orders = OrderDesk(RfqDesk(RequestDesk(session, registry, access)))
+            await SupplierInvoicing(InvoiceDesk(ReceiptDesk(orders))).create(payload)
+
+        return enter
+
+    outcome = await race.both(entering("Inv 7/26", for_order), entering("INV7/26", alone))
+    assert outcome == ["done", "duplicate_record"]
+
+
+async def test_charges_are_spread_once(race: Race) -> None:
+    registry = build_registry(MODULES)
+    payload = ChargesSpread(
+        version=1, goods_receipt_ids=[race.receipt_id], basis=SpreadBasis.QUANTITY
+    )
+
+    async def share(session: AsyncSession, access: AccessContext) -> None:
+        orders = OrderDesk(RfqDesk(RequestDesk(session, registry, access)))
+        await spread(InvoiceDesk(ReceiptDesk(orders)), race.invoice_id, payload)
+
+    assert await race.both(share, share) == ["done", "version_conflict"]
 
 
 def _quoted(race: Race) -> SupplierQuotationCreate:

@@ -13,6 +13,7 @@ from app.modules.procurement.permissions import VIEW
 from app.modules.procurement.routers import ROUTERS
 from app.modules.procurement.tests.endpoints import (
     ENDPOINTS,
+    INVOICE_ENDPOINTS,
     NEEDS_AN_APPROVAL,
     ORDER_ENDPOINTS,
     OWN_ONLY,
@@ -36,6 +37,7 @@ from tests.support.http import module_client
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
 PROTECTED = [endpoint for endpoint in ENDPOINTS if endpoint.permission != MEMBER]
+ORGANIZATION_WIDE = (*RFQ_ENDPOINTS, *ORDER_ENDPOINTS, *INVOICE_ENDPOINTS)
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 
 
@@ -46,7 +48,7 @@ async def records(office: PurchasingOffice) -> ProcurementRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 80
+    assert len(ENDPOINTS) == 91
 
 
 @each_endpoint
@@ -142,7 +144,7 @@ async def test_a_narrow_grant_reads_suppliers_and_nothing_else(
 
 @pytest.mark.parametrize(
     "endpoint",
-    [each for each in (*RFQ_ENDPOINTS, *ORDER_ENDPOINTS) if each.permission not in {VIEW, MEMBER}],
+    [each for each in ORGANIZATION_WIDE if each.permission not in {VIEW, MEMBER}],
     ids=endpoint_id,
 )
 async def test_a_narrow_grant_asks_for_no_quotation_orders_nothing_and_reads_no_price(

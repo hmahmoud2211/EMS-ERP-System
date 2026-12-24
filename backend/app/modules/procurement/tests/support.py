@@ -22,11 +22,14 @@ from app.modules.approvals.tests.support import (
 from app.modules.employees.tests.profiles import IBAN
 from app.modules.finance.interface import PartnerKind, SourceRef, keep_partner
 from app.modules.inventory.tests.support import Stockroom
+from app.modules.procurement.enums import MatchProblem
 from app.modules.procurement.models import (
     PURCHASE_REQUEST,
     SUPPLIER,
     GoodsReceipt,
     GoodsReceiptLine,
+    LandedCost,
+    LandedCostLine,
     PurchaseOrder,
     PurchaseOrderLine,
     PurchaseRequest,
@@ -39,12 +42,15 @@ from app.modules.procurement.models import (
     SupplierCategory,
     SupplierContact,
     SupplierEvaluation,
+    SupplierInvoice,
+    SupplierInvoiceLine,
     SupplierPrice,
     SupplierQuotation,
     SupplierQuotationLine,
     SupplierSelection,
 )
 from app.modules.procurement.permissions import PERMISSIONS
+from app.modules.procurement.services.matching import Problem
 from app.modules.procurement.services.sealed import ACCOUNT_NUMBER
 from app.shared.registries import ModuleRegistry
 from app.shared.services.configuration import FeatureFlagDefinition
@@ -66,6 +72,8 @@ QUOTATIONS: Final = "/api/v1/supplier-quotations"
 ORDERS: Final = "/api/v1/purchase-orders"
 RECEIPTS: Final = "/api/v1/goods-receipts"
 RETURNS: Final = "/api/v1/purchase-returns"
+INVOICES: Final = "/api/v1/supplier-invoices"
+MATCHING: Final = "/api/v1/procurement-settings"
 TASKS: Final = "/api/v1/approval-tasks"
 TASKS_ACT: Final = "approvals.tasks.act"
 START: Final = date(2026, 1, 1)
@@ -372,6 +380,62 @@ class PurchasingOffice(Stockroom):
                 purchase_order_line_id=line_id,
                 quantity=quantity,
                 unit_cost=cost,
+            )
+        )
+        return ids["id"]
+
+    async def invoice(
+        self, supplier_id: uuid.UUID, by: uuid.UUID, charge: int = 10, **values: Any
+    ) -> uuid.UUID:
+        """For customs alone, which matches nothing until its `status` says so."""
+        number, ids = self.next(), self.ids()
+        record: dict[str, Any] = {
+            "number": f"SI-TEST-{number:03d}",
+            "supplier_invoice_no": f"SYN-{number:03d}",
+            "invoice_date": START,
+            "currency_code": "EGP",
+            "lines_total": charge,
+            "tax_total": 0,
+            "rounding": 0,
+            "total": charge,
+            "status": "exception",
+        } | values
+        if record["status"] != "matched":
+            record = {"problems": [Problem(MatchProblem.NO_ORDER).kept()]} | record
+        await self.add(SupplierInvoice(**ids, supplier_id=supplier_id, entered_by_id=by, **record))
+        await self.add(
+            SupplierInvoiceLine(
+                **self.ids(),
+                supplier_invoice_id=ids["id"],
+                position=1,
+                charge_kind="customs",
+                amount=charge,
+            )
+        )
+        return ids["id"]
+
+    async def landed_cost(
+        self, invoice_id: uuid.UUID, receipt_line_id: uuid.UUID, by: uuid.UUID, amount: int = 10
+    ) -> uuid.UUID:
+        """The charges of the invoice, over goods that aren't kept in stock."""
+        ids = self.ids()
+        await self.add(
+            LandedCost(
+                **ids,
+                supplier_invoice_id=invoice_id,
+                basis="value",
+                exchange_rate=1,
+                amount=amount,
+                spread_by_id=by,
+            )
+        )
+        await self.add(
+            LandedCostLine(
+                **self.ids(),
+                landed_cost_id=ids["id"],
+                goods_receipt_line_id=receipt_line_id,
+                amount=amount,
+                stock_value=0,
             )
         )
         return ids["id"]

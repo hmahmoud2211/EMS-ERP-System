@@ -2,16 +2,18 @@
 
 import uuid
 from collections.abc import Collection
+from decimal import Decimal
 
 from app.modules.approvals.interface import RecordApproval, current_approval
 from app.modules.inventory.interface import named_products, named_units, named_warehouses
-from app.modules.procurement.enums import PurchaseOrderStatus
+from app.modules.procurement.enums import INVOICE_PAYABLE, PurchaseOrderStatus
 from app.modules.procurement.models import (
     PURCHASE_ORDER,
     PurchaseOrder,
     PurchaseOrderRevision,
     SupplierContact,
 )
+from app.modules.procurement.repositories.invoices import billed_of
 from app.modules.procurement.repositories.orders import lines_with_requested
 from app.modules.procurement.schemas.orders import (
     PurchaseOrderLineRead,
@@ -112,6 +114,7 @@ async def _lines(
         session, organization_id, {asked.product_id for _, asked in lines if asked.product_id}
     )
     units = await named_units(session, organization_id, {asked.unit_id for _, asked in lines})
+    billed = await billed_of(session, organization_id, order.id, INVOICE_PAYABLE)
     quoted: dict[uuid.UUID, object] = dict(await OrderLines(desk).quoted(order)) if prices else {}
     return [
         PurchaseOrderLineRead.model_validate(
@@ -123,6 +126,7 @@ async def _lines(
                 "unit": units[asked.unit_id],
                 "quantity": line.quantity,
                 "received_quantity": line.received_quantity,
+                "billed_quantity": billed.get(line.id, Decimal(0)),
                 "expected_on": line.expected_on,
                 "note": line.note,
                 "unit_price": line.unit_price if prices else None,

@@ -143,7 +143,11 @@ class GoodsReceiptLineRead(_GoodsRead):
     rejected_quantity: PlainDecimal
     returned_quantity: PlainDecimal = Field(description="What was rejected too")
     unit_cost: PlainDecimal | None = Field(
-        description="In the base currency. Null without the right to see prices"
+        description="In the base currency, without what bringing it in cost. Null without the right"
+        " to see prices"
+    )
+    landed_cost: PlainDecimal | None = Field(
+        description="Of the whole line: freight, customs, and other charges spread over it since"
     )
 
 

@@ -9,6 +9,7 @@ from app.modules.procurement.enums import (
     ReturnReason,
     RfqStatus,
     SupplierApproval,
+    SupplierInvoiceStatus,
 )
 from app.modules.procurement.models import (
     GoodsReceipt,
@@ -20,6 +21,7 @@ from app.modules.procurement.models import (
     SupplierBankAccount,
     SupplierCategory,
     SupplierEvaluation,
+    SupplierInvoice,
     SupplierPrice,
     SupplierQuotation,
 )
@@ -221,5 +223,27 @@ RETURN_SPEC: Final = QuerySpec(
         SortField("returned_on", PurchaseReturn.returned_on, _DATE),
     ),
     search_columns=(PurchaseReturn.number,),
+    allow_total=True,
+)
+INVOICE_SPEC: Final = QuerySpec(
+    tiebreaker=SupplierInvoice.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField("supplier_id", SupplierInvoice.supplier_id, _UUID),
+        FilterField("purchase_order_id", SupplierInvoice.purchase_order_id, _UUID, nullable=True),
+        FilterField(
+            "status", SupplierInvoice.status, _CHOICE, choices=tuple(SupplierInvoiceStatus)
+        ),
+        FilterField("invoice_date", SupplierInvoice.invoice_date, _DATE),
+        FilterField("due_date", SupplierInvoice.due_date, _DATE, nullable=True),
+        FilterField("created_at", SupplierInvoice.created_at, _DATETIME),
+    ),
+    sorts=(
+        SortField("created_at", SupplierInvoice.created_at, _DATETIME),
+        SortField("number", SupplierInvoice.number, _STRING),
+        SortField("invoice_date", SupplierInvoice.invoice_date, _DATE),
+        SortField("due_date", SupplierInvoice.due_date, _DATE, nullable=True),
+    ),
+    search_columns=(SupplierInvoice.number, SupplierInvoice.supplier_invoice_no),
     allow_total=True,
 )

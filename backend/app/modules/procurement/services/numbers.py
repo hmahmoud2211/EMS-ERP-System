@@ -13,6 +13,7 @@ from app.modules.procurement.models import (
     PURCHASE_RETURN,
     RFQ,
     SUPPLIER,
+    SUPPLIER_INVOICE,
 )
 from app.modules.settings.interface import allocate_number
 from app.shared.services.numbering import DocumentType, NumberFormat, ResetPolicy
@@ -31,9 +32,12 @@ RECEIPT_NUMBERS: Final = DocumentType(
 RETURN_NUMBERS: Final = DocumentType(
     PURCHASE_RETURN, NumberFormat("PRT-{YYYY}-", 5, ResetPolicy.YEARLY)
 )
+INVOICE_NUMBERS: Final = DocumentType(
+    SUPPLIER_INVOICE, NumberFormat("SI-{YYYY}-", 5, ResetPolicy.YEARLY)
+)
 DOCUMENT_TYPES: Final = (
     *(SUPPLIER_NUMBERS, REQUEST_NUMBERS, RFQ_NUMBERS, ORDER_NUMBERS),
-    *(RECEIPT_NUMBERS, RETURN_NUMBERS),
+    *(RECEIPT_NUMBERS, RETURN_NUMBERS, INVOICE_NUMBERS),
 )
 
 
@@ -59,6 +63,10 @@ async def next_receipt_number(session: AsyncSession, organization_id: uuid.UUID)
 
 async def next_return_number(session: AsyncSession, organization_id: uuid.UUID) -> str:
     return await _next(session, RETURN_NUMBERS, organization_id)
+
+
+async def next_invoice_number(session: AsyncSession, organization_id: uuid.UUID) -> str:
+    return await _next(session, INVOICE_NUMBERS, organization_id)
 
 
 async def _next(session: AsyncSession, numbers: DocumentType, organization_id: uuid.UUID) -> str:

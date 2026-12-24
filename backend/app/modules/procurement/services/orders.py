@@ -17,6 +17,7 @@ from app.modules.procurement.models import (
     PurchaseOrderLine,
     PurchaseOrderRevision,
 )
+from app.modules.procurement.repositories.invoices import is_invoiced
 from app.modules.procurement.schemas.orders import (
     PurchaseOrderCancel,
     PurchaseOrderClose,
@@ -80,6 +81,7 @@ class PurchaseOrders:
         committed until then."""
         order = await self.desk.to_change(order_id, payload.version)
         status = MACHINE.target("revise", order.status)
+        await self._check_unbilled(order_id)
         await self.desk.check_still_wanted(order)
         lines = await self.desk.lines.all(
             PurchaseOrderLine.purchase_order_id == order_id, order_by=(PurchaseOrderLine.id,)
@@ -115,9 +117,15 @@ class PurchaseOrders:
         status = MACHINE.target("cancel", order.status)
         if order.status == PurchaseOrderStatus.DRAFT and order.revision_no == 1:
             raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
+        await self._check_unbilled(order_id)
         order.status, order.committed_total = status, None
         order.cancelled_at, order.cancel_reason = datetime.now(UTC), payload.reason
         return await self.desk.committed(order)
+
+    async def _check_unbilled(self, order_id: uuid.UUID) -> None:
+        """An invoice was compared with the order as it is."""
+        if await is_invoiced(self.session, self.desk.organization_id, order_id):
+            raise procurement_error(ProcurementError.ALREADY_INVOICED)
 
 
 def _kept(line: PurchaseOrderLine) -> dict[str, str]:

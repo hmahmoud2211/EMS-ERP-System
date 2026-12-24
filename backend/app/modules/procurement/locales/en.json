@@ -29,6 +29,13 @@
       },
       "inspections": {
         "record": "Accept or reject what suppliers deliver"
+      },
+      "supplier_invoices": {
+        "view": "View suppliers' invoices and what bringing goods in cost",
+        "manage": "Enter suppliers' invoices, and spread their charges over the goods"
+      },
+      "match_exceptions": {
+        "approve": "Decide on suppliers' invoices that don't match, and set how far they may differ"
       }
     }
   },
@@ -58,8 +65,15 @@
       "order_needs_approver": "No step of the approval applies to this purchase order, so nobody would approve it. Ask an administrator.",
       "order_not_open": "The supplier doesn't have this order, or nothing more is expected of it.",
       "exceeds_order": "This is more than what is still expected. Order the rest first, or refuse it.",
-      "rate_unknown": "There is no exchange rate for the order's currency on that day. Add it in finance first.",
-      "exceeds_receipt": "This is more than what is left of that receipt."
+      "rate_unknown": "There is no exchange rate for this currency on that day. Add it in finance first.",
+      "exceeds_receipt": "This is more than what is left of that receipt.",
+      "order_not_sent": "This purchase order was never sent to the supplier, or isn't in force.",
+      "already_invoiced": "The supplier has billed this order. Cancel that invoice first.",
+      "involved": "You entered this invoice or had a part in its order, so somebody else has to decide on it.",
+      "invoice_not_payable": "This invoice hasn't been accepted, or was cancelled.",
+      "no_charges": "This invoice has no charges to spread.",
+      "charges_spread": "The charges of this invoice are spread already. Undo that first.",
+      "charges_not_spread": "The charges of this invoice aren't spread over any goods."
     }
   }
 }

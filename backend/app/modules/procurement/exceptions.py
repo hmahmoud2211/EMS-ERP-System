@@ -63,8 +63,25 @@ class ProcurementError(StrEnum):
     # More than the receipt brought, less what was inspected or went back already.
     EXCEEDS_RECEIPT = "procurement.exceeds_receipt"
 
+    # Suppliers bill what was sent to them, not a draft or an order that was cancelled.
+    ORDER_NOT_SENT = "procurement.order_not_sent"
+    # An order that was billed is neither changed nor cancelled while the invoice stands.
+    ALREADY_INVOICED = "procurement.already_invoiced"
+    # Whoever entered the invoice, or had a part in its order, doesn't decide on it (SoD-05).
+    INVOLVED = "procurement.involved"
+    # Costs of an invoice that nobody owes yet, or any more, aren't put on goods.
+    INVOICE_NOT_PAYABLE = "procurement.invoice_not_payable"
+    # It bills goods only.
+    NO_CHARGES = "procurement.no_charges"
+    CHARGES_SPREAD = "procurement.charges_spread"
+    CHARGES_NOT_SPREAD = "procurement.charges_not_spread"
 
-_STATUSES: Final = {ProcurementError.OWN_REQUEST: 403, ProcurementError.NOT_OWN_REQUEST: 403}
+
+_STATUSES: Final = {
+    ProcurementError.OWN_REQUEST: 403,
+    ProcurementError.NOT_OWN_REQUEST: 403,
+    ProcurementError.INVOLVED: 403,
+}
 
 
 def procurement_error(code: ProcurementError, *details: ErrorDetail) -> AppError:

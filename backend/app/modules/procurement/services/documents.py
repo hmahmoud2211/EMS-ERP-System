@@ -1,6 +1,7 @@
 """Suppliers keep documents of the library, such as certificates and agreements, and so do purchase
 requests, requests for quotation, suppliers' quotations, such as the quotation as it came, purchase
-orders, and goods receipts, such as the delivery note (D-125, D-166 to D-170). Whoever sees the
+orders, goods receipts, such as the delivery note, and suppliers' invoices, such as the paper
+(D-125, D-166 to D-171). Whoever sees the
 record sees them, as the documents module decides, and whoever may change it links them. Those of a
 quotation or an order are for whoever may see its prices."""
 
@@ -15,9 +16,11 @@ from app.modules.procurement.models import (
     PURCHASE_REQUEST,
     RFQ,
     SUPPLIER,
+    SUPPLIER_INVOICE,
     SUPPLIER_QUOTATION,
     GoodsReceipt,
     Supplier,
+    SupplierInvoice,
     SupplierQuotation,
 )
 from app.modules.procurement.permissions import (
@@ -25,6 +28,8 @@ from app.modules.procurement.permissions import (
     PRICES_VIEW,
     RECEIPTS_CREATE,
     RFQS_MANAGE,
+    SUPPLIER_INVOICES_MANAGE,
+    SUPPLIER_INVOICES_VIEW,
     SUPPLIERS_MANAGE,
     VIEW,
 )
@@ -67,6 +72,20 @@ async def _changes_quotation(
     if await quotations.get(quotation_id, lock=True) is None:
         return False
     return await may(caller, RFQS_MANAGE)
+
+
+async def _reads_invoice(session: AsyncSession, caller: Caller, invoice_id: uuid.UUID) -> bool:
+    invoices = RecordRepository(session, SupplierInvoice, caller.organization_id)
+    return await may(caller, SUPPLIER_INVOICES_VIEW) and await invoices.any(
+        SupplierInvoice.id == invoice_id
+    )
+
+
+async def _changes_invoice(session: AsyncSession, caller: Caller, invoice_id: uuid.UUID) -> bool:
+    invoices = RecordRepository(session, SupplierInvoice, caller.organization_id)
+    if await invoices.get(invoice_id, lock=True) is None:
+        return False
+    return await may(caller, SUPPLIER_INVOICES_MANAGE)
 
 
 def link_targets(registry: ModuleRegistry) -> tuple[LinkTarget, ...]:
@@ -121,4 +140,5 @@ def link_targets(registry: ModuleRegistry) -> tuple[LinkTarget, ...]:
         LinkTarget(PURCHASE_ORDER, reads_order, changes_order),
         LinkTarget(GOODS_RECEIPT, reads_receipt, changes_receipt),
         LinkTarget(SUPPLIER_QUOTATION, _reads_quotation, _changes_quotation),
+        LinkTarget(SUPPLIER_INVOICE, _reads_invoice, _changes_invoice),
     )

@@ -79,6 +79,8 @@ class PurchaseOrderStatus(StrEnum):
     SENT = "sent"
     PARTIALLY_RECEIVED = "partially_received"
     RECEIVED = "received"
+    # All of it came, and the supplier billed all of it.
+    BILLED = "billed"
     # Nothing more is expected, though not all of it came.
     CLOSED = "closed"
     CANCELLED = "cancelled"
@@ -104,6 +106,52 @@ class ReturnReason(StrEnum):
     NOT_NEEDED = "not_needed"
     # The receipt was written down wrongly.
     CORRECTION = "correction"
+
+
+class SupplierInvoiceStatus(StrEnum):
+    """Where a supplier's invoice stands (BUSINESS_WORKFLOWS §9, B9)."""
+
+    # It says what was ordered and came, within the organization's tolerances: it may be paid.
+    MATCHED = "matched"
+    # It doesn't, and waits for somebody who had no part in it.
+    EXCEPTION = "exception"
+    # Accepted as it is.
+    APPROVED = "approved"
+    REJECTED = "rejected"
+    # Entered by mistake.
+    CANCELLED = "cancelled"
+
+
+class MatchProblem(StrEnum):
+    """What of an invoice doesn't match."""
+
+    # With the order's other invoices, it bills more than came and didn't go back.
+    QUANTITY = "quantity_over_received"
+    PRICE = "price_over_order"
+    DELIVERY = "delivery_over_order"
+    # The order says nothing of such a charge.
+    CHARGE = "charge_not_ordered"
+    # It is for no order, so nobody approved the purchase.
+    NO_ORDER = "no_order"
+
+
+class ChargeKind(StrEnum):
+    """What an invoice bills beside goods."""
+
+    # Freight and shipping, which an order may have agreed on.
+    DELIVERY = "delivery"
+    # Duties and clearance.
+    CUSTOMS = "customs"
+    INSURANCE = "insurance"
+    HANDLING = "handling"
+    OTHER = "other"
+
+
+class SpreadBasis(StrEnum):
+    """What the charges are spread over goods by."""
+
+    VALUE = "value"
+    QUANTITY = "quantity"
 
 
 # The engine's outcomes, and what the module does itself.
@@ -149,7 +197,7 @@ ORDER: Final = StateMachine(
         PurchaseOrderStatus.DRAFT,
     ),
     Transition("send", {PurchaseOrderStatus.APPROVED}, PurchaseOrderStatus.SENT),
-    # Receipts and returns move it between the two (`services/received`).
+    # Receipts, returns, and invoices move it on from there (`services/received`).
     Transition("close", {PurchaseOrderStatus.PARTIALLY_RECEIVED}, PurchaseOrderStatus.CLOSED),
     Transition(
         "revise",
@@ -176,5 +224,28 @@ ORDER_OPEN: Final = frozenset({PurchaseOrderStatus.SENT, PurchaseOrderStatus.PAR
 ORDER_APPROVED: Final = frozenset({PurchaseOrderStatus.APPROVED, *ORDER_OPEN})
 # What it orders was approved, and isn't being changed.
 ORDER_SETTLED: Final = frozenset(
-    {*ORDER_APPROVED, PurchaseOrderStatus.RECEIVED, PurchaseOrderStatus.CLOSED}
+    {
+        *ORDER_APPROVED,
+        PurchaseOrderStatus.RECEIVED,
+        PurchaseOrderStatus.BILLED,
+        PurchaseOrderStatus.CLOSED,
+    }
 )
+# The supplier has it, or had it.
+ORDER_WITH_SUPPLIER: Final = ORDER_SETTLED - {PurchaseOrderStatus.APPROVED}
+
+INVOICE: Final = StateMachine(
+    # Compared again, once more came or the tolerances changed.
+    Transition("match", {SupplierInvoiceStatus.EXCEPTION}, SupplierInvoiceStatus.MATCHED),
+    Transition("approve", {SupplierInvoiceStatus.EXCEPTION}, SupplierInvoiceStatus.APPROVED),
+    Transition("reject", {SupplierInvoiceStatus.EXCEPTION}, SupplierInvoiceStatus.REJECTED),
+    Transition(
+        "cancel",
+        set(SupplierInvoiceStatus) - {SupplierInvoiceStatus.CANCELLED},
+        SupplierInvoiceStatus.CANCELLED,
+    ),
+)
+# The organization owes it.
+INVOICE_PAYABLE: Final = frozenset({SupplierInvoiceStatus.MATCHED, SupplierInvoiceStatus.APPROVED})
+# It bills what it says until somebody refuses it.
+INVOICE_STANDS: Final = frozenset({*INVOICE_PAYABLE, SupplierInvoiceStatus.EXCEPTION})

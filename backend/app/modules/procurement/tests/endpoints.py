@@ -16,12 +16,15 @@ from app.modules.procurement.models import (
 from app.modules.procurement.permissions import (
     BANK_DETAILS_MANAGE,
     INSPECTIONS_RECORD,
+    MATCH_EXCEPTIONS_APPROVE,
     ORDERS_CREATE,
     PRICES_VIEW,
     QUOTATIONS_COMPARE,
     RECEIPTS_CREATE,
     REQUESTS_CREATE,
     RFQS_MANAGE,
+    SUPPLIER_INVOICES_MANAGE,
+    SUPPLIER_INVOICES_VIEW,
     SUPPLIERS_APPROVE,
     SUPPLIERS_MANAGE,
     VIEW,
@@ -30,6 +33,8 @@ from app.modules.procurement.tests.support import (
     ACCOUNTS,
     CATEGORIES,
     DETAILS,
+    INVOICES,
+    MATCHING,
     ORDERS,
     PRICES,
     QUOTATIONS,
@@ -78,6 +83,9 @@ class ProcurementRecords:
     receipt_id: uuid.UUID
     receipt_line_id: uuid.UUID
     return_id: uuid.UUID
+    invoice_id: uuid.UUID
+    owed_invoice_id: uuid.UUID
+    spread_invoice_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -127,6 +135,12 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
             reason="damaged",
         )
     )
+    receipt_line_id = (await office.session.execute(receipt_line)).scalar_one()
+    invoices = [
+        await office.invoice(order_supplier_id, asker.user_id, status=status)
+        for status in ("exception", "matched", "matched")
+    ]
+    await office.landed_cost(invoices[2], receipt_line_id, asker.user_id)
     return ProcurementRecords(
         supplier_id=supplier_id,
         idle_supplier_id=await office.supplier(status="inactive"),
@@ -162,8 +176,11 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
         sent_line_id=(await office.order_line_ids(sent_order_id))[0],
         partial_order_id=partial_order_id,
         receipt_id=receipt_id,
-        receipt_line_id=(await office.session.execute(receipt_line)).scalar_one(),
+        receipt_line_id=receipt_line_id,
         return_id=return_id,
+        invoice_id=invoices[0],
+        owed_invoice_id=invoices[1],
+        spread_invoice_id=invoices[2],
     )
 
 
@@ -276,6 +293,28 @@ def _return(records: ProcurementRecords) -> dict[str, Any]:
         "reason": "damaged",
         "lines": [line],
     }
+
+
+def _invoice(records: ProcurementRecords) -> dict[str, Any]:
+    """For an order that nothing came for."""
+    line = {"order_line_id": str(records.sent_line_id), "quantity": "1", "unit_price": "10"}
+    return {
+        "supplier_invoice_no": "SYN-NEW",
+        "purchase_order_id": str(records.sent_order_id),
+        "invoice_date": "2026-01-01",
+        "currency_code": "EGP",
+        "lines": [line],
+        "tax_total": "0",
+        "total": "10",
+    }
+
+
+def _spreading(records: ProcurementRecords) -> dict[str, Any]:
+    return {"version": 1, "goods_receipt_ids": [str(records.receipt_id)], "basis": "value"}
+
+
+def _tolerances(_: ProcurementRecords) -> dict[str, Any]:
+    return {"quantity_tolerance_percent": "1", "price_tolerance_percent": "2.5"}
 
 
 def _closing(_: ProcurementRecords) -> dict[str, Any]:
@@ -438,12 +477,31 @@ RECEIPT_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
     Endpoint("POST", RETURNS, RECEIPTS_CREATE, "return", _return, keyed=True),
     Endpoint("GET", f"{RETURNS}/{{id}}", VIEW, "return"),
 )
+# All amounts, so only for a grant of the whole organization.
+INVOICE_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
+    Endpoint("GET", INVOICES, SUPPLIER_INVOICES_VIEW, "invoice"),
+    Endpoint("POST", INVOICES, SUPPLIER_INVOICES_MANAGE, "invoice", _invoice, keyed=True),
+    Endpoint("GET", f"{INVOICES}/{{id}}", SUPPLIER_INVOICES_VIEW, "invoice"),
+    *_actions(
+        *(INVOICES, SUPPLIER_INVOICES_MANAGE),
+        *(("match", "invoice", _version), ("cancel", "invoice", _reasoned)),
+        ("spread-charges", "owed_invoice", _spreading),
+        ("undo-spread", "spread_invoice", _version),
+    ),
+    *_actions(
+        *(INVOICES, MATCH_EXCEPTIONS_APPROVE),
+        *(("approve", "invoice", _version), ("reject", "invoice", _noted)),
+    ),
+    Endpoint("GET", MATCHING, SUPPLIER_INVOICES_VIEW, "invoice"),
+    Endpoint("PUT", MATCHING, MATCH_EXCEPTIONS_APPROVE, "invoice", _tolerances),
+)
 ENDPOINTS: Final = (
     *SUPPLIER_ENDPOINTS,
     *REQUEST_ENDPOINTS,
     *RFQ_ENDPOINTS,
     *ORDER_ENDPOINTS,
     *RECEIPT_ENDPOINTS,
+    *INVOICE_ENDPOINTS,
 )
 # A draft has no approval to withdraw.
 NEEDS_AN_APPROVAL: Final = frozenset(

@@ -1,5 +1,5 @@
-"""Suppliers, purchase requests, requests for quotation, purchase orders, and goods receipts in
-global search (D-094), for whoever sees them."""
+"""Suppliers, purchase requests, requests for quotation, purchase orders, goods receipts, and
+suppliers' invoices in global search (D-094), for whoever sees them."""
 
 from collections.abc import Sequence
 from typing import Any, Final
@@ -14,13 +14,16 @@ from app.modules.procurement.models import (
     PURCHASE_REQUEST,
     RFQ,
     SUPPLIER,
+    SUPPLIER_INVOICE,
     GoodsReceipt,
     PurchaseOrder,
     PurchaseRequest,
     Rfq,
     Supplier,
+    SupplierInvoice,
 )
-from app.modules.procurement.permissions import VIEW
+from app.modules.procurement.permissions import SUPPLIER_INVOICES_VIEW, VIEW
+from app.modules.procurement.services.desk import may
 from app.modules.procurement.services.order_desk import OrderDesk
 from app.modules.procurement.services.receipt_desk import ReceiptDesk
 from app.modules.procurement.services.request_desk import RequestDesk
@@ -98,6 +101,18 @@ async def _describe_receipts(_: AsyncSession, receipts: Sequence[GoodsReceipt]) 
     return [Found.plain(each.delivery_note or each.number, each.number) for each in receipts]
 
 
+async def _visible_invoices(
+    session: AsyncSession, _: ModuleRegistry, caller: Caller
+) -> Select[SupplierInvoice] | None:
+    if not await may(caller, SUPPLIER_INVOICES_VIEW):
+        return None
+    return RecordRepository(session, SupplierInvoice, caller.organization_id).scoped()
+
+
+async def _describe_invoices(_: AsyncSession, invoices: Sequence[SupplierInvoice]) -> list[Found]:
+    return [Found.plain(each.supplier_invoice_no, each.number) for each in invoices]
+
+
 SOURCES: Final[tuple[SearchSource[Any], ...]] = (
     SearchSource(
         *(SUPPLIER, "/procurement/suppliers/{id}", Supplier.id, Supplier.search_text),
@@ -121,5 +136,10 @@ SOURCES: Final[tuple[SearchSource[Any], ...]] = (
         *(GOODS_RECEIPT, "/procurement/receipts/{id}"),
         *(GoodsReceipt.id, GoodsReceipt.search_text),
         *(_visible_receipts, _describe_receipts),
+    ),
+    SearchSource(
+        *(SUPPLIER_INVOICE, "/procurement/invoices/{id}"),
+        *(SupplierInvoice.id, SupplierInvoice.search_text),
+        *(_visible_invoices, _describe_invoices),
     ),
 )

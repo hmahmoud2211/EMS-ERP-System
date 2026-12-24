@@ -136,6 +136,7 @@ class PurchaseOrderLineRead(ResponseSchema):
     unit: UnitSummary
     quantity: PlainDecimal
     received_quantity: PlainDecimal = Field(description="What came and didn't go back")
+    billed_quantity: PlainDecimal = Field(description="By invoices that were accepted")
     expected_on: date | None
     note: str | None
     unit_price: PlainDecimal | None

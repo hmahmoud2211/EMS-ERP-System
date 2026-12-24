@@ -1,6 +1,13 @@
 """The module's models (DATABASE_SCHEMA §19)."""
 
 from app.modules.procurement.models.bank_accounts import SupplierBankAccount
+from app.modules.procurement.models.invoices import (
+    SUPPLIER_INVOICE,
+    ProcurementSettings,
+    SupplierInvoice,
+    SupplierInvoiceLine,
+)
+from app.modules.procurement.models.landed_costs import LANDED_COST, LandedCost, LandedCostLine
 from app.modules.procurement.models.orders import (
     PURCHASE_ORDER,
     PurchaseOrder,
@@ -41,14 +48,19 @@ from app.modules.procurement.models.suppliers import (
 
 __all__ = [
     "GOODS_RECEIPT",
+    "LANDED_COST",
     "PURCHASE_ORDER",
     "PURCHASE_REQUEST",
     "PURCHASE_RETURN",
     "RFQ",
     "SUPPLIER",
+    "SUPPLIER_INVOICE",
     "SUPPLIER_QUOTATION",
     "GoodsReceipt",
     "GoodsReceiptLine",
+    "LandedCost",
+    "LandedCostLine",
+    "ProcurementSettings",
     "PurchaseOrder",
     "PurchaseOrderLine",
     "PurchaseOrderRevision",
@@ -67,6 +79,8 @@ __all__ = [
     "SupplierCategoryLink",
     "SupplierContact",
     "SupplierEvaluation",
+    "SupplierInvoice",
+    "SupplierInvoiceLine",
     "SupplierPrice",
     "SupplierQuotation",
     "SupplierQuotationLine",

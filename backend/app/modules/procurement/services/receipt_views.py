@@ -4,6 +4,7 @@ a page (D-170)."""
 import uuid
 from collections import defaultdict
 from collections.abc import Collection, Mapping
+from decimal import Decimal
 from typing import Any
 
 from app.modules.inventory.interface import named_places, named_units, named_warehouses
@@ -15,6 +16,7 @@ from app.modules.procurement.models import (
     QualityInspection,
     QualityInspectionLine,
 )
+from app.modules.procurement.repositories.invoices import landed_on
 from app.modules.procurement.schemas.receipts import (
     GoodsReceiptLineRead,
     GoodsReceiptListItem,
@@ -59,6 +61,7 @@ async def receipt_read(desk: ReceiptDesk, receipt: GoodsReceipt) -> GoodsReceipt
     lines = await desk.lines_of(receipt.id)
     goods = await goods_read(desk, receipt.purchase_order_id, lines, lines.values())
     people = await user_summaries(desk.session, {receipt.received_by_id})
+    landed = await landed_on(desk.session, desk.organization_id, lines)
     return GoodsReceiptRead(
         **dict(item),
         received_by=people.get(receipt.received_by_id),
@@ -73,6 +76,7 @@ async def receipt_read(desk: ReceiptDesk, receipt: GoodsReceipt) -> GoodsReceipt
                 rejected_quantity=line.rejected_quantity,
                 returned_quantity=line.returned_quantity,
                 unit_cost=line.unit_cost if prices else None,
+                landed_cost=landed.get(line.id, Decimal(0)) if prices else None,
             )
             for line in lines.values()
         ],
