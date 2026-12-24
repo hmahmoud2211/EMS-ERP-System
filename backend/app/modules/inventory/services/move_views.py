@@ -18,13 +18,17 @@ from app.modules.inventory.schemas.moves import (
     StockMoveListItem,
     StockMoveRead,
 )
-from app.modules.inventory.schemas.operations import StockOperationListItem, StockOperationRead
+from app.modules.inventory.schemas.operations import (
+    StockOperationListItem,
+    StockOperationRead,
+)
 from app.modules.inventory.services.access import costs_seen_in
 from app.modules.inventory.services.places import StockNames
 from app.modules.users.interface import user_summaries
 from app.shared.repositories.records import RecordRepository
 from app.shared.schemas.money import Money
 from app.shared.schemas.pagination import ListResponse, listed
+from app.shared.schemas.sources import SourceRead
 from app.shared.services.masking import without
 from app.shared.services.query import ListQuery, Page, paginate
 from app.shared.services.records import found
@@ -54,6 +58,12 @@ async def move_items(names: StockNames, moves: Sequence[StockMove]) -> list[Stoc
         )
         for each in moves
     ]
+
+
+def _source(operation: StockOperation) -> SourceRead | None:
+    if operation.source_type is None or operation.source_id is None:
+        return None
+    return SourceRead(type=operation.source_type, id=operation.source_id)
 
 
 class OperationViews:
@@ -116,6 +126,7 @@ class OperationViews:
                 "to_warehouse": warehouses.get(each.to_warehouse_id),
                 "note": each.note,
                 "adjustment_id": each.adjustment_id,
+                "source": _source(each),
                 "created_by": authors.get(each.created_by_id) if each.created_by_id else None,
                 "created_at": each.created_at,
             }

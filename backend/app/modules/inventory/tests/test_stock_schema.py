@@ -114,3 +114,21 @@ async def test_only_a_transfer_has_two_ends(stockroom: Stockroom, moved: Moved) 
         )
         name = await violated_constraint(stockroom.session, record)
         assert name == "ck_stock_operations_transfer_has_two_ends"
+
+
+async def test_what_goes_back_to_a_supplier_says_what_for(
+    stockroom: Stockroom, moved: Moved
+) -> None:
+    for kind, source, name in (
+        ("supplier_return", {}, "goes_back_for_something"),
+        ("receipt", {"source_type": "synthetic.record"}, "source_whole"),
+    ):
+        record = StockOperation(
+            **stockroom.ids(),
+            **source,
+            number=f"SYN-{kind}",
+            kind=kind,
+            warehouse_id=moved.warehouse_id,
+        )
+        violated = await violated_constraint(stockroom.session, record)
+        assert violated == f"ck_stock_operations_{name}"

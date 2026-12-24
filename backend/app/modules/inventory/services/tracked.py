@@ -81,7 +81,11 @@ class TrackedItems:
 
     def _new_serial(self, line: Line, number: str) -> Item:
         key = line.product_id, number
-        if key in self.serials:
+        known = self.serials.get(key)
+        if known is not None and known.status == SerialStatus.SENT_BACK:
+            known.status = SerialStatus.IN_STOCK
+            return self._one(line, known)
+        if known is not None:
             field = line.at(line.serial_field)
             detail = field_detail(field, FieldErrorCode.NOT_UNIQUE, {"number": number})
             raise inventory_error(InventoryError.SERIAL_KNOWN, detail)

@@ -29,6 +29,7 @@ from app.modules.inventory.services.reserved import ReservedStock
 from app.modules.inventory.services.tracked import TrackedItems, places
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.records import ReferenceCheck
+from app.shared.services.scope import OrgScope
 
 
 class StockOperations:
@@ -111,7 +112,7 @@ class StockOperations:
         return await self._close(MoveKind.TRANSFER, origin, payload.note, to)
 
     async def _check_warehouse(self, field: str, warehouse_id: uuid.UUID, *, arrives: bool) -> None:
-        await check_warehouse(self.session, self.access, field, warehouse_id, arrives=arrives)
+        await check_warehouse(self.session, self.access.scope, field, warehouse_id, arrives=arrives)
 
     async def _open(self, lines: Sequence[Line], *, new: bool = False) -> None:
         """Checks the lines, and then waits for whoever else moves their products."""
@@ -147,17 +148,17 @@ def _line(number: int, line: ReceiptLine | IssueLine | TransferLine, *bins: Bin)
 
 async def check_warehouse(
     session: AsyncSession,
-    access: AccessContext,
+    scope: OrgScope,
     field: str,
     warehouse_id: uuid.UUID,
     *,
     arrives: bool,
 ) -> None:
-    """One that the caller's grant reaches, which stays as it is until this transaction ends. What
+    """One that the scope reaches, which stays as it is until this transaction ends. What
     comes in needs one in use."""
-    warehouses = RecordRepository(session, Warehouse, access.organization_id)
+    warehouses = RecordRepository(session, Warehouse, scope.organization_id)
     warehouse = (await warehouses.among({warehouse_id}, share=True)).get(warehouse_id)
-    reached = StockReach(access.scope).warehouses()
+    reached = StockReach(scope).warehouses()
     if not await warehouses.any(Warehouse.id == warehouse_id, reached):
         warehouse = None
     if warehouse is None or arrives:

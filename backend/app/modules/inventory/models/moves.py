@@ -45,6 +45,9 @@ class StockOperation(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampM
     note: Mapped[str | None] = mapped_column(String(NOTE_MAX_LENGTH))
     # The adjustment that was approved.
     adjustment_id: Mapped[uuid.UUID | None]
+    # Another module's record that moved it, such as a goods receipt (D-170).
+    source_type: Mapped[str | None] = mapped_column(String(100))
+    source_id: Mapped[uuid.UUID | None]
 
     __table_args__ = (
         same_organization("warehouse_id", "warehouses"),
@@ -55,6 +58,7 @@ class StockOperation(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampM
         # An adjustment is carried out once.
         UniqueConstraint("organization_id", "adjustment_id"),
         Index(None, "organization_id", "created_at"),
+        Index(None, "organization_id", "source_id"),
         Index(None, "organization_id", "warehouse_id"),
         Index(None, "organization_id", "to_warehouse_id"),
         enum_check("kind", MoveKind),
@@ -63,6 +67,10 @@ class StockOperation(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampM
         ),
         CheckConstraint(
             "(adjustment_id IS NOT NULL) = (kind = 'adjustment')", name="adjustment_was_approved"
+        ),
+        CheckConstraint("(source_type IS NULL) = (source_id IS NULL)", name="source_whole"),
+        CheckConstraint(
+            "kind <> 'supplier_return' OR source_id IS NOT NULL", name="goes_back_for_something"
         ),
     )
 
@@ -131,7 +139,8 @@ class StockMove(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin,
         CheckConstraint("unit_cost >= 0 AND value >= 0", name="cost_never_negative"),
         CheckConstraint(
             "kind = 'adjustment'"
-            " OR (from_location_id IS NOT NULL) = (kind IN ('issue', 'transfer'))",
+            " OR (from_location_id IS NOT NULL)"
+            " = (kind IN ('issue', 'transfer', 'supplier_return'))",
             name="leaves",
         ),
         CheckConstraint(

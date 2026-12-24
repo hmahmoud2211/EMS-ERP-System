@@ -28,6 +28,8 @@ class SerialStatus(StrEnum):
     ISSUED = "issued"
     # An adjustment took it out for good: lost, or too damaged to use.
     SCRAPPED = "scrapped"
+    # It went back to its supplier, who may send it again once it is repaired.
+    SENT_BACK = "sent_back"
 
 
 class MoveKind(StrEnum):
@@ -41,6 +43,8 @@ class MoveKind(StrEnum):
     RETURN = "return"
     # In or out, because the stock wasn't what the ledger said. Somebody else approved it.
     ADJUSTMENT = "adjustment"
+    # Out of stock, back to the supplier it came from (P6-10).
+    SUPPLIER_RETURN = "supplier_return"
 
 
 class ReservationStatus(StrEnum):

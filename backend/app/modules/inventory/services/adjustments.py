@@ -131,7 +131,7 @@ class AdjustmentService:
 
     async def _check_warehouse(self, warehouse_id: uuid.UUID) -> None:
         await check_warehouse(
-            self.session, self.access, "warehouse_id", warehouse_id, arrives=False
+            self.session, self.access.scope, "warehouse_id", warehouse_id, arrives=False
         )
 
     def _check_meaning(self, payload: StockAdjustmentCreate) -> None:

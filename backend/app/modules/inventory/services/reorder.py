@@ -48,7 +48,7 @@ class ReorderRules:
 
     async def create(self, payload: ReorderRuleCreate) -> ReorderRule:
         await check_warehouse(
-            self.session, self.access, "warehouse_id", payload.warehouse_id, arrives=True
+            self.session, self.access.scope, "warehouse_id", payload.warehouse_id, arrives=True
         )
         values = payload.model_dump()
         products = RecordRepository(self.session, Product, self.organization_id)

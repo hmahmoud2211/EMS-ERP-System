@@ -29,7 +29,6 @@ class InventoryError(StrEnum):
     COST_UNKNOWN = "inventory.cost_unknown"
     # More would come back than the issue took.
     RETURN_EXCEEDS_ISSUE = "inventory.return_exceeds_issue"
-
     # Somebody else decides on what one asked for (SoD-08), and only whoever asked withdraws it.
     OWN_REQUEST = "inventory.own_request"
     NOT_OWN_REQUEST = "inventory.not_own_request"

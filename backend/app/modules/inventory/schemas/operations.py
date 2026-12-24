@@ -19,6 +19,7 @@ from app.modules.users.interface import UserSummary
 from app.shared.schemas.base import RequestSchema, ResponseSchema
 from app.shared.schemas.fields import Day
 from app.shared.schemas.money import DecimalText
+from app.shared.schemas.sources import SourceRead
 
 MAX_LINES: Final = 100
 MAX_SERIALS: Final = 200
@@ -122,6 +123,7 @@ class StockOperationListItem(ResponseSchema):
     to_warehouse: WarehouseSummary | None
     note: str | None
     adjustment_id: uuid.UUID | None = Field(description="Of an adjustment: what was approved")
+    source: SourceRead | None = Field(description="What it was recorded for, if anything")
     created_by: UserSummary | None
     created_at: datetime
 

@@ -90,7 +90,7 @@ class CountService:
         if await self.lines.any(of_it, InventoryCountLine.counted_quantity.is_(None)):
             raise inventory_error(InventoryError.COUNT_INCOMPLETE)
         await check_warehouse(
-            self.session, self.access, "warehouse_id", count.warehouse_id, arrives=False
+            self.session, self.access.scope, "warehouse_id", count.warehouse_id, arrives=False
         )
         differing = InventoryCountLine.counted_quantity != InventoryCountLine.expected_quantity
         differences = [

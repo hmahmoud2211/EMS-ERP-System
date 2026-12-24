@@ -20,6 +20,7 @@ from app.modules.inventory.models import ProductCost, StockMove, StockOperation
 from app.modules.inventory.services import costing
 from app.modules.inventory.services.bins import NOTHING, Bins, Item, too_little
 from app.modules.inventory.services.numbers import next_operation_number
+from app.modules.inventory.services.sources import Source
 from app.modules.organizations.interface import Organization
 from app.shared.repositories.reference import get_currency
 from app.shared.services.records import found
@@ -63,6 +64,12 @@ class StockLedger:
         self.bins.take(item, origin, below_zero=below_zero)
         self._send_out(MoveKind.ISSUE, item, origin).reservation_id = reservation_id
 
+    def send_back(self, item: Item, origin: uuid.UUID) -> None:
+        """To its supplier, at the average as everything that goes out: what it was bought for is
+        on the purchase's own record."""
+        self.bins.take(item, origin)
+        self._send_out(MoveKind.SUPPLIER_RETURN, item, origin)
+
     def lose(self, item: Item, origin: uuid.UUID) -> None:
         """What an approved adjustment says isn't there."""
         self.bins.take(item, origin)
@@ -101,6 +108,7 @@ class StockLedger:
         to_warehouse_id: uuid.UUID | None = None,
         *,
         adjustment_id: uuid.UUID | None = None,
+        source: Source | None = None,
     ) -> StockOperation:
         """Writes the operation and its moves. The number comes last, since everybody who records
         something in the organization waits for it."""
@@ -114,6 +122,8 @@ class StockLedger:
             to_warehouse_id=to_warehouse_id,
             note=note,
             adjustment_id=adjustment_id,
+            source_type=source.type if source else None,
+            source_id=source.id if source else None,
         )
         self.session.add(operation)
         await self.bins.keep()  # With the operation, before its moves, which refer to it.

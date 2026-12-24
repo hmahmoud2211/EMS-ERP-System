@@ -40,7 +40,7 @@ class StockReturns:
 
     async def give_back(self, payload: StockReturnCreate) -> StockOperation:
         await check_warehouse(
-            self.session, self.access, "warehouse_id", payload.warehouse_id, arrives=True
+            self.session, self.access.scope, "warehouse_id", payload.warehouse_id, arrives=True
         )
         issues = await self._issues(payload)
         lines = [

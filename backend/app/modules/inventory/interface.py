@@ -8,8 +8,11 @@ Purchasing names the products of the catalogue (D-166, D-167):
   catalogue;
 - `named_products`: how products show on others' records, with the unit they are counted in, and
   `named_units`, the units alone;
+- `PurchasedStock`: stock that comes in with a goods receipt, and goes back to its supplier, in
+  the caller's transaction (D-170);
 - `check_warehouse`: one in use that a scope reaches, or `422`; `in_warehouses`: the condition that
-  a record's warehouse is reached; `named_warehouses`: how they show.
+  a record's warehouse is reached; `named_warehouses`, and `named_places` for bins:
+  how they show.
 """
 
 import uuid
@@ -22,15 +25,24 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.modules.inventory.models import Product, UnitOfMeasure, Warehouse
 from app.modules.inventory.repositories.reach import StockReach
 from app.modules.inventory.schemas.catalogs import UnitSummary
+from app.modules.inventory.schemas.moves import StockPlace
 from app.modules.inventory.schemas.products import NamedProduct, ProductSummary
 from app.modules.inventory.schemas.warehouses import WarehouseSummary
 from app.modules.inventory.services.items import WantedItem, check_items
+from app.modules.inventory.services.places import StockNames
+from app.modules.inventory.services.purchases import BoughtGoods, Goods, PurchasedStock
+from app.modules.inventory.services.sources import Source
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.records import ReferenceCheck
 from app.shared.services.scope import OrgScope
 
 __all__ = [
+    "BoughtGoods",
+    "Goods",
     "NamedProduct",
+    "PurchasedStock",
+    "Source",
+    "StockPlace",
     "UnitSummary",
     "WantedItem",
     "WarehouseSummary",
@@ -38,6 +50,7 @@ __all__ = [
     "check_product",
     "check_warehouse",
     "in_warehouses",
+    "named_places",
     "named_products",
     "named_units",
     "named_warehouses",
@@ -99,3 +112,9 @@ async def named_warehouses(
     records = RecordRepository(session, Warehouse, organization_id)
     warehouses = await records.among(warehouse_ids)
     return {each.id: WarehouseSummary.model_validate(each) for each in warehouses.values()}
+
+
+async def named_places(
+    session: AsyncSession, organization_id: uuid.UUID, location_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, StockPlace]:
+    return await StockNames(session, organization_id).places({*location_ids})

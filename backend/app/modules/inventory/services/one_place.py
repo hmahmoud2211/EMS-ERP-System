@@ -37,7 +37,7 @@ async def read_place(
         detail = field_detail("location_id", FieldErrorCode.INVALID_REFERENCE)
         raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
     warehouse_id = location.warehouse_id
-    await check_warehouse(session, access, "location_id", warehouse_id, arrives=in_use)
+    await check_warehouse(session, access.scope, "location_id", warehouse_id, arrives=in_use)
     place = Bin("location_id", location_id, warehouse_id, arrives=in_use, to_use=True)
     line = Line(
         "",
