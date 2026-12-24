@@ -88890,6 +88890,7 @@
                   "sent",
                   "partially_received",
                   "received",
+                  "billed",
                   "closed",
                   "cancelled"
                 ]
@@ -88916,6 +88917,7 @@
                   "sent",
                   "partially_received",
                   "received",
+                  "billed",
                   "closed",
                   "cancelled"
                 ]
@@ -92107,6 +92109,1784 @@
         "x-permissions": [
           "procurement.view"
         ]
+      }
+    },
+    "/api/v1/supplier-invoices": {
+      "get": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement List Supplier Invoices",
+        "operationId": "procurement_list_supplier_invoices",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 25
+            },
+            "description": "Page size"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Opaque value from page.next_cursor"
+          },
+          {
+            "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "-created_at"
+            },
+            "description": "Comma-separated; prefix '-' for descending. Allowed: created_at, due_date, invoice_date, number"
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 100
+            },
+            "description": "Free-text search"
+          },
+          {
+            "name": "include_total",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include page.total"
+          },
+          {
+            "name": "supplier_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Filter: supplier_id eq",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "supplier_id__ne",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Filter: supplier_id ne",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "purchase_order_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Filter: purchase_order_id eq",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "purchase_order_id__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter: purchase_order_id isnull"
+          },
+          {
+            "name": "purchase_order_id__ne",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            },
+            "description": "Filter: purchase_order_id ne",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "matched",
+                  "exception",
+                  "approved",
+                  "rejected",
+                  "cancelled"
+                ]
+              }
+            },
+            "description": "Filter: status eq",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "status__ne",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "enum": [
+                  "matched",
+                  "exception",
+                  "approved",
+                  "rejected",
+                  "cancelled"
+                ]
+              }
+            },
+            "description": "Filter: status ne",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "invoice_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "description": "Filter: invoice_date eq",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "invoice_date__gt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: invoice_date gt"
+          },
+          {
+            "name": "invoice_date__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: invoice_date gte"
+          },
+          {
+            "name": "invoice_date__lt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: invoice_date lt"
+          },
+          {
+            "name": "invoice_date__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: invoice_date lte"
+          },
+          {
+            "name": "invoice_date__ne",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "description": "Filter: invoice_date ne",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "due_date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "description": "Filter: due_date eq",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "due_date__gt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: due_date gt"
+          },
+          {
+            "name": "due_date__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: due_date gte"
+          },
+          {
+            "name": "due_date__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter: due_date isnull"
+          },
+          {
+            "name": "due_date__lt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: due_date lt"
+          },
+          {
+            "name": "due_date__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Filter: due_date lte"
+          },
+          {
+            "name": "due_date__ne",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date"
+              }
+            },
+            "description": "Filter: due_date ne",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "created_at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "description": "Filter: created_at eq",
+            "style": "form",
+            "explode": true
+          },
+          {
+            "name": "created_at__gt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter: created_at gt"
+          },
+          {
+            "name": "created_at__gte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter: created_at gte"
+          },
+          {
+            "name": "created_at__lt",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter: created_at lt"
+          },
+          {
+            "name": "created_at__lte",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "description": "Filter: created_at lte"
+          },
+          {
+            "name": "created_at__ne",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "description": "Filter: created_at ne",
+            "style": "form",
+            "explode": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ListResponse_SupplierInvoiceListItem_"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.view"
+        ]
+      },
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Create Supplier Invoice",
+        "description": "It is compared with its order and what came at once: `matched`, or an `exception` that\nsomebody else decides on. `409 duplicate_record` for a supplier's number that is entered.",
+        "operationId": "procurement_create_supplier_invoice",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierInvoiceCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.manage"
+        ],
+        "x-idempotency": "required"
+      }
+    },
+    "/api/v1/supplier-invoices/{supplier_invoice_id}": {
+      "get": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Get Supplier Invoice",
+        "operationId": "procurement_get_supplier_invoice",
+        "parameters": [
+          {
+            "name": "supplier_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Invoice Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.view"
+        ]
+      }
+    },
+    "/api/v1/procurement-settings": {
+      "get": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Get Settings",
+        "description": "Until the organization chooses, nothing may differ.",
+        "operationId": "procurement_get_settings",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcurementSettingsRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.view"
+        ]
+      },
+      "put": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Update Settings",
+        "description": "For invoices that are compared from now on.",
+        "operationId": "procurement_update_settings",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProcurementSettingsUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProcurementSettingsRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.match_exceptions.approve"
+        ]
+      }
+    },
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/match": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Match Supplier Invoice",
+        "description": "Compares an exception again, such as once the goods came.",
+        "operationId": "procurement_match_supplier_invoice",
+        "parameters": [
+          {
+            "name": "supplier_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Invoice Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierInvoiceMatch"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/approve": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Approve Supplier Invoice",
+        "description": "Accepts an exception as it is. `403 procurement.involved` for whoever entered it, or had a\npart in its order (SoD-05).",
+        "operationId": "procurement_approve_supplier_invoice",
+        "parameters": [
+          {
+            "name": "supplier_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Invoice Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ApproveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.match_exceptions.approve"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/reject": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Reject Supplier Invoice",
+        "description": "Nothing is owed for it. `403 procurement.involved`, as for approving.",
+        "operationId": "procurement_reject_supplier_invoice",
+        "parameters": [
+          {
+            "name": "supplier_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Invoice Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RejectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.match_exceptions.approve"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/cancel": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Cancel Supplier Invoice",
+        "description": "One that was entered by mistake. Its number may be entered again.",
+        "operationId": "procurement_cancel_supplier_invoice",
+        "parameters": [
+          {
+            "name": "supplier_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Invoice Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierInvoiceCancel"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/spread-charges": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Spread Supplier Invoice Charges",
+        "description": "Its freight, customs, and other charges over the goods of receipts, whose stock is worth\nthat much more. Of a product that partly left the stock, only the rest takes its share.",
+        "operationId": "procurement_spread_supplier_invoice_charges",
+        "parameters": [
+          {
+            "name": "supplier_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Invoice Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargesSpread"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/undo-spread": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Undo Supplier Invoice Spread",
+        "operationId": "procurement_undo_supplier_invoice_spread",
+        "parameters": [
+          {
+            "name": "supplier_invoice_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Supplier Invoice Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChargesUndo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierInvoiceRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.supplier_invoices.manage"
+        ],
+        "x-idempotency": "optional"
       }
     },
     "/api/v1/customers": {
@@ -116210,6 +117990,67 @@
         ],
         "title": "ChannelPreference"
       },
+      "ChargeKind": {
+        "type": "string",
+        "enum": [
+          "delivery",
+          "customs",
+          "insurance",
+          "handling",
+          "other"
+        ],
+        "title": "ChargeKind",
+        "description": "What an invoice bills beside goods."
+      },
+      "ChargesSpread": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          },
+          "goods_receipt_ids": {
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Goods Receipt Ids",
+            "description": "The order's, if the invoice is for one"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/SpreadBasis"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "goods_receipt_ids",
+          "basis"
+        ],
+        "title": "ChargesSpread"
+      },
+      "ChargesUndo": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "ChargesUndo",
+        "description": "As if they had never been spread, for what is still in stock."
+      },
       "CheckIn": {
         "properties": {
           "occurred_at": {
@@ -126937,7 +128778,19 @@
               }
             ],
             "title": "Unit Cost",
-            "description": "In the base currency. Null without the right to see prices"
+            "description": "In the base currency, without what bringing it in cost. Null without the right to see prices"
+          },
+          "landed_cost": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Landed Cost",
+            "description": "Of the whole line: freight, customs, and other charges spread over it since"
           }
         },
         "type": "object",
@@ -126954,7 +128807,8 @@
           "accepted_quantity",
           "rejected_quantity",
           "returned_quantity",
-          "unit_cost"
+          "unit_cost",
+          "landed_cost"
         ],
         "title": "GoodsReceiptLineRead"
       },
@@ -128547,6 +130401,219 @@
         ],
         "title": "InventoryCountRead"
       },
+      "InvoiceProblem": {
+        "properties": {
+          "problem": {
+            "$ref": "#/components/schemas/MatchProblem"
+          },
+          "order_line_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Order Line Id",
+            "description": "Null when it is about no goods"
+          },
+          "billed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Billed",
+            "description": "A quantity, a price, or an amount"
+          },
+          "expected": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected",
+            "description": "Without the tolerance"
+          }
+        },
+        "type": "object",
+        "required": [
+          "problem",
+          "order_line_id",
+          "billed",
+          "expected"
+        ],
+        "title": "InvoiceProblem",
+        "description": "What didn't match when the invoice was last compared."
+      },
+      "InvoicedChargeRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ChargeKind"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "description",
+          "amount"
+        ],
+        "title": "InvoicedChargeRead"
+      },
+      "InvoicedChargeWrite": {
+        "properties": {
+          "kind": {
+            "$ref": "#/components/schemas/ChargeKind"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/QuotedPrice",
+            "description": "Before tax"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "title": "InvoicedChargeWrite"
+      },
+      "InvoicedGoodsRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "order_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Line Id"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedProduct"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "unit": {
+            "$ref": "#/components/schemas/UnitSummary"
+          },
+          "quantity": {
+            "type": "string",
+            "title": "Quantity"
+          },
+          "unit_price": {
+            "type": "string",
+            "title": "Unit Price"
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "ordered_unit_price": {
+            "type": "string",
+            "title": "Ordered Unit Price"
+          },
+          "received_quantity": {
+            "type": "string",
+            "title": "Received Quantity",
+            "description": "Of the order's line, by now"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "order_line_id",
+          "product",
+          "description",
+          "unit",
+          "quantity",
+          "unit_price",
+          "amount",
+          "ordered_unit_price",
+          "received_quantity"
+        ],
+        "title": "InvoicedGoodsRead"
+      },
+      "InvoicedGoodsWrite": {
+        "properties": {
+          "order_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Order Line Id"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/WantedQuantity"
+          },
+          "unit_price": {
+            "$ref": "#/components/schemas/QuotedPrice",
+            "description": "Before tax"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "order_line_id",
+          "quantity",
+          "unit_price"
+        ],
+        "title": "InvoicedGoodsWrite"
+      },
       "IssueLine": {
         "properties": {
           "product_id": {
@@ -129799,6 +131866,99 @@
         "maxLength": 100,
         "minLength": 1,
         "pattern": "^[\\x20-\\x7E]+$"
+      },
+      "LandedCostLineRead": {
+        "properties": {
+          "receipt_line_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Receipt Line Id"
+          },
+          "goods_receipt": {
+            "$ref": "#/components/schemas/ReturnedReceipt"
+          },
+          "product": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedProduct"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "amount": {
+            "type": "string",
+            "title": "Amount"
+          },
+          "stock_value": {
+            "type": "string",
+            "title": "Stock Value",
+            "description": "How much of it the stock is worth more"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt_line_id",
+          "goods_receipt",
+          "product",
+          "amount",
+          "stock_value"
+        ],
+        "title": "LandedCostLineRead"
+      },
+      "LandedCostRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "basis": {
+            "$ref": "#/components/schemas/SpreadBasis"
+          },
+          "exchange_rate": {
+            "type": "string",
+            "title": "Exchange Rate"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "spread_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/LandedCostLineRead"
+            },
+            "type": "array",
+            "title": "Lines"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "basis",
+          "exchange_rate",
+          "total",
+          "spread_by",
+          "created_at",
+          "lines"
+        ],
+        "title": "LandedCostRead",
+        "description": "The charges over the goods, in the base currency."
       },
       "LeadCreate": {
         "properties": {
@@ -134524,6 +136684,26 @@
         ],
         "title": "ListResponse[SupplierEvaluationRead]"
       },
+      "ListResponse_SupplierInvoiceListItem_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierInvoiceListItem"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "page": {
+            "$ref": "#/components/schemas/PageInfo"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "page"
+        ],
+        "title": "ListResponse[SupplierInvoiceListItem]"
+      },
       "ListResponse_SupplierListItem_": {
         "properties": {
           "items": {
@@ -135451,6 +137631,18 @@
           "widowed"
         ],
         "title": "MaritalStatus"
+      },
+      "MatchProblem": {
+        "type": "string",
+        "enum": [
+          "quantity_over_received",
+          "price_over_order",
+          "delivery_over_order",
+          "charge_not_ordered",
+          "no_order"
+        ],
+        "title": "MatchProblem",
+        "description": "What of an invoice doesn't match."
       },
       "MeRead": {
         "properties": {
@@ -139591,6 +141783,43 @@
         ],
         "title": "Priority"
       },
+      "ProcurementSettingsRead": {
+        "properties": {
+          "quantity_tolerance_percent": {
+            "type": "string",
+            "title": "Quantity Tolerance Percent"
+          },
+          "price_tolerance_percent": {
+            "type": "string",
+            "title": "Price Tolerance Percent"
+          }
+        },
+        "type": "object",
+        "required": [
+          "quantity_tolerance_percent",
+          "price_tolerance_percent"
+        ],
+        "title": "ProcurementSettingsRead",
+        "description": "How much more than was received, or agreed on, an invoice may say and still match."
+      },
+      "ProcurementSettingsUpdate": {
+        "properties": {
+          "quantity_tolerance_percent": {
+            "$ref": "#/components/schemas/TolerancePercent"
+          },
+          "price_tolerance_percent": {
+            "$ref": "#/components/schemas/TolerancePercent",
+            "description": "For the delivery's cost too"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "quantity_tolerance_percent",
+          "price_tolerance_percent"
+        ],
+        "title": "ProcurementSettingsUpdate"
+      },
       "ProductCategoryCreate": {
         "properties": {
           "code": {
@@ -140806,6 +143035,11 @@
             "title": "Received Quantity",
             "description": "What came and didn't go back"
           },
+          "billed_quantity": {
+            "type": "string",
+            "title": "Billed Quantity",
+            "description": "By invoices that were accepted"
+          },
           "expected_on": {
             "anyOf": [
               {
@@ -140873,6 +143107,7 @@
           "unit",
           "quantity",
           "received_quantity",
+          "billed_quantity",
           "expected_on",
           "note",
           "unit_price",
@@ -141542,6 +143777,7 @@
           "sent",
           "partially_received",
           "received",
+          "billed",
           "closed",
           "cancelled"
         ],
@@ -149374,6 +151610,15 @@
         "maxItems": 50,
         "description": "All of them, in their order"
       },
+      "SpreadBasis": {
+        "type": "string",
+        "enum": [
+          "value",
+          "quantity"
+        ],
+        "title": "SpreadBasis",
+        "description": "What the charges are spread over goods by."
+      },
       "StageChangeList": {
         "properties": {
           "items": {
@@ -152680,6 +154925,472 @@
           "created_at"
         ],
         "title": "SupplierEvaluationRead"
+      },
+      "SupplierInvoiceCancel": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          },
+          "reason": {
+            "$ref": "#/components/schemas/CancelReason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version",
+          "reason"
+        ],
+        "title": "SupplierInvoiceCancel"
+      },
+      "SupplierInvoiceCreate": {
+        "properties": {
+          "supplier_invoice_no": {
+            "type": "string",
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Supplier Invoice No",
+            "description": "The supplier's own number. Entered once"
+          },
+          "purchase_order_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Purchase Order Id"
+          },
+          "supplier_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Supplier Id",
+            "description": "Of an invoice for no order, and only then"
+          },
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Invoice Date"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date",
+            "description": "Null: as the order's payment terms say, if they do"
+          },
+          "currency_code": {
+            "type": "string",
+            "pattern": "^[A-Za-z]{3}$",
+            "title": "Currency Code",
+            "description": "The order's, if there is one"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicedGoodsWrite"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Lines",
+            "description": "Goods, only for an order"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicedChargeWrite"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Charges"
+          },
+          "tax_total": {
+            "$ref": "#/components/schemas/QuotedPrice"
+          },
+          "total": {
+            "$ref": "#/components/schemas/QuotedPrice",
+            "description": "With tax. It may differ from the sum of the lines by their rounding"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceiptNote"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "supplier_invoice_no",
+          "invoice_date",
+          "currency_code",
+          "tax_total",
+          "total"
+        ],
+        "title": "SupplierInvoiceCreate",
+        "description": "As the paper says. For an order, or for charges alone, such as a customs broker's."
+      },
+      "SupplierInvoiceListItem": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "supplier_invoice_no": {
+            "type": "string",
+            "title": "Supplier Invoice No"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierSummary"
+          },
+          "purchase_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceivedOrder"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Invoice Date"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SupplierInvoiceStatus"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "supplier_invoice_no",
+          "supplier",
+          "purchase_order",
+          "invoice_date",
+          "due_date",
+          "total",
+          "status",
+          "version",
+          "created_at",
+          "updated_at"
+        ],
+        "title": "SupplierInvoiceListItem"
+      },
+      "SupplierInvoiceMatch": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "SupplierInvoiceMatch",
+        "description": "Compares it again, with what came since and the tolerances of now."
+      },
+      "SupplierInvoiceRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "supplier_invoice_no": {
+            "type": "string",
+            "title": "Supplier Invoice No"
+          },
+          "supplier": {
+            "$ref": "#/components/schemas/SupplierSummary"
+          },
+          "purchase_order": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReceivedOrder"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "invoice_date": {
+            "type": "string",
+            "format": "date",
+            "title": "Invoice Date"
+          },
+          "due_date": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Due Date"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SupplierInvoiceStatus"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Updated At"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicedGoodsRead"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "charges": {
+            "items": {
+              "$ref": "#/components/schemas/InvoicedChargeRead"
+            },
+            "type": "array",
+            "title": "Charges"
+          },
+          "lines_total": {
+            "type": "string",
+            "title": "Lines Total"
+          },
+          "tax_total": {
+            "type": "string",
+            "title": "Tax Total"
+          },
+          "rounding": {
+            "type": "string",
+            "title": "Rounding"
+          },
+          "problems": {
+            "items": {
+              "$ref": "#/components/schemas/InvoiceProblem"
+            },
+            "type": "array",
+            "title": "Problems"
+          },
+          "landed_cost": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/LandedCostRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Null until its charges are spread"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "entered_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decided_by": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/UserSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "decided_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decision_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decision Note"
+          },
+          "cancelled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancelled At"
+          },
+          "cancel_reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cancel Reason"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage"
+          },
+          "can_decide": {
+            "type": "boolean",
+            "title": "Can Decide",
+            "description": "On an exception, by somebody with no part in it"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "supplier_invoice_no",
+          "supplier",
+          "purchase_order",
+          "invoice_date",
+          "due_date",
+          "total",
+          "status",
+          "version",
+          "created_at",
+          "updated_at",
+          "lines",
+          "charges",
+          "lines_total",
+          "tax_total",
+          "rounding",
+          "problems",
+          "landed_cost",
+          "note",
+          "entered_by",
+          "decided_by",
+          "decided_at",
+          "decision_note",
+          "cancelled_at",
+          "cancel_reason",
+          "can_manage",
+          "can_decide"
+        ],
+        "title": "SupplierInvoiceRead"
+      },
+      "SupplierInvoiceStatus": {
+        "type": "string",
+        "enum": [
+          "matched",
+          "exception",
+          "approved",
+          "rejected",
+          "cancelled"
+        ],
+        "title": "SupplierInvoiceStatus",
+        "description": "Where a supplier's invoice stands (BUSINESS_WORKFLOWS §9, B9)."
       },
       "SupplierListItem": {
         "properties": {
@@ -156706,6 +159417,13 @@
           "session_id"
         ],
         "title": "TokenResponse"
+      },
+      "TolerancePercent": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+        "examples": [
+          "1250.50"
+        ]
       },
       "TotpConfirmRequest": {
         "properties": {

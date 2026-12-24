@@ -8682,6 +8682,188 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/supplier-invoices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Procurement List Supplier Invoices */
+        get: operations["procurement_list_supplier_invoices"];
+        put?: never;
+        /**
+         * Procurement Create Supplier Invoice
+         * @description It is compared with its order and what came at once: `matched`, or an `exception` that
+         *     somebody else decides on. `409 duplicate_record` for a supplier's number that is entered.
+         */
+        post: operations["procurement_create_supplier_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-invoices/{supplier_invoice_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Procurement Get Supplier Invoice */
+        get: operations["procurement_get_supplier_invoice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/procurement-settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement Get Settings
+         * @description Until the organization chooses, nothing may differ.
+         */
+        get: operations["procurement_get_settings"];
+        /**
+         * Procurement Update Settings
+         * @description For invoices that are compared from now on.
+         */
+        put: operations["procurement_update_settings"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/match": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Match Supplier Invoice
+         * @description Compares an exception again, such as once the goods came.
+         */
+        post: operations["procurement_match_supplier_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Approve Supplier Invoice
+         * @description Accepts an exception as it is. `403 procurement.involved` for whoever entered it, or had a
+         *     part in its order (SoD-05).
+         */
+        post: operations["procurement_approve_supplier_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Reject Supplier Invoice
+         * @description Nothing is owed for it. `403 procurement.involved`, as for approving.
+         */
+        post: operations["procurement_reject_supplier_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Cancel Supplier Invoice
+         * @description One that was entered by mistake. Its number may be entered again.
+         */
+        post: operations["procurement_cancel_supplier_invoice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/spread-charges": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Spread Supplier Invoice Charges
+         * @description Its freight, customs, and other charges over the goods of receipts, whose stock is worth
+         *     that much more. Of a product that partly left the stock, only the rest takes its share.
+         */
+        post: operations["procurement_spread_supplier_invoice_charges"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-invoices/{supplier_invoice_id}/actions/undo-spread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Procurement Undo Supplier Invoice Spread */
+        post: operations["procurement_undo_supplier_invoice_spread"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customers": {
         parameters: {
             query?: never;
@@ -12227,6 +12409,37 @@ export interface components {
             available: boolean;
             /** Locked */
             locked: boolean;
+        };
+        /**
+         * ChargeKind
+         * @description What an invoice bills beside goods.
+         * @enum {string}
+         */
+        ChargeKind: "delivery" | "customs" | "insurance" | "handling" | "other";
+        /** ChargesSpread */
+        ChargesSpread: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /**
+             * Goods Receipt Ids
+             * @description The order's, if the invoice is for one
+             */
+            goods_receipt_ids: string[];
+            basis: components["schemas"]["SpreadBasis"];
+        };
+        /**
+         * ChargesUndo
+         * @description As if they had never been spread, for what is still in stock.
+         */
+        ChargesUndo: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
         };
         /** CheckIn */
         CheckIn: {
@@ -15879,9 +16092,14 @@ export interface components {
             returned_quantity: string;
             /**
              * Unit Cost
-             * @description In the base currency. Null without the right to see prices
+             * @description In the base currency, without what bringing it in cost. Null without the right to see prices
              */
             unit_cost: string | null;
+            /**
+             * Landed Cost
+             * @description Of the whole line: freight, customs, and other charges spread over it since
+             */
+            landed_cost: string | null;
         };
         /** GoodsReceiptLineWrite */
         GoodsReceiptLineWrite: {
@@ -16409,6 +16627,89 @@ export interface components {
             /** @description Of its differences, for somebody else to approve. Null without any */
             adjustment: components["schemas"]["CountAdjustment"] | null;
         };
+        /**
+         * InvoiceProblem
+         * @description What didn't match when the invoice was last compared.
+         */
+        InvoiceProblem: {
+            problem: components["schemas"]["MatchProblem"];
+            /**
+             * Order Line Id
+             * @description Null when it is about no goods
+             */
+            order_line_id: string | null;
+            /**
+             * Billed
+             * @description A quantity, a price, or an amount
+             */
+            billed: string | null;
+            /**
+             * Expected
+             * @description Without the tolerance
+             */
+            expected: string | null;
+        };
+        /** InvoicedChargeRead */
+        InvoicedChargeRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            kind: components["schemas"]["ChargeKind"];
+            /** Description */
+            description: string | null;
+            /** Amount */
+            amount: string;
+        };
+        /** InvoicedChargeWrite */
+        InvoicedChargeWrite: {
+            kind: components["schemas"]["ChargeKind"];
+            /** @description Before tax */
+            amount: components["schemas"]["QuotedPrice"];
+            description?: components["schemas"]["ReceiptNote"] | null;
+        };
+        /** InvoicedGoodsRead */
+        InvoicedGoodsRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            product: components["schemas"]["NamedProduct"] | null;
+            /** Description */
+            description: string | null;
+            unit: components["schemas"]["UnitSummary"];
+            /** Quantity */
+            quantity: string;
+            /** Unit Price */
+            unit_price: string;
+            /** Amount */
+            amount: string;
+            /** Ordered Unit Price */
+            ordered_unit_price: string;
+            /**
+             * Received Quantity
+             * @description Of the order's line, by now
+             */
+            received_quantity: string;
+        };
+        /** InvoicedGoodsWrite */
+        InvoicedGoodsWrite: {
+            /**
+             * Order Line Id
+             * Format: uuid
+             */
+            order_line_id: string;
+            quantity: components["schemas"]["WantedQuantity"];
+            /** @description Before tax */
+            unit_price: components["schemas"]["QuotedPrice"];
+        };
         /** IssueLine */
         IssueLine: {
             /**
@@ -16818,6 +17119,46 @@ export interface components {
         };
         Label: string;
         LabelNumber: string;
+        /** LandedCostLineRead */
+        LandedCostLineRead: {
+            /**
+             * Receipt Line Id
+             * Format: uuid
+             */
+            receipt_line_id: string;
+            goods_receipt: components["schemas"]["ReturnedReceipt"];
+            product: components["schemas"]["NamedProduct"] | null;
+            /** Amount */
+            amount: string;
+            /**
+             * Stock Value
+             * @description How much of it the stock is worth more
+             */
+            stock_value: string;
+        };
+        /**
+         * LandedCostRead
+         * @description The charges over the goods, in the base currency.
+         */
+        LandedCostRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            basis: components["schemas"]["SpreadBasis"];
+            /** Exchange Rate */
+            exchange_rate: string;
+            total: components["schemas"]["Money"];
+            spread_by: components["schemas"]["UserSummary"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Lines */
+            lines: components["schemas"]["LandedCostLineRead"][];
+        };
         /**
          * LeadCreate
          * @description It names a company, a person, or a customer.
@@ -18477,6 +18818,12 @@ export interface components {
             items: components["schemas"]["SupplierEvaluationRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[SupplierInvoiceListItem] */
+        ListResponse_SupplierInvoiceListItem_: {
+            /** Items */
+            items: components["schemas"]["SupplierInvoiceListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[SupplierListItem] */
         ListResponse_SupplierListItem_: {
             /** Items */
@@ -18789,6 +19136,12 @@ export interface components {
          * @enum {string}
          */
         MaritalStatus: "single" | "married" | "divorced" | "widowed";
+        /**
+         * MatchProblem
+         * @description What of an invoice doesn't match.
+         * @enum {string}
+         */
+        MatchProblem: "quantity_over_received" | "price_over_order" | "delivery_over_order" | "charge_not_ordered" | "no_order";
         /** MeRead */
         MeRead: {
             /**
@@ -20155,6 +20508,22 @@ export interface components {
          * @enum {string}
          */
         Priority: "normal" | "high";
+        /**
+         * ProcurementSettingsRead
+         * @description How much more than was received, or agreed on, an invoice may say and still match.
+         */
+        ProcurementSettingsRead: {
+            /** Quantity Tolerance Percent */
+            quantity_tolerance_percent: string;
+            /** Price Tolerance Percent */
+            price_tolerance_percent: string;
+        };
+        /** ProcurementSettingsUpdate */
+        ProcurementSettingsUpdate: {
+            quantity_tolerance_percent: components["schemas"]["TolerancePercent"];
+            /** @description For the delivery's cost too */
+            price_tolerance_percent: components["schemas"]["TolerancePercent"];
+        };
         /** ProductCategoryCreate */
         ProductCategoryCreate: {
             /** Code */
@@ -20514,6 +20883,11 @@ export interface components {
              * @description What came and didn't go back
              */
             received_quantity: string;
+            /**
+             * Billed Quantity
+             * @description By invoices that were accepted
+             */
+            billed_quantity: string;
             /** Expected On */
             expected_on: string | null;
             /** Note */
@@ -20722,7 +21096,7 @@ export interface components {
          * @description Where a purchase order stands (BUSINESS_WORKFLOWS §9, B6 and B7).
          * @enum {string}
          */
-        PurchaseOrderStatus: "draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "closed" | "cancelled";
+        PurchaseOrderStatus: "draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "billed" | "closed" | "cancelled";
         /** PurchaseOrderSubmit */
         PurchaseOrderSubmit: {
             /**
@@ -23431,6 +23805,12 @@ export interface components {
         };
         /** @description All of them, in their order */
         Specifications: components["schemas"]["SpecificationWrite"][];
+        /**
+         * SpreadBasis
+         * @description What the charges are spread over goods by.
+         * @enum {string}
+         */
+        SpreadBasis: "value" | "quantity";
         /** StageChangeList */
         StageChangeList: {
             /** Items */
@@ -24491,6 +24871,179 @@ export interface components {
              */
             created_at: string;
         };
+        /** SupplierInvoiceCancel */
+        SupplierInvoiceCancel: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            reason: components["schemas"]["CancelReason"];
+        };
+        /**
+         * SupplierInvoiceCreate
+         * @description As the paper says. For an order, or for charges alone, such as a customs broker's.
+         */
+        SupplierInvoiceCreate: {
+            /**
+             * Supplier Invoice No
+             * @description The supplier's own number. Entered once
+             */
+            supplier_invoice_no: string;
+            /** Purchase Order Id */
+            purchase_order_id?: string | null;
+            /**
+             * Supplier Id
+             * @description Of an invoice for no order, and only then
+             */
+            supplier_id?: string | null;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /**
+             * Due Date
+             * @description Null: as the order's payment terms say, if they do
+             */
+            due_date?: string | null;
+            /**
+             * Currency Code
+             * @description The order's, if there is one
+             */
+            currency_code: string;
+            /**
+             * Lines
+             * @description Goods, only for an order
+             */
+            lines?: components["schemas"]["InvoicedGoodsWrite"][];
+            /** Charges */
+            charges?: components["schemas"]["InvoicedChargeWrite"][];
+            tax_total: components["schemas"]["QuotedPrice"];
+            /** @description With tax. It may differ from the sum of the lines by their rounding */
+            total: components["schemas"]["QuotedPrice"];
+            note?: components["schemas"]["ReceiptNote"] | null;
+        };
+        /** SupplierInvoiceListItem */
+        SupplierInvoiceListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Supplier Invoice No */
+            supplier_invoice_no: string;
+            supplier: components["schemas"]["SupplierSummary"];
+            purchase_order: components["schemas"]["ReceivedOrder"] | null;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /** Due Date */
+            due_date: string | null;
+            total: components["schemas"]["Money"];
+            status: components["schemas"]["SupplierInvoiceStatus"];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /**
+         * SupplierInvoiceMatch
+         * @description Compares it again, with what came since and the tolerances of now.
+         */
+        SupplierInvoiceMatch: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+        };
+        /** SupplierInvoiceRead */
+        SupplierInvoiceRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Supplier Invoice No */
+            supplier_invoice_no: string;
+            supplier: components["schemas"]["SupplierSummary"];
+            purchase_order: components["schemas"]["ReceivedOrder"] | null;
+            /**
+             * Invoice Date
+             * Format: date
+             */
+            invoice_date: string;
+            /** Due Date */
+            due_date: string | null;
+            total: components["schemas"]["Money"];
+            status: components["schemas"]["SupplierInvoiceStatus"];
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Lines */
+            lines: components["schemas"]["InvoicedGoodsRead"][];
+            /** Charges */
+            charges: components["schemas"]["InvoicedChargeRead"][];
+            /** Lines Total */
+            lines_total: string;
+            /** Tax Total */
+            tax_total: string;
+            /** Rounding */
+            rounding: string;
+            /** Problems */
+            problems: components["schemas"]["InvoiceProblem"][];
+            /** @description Null until its charges are spread */
+            landed_cost: components["schemas"]["LandedCostRead"] | null;
+            /** Note */
+            note: string | null;
+            entered_by: components["schemas"]["UserSummary"] | null;
+            decided_by: components["schemas"]["UserSummary"] | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** Can Manage */
+            can_manage: boolean;
+            /**
+             * Can Decide
+             * @description On an exception, by somebody with no part in it
+             */
+            can_decide: boolean;
+        };
+        /**
+         * SupplierInvoiceStatus
+         * @description Where a supplier's invoice stands (BUSINESS_WORKFLOWS §9, B9).
+         * @enum {string}
+         */
+        SupplierInvoiceStatus: "matched" | "exception" | "approved" | "rejected" | "cancelled";
         /** SupplierListItem */
         SupplierListItem: {
             /**
@@ -25836,6 +26389,8 @@ export interface components {
              */
             session_id: string;
         };
+        /** @example 1250.50 */
+        TolerancePercent: string;
         /** TotpConfirmRequest */
         TotpConfirmRequest: {
             /** Code */
@@ -79910,9 +80465,9 @@ export interface operations {
                 /** @description Include page.total */
                 include_total?: boolean;
                 /** @description Filter: status eq */
-                status?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "closed" | "cancelled")[];
+                status?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "billed" | "closed" | "cancelled")[];
                 /** @description Filter: status ne */
-                status__ne?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "closed" | "cancelled")[];
+                status__ne?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "sent" | "partially_received" | "received" | "billed" | "closed" | "cancelled")[];
                 /** @description Filter: supplier_id eq */
                 supplier_id?: string[];
                 /** @description Filter: supplier_id ne */
@@ -81655,6 +82210,1034 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_list_supplier_invoices: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, due_date, invoice_date, number */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: supplier_id eq */
+                supplier_id?: string[];
+                /** @description Filter: supplier_id ne */
+                supplier_id__ne?: string[];
+                /** @description Filter: purchase_order_id eq */
+                purchase_order_id?: string[];
+                /** @description Filter: purchase_order_id isnull */
+                purchase_order_id__isnull?: boolean;
+                /** @description Filter: purchase_order_id ne */
+                purchase_order_id__ne?: string[];
+                /** @description Filter: status eq */
+                status?: ("matched" | "exception" | "approved" | "rejected" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("matched" | "exception" | "approved" | "rejected" | "cancelled")[];
+                /** @description Filter: invoice_date eq */
+                invoice_date?: string[];
+                /** @description Filter: invoice_date gt */
+                invoice_date__gt?: string;
+                /** @description Filter: invoice_date gte */
+                invoice_date__gte?: string;
+                /** @description Filter: invoice_date lt */
+                invoice_date__lt?: string;
+                /** @description Filter: invoice_date lte */
+                invoice_date__lte?: string;
+                /** @description Filter: invoice_date ne */
+                invoice_date__ne?: string[];
+                /** @description Filter: due_date eq */
+                due_date?: string[];
+                /** @description Filter: due_date gt */
+                due_date__gt?: string;
+                /** @description Filter: due_date gte */
+                due_date__gte?: string;
+                /** @description Filter: due_date isnull */
+                due_date__isnull?: boolean;
+                /** @description Filter: due_date lt */
+                due_date__lt?: string;
+                /** @description Filter: due_date lte */
+                due_date__lte?: string;
+                /** @description Filter: due_date ne */
+                due_date__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_SupplierInvoiceListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_create_supplier_invoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInvoiceCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_get_supplier_invoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                supplier_invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_get_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcurementSettingsRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_update_settings: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProcurementSettingsUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcurementSettingsRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_match_supplier_invoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                supplier_invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInvoiceMatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_approve_supplier_invoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                supplier_invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_reject_supplier_invoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                supplier_invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_cancel_supplier_invoice: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                supplier_invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierInvoiceCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_spread_supplier_invoice_charges: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                supplier_invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargesSpread"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_undo_supplier_invoice_spread: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                supplier_invoice_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChargesUndo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierInvoiceRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
