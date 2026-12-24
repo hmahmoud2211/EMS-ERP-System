@@ -42,6 +42,18 @@ class ProcurementError(StrEnum):
     # The supplier doesn't hold to it any more.
     QUOTATION_EXPIRED = "procurement.quotation_expired"
 
+    # None of the quotations is selected, or another one is by now.
+    QUOTATION_NOT_SELECTED = "procurement.quotation_not_selected"
+    # What it asks for is ordered: that order is deleted or cancelled first.
+    ALREADY_ORDERED = "procurement.already_ordered"
+    # More than the purchase request asks for, with what other orders have of it.
+    QUANTITY_EXCEEDED = "procurement.quantity_exceeded"
+    # An order goes for approval only for a supplier on the approved list.
+    SUPPLIER_NOT_APPROVED = "procurement.supplier_not_approved"
+    ORDER_LOCKED = "procurement.order_locked"
+    # The workflow has no step for this order, and nobody approves it by leaving it out (SoD-05).
+    ORDER_NEEDS_APPROVER = "procurement.order_needs_approver"
+
 
 _STATUSES: Final = {ProcurementError.OWN_REQUEST: 403, ProcurementError.NOT_OWN_REQUEST: 403}
 

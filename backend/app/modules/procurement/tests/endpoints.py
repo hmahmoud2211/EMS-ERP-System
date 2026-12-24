@@ -7,9 +7,10 @@ from typing import Any, Final
 from sqlalchemy import select
 
 from app.modules.employees.tests.profiles import IBAN
-from app.modules.procurement.models import RfqSupplier
+from app.modules.procurement.models import PURCHASE_ORDER, RfqSupplier
 from app.modules.procurement.permissions import (
     BANK_DETAILS_MANAGE,
+    ORDERS_CREATE,
     PRICES_VIEW,
     QUOTATIONS_COMPARE,
     REQUESTS_CREATE,
@@ -22,6 +23,7 @@ from app.modules.procurement.tests.support import (
     ACCOUNTS,
     CATEGORIES,
     DETAILS,
+    ORDERS,
     PRICES,
     QUOTATIONS,
     REQUESTS,
@@ -55,6 +57,11 @@ class ProcurementRecords:
     asked_id: uuid.UUID
     asked_supplier_id: uuid.UUID
     quotation_id: uuid.UUID
+    order_supplier_id: uuid.UUID
+    order_request_id: uuid.UUID
+    order_line_id: uuid.UUID
+    order_id: uuid.UUID
+    approved_order_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -80,6 +87,11 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
         for each in (await office.session.execute(select(RfqSupplier))).scalars()
     }
     [rfq_line_id] = await office.rfq_line_ids(sent_id)
+    await office.approved_by(approver, entity_type=PURCHASE_ORDER)
+    order_supplier_id = await office.approved_supplier()
+    ordered_id = await office.request(asker.user_id, status="approved")
+    [order_line_id] = await office.request_line_ids(ordered_id)
+    order = (ordered_id, order_supplier_id, asker.user_id, (1, "10"))
     return ProcurementRecords(
         supplier_id=supplier_id,
         idle_supplier_id=await office.supplier(status="inactive"),
@@ -104,6 +116,13 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
         asked_id=asked[sent_id, asked_supplier_id],
         asked_supplier_id=asked_supplier_id,
         quotation_id=await office.quotation(sent_id, quoting_id, "10"),
+        order_supplier_id=order_supplier_id,
+        order_request_id=ordered_id,
+        order_line_id=order_line_id,
+        order_id=await office.order(*order),
+        approved_order_id=await office.order(
+            *order, status="approved", approved_by_id=approver.user_id
+        ),
     )
 
 
@@ -182,6 +201,16 @@ def _quotation(records: ProcurementRecords) -> dict[str, Any]:
 
 def _selected(records: ProcurementRecords) -> dict[str, Any]:
     return {"version": 1, "quotation_id": str(records.quotation_id), "reason": "Synthetic"}
+
+
+def _order(records: ProcurementRecords) -> dict[str, Any]:
+    line = {"request_line_id": str(records.order_line_id), "quantity": "1", "unit_price": "9"}
+    return {
+        "purchase_request_id": str(records.order_request_id),
+        "supplier_id": str(records.order_supplier_id),
+        "currency_code": "EGP",
+        "lines": [line],
+    }
 
 
 def _reasoned(_: ProcurementRecords) -> dict[str, Any]:
@@ -308,8 +337,28 @@ RFQ_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
     ),
     Endpoint("DELETE", f"{QUOTATIONS}/{{id}}", RFQS_MANAGE, "quotation"),
 )
-ENDPOINTS: Final = (*SUPPLIER_ENDPOINTS, *REQUEST_ENDPOINTS, *RFQ_ENDPOINTS)
+# Seen by whoever sees the purchase request, and by its approvers while they decide.
+ORDER_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
+    Endpoint("GET", ORDERS, VIEW, "order"),
+    Endpoint("GET", f"{ORDERS}/commitments", PRICES_VIEW, "order"),
+    Endpoint("POST", ORDERS, ORDERS_CREATE, "order", _order),
+    Endpoint("GET", f"{ORDERS}/{{id}}", MEMBER, "order"),
+    Endpoint(
+        *("PATCH", f"{ORDERS}/{{id}}", ORDERS_CREATE, "order"),
+        body=lambda _: {"version": 1, "shipping_method": "Synthetic truck"},
+    ),
+    Endpoint("DELETE", f"{ORDERS}/{{id}}", ORDERS_CREATE, "order"),
+    *_actions(
+        *(ORDERS, ORDERS_CREATE),
+        *(("submit", "order", _version), ("withdraw", "order", _version)),
+        *(("send", "approved_order", _version), ("revise", "approved_order", _reasoned)),
+        ("cancel", "approved_order", _reasoned),
+    ),
+)
+ENDPOINTS: Final = (*SUPPLIER_ENDPOINTS, *REQUEST_ENDPOINTS, *RFQ_ENDPOINTS, *ORDER_ENDPOINTS)
 # A draft has no approval to withdraw.
-NEEDS_AN_APPROVAL: Final = frozenset({f"{REQUESTS}/{{id}}/actions/withdraw"})
+NEEDS_AN_APPROVAL: Final = frozenset(
+    f"{path}/{{id}}/actions/withdraw" for path in (REQUESTS, ORDERS)
+)
 # What only whoever asked for it may do.
 OWN_ONLY: Final = frozenset({f"{ACCOUNTS}/{{id}}/actions/cancel"})

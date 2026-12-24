@@ -1,4 +1,4 @@
-"""Races, with real commits on separate connections (D-166 to D-168).
+"""Races, with real commits on separate connections (D-166 to D-169).
 
 These tests commit for real, so they delete what they create. The audit trail stays: it is
 append-only.
@@ -23,6 +23,7 @@ from app.main import build_registry
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff, approvals_of
 from app.modules.procurement.models import (
+    PurchaseOrder,
     PurchaseRequest,
     Rfq,
     SupplierBankAccount,
@@ -30,6 +31,7 @@ from app.modules.procurement.models import (
     SupplierQuotation,
 )
 from app.modules.procurement.permissions import SUPPLIERS_MANAGE
+from app.modules.procurement.schemas.orders import PurchaseOrderCreate, PurchaseOrderLineWrite
 from app.modules.procurement.schemas.prices import SupplierPriceCreate
 from app.modules.procurement.schemas.quotations import (
     SupplierQuotationCreate,
@@ -40,6 +42,8 @@ from app.modules.procurement.schemas.rfqs import RfqSelect
 from app.modules.procurement.schemas.suppliers import SupplierCreate
 from app.modules.procurement.services.bank_accounts import SupplierBankAccountService
 from app.modules.procurement.services.desk import SupplierDesk
+from app.modules.procurement.services.order_desk import OrderDesk
+from app.modules.procurement.services.order_making import NewOrders
 from app.modules.procurement.services.prices import PriceService
 from app.modules.procurement.services.quotations import SupplierQuotations
 from app.modules.procurement.services.request_approval import RequestApprovals
@@ -70,6 +74,8 @@ class Race:
     rfq_line_id: uuid.UUID
     quotation_id: uuid.UUID
     quoting_id: uuid.UUID
+    wanted_id: uuid.UUID
+    wanted_line_id: uuid.UUID
 
     async def both(self, *work: Work) -> list[str]:
         """The outcome of each of those who work at once: an error code, or `done`."""
@@ -108,11 +114,13 @@ async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
         rfq_id = await office.rfq(wanted_id, quoted_id, quoting_id)
         [rfq_line_id] = await office.rfq_line_ids(rfq_id)
         quotation_id = await office.quotation(rfq_id, quoted_id, "10")
+        [wanted_line_id] = await office.request_line_ids(wanted_id)
     try:
         yield Race(
             *(sessions, org.organization_id, decider.user_id),
             *(supplier_id, product_id, account_id, request_id),
             *(rfq_id, rfq_line_id, quotation_id, quoting_id),
+            *(wanted_id, wanted_line_id),
         )
     finally:
         await purge(sessions, org.organization_id, [org.user_id, asker.user_id, decider.user_id])
@@ -208,6 +216,29 @@ async def test_nothing_is_selected_from_a_comparison_that_changes_meanwhile(race
         (["done", "version_conflict"], "sent", 2),
         (["done", "procurement.rfq_locked"], "closed", 1),
     )
+
+
+async def test_two_orders_for_the_same_goods_leave_one(race: Race) -> None:
+    """Each has more than half of what was approved."""
+    registry = build_registry(MODULES)
+    line = PurchaseOrderLineWrite(
+        request_line_id=race.wanted_line_id, quantity=Decimal(2), unit_price=Decimal(5)
+    )
+    payload = PurchaseOrderCreate(
+        purchase_request_id=race.wanted_id,
+        supplier_id=race.supplier_id,
+        currency_code="EGP",
+        lines=[line],
+    )
+
+    async def order(session: AsyncSession, access: AccessContext) -> None:
+        desk = OrderDesk(RfqDesk(RequestDesk(session, registry, access)))
+        await NewOrders(desk).create(payload)
+
+    assert await race.both(order, order) == ["done", "procurement.quantity_exceeded"]
+    async with race.sessions() as session:
+        count = select(func.count()).where(PurchaseOrder.purchase_request_id == race.wanted_id)
+        assert (await session.execute(count)).scalar_one() == 1
 
 
 def _quoted(race: Race) -> SupplierQuotationCreate:

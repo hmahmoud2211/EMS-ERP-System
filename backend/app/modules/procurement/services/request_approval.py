@@ -10,21 +10,20 @@ asked for it approves it.
 
 import uuid
 from datetime import UTC, datetime
+from functools import partial
 from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import AppError, ErrorCode
-from app.modules.approvals import interface as approvals
 from app.modules.inventory.interface import check_items
 from app.modules.procurement.enums import REQUEST as MACHINE
 from app.modules.procurement.enums import BudgetCheck, PurchaseRequestStatus, RequestOrigin
-from app.modules.procurement.exceptions import ProcurementError, procurement_error
 from app.modules.procurement.models import PURCHASE_REQUEST, PurchaseRequest
 from app.modules.procurement.schemas.requests import (
     PurchaseRequestSubmit,
     PurchaseRequestWithdraw,
 )
+from app.modules.procurement.services.approval_flow import ACTIONS, ApprovalFlow
 from app.modules.procurement.services.request_checks import wanted_items
 from app.modules.procurement.services.request_desk import RequestDesk
 from app.shared.repositories.records import RecordRepository
@@ -38,24 +37,16 @@ from app.shared.services.approvables import (
 )
 from app.shared.services.record_sources import BudgetQuestion
 
-ACTIONS: Final = {
-    Outcome.APPROVED: "approve",
-    Outcome.REJECTED: "reject",
-    Outcome.RETURNED: "return",
-    Outcome.CANCELLED: "withdraw",
-}
-
 
 class RequestApprovals:
     def __init__(self, desk: RequestDesk) -> None:
         self.desk = desk
         self.session = desk.session
+        self.flow = ApprovalFlow(desk.session, desk.registry, desk.caller, PURCHASE_REQUEST)
 
     async def submit(
         self, request_id: uuid.UUID, payload: PurchaseRequestSubmit
     ) -> PurchaseRequest:
-        """A draft starts an approval. A returned one goes back into its own, under the same
-        workflow version and for the same requester."""
         desk = self.desk
         request = await desk.to_change(request_id, payload.version)
         returned = request.status == PurchaseRequestStatus.RETURNED
@@ -63,26 +54,10 @@ class RequestApprovals:
         # What it asks for can still be had: a product may have gone out of use since.
         lines = await desk.lines_of(request_id)
         await check_items(self.session, desk.organization_id, wanted_items(lines))
-        workflow_id = None
-        if returned:
-            state = await self._state(request)
-            requester, request_type_id = state.requester_user_id, state.request_type_id
-        else:
-            chosen = await approvals.chosen_type(
-                self.session, desk.registry, desk.caller, PURCHASE_REQUEST, payload.request_type_id
-            )
-            if chosen is None:
-                raise procurement_error(ProcurementError.APPROVAL_UNAVAILABLE)
-            requester, request_type_id = desk.user_id, chosen.id
-            workflow_id = chosen.workflow_definition_id
+        route = await self.flow.route(request_id, payload.request_type_id, returned=returned)
         request.budget_check = await self._check_budget(request)
         request.status, request.submitted_at = status, datetime.now(UTC)
-        subject = request_subject(request, requester, request_type_id)
-        await self.session.flush()  # Before the engine, whose outcome may already move it on.
-        if workflow_id is None:
-            await approvals.resubmit(self.session, desk.registry, subject, desk.user_id)
-        else:
-            await approvals.submit(self.session, desk.registry, subject, workflow_id)
+        await self.flow.enter(route, partial(request_subject, request))
         return await desk.committed(request)
 
     async def withdraw(
@@ -92,9 +67,7 @@ class RequestApprovals:
         desk = self.desk
         request = await desk.to_change(request_id, payload.version)
         MACHINE.target("withdraw", request.status)
-        state = await self._state(request)
-        subject = request_subject(request, state.requester_user_id, state.request_type_id)
-        await approvals.cancel(self.session, desk.registry, subject, desk.user_id, payload.comment)
+        await self.flow.withdraw(request_id, partial(request_subject, request), payload.comment)
         return await desk.committed(request)
 
     async def _check_budget(self, request: PurchaseRequest) -> BudgetCheck:
@@ -114,14 +87,6 @@ class RequestApprovals:
         )
         standing = await source.budget(self.session, question)
         return BudgetCheck.NOT_CHECKED if standing is None else BudgetCheck(standing)
-
-    async def _state(self, request: PurchaseRequest) -> approvals.ApprovalState:
-        state = await approvals.current_approval(
-            self.session, request.organization_id, PURCHASE_REQUEST, request.id
-        )
-        if state is None:
-            raise AppError(ErrorCode.INVALID_STATE_TRANSITION)
-        return state
 
 
 def origin_of(request: PurchaseRequest) -> RequestOrigin:

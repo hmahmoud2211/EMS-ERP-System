@@ -3,8 +3,14 @@
 from typing import Final
 
 from app.modules.organizations.interface import RecordStatus
-from app.modules.procurement.enums import PurchaseRequestStatus, RfqStatus, SupplierApproval
+from app.modules.procurement.enums import (
+    PurchaseOrderStatus,
+    PurchaseRequestStatus,
+    RfqStatus,
+    SupplierApproval,
+)
 from app.modules.procurement.models import (
+    PurchaseOrder,
     PurchaseRequest,
     Rfq,
     Supplier,
@@ -157,4 +163,26 @@ QUOTATION_SPEC: Final = QuerySpec(
         SortField("created_at", SupplierQuotation.created_at, _DATETIME),
     ),
     search_columns=(SupplierQuotation.reference,),
+)
+
+# `status=approved` are those to be sent.
+ORDER_SPEC: Final = QuerySpec(
+    tiebreaker=PurchaseOrder.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField("status", PurchaseOrder.status, _CHOICE, choices=tuple(PurchaseOrderStatus)),
+        FilterField("supplier_id", PurchaseOrder.supplier_id, _UUID),
+        FilterField("purchase_request_id", PurchaseOrder.purchase_request_id, _UUID),
+        FilterField("warehouse_id", PurchaseOrder.warehouse_id, _UUID, nullable=True),
+        FilterField("expected_on", PurchaseOrder.expected_on, _DATE, nullable=True),
+        FilterField("created_at", PurchaseOrder.created_at, _DATETIME),
+    ),
+    sorts=(
+        SortField("created_at", PurchaseOrder.created_at, _DATETIME),
+        SortField("updated_at", PurchaseOrder.updated_at, _DATETIME),
+        SortField("number", PurchaseOrder.number, _STRING),
+        SortField("expected_on", PurchaseOrder.expected_on, _DATE, nullable=True),
+    ),
+    search_columns=(PurchaseOrder.number, PurchaseOrder.title),
+    allow_total=True,
 )

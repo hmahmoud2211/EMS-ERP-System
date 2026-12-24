@@ -25,6 +25,8 @@ from app.modules.inventory.tests.support import Stockroom
 from app.modules.procurement.models import (
     PURCHASE_REQUEST,
     SUPPLIER,
+    PurchaseOrder,
+    PurchaseOrderLine,
     PurchaseRequest,
     PurchaseRequestLine,
     Rfq,
@@ -59,6 +61,7 @@ ACCOUNTS: Final = "/api/v1/supplier-bank-accounts"
 REQUESTS: Final = "/api/v1/purchase-requests"
 RFQS: Final = "/api/v1/rfqs"
 QUOTATIONS: Final = "/api/v1/supplier-quotations"
+ORDERS: Final = "/api/v1/purchase-orders"
 TASKS: Final = "/api/v1/approval-tasks"
 TASKS_ACT: Final = "approvals.tasks.act"
 START: Final = date(2026, 1, 1)
@@ -98,6 +101,15 @@ class PurchasingOffice(Stockroom):
             is_active=record.get("status", "active") == "active",
         )
         return await self.add(Supplier(**ids, finance_partner_id=partner_id, **record))
+
+    async def approved_supplier(self, **values: Any) -> uuid.UUID:
+        """One on the approved list."""
+        decided = {
+            "approval_status": "approved",
+            "approval_decided_at": datetime.now(UTC),
+            "approval_decided_by_id": (await self.person()).user_id,
+        }
+        return await self.supplier(**(decided | values))
 
     async def contact(self, supplier_id: uuid.UUID, **values: Any) -> uuid.UUID:
         record = {"name": f"Synthetic contact {self.next():03d}"} | values
@@ -254,20 +266,79 @@ class PurchasingOffice(Stockroom):
             )
         )
 
-    async def approved_by(
-        self, *approvers: Person, conditions: dict[int, dict[str, Any]] | None = None
+    async def request_line_ids(self, request_id: uuid.UUID) -> list[uuid.UUID]:
+        statement = (
+            select(PurchaseRequestLine.id)
+            .where(PurchaseRequestLine.purchase_request_id == request_id)
+            .order_by(PurchaseRequestLine.position)
+        )
+        return list((await self.session.execute(statement)).scalars())
+
+    async def order(
+        self,
+        request_id: uuid.UUID,
+        supplier_id: uuid.UUID,
+        made_by: uuid.UUID,
+        *ordered: tuple[int, str],
+        **values: Any,
     ) -> uuid.UUID:
-        """The organization's request type for purchase requests: one step for each approver, with
-        the condition of its number, if any."""
+        """A quantity and a price for each of the first lines of the purchase request. An approved
+        or sent one names who approved it (`approved_by_id`)."""
+        now, number = datetime.now(UTC), self.next()
+        lines_total = sum((quantity * Decimal(price) for quantity, price in ordered), Decimal(0))
+        record: dict[str, Any] = {
+            "number": f"PO-TEST-{number:03d}",
+            "title": f"Synthetic order {number:03d}",
+            "currency_code": "EGP",
+            "delivery_cost": Decimal(0),
+        } | values
+        total = lines_total + record["delivery_cost"]
+        if record.get("status") in {"approved", "sent"}:
+            record = {"submitted_at": now, "approved_at": now, "committed_total": total} | record
+        if record.get("status") == "sent":
+            record = {"sent_at": now} | record
+        ids = self.ids()
+        await self.add(
+            PurchaseOrder(
+                **ids,
+                purchase_request_id=request_id,
+                supplier_id=supplier_id,
+                made_by_id=made_by,
+                lines_total=lines_total,
+                total=total,
+                **record,
+            )
+        )
+        line_ids = await self.request_line_ids(request_id)
+        for line_id, (quantity, price) in zip(line_ids, ordered, strict=False):
+            await self.add(
+                PurchaseOrderLine(
+                    **self.ids(),
+                    purchase_order_id=ids["id"],
+                    purchase_request_line_id=line_id,
+                    quantity=quantity,
+                    unit_price=price,
+                )
+            )
+        return ids["id"]
+
+    async def approved_by(
+        self,
+        *approvers: Person,
+        conditions: dict[int, dict[str, Any]] | None = None,
+        entity_type: str = PURCHASE_REQUEST,
+    ) -> uuid.UUID:
+        """The organization's request type for purchase requests, or for `entity_type`: one step
+        for each approver, with the condition of its number, if any."""
         steps = [
             user_step(order, person, condition=(conditions or {}).get(order))
             for order, person in enumerate(approvers, start=1)
         ]
         workflow_id = await published_workflow(
-            self.session, self.organization_id, steps, entity_type=PURCHASE_REQUEST
+            self.session, self.organization_id, steps, entity_type=entity_type
         )
         kind = await request_type(
-            self.session, self.organization_id, workflow_id, None, entity_type=PURCHASE_REQUEST
+            self.session, self.organization_id, workflow_id, None, entity_type=entity_type
         )
         await self.session.commit()
         return kind.id

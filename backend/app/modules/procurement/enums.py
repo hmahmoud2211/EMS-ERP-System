@@ -67,6 +67,29 @@ class SupplierResponse(StrEnum):
     DECLINED = "declined"
 
 
+class PurchaseOrderStatus(StrEnum):
+    """Where a purchase order stands (BUSINESS_WORKFLOWS §9, B6). Receipts come with P6-10."""
+
+    DRAFT = "draft"
+    IN_REVIEW = "in_review"
+    RETURNED = "returned"
+    REJECTED = "rejected"
+    APPROVED = "approved"
+    # The supplier has it.
+    SENT = "sent"
+    CANCELLED = "cancelled"
+
+
+class PriceBasis(StrEnum):
+    """What an order's prices rest on."""
+
+    # No price, nor the delivery, is above the selected quotation's.
+    QUOTED = "quoted"
+    ABOVE_QUOTATION = "above_quotation"
+    # No quotation was selected for it.
+    UNQUOTED = "unquoted"
+
+
 # The engine's outcomes, and what the module does itself.
 REQUEST: Final = StateMachine(
     Transition(
@@ -92,3 +115,41 @@ RFQ_MACHINE: Final = StateMachine(
     Transition("select", {RfqStatus.SENT}, RfqStatus.CLOSED),
     Transition("cancel", {RfqStatus.SENT}, RfqStatus.CANCELLED),
 )
+
+# `revise` opens an order again, to be approved anew. A draft that was never decided on is deleted,
+# and not cancelled (`services/orders`).
+ORDER: Final = StateMachine(
+    Transition(
+        "submit",
+        {PurchaseOrderStatus.DRAFT, PurchaseOrderStatus.RETURNED},
+        PurchaseOrderStatus.IN_REVIEW,
+    ),
+    Transition("approve", {PurchaseOrderStatus.IN_REVIEW}, PurchaseOrderStatus.APPROVED),
+    Transition("reject", {PurchaseOrderStatus.IN_REVIEW}, PurchaseOrderStatus.REJECTED),
+    Transition("return", {PurchaseOrderStatus.IN_REVIEW}, PurchaseOrderStatus.RETURNED),
+    Transition(
+        "withdraw",
+        {PurchaseOrderStatus.IN_REVIEW, PurchaseOrderStatus.RETURNED},
+        PurchaseOrderStatus.DRAFT,
+    ),
+    Transition("send", {PurchaseOrderStatus.APPROVED}, PurchaseOrderStatus.SENT),
+    Transition(
+        "revise",
+        {PurchaseOrderStatus.APPROVED, PurchaseOrderStatus.SENT, PurchaseOrderStatus.REJECTED},
+        PurchaseOrderStatus.DRAFT,
+    ),
+    Transition(
+        "cancel",
+        {
+            PurchaseOrderStatus.DRAFT,
+            PurchaseOrderStatus.REJECTED,
+            PurchaseOrderStatus.APPROVED,
+            PurchaseOrderStatus.SENT,
+        },
+        PurchaseOrderStatus.CANCELLED,
+    ),
+)
+ORDER_EDITABLE: Final = frozenset({PurchaseOrderStatus.DRAFT, PurchaseOrderStatus.RETURNED})
+# They order nothing.
+ORDER_DEAD: Final = frozenset({PurchaseOrderStatus.REJECTED, PurchaseOrderStatus.CANCELLED})
+ORDER_APPROVED: Final = frozenset({PurchaseOrderStatus.APPROVED, PurchaseOrderStatus.SENT})

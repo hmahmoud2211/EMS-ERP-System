@@ -12,7 +12,6 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     ForeignKeyConstraint,
-    Index,
     SmallInteger,
     String,
     Text,
@@ -72,7 +71,8 @@ class SupplierQuotation(
         UniqueConstraint("rfq_id", "supplier_id"),
         # What a selection refers to, so that it is of the same request for quotation.
         UniqueConstraint("organization_id", "rfq_id", "id"),
-        Index(None, "organization_id", "supplier_id"),
+        # What an order refers to, so that the quotation is its supplier's.
+        UniqueConstraint("organization_id", "supplier_id", "id"),
         CheckConstraint("delivery_cost >= 0 AND lines_total >= 0", name="never_negative"),
         CheckConstraint("total = lines_total + delivery_cost", name="total_adds_up"),
         CheckConstraint("valid_until >= received_on", name="valid_when_received"),

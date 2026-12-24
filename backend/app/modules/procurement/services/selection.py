@@ -2,7 +2,7 @@
 
 It needn't be the lowest: the reason says why. A closed request for quotation may have another one
 selected, as when the supplier doesn't keep to its quotation: the audit trail has both. Orders
-(P6-09) will say from when on that isn't possible any more.
+(D-169) end that: while one stands for its quotation, no other is selected.
 """
 
 import uuid
@@ -11,6 +11,7 @@ from datetime import UTC, datetime
 from app.modules.procurement.enums import RFQ_MACHINE, RfqStatus
 from app.modules.procurement.exceptions import ProcurementError, procurement_error
 from app.modules.procurement.models import RFQ, Rfq, SupplierSelection
+from app.modules.procurement.repositories.orders import is_ordered
 from app.modules.procurement.schemas.rfqs import RfqSelect
 from app.modules.procurement.services.desk import invalid
 from app.modules.procurement.services.rfq_desk import RfqDesk
@@ -24,6 +25,8 @@ async def select_quotation(desk: RfqDesk, rfq_id: uuid.UUID, payload: RfqSelect)
     if rfq.status != RfqStatus.CLOSED:
         rfq.status = RFQ_MACHINE.target("select", rfq.status)
     await desk.check_still_wanted(rfq)
+    if await is_ordered(desk.session, desk.organization_id, rfq_id=rfq_id):
+        raise procurement_error(ProcurementError.ALREADY_ORDERED)
     quotation = await desk.quotations.get(payload.quotation_id)
     if quotation is None or quotation.rfq_id != rfq_id:
         raise invalid("quotation_id")

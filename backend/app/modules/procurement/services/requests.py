@@ -17,6 +17,7 @@ from app.modules.procurement.enums import REQUEST as MACHINE
 from app.modules.procurement.enums import REQUEST_EDITABLE, PurchaseRequestStatus
 from app.modules.procurement.exceptions import ProcurementError, procurement_error
 from app.modules.procurement.models import PURCHASE_REQUEST, PurchaseRequest, PurchaseRequestLine
+from app.modules.procurement.repositories.orders import is_ordered
 from app.modules.procurement.schemas.requests import (
     PurchaseRequestCancel,
     PurchaseRequestCreate,
@@ -95,8 +96,10 @@ class PurchaseRequests:
     async def cancel(
         self, request_id: uuid.UUID, payload: PurchaseRequestCancel
     ) -> PurchaseRequest:
-        """An approved one that isn't needed any more."""
+        """An approved one that isn't needed any more, and that no order stands for."""
         request = await self.desk.to_change(request_id, payload.version)
+        if await is_ordered(self.session, self.desk.organization_id, request_id=request_id):
+            raise procurement_error(ProcurementError.ALREADY_ORDERED)
         request.status = MACHINE.target("cancel", request.status)
         request.cancelled_at = datetime.now(UTC)
         request.cancel_reason = payload.reason

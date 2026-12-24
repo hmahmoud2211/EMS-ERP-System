@@ -6,15 +6,17 @@ from fastapi import Depends, Request
 
 from app.core.database import DbSession
 from app.core.exceptions import error_responses
-from app.core.permissions import AccessContext, require_permission
+from app.core.permissions import AccessContext, Caller, require_permission
 from app.core.resources import Resources
 from app.modules.procurement import permissions
 from app.modules.procurement.services.bank_accounts import SupplierBankAccountService
 from app.modules.procurement.services.desk import SupplierDesk
+from app.modules.procurement.services.order_desk import OrderDesk
 from app.modules.procurement.services.request_desk import RequestDesk
 from app.modules.procurement.services.rfq_desk import RfqDesk, for_the_organization
 from app.shared.registries import get_registry
 from app.shared.services.encryption import secret_box_for
+from app.shared.services.records import organization_wide_scope
 
 TAGS: list[str | Any] = ["procurement"]
 CONFLICT_RESPONSES: Final = error_responses(409)
@@ -32,6 +34,7 @@ CanManageBankDetails = Annotated[
 ]
 
 CanManageRfqs = Annotated[AccessContext, Depends(require_permission(permissions.RFQS_MANAGE))]
+CanManageOrders = Annotated[AccessContext, Depends(require_permission(permissions.ORDERS_CREATE))]
 
 
 def _view(session: DbSession, access: CanView) -> SupplierDesk:
@@ -56,7 +59,7 @@ def _accounts(
     return SupplierBankAccountService(session, access, secret_box_for(resources.settings))
 
 
-def rfq_desk(session: DbSession, access: AccessContext, request: Request) -> RfqDesk:
+def rfq_desk(session: DbSession, access: Caller, request: Request) -> RfqDesk:
     return RfqDesk(RequestDesk(session, get_registry(request.app), access))
 
 
@@ -68,10 +71,20 @@ def _quoted(session: DbSession, access: CanViewPrices, request: Request) -> RfqD
     return for_the_organization(rfq_desk(session, access, request), access)
 
 
+def order_desk(session: DbSession, access: Caller, request: Request) -> OrderDesk:
+    return OrderDesk(rfq_desk(session, access, request))
+
+
+def _orders(session: DbSession, access: CanManageOrders, request: Request) -> OrderDesk:
+    organization_wide_scope(access)
+    return order_desk(session, access, request)
+
+
 ViewDesk = Annotated[SupplierDesk, Depends(_view)]
 ManageDesk = Annotated[SupplierDesk, Depends(_manage)]
 ApproveDesk = Annotated[SupplierDesk, Depends(_approve)]
 PriceDesk = Annotated[SupplierDesk, Depends(_prices)]
 Accounts = Annotated[SupplierBankAccountService, Depends(_accounts)]
 ManageRfqs = Annotated[RfqDesk, Depends(_rfqs)]
+ManageOrders = Annotated[OrderDesk, Depends(_orders)]
 QuotedPrices = Annotated[RfqDesk, Depends(_quoted)]

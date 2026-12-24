@@ -1,4 +1,4 @@
-"""Permissions of the `procurement` module (PERMISSIONS §4, D-166 to D-168).
+"""Permissions of the `procurement` module (PERMISSIONS §4, D-166 to D-169).
 
 Their descriptions are `permissions.procurement.*` in the module's catalogs. Suppliers are the whole
 organization's: `procurement.view` at any scope reads them with their contacts and evaluations.
@@ -29,6 +29,8 @@ REQUESTS_CREATE: Final = "procurement.requests.create"
 RFQS_MANAGE: Final = "procurement.rfqs.manage"
 # Selecting one of the quotations.
 QUOTATIONS_COMPARE: Final = "procurement.quotations.compare"
+# Purchase orders, until the supplier has them. Approving one is the workflow's (D-169).
+ORDERS_CREATE: Final = "procurement.orders.create"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
@@ -39,6 +41,7 @@ PERMISSIONS: Final = (
     PermissionDefinition(REQUESTS_CREATE),
     PermissionDefinition(RFQS_MANAGE),
     PermissionDefinition(QUOTATIONS_COMPARE),
+    PermissionDefinition(ORDERS_CREATE),
 )
 
 # Off until the owner signs Phase 6 off (MODULE_REGISTRY §5).

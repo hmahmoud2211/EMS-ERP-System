@@ -113,6 +113,7 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
         "attendance.overtime_request",
         "contracts.contract",
         "contracts.variation",
+        "procurement.purchase_order",
         "procurement.purchase_request",
         "documents.document",
         "leave.request",

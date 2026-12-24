@@ -20,6 +20,9 @@
       },
       "quotations": {
         "compare": "Select one of the suppliers' quotations"
+      },
+      "orders": {
+        "create": "Make purchase orders, and send, change, and cancel them"
       }
     }
   },
@@ -40,7 +43,13 @@
       "supplier_asked": "This supplier was already asked.",
       "supplier_refused": "This supplier was taken off the approved list.",
       "quotation_exists": "This supplier's quotation is written down already. Change that one.",
-      "quotation_expired": "This quotation isn't valid any more. Ask the supplier to extend it, and change its last day."
+      "quotation_expired": "This quotation isn't valid any more. Ask the supplier to extend it, and change its last day.",
+      "quotation_not_selected": "This quotation isn't the selected one.",
+      "already_ordered": "There is a purchase order for this. Delete or cancel it first.",
+      "quantity_exceeded": "This is more than the purchase request asks for, with what is already ordered.",
+      "supplier_not_approved": "This supplier isn't on the approved list yet.",
+      "order_locked": "This purchase order can't be changed that way any more.",
+      "order_needs_approver": "No step of the approval applies to this purchase order, so nobody would approve it. Ask an administrator."
     }
   }
 }

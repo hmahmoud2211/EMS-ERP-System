@@ -14,6 +14,7 @@ from app.modules.procurement.routers import ROUTERS
 from app.modules.procurement.tests.endpoints import (
     ENDPOINTS,
     NEEDS_AN_APPROVAL,
+    ORDER_ENDPOINTS,
     OWN_ONLY,
     RFQ_ENDPOINTS,
     SUPPLIER_ENDPOINTS,
@@ -45,7 +46,7 @@ async def records(office: PurchasingOffice) -> ProcurementRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 61
+    assert len(ENDPOINTS) == 72
 
 
 @each_endpoint
@@ -73,7 +74,7 @@ async def test_the_rule_is_enough(
     records: ProcurementRecords,
     endpoint: ProcurementEndpoint,
 ) -> None:
-    # A member reads a request with a view of it, or as its approver.
+    # A member reads a request or an order with a view of it, or as its approver.
     code = VIEW if endpoint.permission == MEMBER else endpoint.permission
     caller = office.caller(await office.person(), code)
     response = await send(client, endpoint, caller.headers, records)
@@ -140,9 +141,11 @@ async def test_a_narrow_grant_reads_suppliers_and_nothing_else(
 
 
 @pytest.mark.parametrize(
-    "endpoint", [each for each in RFQ_ENDPOINTS if each.permission != VIEW], ids=endpoint_id
+    "endpoint",
+    [each for each in (*RFQ_ENDPOINTS, *ORDER_ENDPOINTS) if each.permission not in {VIEW, MEMBER}],
+    ids=endpoint_id,
 )
-async def test_a_narrow_grant_asks_for_no_quotation_and_reads_no_price(
+async def test_a_narrow_grant_asks_for_no_quotation_orders_nothing_and_reads_no_price(
     client: httpx.AsyncClient,
     office: PurchasingOffice,
     records: ProcurementRecords,
