@@ -1,5 +1,6 @@
 """The synthetic stock (stock_data), moved through the module's rules by the synthetic warehouse
-keeper. An adjustment waits for the warehouse manager, and the branch's store is being counted."""
+keeper. An adjustment waits for the warehouse manager, and the main store is being counted: it is of
+the branch that both of them work in."""
 
 import uuid
 from decimal import Decimal
@@ -75,7 +76,7 @@ async def seed_stock(seeding: Seeding) -> None:
     await seeding.ensure("reservations", KEPT, StockReservation, reserve, by="note")
     adjust = partial(_adjust, seeding, keeper)
     await seeding.ensure("stock adjustments", DAMAGED, StockAdjustment, adjust, by="note")
-    body = InventoryCountCreate(warehouse_id=seeding.ids[BRANCH_STORE], note=COUNT)
+    body = InventoryCountCreate(warehouse_id=seeding.ids[MAIN_STORE], note=COUNT)
     count = partial(CountService(seeding.session, keeper).create, body)
     await seeding.ensure("inventory counts", COUNT, InventoryCount, count, by="note")
 

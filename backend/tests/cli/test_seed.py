@@ -545,7 +545,15 @@ async def test_the_stock_waits_for_the_manager_and_a_count(
     lines = select(InventoryCountLine.counted_quantity).where(
         InventoryCountLine.organization_id == organization_id
     )
-    assert list((await db_session.execute(lines)).scalars()) == [None, None]
+    # Everything in the main store, which the keeper's branch has: they can go on counting it.
+    assert list((await db_session.execute(lines)).scalars()) == [None] * 8
+    counted = (
+        select(Warehouse.code, Branch.code)
+        .join(InventoryCount, InventoryCount.warehouse_id == Warehouse.id)
+        .join(Branch, Branch.id == Warehouse.branch_id)
+        .where(InventoryCount.organization_id == organization_id)
+    )
+    assert list(await db_session.execute(counted)) == [("SYN-WH1", "SYN-HQ")]
 
 
 @pytest.mark.usefixtures("bootstrapped")
