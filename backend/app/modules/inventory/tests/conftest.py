@@ -13,6 +13,7 @@ from app.core.config import Settings
 from app.modules.access.tests.factories import AccessFactories, AccessRecords
 from app.modules.approvals.tests.support import Staff
 from app.modules.inventory.permissions import VIEW
+from app.modules.inventory.tests.floor import Floor
 from app.modules.inventory.tests.support import ALL_PERMISSIONS, MODULES, Stockroom, switched_on
 from tests.support.access import Caller, GrantTable
 from tests.support.http import module_client
@@ -73,3 +74,10 @@ async def client(
         settings, db_session, grants, *MODULES, extend=switched_on
     ) as test_client:
         yield test_client
+
+
+@pytest.fixture
+async def floor(client: httpx.AsyncClient, stockroom: Stockroom, manager: Caller) -> Floor:
+    warehouse_id = await stockroom.warehouse()
+    here, there = await stockroom.location(warehouse_id), await stockroom.location(warehouse_id)
+    return Floor(client, stockroom, manager, warehouse_id, here, there)

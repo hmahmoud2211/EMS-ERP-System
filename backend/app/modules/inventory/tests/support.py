@@ -15,7 +15,9 @@ from app.modules.inventory.models import (
     Product,
     ProductCategory,
     ProductSpecification,
+    StorageLocation,
     UnitOfMeasure,
+    Warehouse,
 )
 from app.modules.inventory.permissions import PERMISSIONS
 from app.shared.registries import ModuleRegistry
@@ -33,6 +35,17 @@ BY_BARCODE: Final = f"{PRODUCTS}/by-barcode"
 CATEGORIES: Final = "/api/v1/product-categories"
 MANUFACTURERS: Final = "/api/v1/manufacturers"
 UNITS: Final = "/api/v1/units-of-measure"
+WAREHOUSES: Final = "/api/v1/warehouses"
+LOCATIONS: Final = "/api/v1/storage-locations"
+OPERATIONS: Final = "/api/v1/stock-operations"
+RECEIPTS: Final = "/api/v1/stock-receipts"
+ISSUES: Final = "/api/v1/stock-issues"
+TRANSFERS: Final = "/api/v1/stock-transfers"
+RETURNS: Final = "/api/v1/stock-returns"
+STOCK: Final = "/api/v1/stock"
+MOVES: Final = "/api/v1/stock-moves"
+LOTS: Final = "/api/v1/lots"
+SERIALS: Final = "/api/v1/serial-numbers"
 
 
 def switched_on(registry: ModuleRegistry) -> None:
@@ -56,6 +69,14 @@ class Stockroom:
         person = await self.staff.person(**options)
         await self.session.commit()
         return person
+
+    def branch_caller(self, person: Person, branch_id: uuid.UUID, *codes: str) -> Caller:
+        """The person as an API caller, holding the codes over one branch."""
+        reach = Reach(branch_ids=frozenset({branch_id}))
+        self.grants.grant(
+            person.user_id, self.organization_id, *codes, scope=DataScope.BRANCH, reach=reach
+        )
+        return Caller(person.user_id, self.organization_id)
 
     def caller(self, person: Person, *codes: str, scope: DataScope | None = None) -> Caller:
         """The person as an API caller, holding the codes over the whole organization, or only
@@ -116,6 +137,21 @@ class Stockroom:
             **self.ids(), product_id=product_id, position=position, **(defaults | values)
         )
         return await self.add(record)
+
+    async def branch(self) -> uuid.UUID:
+        branches = self.staff.factories.branches
+        branch = await branches.create(self.session, organization_id=self.organization_id)
+        await self.session.commit()
+        return branch.id
+
+    async def warehouse(self, **values: Any) -> uuid.UUID:
+        """Without a bin, in the organization's first branch."""
+        defaults = {"branch_id": self.staff.records.branch_id}
+        return await self.add(Warehouse(**self.ids(), **self._entry(defaults | values)))
+
+    async def location(self, warehouse_id: uuid.UUID, **values: Any) -> uuid.UUID:
+        record = self._entry({"warehouse_id": warehouse_id} | values)
+        return await self.add(StorageLocation(**self.ids(), **record))
 
     async def body(self, **values: Any) -> dict[str, Any]:
         """A valid request for a new product, with a category and a unit of its own."""

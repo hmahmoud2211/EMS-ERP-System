@@ -1,0 +1,109 @@
+"""Database rules of the stock tables (DATABASE_SCHEMA §20, D-162)."""
+
+import uuid
+from decimal import Decimal
+from typing import Any
+
+import pytest
+from sqlalchemy import text
+from sqlalchemy.exc import DBAPIError
+
+from app.modules.inventory.models import ProductCost, StockMove, StockOperation, StockQuant
+from app.modules.inventory.tests.stocked import Moved, move_stock
+from app.modules.inventory.tests.support import Stockroom
+from tests.support.constraints import violated_constraint
+
+ONE = Decimal(1)
+
+
+@pytest.fixture
+async def moved(stockroom: Stockroom) -> Moved:
+    return await move_stock(stockroom)
+
+
+@pytest.mark.parametrize("table", ["stock_moves", "stock_operations"])
+@pytest.mark.parametrize(
+    "statement",
+    ["UPDATE {} SET updated_at = now()", "DELETE FROM {}", "TRUNCATE {} CASCADE"],
+)
+async def test_the_ledger_is_only_added_to(
+    stockroom: Stockroom, moved: Moved, table: str, statement: str
+) -> None:
+    with pytest.raises(DBAPIError):
+        async with stockroom.session.begin_nested():
+            await stockroom.session.execute(text(statement.format(table)))
+
+
+@pytest.mark.parametrize(
+    ("values", "constraint"),
+    [
+        ({"quantity": Decimal(0)}, "ck_stock_moves_quantity_positive"),
+        ({"value": Decimal(-1)}, "ck_stock_moves_cost_never_negative"),
+        ({"position": 0}, "ck_stock_moves_position_positive"),
+        ({"position": 1}, "uq_stock_moves_operation_id_position"),
+        ({"kind": "gift", "to_location_id": None}, "ck_stock_moves_kind"),
+        ({"to_location_id": None}, "ck_stock_moves_arrives"),
+        ({"from_location_id": "other"}, "ck_stock_moves_leaves"),
+        ({"kind": "transfer", "from_location_id": "bin"}, "ck_stock_moves_goes_somewhere"),
+        ({"kind": "return"}, "ck_stock_moves_returns_an_issue"),
+        ({"serial_id": "serial", "quantity": Decimal(2)}, "ck_stock_moves_serial_is_one"),
+        ({"to_location_id": uuid.uuid7()}, "fk_stock_moves_to_location"),
+    ],
+)
+async def test_move_rules(
+    stockroom: Stockroom, moved: Moved, values: dict[str, Any], constraint: str
+) -> None:
+    named = {"bin": moved.bin_id, "other": moved.other_bin_id, "serial": moved.serial_id}
+    values = {key: named.get(value, value) if isinstance(value, str) else value
+              for key, value in values.items()}  # fmt: skip
+    defaults = {
+        "operation_id": moved.issue_id,
+        "position": 9,
+        "kind": "receipt",
+        "product_id": moved.product_id,
+        "to_location_id": moved.bin_id,
+        "quantity": ONE,
+        "unit_cost": ONE,
+        "value": ONE,
+        "currency_code": "EGP",
+    }
+    record = StockMove(**stockroom.ids(), **(defaults | values))
+    broken = await violated_constraint(stockroom.session, record)
+    assert broken == constraint
+
+
+async def test_quant_rules(stockroom: Stockroom, moved: Moved) -> None:
+    async def broken(**values: Any) -> str:
+        defaults = {"product_id": moved.product_id, "location_id": moved.other_bin_id}
+        record = StockQuant(**stockroom.ids(), **(defaults | {"quantity": ONE} | values))
+        return await violated_constraint(stockroom.session, record)
+
+    assert await broken(quantity=Decimal(-1)) == "ck_stock_quants_never_negative"
+    assert await broken(location_id=moved.bin_id) == "uq_stock_quants_place"
+    numbered = {"serial_id": moved.serial_id}
+    assert await broken(**numbered, quantity=Decimal(2)) == "ck_stock_quants_serial_is_one"
+    assert await broken(**numbered) == "uq_stock_quants_serial_in_one_place"
+
+
+async def test_cost_rules(stockroom: Stockroom) -> None:
+    async def broken(**values: Any) -> str:
+        defaults = {"product_id": await stockroom.product(), "currency_code": "EGP"}
+        record = ProductCost(**stockroom.ids(), **(defaults | values))
+        return await violated_constraint(stockroom.session, record)
+
+    assert await broken(quantity=-ONE) == "ck_product_costs_quantity_never_negative"
+    assert await broken(quantity=ONE, value=-ONE) == "ck_product_costs_value_never_negative"
+    assert await broken(value=ONE) == "ck_product_costs_nothing_is_worth_nothing"
+
+
+async def test_only_a_transfer_has_two_ends(stockroom: Stockroom, moved: Moved) -> None:
+    for kind, to in (("transfer", None), ("issue", moved.warehouse_id)):
+        record = StockOperation(
+            **stockroom.ids(),
+            number=f"SYN-{kind}",
+            kind=kind,
+            warehouse_id=moved.warehouse_id,
+            to_warehouse_id=to,
+        )
+        name = await violated_constraint(stockroom.session, record)
+        assert name == "ck_stock_operations_transfer_has_two_ends"

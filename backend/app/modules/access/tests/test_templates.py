@@ -57,6 +57,7 @@ ATTENDANCE_VIEW: Final = "attendance.view"
 ATTENDANCE_RECORDS: Final = "attendance.records.manage"
 LEAVE_VIEWS: Final = ("leave.view", "leave.calendar.view")
 INVENTORY_VIEW: Final = "inventory.view"
+STOCK_COSTS: Final = "inventory.valuation.view"
 LEAVE_REQUESTS: Final = "leave.requests.manage"
 TIMESHEETS_VIEW: Final = "timesheets.view"
 SERVICES_VIEW: Final = "employee_services.view"
@@ -143,6 +144,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            STOCK_COSTS,
             *SALES_COSTS,
             *TENDERS_DECIDE,
             *DEALS_COSTS,
@@ -171,6 +173,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            STOCK_COSTS,
             *SALES_COSTS,
             *TENDERS_DECIDE,
             *DEALS_COSTS,
@@ -294,6 +297,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEDGER_WRITES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            STOCK_COSTS,
             *SALES_COSTS,
             TENDERS_VIEW,
             *DEALS_COSTS,
@@ -314,6 +318,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEDGER_WRITES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            STOCK_COSTS,
             SALES_VIEW,
             DEALS_VIEW,
         ),
@@ -372,14 +377,29 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
         False,
         "internal",
         {
-            **at("branch", "organizations.view", *DOCUMENT_WRITES, INVENTORY_VIEW),
+            **at(
+                "branch",
+                "organizations.view",
+                *DOCUMENT_WRITES,
+                INVENTORY_VIEW,
+                "inventory.warehouses.manage",
+                "inventory.moves.create",
+                STOCK_COSTS,
+            ),
             **at(ORG, "inventory.products.manage"),
         },
     ),
     "warehouse_keeper": (
         False,
         "internal",
-        at("branch", "organizations.view", "documents.view", "documents.create", INVENTORY_VIEW),
+        at(
+            "branch",
+            "organizations.view",
+            "documents.view",
+            "documents.create",
+            INVENTORY_VIEW,
+            "inventory.moves.create",
+        ),
     ),
     "maintenance_engineer": (
         False,
@@ -445,6 +465,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *FINANCE_VIEWS,
             CRM_VIEW,
             INVENTORY_VIEW,
+            STOCK_COSTS,
             *SALES_COSTS,
             TENDERS_VIEW,
             *DEALS_COSTS,

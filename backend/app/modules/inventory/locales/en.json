@@ -4,6 +4,15 @@
       "view": "View products and what is in stock",
       "products": {
         "manage": "Set up products, categories, manufacturers, and units"
+      },
+      "warehouses": {
+        "manage": "Set up warehouses and their bins"
+      },
+      "moves": {
+        "create": "Receive, issue, transfer, and return stock"
+      },
+      "valuation": {
+        "view": "View what stock cost"
       }
     }
   },
@@ -12,7 +21,20 @@
       "hierarchy_cycle": "A category can't be under itself.",
       "parent_inactive": "The category above this one is out of use. Activate it first.",
       "active_dependents": "Categories under this one are still in use.",
-      "serial_needs_whole_unit": "Something with serial numbers is counted one by one. Choose a unit without decimal places."
+      "serial_needs_whole_unit": "Something with serial numbers is counted one by one. Choose a unit without decimal places.",
+      "product_has_moved": "This product has already been in stock, so its unit and its tracking can't change any more.",
+      "branch_inactive": "The warehouse's branch is out of use. Activate it first.",
+      "holds_stock": "There is still stock here. Move it first.",
+      "serial_known": "This serial number was already received. Use a return if it was issued.",
+      "lot_expiry_differs": "This lot is already known with another expiry date.",
+      "cost_unknown": "This product has no cost yet. Its first receipt must state one.",
+      "return_exceeds_issue": "This is more than what is still out from that issue.",
+      "service_not_stocked": "A service isn't kept in stock.",
+      "needs_lot": "This product is tracked by lot. Enter the lot number.",
+      "needs_serials": "This product is tracked by serial number. Enter as many different numbers as the quantity.",
+      "not_tracked_so": "This product isn't tracked this way.",
+      "too_fine": "This product's unit doesn't have that many decimal places.",
+      "same_location": "Choose another bin than the one it leaves."
     }
   }
 }

@@ -22,6 +22,7 @@ from app.modules.inventory.models import (
     Manufacturer,
     Product,
     ProductCategory,
+    StockMove,
     UnitOfMeasure,
 )
 from app.modules.inventory.schemas.products import ProductCreate, ProductUpdate
@@ -103,6 +104,7 @@ class ProductService:
             {name: value for name, value in changes.items() if value != getattr(product, name)}
         )
         await self._check_tracking(merged(product, changes, "kind", "tracking", "unit_id"))
+        await self._check_moved(product, changes)
         async with guarded_write(self.session, CONSTRAINTS):
             apply(product, changes)
             if payload.specifications is not None:
@@ -155,6 +157,20 @@ class ProductService:
             units = RecordRepository(self.session, UnitOfMeasure, self.organization_id)
             if found(await units.get(values["unit_id"])).decimal_places > 0:
                 raise inventory_error(InventoryError.SERIAL_NEEDS_WHOLE_UNIT)
+
+    async def _check_moved(self, product: Product, changes: Mapping[str, Any]) -> None:
+        """The ledger counts it in its unit, and by its tracking, for good (D-162). A move holds
+        the product meanwhile, so neither changes under it."""
+        after = merged(product, changes, "kind", "tracking", "unit_id")
+        becomes_service = after["kind"] == ProductKind.SERVICE != product.kind
+        if (
+            becomes_service
+            or after["tracking"] != product.tracking
+            or after["unit_id"] != product.unit_id
+        ) and await RecordRepository(self.session, StockMove, self.organization_id).any(
+            StockMove.product_id == product.id
+        ):
+            raise inventory_error(InventoryError.PRODUCT_HAS_MOVED)
 
     async def _committed(self, product_id: uuid.UUID) -> Product:
         await self.session.commit()

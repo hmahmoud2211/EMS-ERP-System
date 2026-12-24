@@ -15,3 +15,7 @@ CanView = Annotated[AccessContext, Depends(require_permission(permissions.VIEW))
 CanManageProducts = Annotated[
     AccessContext, Depends(require_permission(permissions.PRODUCTS_MANAGE))
 ]
+CanManageWarehouses = Annotated[
+    AccessContext, Depends(require_permission(permissions.WAREHOUSES_MANAGE))
+]
+CanMoveStock = Annotated[AccessContext, Depends(require_permission(permissions.MOVES_CREATE))]

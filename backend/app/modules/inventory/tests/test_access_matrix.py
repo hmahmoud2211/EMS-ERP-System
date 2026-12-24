@@ -9,7 +9,7 @@ import httpx
 import pytest
 
 from app.core.config import Settings
-from app.modules.inventory.permissions import VIEW
+from app.modules.inventory.permissions import PRODUCTS_MANAGE, VIEW
 from app.modules.inventory.routers import ROUTERS
 from app.modules.inventory.tests.endpoints import (
     ENDPOINTS,
@@ -31,6 +31,8 @@ from tests.support.api import declared_routes, endpoint_id, error_code, send
 from tests.support.http import module_client
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
+# What belongs to a warehouse. How much of a product there is, is told of the reached ones only.
+STOCK_RECORDS = {"warehouse", "location", "operation", "serial"}
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 
 
@@ -41,7 +43,7 @@ async def records(stockroom: Stockroom) -> InventoryRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 29
+    assert len(ENDPOINTS) == 55
 
 
 @each_endpoint
@@ -116,8 +118,8 @@ async def test_another_organizations_barcode_is_not_found(
     assert error_code(response) == (404, "not_found")
 
 
-@each_endpoint
-async def test_a_narrow_grant_reads_the_whole_catalogue_and_changes_nothing(
+@pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
+async def test_a_narrow_grant_reads_the_whole_catalogue_and_no_stock(
     client: httpx.AsyncClient,
     stockroom: Stockroom,
     records: InventoryRecords,
@@ -126,10 +128,17 @@ async def test_a_narrow_grant_reads_the_whole_catalogue_and_changes_nothing(
     person = await stockroom.person()
     caller = stockroom.caller(person, endpoint.permission, scope=DataScope.BRANCH)
     response = await send(client, endpoint, caller.headers, records)
-    if endpoint.method == "GET":
-        assert response.status_code == 200, response.text
-    else:
+    if endpoint.permission == PRODUCTS_MANAGE:
         assert error_code(response) == (403, "permission_denied")
+    elif endpoint.method == "GET" and endpoint.resource not in STOCK_RECORDS:
+        assert response.status_code == 200, response.text
+    elif endpoint.kind == "record":
+        assert error_code(response) == (404, "not_found")
+    elif endpoint.method == "GET":
+        assert response.json()["items"] == []
+    else:
+        # A branch, a warehouse, or an issue that the grant doesn't reach.
+        assert error_code(response) == (422, "validation_error")
 
 
 async def test_the_module_is_off_until_its_phase_is_signed_off(
