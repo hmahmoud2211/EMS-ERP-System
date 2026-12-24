@@ -2,6 +2,15 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: the product catalogue
+
+The first item of Phase 6 (P6-01, D-161), in the API. The `inventory` module is off by default until Phase 6 is signed off, and its screens come with P6-04.
+
+- **Products,** spare parts, consumables, and services: number, category, manufacturer, brand, model and part numbers, barcode, unit, how they are tracked, and typed specifications. A barcode, and a manufacturer's part number, are never given to two products.
+- **What the scanner reads** is found by `GET /products/by-barcode`.
+- **The lists an organization sets up:** units of measure, manufacturers, and a tree of product categories. Each organization starts with usual units and the equipment categories of the requirements.
+- **Datasheets** from the library are linked to a product, and the search finds a product by anything written on it.
+
 ## 2026-12-24: Phase 6 starts beside Phase 5
 
 The owner asked for Phase 6 (procurement and inventory) to be built while a teammate builds Phase 5 (D-160). DEVELOPMENT_ROADMAP §7a has its backlog, its acceptance criteria, and how the two phases share the repository.

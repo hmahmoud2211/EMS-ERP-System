@@ -2913,6 +2913,25 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Migrations:** the two phases start from the same head. Whoever merges second points their first migration at the other's last one; no merge migration is needed.
 - **The rest of the rules for working side by side** are in DEVELOPMENT_ROADMAP §7a, with the backlog.
 
+### D-161 · 2026-12-24 · Accepted — The product catalogue (P6-01)
+
+**Context.** Requirements §15 ask for equipment, spare parts, and consumables with their categories, manufacturers, brands, model and part numbers, barcodes, units, and specifications. Stock (P6-02), purchasing, and later a quotation's lines all name a product.
+
+- **The catalogue is the whole organization's,** whichever branch keeps a product in stock. `inventory.view` at any scope reads all of it, and `inventory.products.manage` changes it only with an organization-wide grant. So the warehouse manager, whose other grants are their branch's, holds that one for the organization. From P6-02 on, a branch's grant limits the warehouses and the stock.
+- **One permission for the catalogue and its lists:** products, categories, manufacturers, and units.
+- **A product is entered once.** A barcode is unique in the organization, and so is a manufacturer's part number. Both are database constraints, so two people adding the same one at once get one product and one `409 duplicate_record`. A part number without a manufacturer isn't compared.
+- **The scanner has a lookup of its own,** `GET /products/by-barcode?code=`, which matches exactly, case included. A list filter would split a QR code at its commas. It also finds a product out of use, with its status, so whoever scans it is told.
+- **Tracking** is none, by lot, or by serial number. A service has none. What has serial numbers is counted in whole units: `409 inventory.serial_needs_whole_unit`.
+- **A unit's decimal places never change** once it is made, because quantities rely on them. Another precision is another unit.
+- **Specifications are typed rows,** not free JSON: a label and exactly one value, which is a text, a number with its own unit, or yes or no. At most 50, in order. A change sends all of them; rows are changed in place, so the audit trail shows only what changed, and the product's version moves with them.
+- **The category tree** uses the shared tree service (`shared/services/tree.py`). Its changes run one at a time under an advisory lock, since two moves that are each fine could make a loop together.
+- **Every organization starts with** ten usual units and the twelve equipment categories that the requirements name, also the organizations there were before. All of them can be renamed and taken out of use.
+- **Datasheets** are library documents linked to the product (D-125). A product that keeps documents isn't deleted.
+- **The project roles** (project manager, project engineer, site engineer) get inventory with the `project` scope (P6-15), as the role matrix gives it to them only for their projects.
+- **The module is off by default** until Phase 6 is signed off.
+
+**Not in this item:** the screens and the scanner (P6-04), what is in stock (P6-02), reorder points (P6-03), prices, which are a supplier's (P6-06), and pictures of products. What a product may still change once it has stock, such as its unit and its tracking, is decided with the stock in P6-02.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

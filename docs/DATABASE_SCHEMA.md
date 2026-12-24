@@ -2092,6 +2092,18 @@ erDiagram
 | `stock_reservations` | Against a project or work order source. Released when issued or cancelled. |
 | `serial_numbers` | Status: in stock, issued, installed, under warranty, in repair, scrapped. Linked to `installed_equipment`. |
 
+**The catalogue as built (P6-01, D-161; migration `ec14c0e93b43`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `units_of_measure` | `code`, `name_en`, `name_ar`, `decimal_places`, `status`, `version` | Code unique in the organization; a name in either language; 0 to 4 decimal places |
+| `manufacturers` | `code`, `name_en`, `name_ar`, `country_code`, `website`, `status`, `version` | The same code and name rules |
+| `product_categories` | `code`, `name_en`, `name_ar`, `parent_id`, `path`, `status`, `version` | The same code and name rules. The parent is the organization's (`fk_product_categories_parent`). `path` is the materialized path, indexed by prefix |
+| `products` | `number`, `kind` (`equipment`, `spare_part`, `consumable`, `service`), `name_en`, `name_ar`, `category_id`, `unit_id`, `manufacturer_id`, `brand`, `model_number`, `part_number`, `barcode`, `tracking` (`none`, `lot`, `serial`), `description`, `status`, `search_text`, `version` | Number and barcode unique in the organization, and a part number once for each manufacturer. The category, unit, and manufacturer are the organization's. A service isn't tracked |
+| `product_specifications` | `product_id`, `position`, `label_en`, `label_ar`, `text_value`, `number_value numeric(18,6)`, `yes_no_value`, `number_unit`, `version` | A label in either language and exactly one value; a unit only with a number; each position once. Deleted with the product |
+
+A product out of use is `inactive`, as other records are, in place of the soft delete first planned.
+
 ## 21. Maintenance and Field Service (Phase 8)
 
 ```mermaid
