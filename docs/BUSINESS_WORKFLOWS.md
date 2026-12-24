@@ -85,7 +85,7 @@ flowchart LR
 | C3 | Project cost allocation | projects (reads finance) | — | The project's actual material cost updates through its analytic account | — | Event `inventory.material_issued` |
 | C4 | Return unused material | inventory | `inventory.moves.create` | Return move | Tx. Idem key | Posting `material_return` (the reverse of C2) |
 
-Negative stock is rejected with `insufficient_stock` unless an audited exception is approved through `inventory.negative_stock.approve`, which requires the `inventory.negative_stock_exceptions` flag.
+Negative stock is rejected with `insufficient_stock` unless an audited exception is approved through `inventory.negative_stock.approve`, which requires the `inventory.negative_stock_exceptions` flag. **As built (P6-03, D-163):** the exception is asked for by somebody else than its approver, and only issues use it. C1 and C2 are built in the API; a project is named as the source of a reservation from P6-15 on.
 
 ## 5. Workflow D: Employee to Payroll
 

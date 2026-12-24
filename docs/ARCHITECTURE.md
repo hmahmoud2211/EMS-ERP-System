@@ -464,7 +464,8 @@ The ledger design is in [ACCOUNTING_RULES.md](ACCOUNTING_RULES.md).
 
 - `stock_moves` is the immutable movement ledger. Every receipt, issue, transfer, adjustment, or return is a `stock_operations` row with its moves. PostgreSQL refuses to change or delete either (D-162).
 - `stock_quants` holds the current quantity for each `(product, location, lot/serial)`, updated in the same transaction under `FOR UPDATE`. Every operation first locks the `product_costs` rows of its products, in one order, so moves of one product run one after the other. Only `inventory/services/ledger.py` writes any of them. A check constraint enforces `quantity >= 0` unless an audited negative-stock exception exists, which requires `inventory.negative_stock_exceptions`.
-- `stock_reservations` holds stock against a source document (a project or a maintenance work order). Available quantity is on hand minus reserved.
+- `stock_reservations` holds stock against a source document (a project or a maintenance work order), or a note. Available quantity is on hand less what is reserved or damaged. Modules above `inventory` register the records that stock can be kept for in `registry.stock_sources` (D-163).
+- Adjustments, also those that a count makes, and exceptions to negative stock are asked for by one person and approved by another. An approved adjustment is an operation of the ledger like any other (D-163).
 - Valuation is the weighted average per product and organization (`product_costs`, Q-002, D-162). It posts through `finance.interface` from Phase 7 on, once accounting has approved it.
 - Serialized equipment carries `serial_numbers` with their history: procurement → stock → installation (`installed_equipment` in maintenance) → warranty → service → replacement.
 

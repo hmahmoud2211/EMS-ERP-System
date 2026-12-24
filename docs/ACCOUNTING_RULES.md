@@ -187,7 +187,7 @@ When a purchase-order line is received, its committed amount drops by exactly th
 | Topic | Proposed default (to be validated) |
 |---|---|
 | Project revenue recognition | **Billing-based.** Revenue is recognized when a milestone is invoiced. Percentage-of-completion is only added if the accountant requires it. |
-| Inventory valuation | **Weighted average cost** per product and organization, chosen by the owner on 2026-12-24 (Q-002) and built in P6-02 (D-162). It still needs the accountant's validation before Phase 7 posts it. FIFO is configurable later if required. |
+| Inventory valuation | **Weighted average cost** per product and organization, chosen by the owner on 2026-12-24 (Q-002) and built in P6-02 (D-162). Where an approved exception let stock go below zero, what comes in next covers it, and the difference between the two costs is a variance outside the stock's value (P6-03, D-163); it has no posting here yet. All of it still needs the accountant's validation before Phase 7 posts it. FIFO is configurable later if required. |
 | Depreciation | Straight-line per asset category, with a configurable useful life |
 | Retention | A separate `retention_receivable` account, released by a later invoice or adjustment |
 | Unrealized FX revaluation | Monthly, with automatic reversal |

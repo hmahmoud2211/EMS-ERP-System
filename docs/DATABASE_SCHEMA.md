@@ -2088,8 +2088,8 @@ erDiagram
 |---|---|
 | `products` | Type (equipment, spare part, consumable, service), brand, model number, part number, barcode (unique per organization), tracking (`none`, `lot`, `serial`), specifications as typed attribute rows, soft delete |
 | `stock_moves` | **Immutable ledger** (as built: below). Quantity `numeric(18,4)`, unit cost `numeric(19,4)`, move type, source document (`source_type`, `source_id`), lot or serial, posted flag. Idempotency key unique per source line. |
-| `stock_quants` | `CHECK (quantity >= 0)`. Updated `FOR UPDATE` in the same transaction as the move. `reserved_quantity <= quantity`. |
-| `stock_reservations` | Against a project or work order source. Released when issued or cancelled. |
+| `stock_quants` | `CHECK (quantity >= -negative_limit)`, which is zero without an approved exception. Updated `FOR UPDATE` in the same transaction as the move. `reserved_quantity <= quantity`. |
+| `stock_reservations` | Against a project or work order source, or a note (as built: below). |
 | `serial_numbers` | Status: in stock, issued, installed, under warranty, in repair, scrapped. Linked to `installed_equipment`. |
 
 **The catalogue as built (P6-01, D-161; migration `ec14c0e93b43`):**
@@ -2117,7 +2117,28 @@ A product out of use is `inactive`, as other records are, in place of the soft d
 | `stock_quants` | `product_id`, `location_id`, `lot_id`, `serial_id`, `quantity` | One row for a place (`uq_stock_quants_place`); never below zero; a serial number in one bin at most |
 | `product_costs` | `product_id`, `quantity`, `value`, `average_cost`, `currency_code` | One row for a product; neither total below zero; no value without stock |
 
-`stock_quants` and `product_costs` are the running totals of the moves. An operation is recorded whole or not at all, so there is no `posted` flag, and the `Idempotency-Key` is the request's (API_CONVENTIONS §9). `source_type` and `source_id` come with the first source, and `reserved_quantity` with reservations (P6-03).
+`stock_quants` and `product_costs` are the running totals of the moves. An operation is recorded whole or not at all, so there is no `posted` flag, and the `Idempotency-Key` is the request's (API_CONVENTIONS §9). `source_type` and `source_id` of an operation come with the first source.
+
+**Stock control as built (P6-03, D-163; migration `5b4c716f8e43`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `stock_reservations` | `product_id`, `location_id`, `lot_id`, `serial_id`, `quantity`, `issued_quantity`, `status` (`active`, `consumed`, `released`), `source_type`, `source_id`, `note`, `version` | No more issued than reserved; `consumed` exactly when all of it is issued; a source or a note |
+| `stock_adjustments` | `number`, `warehouse_id`, `reason` (`count`, `damage`, `loss`, `found`, `correction`), `note`, `count_id`, `status`, `requested_by_id`, `decided_by_id`, `decided_at`, `decision_note`, `version` | **The decider isn't the requester** (SoD-08); decided by somebody exactly when approved or rejected; one for a count |
+| `stock_adjustment_lines` | `adjustment_id`, `position`, `product_id`, `location_id`, `lot_number`, `serial_number`, `quantity` (with its sign), `unit_cost` | Never zero; one for a serial number; a cost only of what was found |
+| `negative_stock_exceptions` | `product_id`, `location_id`, `lot_id`, `quantity`, `reason`, `status`, and who asked and decided, as for an adjustment | The decider isn't the requester; one open for a place |
+| `inventory_counts` | `number`, `warehouse_id`, `status` (`open`, `completed`, `cancelled`), `note`, `completed_at`, `version` | One open for a warehouse |
+| `inventory_count_lines` | `count_id`, `product_id`, `location_id`, `lot_number`, `serial_number`, `expected_quantity`, `counted_quantity`, `counted_at`, `counted_by_id` | A place once for a count; counted whole or not at all |
+| `reorder_rules` | `product_id`, `warehouse_id`, `minimum_quantity`, `reorder_point`, `reorder_quantity`, `version` | One for a product in a warehouse; the point isn't below the minimum |
+
+It also changes the tables of P6-02:
+
+- `storage_locations.holds_damaged`.
+- `stock_quants.reserved_quantity`, never above what is there, and `negative_limit`: the quantity never goes below it.
+- `stock_operations.adjustment_id`, exactly for an `adjustment`, and once for each.
+- `stock_moves.reservation_id`, only of an issue, and `cost_variance`, only of what comes in. An adjustment's move has one end.
+- `serial_numbers.status` gets `scrapped`.
+- `product_costs` may be below zero, with a value of the same sign.
 
 ## 21. Maintenance and Field Service (Phase 8)
 

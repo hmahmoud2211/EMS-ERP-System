@@ -2962,6 +2962,50 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** where an issue goes to. `source_type` and `source_id` come with the first source: reservations (P6-03), purchase receipts (P6-10), and projects (P6-15). Until then, an operation has a note. Reservations, counts, adjustments, damaged stock, and the approved exception to negative stock are P6-03, the screens are P6-05, and posting to the ledger of accounts is Phase 7.
 
+### D-163 · 2026-12-24 · Accepted — Stock that is reserved, counted, and put right (P6-03)
+
+**Context.** SoD-08 wants somebody else than the requester to approve an adjustment, the owner's requirements allow negative stock only by an audited, approved exception, and D-162 left reservations, counts, and damaged stock to this item.
+
+**Approval**
+
+- **By permission, not by the workflow engine.** Whoever moves stock (`inventory.moves.create`) asks for an adjustment or an exception, and somebody else with `inventory.adjustments.approve` or `inventory.negative_stock.approve` decides. The service refuses the requester (`403 inventory.own_request`), whatever permissions they hold, and so does a check in the database. PERMISSIONS §8 gives SoD-08 to the inventory service. An approval by several levels, or by value, would be a rule for the owner to give, and would then use the engine.
+- Only whoever asked withdraws a request that nobody decided on. Rejecting needs a note.
+- Nobody is notified yet: those waiting are listed with `status=pending`.
+
+**Reservations**
+
+- A reservation is of one place: a product in one bin, with its lot or serial number. Only an issue that names it takes that stock. Everything else takes what is free: on hand less reserved.
+- It is for a record of another module (`source_type`, `source_id`) or for what its note says. `inventory` is below those modules, so each registers its types in `registry.stock_sources`, with a check of who may take stock for a record. **None is registered yet:** projects come with P6-15, and work orders with Phase 8.
+- It is `consumed` once all of it is issued. Releasing it frees the rest. It never expires by itself.
+
+**Damaged stock**
+
+- A bin may be for damaged stock (`holds_damaged`, set when it is made, for good). Moving stock into it says that it is damaged. From there it is neither issued nor reserved, and it counts as on hand and not as available. Repaired, it is moved back. Past repair, an adjustment takes it out.
+
+**Adjustments**
+
+- Lines say how much more or less there is. **Nothing moves until the approval,** which carries all of them out in its own transaction, as one operation of the kind `adjustment`, on the stock as it is by then. What the ledger couldn't take is refused when it is asked for, and again when it is approved.
+- What is missing goes out first and what was found comes in after it, so an item that lies in another bin than the ledger says is put right by one adjustment. A serial number that was taken out is `scrapped`, and may be found again.
+- What was found comes in at the average, or at a cost that somebody with `inventory.valuation.view` states. As before, a cost is never guessed.
+
+**Counts**
+
+- A count is blind: what the ledger expects shows only once the count isn't open any more.
+- **The warehouse goes on working.** Each line keeps what the ledger said when it was counted, and the difference is between those two, so what moves later is no difference.
+- Completing a count makes one adjustment of its differences, asked for by whoever completes it. A warehouse has one count at a time, and none while the last one's differences wait: they would be adjusted twice.
+- What a phone counts offline reaches the ledger later than it was seen. P6-05 has to settle that, before it keeps drafts of counts offline.
+- Missing stock that is reserved, or a product that never had a cost, stops the count from being completed, and the error names the line. The reservation is released, or a find with its cost is approved, and the line is counted again.
+
+**Negative stock**
+
+- Off by default (`inventory.negative_stock_exceptions`). An exception is for one product in one bin, up to a quantity, from its approval until it is closed, which waits until the bin is back at zero. Turning the flag off stops those already approved too.
+- **Only issues use it,** never transfers, reservations, or adjustments, and never items with serial numbers, damaged stock, or a product that never had a cost.
+- **What goes out below zero goes out at the average.** What comes in next covers it first. The difference between the two costs is kept on the move (`cost_variance`), and is no part of the stock's value: otherwise a few items left would carry all of it. So the value on hand is what came in, less what went out, less the variances. **For the accountant to validate,** with Q-002: Phase 7 posts the variance, and ACCOUNTING_RULES has no posting for it yet.
+
+**Reorder points**
+
+- A rule for a product in a warehouse: a minimum, a reorder point at or above it, and how much to order. `/reorder-rules/due` lists what to order: the available quantity is at the point, or below. What is already ordered isn't counted until purchase orders exist (P6-09).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

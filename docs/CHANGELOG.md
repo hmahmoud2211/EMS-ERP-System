@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: reservations, counts, and adjustments
+
+The third item of Phase 6 (P6-03, D-163), in the API. The `inventory` module is off by default until Phase 6 is signed off, and the stock screens come with P6-05.
+
+- **Reservations** keep stock for something. Only an issue that names the reservation takes it.
+- **Adjustments** put the ledger right after damage, a loss, or a find. Stock moves once somebody else than the requester approves (SoD-08).
+- **Counts** of a warehouse, or of some of its bins, while it goes on working. What differs becomes an adjustment.
+- **Damaged stock** goes into a bin of its own, from which nothing is issued or reserved.
+- **The exception to negative stock,** off by default: one product in one bin, up to a quantity, asked for by one person and approved by another.
+- **Reorder points** for a product in a warehouse, and the list of what to order now.
+- **Changed:** what a warehouse has of a product also says how much is reserved, damaged, and available.
+
 ## 2026-12-24: warehouses and stock
 
 The second item of Phase 6 (P6-02, D-162), in the API. The `inventory` module is off by default until Phase 6 is signed off, and the stock screens come with P6-05.
