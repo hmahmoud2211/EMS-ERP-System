@@ -5,7 +5,7 @@ import { useHubSections } from '@/hooks/useHubSections';
 
 import { INVENTORY_LINKS } from '../constants/inventoryLinks';
 
-/** The module's home: the catalogue, the scanner, and how the catalogue is set up. */
+/** The module's home: the stock, the catalogue with its scanner, and how both are set up. */
 export function InventoryScreen() {
   const { t } = useTranslation();
   const hub = useHubSections(INVENTORY_LINKS);

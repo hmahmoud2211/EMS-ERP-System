@@ -23,13 +23,16 @@ export interface SetUpFormOptions<
   api: Pick<ResourceApi<unknown, unknown, unknown, unknown>, 'act' | 'remove'>;
   /** The list it belongs to, where a form opened from a link goes back to. */
   list: AppRoute;
+  /** The grant to set it up; the catalogue's unless given. */
+  permission?: string;
 }
 
-/** The form of what products choose from: a category, a manufacturer, or a unit, with taking it out
- * of use and deleting it. */
+/** The form of what the module is set up with: what products choose from, such as a category, a
+ * warehouse, or a bin, with taking it out of use and deleting it. */
 export function useSetUpForm<Read extends SetUpRecord, Values extends FieldValues, Body>({
   api,
   list,
+  permission = MANAGE,
   ...options
 }: SetUpFormOptions<Read, Values, Body>) {
   const name = useLocalizedName();
@@ -37,7 +40,7 @@ export function useSetUpForm<Read extends SetUpRecord, Values extends FieldValue
   const leave = () => goBack(list);
   const { form, record, editing, screen } = useRecordForm<Read, Values, Body>({
     ...options,
-    permissions: { create: MANAGE, update: MANAGE },
+    permissions: { create: permission, update: permission },
     onSaved: leave,
   });
   const actions = useStatusActions({
@@ -45,7 +48,7 @@ export function useSetUpForm<Read extends SetUpRecord, Values extends FieldValue
     refresh: options.refresh[0] ?? [],
     record,
     name: record ? name(record.name_en, record.name_ar) : '',
-    allowed: can(MANAGE),
+    allowed: can(permission),
     deletable: true,
     onDeleted: leave,
   });

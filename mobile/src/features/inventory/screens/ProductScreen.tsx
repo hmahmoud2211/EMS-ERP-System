@@ -11,10 +11,12 @@ import {
 import { RecordDocuments } from '@/features/documents';
 
 import { ProductDetails } from '../components/ProductDetails';
+import { ProductStock } from '../components/ProductStock';
 import { PRODUCT_RECORD } from '../constants/products';
 import { useProductScreen } from '../hooks/useProductScreen';
 
-/** A product: its details, its specifications, and its documents, such as a datasheet. */
+/** A product: its details, its specifications, what is in stock, and its documents, such as a
+ * datasheet. */
 export function ProductScreen() {
   const { t } = useTranslation();
   const { allowed, query, product, title, actions } = useProductScreen();
@@ -35,6 +37,7 @@ export function ProductScreen() {
         )}
       </IdentityHeader>
       <ProductDetails product={product} />
+      {product.kind !== 'service' && <ProductStock product={product} />}
       <RecordDocuments
         record={{ type: PRODUCT_RECORD, id: product.id, canChange: product.can_manage }}
       />

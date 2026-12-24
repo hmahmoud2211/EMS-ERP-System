@@ -13,7 +13,9 @@ export function answerInventory(routes: Routes = {}, grants: Record<string, stri
 }
 
 export const button = (name: string | RegExp) => screen.findByRole('button', { name });
-export const press = async (name: string | RegExp) => fireEvent.press(await button(name));
+/** Presses the button of this name, or the one `at` a place among several. */
+export const press = async (name: string | RegExp, at = 0) =>
+  fireEvent.press((await screen.findAllByRole('button', { name }))[at]!);
 export const type = async (label: string | RegExp, text: string) =>
   fireEvent.changeText(await screen.findByLabelText(label), text);
 export const mark = async (name: string | RegExp) =>
@@ -25,7 +27,7 @@ export async function choose(field: RegExp, name: string | RegExp) {
   await press(name);
 }
 
-type Method = 'post' | 'patch' | 'delete';
+type Method = 'post' | 'patch' | 'put' | 'delete';
 /** The body of the last request of its kind. */
 export const sent = (method: Method, url: string) =>
   JSON.parse(String(requestsTo(method, url).at(-1)?.data)) as Record<string, unknown>;
