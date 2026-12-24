@@ -24,6 +24,7 @@ from app.cli.seed.people import email_of, seed_people
 from app.cli.seed.profiles import seed_profiles
 from app.cli.seed.sales import seed_sales
 from app.cli.seed.seeding import Seeding
+from app.cli.seed.stock import seed_stock
 from app.cli.seed.structure import seed_structure
 from app.cli.seed.tenders import seed_tenders
 from app.cli.seed.timesheets import seed_timesheets
@@ -57,6 +58,7 @@ async def seed(runtime: Runtime, inputs: Inputs) -> str:
     await seed_tenders(seeding)
     await seed_contracts(seeding)
     await seed_inventory(seeding)
+    await seed_stock(seeding)
     return _summary(seeding)
 
 

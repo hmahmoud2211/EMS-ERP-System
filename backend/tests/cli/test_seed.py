@@ -80,11 +80,19 @@ from app.modules.finance.enums import AccountRole
 from app.modules.finance.models import Account, AccountRoleMapping, FiscalYear, Journal
 from app.modules.inventory.enums import ProductKind, Tracking
 from app.modules.inventory.models import (
+    InventoryCount,
+    InventoryCountLine,
     Manufacturer,
     Product,
     ProductCategory,
     ProductSpecification,
+    StockAdjustment,
+    StockOperation,
+    StockReservation,
+    StorageLocation,
+    Warehouse,
 )
+from app.modules.inventory.tests.stocked import assert_reconciled
 from app.modules.leave.models import LEAVE_REQUEST, LeavePolicy, LeavePolicyStep, LeaveType
 from app.modules.organizations.models import (
     Branch,
@@ -163,6 +171,12 @@ EXPECTED = {
     ContractVariation: 1,
     Manufacturer: 2,
     Product: 9,
+    Warehouse: 2,
+    StorageLocation: 5,
+    StockOperation: 3,
+    StockReservation: 1,
+    StockAdjustment: 1,
+    InventoryCount: 1,
     CostCenter: 5,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -172,7 +186,7 @@ EXPECTED = {
 
 LABELLED: tuple[Any, ...] = (
     *(CostCenter, BusinessLocation, Account, Journal, EmploymentType, Skill),
-    *(Shift, WorkSchedule, LeaveType, ActivityCode, Manufacturer),
+    *(Shift, WorkSchedule, LeaveType, ActivityCode, Manufacturer, Warehouse),
     *(FormDefinition, WorkflowDefinition, RequestType),
 )
 
@@ -234,6 +248,8 @@ async def test_builds_the_synthetic_organization(
         {
             "general_manager": 1,
             "department_manager": 1,
+            "warehouse_manager": 1,
+            "warehouse_keeper": 1,
             "hr_manager": 1,
             "hr_officer": 1,
             "finance_manager": 1,
@@ -310,6 +326,8 @@ async def test_every_record_is_labelled_synthetic(
             ContractGuarantee.note,
         ),
         *(ContractVariation.title, ContractVariation.description),
+        *(StockOperation.note, StockReservation.note),
+        *(StockAdjustment.note, InventoryCount.note),
     ):
         of_demo = select(column).where(column.class_.organization_id == organization_id)
         for name in (await db_session.execute(of_demo)).scalars():
@@ -514,6 +532,23 @@ async def test_the_sales_team_has_tenders_to_prepare_and_one_handed_in(
 
 
 @pytest.mark.usefixtures("bootstrapped")
+async def test_the_stock_waits_for_the_manager_and_a_count(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    await assert_reconciled(db_session, organization_id)
+    asked = select(StockAdjustment.status, User.email).join(
+        User, User.id == StockAdjustment.requested_by_id
+    )
+    assert list(await db_session.execute(asked)) == [("pending", f"automation.lead@{EMAIL_DOMAIN}")]
+    lines = select(InventoryCountLine.counted_quantity).where(
+        InventoryCountLine.organization_id == organization_id
+    )
+    assert list((await db_session.execute(lines)).scalars()) == [None, None]
+
+
+@pytest.mark.usefixtures("bootstrapped")
 async def test_the_catalogue_has_products_of_every_kind(
     runtime: Runtime, db_session: AsyncSession
 ) -> None:
@@ -596,7 +631,7 @@ async def test_a_second_run_changes_nothing_and_asks_for_no_password(
 
     assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
     assert [await seeded(db_session, model) for model in EXPECTED] == counts
-    assert sum((await demo_assignments(db_session)).values()) == 9
+    assert sum((await demo_assignments(db_session)).values()) == 11
 
 
 @pytest.mark.usefixtures("bootstrapped")

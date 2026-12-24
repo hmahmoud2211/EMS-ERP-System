@@ -141,7 +141,8 @@ PEOPLE: Final = (
         "SYN-ENGM",
         manager="SYN-E001",
         head=True,
-        roles=(Role("department_manager", "SYN-ENG"),),
+        # With the warehouse too: somebody else than its keeper approves adjustments (SoD-08).
+        roles=(Role("department_manager", "SYN-ENG"), Role("warehouse_manager")),
     ),
     Person(
         "SYN-E003",
@@ -154,6 +155,7 @@ PEOPLE: Final = (
         team="SYN-SCADA",
         manager="SYN-E002",
         lead=True,
+        roles=(Role("warehouse_keeper"),),
     ),
     Person(
         "SYN-E004",
