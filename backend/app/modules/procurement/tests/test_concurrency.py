@@ -1,0 +1,132 @@
+"""Races, with real commits on separate connections (D-166).
+
+These tests commit for real, so they delete what they create. The audit trail stays: it is
+append-only.
+"""
+
+import asyncio
+import uuid
+from collections.abc import AsyncIterator, Awaitable, Callable
+from dataclasses import dataclass
+from datetime import date
+from decimal import Decimal
+
+import pytest
+from sqlalchemy import func, select
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
+
+from app.core.config import get_settings
+from app.core.exceptions import AppError
+from app.core.permissions import AccessContext, Grant
+from app.core.security import Principal
+from app.modules.access.tests.factories import AccessFactories
+from app.modules.approvals.tests.support import Staff
+from app.modules.procurement.models import SupplierBankAccount, SupplierPrice
+from app.modules.procurement.permissions import SUPPLIERS_MANAGE
+from app.modules.procurement.schemas.prices import SupplierPriceCreate
+from app.modules.procurement.schemas.suppliers import SupplierCreate
+from app.modules.procurement.services.bank_accounts import SupplierBankAccountService
+from app.modules.procurement.services.desk import SupplierDesk
+from app.modules.procurement.services.prices import PriceService
+from app.modules.procurement.services.suppliers import SupplierService
+from app.modules.procurement.tests.support import PurchasingOffice
+from app.shared.schemas.second_person import ApproveRequest, RejectRequest
+from app.shared.services.encryption import secret_box_for
+from app.shared.services.scope import DataScope
+from tests.support.access import GrantTable
+from tests.support.purge import purge
+
+type Work = Callable[[AsyncSession, AccessContext], Awaitable[object]]
+
+
+@dataclass(frozen=True)
+class Race:
+    sessions: async_sessionmaker[AsyncSession]
+    organization_id: uuid.UUID
+    user_id: uuid.UUID
+    supplier_id: uuid.UUID
+    product_id: uuid.UUID
+    account_id: uuid.UUID
+
+    async def both(self, *work: Work) -> list[str]:
+        """The outcome of each of those who work at once: an error code, or `done`."""
+
+        async def everything(permission: str) -> Grant:
+            return Grant(permission, DataScope.ORGANIZATION)
+
+        grant = Grant(SUPPLIERS_MANAGE, DataScope.ORGANIZATION)
+        access = AccessContext(Principal(self.user_id), self.organization_id, grant, everything)
+
+        async def attempt(one: Work) -> str:
+            async with self.sessions() as session:
+                try:
+                    await one(session, access)
+                except AppError as error:
+                    return str(error.code)
+                return "done"
+
+        return sorted(await asyncio.gather(*(attempt(one) for one in work)))
+
+
+@pytest.fixture
+async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
+    sessions = async_sessionmaker(db_engine, expire_on_commit=False, autoflush=False)
+    factories = AccessFactories()
+    async with sessions() as setup:
+        org = await factories.organization_with_access(setup)
+        office = PurchasingOffice(setup, Staff(setup, factories, org), GrantTable())
+        asker, decider = await office.person(), await office.person()
+        supplier_id, product_id = await office.supplier(), await office.product()
+        account_id = await office.account(supplier_id, asker.user_id)
+    try:
+        yield Race(
+            *(sessions, org.organization_id, decider.user_id),
+            *(supplier_id, product_id, account_id),
+        )
+    finally:
+        await purge(sessions, org.organization_id, [org.user_id, asker.user_id, decider.user_id])
+
+
+async def test_two_who_add_the_same_supplier_at_once_add_it_once(race: Race) -> None:
+    payload = SupplierCreate(name_en="Synthetic twin")
+
+    async def add(session: AsyncSession, access: AccessContext) -> None:
+        await SupplierService(SupplierDesk(session, access)).create(payload)
+
+    assert await race.both(add, add) == ["done", "procurement.supplier_exists"]
+
+
+async def test_two_prices_for_the_same_days_leave_one(race: Race) -> None:
+    payload = SupplierPriceCreate(
+        supplier_id=race.supplier_id,
+        product_id=race.product_id,
+        unit_price=Decimal(5),
+        currency_code="EGP",
+        valid_from=date(2026, 1, 1),
+    )
+
+    async def add(session: AsyncSession, access: AccessContext) -> None:
+        await PriceService(SupplierDesk(session, access)).create(payload)
+
+    assert await race.both(add, add) == ["done", "procurement.price_overlaps"]
+    async with race.sessions() as session:
+        count = select(func.count()).where(SupplierPrice.supplier_id == race.supplier_id)
+        assert (await session.execute(count)).scalar_one() == 1
+
+
+async def test_a_bank_account_is_decided_on_once(race: Race) -> None:
+    box = secret_box_for(get_settings())
+
+    async def approve(session: AsyncSession, access: AccessContext) -> None:
+        service = SupplierBankAccountService(session, access, box)
+        await service.approve(race.account_id, ApproveRequest(version=1))
+
+    async def reject(session: AsyncSession, access: AccessContext) -> None:
+        service = SupplierBankAccountService(session, access, box)
+        await service.reject(race.account_id, RejectRequest(version=1, note="Synthetic"))
+
+    assert await race.both(approve, reject) == ["done", "version_conflict"]
+    async with race.sessions() as session:
+        account = await session.get_one(SupplierBankAccount, race.account_id)
+        assert account.status in {"approved", "rejected"}
+        assert account.version == 2

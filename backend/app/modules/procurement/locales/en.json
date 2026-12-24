@@ -1,0 +1,28 @@
+{
+  "permissions": {
+    "procurement": {
+      "view": "View suppliers and what is purchased",
+      "suppliers": {
+        "manage": "Set up suppliers, their contacts, prices, and evaluations",
+        "approve": "Decide which suppliers are on the approved list"
+      },
+      "prices": {
+        "view": "View suppliers' prices"
+      },
+      "bank_details": {
+        "manage": "Ask for suppliers' bank accounts, and approve those that others asked for"
+      }
+    }
+  },
+  "errors": {
+    "procurement": {
+      "supplier_exists": "A supplier with this name is kept already.",
+      "supplier_inactive": "This supplier is out of use. Activate it first.",
+      "list_full": "This list is full.",
+      "price_overlaps": "This product already has a price from this supplier on some of these days, in this currency and from this quantity. End that one first.",
+      "own_request": "You asked for this yourself, so somebody else has to decide on it.",
+      "not_own_request": "Only the person who asked for this can withdraw it.",
+      "bank_account_unreadable": "This account number can't be read any more. Ask for the account again."
+    }
+  }
+}

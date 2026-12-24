@@ -1,0 +1,95 @@
+"""List-endpoint specifications of the procurement module (API_CONVENTIONS §6)."""
+
+from typing import Final
+
+from app.modules.organizations.interface import RecordStatus
+from app.modules.procurement.enums import SupplierApproval
+from app.modules.procurement.models import (
+    Supplier,
+    SupplierBankAccount,
+    SupplierCategory,
+    SupplierEvaluation,
+    SupplierPrice,
+)
+from app.shared.models.second_person import DecisionStatus
+from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
+
+_STRING, _CHOICE, _UUID, _DATE, _DATETIME = (
+    FieldType.STRING,
+    FieldType.CHOICE,
+    FieldType.UUID,
+    FieldType.DATE,
+    FieldType.DATETIME,
+)
+
+CATEGORY_SPEC: Final = QuerySpec(
+    tiebreaker=SupplierCategory.id,
+    default_sort=("code",),
+    filters=(FilterField("status", SupplierCategory.status, _CHOICE, choices=tuple(RecordStatus)),),
+    sorts=(
+        SortField("code", SupplierCategory.code, _STRING),
+        SortField("name_en", SupplierCategory.name_en, _STRING, nullable=True),
+        SortField("name_ar", SupplierCategory.name_ar, _STRING, nullable=True),
+    ),
+    search_columns=(SupplierCategory.code, SupplierCategory.name_en, SupplierCategory.name_ar),
+)
+
+# `category_id` is the route's own: a supplier is in several.
+SUPPLIER_SPEC: Final = QuerySpec(
+    tiebreaker=Supplier.id,
+    default_sort=("number",),
+    filters=(
+        FilterField("status", Supplier.status, _CHOICE, choices=tuple(RecordStatus)),
+        FilterField(
+            "approval_status", Supplier.approval_status, _CHOICE, choices=tuple(SupplierApproval)
+        ),
+        FilterField("country_code", Supplier.country_code, _STRING, nullable=True),
+        FilterField("created_at", Supplier.created_at, _DATETIME),
+    ),
+    sorts=(
+        SortField("number", Supplier.number, _STRING),
+        SortField("name_en", Supplier.name_en, _STRING, nullable=True),
+        SortField("name_ar", Supplier.name_ar, _STRING, nullable=True),
+        SortField("created_at", Supplier.created_at, _DATETIME),
+        SortField("updated_at", Supplier.updated_at, _DATETIME),
+    ),
+    search_columns=(
+        *(Supplier.number, Supplier.name_en, Supplier.name_ar),
+        *(Supplier.tax_registration_no, Supplier.phone, Supplier.email),
+    ),
+    allow_total=True,
+)
+
+# The last one first.
+EVALUATION_SPEC: Final = QuerySpec(
+    tiebreaker=SupplierEvaluation.id,
+    default_sort=("-evaluated_on",),
+    sorts=(SortField("evaluated_on", SupplierEvaluation.evaluated_on, _DATE),),
+)
+
+# `valid_on` is the route's own. Prices in different currencies aren't sorted by amount.
+PRICE_SPEC: Final = QuerySpec(
+    tiebreaker=SupplierPrice.id,
+    default_sort=("-valid_from",),
+    filters=(
+        FilterField("supplier_id", SupplierPrice.supplier_id, _UUID),
+        FilterField("product_id", SupplierPrice.product_id, _UUID),
+        FilterField("currency_code", SupplierPrice.currency_code, _STRING),
+    ),
+    sorts=(
+        SortField("valid_from", SupplierPrice.valid_from, _DATE),
+        SortField("created_at", SupplierPrice.created_at, _DATETIME),
+    ),
+    search_columns=(SupplierPrice.supplier_part_number,),
+)
+
+# `status=pending` are those that wait for somebody.
+BANK_ACCOUNT_SPEC: Final = QuerySpec(
+    tiebreaker=SupplierBankAccount.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField("supplier_id", SupplierBankAccount.supplier_id, _UUID),
+        FilterField("status", SupplierBankAccount.status, _CHOICE, choices=tuple(DecisionStatus)),
+    ),
+    sorts=(SortField("created_at", SupplierBankAccount.created_at, _DATETIME),),
+)

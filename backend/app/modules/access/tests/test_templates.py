@@ -57,6 +57,11 @@ ATTENDANCE_VIEW: Final = "attendance.view"
 ATTENDANCE_RECORDS: Final = "attendance.records.manage"
 LEAVE_VIEWS: Final = ("leave.view", "leave.calendar.view")
 INVENTORY_VIEW: Final = "inventory.view"
+PROCUREMENT_VIEW: Final = "procurement.view"
+SUPPLIER_PRICES: Final = "procurement.prices.view"
+SUPPLIERS_MANAGE: Final = "procurement.suppliers.manage"
+SUPPLIERS_APPROVE: Final = "procurement.suppliers.approve"
+SUPPLIER_BANK_DETAILS: Final = "procurement.bank_details.manage"
 STOCK_COSTS: Final = "inventory.valuation.view"
 LEAVE_REQUESTS: Final = "leave.requests.manage"
 TIMESHEETS_VIEW: Final = "timesheets.view"
@@ -144,6 +149,9 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
+            SUPPLIERS_APPROVE,
+            SUPPLIER_PRICES,
             STOCK_COSTS,
             *SALES_COSTS,
             *TENDERS_DECIDE,
@@ -173,6 +181,9 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
+            SUPPLIERS_APPROVE,
+            SUPPLIER_PRICES,
             STOCK_COSTS,
             *SALES_COSTS,
             *TENDERS_DECIDE,
@@ -200,6 +211,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ANNOUNCES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
             SALES_VIEW,
             TENDERS_VIEW,
             DEALS_VIEW,
@@ -297,6 +309,9 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEDGER_WRITES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
+            SUPPLIER_PRICES,
+            SUPPLIER_BANK_DETAILS,
             STOCK_COSTS,
             *SALES_COSTS,
             TENDERS_VIEW,
@@ -318,6 +333,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *LEDGER_WRITES,
             CRM_VIEW,
             INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
             STOCK_COSTS,
             SALES_VIEW,
             DEALS_VIEW,
@@ -366,12 +382,31 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "procurement_manager": (
         False,
         "internal",
-        at(ORG, "organizations.view", *DOCUMENT_WRITES, DEALS_VIEW, INVENTORY_VIEW),
+        at(
+            ORG,
+            "organizations.view",
+            *DOCUMENT_WRITES,
+            DEALS_VIEW,
+            INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
+            SUPPLIERS_MANAGE,
+            SUPPLIERS_APPROVE,
+            SUPPLIER_PRICES,
+            SUPPLIER_BANK_DETAILS,
+        ),
     ),
     "purchasing_officer": (
         False,
         "internal",
-        at(ORG, "organizations.view", *DOCUMENT_WRITES, INVENTORY_VIEW),
+        at(
+            ORG,
+            "organizations.view",
+            *DOCUMENT_WRITES,
+            INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
+            SUPPLIERS_MANAGE,
+            SUPPLIER_PRICES,
+        ),
     ),
     "warehouse_manager": (
         False,
@@ -382,6 +417,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
                 "organizations.view",
                 *DOCUMENT_WRITES,
                 INVENTORY_VIEW,
+                PROCUREMENT_VIEW,
                 "inventory.warehouses.manage",
                 "inventory.moves.create",
                 STOCK_COSTS,
@@ -402,6 +438,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "documents.view",
             "documents.create",
             INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
             "inventory.moves.create",
             "inventory.counts.manage",
         ),
@@ -409,7 +446,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "maintenance_engineer": (
         False,
         "internal",
-        {**ADDS_OWN_DOCUMENTS, **at("own", CRM_VIEW, INVENTORY_VIEW)},
+        {**ADDS_OWN_DOCUMENTS, **at("own", CRM_VIEW, INVENTORY_VIEW, PROCUREMENT_VIEW)},
     ),
     "it_admin": (
         True,
@@ -428,6 +465,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
                 *SETTINGS_ADMIN,
                 "notifications.types.manage",
                 "documents.view",
+                PROCUREMENT_VIEW,
             ),
             **at("department", SERVICES_VIEW, SERVICES_FULFIL),
         },
@@ -470,6 +508,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *FINANCE_VIEWS,
             CRM_VIEW,
             INVENTORY_VIEW,
+            PROCUREMENT_VIEW,
+            SUPPLIER_PRICES,
             STOCK_COSTS,
             *SALES_COSTS,
             TENDERS_VIEW,

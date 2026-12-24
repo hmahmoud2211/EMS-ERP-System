@@ -1,0 +1,30 @@
+"""Module error codes (API_CONVENTIONS §7), translated in `locales/<locale>.json`."""
+
+from enum import StrEnum
+from typing import Final
+
+from app.core.exceptions import AppError, ErrorDetail
+
+
+class ProcurementError(StrEnum):
+    # A supplier of this name is kept already. The caller may say that they are two.
+    SUPPLIER_EXISTS = "procurement.supplier_exists"
+    # One out of use isn't put on the approved list.
+    SUPPLIER_INACTIVE = "procurement.supplier_inactive"
+    # One supplier has as many contacts, prices for a product, or accounts as it can.
+    LIST_FULL = "procurement.list_full"
+    # The same product, currency, and quantity has another price on some of these days.
+    PRICE_OVERLAPS = "procurement.price_overlaps"
+
+    # Somebody else decides on a bank account one asked for (SoD-09), and only whoever asked
+    # withdraws it.
+    OWN_REQUEST = "procurement.own_request"
+    NOT_OWN_REQUEST = "procurement.not_own_request"
+    BANK_ACCOUNT_UNREADABLE = "procurement.bank_account_unreadable"
+
+
+_STATUSES: Final = {ProcurementError.OWN_REQUEST: 403, ProcurementError.NOT_OWN_REQUEST: 403}
+
+
+def procurement_error(code: ProcurementError, *details: ErrorDetail) -> AppError:
+    return AppError(code, status_code=_STATUSES.get(code, 409), details=list(details))
