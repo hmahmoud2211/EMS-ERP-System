@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: requests for quotation
+
+The eighth item of Phase 6 (P6-08, D-168), in the API. The `procurement` module is off by default until Phase 6 is signed off, and its screens come with P6-12.
+
+- **Requests for quotation** for the lines of an approved purchase request, with the suppliers asked, their answers, and the last day to answer. The system transmits nothing to suppliers: sending one says that they were asked.
+- **Suppliers' quotations,** written down with their prices, delivery, currency, and terms. They are confidential.
+- **The comparison,** side by side and in one currency, at the day's rates. It names the lowest only when it can tell.
+- **One is selected,** with who chose it and why. A quotation written down in the meantime makes the comparison out of date.
+- **New permissions:** `procurement.rfqs.manage` and `procurement.quotations.compare`.
+- **After pulling:** `uv run alembic upgrade head`.
+
 ## 2026-12-24: purchase requests
 
 The seventh item of Phase 6 (P6-07, D-167), in the API. The `procurement` module is off by default until Phase 6 is signed off, and its screens come with P6-12.

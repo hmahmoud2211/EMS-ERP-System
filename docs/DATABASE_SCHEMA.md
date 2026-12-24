@@ -2041,9 +2041,11 @@ erDiagram
   products ||--o{ supplier_prices : "priced in"
   purchase_requests ||--|{ purchase_request_lines : contains
   purchase_requests ||--o{ rfqs : "sourced via"
-  rfqs ||--o{ supplier_quotations : receives
+  rfqs ||--|{ rfq_lines : "asks for"
+  rfqs ||--o{ rfq_suppliers : asks
+  rfq_suppliers ||--o| supplier_quotations : answers
   supplier_quotations ||--|{ supplier_quotation_lines : contains
-  rfqs ||--o| quotation_comparisons : evaluated_by
+  rfqs ||--o| supplier_selections : "closed by"
   purchase_orders ||--|{ purchase_order_lines : contains
   purchase_orders ||--o{ goods_receipts : "received by"
   goods_receipts ||--|{ goods_receipt_lines : contains
@@ -2084,6 +2086,19 @@ erDiagram
 |---|---|---|
 | `purchase_requests` | `number`, `title`, `reason`, `requested_by_id`, `department_id`, `warehouse_id`, `source_type`, `source_id`, `needed_by`, `currency_code`, `estimated_total numeric(19,4)`, `status` (`draft`, `in_review`, `returned`, `rejected`, `approved`, `cancelled`), `submitted_at`, `budget_check` (`within_budget`, `over_budget`, `not_checked`), `approved_at`, `cancelled_at`, `cancel_reason`, `search_text`, `version` | Number unique in the organization; for exactly one of a department, a warehouse, or a source; sent with a budget check exactly when it is no draft; approved and cancelled with their times, and cancelled with a reason |
 | `purchase_request_lines` | `purchase_request_id`, `position`, `product_id`, `description`, `unit_id`, `quantity numeric(18,4)`, `estimated_unit_price numeric(19,4)`, `note` | A product or a description, never both; a quantity above zero; each position once. Deleted with the request |
+
+**Requests for quotation as built (P6-08, D-168; migration `12ce12ea26b7`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `rfqs` | `number`, `title`, `purchase_request_id`, `notes`, `respond_by`, `status` (`draft`, `sent`, `closed`, `cancelled`), `sent_at`, `closed_at`, `cancelled_at`, `cancel_reason`, `search_text`, `version` | Number unique in the organization; sent, closed, and cancelled with their times, and cancelled with a reason |
+| `rfq_lines` | `rfq_id`, `purchase_request_line_id` | A line of the purchase request once. Deleted with the request for quotation |
+| `rfq_suppliers` | `rfq_id`, `supplier_id`, `contact_id`, `declined_at`, `decline_note` | A supplier once; the contact is the supplier's (a composite foreign key). Deleted with the request for quotation |
+| `supplier_quotations` | `rfq_id`, `supplier_id`, `reference`, `received_on`, `valid_until`, `currency_code`, `delivery_cost`, `lines_total`, `total` (all `numeric(19,4)`), `lead_time_days`, `payment_terms_days`, `notes`, `version` | One for each supplier that was asked, and from no other (a composite foreign key); the total is the lines with the delivery, and nothing is below zero; it holds on the day it was received at least |
+| `supplier_quotation_lines` | `quotation_id`, `rfq_line_id`, `unit_price numeric(19,4)`, `note` | A line once; a price not below zero. Deleted with the quotation |
+| `supplier_selections` | `rfq_id`, `quotation_id`, `selected_by_id`, `selected_at`, `reason` | One for each request for quotation, of a quotation of its own (a composite foreign key), with a reason |
+
+The comparison is worked out when it is read, so the `quotation_comparisons` first planned isn't a table. The audit trail records every quoted amount as `"[REDACTED]"`.
 
 ## 20. Inventory (Phase 6)
 

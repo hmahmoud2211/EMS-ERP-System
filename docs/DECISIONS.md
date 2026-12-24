@@ -3140,6 +3140,46 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the screens (P6-12), projects as a source (P6-15), and a notice to the buyers that a request was approved. The requester hears it from the engine, and buyers see it in the list of approved ones.
 
+### D-168 · 2026-12-24 · Accepted — Requests for quotation, suppliers' quotations, and the one selected (P6-08)
+
+**Context.** An approved purchase request goes to suppliers, their quotations are compared, and one is selected, with who chose it and why (B4 and B5). Suppliers' quotations are Confidential, and no supplier may ever see another's.
+
+**Asking**
+
+- A request for quotation (`RFQ-2026-00001`) is for **one approved purchase request**, with all of its lines or some of them. An approved request doesn't change, so its lines are read there and not copied. The price that the requester expected isn't repeated: a supplier shouldn't hear it.
+- A request may have several, for different lines or asked again. While it isn't approved any more, nothing is sent, written down, or selected for it.
+- Up to 20 suppliers, each with one of its contacts. An inactive supplier isn't asked, nor one that was refused for the approved list. An unreviewed one is: whether an order needs an approved supplier is settled with P6-09.
+- **"Sent" says that whoever buys has asked. The system transmits nothing to a supplier:** the portal and email come in Phase 9. After it, only the last day to answer changes, and more suppliers may be added. A supplier may decline.
+
+**What they quote**
+
+- Whoever asks writes it down: one quotation for each supplier that was asked, with a price before tax for each line quoted, the delivery, the currency, the last day it holds, and its lead time and payment terms. It is corrected until one is selected. The database holds that it is from a supplier that was asked.
+- A quotation that comes after the last day to answer is written down too, and shown as late.
+- The paper itself is a document linked to the quotation, for whoever may see its prices.
+
+**The comparison**
+
+- In one currency: the one that all quote in, or the base currency at **the day's rates**. While a currency has no rate that day, its total isn't compared and **nobody is called the lowest**: none is guessed.
+- The lowest total is among the complete quotations only. Each line names its lowest too. Late, expired, and incomplete ones are marked, beside the supplier's score and its place on the approved list.
+- **`quotation_comparisons` isn't a table:** the comparison is worked out when it is read. Once one is selected the quotations are locked, and the day compared stays the day of the selection. A rate that finance corrects for that day later does show.
+
+**The selection**
+
+- `supplier_selections` has the quotation, who selected it, when, and why. **The reason is always asked for,** also for the lowest. The audit trail has `procurement.supplier_selected`.
+- An expired quotation can't be selected, nor one of a supplier that was put out of use or refused since.
+- **Nobody selects from a comparison that has changed:** writing down a quotation moves the version of its request for quotation on, and the selection names the version compared. Both lock the same rows.
+- **Another one may be selected in place of the first,** as when the supplier withdraws. The audit trail has both. Orders (P6-09) will say from when on that isn't possible.
+- **For the owner to decide:** whoever wrote the quotations down may also select one, if they hold both permissions. By default the purchasing officer holds only the first, and the procurement manager holds both. No SoD rule covers it, so none was invented.
+
+**Who sees what**
+
+- A request for quotation is seen by whoever sees its purchase request: which suppliers were asked, what became of it, and who was selected. The prices, the comparison, and the reason need `procurement.prices.view` for the whole organization.
+- The audit trail says that a quotation changed, and not its prices.
+
+**Shared by it:** the interface of `finance` has `rates_to_base`, a day's rates for comparing amounts without posting them.
+
+**Not in this item:** the screens (P6-12), a printed request to hand to a supplier, taking a quoted price over into the supplier's price list, and a notice to the requester that a supplier was selected.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

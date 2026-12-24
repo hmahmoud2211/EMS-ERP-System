@@ -375,7 +375,7 @@ A library document's level also says who reads it on another module's record, su
 **Redaction**
 
 - Restricted fields are recorded as `"[REDACTED]"`: the trail shows that they changed, never their values.
-- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted. Personal details and emergency contacts are redacted in every field (P3-01), and so is everything of a bank account that says whose or where it is (P3-02). A quotation's costs are redacted, because the trail reaches people who don't see costs. So are an approval's facts, which copy values of the record, such as its margin (P4-05, D-126). So is what a supplier asks for a product (P6-06, D-166).
+- Every entity defines its own redaction list. Columns named `*_hash` or `*secret*` are always redacted. Personal details and emergency contacts are redacted in every field (P3-01), and so is everything of a bank account that says whose or where it is (P3-02). A quotation's costs are redacted, because the trail reaches people who don't see costs. So are an approval's facts, which copy values of the record, such as its margin (P4-05, D-126). So is what a supplier asks for a product (P6-06, D-166), and every amount of a supplier's quotation (P6-08, D-168).
 
 **As built (P1-13, D-073)**
 
