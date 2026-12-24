@@ -1,7 +1,7 @@
 {
   "ios": {
     "NSFaceIDUsageDescription": "يفتح Face ID قفل جلستك المحفوظة، بعد أن تفعّل فتح القفل بالبصمة في الأمان.",
-    "NSCameraUsageDescription": "تلتقط الكاميرا الصور التي ترفقها بطلب أو مستند.",
+    "NSCameraUsageDescription": "تلتقط الكاميرا الصور التي ترفقها بطلب أو مستند، وتقرأ باركود المنتجات.",
     "NSPhotoLibraryUsageDescription": "تختار الصور التي ترفقها بطلب أو مستند.",
     "NSLocationWhenInUseUsageDescription": "يُقرأ موقعك فقط عند تسجيل حضورك أو انصرافك، إذا طلبت مؤسستك ذلك. يُقارن بأماكن عملها ولا يُحفظ."
   }

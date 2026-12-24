@@ -47,9 +47,17 @@
       [
         "expo-image-picker",
         {
-          "cameraPermission": "The camera takes photos you attach to a request or a document.",
+          "cameraPermission": "The camera takes photos you attach to a request or a document, and reads the barcodes of products.",
           "photosPermission": "You choose which photos to attach to a request or a document.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "The camera takes photos you attach to a request or a document, and reads the barcodes of products.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
         }
       ],
       ["expo-sqlite", { "useSQLCipher": true }],

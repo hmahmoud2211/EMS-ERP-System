@@ -23,7 +23,6 @@
     "none": "No phone number or email yet."
   },
   "validation": {
-    "website": "Enter a web address, such as https://example.com.",
     "country": "Enter the two-letter country code, such as EG.",
     "value": "Enter an amount of 0 or more, with four decimals at most.",
     "currency": "Choose the currency of the amount.",

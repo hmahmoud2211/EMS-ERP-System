@@ -1,6 +1,7 @@
 import type { TFunction } from 'i18next';
 import { z } from 'zod';
 
+import { websiteField } from '@/validation/codes';
 import {
   emailField,
   optionalText,
@@ -9,7 +10,6 @@ import {
   requireOneName,
 } from '@/validation/fields';
 
-const WEBSITE = /^(https?:\/\/)?[^\s/@]+\.[^\s@]+$/;
 const COUNTRY = /^[A-Za-z]{2}$/;
 
 const matching = (t: TFunction, max: number, pattern: RegExp, message: string) =>
@@ -27,7 +27,7 @@ export function createCustomerSchema(t: TFunction) {
       owner_user_id: z.string().nullable(),
       phone: phoneField(t),
       email: emailField(t, { required: false }),
-      website: matching(t, 200, WEBSITE, t('crm.validation.website')),
+      website: websiteField(t),
       address: optionalText(t, 300),
       city: optionalText(t, 100),
       country_code: matching(t, 2, COUNTRY, t('crm.validation.country')),

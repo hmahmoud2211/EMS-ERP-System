@@ -200,7 +200,8 @@
       "entry": "New journal entry",
       "announcement": "New announcement",
       "lead": "New lead",
-      "followUp": "New activity with a customer"
+      "followUp": "New activity with a customer",
+      "scan": "Scan a product"
     }
   },
   "auth": {
@@ -303,7 +304,9 @@
     "range": "Enter a whole number from {{min}} to {{max}}.",
     "systemCode": "Use lower-case letters, digits, and _ only, starting with a letter.",
     "country": "Use the two-letter code, such as EG.",
-    "currency": "Use the three-letter code, such as EGP."
+    "currency": "Use the three-letter code, such as EGP.",
+    "website": "Enter a web address, such as https://example.com.",
+    "barcode": "Use letters, digits, and signs of the Latin keyboard only, 200 at most."
   },
   "home": {
     "greeting": {
@@ -577,6 +580,10 @@
     "contracts": {
       "title": "Contracts",
       "about": "Contracts, their milestones, guarantees, and variation orders"
+    },
+    "inventory": {
+      "title": "Inventory",
+      "about": "Products, spare parts, and how they are set up"
     }
   },
   "values": {
@@ -718,5 +725,17 @@
     "more": "Only the first {{shown}} of {{count}} are shown.",
     "checkAgain": "Check again",
     "run": "Import"
+  },
+  "scanner": {
+    "hint": "Hold the camera over the barcode.",
+    "unreadable": "A product's barcode can't hold what this code says. Try the other code on the item.",
+    "torchOn": "Turn the light on",
+    "torchOff": "Turn the light off",
+    "refusedTitle": "The camera is off for this app",
+    "refusedMessage": "It is used only to read barcodes here. No picture is kept.",
+    "allow": "Allow the camera",
+    "settings": "Open settings",
+    "brokenTitle": "The camera doesn't work",
+    "brokenMessage": "Another app may be using it. Close this and try again."
   }
 }

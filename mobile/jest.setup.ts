@@ -108,6 +108,10 @@ jest.mock('expo-image-picker', () => ({
   launchImageLibraryAsync: jest.fn(() => Promise.resolve({ canceled: true, assets: null })),
 }));
 
+// The camera is a native view: allowed, unless a test says, and it reads what a test hands it
+// (`tests/utils/fakeCamera.tsx`).
+jest.mock('expo-camera', () => jest.requireActual<object>('./tests/utils/fakeCamera'));
+
 // Worklets run on a device's UI thread; here they are plain functions, and animations jump to their
 // end, so a test sees what the user sees once they finish.
 jest.mock('react-native-worklets', () =>

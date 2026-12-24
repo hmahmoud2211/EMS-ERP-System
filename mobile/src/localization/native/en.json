@@ -1,7 +1,7 @@
 {
   "ios": {
     "NSFaceIDUsageDescription": "Face ID unlocks your saved session, once you turn on biometric unlock in Security.",
-    "NSCameraUsageDescription": "The camera takes photos you attach to a request or a document.",
+    "NSCameraUsageDescription": "The camera takes photos you attach to a request or a document, and reads the barcodes of products.",
     "NSPhotoLibraryUsageDescription": "You choose which photos to attach to a request or a document.",
     "NSLocationWhenInUseUsageDescription": "Your location is read only as you check in or out, if your organization asks for it. It is compared with its places of work and isn't kept."
   }
