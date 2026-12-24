@@ -189,6 +189,24 @@ class InstanceRepository:
         )
         return bool((await self.session.execute(select(tasks.exists()))).scalar_one())
 
+    async def acted_on(self, entity_type: str, entity_id: uuid.UUID) -> set[uuid.UUID]:
+        """Who took any action in the record's approvals, and on whose behalf."""
+        statement = (
+            select(WorkflowAction.actor_user_id, WorkflowAction.on_behalf_of_user_id)
+            .join(WorkflowInstance, WorkflowInstance.id == WorkflowAction.workflow_instance_id)
+            .where(
+                WorkflowInstance.organization_id == self.organization_id,
+                WorkflowInstance.entity_type == entity_type,
+                WorkflowInstance.entity_id == entity_id,
+            )
+        )
+        return {
+            user_id
+            for row in await self.session.execute(statement)
+            for user_id in row
+            if user_id is not None
+        }
+
     def _inbox(self, user_id: uuid.UUID, now: datetime) -> Select[WorkflowTask]:
         """Tasks assigned to the user, or to someone whose delegation to them runs now, except
         those of the user's own requests (SoD-01)."""

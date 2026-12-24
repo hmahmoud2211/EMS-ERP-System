@@ -14,7 +14,7 @@ from app.core.permissions import Member
 from app.core.security import Principal
 from app.modules.access.tests.factories import AccessRecords
 from app.modules.approvals.enums import ActionType, ParallelMode
-from app.modules.approvals.interface import available_types, current_approval, reviews
+from app.modules.approvals.interface import acted_on, available_types, current_approval, reviews
 from app.modules.approvals.models import ApprovalDelegation, WorkflowDefinition, WorkflowInstance
 from app.modules.approvals.tests.requests import request_type
 from app.modules.approvals.tests.support import (
@@ -99,6 +99,26 @@ async def test_an_approver_whose_task_was_skipped_is_no_reviewer(
     assert await _reads(review, instance, first, second) == [True, True]
     await review.decide(instance, first)
     assert await _reads(review, instance, first, second) == [True, False]
+
+
+async def test_who_acted_on_a_record(staff: Staff, review: Review) -> None:
+    """And on whose behalf, not whoever still may."""
+    requester, approver, delegate, last = [await staff.person() for _ in range(4)]
+    await _delegation(review.session, review.organization_id, approver, delegate, days=-1)
+    workflow = await published_workflow(
+        review.session, review.organization_id, [user_step(1, approver), user_step(2, last)]
+    )
+    instance = await review.submit(subject(review.organization_id, requester), workflow)
+    await review.decide(instance, approver, by=delegate)
+
+    async def acted(organization_id: uuid.UUID) -> set[uuid.UUID]:
+        record = instance.entity_type, instance.entity_id
+        return await acted_on(review.session, organization_id, *record)
+
+    people = await acted(review.organization_id)
+    assert {approver.user_id, delegate.user_id} <= people
+    assert last.user_id not in people
+    assert await acted(uuid.uuid7()) == set()
 
 
 @pytest.mark.parametrize(("days", "reads"), [(-1, True), (1, False), (-5, False)])

@@ -11,6 +11,8 @@ A module that sends records for approval registers their entity type (`registry.
 - `RecordApproval`: what the module's responses show of it;
 - `available_types`: the request types somebody can raise such a record as, each with its
   workflow, and `chosen_type`: the one to submit a record as;
+- `acted_on`: everybody who sent, decided, or handed on the record's approvals, for rules that
+  keep them out of a later decision;
 - `reviews`: whether a user is one of the record's approvers now, who must be able to read it.
 
 For what employees ask for themselves, such as leave, `EmployeeRequestService` does all of that,
@@ -69,6 +71,7 @@ __all__ = [
     "RecordApproval",
     "RequestTypeSummary",
     "SentRequest",
+    "acted_on",
     "available_types",
     "cancel",
     "chosen_type",
@@ -157,6 +160,13 @@ async def current_approval(
     repository = InstanceRepository(session, organization_id)
     instance = await repository.latest_for(entity_type, entity_id)
     return _state(instance) if instance is not None else None
+
+
+async def acted_on(
+    session: AsyncSession, organization_id: uuid.UUID, entity_type: str, entity_id: uuid.UUID
+) -> set[uuid.UUID]:
+    """In all of its approvals, whatever became of them, and whoever they acted for."""
+    return await InstanceRepository(session, organization_id).acted_on(entity_type, entity_id)
 
 
 async def reviews(

@@ -264,8 +264,11 @@ class Review:
         approver: Person,
         action: ActionType = ActionType.APPROVE,
         comment: str | None = None,
+        *,
+        by: Person | None = None,
     ) -> None:
-        """The approver decides their pending task, as `TaskService.act` has the engine do."""
+        """The approver, or `by` on their behalf, decides their pending task, as `TaskService.act`
+        has the engine do."""
         repository = InstanceRepository(self.session, self.organization_id)
         tasks = await repository.tasks(instance.id, lock=True)
         task = next(
@@ -279,8 +282,8 @@ class Review:
             tasks,
             task,
             action,
-            actor=approver.user_id,
-            on_behalf_of=None,
+            actor=(by or approver).user_id,
+            on_behalf_of=approver.user_id if by else None,
             comment=comment,
         )
         await self.session.flush()
