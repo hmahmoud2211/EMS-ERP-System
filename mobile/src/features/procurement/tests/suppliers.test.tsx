@@ -133,6 +133,7 @@ describe('what is known about a supplier', () => {
     await fireEvent.press(await screen.findByRole('tab', { name: 'Prices' }));
     await press(/^Pressure sensor/);
     await waitFor(() => expect(router.getPathname()).toBe('/procurement/prices/pr-1'));
+    expect(await screen.findByDisplayValue('125.5')).toBeOnTheScreen();
     await type('Price of one, required', '130');
     await press('Save');
     await waitFor(() =>
@@ -140,7 +141,7 @@ describe('what is known about a supplier', () => {
         version: 1,
         supplier_part_number: 'NC-9',
         unit_price: '130',
-        min_quantity: '10.0000',
+        min_quantity: '10',
         lead_time_days: null,
         valid_from: '2026-12-01',
         valid_until: null,

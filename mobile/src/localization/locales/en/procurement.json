@@ -345,7 +345,7 @@
     "intro": "Before tax, on {{date}}. Those with every price come first, the lowest total on top.",
     "introIn": "Before tax, compared in {{currency}} on {{date}}. Those with every price come first, the lowest total on top.",
     "noRateTitle": "No exchange rate",
-    "noRateMessage": "There is no rate for {{currencies}} on that day, so those amounts aren't compared and no lowest is named.",
+    "noRateMessage": "There is no rate for {{currencies}} on that day, so those amounts aren't compared, and no lowest is named where one of them could be it.",
     "offers": "Quotations",
     "byLine": "Line by line",
     "lowest": "Lowest",

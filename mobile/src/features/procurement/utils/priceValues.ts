@@ -1,5 +1,5 @@
 import { normalDecimal } from '@/components';
-import { isZeroDecimal } from '@/utils/decimals';
+import { isZeroDecimal, plainDecimal } from '@/utils/decimals';
 import { orNull, toWholeNumber } from '@/validation/fields';
 
 import type { SupplierPriceRead } from '../api/suppliersApi';
@@ -21,9 +21,9 @@ export const toPriceValues = (price: SupplierPriceRead): PriceValues => ({
   supplier_id: price.supplier.id,
   product_id: price.product.id,
   supplier_part_number: price.supplier_part_number ?? '',
-  unit_price: price.unit_price.amount,
+  unit_price: plainDecimal(price.unit_price.amount),
   currency_code: price.unit_price.currency,
-  min_quantity: isZeroDecimal(price.min_quantity) ? '' : price.min_quantity,
+  min_quantity: isZeroDecimal(price.min_quantity) ? '' : plainDecimal(price.min_quantity),
   lead_time_days: numberText(price.lead_time_days),
   valid_from: price.valid_from,
   valid_until: price.valid_until,
