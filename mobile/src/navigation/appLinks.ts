@@ -97,6 +97,11 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/contract-variations/${ID}$`),
     route: (variationId) => ({ pathname: ROUTES.variation, params: { variationId } }),
   },
+  // A product that a search found.
+  {
+    pattern: new RegExp(`^/inventory/products/${ID}$`),
+    route: (productId) => ({ pathname: ROUTES.product, params: { productId } }),
+  },
   // A day of one's own that was closed without a check-out.
   { pattern: /^\/attendance$/, route: () => ROUTES.attendance },
   { pattern: /^\/calendar$/, route: () => ROUTES.calendar },

@@ -21,6 +21,9 @@
     },
     "sales": {
       "quotation": "Quotations"
+    },
+    "inventory": {
+      "product": "Products"
     }
   },
   "more": "These are the best matches. Add a word to narrow them down.",

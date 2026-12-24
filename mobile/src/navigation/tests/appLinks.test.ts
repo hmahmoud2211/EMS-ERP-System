@@ -94,6 +94,17 @@ describe('links from the API', () => {
     });
   });
 
+  it('opens the product that a search found', () => {
+    expect(appLinkRoute(`/inventory/products/${ID}`)).toEqual({
+      pathname: '/inventory/products/[productId]',
+      params: { productId: ID },
+    });
+    expect(recordRoute('inventory.product', ID)).toEqual({
+      pathname: '/inventory/products/[productId]',
+      params: { productId: ID },
+    });
+  });
+
   it.each([
     null,
     undefined,
@@ -119,6 +130,8 @@ describe('links from the API', () => {
     `/tenders/${ID}/offers`,
     `/contracts/${ID}/variations`,
     `/contract-variations/${ID}/edit`,
+    '/inventory/scan',
+    `/inventory/products/${ID}/edit`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });

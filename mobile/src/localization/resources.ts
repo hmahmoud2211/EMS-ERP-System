@@ -12,6 +12,7 @@ import arEmployees from './locales/ar/employees.json';
 import arEmployeeServices from './locales/ar/employee-services.json';
 import arFinance from './locales/ar/finance.json';
 import arFormBuilder from './locales/ar/form-builder.json';
+import arInventory from './locales/ar/inventory.json';
 import arLeave from './locales/ar/leave.json';
 import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
@@ -37,6 +38,7 @@ import enEmployees from './locales/en/employees.json';
 import enEmployeeServices from './locales/en/employee-services.json';
 import enFinance from './locales/en/finance.json';
 import enFormBuilder from './locales/en/form-builder.json';
+import enInventory from './locales/en/inventory.json';
 import enLeave from './locales/en/leave.json';
 import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
@@ -74,6 +76,7 @@ export const resources = {
       employeeServices: enEmployeeServices,
       finance: enFinance,
       formBuilder: enFormBuilder,
+      inventory: enInventory,
       leave: enLeave,
       notifications: enNotifications,
       organizations: enOrganizations,
@@ -103,6 +106,7 @@ export const resources = {
       employeeServices: arEmployeeServices,
       finance: arFinance,
       formBuilder: arFormBuilder,
+      inventory: arInventory,
       leave: arLeave,
       notifications: arNotifications,
       organizations: arOrganizations,

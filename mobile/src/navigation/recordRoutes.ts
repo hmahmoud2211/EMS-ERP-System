@@ -30,6 +30,8 @@ export function recordRoute(entityType: string, id: string): Href | null {
       return { pathname: ROUTES.customerContract, params: { contractId: id } };
     case 'contracts.variation':
       return { pathname: ROUTES.variation, params: { variationId: id } };
+    case 'inventory.product':
+      return { pathname: ROUTES.product, params: { productId: id } };
     default:
       return null;
   }

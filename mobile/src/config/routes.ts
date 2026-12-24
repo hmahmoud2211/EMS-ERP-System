@@ -203,6 +203,23 @@ export const ROUTES = {
   tenderOutcome: '/tenders/[tenderId]/outcome',
   newTenderDeadline: '/tenders/[tenderId]/deadlines/new',
   tenderDeadline: '/tenders/[tenderId]/deadlines/[deadlineId]',
+  // The product catalogue (SCREEN_INVENTORY §4): from Work and from a search. A new product may
+  // start with the `barcode` that the scanner didn't find.
+  inventory: '/inventory',
+  products: '/inventory/products',
+  newProduct: '/inventory/products/new',
+  product: '/inventory/products/[productId]',
+  editProduct: '/inventory/products/[productId]/edit',
+  scanProduct: '/inventory/scan',
+  productCategories: '/inventory/categories',
+  newProductCategory: '/inventory/categories/new',
+  productCategory: '/inventory/categories/[categoryId]',
+  manufacturers: '/inventory/manufacturers',
+  newManufacturer: '/inventory/manufacturers/new',
+  manufacturer: '/inventory/manufacturers/[manufacturerId]',
+  units: '/inventory/units',
+  newUnit: '/inventory/units/new',
+  unit: '/inventory/units/[unitId]',
   // Contracts (SCREEN_INVENTORY §4): from Work, from notifications, from a search, and from an
   // accepted quotation or a won tender, whose id a new one is made from (`quotationId`,
   // `tenderId`). `step` says whether one is signed, completed, or terminated.

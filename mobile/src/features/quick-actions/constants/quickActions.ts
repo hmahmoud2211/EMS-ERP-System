@@ -16,6 +16,7 @@ export interface QuickActionEntry {
     | 'document'
     | 'lead'
     | 'followUp'
+    | 'scan'
     | 'employee'
     | 'entry'
     | 'announcement';
@@ -97,6 +98,14 @@ export const QUICK_ACTIONS: readonly QuickActionEntry[] = [
     module: 'crm',
     requires: { permissions: { permission: 'crm.activities.manage' } },
     href: () => ROUTES.newCrmActivity,
+  },
+  {
+    id: 'scan',
+    icon: 'barcode-scan',
+    tone: 'info',
+    module: 'inventory',
+    requires: { permissions: { permission: 'inventory.view' } },
+    href: () => ROUTES.scanProduct,
   },
   {
     id: 'employee',

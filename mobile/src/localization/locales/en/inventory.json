@@ -1,0 +1,114 @@
+{
+  "searchSetUp": "Search by name or code",
+  "hub": {
+    "intro": "What your organization buys, keeps, and installs.",
+    "catalogue": "Catalogue",
+    "setUp": "Set up"
+  },
+  "products": {
+    "title": "Products",
+    "one": "Product",
+    "new": "New product",
+    "edit": "Edit product",
+    "search": "Search by name, number, model, or barcode",
+    "empty": "No products yet",
+    "show": "Show",
+    "allCategories": "All categories",
+    "counting": "In stock",
+    "identity": "What is written on it",
+    "barcodeHelper": "The number under the bars, if the camera can't read them.",
+    "trackingHelper": "Once it has been in stock, this and the unit can't change.",
+    "kinds": {
+      "equipment": "Equipment",
+      "spare_part": "Spare part",
+      "consumable": "Consumable",
+      "service": "Service"
+    },
+    "kindsOf": {
+      "equipment": "Equipment",
+      "spare_part": "Spare parts",
+      "consumable": "Consumables",
+      "service": "Services"
+    },
+    "trackings": {
+      "none": "By quantity only",
+      "lot": "By lot",
+      "serial": "By serial number"
+    },
+    "trackingHelpers": {
+      "none": "Any one is as good as another.",
+      "lot": "Each batch is told apart, such as by its expiry date.",
+      "serial": "Each item is followed on its own, in a unit counted whole."
+    },
+    "fields": {
+      "kind": "Kind",
+      "category": "Category",
+      "description": "Description",
+      "unit": "Unit",
+      "tracking": "How it is tracked",
+      "manufacturer": "Manufacturer",
+      "brand": "Brand",
+      "model": "Model number",
+      "part": "Part number",
+      "barcode": "Barcode"
+    }
+  },
+  "specifications": {
+    "title": "Specifications",
+    "add": "Add a specification",
+    "remove": "Remove this specification",
+    "unnamed": "Without a label",
+    "incomplete": "Incomplete",
+    "openHint": "Opens it to change it",
+    "labelEn": "Label in English",
+    "labelAr": "Label in Arabic",
+    "kind": "What the value is",
+    "kinds": {
+      "text": "Text",
+      "number": "A number",
+      "yes_no": "Yes or no"
+    },
+    "value": "Value",
+    "unit": "Measured in",
+    "unitHelper": "Such as bar, mA, or °C.",
+    "numberProblem": "Enter a number, such as 12.5 or -20, with six decimals at most."
+  },
+  "scan": {
+    "title": "Scan a product",
+    "read": "Scan the barcode",
+    "typed": "Or type the barcode",
+    "typedHelper": "The number printed under it, in full.",
+    "find": "Find",
+    "again": "Scan another",
+    "add": "Add a product with it",
+    "missingTitle": "No product has this barcode",
+    "missingMessage": "{{code}} isn't in the catalogue."
+  },
+  "categories": {
+    "title": "Product categories",
+    "new": "New category",
+    "edit": "Edit category",
+    "empty": "No categories yet",
+    "parent": "Under",
+    "parentHelper": "Left empty, it is at the top."
+  },
+  "manufacturers": {
+    "title": "Manufacturers",
+    "new": "New manufacturer",
+    "edit": "Edit manufacturer",
+    "empty": "No manufacturers yet",
+    "country": "Country",
+    "website": "Website"
+  },
+  "units": {
+    "title": "Units of measure",
+    "new": "New unit",
+    "edit": "Edit unit",
+    "empty": "No units yet",
+    "counted": "How finely it is counted",
+    "countedHelper": "This can't change later.",
+    "countedLocked": "This can't change. For another precision, add another unit.",
+    "whole": "Whole ones only",
+    "decimals": "Decimal places: {{number}}"
+  }
+}
