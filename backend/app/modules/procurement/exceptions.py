@@ -27,6 +27,21 @@ class ProcurementError(StrEnum):
     # No request type with a published workflow for it, or approvals are off.
     APPROVAL_UNAVAILABLE = "procurement.approval_unavailable"
 
+    # Quotations are asked for, and selected, for an approved purchase request only.
+    REQUEST_NOT_APPROVED = "procurement.request_not_approved"
+    # A request for quotation changes as a draft, and takes quotations while it is sent.
+    RFQ_LOCKED = "procurement.rfq_locked"
+    # It isn't sent to nobody.
+    RFQ_WITHOUT_SUPPLIERS = "procurement.rfq_without_suppliers"
+    # This supplier was asked already.
+    SUPPLIER_ASKED = "procurement.supplier_asked"
+    # One that was taken off the approved list isn't asked, nor selected.
+    SUPPLIER_REFUSED = "procurement.supplier_refused"
+    # One quotation for each supplier: it is corrected, not written twice.
+    QUOTATION_EXISTS = "procurement.quotation_exists"
+    # The supplier doesn't hold to it any more.
+    QUOTATION_EXPIRED = "procurement.quotation_expired"
+
 
 _STATUSES: Final = {ProcurementError.OWN_REQUEST: 403, ProcurementError.NOT_OWN_REQUEST: 403}
 

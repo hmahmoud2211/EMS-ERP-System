@@ -63,6 +63,8 @@ SUPPLIERS_MANAGE: Final = "procurement.suppliers.manage"
 SUPPLIERS_APPROVE: Final = "procurement.suppliers.approve"
 SUPPLIER_BANK_DETAILS: Final = "procurement.bank_details.manage"
 ASKS_FOR_PURCHASES: Final = "procurement.requests.create"
+RFQS_MANAGE: Final = "procurement.rfqs.manage"
+QUOTATIONS_COMPARE: Final = "procurement.quotations.compare"
 STOCK_COSTS: Final = "inventory.valuation.view"
 LEAVE_REQUESTS: Final = "leave.requests.manage"
 TIMESHEETS_VIEW: Final = "timesheets.view"
@@ -396,6 +398,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             SUPPLIERS_APPROVE,
             SUPPLIER_PRICES,
             SUPPLIER_BANK_DETAILS,
+            RFQS_MANAGE,
+            QUOTATIONS_COMPARE,
         ),
     ),
     "purchasing_officer": (
@@ -410,6 +414,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             ASKS_FOR_PURCHASES,
             SUPPLIERS_MANAGE,
             SUPPLIER_PRICES,
+            RFQS_MANAGE,
         ),
     ),
     "warehouse_manager": (

@@ -4,11 +4,16 @@ import uuid
 from dataclasses import dataclass, fields
 from typing import Any, Final
 
+from sqlalchemy import select
+
 from app.modules.employees.tests.profiles import IBAN
+from app.modules.procurement.models import RfqSupplier
 from app.modules.procurement.permissions import (
     BANK_DETAILS_MANAGE,
     PRICES_VIEW,
+    QUOTATIONS_COMPARE,
     REQUESTS_CREATE,
+    RFQS_MANAGE,
     SUPPLIERS_APPROVE,
     SUPPLIERS_MANAGE,
     VIEW,
@@ -18,7 +23,9 @@ from app.modules.procurement.tests.support import (
     CATEGORIES,
     DETAILS,
     PRICES,
+    QUOTATIONS,
     REQUESTS,
+    RFQS,
     SUPPLIERS,
     PurchasingOffice,
 )
@@ -41,6 +48,13 @@ class ProcurementRecords:
     approved_request_id: uuid.UUID
     warehouse_id: uuid.UUID
     unit_id: uuid.UUID
+    draft_rfq_id: uuid.UUID
+    draft_asked_id: uuid.UUID
+    rfq_id: uuid.UUID
+    rfq_line_id: uuid.UUID
+    asked_id: uuid.UUID
+    asked_supplier_id: uuid.UUID
+    quotation_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -57,6 +71,15 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
     supplier_id, paid_id = await office.supplier(), await office.supplier()
     asker, approver = await office.person(), await office.person()
     await office.approved_by(approver)
+    wanted_id = await office.request(asker.user_id, status="approved")
+    quoting_id, asked_supplier_id = await office.supplier(), await office.supplier()
+    draft_id = await office.rfq(wanted_id, quoting_id, status="draft")
+    sent_id = await office.rfq(wanted_id, quoting_id, asked_supplier_id)
+    asked = {
+        (each.rfq_id, each.supplier_id): each.id
+        for each in (await office.session.execute(select(RfqSupplier))).scalars()
+    }
+    [rfq_line_id] = await office.rfq_line_ids(sent_id)
     return ProcurementRecords(
         supplier_id=supplier_id,
         idle_supplier_id=await office.supplier(status="inactive"),
@@ -74,6 +97,13 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
         approved_request_id=await office.request(asker.user_id, status="approved"),
         warehouse_id=await office.warehouse(),
         unit_id=await office.unit(),
+        draft_rfq_id=draft_id,
+        draft_asked_id=asked[draft_id, quoting_id],
+        rfq_id=sent_id,
+        rfq_line_id=rfq_line_id,
+        asked_id=asked[sent_id, asked_supplier_id],
+        asked_supplier_id=asked_supplier_id,
+        quotation_id=await office.quotation(sent_id, quoting_id, "10"),
     )
 
 
@@ -131,6 +161,27 @@ def _request(records: ProcurementRecords) -> dict[str, Any]:
         "currency_code": "EGP",
         "lines": [line],
     }
+
+
+def _rfq(records: ProcurementRecords) -> dict[str, Any]:
+    return {
+        "purchase_request_id": str(records.approved_request_id),
+        "suppliers": [{"supplier_id": str(records.supplier_id)}],
+    }
+
+
+def _quotation(records: ProcurementRecords) -> dict[str, Any]:
+    return {
+        "rfq_id": str(records.rfq_id),
+        "supplier_id": str(records.asked_supplier_id),
+        "received_on": "2026-01-01",
+        "currency_code": "EGP",
+        "lines": [{"rfq_line_id": str(records.rfq_line_id), "unit_price": "9"}],
+    }
+
+
+def _selected(records: ProcurementRecords) -> dict[str, Any]:
+    return {"version": 1, "quotation_id": str(records.quotation_id), "reason": "Synthetic"}
 
 
 def _reasoned(_: ProcurementRecords) -> dict[str, Any]:
@@ -220,7 +271,44 @@ REQUEST_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
         ("cancel", "approved_request", _reasoned),
     ),
 )
-ENDPOINTS: Final = (*SUPPLIER_ENDPOINTS, *REQUEST_ENDPOINTS)
+_ASKED: Final = f"{RFQS}/{{parent}}/suppliers/{{id}}"
+# Seen by whoever sees the purchase request. Changing one, and every price, is for a grant of the
+# whole organization.
+RFQ_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
+    Endpoint("GET", RFQS, VIEW, "rfq"),
+    Endpoint("POST", RFQS, RFQS_MANAGE, "rfq", _rfq),
+    Endpoint("GET", f"{RFQS}/{{id}}", VIEW, "rfq"),
+    Endpoint(
+        *("PATCH", f"{RFQS}/{{id}}", RFQS_MANAGE, "draft_rfq"),
+        body=lambda _: {"version": 1, "title": "Synthetic, renamed"},
+    ),
+    Endpoint("DELETE", f"{RFQS}/{{id}}", RFQS_MANAGE, "draft_rfq"),
+    Endpoint(
+        *("POST", f"{RFQS}/{{id}}/suppliers", RFQS_MANAGE, "draft_rfq"),
+        body=lambda records: {"supplier_id": str(records.supplier_id)},
+    ),
+    Endpoint("DELETE", _ASKED, RFQS_MANAGE, "draft_asked", parent="draft_rfq"),
+    Endpoint(
+        *("POST", f"{_ASKED}/actions/decline", RFQS_MANAGE, "asked"),
+        body=lambda _: {"note": "Synthetic"},
+        parent="rfq",
+    ),
+    *_actions(
+        *(RFQS, RFQS_MANAGE),
+        *(("send", "draft_rfq", _version), ("cancel", "rfq", _reasoned)),
+    ),
+    Endpoint("GET", f"{RFQS}/{{id}}/comparison", PRICES_VIEW, "rfq"),
+    *_actions(RFQS, QUOTATIONS_COMPARE, ("select", "rfq", _selected)),
+    Endpoint("GET", QUOTATIONS, PRICES_VIEW, "quotation"),
+    Endpoint("POST", QUOTATIONS, RFQS_MANAGE, "quotation", _quotation),
+    Endpoint("GET", f"{QUOTATIONS}/{{id}}", PRICES_VIEW, "quotation"),
+    Endpoint(
+        *("PATCH", f"{QUOTATIONS}/{{id}}", RFQS_MANAGE, "quotation"),
+        body=lambda _: {"version": 1, "delivery_cost": "5"},
+    ),
+    Endpoint("DELETE", f"{QUOTATIONS}/{{id}}", RFQS_MANAGE, "quotation"),
+)
+ENDPOINTS: Final = (*SUPPLIER_ENDPOINTS, *REQUEST_ENDPOINTS, *RFQ_ENDPOINTS)
 # A draft has no approval to withdraw.
 NEEDS_AN_APPROVAL: Final = frozenset({f"{REQUESTS}/{{id}}/actions/withdraw"})
 # What only whoever asked for it may do.

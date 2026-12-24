@@ -15,6 +15,7 @@ from app.modules.procurement.tests.endpoints import (
     ENDPOINTS,
     NEEDS_AN_APPROVAL,
     OWN_ONLY,
+    RFQ_ENDPOINTS,
     SUPPLIER_ENDPOINTS,
     ProcurementEndpoint,
     ProcurementRecords,
@@ -44,7 +45,7 @@ async def records(office: PurchasingOffice) -> ProcurementRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 44
+    assert len(ENDPOINTS) == 61
 
 
 @each_endpoint
@@ -136,6 +137,20 @@ async def test_a_narrow_grant_reads_suppliers_and_nothing_else(
         assert response.status_code == 200, response.text
     else:
         assert error_code(response) == (403, "permission_denied")
+
+
+@pytest.mark.parametrize(
+    "endpoint", [each for each in RFQ_ENDPOINTS if each.permission != VIEW], ids=endpoint_id
+)
+async def test_a_narrow_grant_asks_for_no_quotation_and_reads_no_price(
+    client: httpx.AsyncClient,
+    office: PurchasingOffice,
+    records: ProcurementRecords,
+    endpoint: ProcurementEndpoint,
+) -> None:
+    caller = office.caller(await office.person(), endpoint.permission, scope=DataScope.BRANCH)
+    response = await send(client, endpoint, caller.headers, records)
+    assert error_code(response) == (403, "permission_denied")
 
 
 async def test_the_module_is_off_until_its_phase_is_signed_off(

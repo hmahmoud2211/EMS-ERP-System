@@ -14,6 +14,12 @@
       },
       "requests": {
         "create": "Ask for purchases"
+      },
+      "rfqs": {
+        "manage": "Ask suppliers for quotations, and write down what they answer"
+      },
+      "quotations": {
+        "compare": "Select one of the suppliers' quotations"
       }
     }
   },
@@ -27,7 +33,14 @@
       "not_own_request": "Only the person who asked for this can withdraw it.",
       "bank_account_unreadable": "This account number can't be read any more. Ask for the account again.",
       "request_locked": "This purchase request can't be changed any more.",
-      "approval_unavailable": "There is no approval set up for this yet. Ask an administrator."
+      "approval_unavailable": "There is no approval set up for this yet. Ask an administrator.",
+      "request_not_approved": "This purchase request isn't approved, or isn't needed any more.",
+      "rfq_locked": "This request for quotation can't be changed that way any more.",
+      "rfq_without_suppliers": "Add at least one supplier first.",
+      "supplier_asked": "This supplier was already asked.",
+      "supplier_refused": "This supplier was taken off the approved list.",
+      "quotation_exists": "This supplier's quotation is written down already. Change that one.",
+      "quotation_expired": "This quotation isn't valid any more. Ask the supplier to extend it, and change its last day."
     }
   }
 }

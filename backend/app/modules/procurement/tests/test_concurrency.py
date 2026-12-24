@@ -1,4 +1,4 @@
-"""Races, with real commits on separate connections (D-166, D-167).
+"""Races, with real commits on separate connections (D-166 to D-168).
 
 These tests commit for real, so they delete what they create. The audit trail stays: it is
 append-only.
@@ -22,16 +22,30 @@ from app.core.security import Principal
 from app.main import build_registry
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff, approvals_of
-from app.modules.procurement.models import PurchaseRequest, SupplierBankAccount, SupplierPrice
+from app.modules.procurement.models import (
+    PurchaseRequest,
+    Rfq,
+    SupplierBankAccount,
+    SupplierPrice,
+    SupplierQuotation,
+)
 from app.modules.procurement.permissions import SUPPLIERS_MANAGE
 from app.modules.procurement.schemas.prices import SupplierPriceCreate
+from app.modules.procurement.schemas.quotations import (
+    SupplierQuotationCreate,
+    SupplierQuotationLineWrite,
+)
 from app.modules.procurement.schemas.requests import PurchaseRequestSubmit
+from app.modules.procurement.schemas.rfqs import RfqSelect
 from app.modules.procurement.schemas.suppliers import SupplierCreate
 from app.modules.procurement.services.bank_accounts import SupplierBankAccountService
 from app.modules.procurement.services.desk import SupplierDesk
 from app.modules.procurement.services.prices import PriceService
+from app.modules.procurement.services.quotations import SupplierQuotations
 from app.modules.procurement.services.request_approval import RequestApprovals
 from app.modules.procurement.services.request_desk import RequestDesk
+from app.modules.procurement.services.rfq_desk import RfqDesk
+from app.modules.procurement.services.selection import select_quotation
 from app.modules.procurement.services.suppliers import SupplierService
 from app.modules.procurement.tests.support import MODULES, PurchasingOffice
 from app.shared.schemas.second_person import ApproveRequest, RejectRequest
@@ -52,6 +66,10 @@ class Race:
     product_id: uuid.UUID
     account_id: uuid.UUID
     request_id: uuid.UUID
+    rfq_id: uuid.UUID
+    rfq_line_id: uuid.UUID
+    quotation_id: uuid.UUID
+    quoting_id: uuid.UUID
 
     async def both(self, *work: Work) -> list[str]:
         """The outcome of each of those who work at once: an error code, or `done`."""
@@ -85,10 +103,16 @@ async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
         account_id = await office.account(supplier_id, asker.user_id)
         request_id = await office.request(asker.user_id)
         await office.approved_by(decider, asker)
+        wanted_id = await office.request(asker.user_id, status="approved")
+        quoted_id, quoting_id = await office.supplier(), await office.supplier()
+        rfq_id = await office.rfq(wanted_id, quoted_id, quoting_id)
+        [rfq_line_id] = await office.rfq_line_ids(rfq_id)
+        quotation_id = await office.quotation(rfq_id, quoted_id, "10")
     try:
         yield Race(
             *(sessions, org.organization_id, decider.user_id),
             *(supplier_id, product_id, account_id, request_id),
+            *(rfq_id, rfq_line_id, quotation_id, quoting_id),
         )
     finally:
         await purge(sessions, org.organization_id, [org.user_id, asker.user_id, decider.user_id])
@@ -150,3 +174,48 @@ async def test_a_purchase_request_sent_twice_at_once_has_one_approval(race: Race
     async with race.sessions() as session:
         assert len(await approvals_of(session, race.request_id)) == 1
         assert (await session.get_one(PurchaseRequest, race.request_id)).status == "in_review"
+
+
+async def test_a_suppliers_quotation_is_written_down_once(race: Race) -> None:
+    registry = build_registry(MODULES)
+
+    async def write(session: AsyncSession, access: AccessContext) -> None:
+        desk = RfqDesk(RequestDesk(session, registry, access))
+        await SupplierQuotations(desk).create(_quoted(race))
+
+    assert await race.both(write, write) == ["done", "procurement.quotation_exists"]
+
+
+async def test_nothing_is_selected_from_a_comparison_that_changes_meanwhile(race: Race) -> None:
+    """Whichever comes first, the other is refused."""
+    registry = build_registry(MODULES)
+
+    async def write(session: AsyncSession, access: AccessContext) -> None:
+        desk = RfqDesk(RequestDesk(session, registry, access))
+        await SupplierQuotations(desk).create(_quoted(race))
+
+    async def choose(session: AsyncSession, access: AccessContext) -> None:
+        desk = RfqDesk(RequestDesk(session, registry, access))
+        choice = RfqSelect(version=1, quotation_id=race.quotation_id, reason="Synthetic")
+        await select_quotation(desk, race.rfq_id, choice)
+
+    outcome = await race.both(write, choose)
+    async with race.sessions() as session:
+        status = (await session.get_one(Rfq, race.rfq_id)).status
+        count = select(func.count()).where(SupplierQuotation.rfq_id == race.rfq_id)
+        quotations = (await session.execute(count)).scalar_one()
+    assert (outcome, status, quotations) in (
+        (["done", "version_conflict"], "sent", 2),
+        (["done", "procurement.rfq_locked"], "closed", 1),
+    )
+
+
+def _quoted(race: Race) -> SupplierQuotationCreate:
+    line = SupplierQuotationLineWrite(rfq_line_id=race.rfq_line_id, unit_price=Decimal(9))
+    return SupplierQuotationCreate(
+        rfq_id=race.rfq_id,
+        supplier_id=race.quoting_id,
+        received_on=date(2026, 1, 5),
+        currency_code="EGP",
+        lines=[line],
+    )

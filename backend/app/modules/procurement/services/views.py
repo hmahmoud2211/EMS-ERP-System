@@ -2,7 +2,6 @@
 
 import uuid
 from collections.abc import Collection, Iterable
-from decimal import Decimal
 
 from app.modules.inventory.interface import named_products
 from app.modules.organizations.interface import RecordStatus
@@ -28,6 +27,7 @@ from app.modules.procurement.schemas.suppliers import (
     SupplierSummary,
 )
 from app.modules.procurement.services.desk import SupplierDesk, may
+from app.modules.procurement.services.scores import overall
 from app.modules.users.interface import UserSummary, user_summaries
 from app.shared.models.bank_accounts import AccountNumberType
 from app.shared.models.second_person import DecisionStatus
@@ -90,13 +90,12 @@ class ProcurementViews:
         )
 
     async def _performance(self, supplier_id: uuid.UUID) -> SupplierPerformance | None:
-        found = await self.suppliers.performance(supplier_id)
+        found = (await self.suppliers.performances([supplier_id])).get(supplier_id)
         if found is None:
             return None
         averages, count = found
-        overall = sum(averages.values(), Decimal(0)) / len(averages)
         shown = {name: f"{average:.1f}" for name, average in averages.items()}
-        return SupplierPerformance(overall=f"{overall:.1f}", count=count, **shown)
+        return SupplierPerformance(overall=overall(averages), count=count, **shown)
 
     async def evaluations(
         self, evaluations: Collection[SupplierEvaluation]

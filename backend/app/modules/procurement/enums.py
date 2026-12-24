@@ -47,6 +47,26 @@ class BudgetCheck(StrEnum):
     NOT_CHECKED = "not_checked"
 
 
+class RfqStatus(StrEnum):
+    """Where a request for quotation stands (BUSINESS_WORKFLOWS §9, B4 and B5)."""
+
+    DRAFT = "draft"
+    # The suppliers have it, and their quotations are written down.
+    SENT = "sent"
+    # One of the quotations was selected.
+    CLOSED = "closed"
+    # It was sent, and nothing came of it.
+    CANCELLED = "cancelled"
+
+
+class SupplierResponse(StrEnum):
+    """What a supplier that was asked said."""
+
+    WAITING = "waiting"
+    QUOTED = "quoted"
+    DECLINED = "declined"
+
+
 # The engine's outcomes, and what the module does itself.
 REQUEST: Final = StateMachine(
     Transition(
@@ -65,3 +85,10 @@ REQUEST: Final = StateMachine(
     Transition("cancel", {PurchaseRequestStatus.APPROVED}, PurchaseRequestStatus.CANCELLED),
 )
 REQUEST_EDITABLE: Final = frozenset({PurchaseRequestStatus.DRAFT, PurchaseRequestStatus.RETURNED})
+
+# Another quotation of a closed one may be selected in place of the first (`services/selection`).
+RFQ_MACHINE: Final = StateMachine(
+    Transition("send", {RfqStatus.DRAFT}, RfqStatus.SENT),
+    Transition("select", {RfqStatus.SENT}, RfqStatus.CLOSED),
+    Transition("cancel", {RfqStatus.SENT}, RfqStatus.CANCELLED),
+)

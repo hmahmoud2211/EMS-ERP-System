@@ -1,9 +1,10 @@
-"""Permissions of the `procurement` module (PERMISSIONS §4, D-166, D-167).
+"""Permissions of the `procurement` module (PERMISSIONS §4, D-166 to D-168).
 
 Their descriptions are `permissions.procurement.*` in the module's catalogs. Suppliers are the whole
 organization's: `procurement.view` at any scope reads them with their contacts and evaluations.
 Everything else about them needs an organization-wide grant. Purchase requests are within the reach
-of a grant, as `services/request_desk` says.
+of a grant, as `services/request_desk` says, and a request for quotation is seen by whoever sees the
+purchase request it is for. The prices in quotations are read with `procurement.prices.view`.
 """
 
 from typing import Final
@@ -24,6 +25,10 @@ PRICES_VIEW: Final = "procurement.prices.view"
 BANK_DETAILS_MANAGE: Final = "procurement.bank_details.manage"
 # Asking for something to be purchased, for what the grant reaches or one's own department (D-167).
 REQUESTS_CREATE: Final = "procurement.requests.create"
+# Asking suppliers for quotations, and writing down what they answer (D-168).
+RFQS_MANAGE: Final = "procurement.rfqs.manage"
+# Selecting one of the quotations.
+QUOTATIONS_COMPARE: Final = "procurement.quotations.compare"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
@@ -32,6 +37,8 @@ PERMISSIONS: Final = (
     PermissionDefinition(PRICES_VIEW, sensitive=True),
     PermissionDefinition(BANK_DETAILS_MANAGE, sensitive=True),
     PermissionDefinition(REQUESTS_CREATE),
+    PermissionDefinition(RFQS_MANAGE),
+    PermissionDefinition(QUOTATIONS_COMPARE),
 )
 
 # Off until the owner signs Phase 6 off (MODULE_REGISTRY §5).

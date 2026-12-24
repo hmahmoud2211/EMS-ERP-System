@@ -5,9 +5,11 @@ banks that don't exist."""
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from decimal import Decimal
 from typing import Any, Final
 
 import httpx
+from sqlalchemy import select
 
 from app.core.config import get_settings
 from app.modules.approvals.tests.requests import request_type
@@ -25,12 +27,18 @@ from app.modules.procurement.models import (
     SUPPLIER,
     PurchaseRequest,
     PurchaseRequestLine,
+    Rfq,
+    RfqLine,
+    RfqSupplier,
     Supplier,
     SupplierBankAccount,
     SupplierCategory,
     SupplierContact,
     SupplierEvaluation,
     SupplierPrice,
+    SupplierQuotation,
+    SupplierQuotationLine,
+    SupplierSelection,
 )
 from app.modules.procurement.permissions import PERMISSIONS
 from app.modules.procurement.services.sealed import ACCOUNT_NUMBER
@@ -49,6 +57,8 @@ CATEGORIES: Final = "/api/v1/supplier-categories"
 PRICES: Final = "/api/v1/supplier-prices"
 ACCOUNTS: Final = "/api/v1/supplier-bank-accounts"
 REQUESTS: Final = "/api/v1/purchase-requests"
+RFQS: Final = "/api/v1/rfqs"
+QUOTATIONS: Final = "/api/v1/supplier-quotations"
 TASKS: Final = "/api/v1/approval-tasks"
 TASKS_ACT: Final = "approvals.tasks.act"
 START: Final = date(2026, 1, 1)
@@ -119,9 +129,11 @@ class PurchasingOffice(Stockroom):
             SupplierBankAccount(**ids, supplier_id=supplier_id, requested_by_id=asked_by, **record)
         )
 
-    async def request(self, asked_by: uuid.UUID, **values: Any) -> uuid.UUID:
-        """A draft for the organization's first department, with one described line. Another
-        `status` comes with the times that go with it."""
+    async def request(
+        self, asked_by: uuid.UUID, quantities: tuple[int, ...] = (3,), **values: Any
+    ) -> uuid.UUID:
+        """A draft for the organization's first department, with one described line for each of the
+        `quantities`. Another `status` comes with the times that go with it."""
         now, status = datetime.now(UTC), values.get("status", "draft")
         if not {"department_id", "warehouse_id", "source_id"} & values.keys():
             values["department_id"] = self.staff.records.department_id
@@ -137,17 +149,110 @@ class PurchasingOffice(Stockroom):
         }
         ids = self.ids()
         await self.add(PurchaseRequest(**ids, requested_by_id=asked_by, **(defaults | values)))
+        unit_id = await self.unit()
+        for position, quantity in enumerate(quantities, start=1):
+            await self.add(
+                PurchaseRequestLine(
+                    **self.ids(),
+                    purchase_request_id=ids["id"],
+                    position=position,
+                    description="Synthetic cable trays",
+                    unit_id=unit_id,
+                    quantity=quantity,
+                )
+            )
+        return ids["id"]
+
+    async def rfq(
+        self, request_id: uuid.UUID, *supplier_ids: uuid.UUID, **values: Any
+    ) -> uuid.UUID:
+        """One that was sent to the suppliers, for every line. Another `status` comes with the
+        times that go with it."""
+        now, number = datetime.now(UTC), self.next()
+        defaults: dict[str, Any] = {
+            "number": f"RFQ-TEST-{number:03d}",
+            "title": f"Synthetic request for quotation {number:03d}",
+            "status": "sent",
+            "sent_at": now,
+        }
+        if values.get("status") == "draft":
+            defaults["sent_at"] = None
+        rfq = Rfq(**self.ids(), purchase_request_id=request_id, **(defaults | values))
+        rfq_id = await self.add(rfq)
+        lines = select(PurchaseRequestLine.id).where(
+            PurchaseRequestLine.purchase_request_id == request_id
+        )
+        for line_id in (await self.session.execute(lines)).scalars().all():
+            await self.add(RfqLine(**self.ids(), rfq_id=rfq_id, purchase_request_line_id=line_id))
+        for supplier_id in supplier_ids:
+            await self.add(RfqSupplier(**self.ids(), rfq_id=rfq_id, supplier_id=supplier_id))
+        return rfq_id
+
+    async def rfq_line_ids(self, rfq_id: uuid.UUID) -> list[uuid.UUID]:
+        """In the purchase request's order."""
+        statement = (
+            select(RfqLine.id)
+            .join(PurchaseRequestLine, PurchaseRequestLine.id == RfqLine.purchase_request_line_id)
+            .where(RfqLine.rfq_id == rfq_id)
+            .order_by(PurchaseRequestLine.position)
+        )
+        return list((await self.session.execute(statement)).scalars())
+
+    async def quotation(
+        self, rfq_id: uuid.UUID, supplier_id: uuid.UUID, *prices: str | None, **values: Any
+    ) -> uuid.UUID:
+        """With a price for each line in its order, or None for one that isn't quoted."""
+        quantities = select(RfqLine.id, PurchaseRequestLine.quantity).join(
+            PurchaseRequestLine, PurchaseRequestLine.id == RfqLine.purchase_request_line_id
+        )
+        rows = await self.session.execute(
+            quantities.where(RfqLine.rfq_id == rfq_id).order_by(PurchaseRequestLine.position)
+        )
+        quoted = [
+            (row[0], row[1], Decimal(price))
+            for row, price in zip(rows.all(), prices, strict=True)
+            if price is not None
+        ]
+        record: dict[str, Any] = {"received_on": START, "currency_code": "EGP"}
+        record["delivery_cost"] = Decimal(0)
+        record |= values
+        lines_total = sum((quantity * price for _, quantity, price in quoted), Decimal(0))
+        ids = self.ids()
         await self.add(
-            PurchaseRequestLine(
-                **self.ids(),
-                purchase_request_id=ids["id"],
-                position=1,
-                description="Synthetic cable trays",
-                unit_id=await self.unit(),
-                quantity=3,
+            SupplierQuotation(
+                **ids,
+                rfq_id=rfq_id,
+                supplier_id=supplier_id,
+                lines_total=lines_total,
+                total=lines_total + record["delivery_cost"],
+                **record,
             )
         )
+        for line_id, _, price in quoted:
+            await self.add(
+                SupplierQuotationLine(
+                    **self.ids(), quotation_id=ids["id"], rfq_line_id=line_id, unit_price=price
+                )
+            )
         return ids["id"]
+
+    async def selection(
+        self, rfq_id: uuid.UUID, quotation_id: uuid.UUID, by: uuid.UUID
+    ) -> uuid.UUID:
+        """The quotation is selected, and the request for quotation closed."""
+        now = datetime.now(UTC)
+        rfq = await self.reload(Rfq, rfq_id)
+        rfq.status, rfq.closed_at = "closed", now
+        return await self.add(
+            SupplierSelection(
+                **self.ids(),
+                rfq_id=rfq_id,
+                quotation_id=quotation_id,
+                selected_by_id=by,
+                selected_at=now,
+                reason="Synthetic",
+            )
+        )
 
     async def approved_by(
         self, *approvers: Person, conditions: dict[int, dict[str, Any]] | None = None

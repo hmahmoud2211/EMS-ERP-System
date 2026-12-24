@@ -2,11 +2,18 @@
 
 from app.modules.procurement.models.bank_accounts import SupplierBankAccount
 from app.modules.procurement.models.prices import SupplierPrice
+from app.modules.procurement.models.quotations import (
+    SUPPLIER_QUOTATION,
+    SupplierQuotation,
+    SupplierQuotationLine,
+    SupplierSelection,
+)
 from app.modules.procurement.models.requests import (
     PURCHASE_REQUEST,
     PurchaseRequest,
     PurchaseRequestLine,
 )
+from app.modules.procurement.models.rfqs import RFQ, Rfq, RfqLine, RfqSupplier
 from app.modules.procurement.models.suppliers import (
     SUPPLIER,
     Supplier,
@@ -18,9 +25,14 @@ from app.modules.procurement.models.suppliers import (
 
 __all__ = [
     "PURCHASE_REQUEST",
+    "RFQ",
     "SUPPLIER",
+    "SUPPLIER_QUOTATION",
     "PurchaseRequest",
     "PurchaseRequestLine",
+    "Rfq",
+    "RfqLine",
+    "RfqSupplier",
     "Supplier",
     "SupplierBankAccount",
     "SupplierCategory",
@@ -28,4 +40,7 @@ __all__ = [
     "SupplierContact",
     "SupplierEvaluation",
     "SupplierPrice",
+    "SupplierQuotation",
+    "SupplierQuotationLine",
+    "SupplierSelection",
 ]

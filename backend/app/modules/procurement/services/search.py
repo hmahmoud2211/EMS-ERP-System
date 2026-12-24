@@ -1,4 +1,5 @@
-"""Suppliers and purchase requests in global search (D-094), for whoever sees them."""
+"""Suppliers, purchase requests, and requests for quotation in global search (D-094), for whoever
+sees them."""
 
 from collections.abc import Sequence
 from typing import Any, Final
@@ -7,9 +8,17 @@ from sqlalchemy import Select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Caller
-from app.modules.procurement.models import PURCHASE_REQUEST, SUPPLIER, PurchaseRequest, Supplier
+from app.modules.procurement.models import (
+    PURCHASE_REQUEST,
+    RFQ,
+    SUPPLIER,
+    PurchaseRequest,
+    Rfq,
+    Supplier,
+)
 from app.modules.procurement.permissions import VIEW
 from app.modules.procurement.services.request_desk import RequestDesk
+from app.modules.procurement.services.rfq_desk import RfqDesk
 from app.shared.registries import ModuleRegistry
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.search import Found, SearchSource
@@ -43,6 +52,19 @@ async def _describe_requests(_: AsyncSession, requests: Sequence[PurchaseRequest
     return [Found.plain(request.title, request.number) for request in requests]
 
 
+async def _visible_rfqs(
+    session: AsyncSession, registry: ModuleRegistry, caller: Caller
+) -> Select[Rfq] | None:
+    if await caller.grant_for(VIEW) is None:
+        return None
+    desk = RfqDesk(RequestDesk(session, registry, caller))
+    return desk.rfqs.scoped(await desk.reached())
+
+
+async def _describe_rfqs(_: AsyncSession, rfqs: Sequence[Rfq]) -> list[Found]:
+    return [Found.plain(rfq.title, rfq.number) for rfq in rfqs]
+
+
 SOURCES: Final[tuple[SearchSource[Any], ...]] = (
     SearchSource(
         *(SUPPLIER, "/procurement/suppliers/{id}", Supplier.id, Supplier.search_text),
@@ -52,5 +74,9 @@ SOURCES: Final[tuple[SearchSource[Any], ...]] = (
         *(PURCHASE_REQUEST, "/procurement/requests/{id}"),
         *(PurchaseRequest.id, PurchaseRequest.search_text),
         *(_visible_requests, _describe_requests),
+    ),
+    SearchSource(
+        *(RFQ, "/procurement/rfqs/{id}", Rfq.id, Rfq.search_text),
+        *(_visible_rfqs, _describe_rfqs),
     ),
 )

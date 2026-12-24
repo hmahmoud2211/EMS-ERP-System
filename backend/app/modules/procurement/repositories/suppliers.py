@@ -72,12 +72,20 @@ class SupplierRepository(RecordRepository[Supplier]):
             SupplierContact.supplier_id == supplier_id, SupplierContact.is_primary
         )
 
-    async def performance(self, supplier_id: uuid.UUID) -> tuple[dict[str, Decimal], int] | None:
-        """The average of each score, and how many evaluations there are."""
+    async def performances(
+        self, supplier_ids: Collection[uuid.UUID]
+    ) -> dict[uuid.UUID, tuple[dict[str, Decimal], int]]:
+        """The average of each score, and how many evaluations there are, of those with any."""
         averages = [func.avg(getattr(SupplierEvaluation, score)) for score in SCORES]
-        statement = select(func.count(), *averages).where(
-            SupplierEvaluation.organization_id == self.organization_id,
-            SupplierEvaluation.supplier_id == supplier_id,
+        statement = (
+            select(SupplierEvaluation.supplier_id, func.count(), *averages)
+            .where(
+                SupplierEvaluation.organization_id == self.organization_id,
+                SupplierEvaluation.supplier_id.in_(supplier_ids),
+            )
+            .group_by(SupplierEvaluation.supplier_id)
         )
-        count, *scores = (await self.session.execute(statement)).one()
-        return (dict(zip(SCORES, scores, strict=True)), count) if count else None
+        return {
+            supplier_id: (dict(zip(SCORES, scores, strict=True)), count)
+            for supplier_id, count, *scores in await self.session.execute(statement)
+        }

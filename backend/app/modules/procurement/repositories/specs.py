@@ -3,14 +3,16 @@
 from typing import Final
 
 from app.modules.organizations.interface import RecordStatus
-from app.modules.procurement.enums import PurchaseRequestStatus, SupplierApproval
+from app.modules.procurement.enums import PurchaseRequestStatus, RfqStatus, SupplierApproval
 from app.modules.procurement.models import (
     PurchaseRequest,
+    Rfq,
     Supplier,
     SupplierBankAccount,
     SupplierCategory,
     SupplierEvaluation,
     SupplierPrice,
+    SupplierQuotation,
 )
 from app.shared.models.second_person import DecisionStatus
 from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
@@ -119,4 +121,40 @@ REQUEST_SPEC: Final = QuerySpec(
     ),
     search_columns=(PurchaseRequest.number, PurchaseRequest.title),
     allow_total=True,
+)
+
+# `status=sent` are those that wait for quotations, or for one to be selected.
+RFQ_SPEC: Final = QuerySpec(
+    tiebreaker=Rfq.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField("status", Rfq.status, _CHOICE, choices=tuple(RfqStatus)),
+        FilterField("purchase_request_id", Rfq.purchase_request_id, _UUID),
+        FilterField("respond_by", Rfq.respond_by, _DATE, nullable=True),
+        FilterField("created_at", Rfq.created_at, _DATETIME),
+    ),
+    sorts=(
+        SortField("created_at", Rfq.created_at, _DATETIME),
+        SortField("updated_at", Rfq.updated_at, _DATETIME),
+        SortField("number", Rfq.number, _STRING),
+        SortField("respond_by", Rfq.respond_by, _DATE, nullable=True),
+    ),
+    search_columns=(Rfq.number, Rfq.title),
+    allow_total=True,
+)
+
+# Totals in different currencies aren't sorted by amount: the comparison does that.
+QUOTATION_SPEC: Final = QuerySpec(
+    tiebreaker=SupplierQuotation.id,
+    default_sort=("-received_on",),
+    filters=(
+        FilterField("rfq_id", SupplierQuotation.rfq_id, _UUID),
+        FilterField("supplier_id", SupplierQuotation.supplier_id, _UUID),
+        FilterField("received_on", SupplierQuotation.received_on, _DATE),
+    ),
+    sorts=(
+        SortField("received_on", SupplierQuotation.received_on, _DATE),
+        SortField("created_at", SupplierQuotation.created_at, _DATETIME),
+    ),
+    search_columns=(SupplierQuotation.reference,),
 )

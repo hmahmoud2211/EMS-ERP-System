@@ -1,18 +1,28 @@
 """Suppliers keep documents of the library, such as certificates and agreements, and so do purchase
-requests, such as a specification (D-125, D-166, D-167). Whoever sees the record sees them, as the
-documents module decides, and whoever may change it links them."""
+requests, requests for quotation, and suppliers' quotations, such as the quotation as it came
+(D-125, D-166 to D-168). Whoever sees the record sees them, as the documents module decides, and
+whoever may change it links them. A quotation is seen by whoever may see its prices."""
 
 import uuid
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Caller
-from app.modules.procurement.models import PURCHASE_REQUEST, SUPPLIER, Supplier
-from app.modules.procurement.permissions import SUPPLIERS_MANAGE, VIEW
+from app.modules.procurement.models import (
+    PURCHASE_REQUEST,
+    RFQ,
+    SUPPLIER,
+    SUPPLIER_QUOTATION,
+    Supplier,
+    SupplierQuotation,
+)
+from app.modules.procurement.permissions import PRICES_VIEW, RFQS_MANAGE, SUPPLIERS_MANAGE, VIEW
 from app.modules.procurement.repositories.suppliers import SupplierRepository
 from app.modules.procurement.services.desk import may
 from app.modules.procurement.services.request_desk import RequestDesk
+from app.modules.procurement.services.rfq_desk import RfqDesk
 from app.shared.registries import ModuleRegistry
+from app.shared.repositories.records import RecordRepository
 from app.shared.services.linked_records import LinkTarget
 
 
@@ -30,6 +40,22 @@ async def _changes(session: AsyncSession, caller: Caller, supplier_id: uuid.UUID
     return await may(caller, SUPPLIERS_MANAGE)
 
 
+async def _reads_quotation(session: AsyncSession, caller: Caller, quotation_id: uuid.UUID) -> bool:
+    quotations = RecordRepository(session, SupplierQuotation, caller.organization_id)
+    return await may(caller, PRICES_VIEW) and await quotations.any(
+        SupplierQuotation.id == quotation_id
+    )
+
+
+async def _changes_quotation(
+    session: AsyncSession, caller: Caller, quotation_id: uuid.UUID
+) -> bool:
+    quotations = RecordRepository(session, SupplierQuotation, caller.organization_id)
+    if await quotations.get(quotation_id, lock=True) is None:
+        return False
+    return await may(caller, RFQS_MANAGE)
+
+
 def link_targets(registry: ModuleRegistry) -> tuple[LinkTarget, ...]:
     async def reads(session: AsyncSession, caller: Caller, request_id: uuid.UUID) -> bool:
         return await RequestDesk(session, registry, caller).seen(request_id) is not None
@@ -40,7 +66,18 @@ def link_targets(registry: ModuleRegistry) -> tuple[LinkTarget, ...]:
             return False
         return await desk.may_manage(request_id)
 
+    async def reads_rfq(session: AsyncSession, caller: Caller, rfq_id: uuid.UUID) -> bool:
+        return await RfqDesk(RequestDesk(session, registry, caller)).seen(rfq_id) is not None
+
+    async def changes_rfq(session: AsyncSession, caller: Caller, rfq_id: uuid.UUID) -> bool:
+        desk = RfqDesk(RequestDesk(session, registry, caller))
+        if await desk.rfqs.get(rfq_id, lock=True) is None:
+            return False
+        return await may(caller, RFQS_MANAGE)
+
     return (
         LinkTarget(SUPPLIER, _reads, _changes),
         LinkTarget(PURCHASE_REQUEST, reads, changes),
+        LinkTarget(RFQ, reads_rfq, changes_rfq),
+        LinkTarget(SUPPLIER_QUOTATION, _reads_quotation, _changes_quotation),
     )
