@@ -71,3 +71,21 @@ export function useKeptChange(lane: string, path: string): KeptChange {
     [waiting, entries, organizationId, path],
   );
 }
+
+/** What this device still has of the parts of one record (`SyncChange.part`), by part: the last
+ * change of each that hasn't arrived, even one that is on its way, and else one that wasn't
+ * accepted. */
+export function useKeptParts(path: string): ReadonlyMap<string, SyncEntry> {
+  const entries = useSyncStore((state) => state.entries);
+  const organizationId = useAuthStore((state) => state.organizationId);
+  return useMemo(() => {
+    const kept = new Map<string, SyncEntry>();
+    const those = entries.filter(
+      (entry) => entry.path === path && entry.organizationId === organizationId,
+    );
+    const refused = those.filter((entry) => entry.state !== 'waiting');
+    const waiting = those.filter((entry) => entry.state === 'waiting');
+    for (const entry of [...refused, ...waiting]) if (entry.part) kept.set(entry.part, entry);
+    return kept;
+  }, [entries, organizationId, path]);
+}

@@ -94,6 +94,13 @@ describe('a record that is saved whole', () => {
     expect(replaces(draft('b', { organizationId: 'org-2' }), first)).toBe(false);
   });
 
+  it('or a part of one, which only the same part takes the place of', () => {
+    const line = draft('a', { part: 'line-1' });
+    expect(replaces(draft('b', { part: 'line-1' }), line)).toBe(true);
+    expect(replaces(draft('b', { part: 'line-2' }), line)).toBe(false);
+    expect(replaces(draft('b'), line)).toBe(false);
+  });
+
   it('stays while the user has to decide about it', () => {
     expect(replaces(draft('b'), draft('a', { state: 'conflict' }))).toBe(false);
     expect(replaces(draft('b'), draft('a', { state: 'refused' }))).toBe(false);

@@ -43,9 +43,10 @@ export function afterFailure(entry: SyncEntry, error: ApiError, now: number): Sy
 }
 
 const isSameRecord = (one: SyncEntry, other: SyncEntry) =>
-  one.path === other.path && one.organizationId === other.organizationId;
+  one.path === other.path && one.part === other.part && one.organizationId === other.organizationId;
 
-/** Whether a change takes the place of an earlier one that still waits: both are the whole record. */
+/** Whether a change takes the place of an earlier one that still waits: both are the whole record,
+ * or the same part of it. */
 export function replaces(later: SyncEntry, earlier: SyncEntry): boolean {
   return (
     later.method === 'PUT' &&

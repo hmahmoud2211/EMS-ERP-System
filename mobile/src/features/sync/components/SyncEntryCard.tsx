@@ -37,6 +37,7 @@ export function SyncEntryCard(props: SyncEntryCardProps) {
         </AppText>
         <StatusBadge label={t(`sync.state.${state}`)} tone={TONES[state]} />
       </View>
+      {entry.named && <AppText>{entry.named}</AppText>}
       {entry.about && <AppText>{format.calendarDate(entry.about)}</AppText>}
       <AppText variant="caption" tone="secondary">
         {t('sync.madeAt', { when: format.dateTime(new Date(entry.madeAt).toISOString()) })}

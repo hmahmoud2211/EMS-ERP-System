@@ -17,6 +17,13 @@ export interface SyncProblem {
   message: string | null;
 }
 
+/** An accepted change of one item of a cached list, by the item's `id`. */
+export interface SyncMerge {
+  queryKey: QueryKey;
+  id: string;
+  values: Record<string, unknown>;
+}
+
 /** A change made on this device, as it is sent (Rule §21). */
 export interface SyncChange {
   /** What it is, such as `attendance.sync.checkIn`: shown while it waits. */
@@ -26,14 +33,22 @@ export interface SyncChange {
   /** A `PUT` is the whole record, so a later one takes the place of one that still waits. */
   method: 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   path: string;
+  /** For a `PUT` that isn't the whole record: which part of it this is, such as one line of a
+   * count. Only the same part takes its place. */
+  part?: string;
   /** Exactly what is sent, with the `version` it was based on if the record has one. */
   body: Record<string, unknown>;
   /** The queries to ask again once it arrived. */
   refreshes: QueryKey[];
+  /** What it changes in lists that are too long to ask for again after each of many changes: they
+   * show it at once, and are asked for again the next time they are opened. */
+  merges?: SyncMerge[];
   /** The queries that the API's answer is the new data of: the record as it is now. */
   answers?: QueryKey[];
   /** The calendar date it is about, such as the first day of a week, to tell it from others. */
   about?: string;
+  /** The record or the part it is of, by the name the user knows it by, such as a product. */
+  named?: string;
   /** What the record will be, for its screen to show until the change arrives. */
   shown?: unknown;
 }

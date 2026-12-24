@@ -14,6 +14,7 @@ export {
   type KeptChange,
   type SyncStatus,
   useKeptChange,
+  useKeptParts,
   useSyncStatus,
   useWaitingChanges,
 } from './useSyncStatus';

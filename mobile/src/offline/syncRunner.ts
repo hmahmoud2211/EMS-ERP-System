@@ -4,7 +4,7 @@ import { apiClient, type ApiError, idempotencyHeaders, queryClient, toApiError }
 import { useAuthStore } from '@/stores/authStore';
 import { logger } from '@/utils/logger';
 
-import { listEntries, removeEntry, saveEntry, type SyncEntry } from './syncEntries';
+import { listEntries, removeEntry, saveEntry, type SyncEntry, type SyncMerge } from './syncEntries';
 import { afterFailure, nextToSend, outcomeOf, rebased } from './syncOutcome';
 import { publishEntries } from './syncStore';
 
@@ -34,6 +34,7 @@ export async function transmit(entry: SyncEntry): Promise<unknown> {
   // The cache is the active organization's.
   if (entry.organizationId === useAuthStore.getState().organizationId) {
     for (const queryKey of entry.answers ?? []) queryClient.setQueryData(queryKey, data);
+    for (const merge of entry.merges ?? []) mergeInto(merge);
   }
   refresh(entry);
   return data;
@@ -41,6 +42,15 @@ export async function transmit(entry: SyncEntry): Promise<unknown> {
 
 function refresh(entry: SyncEntry): void {
   for (const queryKey of entry.refreshes) void queryClient.invalidateQueries({ queryKey });
+}
+
+function mergeInto({ queryKey, id, values }: SyncMerge): void {
+  // A list on its way may have been read before this change arrived: it is asked for again.
+  const refetchType = queryClient.isFetching({ queryKey }) > 0 ? 'active' : 'none';
+  queryClient.setQueryData<{ id: string }[]>(queryKey, (items) =>
+    items?.map((item) => (item.id === id ? { ...item, ...values } : item)),
+  );
+  void queryClient.invalidateQueries({ queryKey, refetchType });
 }
 
 async function attempt(entry: SyncEntry, held: Set<string>): Promise<'go_on' | 'stop'> {

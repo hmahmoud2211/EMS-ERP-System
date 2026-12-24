@@ -5,13 +5,14 @@ import { answerApi } from '@tests/utils/mockApi';
 import { envelope } from '@tests/utils/mockTransport';
 import { signedInDevice, syntheticChange } from '@tests/utils/offline';
 
+import { queryClient } from '@/api';
 import { useAuthStore } from '@/stores/authStore';
 
 import { endOffline, resumeOffline } from '../lifecycle';
 import { sendOrKeep } from '../sendOrKeep';
 import { stopTimer, syncNow } from '../syncRunner';
 import { useSyncStore } from '../syncStore';
-import { useKeptChange, useWaitingChanges } from '../useSyncStatus';
+import { useKeptChange, useKeptParts, useWaitingChanges } from '../useSyncStatus';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -115,5 +116,75 @@ describe('what is kept of one record', () => {
     expect(result.current).toMatchObject({ waiting: null, undecided: { state: 'conflict' } });
     await act(async () => useAuthStore.setState({ organizationId: 'another' }));
     expect(result.current.undecided).toBeNull();
+  });
+});
+
+describe('the parts of a record that this device still has', () => {
+  const line = (part: string, quantity: string) =>
+    syntheticChange({ method: 'PUT', path: '/counts/1/lines', part, body: { quantity } });
+
+  it('are the last change of each, and one that was not accepted only without a newer', async () => {
+    const { result } = await renderHook(() => useKeptParts('/counts/1/lines'));
+    const kept = () =>
+      [...result.current].map(([part, { state, body }]) => [part, state, body.quantity]);
+    await act(async () => {
+      onlineManager.setOnline(false);
+      await sendOrKeep(line('a', '1'));
+      await sendOrKeep(line('b', '2'));
+      await sendOrKeep(line('a', '3'));
+      await sendOrKeep(syntheticChange({ path: '/counts/1/lines' }));
+    });
+    expect(kept()).toEqual([
+      ['b', 'waiting', '2'],
+      ['a', 'waiting', '3'],
+    ]);
+
+    answerApi(() => ({ status: 409, data: envelope('invalid_state_transition') }));
+    await act(async () => {
+      onlineManager.setOnline(true);
+      await syncNow();
+    });
+    expect(kept().map(([part, state]) => [part, state])).toEqual([
+      ['b', 'refused'],
+      ['a', 'refused'],
+    ]);
+
+    await act(async () => {
+      onlineManager.setOnline(false);
+      await sendOrKeep(line('a', '4'));
+    });
+    expect(kept()).toEqual(expect.arrayContaining([['a', 'waiting', '4']]));
+  });
+
+  it('are still shown on their way, and are in the cached list once they arrived', async () => {
+    const queryKey = ['count-lines', '1'];
+    queryClient.setQueryData(queryKey, [
+      { id: 'a', quantity: null },
+      { id: 'b', quantity: null },
+    ]);
+    const { result } = await renderHook(() => useKeptParts('/counts/1/lines'));
+    let onTheWay = -1;
+    let arrive = () => {};
+    answerApi(async () => {
+      await new Promise<void>((resolve) => {
+        arrive = resolve;
+      });
+      return { status: 200, data: {} };
+    });
+    await act(async () => {
+      const merges = [{ queryKey, id: 'a', values: { quantity: '4' } }];
+      const sending = sendOrKeep({ ...line('a', '4'), merges });
+      await new Promise((resolve) => setTimeout(resolve, 20));
+      onTheWay = result.current.size;
+      arrive();
+      await sending;
+    });
+    expect(onTheWay).toBe(1);
+    expect(result.current.size).toBe(0);
+    expect(queryClient.getQueryData(queryKey)).toEqual([
+      { id: 'a', quantity: '4' },
+      { id: 'b', quantity: null },
+    ]);
+    expect(queryClient.getQueryState(queryKey)?.isInvalidated).toBe(true);
   });
 });
