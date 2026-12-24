@@ -2,6 +2,10 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: Phase 6 starts beside Phase 5
+
+The owner asked for Phase 6 (procurement and inventory) to be built while a teammate builds Phase 5 (D-160). DEVELOPMENT_ROADMAP §7a has its backlog, its acceptance criteria, and how the two phases share the repository.
+
 ## 2026-12-23: Claude's folder
 
 `.claude/` holds everything Claude uses on this project, so every session starts the same (D-134): the working agreement, which CLAUDE.md loads; the slash commands `/resume`, `/next-item`, `/item-checks`, `/phase-gate`, and `/sign-off`; and the simulator walk-through kit for phase gates. Nothing in the product changed.

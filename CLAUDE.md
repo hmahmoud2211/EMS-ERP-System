@@ -31,7 +31,7 @@ EMS ERP is the enterprise resource planning system for **Engineering Management 
 **Where to find things**
 
 - **Business requirements:** [docs/PRODUCT_REQUIREMENTS.md](docs/PRODUCT_REQUIREMENTS.md) (verbatim, from the owner) and [docs/PROJECT_CONTEXT.md](docs/PROJECT_CONTEXT.md) (scope, assumptions, open questions Q-xxx, risks R-xxx).
-- **Current phase and next task:** [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md). Phases are in [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), and **no phase starts without the previous phase's acceptance criteria being met and the owner signing off**.
+- **Current phase and next task:** [docs/IMPLEMENTATION_STATUS.md](docs/IMPLEMENTATION_STATUS.md). Phases are in [docs/DEVELOPMENT_ROADMAP.md](docs/DEVELOPMENT_ROADMAP.md), and **no phase starts without the previous phase's acceptance criteria being met and the owner signing off**. One exception, made by the owner: Phase 6 is built beside Phase 5 (D-160).
 
 ## Business Constraints (from the requirements; never bypass)
 

@@ -2903,6 +2903,16 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Where the work stands** stays in IMPLEMENTATION_STATUS and the git history, never in the folder or in memory.
 - Nothing here is part of the product, and no check or limit applies to it beyond the secret scan.
 
+### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
+
+**Context.** The gate rule says that no phase starts before the one before it is signed off (DEVELOPMENT_ROADMAP, requirements §38 rule 22). The owner asked to start Phase 6 while a teammate starts Phase 5. That is the owner's explicit change of the rule (Rule §0), for these two phases only.
+
+- **Why it can work:** `projects` depends on `procurement` and `inventory`, never the other way round (ARCHITECTURE §7). Purchase requests, reservations, and issues name their source by type and id, and the budget check asks a registered provider. Two backlog items wait for Phase 5: projects as a source (P6-15), and the gate (P6-16).
+- **What doesn't change:** Phase 6's gate comes after Phase 5's sign-off, and the modules `inventory` and `procurement` are off by default until Phase 6 is signed off.
+- **Decision numbers:** D-135 to D-159 are kept for Phase 5, and Phase 6 starts at D-160, so that two branches never give one number to two decisions. The numbers in between that stay unused are left out.
+- **Migrations:** the two phases start from the same head. Whoever merges second points their first migration at the other's last one; no merge migration is needed.
+- **The rest of the rules for working side by side** are in DEVELOPMENT_ROADMAP §7a, with the backlog.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

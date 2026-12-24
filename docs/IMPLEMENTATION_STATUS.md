@@ -14,7 +14,9 @@
 
 **Phase 4 (CRM, Sales, Tenders, and Contracts) was signed off by the owner on 2026-12-23** ([gate report](gates/PHASE_4_GATE.md)). It delivered the CRM, quotations with their PDF, tenders, and contracts with their variations, and Workflow A from a lead to a signed contract. Its four modules are switched on by default since then.
 
-**Phase 5 (Projects) is next.** Its backlog isn't written yet: DEVELOPMENT_ROADMAP §8 has its scope and acceptance criteria.
+**Phase 5 (Projects) is being started by a teammate.** Its backlog isn't written yet: DEVELOPMENT_ROADMAP §8 has its scope and acceptance criteria.
+
+**Phase 6 (Procurement and Inventory) is built at the same time,** as the owner asked on 2026-12-24 (D-160). Its backlog, and how the two phases stay out of each other's way, are in DEVELOPMENT_ROADMAP §7a. Its gate waits for Phase 5's sign-off.
 
 **The app's redesign** is built and merged into `main` (2026-12-17). The owner asked for it directly (2026-12-17), so it is no part of Phase 4. It changes how the app looks and moves (DESIGN_SYSTEM, D-114 to D-119). The API, the permissions, and what the app can do are as they were.
 
@@ -685,4 +687,6 @@ Last full run 2026-12-23, for the Phase 4 gate, all locally (CI has not run on G
 
 ## Next Recommended Task
 
-**Phase 5 (Projects): write its prioritized backlog** in DEVELOPMENT_ROADMAP, from its scope and acceptance criteria in §8 (contract → project → budget → milestones, variations through Workflow G, budget against committed and actual, offline site reports with photos, versioned engineering-document approvals), as each earlier phase's backlog was written. Then P5-01.
+**Phase 6 (Procurement and Inventory): P6-01,** the product catalogue's API (DEVELOPMENT_ROADMAP §7a).
+
+**Phase 5 (Projects), by the teammate: write its prioritized backlog** in DEVELOPMENT_ROADMAP, from its scope and acceptance criteria in §8 (contract → project → budget → milestones, variations through Workflow G, budget against committed and actual, offline site reports with photos, versioned engineering-document approvals), as each earlier phase's backlog was written. Then P5-01.

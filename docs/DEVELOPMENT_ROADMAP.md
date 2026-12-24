@@ -1,8 +1,8 @@
 # Development Roadmap
 
-> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 signed off 2026-12-16 ([gate report](gates/PHASE_2_GATE.md)). Phase 3 signed off 2026-12-17 ([gate report](gates/PHASE_3_GATE.md)). Phase 4 signed off 2026-12-23 ([gate report](gates/PHASE_4_GATE.md)). Phase 5 is next.
+> **Status:** **Approved** (Phase 0 signed off 2026-12-14). Phase 1 signed off 2026-12-15 ([gate report](gates/PHASE_1_GATE.md)). Phase 2 signed off 2026-12-16 ([gate report](gates/PHASE_2_GATE.md)). Phase 3 signed off 2026-12-17 ([gate report](gates/PHASE_3_GATE.md)). Phase 4 signed off 2026-12-23 ([gate report](gates/PHASE_4_GATE.md)). Phases 5 and 6 are built at the same time, by two people (D-160, §7a).
 > **Source:** Requirements §36, adjusted for the engineering rules: the web app is deferred (D-012) and the backend is FastAPI (D-011).
-> **Gate rule:** No phase starts until the previous phase meets its acceptance criteria **and** the owner has signed it off (requirements §38 rule 22). Unfinished or unvalidated modules stay behind feature flags (MODULE_REGISTRY §5).
+> **Gate rule:** No phase starts until the previous phase meets its acceptance criteria **and** the owner has signed it off (requirements §38 rule 22). Unfinished or unvalidated modules stay behind feature flags (MODULE_REGISTRY §5). The owner made one exception: Phase 6 is built beside Phase 5 (D-160). Phase 6's own gate still waits for Phase 5's sign-off.
 
 ---
 
@@ -203,6 +203,58 @@ Each module gets its API first and its screens next, so it can be tried before t
 - [x] The owner has signed off. *The owner signed off Phase 4 on 2026-12-23.*
 
 **Not in this phase:** projects and their budgets (Phase 5), the product catalogue behind a bill of quantities (Phase 6; until then a line is described by hand), customer invoices and payments (Phase 7), installed assets, service tickets, and maintenance history of a customer (Phase 8), and the customer portal (Phase 9). No tax rate is proposed: whoever prepares a quotation enters it (Q-004).
+
+## 7a. Phase 6: Procurement and Inventory (prioritized backlog)
+
+Built at the same time as Phase 5, by somebody else (D-160). Its number stays 7a so that §8 and §9 keep theirs, which other documents name.
+
+**What makes it possible:** `projects` depends on `procurement` and `inventory`, never the other way round (ARCHITECTURE §7). A purchase request, a reservation, or an issue names where it came from by `source_type` and `source_id`, and the budget check asks whichever `budget_provider` is registered. So only the items marked **needs Phase 5** wait for it.
+
+| # | Priority | Item |
+|---|---|---|
+| P6-01 | Must | The product catalogue, API: products, spare parts, consumables, and services, with their number, category, manufacturer, brand, model and part numbers, barcode, unit, tracking (none, by lot, or by serial number), and typed specifications; the category tree, manufacturers, and units that an organization sets up; datasheets from the library; search. |
+| P6-02 | Must | Warehouses and stock, API: warehouses of a branch with their bins, the immutable ledger of moves, what is on hand in each bin, by lot and serial number, receipts, issues, transfers, and returns. Never below zero, also when two people move the same stock at once. |
+| P6-03 | Must | Reservations, counts, and adjustments, API: stock kept for a source document, counts with their differences, damaged stock, adjustments approved by somebody else (SoD-08), the audited exception to negative stock, and reorder points. |
+| P6-04 | Must | Catalogue screens: products, their page and form, the set-up of categories, manufacturers, and units, and the barcode scanner with the camera. With them, the seed's products. |
+| P6-05 | Must | Stock screens: on hand by warehouse and bin, the ledger, receipts, issues, transfers, reservations, counts with drafts kept offline, adjustments, and the trace of a serial number. With them, the seed's stock. |
+| P6-06 | Must | Suppliers, API: suppliers with their contacts, categories, approved list, price lists, lead times, and payment terms, the partner the ledger knows them by, bank details that a second person confirms (SoD-09), and evaluations. |
+| P6-07 | Must | Purchase requests, API: from a department, a warehouse, or a registered source, with the budget check through the `budget_provider`, and approval through the engine with thresholds. |
+| P6-08 | Must | Requests for quotation, API: sent to suppliers, their quotations written down, compared side by side, and one selected, with who chose it and why. |
+| P6-09 | Must | Purchase orders, API: from a selected quotation or an approved request, approved by somebody other than who made them (SoD-05), with shipping, delivery dates, changes, cancellation before any receipt, and what is committed. |
+| P6-10 | Must | Goods receipts, API: partial deliveries, stock moves in the same transaction, quality inspection, and returns to the supplier. |
+| P6-11 | Must | Supplier invoices, API: entered once, matched against the order and the receipts within tolerances, exceptions approved by somebody not involved in the order (SoD-05), and import, customs, and other landed costs. |
+| P6-12 | Must | Procurement screens, first part: suppliers, purchase requests, requests for quotation, and the comparison. |
+| P6-13 | Must | Procurement screens, second part: purchase orders, goods receipts with the scanner, inspections, supplier invoices, and match exceptions. With them, the seed's purchases. |
+| P6-14 | Should | Importing products and suppliers from a file (Q-013), a quotation's lines chosen from the catalogue, and the stock and purchasing figures on Home. |
+| P6-15 | Must | **Needs Phase 5.** Projects as a source: material requests, reservations, issues, and returns for a project, the project's budget provider and commitments, and the `project` scope of the project roles. |
+| P6-16 | Must | **Needs Phase 5 signed off.** Phase gate: Workflow B through the goods receipt and Workflow C, end to end, the full suites, screenshots (EN/AR × light/dark), docs, and the review of the web admin app (Q-017). |
+
+**Phase 6 acceptance criteria**
+
+- [ ] Workflow B through the goods receipt (B1 to B8), with the supplier invoice and its match (B9, without its posting), and Workflow C, pass.
+- [ ] The same supplier invoice can't be entered twice.
+- [ ] Stock never goes below zero, unless an audited exception was approved.
+- [ ] What is on hand equals the sum of the moves, also after concurrent tests.
+- [ ] Barcode scanning works on a device.
+- [ ] Whoever made a purchase order, a stock adjustment, or a change of bank details can't approve it (SoD-05, SoD-08, SoD-09, tested).
+- [ ] The module definition of done (§2) holds for both modules.
+- [ ] The owner has signed off.
+
+**Needs the owner's answer:** the valuation method (Q-002; the proposed default is the weighted average) before P6-02 records costs in a way that depends on it, and the approval thresholds and match tolerances, which are configured and never invented.
+
+**Not in this phase:** posting to the ledger (the providers come with Phase 7; the documents are kept for it), supplier payments (Phase 7), requests from maintenance tickets and issues for work orders (Phase 8), and the supplier portal (Phase 9).
+
+**How the two phases stay out of each other's way (D-160)**
+
+| Shared thing | Rule |
+|---|---|
+| Branches | Each item on its own branch, from an up-to-date `main`. Merge often, one item at a time. |
+| Migrations | Both start from `2aef96ce20f3`. Whoever merges second rebases and points their first migration's `down_revision` at the new head: `alembic heads` must show one. |
+| Decision numbers | Phase 5 uses D-135 to D-159, and Phase 6 uses D-160 onward. |
+| `contracts/openapi.json` and the app's generated types | Never merged by hand: take either side, then regenerate both. |
+| `INSTALLED_MODULES`, the role templates' test, the flags' test, the seed, the app's registries | Both sides add lines. Keep both. |
+| IMPLEMENTATION_STATUS, CHANGELOG | Each phase writes its own entries. Keep both. |
+| Changes to a shared service or component | Small, on a branch of their own, merged first. |
 
 ## 8. Phases 5–11: Scope and Acceptance Criteria
 
