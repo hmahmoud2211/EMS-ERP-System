@@ -8022,6 +8022,120 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/purchase-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement List Purchase Requests
+         * @description Those that the caller's grant reaches: through who asked, the department, or the
+         *     warehouse.
+         */
+        get: operations["procurement_list_purchase_requests"];
+        put?: never;
+        /**
+         * Procurement Create Purchase Request
+         * @description A draft. It asks for nothing until it is sent for approval.
+         */
+        post: operations["procurement_create_purchase_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-requests/{request_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Procurement Get Purchase Request
+         * @description Also for its approvers, while they decide.
+         */
+        get: operations["procurement_get_purchase_request"];
+        put?: never;
+        post?: never;
+        /**
+         * Procurement Delete Purchase Request
+         * @description A draft.
+         */
+        delete: operations["procurement_delete_purchase_request"];
+        options?: never;
+        head?: never;
+        /**
+         * Procurement Update Purchase Request
+         * @description While it is a draft or returned (`409 procurement.request_locked`).
+         */
+        patch: operations["procurement_update_purchase_request"];
+        trace?: never;
+    };
+    "/api/v1/purchase-requests/{request_id}/actions/submit": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Submit Purchase Request
+         * @description `409 procurement.approval_unavailable` while the organization has no request type, with a
+         *     published workflow, for purchase requests.
+         */
+        post: operations["procurement_submit_purchase_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-requests/{request_id}/actions/withdraw": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Withdraw Purchase Request
+         * @description Once returned, or in review where its workflow allows it: a draft again.
+         */
+        post: operations["procurement_withdraw_purchase_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/purchase-requests/{request_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Cancel Purchase Request
+         * @description An approved one that isn't needed any more.
+         */
+        post: operations["procurement_cancel_purchase_request"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/customers": {
         parameters: {
             query?: never;
@@ -11103,6 +11217,12 @@ export interface components {
             secondary_color: string | null;
         };
         /**
+         * BudgetCheck
+         * @description What the budget of the record a request is for said.
+         * @enum {string}
+         */
+        BudgetCheck: "within_budget" | "over_budget" | "not_checked";
+        /**
          * BusinessLocationCreate
          * @description At least one name is required. The coordinates and the radius go together: send all three,
          *     or none for a place that check-ins aren't compared with.
@@ -11235,6 +11355,7 @@ export interface components {
          * @enum {string}
          */
         CalendarEventType: "company" | "department" | "meeting" | "deadline";
+        CancelReason: string;
         /** @example contracts */
         CatalogCode: string;
         /**
@@ -14100,6 +14221,8 @@ export interface components {
          * @enum {string}
          */
         EscalationAction: "none" | "notify" | "reassign_to_manager";
+        /** @example 1250.50 */
+        EstimatedPrice: string;
         /** @example 1250.50 */
         EstimatedValue: string;
         /** EventAnswer */
@@ -17361,6 +17484,12 @@ export interface components {
             items: components["schemas"]["ProductListItem"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[PurchaseRequestListItem] */
+        ListResponse_PurchaseRequestListItem_: {
+            /** Items */
+            items: components["schemas"]["PurchaseRequestListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[QuotationListItem] */
         ListResponse_QuotationListItem_: {
             /** Items */
@@ -19416,6 +19545,220 @@ export interface components {
             tracking?: components["schemas"]["Tracking"] | null;
             specifications?: components["schemas"]["Specifications"] | null;
         };
+        PurchaseLineText: string;
+        PurchaseReason: string;
+        /** PurchaseRequestCancel */
+        PurchaseRequestCancel: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            reason: components["schemas"]["CancelReason"];
+        };
+        /**
+         * PurchaseRequestCreate
+         * @description For a department, a warehouse, or a record of another module: exactly one of them.
+         */
+        PurchaseRequestCreate: {
+            /** Title */
+            title: string;
+            reason?: components["schemas"]["PurchaseReason"] | null;
+            /**
+             * Department Id
+             * @description The caller's own, or one that their grant reaches
+             */
+            department_id?: string | null;
+            /** Warehouse Id */
+            warehouse_id?: string | null;
+            source?: components["schemas"]["SourceRef"] | null;
+            /** Needed By */
+            needed_by?: string | null;
+            /**
+             * Currency Code
+             * @description Of the prices expected
+             */
+            currency_code: string;
+            lines: components["schemas"]["PurchaseRequestLines"];
+        };
+        /** PurchaseRequestLineRead */
+        PurchaseRequestLineRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["NamedProduct"] | null;
+            /** Description */
+            description: string | null;
+            unit: components["schemas"]["UnitSummary"];
+            /** Quantity */
+            quantity: string;
+            /** Estimated Unit Price */
+            estimated_unit_price: string | null;
+            /** Note */
+            note: string | null;
+        };
+        /**
+         * PurchaseRequestLineWrite
+         * @description A product of the catalogue, or a description with its unit for what isn't in it.
+         */
+        PurchaseRequestLineWrite: {
+            /** Product Id */
+            product_id?: string | null;
+            description?: components["schemas"]["PurchaseLineText"] | null;
+            /**
+             * Unit Id
+             * @description Of what is described. A product has its own
+             */
+            unit_id?: string | null;
+            quantity: components["schemas"]["WantedQuantity"];
+            /** @description What one is expected to cost, before tax */
+            estimated_unit_price?: components["schemas"]["EstimatedPrice"] | null;
+            note?: components["schemas"]["PurchaseLineText"] | null;
+        };
+        PurchaseRequestLines: components["schemas"]["PurchaseRequestLineWrite"][];
+        /** PurchaseRequestListItem */
+        PurchaseRequestListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            origin: components["schemas"]["RequestOrigin"];
+            department: components["schemas"]["DepartmentSummary"] | null;
+            warehouse: components["schemas"]["WarehouseSummary"] | null;
+            source: components["schemas"]["SourceRead"] | null;
+            requested_by: components["schemas"]["UserSummary"] | null;
+            /** Needed By */
+            needed_by: string | null;
+            /** @description Null while one of its lines has no expected price */
+            estimated_total: components["schemas"]["Money"] | null;
+            status: components["schemas"]["PurchaseRequestStatus"];
+            /** @description Null until it is sent for approval */
+            budget_check: components["schemas"]["BudgetCheck"] | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** PurchaseRequestRead */
+        PurchaseRequestRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            /** Title */
+            title: string;
+            origin: components["schemas"]["RequestOrigin"];
+            department: components["schemas"]["DepartmentSummary"] | null;
+            warehouse: components["schemas"]["WarehouseSummary"] | null;
+            source: components["schemas"]["SourceRead"] | null;
+            requested_by: components["schemas"]["UserSummary"] | null;
+            /** Needed By */
+            needed_by: string | null;
+            /** @description Null while one of its lines has no expected price */
+            estimated_total: components["schemas"]["Money"] | null;
+            status: components["schemas"]["PurchaseRequestStatus"];
+            /** @description Null until it is sent for approval */
+            budget_check: components["schemas"]["BudgetCheck"] | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+            /** Reason */
+            reason: string | null;
+            /** Currency Code */
+            currency_code: string;
+            /** Lines */
+            lines: components["schemas"]["PurchaseRequestLineRead"][];
+            /** Submitted At */
+            submitted_at: string | null;
+            /** Approved At */
+            approved_at: string | null;
+            /** Cancelled At */
+            cancelled_at: string | null;
+            /** Cancel Reason */
+            cancel_reason: string | null;
+            /** @description Its latest, whatever became of it */
+            approval: components["schemas"]["RecordApproval"] | null;
+            /**
+             * Can Manage
+             * @description Changing, sending, and cancelling it, as its status lets
+             */
+            can_manage: boolean;
+        };
+        /**
+         * PurchaseRequestStatus
+         * @description Where a purchase request stands (BUSINESS_WORKFLOWS §9, B1 to B3).
+         * @enum {string}
+         */
+        PurchaseRequestStatus: "draft" | "in_review" | "returned" | "rejected" | "approved" | "cancelled";
+        /** PurchaseRequestSubmit */
+        PurchaseRequestSubmit: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /**
+             * Request Type Id
+             * @description One of the organization's for these, if it has several
+             */
+            request_type_id?: string | null;
+        };
+        /**
+         * PurchaseRequestUpdate
+         * @description While it is a draft, or returned. One for something else is another request.
+         */
+        PurchaseRequestUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** Title */
+            title?: string | null;
+            reason?: components["schemas"]["PurchaseReason"] | null;
+            /** Needed By */
+            needed_by?: string | null;
+            /** Currency Code */
+            currency_code?: string | null;
+            /** @description All of them, in their order */
+            lines?: components["schemas"]["PurchaseRequestLines"] | null;
+        };
+        /** PurchaseRequestWithdraw */
+        PurchaseRequestWithdraw: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            comment?: components["schemas"]["CancelReason"] | null;
+        };
         /** PushDeviceCreate */
         PushDeviceCreate: {
             platform: components["schemas"]["PushPlatform"];
@@ -20074,6 +20417,12 @@ export interface components {
             /** Sections */
             sections: components["schemas"]["FormSection"][];
         };
+        /**
+         * RequestOrigin
+         * @description What it is for.
+         * @enum {string}
+         */
+        RequestOrigin: "department" | "warehouse" | "source";
         /**
          * RequestStatus
          * @description A generic request's own status (D-090). `in_review` covers its approval, from submission.
@@ -21223,6 +21572,26 @@ export interface components {
             /** Name Ar */
             name_ar?: string | null;
         };
+        /** SourceRead */
+        SourceRead: {
+            /** Type */
+            type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** SourceRef */
+        SourceRef: {
+            /** @description Such as `projects.project` */
+            type: components["schemas"]["RecordType"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
         /**
          * SourceSummary
          * @description What it was converted from.
@@ -21848,7 +22217,7 @@ export interface components {
             lot_number?: components["schemas"]["LabelNumber"] | null;
             /** @description Of a product tracked by serial number, and only then */
             serial_number?: components["schemas"]["LabelNumber"] | null;
-            source?: components["schemas"]["StockSourceRef"] | null;
+            source?: components["schemas"]["SourceRef"] | null;
             note?: components["schemas"]["OperationNote"] | null;
         };
         /** StockReservationRead */
@@ -21870,7 +22239,7 @@ export interface components {
              */
             issued_quantity: string;
             status: components["schemas"]["ReservationStatus"];
-            source: components["schemas"]["StockSourceRead"] | null;
+            source: components["schemas"]["SourceRead"] | null;
             /** Note */
             note: string | null;
             created_by: components["schemas"]["UserSummary"] | null;
@@ -21895,26 +22264,6 @@ export interface components {
             note?: components["schemas"]["OperationNote"] | null;
             /** Lines */
             lines: components["schemas"]["ReturnLine"][];
-        };
-        /** StockSourceRead */
-        StockSourceRead: {
-            /** Type */
-            type: string;
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
-        };
-        /** StockSourceRef */
-        StockSourceRef: {
-            /** @description Such as `projects.project` */
-            type: components["schemas"]["RecordType"];
-            /**
-             * Id
-             * Format: uuid
-             */
-            id: string;
         };
         /**
          * StockTransferCreate
@@ -24145,6 +24494,8 @@ export interface components {
          * @enum {string}
          */
         VersionStatus: "draft" | "published" | "retired";
+        /** @example 1250.50 */
+        WantedQuantity: string;
         /**
          * WarehouseCreate
          * @description At least one name is required. It gets a first bin, `MAIN`.
@@ -75187,6 +75538,766 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierBankAccountRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_list_purchase_requests: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, needed_by, number, updated_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: status eq */
+                status?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("draft" | "in_review" | "returned" | "rejected" | "approved" | "cancelled")[];
+                /** @description Filter: requested_by_id eq */
+                requested_by_id?: string[];
+                /** @description Filter: requested_by_id ne */
+                requested_by_id__ne?: string[];
+                /** @description Filter: department_id eq */
+                department_id?: string[];
+                /** @description Filter: department_id isnull */
+                department_id__isnull?: boolean;
+                /** @description Filter: department_id ne */
+                department_id__ne?: string[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id isnull */
+                warehouse_id__isnull?: boolean;
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+                /** @description Filter: source_type eq */
+                source_type?: string[];
+                /** @description Filter: source_type isnull */
+                source_type__isnull?: boolean;
+                /** @description Filter: source_type ne */
+                source_type__ne?: string[];
+                /** @description Filter: source_id eq */
+                source_id?: string[];
+                /** @description Filter: source_id isnull */
+                source_id__isnull?: boolean;
+                /** @description Filter: source_id ne */
+                source_id__ne?: string[];
+                /** @description Filter: needed_by eq */
+                needed_by?: string[];
+                /** @description Filter: needed_by gt */
+                needed_by__gt?: string;
+                /** @description Filter: needed_by gte */
+                needed_by__gte?: string;
+                /** @description Filter: needed_by isnull */
+                needed_by__isnull?: boolean;
+                /** @description Filter: needed_by lt */
+                needed_by__lt?: string;
+                /** @description Filter: needed_by lte */
+                needed_by__lte?: string;
+                /** @description Filter: needed_by ne */
+                needed_by__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_PurchaseRequestListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_create_purchase_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_get_purchase_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_delete_purchase_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_update_purchase_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_submit_purchase_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestSubmit"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_withdraw_purchase_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestWithdraw"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_cancel_purchase_request: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                request_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestCancel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestRead"];
                 };
             };
             /** @description Bad Request */
