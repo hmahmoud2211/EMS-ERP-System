@@ -26,12 +26,16 @@ def between(column: str, bounds: tuple[int, int]) -> CheckConstraint:
     return CheckConstraint(f"{column} BETWEEN {bounds[0]} AND {bounds[1]}", name=f"{column}_range")
 
 
-def same_organization(column: str, table: str, ondelete: str | None = None) -> ForeignKeyConstraint:
-    """A link that can't point into another organization: `(organization_id, <column>)` (D-054)."""
+def same_organization(
+    column: str, table: str, ondelete: str | None = None, name: str | None = None
+) -> ForeignKeyConstraint:
+    """A link that can't point into another organization: `(organization_id, <column>)` (D-054).
+    `name` it in full where the convention's name is longer than PostgreSQL's 63 characters."""
     return ForeignKeyConstraint(
         ["organization_id", column],
         [f"{table}.organization_id", f"{table}.id"],
         ondelete=ondelete,
+        name=name,
     )
 
 

@@ -12,7 +12,6 @@ from app.modules.crm.models import CatalogEntry, Customer, CustomerContact
 from app.modules.crm.services.access import CrmDesk
 from app.modules.organizations.interface import RecordStatus
 from app.shared.repositories.records import RecordRepository
-from app.shared.repositories.reference import get_currency
 
 
 def invalid(field: str, code: FieldErrorCode = FieldErrorCode.INVALID_REFERENCE) -> AppError:
@@ -34,16 +33,6 @@ async def check_choice(
         raise invalid(field)
     if not entry.active:
         raise invalid(field, FieldErrorCode.INACTIVE_REFERENCE)
-
-
-async def check_currency(session: AsyncSession, code: str | None) -> None:
-    if code is None:
-        return
-    currency = await get_currency(session, code)
-    if currency is None:
-        raise invalid("currency_code")
-    if not currency.is_active:
-        raise invalid("currency_code", FieldErrorCode.INACTIVE_REFERENCE)
 
 
 def check_value(values: Mapping[str, Any]) -> None:

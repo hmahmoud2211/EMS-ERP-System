@@ -115,6 +115,12 @@ class ProductSummary(ResponseSchema):
     name_ar: str | None
 
 
+class NamedProduct(ProductSummary):
+    """As another module's record names it."""
+
+    unit: UnitSummary
+
+
 class ProductListItem(ProductSummary):
     category: ProductCategorySummary
     unit: UnitSummary

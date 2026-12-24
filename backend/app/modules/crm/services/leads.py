@@ -15,10 +15,10 @@ from app.modules.crm.services.assignment import check_new_owner, owner_for, tell
 from app.modules.crm.services.numbers import LEAD_NUMBERS, next_number
 from app.modules.crm.services.references import (
     check_choice,
-    check_currency,
     check_value,
     chosen_customer,
 )
+from app.shared.services.currencies import check_currency
 from app.shared.services.integrity import delete_unreferenced
 from app.shared.services.records import apply, merged
 from app.shared.services.versioning import ensure_version

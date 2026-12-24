@@ -2,21 +2,15 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated, ClassVar
+from typing import ClassVar
 
-from pydantic import Field, StringConstraints
+from pydantic import Field
 
 from app.modules.inventory.models.catalogs import DECIMAL_PLACES_RANGE
 from app.modules.organizations.interface import RecordStatus
 from app.shared.schemas.base import RequestSchema, ResponseSchema, UpdateSchema
-from app.shared.schemas.fields import Code, CountryCode, Name
+from app.shared.schemas.fields import Code, CountryCode, Name, Website
 
-type Website = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True, max_length=200, pattern=r"^(https?://)?[^\s/@]+\.[^\s@]+$"
-    ),
-]
 _LOW, _HIGH = DECIMAL_PLACES_RANGE
 
 

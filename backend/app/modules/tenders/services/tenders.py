@@ -13,10 +13,11 @@ from app.modules.tenders.exceptions import TenderError, tender_error
 from app.modules.tenders.models import TENDER, Tender, TenderDeadline
 from app.modules.tenders.schemas.tenders import TenderCreate, TenderUpdate
 from app.modules.tenders.services.access import TenderDesk
-from app.modules.tenders.services.checks import check_currency, check_open, invalid
+from app.modules.tenders.services.checks import check_open, invalid
 from app.modules.tenders.services.numbers import next_number
 from app.modules.tenders.services.offers import Offers
 from app.modules.tenders.services.owners import check_owner, tell_owner
+from app.shared.services.currencies import check_currency
 from app.shared.services.integrity import guarded_write
 from app.shared.services.records import apply, found, merged
 

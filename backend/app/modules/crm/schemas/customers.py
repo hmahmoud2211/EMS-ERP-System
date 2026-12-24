@@ -22,16 +22,11 @@ from app.shared.schemas.fields import (
     Phone,
     RegistrationNumber,
     ShortText,
+    Website,
 )
 
 type Notes = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NOTES_MAX_LENGTH)
-]
-type Website = Annotated[
-    str,
-    StringConstraints(
-        strip_whitespace=True, max_length=200, pattern=r"^(https?://)?[^\s/@]+\.[^\s@]+$"
-    ),
 ]
 
 

@@ -20,9 +20,10 @@ from app.modules.crm.services.access import CrmDesk
 from app.modules.crm.services.assignment import check_new_owner, owner_for, tell_owner
 from app.modules.crm.services.documents import refuse_with_documents
 from app.modules.crm.services.numbers import CUSTOMER_NUMBERS, next_number
-from app.modules.crm.services.references import check_choice, check_currency
+from app.modules.crm.services.references import check_choice
 from app.modules.finance.interface import PartnerKind, SourceRef, keep_partner
 from app.modules.organizations.interface import RecordStatus
+from app.shared.services.currencies import check_currency
 from app.shared.services.integrity import delete_unreferenced, guarded_write
 from app.shared.services.locks import lock_for_transaction
 from app.shared.services.records import apply, change_status, ensure_named, found, merged

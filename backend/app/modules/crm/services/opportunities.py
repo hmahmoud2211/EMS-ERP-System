@@ -35,13 +35,13 @@ from app.modules.crm.services.numbers import OPPORTUNITY_NUMBERS, next_number
 from app.modules.crm.services.references import (
     check_choice,
     check_contact,
-    check_currency,
     check_value,
     chosen_customer,
     invalid,
 )
 from app.modules.crm.services.stages import opening_stage, stage_in_use
 from app.shared.repositories.records import RecordRepository
+from app.shared.services.currencies import check_currency
 from app.shared.services.integrity import delete_unreferenced
 from app.shared.services.records import apply, merged
 
