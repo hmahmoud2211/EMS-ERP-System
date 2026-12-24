@@ -20,7 +20,7 @@ from app.shared.schemas.money import DecimalText, PlainDecimal
 
 MAX_SPECIFICATIONS: Final = 50
 
-type Description = Annotated[
+type ProductDescription = Annotated[
     str, StringConstraints(strip_whitespace=True, min_length=1, max_length=DESCRIPTION_MAX_LENGTH)
 ]
 # Printable ASCII, which is what barcodes hold. Upper and lower case are two codes.
@@ -80,7 +80,7 @@ class _Details(RequestSchema):
     barcode: Barcode | None = Field(
         default=None, description="As the scanner reads it, unique in the organization"
     )
-    description: Description | None = None
+    description: ProductDescription | None = None
 
 
 class ProductCreate(_Details):

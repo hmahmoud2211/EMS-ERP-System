@@ -115877,7 +115877,7 @@
           "description": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__inventory__schemas__products__Description"
+                "$ref": "#/components/schemas/ProductDescription"
               },
               {
                 "type": "null"
@@ -115915,6 +115915,11 @@
         ],
         "title": "ProductCreate",
         "description": "At least one name is required."
+      },
+      "ProductDescription": {
+        "type": "string",
+        "maxLength": 4000,
+        "minLength": 1
       },
       "ProductKind": {
         "type": "string",
@@ -116329,7 +116334,7 @@
           "description": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/app__modules__inventory__schemas__products__Description"
+                "$ref": "#/components/schemas/ProductDescription"
               },
               {
                 "type": "null"
@@ -127484,11 +127489,6 @@
       "app__modules__documents__schemas__documents__Description": {
         "type": "string",
         "maxLength": 2000,
-        "minLength": 1
-      },
-      "app__modules__inventory__schemas__products__Description": {
-        "type": "string",
-        "maxLength": 4000,
         "minLength": 1
       },
       "app__modules__sales__schemas__boq__Description": {

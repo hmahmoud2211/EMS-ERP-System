@@ -17466,7 +17466,7 @@ export interface components {
             part_number?: string | null;
             /** @description As the scanner reads it, unique in the organization */
             barcode?: components["schemas"]["Barcode"] | null;
-            description?: components["schemas"]["app__modules__inventory__schemas__products__Description"] | null;
+            description?: components["schemas"]["ProductDescription"] | null;
             kind: components["schemas"]["ProductKind"];
             /**
              * Category Id
@@ -17485,6 +17485,7 @@ export interface components {
             tracking: components["schemas"]["Tracking"];
             specifications?: components["schemas"]["Specifications"];
         };
+        ProductDescription: string;
         /**
          * ProductKind
          * @enum {string}
@@ -17600,7 +17601,7 @@ export interface components {
             part_number?: string | null;
             /** @description As the scanner reads it, unique in the organization */
             barcode?: components["schemas"]["Barcode"] | null;
-            description?: components["schemas"]["app__modules__inventory__schemas__products__Description"] | null;
+            description?: components["schemas"]["ProductDescription"] | null;
             kind?: components["schemas"]["ProductKind"] | null;
             /** Category Id */
             category_id?: string | null;
@@ -21384,7 +21385,6 @@ export interface components {
         app__modules__approvals__schemas__request_types__Description: string;
         app__modules__calendar__schemas__events__Description: string;
         app__modules__documents__schemas__documents__Description: string;
-        app__modules__inventory__schemas__products__Description: string;
         app__modules__sales__schemas__boq__Description: string;
     };
     responses: never;
