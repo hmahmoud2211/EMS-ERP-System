@@ -2128,7 +2128,7 @@ A product out of use is `inactive`, as other records are, in place of the soft d
 | `stock_adjustment_lines` | `adjustment_id`, `position`, `product_id`, `location_id`, `lot_number`, `serial_number`, `quantity` (with its sign), `unit_cost` | Never zero; one for a serial number; a cost only of what was found |
 | `negative_stock_exceptions` | `product_id`, `location_id`, `lot_id`, `quantity`, `reason`, `status`, and who asked and decided, as for an adjustment | The decider isn't the requester; one open for a place |
 | `inventory_counts` | `number`, `warehouse_id`, `status` (`open`, `completed`, `cancelled`), `note`, `completed_at`, `version` | One open for a warehouse |
-| `inventory_count_lines` | `count_id`, `product_id`, `location_id`, `lot_number`, `serial_number`, `expected_quantity`, `counted_quantity`, `counted_at`, `counted_by_id` | A place once for a count; counted whole or not at all |
+| `inventory_count_lines` | `count_id`, `product_id`, `location_id`, `lot_number`, `serial_number`, `expected_quantity`, `counted_quantity`, `counted_at`, `counted_by_id` | A place once for a count; counted whole or not at all. `counted_at` is when it was seen, and `expected_quantity` what the ledger held then (P6-05, D-165) |
 | `reorder_rules` | `product_id`, `warehouse_id`, `minimum_quantity`, `reorder_point`, `reorder_quantity`, `version` | One for a product in a warehouse; the point isn't below the minimum |
 
 It also changes the tables of P6-02:

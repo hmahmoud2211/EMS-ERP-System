@@ -2993,7 +2993,7 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - A count is blind: what the ledger expects shows only once the count isn't open any more.
 - **The warehouse goes on working.** Each line keeps what the ledger said when it was counted, and the difference is between those two, so what moves later is no difference.
 - Completing a count makes one adjustment of its differences, asked for by whoever completes it. A warehouse has one count at a time, and none while the last one's differences wait: they would be adjusted twice.
-- What a phone counts offline reaches the ledger later than it was seen. P6-05 has to settle that, before it keeps drafts of counts offline.
+- What a phone counts offline reaches the ledger later than it was seen. P6-05 settles that: a line says when it was seen (D-165).
 - Missing stock that is reserved, or a product that never had a cost, stops the count from being completed, and the error names the line. The reservation is released, or a find with its cost is approved, and the line is counted again.
 
 **Negative stock**
@@ -3034,6 +3034,34 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 **The seed** adds nine synthetic products of every kind and tracking, with two manufacturers and two categories. Their barcodes start with 2, the range GS1 leaves to each shop, so they are no real product's.
 
 **Not in this item:** what is in stock (P6-05), and pictures of products.
+
+### D-165 · 2026-12-24 · Accepted — The stock screens, and counting without a network (P6-05)
+
+**Context.** Stock has had its API since P6-02 and P6-03 (D-162, D-163). A warehouse often has no network between its shelves, so a count has to go on without one, and D-163 left open what a count that arrives late is compared with.
+
+**A count that arrives late**
+
+- **A counted line says when it was seen** (`counted_at`; left out, it is now). The API compares it with what the ledger held at that moment, so what moved since is no difference.
+- That moment lies between the opening of the count and now, give or take two minutes for the phone's clock. Anything else is refused as `out_of_range`, and the app says that the device's clock seems to be wrong.
+- **Whoever looked last at a place is right,** whatever arrives last. So sending a line again does no harm, and several people may count at once.
+
+**Counting without a network**
+
+- The open counts, a count, and all of its lines are kept on the device, encrypted (D-105), once they were opened while connected. An open count holds no expected quantities and no costs, so none are kept. Lines are searched and scanned on the device.
+- Each counted line is a change of its own in the queue, and only a later count of the same place takes its place. For that, a queued `PUT` may be one `part` of a record, is `named` for the list of changes, and `merges` what was accepted into the kept list. All the lines are asked for again once, after the last one has arrived, and not after each.
+- **Completing a count needs every line counted and sent,** and a network. So does adding something that isn't on the count.
+
+**The forms**
+
+- **What goes out is chosen from the stock on hand:** product, bin, and lot or serial number at once, with how much is free. What comes in names its product and bin.
+- A correction is asked for as "more" or "fewer" than recorded, so nobody types a sign. One adjustment therefore doesn't mix the two.
+- A return goes into one bin. What belongs in several is returned in several documents.
+- Costs show only with `inventory.valuation.view`.
+- Whoever asked for an adjustment sees that somebody else has to decide, and may withdraw it (SoD-08).
+
+**The seed** has two warehouses with their bins, an opening receipt, an issue, a transfer, a reservation, an adjustment that waits, and an open count of the main store. The synthetic automation lead is the warehouse keeper, and the engineering manager the warehouse manager.
+
+**Not in this item:** screens for reorder points and for the exceptions to negative stock. Both have their API (D-163), but neither the backlog nor SCREEN_INVENTORY lists a screen for them, so they need a place in the backlog. A real source for a reservation or an issue comes with projects (P6-15).
 
 ## Open — Technical (decide when first needed; no owner input needed)
 

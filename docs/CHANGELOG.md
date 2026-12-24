@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: stock in the app, and counts without a network
+
+The fifth item of Phase 6 (P6-05, D-165). The `inventory` module is off by default until Phase 6 is signed off.
+
+- **Stock** in the app: what is on hand by warehouse and bin, the ledger, and where a serial number has been. A product's page shows its stock too.
+- **Receipts, issues, transfers, and returns,** with what goes out chosen from what is there, or scanned.
+- **Reservations and adjustments.** Somebody else than the requester approves an adjustment.
+- **Counts** go on without a network. What was counted is kept on the phone and sent later, and is compared with what the ledger held when it was seen.
+- **Warehouses and their bins.**
+- **Changed in the API:** a counted line may say when it was seen (`counted_at`), and a count's lines name the product's barcode and tracking.
+- **The seed** has synthetic stock in two warehouses.
+
 ## 2026-12-24: the catalogue in the app
 
 The fourth item of Phase 6 (P6-04, D-164). The `inventory` module is off by default until Phase 6 is signed off.

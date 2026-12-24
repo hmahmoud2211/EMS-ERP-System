@@ -963,6 +963,8 @@ The app's providers call `useNetworkStatus()` (`@/api`) once, which tells TanSta
 
 **A record that is saved whole** is sent with `PUT`, and a later change of it takes the place of one that still waits (P3-11). `sendOrKeep` takes three more things for it: `answers`, the queries whose new data is the API's answer; `shown`, what the screen shows until then; and `about`, the date it is about, for the list of changes. `useKeptChange(lane, path)` gives the last change that waits, and one the user still has to decide about. After a `409`, the record is read again by itself.
 
+**A record of which only a part is sent,** such as one line of a count, names it as `part` (P6-05, D-165): only a later change of the same part takes its place. `merges` puts what was accepted into a kept list, which is then asked for again the next time it is opened and not after each change. `named` is the record's name on the list of changes. `useKeptParts(path)` gives what the device still has, by part.
+
 ### NoticeCard
 
 **Purpose:** something the user should know or do, inside a screen: a status tone with an icon, a heading, the message, and at most one action. Home and Two-step verification use it while the role needs MFA; the recovery codes use it to say they are shown once.
@@ -1212,7 +1214,7 @@ For another module's record that keeps documents of the library, such as a custo
 
 - **`useFormatters().days('1.50')`** says "1.5 days" from the API's decimal text, and **`months(6)`** "6 months", with Arabic's own words for two and for few. `days` takes `{ signed: true }` where it says what was added.
 - **`useMonthNames()`** (`@/localization`) gives the twelve months' names, such as for choosing one.
-- **`plainDecimal` and `isZeroDecimal`** (`@/utils/decimals`) read the API's decimals as text, without making floats of them.
+- **`plainDecimal` and `isZeroDecimal`** (`@/utils/decimals`) read the API's decimals as text, without making floats of them. `subtractDecimals` takes one from another in the same way (P6-05).
 - **`DepartmentPicker`** and **`useDepartmentFilter`** narrow a list to a department.
 - **`useDayTitle()`** (`@/hooks`) names a day with its weekday, "Sun, 6 Dec 2026", where a row stands for a day (P3-11).
 - **`useAttendedMinutes(employeeId, first, last)`** (`@/features/attendance`) says how long somebody was at work on each day of a period, for another module to show beside its own figures (P3-11).

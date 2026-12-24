@@ -380,7 +380,26 @@ The catalogue is the whole organization's (D-161). Changing it takes `inventory.
 
 The scanner is a quick action too, and the search opens products.
 
-**Phase 6 so far:** 15 new route files.
+### Stock (`inventory`, P6-05, D-165)
+
+A branch's grant reaches the branch's own warehouses (D-162). All of these can be read with `inventory.view`; the permission named is for what they change.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| On hand, by warehouse, bin, lot, and serial number | `/inventory/stock` | L | `inventory.view` |
+| The stock ledger: every move, newest first | `/inventory/moves` | L | `inventory.view` |
+| Stock operations, and one of them with its lines | `/inventory/operations`, `/[operationId]` | L, D | `inventory.view` |
+| A receipt, an issue, or a transfer (`?kind=`; `?reservationId=` to issue what is reserved) | `/inventory/operations/new` | F | `inventory.moves.create` |
+| Taking back what was issued | `/inventory/operations/[operationId]/return` | F | `inventory.moves.create` |
+| Serial numbers, and where one has been | `/inventory/serials`, `/[serialId]` | L, D | `inventory.view` |
+| Reservations, one of them, and a new one | `/inventory/reservations`, `/[reservationId]`, `/new` | L, D, F | `inventory.reservations.manage` |
+| Adjustments, one of them with its approval, and asking for one | `/inventory/adjustments`, `/[adjustmentId]`, `/new` | L, D, F | `inventory.moves.create` to ask, `inventory.adjustments.approve` to decide |
+| Counts, and a new one | `/inventory/counts`, `/new` | L, F | `inventory.counts.manage` |
+| **A count**, also without a network: its lines, searched or scanned, each counted in a sheet | `/inventory/counts/[countId]` | S | `inventory.counts.manage` |
+| Something found that isn't on the count | `/inventory/counts/[countId]/add` | F | `inventory.counts.manage` |
+| Warehouses, one with its bins, and their forms | `/inventory/warehouses`, `/new`, `/[warehouseId]`, `/[warehouseId]/edit`, `/[warehouseId]/bins/new`, `/[warehouseId]/bins/[binId]` | L, D, F | `inventory.warehouses.manage` |
+
+**Phase 6 so far:** 39 new route files.
 
 ### To Come
 
@@ -391,7 +410,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
 | 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
 | 6 | `procurement` | Purchase requests (L, D, F), RFQs, **supplier quotation comparison** (S), purchase orders, **goods receipt** (S, barcode scan), quality inspection, supplier invoices and match exceptions, suppliers, price lists | Approval (G) | — |
-| 6 | `inventory` | Stock by location, movement ledger, transfers, adjustments, **inventory count** (S), reservations, warehouses and bins, serial trace | Approval (G) | Count drafts |
 | 7 | `finance` | Customer invoices, supplier invoices, payments (prepare and authorize), bank accounts, **bank reconciliation** (S, see §6), expense claims (self and review), budgets, financial reports viewer, fixed assets | Approval (G) | — |
 | 7 | `payroll` | Payroll runs (L, D), **run review** (S), my payslips with screenshot protection, compensation (restricted), loans and advances, payroll rules admin | Approval (G) | **Never** (restricted data) |
 | 8 | `maintenance` | Tickets (L, D, F), **work order execution** (S: checklist, parts, hours, photos), **signature capture** (S), service report, installed equipment, service contracts and SLAs, preventive plans | Approval, documents | Work orders, checklists, photos, signatures |
