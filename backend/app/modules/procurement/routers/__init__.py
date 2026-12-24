@@ -7,6 +7,7 @@ from app.modules.procurement.routers import (
     prices,
     quotations,
     requests,
+    rfq_suppliers,
     rfqs,
     suppliers,
 )
@@ -19,5 +20,6 @@ ROUTERS = (
     bank_accounts.router,
     requests.router,
     rfqs.router,
+    rfq_suppliers.router,
     quotations.router,
 )

@@ -10,7 +10,7 @@ import httpx
 import pytest
 from sqlalchemy import select
 
-from app.modules.finance.models import ExchangeRate
+from app.modules.finance.tests.support import Books
 from app.modules.procurement.models import Rfq, Supplier
 from app.modules.procurement.permissions import QUOTATIONS_COMPARE
 from app.modules.procurement.tests.support import (
@@ -165,8 +165,9 @@ async def test_compares_currencies_at_the_days_rate_and_guesses_none(
     assert unknown["currencies_without_rate"] == ["USD"]
     assert [each["compared_total"] for each in unknown["quotations"]] == ["220.0000", None]
     assert not any(each["is_lowest"] for each in unknown["quotations"])
-    rate = {"currency_code": "USD", "rate": Decimal(50), "rate_date": datetime.now(UTC).date()}
-    await office.add(ExchangeRate(**office.ids(), **rate))
+    staff = office.staff
+    books = Books(office.session, staff.records, office.grants, staff.factories)
+    await books.rate("USD", "50", datetime.now(UTC).date())
     known = made(await api.get(url))
     assert (known["currency_code"], known["currencies_without_rate"]) == ("EGP", [])
     assert [each["compared_total"] for each in known["quotations"]] == ["220.0000", "150.0000"]

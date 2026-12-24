@@ -21,17 +21,14 @@ from app.modules.procurement.schemas.quotations import QuotationComparison
 from app.modules.procurement.schemas.rfqs import (
     RfqCancel,
     RfqCreate,
-    RfqDecline,
     RfqListItem,
     RfqRead,
     RfqSelect,
     RfqSend,
-    RfqSupplierWrite,
     RfqUpdate,
 )
 from app.modules.procurement.services.quotation_views import comparison_read
 from app.modules.procurement.services.rfq_desk import RfqDesk, for_the_organization
-from app.modules.procurement.services.rfq_suppliers import RfqSuppliers
 from app.modules.procurement.services.rfq_views import rfq_items, rfq_read
 from app.modules.procurement.services.rfqs import Rfqs
 from app.modules.procurement.services.selection import select_quotation
@@ -43,7 +40,6 @@ from app.shared.services.records import found
 router = APIRouter(prefix="/rfqs", tags=TAGS)
 list_query = ListQueryDependency(RFQ_SPEC)
 ITEM = "/{rfq_id}"
-SUPPLIER = f"{ITEM}/suppliers/{{asked_id}}"
 
 _CanSelect = Annotated[AccessContext, Depends(require_permission(permissions.QUOTATIONS_COMPARE))]
 
@@ -105,40 +101,6 @@ async def update_rfq(rfq_id: uuid.UUID, payload: RfqUpdate, desk: ManageRfqs) ->
 async def delete_rfq(rfq_id: uuid.UUID, desk: ManageRfqs) -> None:
     """A draft."""
     await Rfqs(desk).delete(rfq_id)
-
-
-@router.post(
-    f"{ITEM}/suppliers",
-    name="procurement_add_rfq_supplier",
-    status_code=status.HTTP_201_CREATED,
-    responses=CONFLICT_RESPONSES,
-)
-async def add_supplier(rfq_id: uuid.UUID, payload: RfqSupplierWrite, desk: ManageRfqs) -> RfqRead:
-    """Also once it is sent, until a quotation is selected."""
-    return await rfq_read(desk, await RfqSuppliers(desk).add(rfq_id, payload))
-
-
-@router.delete(
-    SUPPLIER,
-    name="procurement_remove_rfq_supplier",
-    status_code=status.HTTP_204_NO_CONTENT,
-    responses=CONFLICT_RESPONSES,
-)
-async def remove_supplier(rfq_id: uuid.UUID, asked_id: uuid.UUID, desk: ManageRfqs) -> None:
-    """From a draft. One that was asked stays."""
-    await RfqSuppliers(desk).remove(rfq_id, asked_id)
-
-
-@router.post(
-    f"{SUPPLIER}/actions/decline",
-    name="procurement_decline_rfq_supplier",
-    responses=CONFLICT_RESPONSES,
-)
-async def decline(
-    rfq_id: uuid.UUID, asked_id: uuid.UUID, payload: RfqDecline, desk: ManageRfqs
-) -> RfqRead:
-    """The supplier won't quote. A quotation written down after all undoes it."""
-    return await rfq_read(desk, await RfqSuppliers(desk).decline(rfq_id, asked_id, payload))
 
 
 @router.post(f"{ITEM}/actions/send", name="procurement_send_rfq", responses=CONFLICT_RESPONSES)
