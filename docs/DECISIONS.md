@@ -3106,6 +3106,40 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the screens (P6-12), an import from a file (P6-14), the seed's suppliers (proposed with P6-12), and a notice to those who can approve an account.
 
+### D-167 · 2026-12-24 · Accepted — Purchase requests, their budget check, and their approval (P6-07)
+
+**Context.** Workflow B starts with somebody asking for something to be purchased (B1 to B3). Projects come with Phase 5, so what a request is for, and whose budget it uses, can't be built into `procurement`.
+
+**What a request is for**
+
+- Exactly one of three: a department, a warehouse, or a record of another module. It never changes: one for something else is another request.
+- **A source is registered,** as for stock (D-163): `registry.purchase_sources` takes a record type, who may ask for it, and its budget provider. The two registries share their code (`record_sources.py`). Projects register theirs with P6-15.
+- Whoever may ask at all may ask for the department they work in, and beyond it for what their grant reaches.
+
+**What it asks for**
+
+- Up to 100 lines. Each names a product of the catalogue, or describes something and names its unit, as for a service or a one-off part.
+- A line may say what one is expected to cost, before tax. **A supplier's price is never filled in,** since those are confidential and the requester may not see them.
+- The expected total is kept only when every line has a price: a part of it would pass for the whole.
+
+**Who sees it**
+
+- A narrow grant reaches a request through whoever asked for it, its department, or its warehouse. Its approvers read it while they decide, without a grant.
+
+**The budget (B2)**
+
+- It is asked when the request is sent, in the same transaction, and the answer is kept: `within_budget`, `over_budget`, or `not_checked`. The last is said when there is no budget, no total, or no way to compare them. Nothing is guessed.
+- Being over budget doesn't refuse a request: it is a fact that the workflow can add a step for.
+
+**The approval (B3)**
+
+- Through the engine, with a request type that the organization sets up. **Thresholds are conditions of its steps, and none come with the system:** the owner sets them. A step may test the expected total with its currency, the budget's answer, what the request is for, the department, and the warehouse.
+- **An unknown total passes every step that an amount decides** (D-089).
+- Neither whoever sends it nor whoever asked for it approves it (SoD-01).
+- An approved request that isn't needed any more is cancelled, with a reason. Orders (P6-09) will say which approved requests can't be cancelled any more.
+
+**Not in this item:** the screens (P6-12), projects as a source (P6-15), and a notice to the buyers that a request was approved. The requester hears it from the engine, and buyers see it in the list of approved ones.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

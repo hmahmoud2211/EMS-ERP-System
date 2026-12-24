@@ -66,8 +66,8 @@ flowchart LR
 | # | Step | Module | Who | State change | Tx / Idem | Posting / Event |
 |---|---|---|---|---|---|---|
 | B1 | Project raises a material request | projects → procurement | `procurement.requests.create` (scope `proj`) | Purchase request `draft` with `source_type = project` | Tx | — |
-| B2 | Budget verification | procurement → projects (`budget_provider`) | System | The request is flagged `within_budget` or `over_budget`. Over budget routes to an extra approval step. | Read inside Tx | — |
-| B3 | Approve the requisition | approvals | Resolver: project manager, then the procurement manager above a threshold | `approved` | Tx | Event `procurement.request_approved` |
+| B2 | Budget verification | procurement → projects (`budget_provider`) | System | The request is flagged `within_budget`, `over_budget`, or `not_checked` when it is sent. Over budget routes to an extra approval step, if the workflow has one (as built, D-167). | Read inside Tx | — |
+| B3 | Approve the requisition | approvals | Resolver: project manager, then the procurement manager above a threshold | `approved` | Tx | The engine's event of an approved instance, with the request's type (as built, D-167) |
 | B4 | RFQ to suppliers; collect quotations | procurement | `procurement.rfqs.manage` | RFQ `sent → closed` | Tx | Suppliers are notified (portal and email in Phase 9) |
 | B5 | Compare and select | procurement | `procurement.quotations.compare` | Comparison `approved` | Tx | Audit `procurement.supplier_selected` |
 | B6 | Create the purchase order and approve it | procurement → approvals | `procurement.orders.create`, then the approver (**SoD-05**) | Purchase order `draft → approved → sent` | Tx | Project **commitment** recorded. This is *not* a GL posting (ACCOUNTING_RULES §6). |

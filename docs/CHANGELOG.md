@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: purchase requests
+
+The seventh item of Phase 6 (P6-07, D-167), in the API. The `procurement` module is off by default until Phase 6 is signed off, and its screens come with P6-12.
+
+- **Purchase requests** for a department, a warehouse, or a record of another module, such as a project once Phase 5 registers it. Lines name products of the catalogue, or describe what isn't in it.
+- **The budget** of the record is asked when a request is sent.
+- **Approval** through the organization's own workflow, whose steps may depend on the expected total, the budget, and what the request is for. No thresholds come with the system.
+- **New permission:** `procurement.requests.create`.
+- **After pulling:** `uv run alembic upgrade head`.
+
 ## 2026-12-24: suppliers
 
 The sixth item of Phase 6 (P6-06, D-166), in the API. The `procurement` module is off by default until Phase 6 is signed off, and its screens come with P6-12.

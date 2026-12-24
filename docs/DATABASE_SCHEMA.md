@@ -2078,6 +2078,13 @@ erDiagram
 | `supplier_prices` | `supplier_id`, `product_id`, `supplier_part_number`, `unit_price numeric(19,4)`, `currency_code`, `min_quantity numeric(18,4)`, `lead_time_days`, `valid_from`, `valid_until`, `version` | Two prices for the same supplier, product, currency, and quantity never overlap in time (`ex_supplier_prices_no_overlap`); nothing below zero |
 | `supplier_bank_accounts` | `supplier_id`, `replaces_id`, the bank details with `number_sealed` and `number_ending`, `status` (`pending`, `approved`, `rejected`, `cancelled`, `closed`), `requested_by_id`, `decided_by_id`, `decided_at`, `decision_note`, `version` | **The decider isn't the requester** (SoD-09). **The details and the decision never change,** by trigger (`supplier_bank_accounts_keep_details`). One request at a time to replace an account |
 
+**Purchase requests as built (P6-07, D-167; migration `9c8ce0297c83`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `purchase_requests` | `number`, `title`, `reason`, `requested_by_id`, `department_id`, `warehouse_id`, `source_type`, `source_id`, `needed_by`, `currency_code`, `estimated_total numeric(19,4)`, `status` (`draft`, `in_review`, `returned`, `rejected`, `approved`, `cancelled`), `submitted_at`, `budget_check` (`within_budget`, `over_budget`, `not_checked`), `approved_at`, `cancelled_at`, `cancel_reason`, `search_text`, `version` | Number unique in the organization; for exactly one of a department, a warehouse, or a source; sent with a budget check exactly when it is no draft; approved and cancelled with their times, and cancelled with a reason |
+| `purchase_request_lines` | `purchase_request_id`, `position`, `product_id`, `description`, `unit_id`, `quantity numeric(18,4)`, `estimated_unit_price numeric(19,4)`, `note` | A product or a description, never both; a quantity above zero; each position once. Deleted with the request |
+
 ## 20. Inventory (Phase 6)
 
 ```mermaid
