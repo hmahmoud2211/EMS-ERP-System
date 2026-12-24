@@ -1,7 +1,14 @@
 import { orNull } from '@/validation/fields';
 
 import type { CategoryRead, ManufacturerRead, UnitRead } from '../api/catalogueApi';
-import type { CategoryValues, ManufacturerValues, UnitValues } from '../schemas/setUpSchemas';
+import type { BinRead, WarehouseRead } from '../api/stockApi';
+import type {
+  BinValues,
+  CategoryValues,
+  ManufacturerValues,
+  UnitValues,
+  WarehouseValues,
+} from '../schemas/setUpSchemas';
 
 interface Named {
   code: string;
@@ -54,3 +61,27 @@ export const toUnitBody = (values: UnitValues) => ({
   decimal_places: Number(values.decimal_places),
 });
 export type UnitBody = ReturnType<typeof toUnitBody>;
+
+export const EMPTY_WAREHOUSE: WarehouseValues = { ...NOTHING, branch_id: null, address: '' };
+export const toWarehouseValues = (warehouse: WarehouseRead): WarehouseValues => ({
+  ...namesOf(warehouse),
+  branch_id: warehouse.branch.id,
+  address: warehouse.address ?? '',
+});
+/** A warehouse stays in its branch: its stock and its history are that branch's. */
+export const toWarehouseBody = (values: WarehouseValues) => ({
+  changes: { ...sentNames(values), address: orNull(values.address) },
+  branch_id: values.branch_id ?? '',
+});
+export type WarehouseBody = ReturnType<typeof toWarehouseBody>;
+
+export const EMPTY_BIN: BinValues = { ...NOTHING, holds_damaged: false };
+export const toBinValues = (bin: BinRead): BinValues => ({
+  ...namesOf(bin),
+  holds_damaged: bin.holds_damaged,
+});
+export const toBinBody = (values: BinValues) => ({
+  names: sentNames(values),
+  holds_damaged: values.holds_damaged,
+});
+export type BinBody = ReturnType<typeof toBinBody>;

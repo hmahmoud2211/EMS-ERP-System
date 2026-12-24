@@ -50,6 +50,7 @@ export const LIFECYCLE = {
   active: { tone: 'success', icon: 'play-circle-outline' },
   completed: { tone: 'success', icon: 'check-all' },
   terminated: { tone: 'danger', icon: 'cancel' },
+  consumed: { tone: 'success', icon: 'check-all' },
   released: { tone: 'neutral', icon: 'archive-outline' },
 } as const satisfies Record<string, LifecycleLook>;
 

@@ -1,9 +1,10 @@
 {
   "searchSetUp": "Search by name or code",
   "hub": {
-    "intro": "What your organization buys, keeps, and installs.",
+    "intro": "What is in stock, and what your organization buys, keeps, and installs.",
     "catalogue": "Catalogue",
-    "setUp": "Set up"
+    "setUp": "Set up",
+    "stock": "Stock"
   },
   "products": {
     "title": "Products",
@@ -110,5 +111,282 @@
     "countedLocked": "This can't change. For another precision, add another unit.",
     "whole": "Whole ones only",
     "decimals": "Decimal places: {{number}}"
+  },
+  "stock": {
+    "title": "On hand",
+    "search": "Search by product or part number",
+    "empty": "Nothing in stock",
+    "byProduct": "Product number",
+    "byBin": "Bin",
+    "byWarehouse": "By warehouse",
+    "history": "Its history",
+    "reservedOf": "Reserved: {{quantity}}",
+    "serial": "Serial {{number}}",
+    "lot": "Lot {{number}}",
+    "fields": {
+      "quantity": "On hand",
+      "reserved": "Reserved",
+      "damaged": "Damaged",
+      "available": "Free to use",
+      "averageCost": "Average cost"
+    }
+  },
+  "warehouses": {
+    "title": "Warehouses",
+    "one": "Warehouse",
+    "all": "All warehouses",
+    "new": "New warehouse",
+    "edit": "Edit warehouse",
+    "empty": "No warehouses yet",
+    "branch": "Branch",
+    "branchHelper": "Its people see the stock. This can't change later.",
+    "address": "Address"
+  },
+  "bins": {
+    "title": "Bins",
+    "one": "Bin",
+    "all": "All bins",
+    "new": "New bin",
+    "edit": "Edit bin",
+    "empty": "No bins yet",
+    "damaged": "Damaged stock",
+    "holdsDamaged": "For damaged stock",
+    "holdsDamagedHelper": "What is in it can't be issued or reserved. This can't change later."
+  },
+  "moves": {
+    "title": "Stock ledger",
+    "empty": "Nothing has moved yet",
+    "between": "{{from}} to {{to}}",
+    "into": "To {{place}}",
+    "outOf": "From {{place}}",
+    "cost": "{{cost}} each, {{value}} in all",
+    "kinds": {
+      "receipt": "Receipt",
+      "issue": "Issue",
+      "transfer": "Transfer",
+      "return": "Return",
+      "adjustment": "Adjustment"
+    }
+  },
+  "operations": {
+    "title": "Stock operations",
+    "one": "Stock operation",
+    "search": "Search by number or note",
+    "empty": "No operations yet",
+    "create": "New operation",
+    "kindsOf": {
+      "receipt": "Receipts",
+      "issue": "Issues",
+      "transfer": "Transfers",
+      "return": "Returns",
+      "adjustment": "Adjustments"
+    },
+    "new": {
+      "receipt": "Receive stock",
+      "issue": "Issue stock",
+      "transfer": "Transfer stock"
+    },
+    "save": {
+      "receipt": "Receive",
+      "issue": "Issue",
+      "transfer": "Transfer"
+    },
+    "done": {
+      "receipt": "Stock received",
+      "issue": "Stock issued",
+      "transfer": "Stock transferred"
+    },
+    "from": "From warehouse",
+    "to": "To warehouse",
+    "toHelper": "The same one, to move something to another of its bins.",
+    "note": "Note",
+    "noteHelpers": {
+      "receipt": "Such as the supplier and the number of the delivery note.",
+      "issue": "Such as the job it is for, and who takes it.",
+      "transfer": "Such as who drives it over."
+    },
+    "number": "Number",
+    "when": "Recorded",
+    "by": "By"
+  },
+  "lines": {
+    "title": "Lines",
+    "add": "Add a line",
+    "remove": "Remove this line",
+    "none": "Add at least one line.",
+    "noProduct": "No product yet",
+    "incomplete": "Incomplete",
+    "openHint": "Opens it to change it",
+    "what": "What to take",
+    "onlyOf": "Only what there is of {{product}}.",
+    "everything": "Show everything in stock",
+    "toBin": "To bin",
+    "quantity": "Quantity ({{unit}})",
+    "free": "Free to take: {{quantity}}",
+    "onlyFree": "Only {{quantity}} can be taken.",
+    "lot": "Lot number",
+    "expires": "Expires on",
+    "serial": "Serial number",
+    "serials": "Serial numbers",
+    "serialsHelper": "One on each line. Their number is the quantity.",
+    "scanSerial": "Scan a serial number",
+    "cost": "Cost of one",
+    "costHelper": "In your organization's own currency. Left empty, it comes in at its average cost.",
+    "costProblem": "Enter an amount, such as 125.50, with four decimals at most.",
+    "wholeProblem": "Enter a whole number above zero.",
+    "quantityProblem": "Enter a number above zero, with at most this many decimals: {{decimals}}.",
+    "manySerials": "Enter at most this many numbers: {{max}}.",
+    "sameSerial": "The same serial number is there twice.",
+    "labelProblem": "Use letters, digits, and signs of the Latin keyboard only, 100 at most."
+  },
+  "returns": {
+    "new": "Take back",
+    "save": "Take back",
+    "done": "Taken back into stock",
+    "what": "What comes back",
+    "where": "Where it goes",
+    "left": "Still out: {{quantity}}",
+    "all": "All of it",
+    "allOf": "All of it: {{product}}",
+    "nothing": "Enter how much of something comes back.",
+    "binHelper": "What comes back damaged goes to a bin for damaged stock, on a return of its own.",
+    "returned": "Back: {{quantity}}"
+  },
+  "serials": {
+    "title": "Serial numbers",
+    "one": "Serial number",
+    "search": "Search by serial number",
+    "empty": "No serial numbers yet",
+    "place": "Where it is",
+    "trace": "Where it has been",
+    "openOperation": "Opens the operation",
+    "status": {
+      "in_stock": "In stock",
+      "issued": "Issued",
+      "scrapped": "Written off"
+    }
+  },
+  "reservations": {
+    "title": "Reservations",
+    "one": "Reservation",
+    "new": "Reserve stock",
+    "save": "Reserve",
+    "done": "Stock reserved",
+    "search": "Search by what it is for",
+    "empty": "Nothing is reserved",
+    "forHelper": "Such as the job and its date. Nobody else can take it until it is released.",
+    "issue": "Issue it",
+    "release": "Release it",
+    "releaseTitle": "Release this reservation?",
+    "releaseMessage": "What is left of it can be used for something else.",
+    "released": "Reservation released",
+    "fields": {
+      "for": "What it is for",
+      "quantity": "Reserved",
+      "issued": "Issued of it",
+      "place": "Where it is",
+      "label": "Which one",
+      "by": "Reserved by",
+      "when": "Reserved on"
+    }
+  },
+  "adjustments": {
+    "title": "Adjustments",
+    "one": "Adjustment",
+    "new": "Ask for an adjustment",
+    "save": "Ask for approval",
+    "empty": "No adjustments yet",
+    "reason": "What happened",
+    "noteHelper": "Whoever approves it reads this.",
+    "reasons": {
+      "count": "From a count",
+      "damage": "Damaged",
+      "loss": "Lost",
+      "found": "Found",
+      "correction": "Correction"
+    },
+    "asked": {
+      "damage": "It is damaged and written off",
+      "loss": "It is lost",
+      "found": "It was found",
+      "fewer": "Correction: there is less than recorded",
+      "more": "Correction: there is more than recorded"
+    },
+    "askedBy": "Asked for by",
+    "decidedBy": "Decided by",
+    "decidedAt": "Decided on",
+    "decision": "Reason given",
+    "costEach": "{{cost}} each",
+    "moved": "What it moved",
+    "waitsTitle": "Waiting for somebody else",
+    "waitsMessage": "You asked for this yourself, so somebody else has to decide. The stock stays as it is until then.",
+    "actions": {
+      "approve": "Approve",
+      "reject": "Reject",
+      "cancel": "Withdraw it"
+    },
+    "approveTitle": "Approve this adjustment?",
+    "approveMessage": "The stock changes at once, and the ledger keeps it. This can't be undone.",
+    "cancelTitle": "Withdraw this adjustment?",
+    "cancelMessage": "Nobody decides on it any more, and the stock stays as it is.",
+    "rejectTitle": "Reject this adjustment?",
+    "rejectMessage": "The stock stays as it is. Whoever asked reads why.",
+    "rejectReason": "Reason",
+    "done": {
+      "asked": "Sent for approval",
+      "approve": "Adjustment approved",
+      "reject": "Adjustment rejected",
+      "cancel": "Adjustment withdrawn"
+    }
+  },
+  "counts": {
+    "title": "Stock counts",
+    "one": "Stock count",
+    "new": "New count",
+    "begin": "Begin",
+    "empty": "No counts here",
+    "emptyMessage": "A count compares what is on the shelves with what the ledger says.",
+    "binsHelper": "Left empty, the whole warehouse is counted.",
+    "offlineTitle": "Counting works without a network",
+    "offlineMessage": "Open the count once while you are connected. What you count is then kept on this device and sent when the connection is back.",
+    "progress": "Counted",
+    "progressOf": "{{counted}} of {{total}}",
+    "search": "Search this count",
+    "scan": "Scan what to count",
+    "notOnIt": "Nothing on this count has {{code}}.",
+    "nothing": "Nothing to count here",
+    "views": {
+      "to_count": "To count",
+      "counted": "Counted",
+      "differs": "Different"
+    },
+    "counted": "Counted: {{quantity}}",
+    "expected": "Ledger: {{quantity}}",
+    "differs": "Different",
+    "notSent": "Not sent yet",
+    "isThere": "Is it there?",
+    "there": "Yes, it is there",
+    "missing": "No, it is missing",
+    "quantityHelper": "Everything of it in this bin. Enter 0 if there is none.",
+    "change": "What you counted",
+    "sent": "Counted",
+    "kept": "Kept on this device, to send later",
+    "clockProblem": "This device's clock seems to be wrong. Set it, then count this again.",
+    "unsentTitle": "Some of it isn't sent yet",
+    "unsentMessage": "It is on this device, under “Changes to send”. The count can be completed once it has arrived.",
+    "add": "Add something found",
+    "addIntro": "For something that is in {{warehouse}} but not on this count.",
+    "complete": "Complete the count",
+    "completeTitle": "Complete this count?",
+    "completeMessage": "Nothing more can be counted. If something differs, somebody else approves the adjustment.",
+    "cancel": "Cancel the count",
+    "cancelTitle": "Cancel this count?",
+    "cancelMessage": "What was counted changes nothing, and the count can't be opened again.",
+    "adjustment": "The adjustment of its differences",
+    "done": {
+      "begin": "Count begun",
+      "complete": "Count completed",
+      "cancel": "Count cancelled"
+    }
   }
 }

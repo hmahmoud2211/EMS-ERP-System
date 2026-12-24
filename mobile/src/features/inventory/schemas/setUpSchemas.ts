@@ -37,3 +37,26 @@ export function createUnitSchema(t: TFunction) {
     .superRefine(requireOneName(t, 'name_en', 'name_ar'));
 }
 export type UnitValues = z.infer<ReturnType<typeof createUnitSchema>>;
+
+/** `WarehouseCreate` and `WarehouseUpdate`; its branch is chosen once. */
+export function createWarehouseSchema(t: TFunction) {
+  return z
+    .object({
+      ...named(t),
+      branch_id: z
+        .string()
+        .nullable()
+        .refine((id) => Boolean(id), t('validation.choose')),
+      address: optionalText(t, 300),
+    })
+    .superRefine(requireOneName(t, 'name_en', 'name_ar'));
+}
+export type WarehouseValues = z.infer<ReturnType<typeof createWarehouseSchema>>;
+
+/** `StorageLocationCreate` and `StorageLocationUpdate`; what it is for is chosen once. */
+export function createBinSchema(t: TFunction) {
+  return z
+    .object({ ...named(t), holds_damaged: z.boolean() })
+    .superRefine(requireOneName(t, 'name_en', 'name_ar'));
+}
+export type BinValues = z.infer<ReturnType<typeof createBinSchema>>;

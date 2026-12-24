@@ -220,6 +220,33 @@ export const ROUTES = {
   units: '/inventory/units',
   newUnit: '/inventory/units/new',
   unit: '/inventory/units/[unitId]',
+  // What is in stock (SCREEN_INVENTORY §4). The movements may be those of one product or of one
+  // serial number (`productId`, `serialId`), and the serial numbers those of one product. `kind`
+  // says what a new operation does; an issue may be of what was reserved (`reservationId`).
+  stock: '/inventory/stock',
+  stockMoves: '/inventory/moves',
+  stockOperations: '/inventory/operations',
+  newStockOperation: '/inventory/operations/new',
+  stockOperation: '/inventory/operations/[operationId]',
+  returnStock: '/inventory/operations/[operationId]/return',
+  serialNumbers: '/inventory/serials',
+  serialNumber: '/inventory/serials/[serialId]',
+  stockReservations: '/inventory/reservations',
+  newStockReservation: '/inventory/reservations/new',
+  stockReservation: '/inventory/reservations/[reservationId]',
+  stockAdjustments: '/inventory/adjustments',
+  newStockAdjustment: '/inventory/adjustments/new',
+  stockAdjustment: '/inventory/adjustments/[adjustmentId]',
+  stockCounts: '/inventory/counts',
+  newStockCount: '/inventory/counts/new',
+  stockCount: '/inventory/counts/[countId]',
+  addToStockCount: '/inventory/counts/[countId]/add',
+  warehouses: '/inventory/warehouses',
+  newWarehouse: '/inventory/warehouses/new',
+  warehouse: '/inventory/warehouses/[warehouseId]',
+  editWarehouse: '/inventory/warehouses/[warehouseId]/edit',
+  newBin: '/inventory/warehouses/[warehouseId]/bins/new',
+  bin: '/inventory/warehouses/[warehouseId]/bins/[binId]',
   // Contracts (SCREEN_INVENTORY §4): from Work, from notifications, from a search, and from an
   // accepted quotation or a won tender, whose id a new one is made from (`quotationId`,
   // `tenderId`). `step` says whether one is signed, completed, or terminated.

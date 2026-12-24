@@ -635,6 +635,7 @@
     "active": "ساري",
     "completed": "مكتمل",
     "terminated": "مفسوخ",
+    "consumed": "صُرف",
     "released": "مُفرج عنه"
   },
   "files": {

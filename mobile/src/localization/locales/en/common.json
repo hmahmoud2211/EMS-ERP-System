@@ -635,6 +635,7 @@
     "active": "Active",
     "completed": "Completed",
     "terminated": "Terminated",
+    "consumed": "Issued",
     "released": "Released"
   },
   "files": {
