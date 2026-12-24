@@ -12,10 +12,11 @@ from app.modules.inventory.repositories.reorder import available_for
 from app.modules.inventory.schemas.adjustments import NegativeStockExceptionRead
 from app.modules.inventory.schemas.moves import LotSummary
 from app.modules.inventory.schemas.reorder import ReorderRuleRead
-from app.modules.inventory.schemas.reservations import StockReservationRead, StockSourceRead
+from app.modules.inventory.schemas.reservations import StockReservationRead
 from app.modules.inventory.services.places import StockNames
 from app.modules.inventory.services.requests import people_of, request_fields
 from app.modules.users.interface import user_summaries
+from app.shared.schemas.sources import SourceRead
 
 
 async def reservation_reads(
@@ -35,7 +36,7 @@ async def reservation_reads(
             quantity=each.quantity,
             issued_quantity=each.issued_quantity,
             status=ReservationStatus(each.status),
-            source=StockSourceRead(type=each.source_type, id=each.source_id)
+            source=SourceRead(type=each.source_type, id=each.source_id)
             if each.source_type and each.source_id
             else None,
             note=each.note,

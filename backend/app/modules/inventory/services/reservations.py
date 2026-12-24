@@ -11,7 +11,7 @@ from app.core.permissions import AccessContext
 from app.modules.inventory.enums import ReservationStatus, SerialStatus
 from app.modules.inventory.models import StockReservation, StorageLocation
 from app.modules.inventory.repositories.reach import StockReach
-from app.modules.inventory.schemas.reservations import StockReservationCreate, StockSourceRef
+from app.modules.inventory.schemas.reservations import StockReservationCreate
 from app.modules.inventory.services.ledger import StockLedger
 from app.modules.inventory.services.one_place import read_place
 from app.modules.inventory.services.reserved import held_by
@@ -114,15 +114,9 @@ class ReservationService:
                 detail = field_detail("note", FieldErrorCode.REQUIRED)
                 raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
             return
-        if not await self._uses(payload.source, registry, configuration):
+        named = payload.source
+        if not await registry.stock_sources.allows(
+            self.session, self.access, configuration, named.type, named.id
+        ):
             detail = field_detail("source", FieldErrorCode.INVALID_REFERENCE)
             raise AppError(ErrorCode.VALIDATION_ERROR, details=[detail])
-
-    async def _uses(
-        self, named: StockSourceRef, registry: ModuleRegistry, configuration: Configuration
-    ) -> bool:
-        """A module that is off has no records to keep stock for."""
-        source = registry.stock_sources.sources.get(named.type)
-        if source is None or not configuration.module_enabled(source.module_id):
-            return False
-        return await source.uses(self.session, self.access, named.id)

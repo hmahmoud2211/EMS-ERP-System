@@ -10,7 +10,7 @@ from app.core.permissions import Caller as AnyCaller
 from app.modules.inventory.tests.floor import Floor, done, made
 from app.modules.inventory.tests.support import MODULES, RESERVATIONS, switched_on
 from app.shared.registries import ModuleRegistry
-from app.shared.services.stock_sources import StockSource
+from app.shared.services.record_sources import StockSource
 from tests.support.access import GrantTable
 from tests.support.api import error_code, field_errors
 from tests.support.http import module_client

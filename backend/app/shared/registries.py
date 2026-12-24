@@ -25,8 +25,8 @@ from app.shared.services.notification_types import (
 from app.shared.services.numbering import NumberingRegistry
 from app.shared.services.outbox import EventRegistry
 from app.shared.services.postings import PostingRegistry
+from app.shared.services.record_sources import PurchaseSource, SourceRegistry, StockSource
 from app.shared.services.search import SearchRegistry
-from app.shared.services.stock_sources import SourceRegistry
 
 if TYPE_CHECKING:
     from app.core.permissions import PermissionDefinition, PermissionResolver
@@ -92,7 +92,9 @@ class ModuleRegistry:
     # The record types that library documents can be linked to (D-125).
     document_links: LinkRegistry = field(default_factory=LinkRegistry)
     # The record types that stock can be kept for (D-163).
-    stock_sources: SourceRegistry = field(default_factory=SourceRegistry)
+    stock_sources: SourceRegistry[StockSource] = field(default_factory=SourceRegistry)
+    # The record types that something can be purchased for, with their budgets (D-167).
+    purchase_sources: SourceRegistry[PurchaseSource] = field(default_factory=SourceRegistry)
     # What modules give a new organization, such as a sales pipeline to start from (D-122).
     organization_setups: list[OrganizationSetup] = field(default_factory=list)
 

@@ -2,9 +2,8 @@
 
 import uuid
 from datetime import datetime
-from typing import Annotated
 
-from pydantic import Field, StringConstraints
+from pydantic import Field
 
 from app.modules.inventory.enums import ReservationStatus
 from app.modules.inventory.schemas.moves import (
@@ -17,15 +16,7 @@ from app.modules.inventory.schemas.operations import LabelNumber, OperationNote,
 from app.modules.users.interface import UserSummary
 from app.shared.schemas.base import RequestSchema, ResponseSchema
 from app.shared.schemas.money import PlainDecimal
-
-type RecordType = Annotated[
-    str, StringConstraints(pattern=r"^[a-z][a-z0-9_]*\.[a-z][a-z0-9_]*$", max_length=100)
-]
-
-
-class StockSourceRef(RequestSchema):
-    type: RecordType = Field(description="Such as `projects.project`")
-    id: uuid.UUID
+from app.shared.schemas.sources import SourceRead, SourceRef
 
 
 class StockReservationCreate(RequestSchema):
@@ -40,13 +31,8 @@ class StockReservationCreate(RequestSchema):
     serial_number: LabelNumber | None = Field(
         default=None, description="Of a product tracked by serial number, and only then"
     )
-    source: StockSourceRef | None = None
+    source: SourceRef | None = None
     note: OperationNote | None = None
-
-
-class StockSourceRead(ResponseSchema):
-    type: str
-    id: uuid.UUID
 
 
 class StockReservationRead(ResponseSchema):
@@ -58,7 +44,7 @@ class StockReservationRead(ResponseSchema):
     quantity: PlainDecimal
     issued_quantity: PlainDecimal = Field(description="How much of it was issued to what it is for")
     status: ReservationStatus
-    source: StockSourceRead | None
+    source: SourceRead | None
     note: str | None
     created_by: UserSummary | None
     version: int
