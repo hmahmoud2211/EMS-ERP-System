@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: the first procurement screens
+
+The twelfth item of Phase 6 (P6-12, D-172). The `procurement` module is off by default until Phase 6 is signed off.
+
+- **Suppliers** in the app: their people, terms, categories, prices, evaluations, documents, and bank accounts, with approving and refusing.
+- **Purchase requests:** products of the catalogue or things described, sent for approval, and followed to the quotations that were asked for them.
+- **Requests for quotation:** made from an approved request, with the suppliers asked, what each answered, and the quotations written down.
+- **The comparison:** every quotation in the organization's currency, line by line. One is selected with why.
+- **Units of measure** are read by every member, so that whoever may ask for a purchase without seeing the catalogue can say how much.
+- **Shared:** a form's lines, contacts, bank details, and numbers that are kept back are shared parts now, used by the CRM, employees, and inventory too.
+
 ## 2026-12-24: suppliers' invoices
 
 The eleventh item of Phase 6 (P6-11, D-171), in the API. Their screens come with P6-13.

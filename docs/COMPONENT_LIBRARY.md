@@ -425,6 +425,14 @@ On a screen that starts with it, pass `named` to `ScreenContainer`: the header s
 
 **Purpose:** a set-up record's status on its detail screen: a `DetailRow` with "Active" or "Inactive" (P2-10).
 
+### ReachList, ContactSheet, and ContactsGroup
+
+**Purpose:** reaching a customer, a supplier, a lead, or somebody there (P6-12; the CRM's before).
+
+- **`ReachList`** (`who`, `title`): the numbers and addresses; a tap calls or writes. Without any, nothing shows.
+- **`ContactSheet`** (`contact`, `onClose`, `onEdit`): what to do with somebody. `null` keeps it closed.
+- **`ContactsGroup`** (`query`, `onAdd`, `onEdit`): the people of a record, each opening the sheet. Without `onAdd` and `onEdit` they can only be reached.
+
 ### ActionList
 
 **Purpose:** a record's actions as a group of rows under its details, such as Suspend or Deactivate. Each action opens its own confirmation; an empty list draws nothing, so a screen passes only the actions the user may take.
@@ -460,6 +468,7 @@ Every other `TextInput` prop passes through, `onFocus` and `onBlur` included.
 | `label` | `string` | Translated. Required fields show `*` and are read out as "Label, required" (`forms.requiredLabel`); the visible label is hidden from screen readers so it isn't heard twice |
 | `required` | `boolean` | |
 | `helper` | `string` | Shown when there is no error |
+| `accessibilityLabel` | `string` | Read out instead of the label, where several fields share one, such as the price of each line (P6-12) |
 
 Every `AppTextInput` prop passes through, except `value`, `onChangeText`, `onBlur`, and `invalid`. With `secureTextEntry` it is a `SecretTextInput`: a button at its end shows what was typed, until it is pressed again.
 
@@ -594,6 +603,21 @@ Name the form's fields as the API names them (`new_password`), so its field erro
 |---|---|---|
 | `title` | `string` | Translated; optional |
 | `children` | `ReactNode` | |
+
+### FormLines and FormLineRow
+
+**Purpose:** the `lines` of a form, such as a stock operation's or a purchase request's (P6-12, D-172). One line is open at a time to be written; the others are rows that say what they hold, or that they are incomplete. `useFormLines` (`@/hooks/useFormLines`) keeps which is open, and adds and removes lines.
+
+| Prop | Type | Notes |
+|---|---|---|
+| `lines` | `FormLinesState<Line>` | From `useFormLines(control, { emptyLine, max, isStarted })` |
+| `renderFields` | `(row: FormLine<Line>) => ReactNode` | The fields of the open line; `row.index` names them |
+| `describe` | `(line: Line) => FormLineText` | `title`, `quantity`, and `details` of a closed line, formatted |
+| `title` | `string` | "Lines" by default |
+
+### ContactFields and BankDetailsFields
+
+**Purpose:** the fields of somebody to talk to at a customer or a supplier, and of an employee's or a supplier's bank account (P6-12). Their schemas are `createContactSchema` (`@/validation/contacts`) and `createBankDetailsSchema` (`@/validation/bankDetails`). Both take `control` and `editing`: a contact kept already can be marked as left, and a bank account's number never changes.
 
 ### FormErrorMessage
 
@@ -857,6 +881,10 @@ With `scroll`, it also brings a part of the screen into view when one asks throu
 | `visible`, `onClose`, `title`, `message` | | As `BottomSheet`, with an optional message |
 | `choices` | `readonly SheetChoice[]` | `{ key, title, subtitle?, icon?, selected? }` |
 | `onChoose` | `(key) => void` | |
+
+### RevealSheet
+
+**Purpose:** a number that is kept back, such as a bank account's, in full for as long as the sheet is open (P6-12; employees' before). It takes `title`, `value` (`null` keeps it closed), and `onClose`. `useReveal` (`@/hooks/useReveal`) asks first, fetches the number, and forgets it when the sheet closes; the API records who saw it.
 
 ### ReasonSheet
 

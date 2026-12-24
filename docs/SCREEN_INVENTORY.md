@@ -399,7 +399,31 @@ A branch's grant reaches the branch's own warehouses (D-162). All of these can b
 | Something found that isn't on the count | `/inventory/counts/[countId]/add` | F | `inventory.counts.manage` |
 | Warehouses, one with its bins, and their forms | `/inventory/warehouses`, `/new`, `/[warehouseId]`, `/[warehouseId]/edit`, `/[warehouseId]/bins/new`, `/[warehouseId]/bins/[binId]` | L, D, F | `inventory.warehouses.manage` |
 
-**Phase 6 so far:** 39 new route files.
+### Procurement, first part (`procurement`, P6-12, D-172)
+
+Suppliers are the whole organization's (D-166). Purchase requests are seen as far as a grant reaches, by whoever asked, and by the approvers while they decide. Prices, bank accounts, and the comparison need grants of their own.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| The module's home: what the user may open | `/procurement` | L | `procurement.view` |
+| Suppliers, by approval and category, and searched | `/procurement/suppliers` | L | `procurement.view` |
+| A supplier: how to reach it, its people, its terms, how it did, its documents, and approving, refusing, or archiving it | `/procurement/suppliers/[supplierId]` | D | `procurement.view` |
+| New supplier, an existing one, somebody to talk to there, and how it did | `/procurement/suppliers/new`, `/[supplierId]/edit`, `/[supplierId]/contacts/new`, `/contacts/[contactId]`, `/[supplierId]/evaluations/new` | F | `procurement.suppliers.manage` |
+| Supplier categories, and one of them | `/procurement/categories`, `/new`, `/[categoryId]` | L, F | `procurement.suppliers.manage` |
+| Price list, of all suppliers or one, and a price | `/procurement/prices`, `/new`, `/[priceId]` | L, F | `procurement.prices.view`; changing it also `procurement.suppliers.manage` |
+| Suppliers' bank accounts, those waiting first; one of them, its number shown on request, and deciding on it; a new one | `/procurement/bank-accounts`, `/[accountId]`, `/new` | L, D, F | `procurement.bank_details.manage` |
+| Purchase requests, by where they stand and one's own | `/procurement/requests` | L | `procurement.view` |
+| A purchase request: its lines, its approval, and the requests for quotation made from it | `/procurement/requests/[purchaseRequestId]` | D | `procurement.view`, whoever asked for it, and its approvers while they decide |
+| New purchase request, and an existing one: products of the catalogue, or things described | `/procurement/requests/new`, `/[purchaseRequestId]/edit` | F | `procurement.requests.create` |
+| Requests for quotation, by where they stand | `/procurement/rfqs` | L | `procurement.view` |
+| One of them: its lines, the suppliers asked, and what each answered | `/procurement/rfqs/[rfqId]` | D | `procurement.view` |
+| New one from an approved request, and an existing one; asking one more supplier | `/procurement/rfqs/new`, `/[rfqId]/edit`, `/[rfqId]/ask` | F | `procurement.rfqs.manage` |
+| A supplier's quotation, and writing it down | `/procurement/quotations/[quotationId]`, `/[quotationId]/edit`, `/rfqs/[rfqId]/quotations/new?supplierId=` | D, F | `procurement.prices.view`; writing also `procurement.rfqs.manage` |
+| **The comparison**: every quotation in the organization's currency, line by line, and selecting one with why | `/procurement/rfqs/[rfqId]/compare` | S | `procurement.prices.view`; selecting `procurement.quotations.compare` |
+
+The search opens suppliers, purchase requests, and requests for quotation, and an approval opens its purchase request.
+
+**Phase 6 so far:** 69 new route files.
 
 ### To Come
 
@@ -409,7 +433,7 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 |---|---|---|---|---|
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
 | 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
-| 6 | `procurement` | Purchase requests (L, D, F), RFQs, **supplier quotation comparison** (S), purchase orders, **goods receipt** (S, barcode scan), quality inspection, supplier invoices and match exceptions, suppliers, price lists | Approval (G) | — |
+| 6 | `procurement` | Purchase orders, **goods receipt** (S, barcode scan), quality inspection, supplier invoices and match exceptions | Approval (G) | — |
 | 7 | `finance` | Customer invoices, supplier invoices, payments (prepare and authorize), bank accounts, **bank reconciliation** (S, see §6), expense claims (self and review), budgets, financial reports viewer, fixed assets | Approval (G) | — |
 | 7 | `payroll` | Payroll runs (L, D), **run review** (S), my payslips with screenshot protection, compensation (restricted), loans and advances, payroll rules admin | Approval (G) | **Never** (restricted data) |
 | 8 | `maintenance` | Tickets (L, D, F), **work order execution** (S: checklist, parts, hours, photos), **signature capture** (S), service report, installed equipment, service contracts and SLAs, preventive plans | Approval, documents | Work orders, checklists, photos, signatures |

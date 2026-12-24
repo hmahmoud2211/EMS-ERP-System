@@ -439,7 +439,7 @@ The finance manager posts entries, so by default they don't choose the amount ab
 | auditor | VX·all\* | VX·all\* | VX·all | VX·all | VX·all\* |
 | external_supplier | Portal: RFQs, quotations, purchase orders, delivery confirmations, invoices, approved payment status (§7) | | | | |
 
-**Inventory as built (P6-01, D-161):** the grants are the matrix's for `inventory.view`. The catalogue is the whole organization's, so the warehouse manager holds `inventory.products.manage` for the organization and the rest for their branch. The project roles get theirs with the `project` scope (P6-15).
+**Inventory as built (P6-01, D-161):** the grants are the matrix's for `inventory.view`. The catalogue is the whole organization's, so the warehouse manager holds `inventory.products.manage` for the organization and the rest for their branch. The project roles get theirs with the `project` scope (P6-15). **Units of measure are read by every member (P6-12, D-172):** asking for a purchase needs one, and may be granted without `inventory.view`.
 
 **Stock as built (P6-02, D-162):** a star in the matrix is `inventory.valuation.view`. The warehouse manager holds it, `inventory.warehouses.manage`, and `inventory.moves.create` for their branch, and the warehouse keeper holds `inventory.moves.create` for theirs. The department manager's and the maintenance engineer's grants reach no warehouse: they read the catalogue, and the maintenance engineer's issue requests come with Phase 8.
 

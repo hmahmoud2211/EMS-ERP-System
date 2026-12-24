@@ -223,7 +223,7 @@ Built at the same time as Phase 5, by somebody else (D-160). Its number stays 7a
 | P6-09 | Must | Purchase orders, API: from a selected quotation or an approved request, approved by somebody other than who made them (SoD-05), with shipping, delivery dates, changes, cancellation before any receipt, and what is committed. **Done** (2026-12-24) |
 | P6-10 | Must | Goods receipts, API: partial deliveries, stock moves in the same transaction, quality inspection, and returns to the supplier. **Done** (2026-12-24) |
 | P6-11 | Must | Supplier invoices, API: entered once, matched against the order and the receipts within tolerances, exceptions approved by somebody not involved in the order (SoD-05), and import, customs, and other landed costs. **Done** (2026-12-24) |
-| P6-12 | Must | Procurement screens, first part: suppliers, purchase requests, requests for quotation, and the comparison. |
+| P6-12 | Must | Procurement screens, first part: suppliers, purchase requests, requests for quotation, and the comparison. **Done** (2026-12-24) |
 | P6-13 | Must | Procurement screens, second part: purchase orders, goods receipts with the scanner, inspections, supplier invoices, and match exceptions. With them, the seed's purchases. |
 | P6-14 | Should | Importing products and suppliers from a file (Q-013), a quotation's lines chosen from the catalogue, and the stock and purchasing figures on Home. |
 | P6-15 | Must | **Needs Phase 5.** Projects as a source: material requests, reservations, issues, and returns for a project, the project's budget provider and commitments, and the `project` scope of the project roles. |

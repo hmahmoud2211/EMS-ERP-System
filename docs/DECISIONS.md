@@ -3310,6 +3310,38 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the screens and the seed's invoices (P6-13); posting to the ledger of accounts, payments, and suppliers' credit notes (Phase 7); goods delivered straight to a project (P6-15).
 
+### D-172 · 2026-12-24 · Accepted — The first procurement screens: suppliers, purchase requests, requests for quotation, and the comparison (P6-12)
+
+**Context.** The APIs are P6-06 to P6-08 (D-166 to D-168). The screens follow their rules, and hide what the API would refuse.
+
+**Suppliers**
+
+- The bank accounts open on those that wait for a decision, since nobody is told that one waits (D-166). A number is shown in full only when asked for, for as long as the sheet is open.
+- Prices, the comparison, and suppliers' quotations are left out, not shown empty, for whoever doesn't see prices.
+
+**Purchase requests**
+
+- A line is a product of the catalogue, or something described with its unit. Whoever doesn't see the catalogue, such as the default IT administrator, describes everything, and asks for a department only.
+- **Units of measure can be read by every member.** They were behind `inventory.view`, so that role could be allowed to ask for a purchase and had no way to say how much. A unit's name and decimals say nothing about the stock. Changing them still takes `inventory.products.manage`.
+- What a request is for (a department or a warehouse) is chosen once: the API doesn't change it.
+
+**Requests for quotation**
+
+- A new one starts with everything the purchase request needs, and lines can be left out.
+- Once suppliers have it, only the last day to answer changes, as in the API, and the form shows only that.
+- "Mark as sent" says what it does: the ERP sends nothing to suppliers.
+- What a supplier didn't quote stays empty. It isn't a price of zero.
+
+**The comparison**
+
+- One card for each quotation, not a wide table, which a phone can't show. Complete quotations come first, then the lowest total. One whose currency has no exchange rate has no compared total, and says so.
+- Selecting sends the version that was read, so that a quotation written down meanwhile isn't missed. The reason is required, and the sheet says when it isn't the lowest.
+- An expired quotation or a refused supplier's can't be selected, as in the API.
+
+**Shared parts.** A form's lines, the people to reach, bank details, and revealing a number existed in the CRM, employees, or inventory. They moved to the shared layer now that a second feature needs them (Rule §3).
+
+**Not in this item:** purchase orders, receipts, and invoices, and the seed's suppliers and purchases, which come together (P6-13); taking a quoted price over into the price list; a notice that a bank account waits.
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |
