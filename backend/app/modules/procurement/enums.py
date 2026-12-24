@@ -68,7 +68,7 @@ class SupplierResponse(StrEnum):
 
 
 class PurchaseOrderStatus(StrEnum):
-    """Where a purchase order stands (BUSINESS_WORKFLOWS §9, B6). Receipts come with P6-10."""
+    """Where a purchase order stands (BUSINESS_WORKFLOWS §9, B6 and B7)."""
 
     DRAFT = "draft"
     IN_REVIEW = "in_review"
@@ -77,6 +77,10 @@ class PurchaseOrderStatus(StrEnum):
     APPROVED = "approved"
     # The supplier has it.
     SENT = "sent"
+    PARTIALLY_RECEIVED = "partially_received"
+    RECEIVED = "received"
+    # Nothing more is expected, though not all of it came.
+    CLOSED = "closed"
     CANCELLED = "cancelled"
 
 
@@ -88,6 +92,18 @@ class PriceBasis(StrEnum):
     ABOVE_QUOTATION = "above_quotation"
     # No quotation was selected for it.
     UNQUOTED = "unquoted"
+
+
+class ReturnReason(StrEnum):
+    """Why goods go back to their supplier."""
+
+    # An inspection rejected them. Only an inspection gives it.
+    REJECTED = "rejected"
+    DAMAGED = "damaged"
+    WRONG_ITEM = "wrong_item"
+    NOT_NEEDED = "not_needed"
+    # The receipt was written down wrongly.
+    CORRECTION = "correction"
 
 
 # The engine's outcomes, and what the module does itself.
@@ -133,6 +149,8 @@ ORDER: Final = StateMachine(
         PurchaseOrderStatus.DRAFT,
     ),
     Transition("send", {PurchaseOrderStatus.APPROVED}, PurchaseOrderStatus.SENT),
+    # Receipts and returns move it between the two (`services/received`).
+    Transition("close", {PurchaseOrderStatus.PARTIALLY_RECEIVED}, PurchaseOrderStatus.CLOSED),
     Transition(
         "revise",
         {PurchaseOrderStatus.APPROVED, PurchaseOrderStatus.SENT, PurchaseOrderStatus.REJECTED},
@@ -152,4 +170,11 @@ ORDER: Final = StateMachine(
 ORDER_EDITABLE: Final = frozenset({PurchaseOrderStatus.DRAFT, PurchaseOrderStatus.RETURNED})
 # They order nothing.
 ORDER_DEAD: Final = frozenset({PurchaseOrderStatus.REJECTED, PurchaseOrderStatus.CANCELLED})
-ORDER_APPROVED: Final = frozenset({PurchaseOrderStatus.APPROVED, PurchaseOrderStatus.SENT})
+# The supplier has it, and more may come.
+ORDER_OPEN: Final = frozenset({PurchaseOrderStatus.SENT, PurchaseOrderStatus.PARTIALLY_RECEIVED})
+# Approved as it is. Its contact, its day, and how it is shipped still change.
+ORDER_APPROVED: Final = frozenset({PurchaseOrderStatus.APPROVED, *ORDER_OPEN})
+# What it orders was approved, and isn't being changed.
+ORDER_SETTLED: Final = frozenset(
+    {*ORDER_APPROVED, PurchaseOrderStatus.RECEIVED, PurchaseOrderStatus.CLOSED}
+)

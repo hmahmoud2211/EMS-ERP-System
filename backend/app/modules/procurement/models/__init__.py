@@ -14,6 +14,16 @@ from app.modules.procurement.models.quotations import (
     SupplierQuotationLine,
     SupplierSelection,
 )
+from app.modules.procurement.models.receipts import (
+    GOODS_RECEIPT,
+    PURCHASE_RETURN,
+    GoodsReceipt,
+    GoodsReceiptLine,
+    PurchaseReturn,
+    PurchaseReturnLine,
+    QualityInspection,
+    QualityInspectionLine,
+)
 from app.modules.procurement.models.requests import (
     PURCHASE_REQUEST,
     PurchaseRequest,
@@ -30,16 +40,24 @@ from app.modules.procurement.models.suppliers import (
 )
 
 __all__ = [
+    "GOODS_RECEIPT",
     "PURCHASE_ORDER",
     "PURCHASE_REQUEST",
+    "PURCHASE_RETURN",
     "RFQ",
     "SUPPLIER",
     "SUPPLIER_QUOTATION",
+    "GoodsReceipt",
+    "GoodsReceiptLine",
     "PurchaseOrder",
     "PurchaseOrderLine",
     "PurchaseOrderRevision",
     "PurchaseRequest",
     "PurchaseRequestLine",
+    "PurchaseReturn",
+    "PurchaseReturnLine",
+    "QualityInspection",
+    "QualityInspectionLine",
     "Rfq",
     "RfqLine",
     "RfqSupplier",

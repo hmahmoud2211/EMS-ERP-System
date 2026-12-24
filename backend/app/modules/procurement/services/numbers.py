@@ -6,7 +6,14 @@ from typing import Final
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.procurement.models import PURCHASE_ORDER, PURCHASE_REQUEST, RFQ, SUPPLIER
+from app.modules.procurement.models import (
+    GOODS_RECEIPT,
+    PURCHASE_ORDER,
+    PURCHASE_REQUEST,
+    PURCHASE_RETURN,
+    RFQ,
+    SUPPLIER,
+)
 from app.modules.settings.interface import allocate_number
 from app.shared.services.numbering import DocumentType, NumberFormat, ResetPolicy
 
@@ -18,7 +25,16 @@ RFQ_NUMBERS: Final = DocumentType(RFQ, NumberFormat("RFQ-{YYYY}-", 5, ResetPolic
 ORDER_NUMBERS: Final = DocumentType(
     PURCHASE_ORDER, NumberFormat("PO-{YYYY}-", 5, ResetPolicy.YEARLY)
 )
-DOCUMENT_TYPES: Final = (SUPPLIER_NUMBERS, REQUEST_NUMBERS, RFQ_NUMBERS, ORDER_NUMBERS)
+RECEIPT_NUMBERS: Final = DocumentType(
+    GOODS_RECEIPT, NumberFormat("GRN-{YYYY}-", 5, ResetPolicy.YEARLY)
+)
+RETURN_NUMBERS: Final = DocumentType(
+    PURCHASE_RETURN, NumberFormat("PRT-{YYYY}-", 5, ResetPolicy.YEARLY)
+)
+DOCUMENT_TYPES: Final = (
+    *(SUPPLIER_NUMBERS, REQUEST_NUMBERS, RFQ_NUMBERS, ORDER_NUMBERS),
+    *(RECEIPT_NUMBERS, RETURN_NUMBERS),
+)
 
 
 async def next_supplier_number(session: AsyncSession, organization_id: uuid.UUID) -> str:
@@ -35,6 +51,14 @@ async def next_rfq_number(session: AsyncSession, organization_id: uuid.UUID) -> 
 
 async def next_order_number(session: AsyncSession, organization_id: uuid.UUID) -> str:
     return await _next(session, ORDER_NUMBERS, organization_id)
+
+
+async def next_receipt_number(session: AsyncSession, organization_id: uuid.UUID) -> str:
+    return await _next(session, RECEIPT_NUMBERS, organization_id)
+
+
+async def next_return_number(session: AsyncSession, organization_id: uuid.UUID) -> str:
+    return await _next(session, RETURN_NUMBERS, organization_id)
 
 
 async def _next(session: AsyncSession, numbers: DocumentType, organization_id: uuid.UUID) -> str:

@@ -12,6 +12,7 @@ from app.modules.procurement import permissions
 from app.modules.procurement.services.bank_accounts import SupplierBankAccountService
 from app.modules.procurement.services.desk import SupplierDesk
 from app.modules.procurement.services.order_desk import OrderDesk
+from app.modules.procurement.services.receipt_desk import ReceiptDesk
 from app.modules.procurement.services.request_desk import RequestDesk
 from app.modules.procurement.services.rfq_desk import RfqDesk, for_the_organization
 from app.shared.registries import get_registry
@@ -35,6 +36,8 @@ CanManageBankDetails = Annotated[
 
 CanManageRfqs = Annotated[AccessContext, Depends(require_permission(permissions.RFQS_MANAGE))]
 CanManageOrders = Annotated[AccessContext, Depends(require_permission(permissions.ORDERS_CREATE))]
+CanReceive = Annotated[AccessContext, Depends(require_permission(permissions.RECEIPTS_CREATE))]
+CanInspect = Annotated[AccessContext, Depends(require_permission(permissions.INSPECTIONS_RECORD))]
 
 
 def _view(session: DbSession, access: CanView) -> SupplierDesk:
@@ -80,6 +83,18 @@ def _orders(session: DbSession, access: CanManageOrders, request: Request) -> Or
     return order_desk(session, access, request)
 
 
+def _receipts(session: DbSession, access: CanView, request: Request) -> ReceiptDesk:
+    return ReceiptDesk(order_desk(session, access, request))
+
+
+def _receiving(session: DbSession, access: CanReceive, request: Request) -> ReceiptDesk:
+    return ReceiptDesk(order_desk(session, access, request))
+
+
+def _inspecting(session: DbSession, access: CanInspect, request: Request) -> ReceiptDesk:
+    return ReceiptDesk(order_desk(session, access, request))
+
+
 ViewDesk = Annotated[SupplierDesk, Depends(_view)]
 ManageDesk = Annotated[SupplierDesk, Depends(_manage)]
 ApproveDesk = Annotated[SupplierDesk, Depends(_approve)]
@@ -87,4 +102,7 @@ PriceDesk = Annotated[SupplierDesk, Depends(_prices)]
 Accounts = Annotated[SupplierBankAccountService, Depends(_accounts)]
 ManageRfqs = Annotated[RfqDesk, Depends(_rfqs)]
 ManageOrders = Annotated[OrderDesk, Depends(_orders)]
+ViewReceipts = Annotated[ReceiptDesk, Depends(_receipts)]
+ReceiveGoods = Annotated[ReceiptDesk, Depends(_receiving)]
+InspectGoods = Annotated[ReceiptDesk, Depends(_inspecting)]
 QuotedPrices = Annotated[RfqDesk, Depends(_quoted)]

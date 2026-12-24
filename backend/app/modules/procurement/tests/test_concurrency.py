@@ -1,4 +1,4 @@
-"""Races, with real commits on separate connections (D-166 to D-169).
+"""Races, with real commits on separate connections (D-166 to D-170).
 
 These tests commit for real, so they delete what they create. The audit trail stays: it is
 append-only.
@@ -22,7 +22,10 @@ from app.core.security import Principal
 from app.main import build_registry
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff, approvals_of
+from app.modules.procurement.enums import ReturnReason
 from app.modules.procurement.models import (
+    GoodsReceipt,
+    GoodsReceiptLine,
     PurchaseOrder,
     PurchaseRequest,
     Rfq,
@@ -37,6 +40,12 @@ from app.modules.procurement.schemas.quotations import (
     SupplierQuotationCreate,
     SupplierQuotationLineWrite,
 )
+from app.modules.procurement.schemas.receipts import (
+    GoodsReceiptCreate,
+    GoodsReceiptLineWrite,
+    PurchaseReturnCreate,
+    PurchaseReturnLineWrite,
+)
 from app.modules.procurement.schemas.requests import PurchaseRequestSubmit
 from app.modules.procurement.schemas.rfqs import RfqSelect
 from app.modules.procurement.schemas.suppliers import SupplierCreate
@@ -46,10 +55,13 @@ from app.modules.procurement.services.order_desk import OrderDesk
 from app.modules.procurement.services.order_making import NewOrders
 from app.modules.procurement.services.prices import PriceService
 from app.modules.procurement.services.quotations import SupplierQuotations
+from app.modules.procurement.services.receipt_desk import ReceiptDesk
+from app.modules.procurement.services.receiving import GoodsReceiving
 from app.modules.procurement.services.request_approval import RequestApprovals
 from app.modules.procurement.services.request_desk import RequestDesk
 from app.modules.procurement.services.rfq_desk import RfqDesk
 from app.modules.procurement.services.selection import select_quotation
+from app.modules.procurement.services.sending_back import PurchaseReturns
 from app.modules.procurement.services.suppliers import SupplierService
 from app.modules.procurement.tests.support import MODULES, PurchasingOffice
 from app.shared.schemas.second_person import ApproveRequest, RejectRequest
@@ -76,6 +88,10 @@ class Race:
     quoting_id: uuid.UUID
     wanted_id: uuid.UUID
     wanted_line_id: uuid.UUID
+    sent_id: uuid.UUID
+    sent_line_id: uuid.UUID
+    receipt_id: uuid.UUID
+    receipt_line_id: uuid.UUID
 
     async def both(self, *work: Work) -> list[str]:
         """The outcome of each of those who work at once: an error code, or `done`."""
@@ -115,12 +131,23 @@ async def race(db_engine: AsyncEngine) -> AsyncIterator[Race]:
         [rfq_line_id] = await office.rfq_line_ids(rfq_id)
         quotation_id = await office.quotation(rfq_id, quoted_id, "10")
         [wanted_line_id] = await office.request_line_ids(wanted_id)
+        bought_id = await office.request(asker.user_id, (5,), status="approved")
+        sent_id = await office.order(
+            *(bought_id, supplier_id, asker.user_id, (5, "10")),
+            status="sent",
+            approved_by_id=decider.user_id,
+        )
+        [sent_line_id] = await office.order_line_ids(sent_id)
+        receipt_id = await office.goods_receipt(sent_id, asker.user_id, 2)
+        came = select(GoodsReceiptLine.id).where(GoodsReceiptLine.goods_receipt_id == receipt_id)
+        receipt_line_id = (await setup.execute(came)).scalar_one()
     try:
         yield Race(
             *(sessions, org.organization_id, decider.user_id),
             *(supplier_id, product_id, account_id, request_id),
             *(rfq_id, rfq_line_id, quotation_id, quoting_id),
             *(wanted_id, wanted_line_id),
+            *(sent_id, sent_line_id, receipt_id, receipt_line_id),
         )
     finally:
         await purge(sessions, org.organization_id, [org.user_id, asker.user_id, decider.user_id])
@@ -239,6 +266,43 @@ async def test_two_orders_for_the_same_goods_leave_one(race: Race) -> None:
     async with race.sessions() as session:
         count = select(func.count()).where(PurchaseOrder.purchase_request_id == race.wanted_id)
         assert (await session.execute(count)).scalar_one() == 1
+
+
+async def test_two_deliveries_of_the_same_goods_leave_one(race: Race) -> None:
+    """Each has more than half of what still was to come."""
+    registry = build_registry(MODULES)
+    line = GoodsReceiptLineWrite(order_line_id=race.sent_line_id, quantity=Decimal(2))
+    payload = GoodsReceiptCreate(
+        purchase_order_id=race.sent_id, received_on=date(2026, 1, 5), lines=[line]
+    )
+
+    async def receive(session: AsyncSession, access: AccessContext) -> None:
+        orders = OrderDesk(RfqDesk(RequestDesk(session, registry, access)))
+        await GoodsReceiving(ReceiptDesk(orders)).create(payload)
+
+    assert await race.both(receive, receive) == ["done", "procurement.exceeds_order"]
+    async with race.sessions() as session:
+        count = select(func.count()).where(GoodsReceipt.purchase_order_id == race.sent_id)
+        assert (await session.execute(count)).scalar_one() == 2
+        order = await session.get_one(PurchaseOrder, race.sent_id)
+        assert (order.status, order.committed_total) == ("partially_received", Decimal(10))
+
+
+async def test_the_same_goods_go_back_once(race: Race) -> None:
+    registry = build_registry(MODULES)
+    line = PurchaseReturnLineWrite(receipt_line_id=race.receipt_line_id, quantity=Decimal(2))
+    payload = PurchaseReturnCreate(
+        goods_receipt_id=race.receipt_id,
+        returned_on=date(2026, 1, 5),
+        reason=ReturnReason.DAMAGED,
+        lines=[line],
+    )
+
+    async def send_back(session: AsyncSession, access: AccessContext) -> None:
+        orders = OrderDesk(RfqDesk(RequestDesk(session, registry, access)))
+        await PurchaseReturns(ReceiptDesk(orders)).create(payload)
+
+    assert await race.both(send_back, send_back) == ["done", "procurement.exceeds_receipt"]
 
 
 def _quoted(race: Race) -> SupplierQuotationCreate:

@@ -31,6 +31,11 @@ RFQS_MANAGE: Final = "procurement.rfqs.manage"
 QUOTATIONS_COMPARE: Final = "procurement.quotations.compare"
 # Purchase orders, until the supplier has them. Approving one is the workflow's (D-169).
 ORDERS_CREATE: Final = "procurement.orders.create"
+# Writing down what suppliers deliver to the warehouses that the grant reaches, and what goes back
+# to them (D-170).
+RECEIPTS_CREATE: Final = "procurement.receipts.create"
+# Accepting or rejecting what was delivered.
+INSPECTIONS_RECORD: Final = "procurement.inspections.record"
 
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
@@ -42,6 +47,8 @@ PERMISSIONS: Final = (
     PermissionDefinition(RFQS_MANAGE),
     PermissionDefinition(QUOTATIONS_COMPARE),
     PermissionDefinition(ORDERS_CREATE),
+    PermissionDefinition(RECEIPTS_CREATE),
+    PermissionDefinition(INSPECTIONS_RECORD),
 )
 
 # Off until the owner signs Phase 6 off (MODULE_REGISTRY §5).

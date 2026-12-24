@@ -46,7 +46,7 @@ async def records(office: PurchasingOffice) -> ProcurementRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 72
+    assert len(ENDPOINTS) == 80
 
 
 @each_endpoint

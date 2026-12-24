@@ -40,6 +40,8 @@ from app.shared.models.tenant import TenantMixin
 # The entity type of an order, for its number, its approval, its search results, and its documents.
 PURCHASE_ORDER: Final = "procurement.purchase_order"
 ORDER_NOTES_MAX_LENGTH: Final = 4000
+_WITH_SUPPLIER: Final = "'sent', 'partially_received', 'received', 'closed'"
+_SETTLED: Final = f"'approved', {_WITH_SUPPLIER}"
 
 
 class PurchaseOrder(
@@ -83,8 +85,12 @@ class PurchaseOrder(
     approved_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
     sent_at: Mapped[datetime | None]
     # What the last approved revision came to. It holds while a further one is prepared, since the
-    # supplier still has that one, and until the order is cancelled.
+    # supplier still has that one, and until the order is cancelled. What is
+    # received isn't committed any more (D-170).
     committed_total: Mapped[Decimal | None] = mapped_column(AMOUNT)
+    # Though not all of it came, and why.
+    closed_at: Mapped[datetime | None]
+    close_reason: Mapped[str | None] = mapped_column(String(CANCEL_REASON_MAX_LENGTH))
     cancelled_at: Mapped[datetime | None]
     cancel_reason: Mapped[str | None] = mapped_column(String(CANCEL_REASON_MAX_LENGTH))
     search_text: Mapped[str] = search_column("number", "title")
@@ -123,20 +129,27 @@ class PurchaseOrder(
         CheckConstraint("approved_by_id <> made_by_id", name="approved_by_another"),
         CheckConstraint(
             "(approved_at IS NULL) = (approved_by_id IS NULL)"
-            " AND (status NOT IN ('approved', 'sent') OR approved_at IS NOT NULL)"
-            " AND (status IN ('approved', 'sent', 'cancelled') OR approved_at IS NULL)",
+            f" AND (status NOT IN ({_SETTLED}) OR approved_at IS NOT NULL)"
+            f" AND (status IN ({_SETTLED}, 'cancelled') OR approved_at IS NULL)",
             name="approved_by_somebody",
         ),
         CheckConstraint(
-            "(status <> 'sent' OR sent_at IS NOT NULL)"
-            " AND (status IN ('sent', 'cancelled') OR sent_at IS NULL)",
+            f"(status NOT IN ({_WITH_SUPPLIER}) OR sent_at IS NOT NULL)"
+            f" AND (status IN ({_WITH_SUPPLIER}, 'cancelled') OR sent_at IS NULL)",
             name="sent_has_time",
         ),
         CheckConstraint(
             "(status NOT IN ('approved', 'sent')"
             " OR (committed_total IS NOT NULL AND committed_total = total))"
-            " AND (status <> 'cancelled' OR committed_total IS NULL)",
+            " AND (status <> 'partially_received'"
+            " OR (committed_total IS NOT NULL AND committed_total BETWEEN 0 AND total))"
+            " AND (status NOT IN ('received', 'closed', 'cancelled') OR committed_total IS NULL)",
             name="commits_what_was_approved",
+        ),
+        CheckConstraint(
+            "(status = 'closed') = (closed_at IS NOT NULL)"
+            " AND (closed_at IS NULL) = (close_reason IS NULL)",
+            name="closed_has_a_reason",
         ),
         CheckConstraint(
             "(status = 'cancelled') = (cancelled_at IS NOT NULL)"
@@ -152,7 +165,7 @@ class PurchaseOrder(
 
 
 class PurchaseOrderLine(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
-    """How much of a line of the purchase request is ordered, and for what price."""
+    """How much of a line of the purchase request is ordered, for what price, and how much came."""
 
     __tablename__ = "purchase_order_lines"
     __audit__ = AuditPolicy("procurement.purchase_order_line", redacted=frozenset({"unit_price"}))
@@ -161,6 +174,8 @@ class PurchaseOrderLine(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
     purchase_request_line_id: Mapped[uuid.UUID]
     quantity: Mapped[Decimal] = mapped_column(QUANTITY)
     unit_price: Mapped[Decimal] = mapped_column(AMOUNT)
+    # What came and didn't go back: the sum of its receipts less their returns.
+    received_quantity: Mapped[Decimal] = mapped_column(QUANTITY, server_default="0")
     # Where it isn't the order's day.
     expected_on: Mapped[date | None]
     note: Mapped[str | None] = mapped_column(String(500))
@@ -179,6 +194,7 @@ class PurchaseOrderLine(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
         UniqueConstraint("purchase_order_id", "purchase_request_line_id"),
         Index(None, "organization_id", "purchase_request_line_id"),
         CheckConstraint("quantity > 0", name="quantity_positive"),
+        CheckConstraint("received_quantity BETWEEN 0 AND quantity", name="received_was_ordered"),
         CheckConstraint("unit_price >= 0", name="price_never_negative"),
     )
 

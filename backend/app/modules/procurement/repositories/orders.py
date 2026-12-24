@@ -5,10 +5,10 @@ from collections.abc import Collection
 from decimal import Decimal
 from typing import Any
 
-from sqlalchemy import ColumnElement, exists, func, or_, select
+from sqlalchemy import ColumnElement, case, exists, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.procurement.enums import ORDER_APPROVED, ORDER_DEAD
+from app.modules.procurement.enums import ORDER_DEAD, ORDER_SETTLED, PurchaseOrderStatus
 from app.modules.procurement.models import (
     PurchaseOrder,
     PurchaseOrderLine,
@@ -30,7 +30,7 @@ async def ordered_of(
     session: AsyncSession, organization_id: uuid.UUID, request_id: uuid.UUID, but: uuid.UUID | None
 ) -> dict[uuid.UUID, Decimal]:
     """How much of each line of the purchase request is on an order, drafts too. `but` is the
-    order that is being written.
+    order that is being written. Of a closed one, what came counts.
 
     While an approved order is being changed, the supplier may still deliver what was approved, so
     the greater of the two counts."""
@@ -45,7 +45,13 @@ async def ordered_of(
         select(
             PurchaseOrderLine.purchase_order_id,
             PurchaseOrderLine.purchase_request_line_id,
-            PurchaseOrderLine.quantity,
+            case(
+                (
+                    PurchaseOrder.status == PurchaseOrderStatus.CLOSED,
+                    PurchaseOrderLine.received_quantity,
+                ),
+                else_=PurchaseOrderLine.quantity,
+            ),
         )
         .join(PurchaseOrder, PurchaseOrder.id == PurchaseOrderLine.purchase_order_id)
         .where(*conditions)
@@ -71,8 +77,8 @@ async def _approved_before(
         .where(
             *conditions,
             PurchaseOrder.committed_total.is_not(None),
-            PurchaseOrder.status.not_in(ORDER_APPROVED),
-            PurchaseOrderRevision.status.in_(ORDER_APPROVED),
+            PurchaseOrder.status.not_in(ORDER_SETTLED),
+            PurchaseOrderRevision.status.in_(ORDER_SETTLED),
         )
         .order_by(PurchaseOrderRevision.revision_no)
     )

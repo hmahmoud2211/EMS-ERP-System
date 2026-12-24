@@ -1,4 +1,4 @@
-"""Registers the `procurement` module with the kernel (ARCHITECTURE §6.3, D-166 to D-169)."""
+"""Registers the `procurement` module with the kernel (ARCHITECTURE §6.3, D-166 to D-170)."""
 
 from app.modules.procurement.permissions import MODULE_FLAG, MODULE_ID, PERMISSIONS
 from app.modules.procurement.routers import ROUTERS

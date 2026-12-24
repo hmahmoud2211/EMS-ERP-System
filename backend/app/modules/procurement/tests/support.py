@@ -21,10 +21,13 @@ from app.modules.approvals.tests.support import (
 )
 from app.modules.employees.tests.profiles import IBAN
 from app.modules.finance.interface import PartnerKind, SourceRef, keep_partner
+from app.modules.inventory.models import Product
 from app.modules.inventory.tests.support import Stockroom
 from app.modules.procurement.models import (
     PURCHASE_REQUEST,
     SUPPLIER,
+    GoodsReceipt,
+    GoodsReceiptLine,
     PurchaseOrder,
     PurchaseOrderLine,
     PurchaseRequest,
@@ -62,6 +65,8 @@ REQUESTS: Final = "/api/v1/purchase-requests"
 RFQS: Final = "/api/v1/rfqs"
 QUOTATIONS: Final = "/api/v1/supplier-quotations"
 ORDERS: Final = "/api/v1/purchase-orders"
+RECEIPTS: Final = "/api/v1/goods-receipts"
+RETURNS: Final = "/api/v1/purchase-returns"
 TASKS: Final = "/api/v1/approval-tasks"
 TASKS_ACT: Final = "approvals.tasks.act"
 START: Final = date(2026, 1, 1)
@@ -73,9 +78,9 @@ DETAILS: Final = {
 
 
 def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 6 passes its gate."""
-    key = "module.procurement"
-    registry.feature_flags[key] = FeatureFlagDefinition(key, default=True)
+    """The module's flag, and that of the stock it buys, start off until Phase 6 passes its gate."""
+    for key in ("module.procurement", "module.inventory"):
+        registry.feature_flags[key] = FeatureFlagDefinition(key, default=True)
 
 
 class PurchasingOffice(Stockroom):
@@ -142,10 +147,15 @@ class PurchasingOffice(Stockroom):
         )
 
     async def request(
-        self, asked_by: uuid.UUID, quantities: tuple[int, ...] = (3,), **values: Any
+        self,
+        asked_by: uuid.UUID,
+        quantities: tuple[int, ...] = (3,),
+        products: tuple[uuid.UUID, ...] = (),
+        **values: Any,
     ) -> uuid.UUID:
-        """A draft for the organization's first department, with one described line for each of the
-        `quantities`. Another `status` comes with the times that go with it."""
+        """A draft for the organization's first department, with a line for each of the
+        `quantities`: of the product in the same place of `products`, or only described. Another
+        `status` comes with the times that go with it."""
         now, status = datetime.now(UTC), values.get("status", "draft")
         if not {"department_id", "warehouse_id", "source_id"} & values.keys():
             values["department_id"] = self.staff.records.department_id
@@ -163,13 +173,16 @@ class PurchasingOffice(Stockroom):
         await self.add(PurchaseRequest(**ids, requested_by_id=asked_by, **(defaults | values)))
         unit_id = await self.unit()
         for position, quantity in enumerate(quantities, start=1):
+            product_id = products[position - 1] if position <= len(products) else None
+            product = await self.reload(Product, product_id) if product_id else None
             await self.add(
                 PurchaseRequestLine(
                     **self.ids(),
                     purchase_request_id=ids["id"],
                     position=position,
-                    description="Synthetic cable trays",
-                    unit_id=unit_id,
+                    product_id=product_id,
+                    description=None if product else "Synthetic cable trays",
+                    unit_id=product.unit_id if product else unit_id,
                     quantity=quantity,
                 )
             )
@@ -322,6 +335,49 @@ class PurchasingOffice(Stockroom):
             )
         return ids["id"]
 
+    async def order_line_ids(self, order_id: uuid.UUID) -> list[uuid.UUID]:
+        """In the purchase request's order."""
+        statement = (
+            select(PurchaseOrderLine.id)
+            .join(
+                PurchaseRequestLine,
+                PurchaseRequestLine.id == PurchaseOrderLine.purchase_request_line_id,
+            )
+            .where(PurchaseOrderLine.purchase_order_id == order_id)
+            .order_by(PurchaseRequestLine.position)
+        )
+        return list((await self.session.execute(statement)).scalars())
+
+    async def goods_receipt(
+        self, order_id: uuid.UUID, by: uuid.UUID, quantity: int = 1, **values: Any
+    ) -> uuid.UUID:
+        """Some of the first line of a sent order, whose other lines or the rest still are to come.
+        Nothing of it is kept in stock."""
+        order = await self.reload(PurchaseOrder, order_id)
+        line = await self.reload(PurchaseOrderLine, (await self.order_line_ids(order_id))[0])
+        order.status = "partially_received"
+        order.committed_total = order.total - quantity * line.unit_price
+        line.received_quantity += quantity
+        ids = self.ids()
+        record = {
+            "number": f"GRN-TEST-{self.next():03d}",
+            "received_on": START,
+            "exchange_rate": 1,
+        } | values
+        cost, line_id = line.unit_price, line.id
+        await self.add(GoodsReceipt(**ids, purchase_order_id=order_id, received_by_id=by, **record))
+        await self.add(
+            GoodsReceiptLine(
+                **self.ids(),
+                goods_receipt_id=ids["id"],
+                position=1,
+                purchase_order_line_id=line_id,
+                quantity=quantity,
+                unit_cost=cost,
+            )
+        )
+        return ids["id"]
+
     async def approved_by(
         self,
         *approvers: Person,
@@ -368,6 +424,11 @@ class Api:
 
     async def post(self, url: str, **body: Any) -> httpx.Response:
         return await self.client.post(url, json=body, headers=self.caller.headers)
+
+    async def record(self, url: str, **body: Any) -> httpx.Response:
+        """What needs an `Idempotency-Key`."""
+        headers = self.caller.headers | {"Idempotency-Key": str(uuid.uuid7())}
+        return await self.client.post(url, json=body, headers=headers)
 
     async def patch(self, url: str, **body: Any) -> httpx.Response:
         return await self.client.patch(url, json=body, headers=self.caller.headers)

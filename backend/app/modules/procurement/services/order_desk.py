@@ -1,6 +1,7 @@
 """Who sees and changes purchase orders (D-169).
 
-Whoever sees a purchase request sees its orders. Their amounts are for whoever may see suppliers'
+Whoever sees a purchase request sees its orders, and so does whoever sees the warehouse that an
+order is delivered to. Their amounts are for whoever may see suppliers'
 prices or makes orders, in the whole organization, and for an order's approvers while they decide.
 A change locks the order's approval in progress, the purchase request, and then the order, so orders
 for the same request wait for each other.
@@ -8,9 +9,10 @@ for the same request wait for each other.
 
 import uuid
 
-from sqlalchemy import ColumnElement, select
+from sqlalchemy import ColumnElement, false, or_, select
 
 from app.modules.approvals.interface import lock_approval, reviews
+from app.modules.inventory.interface import in_warehouses
 from app.modules.procurement import permissions
 from app.modules.procurement.models import (
     PURCHASE_ORDER,
@@ -40,12 +42,18 @@ class OrderDesk:
         self.lines = RecordRepository(self.session, PurchaseOrderLine, self.organization_id)
         self.revisions = RecordRepository(self.session, PurchaseOrderRevision, self.organization_id)
 
-    async def reached(self) -> ColumnElement[bool]:
+    async def reached(self, permission: str = permissions.VIEW) -> ColumnElement[bool]:
+        scope = await self.requests.scope(permission)
+        if scope is None:
+            return false()
         requests = select(PurchaseRequest.id).where(
             PurchaseRequest.organization_id == self.organization_id,
-            await self.requests.reached(permissions.VIEW),
+            await self.requests.reached(permission),
         )
-        return PurchaseOrder.purchase_request_id.in_(requests)
+        return or_(
+            PurchaseOrder.purchase_request_id.in_(requests),
+            in_warehouses(scope, PurchaseOrder.warehouse_id),
+        )
 
     async def page(self, query: ListQuery) -> Page[PurchaseOrder]:
         return await paginate(self.session, self.orders.scoped(await self.reached()), query)

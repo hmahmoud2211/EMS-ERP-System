@@ -7,12 +7,19 @@ from typing import Any, Final
 from sqlalchemy import select
 
 from app.modules.employees.tests.profiles import IBAN
-from app.modules.procurement.models import PURCHASE_ORDER, RfqSupplier
+from app.modules.procurement.models import (
+    PURCHASE_ORDER,
+    GoodsReceiptLine,
+    PurchaseReturn,
+    RfqSupplier,
+)
 from app.modules.procurement.permissions import (
     BANK_DETAILS_MANAGE,
+    INSPECTIONS_RECORD,
     ORDERS_CREATE,
     PRICES_VIEW,
     QUOTATIONS_COMPARE,
+    RECEIPTS_CREATE,
     REQUESTS_CREATE,
     RFQS_MANAGE,
     SUPPLIERS_APPROVE,
@@ -26,8 +33,11 @@ from app.modules.procurement.tests.support import (
     ORDERS,
     PRICES,
     QUOTATIONS,
+    RECEIPTS,
     REQUESTS,
+    RETURNS,
     RFQS,
+    START,
     SUPPLIERS,
     PurchasingOffice,
 )
@@ -62,6 +72,12 @@ class ProcurementRecords:
     order_line_id: uuid.UUID
     order_id: uuid.UUID
     approved_order_id: uuid.UUID
+    sent_order_id: uuid.UUID
+    sent_line_id: uuid.UUID
+    partial_order_id: uuid.UUID
+    receipt_id: uuid.UUID
+    receipt_line_id: uuid.UUID
+    return_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -92,6 +108,25 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
     ordered_id = await office.request(asker.user_id, status="approved")
     [order_line_id] = await office.request_line_ids(ordered_id)
     order = (ordered_id, order_supplier_id, asker.user_id, (1, "10"))
+    delivered = await office.request(asker.user_id, (5, 5), status="approved")
+    placed: dict[str, Any] = {"status": "sent", "approved_by_id": approver.user_id}
+    ordered = (delivered, order_supplier_id, asker.user_id, (2, "10"))
+    sent_order_id = await office.order(*ordered, **placed)
+    partial_order_id = await office.order(*ordered, **placed)
+    receipt_id = await office.goods_receipt(partial_order_id, asker.user_id)
+    receipt_line = select(GoodsReceiptLine.id).where(
+        GoodsReceiptLine.goods_receipt_id == receipt_id
+    )
+    return_id = await office.add(
+        PurchaseReturn(
+            **office.ids(),
+            number=f"PRT-TEST-{office.next():03d}",
+            goods_receipt_id=receipt_id,
+            returned_on=START,
+            returned_by_id=asker.user_id,
+            reason="damaged",
+        )
+    )
     return ProcurementRecords(
         supplier_id=supplier_id,
         idle_supplier_id=await office.supplier(status="inactive"),
@@ -123,6 +158,12 @@ async def procurement_records(office: PurchasingOffice) -> ProcurementRecords:
         approved_order_id=await office.order(
             *order, status="approved", approved_by_id=approver.user_id
         ),
+        sent_order_id=sent_order_id,
+        sent_line_id=(await office.order_line_ids(sent_order_id))[0],
+        partial_order_id=partial_order_id,
+        receipt_id=receipt_id,
+        receipt_line_id=(await office.session.execute(receipt_line)).scalar_one(),
+        return_id=return_id,
     )
 
 
@@ -209,6 +250,30 @@ def _order(records: ProcurementRecords) -> dict[str, Any]:
         "purchase_request_id": str(records.order_request_id),
         "supplier_id": str(records.order_supplier_id),
         "currency_code": "EGP",
+        "lines": [line],
+    }
+
+
+def _delivery(records: ProcurementRecords) -> dict[str, Any]:
+    return {
+        "purchase_order_id": str(records.sent_order_id),
+        "received_on": "2026-01-01",
+        "lines": [{"order_line_id": str(records.sent_line_id), "quantity": "1"}],
+    }
+
+
+def _inspection(records: ProcurementRecords) -> dict[str, Any]:
+    line = {"receipt_line_id": str(records.receipt_line_id)}
+    line |= {"accepted_quantity": "1", "rejected_quantity": "0"}
+    return {"inspected_on": "2026-01-02", "lines": [line]}
+
+
+def _return(records: ProcurementRecords) -> dict[str, Any]:
+    line = {"receipt_line_id": str(records.receipt_line_id), "quantity": "1"}
+    return {
+        "goods_receipt_id": str(records.receipt_id),
+        "returned_on": "2026-01-02",
+        "reason": "damaged",
         "lines": [line],
     }
 
@@ -352,10 +417,29 @@ ORDER_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
         *(ORDERS, ORDERS_CREATE),
         *(("submit", "order", _version), ("withdraw", "order", _version)),
         *(("send", "approved_order", _version), ("revise", "approved_order", _reasoned)),
-        ("cancel", "approved_order", _reasoned),
+        *(("cancel", "approved_order", _reasoned), ("close", "partial_order", _reasoned)),
     ),
 )
-ENDPOINTS: Final = (*SUPPLIER_ENDPOINTS, *REQUEST_ENDPOINTS, *RFQ_ENDPOINTS, *ORDER_ENDPOINTS)
+# Within the reach of a grant (`test_receipt_scopes`).
+RECEIPT_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
+    Endpoint("GET", RECEIPTS, VIEW, "receipt"),
+    Endpoint("POST", RECEIPTS, RECEIPTS_CREATE, "receipt", _delivery, keyed=True),
+    Endpoint("GET", f"{RECEIPTS}/{{id}}", VIEW, "receipt"),
+    Endpoint(
+        *("POST", f"{RECEIPTS}/{{id}}/inspections", INSPECTIONS_RECORD, "receipt", _inspection),
+        keyed=True,
+    ),
+    Endpoint("GET", RETURNS, VIEW, "return"),
+    Endpoint("POST", RETURNS, RECEIPTS_CREATE, "return", _return, keyed=True),
+    Endpoint("GET", f"{RETURNS}/{{id}}", VIEW, "return"),
+)
+ENDPOINTS: Final = (
+    *SUPPLIER_ENDPOINTS,
+    *REQUEST_ENDPOINTS,
+    *RFQ_ENDPOINTS,
+    *ORDER_ENDPOINTS,
+    *RECEIPT_ENDPOINTS,
+)
 # A draft has no approval to withdraw.
 NEEDS_AN_APPROVAL: Final = frozenset(
     f"{path}/{{id}}/actions/withdraw" for path in (REQUESTS, ORDERS)

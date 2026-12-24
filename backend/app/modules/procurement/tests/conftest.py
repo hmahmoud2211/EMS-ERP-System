@@ -20,6 +20,7 @@ from app.modules.procurement.tests.support import (
     PurchasingOffice,
     switched_on,
 )
+from app.modules.procurement.tests.yard import Yard, waiting_yard
 from tests.support.access import Caller, GrantTable
 from tests.support.http import module_client
 
@@ -92,3 +93,8 @@ async def reader(client: httpx.AsyncClient, office: PurchasingOffice) -> Api:
 @pytest.fixture
 def manager_id(manager: Caller) -> str:
     return str(manager.user_id)
+
+
+@pytest.fixture
+async def yard(api: Api, office: PurchasingOffice) -> Yard:
+    return await waiting_yard(api, office)

@@ -1,6 +1,6 @@
 """What becomes of purchase orders (D-169, BUSINESS_WORKFLOWS B6): changed until they go for
-approval, sent once approved, and revised or cancelled after. The system transmits nothing to a
-supplier: sending one says that they have it."""
+approval, sent once approved, and revised, cancelled, or closed after. The system transmits nothing
+to a supplier: sending one says that they have it."""
 
 import uuid
 from datetime import UTC, datetime
@@ -19,6 +19,7 @@ from app.modules.procurement.models import (
 )
 from app.modules.procurement.schemas.orders import (
     PurchaseOrderCancel,
+    PurchaseOrderClose,
     PurchaseOrderRevise,
     PurchaseOrderSend,
     PurchaseOrderUpdate,
@@ -101,8 +102,15 @@ class PurchaseOrders:
         order.approved_at = order.approved_by_id = None
         return await self.desk.committed(order)
 
+    async def close(self, order_id: uuid.UUID, payload: PurchaseOrderClose) -> PurchaseOrder:
+        """Nothing more is expected of what came in part. The rest may be ordered again."""
+        order = await self.desk.to_change(order_id, payload.version)
+        order.status, order.committed_total = MACHINE.target("close", order.status), None
+        order.closed_at, order.close_reason = datetime.now(UTC), payload.reason
+        return await self.desk.committed(order)
+
     async def cancel(self, order_id: uuid.UUID, payload: PurchaseOrderCancel) -> PurchaseOrder:
-        """Before anything is received (P6-10). It commits to nothing any more."""
+        """Before anything is received: after that, it is closed. It commits to nothing any more."""
         order = await self.desk.to_change(order_id, payload.version)
         status = MACHINE.target("cancel", order.status)
         if order.status == PurchaseOrderStatus.DRAFT and order.revision_no == 1:

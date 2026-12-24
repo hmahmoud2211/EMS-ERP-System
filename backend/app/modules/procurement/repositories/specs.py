@@ -6,12 +6,15 @@ from app.modules.organizations.interface import RecordStatus
 from app.modules.procurement.enums import (
     PurchaseOrderStatus,
     PurchaseRequestStatus,
+    ReturnReason,
     RfqStatus,
     SupplierApproval,
 )
 from app.modules.procurement.models import (
+    GoodsReceipt,
     PurchaseOrder,
     PurchaseRequest,
+    PurchaseReturn,
     Rfq,
     Supplier,
     SupplierBankAccount,
@@ -184,5 +187,39 @@ ORDER_SPEC: Final = QuerySpec(
         SortField("expected_on", PurchaseOrder.expected_on, _DATE, nullable=True),
     ),
     search_columns=(PurchaseOrder.number, PurchaseOrder.title),
+    allow_total=True,
+)
+RECEIPT_SPEC: Final = QuerySpec(
+    tiebreaker=GoodsReceipt.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField("purchase_order_id", GoodsReceipt.purchase_order_id, _UUID),
+        FilterField("warehouse_id", GoodsReceipt.warehouse_id, _UUID, nullable=True),
+        FilterField("received_on", GoodsReceipt.received_on, _DATE),
+        FilterField("created_at", GoodsReceipt.created_at, _DATETIME),
+    ),
+    sorts=(
+        SortField("created_at", GoodsReceipt.created_at, _DATETIME),
+        SortField("number", GoodsReceipt.number, _STRING),
+        SortField("received_on", GoodsReceipt.received_on, _DATE),
+    ),
+    search_columns=(GoodsReceipt.number, GoodsReceipt.delivery_note),
+    allow_total=True,
+)
+RETURN_SPEC: Final = QuerySpec(
+    tiebreaker=PurchaseReturn.id,
+    default_sort=("-created_at",),
+    filters=(
+        FilterField("goods_receipt_id", PurchaseReturn.goods_receipt_id, _UUID),
+        FilterField("reason", PurchaseReturn.reason, _CHOICE, choices=tuple(ReturnReason)),
+        FilterField("returned_on", PurchaseReturn.returned_on, _DATE),
+        FilterField("created_at", PurchaseReturn.created_at, _DATETIME),
+    ),
+    sorts=(
+        SortField("created_at", PurchaseReturn.created_at, _DATETIME),
+        SortField("number", PurchaseReturn.number, _STRING),
+        SortField("returned_on", PurchaseReturn.returned_on, _DATE),
+    ),
+    search_columns=(PurchaseReturn.number,),
     allow_total=True,
 )

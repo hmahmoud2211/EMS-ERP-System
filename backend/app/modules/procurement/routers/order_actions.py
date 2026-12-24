@@ -7,6 +7,7 @@ from fastapi import APIRouter
 from app.modules.procurement.routers.common import CONFLICT_RESPONSES, TAGS, ManageOrders
 from app.modules.procurement.schemas.orders import (
     PurchaseOrderCancel,
+    PurchaseOrderClose,
     PurchaseOrderRead,
     PurchaseOrderRevise,
     PurchaseOrderSend,
@@ -56,6 +57,15 @@ async def revise_order(
     """Opens an approved, sent, or rejected one for changes, to be approved anew. What it was is
     kept."""
     return await order_read(desk, await PurchaseOrders(desk).revise(purchase_order_id, payload))
+
+
+@router.post("/close", name="procurement_close_purchase_order")
+async def close_order(
+    purchase_order_id: uuid.UUID, payload: PurchaseOrderClose, desk: ManageOrders
+) -> PurchaseOrderRead:
+    """One that came in part, when no more of it is expected. The rest isn't committed any more, and
+    may be ordered again."""
+    return await order_read(desk, await PurchaseOrders(desk).close(purchase_order_id, payload))
 
 
 @router.post("/cancel", name="procurement_cancel_purchase_order")

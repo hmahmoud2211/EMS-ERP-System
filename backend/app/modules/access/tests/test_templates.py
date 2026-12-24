@@ -66,6 +66,8 @@ ASKS_FOR_PURCHASES: Final = "procurement.requests.create"
 RFQS_MANAGE: Final = "procurement.rfqs.manage"
 QUOTATIONS_COMPARE: Final = "procurement.quotations.compare"
 ORDERS_CREATE: Final = "procurement.orders.create"
+RECEIVES: Final = "procurement.receipts.create"
+INSPECTS: Final = "procurement.inspections.record"
 STOCK_COSTS: Final = "inventory.valuation.view"
 LEAVE_REQUESTS: Final = "leave.requests.manage"
 TIMESHEETS_VIEW: Final = "timesheets.view"
@@ -402,6 +404,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             RFQS_MANAGE,
             QUOTATIONS_COMPARE,
             ORDERS_CREATE,
+            RECEIVES,
+            INSPECTS,
         ),
     ),
     "purchasing_officer": (
@@ -438,6 +442,8 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
                 "inventory.counts.manage",
                 "inventory.adjustments.approve",
                 "inventory.negative_stock.approve",
+                RECEIVES,
+                INSPECTS,
             ),
             **at(ORG, "inventory.products.manage"),
         },
@@ -454,6 +460,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             PROCUREMENT_VIEW,
             "inventory.moves.create",
             "inventory.counts.manage",
+            RECEIVES,
         ),
     ),
     "maintenance_engineer": (

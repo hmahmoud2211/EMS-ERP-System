@@ -1,8 +1,8 @@
 """Suppliers keep documents of the library, such as certificates and agreements, and so do purchase
-requests, requests for quotation, suppliers' quotations, such as the quotation as it came, and
-purchase orders (D-125, D-166 to D-169). Whoever sees the record sees them, as the documents module
-decides, and whoever may change it links them. Those of a quotation or an order are for whoever may
-see its prices."""
+requests, requests for quotation, suppliers' quotations, such as the quotation as it came, purchase
+orders, and goods receipts, such as the delivery note (D-125, D-166 to D-170). Whoever sees the
+record sees them, as the documents module decides, and whoever may change it links them. Those of a
+quotation or an order are for whoever may see its prices."""
 
 import uuid
 
@@ -10,18 +10,28 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import Caller
 from app.modules.procurement.models import (
+    GOODS_RECEIPT,
     PURCHASE_ORDER,
     PURCHASE_REQUEST,
     RFQ,
     SUPPLIER,
     SUPPLIER_QUOTATION,
+    GoodsReceipt,
     Supplier,
     SupplierQuotation,
 )
-from app.modules.procurement.permissions import PRICES_VIEW, RFQS_MANAGE, SUPPLIERS_MANAGE, VIEW
+from app.modules.procurement.permissions import (
+    INSPECTIONS_RECORD,
+    PRICES_VIEW,
+    RECEIPTS_CREATE,
+    RFQS_MANAGE,
+    SUPPLIERS_MANAGE,
+    VIEW,
+)
 from app.modules.procurement.repositories.suppliers import SupplierRepository
 from app.modules.procurement.services.desk import may
 from app.modules.procurement.services.order_desk import OrderDesk
+from app.modules.procurement.services.receipt_desk import ReceiptDesk
 from app.modules.procurement.services.request_desk import RequestDesk
 from app.modules.procurement.services.rfq_desk import RfqDesk
 from app.shared.registries import ModuleRegistry
@@ -90,10 +100,25 @@ def link_targets(registry: ModuleRegistry) -> tuple[LinkTarget, ...]:
             return False
         return await desk.may_manage()
 
+    async def reads_receipt(session: AsyncSession, caller: Caller, receipt_id: uuid.UUID) -> bool:
+        desk = ReceiptDesk(OrderDesk(RfqDesk(RequestDesk(session, registry, caller))))
+        return await desk.seen(receipt_id) is not None
+
+    async def changes_receipt(session: AsyncSession, caller: Caller, receipt_id: uuid.UUID) -> bool:
+        """Whoever may receive for it, or inspect it."""
+        desk = ReceiptDesk(OrderDesk(RfqDesk(RequestDesk(session, registry, caller))))
+        for permission in (RECEIPTS_CREATE, INSPECTIONS_RECORD):
+            if await desk.receipts.any(
+                GoodsReceipt.id == receipt_id, await desk.reached(permission)
+            ):
+                return True
+        return False
+
     return (
         LinkTarget(SUPPLIER, _reads, _changes),
         LinkTarget(PURCHASE_REQUEST, reads, changes),
         LinkTarget(RFQ, reads_rfq, changes_rfq),
         LinkTarget(PURCHASE_ORDER, reads_order, changes_order),
+        LinkTarget(GOODS_RECEIPT, reads_receipt, changes_receipt),
         LinkTarget(SUPPLIER_QUOTATION, _reads_quotation, _changes_quotation),
     )

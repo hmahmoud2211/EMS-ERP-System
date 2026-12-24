@@ -107,6 +107,12 @@ class PurchaseOrderCancel(ActionRequest):
     reason: CancelReason
 
 
+class PurchaseOrderClose(ActionRequest):
+    """No more is expected, though not all of it came."""
+
+    reason: CancelReason
+
+
 class PurchaseOrderListItem(ResponseSchema):
     id: uuid.UUID
     number: str
@@ -129,6 +135,7 @@ class PurchaseOrderLineRead(ResponseSchema):
     description: str | None
     unit: UnitSummary
     quantity: PlainDecimal
+    received_quantity: PlainDecimal = Field(description="What came and didn't go back")
     expected_on: date | None
     note: str | None
     unit_price: PlainDecimal | None
@@ -171,12 +178,16 @@ class PurchaseOrderRead(PurchaseOrderListItem):
     # Null without the right to see prices, and the revisions are left out.
     delivery_cost: PlainDecimal | None
     lines_total: PlainDecimal | None
-    committed: Money | None = Field(description="Of its last approved revision, until received")
+    committed: Money | None = Field(
+        description="Of its last approved revision, less what was received"
+    )
     revisions: list[PurchaseOrderRevisionRead]
     submitted_at: datetime | None
     approved_at: datetime | None
     approved_by: UserSummary | None
     sent_at: datetime | None
+    closed_at: datetime | None
+    close_reason: str | None
     cancelled_at: datetime | None
     cancel_reason: str | None
     approval: RecordApproval | None = Field(description="Its latest, whatever became of it")

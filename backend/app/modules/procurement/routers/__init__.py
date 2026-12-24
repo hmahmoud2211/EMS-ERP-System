@@ -8,7 +8,9 @@ from app.modules.procurement.routers import (
     orders,
     prices,
     quotations,
+    receipts,
     requests,
+    returns,
     rfq_suppliers,
     rfqs,
     suppliers,
@@ -26,4 +28,6 @@ ROUTERS = (
     quotations.router,
     orders.router,
     order_actions.router,
+    receipts.router,
+    returns.router,
 )

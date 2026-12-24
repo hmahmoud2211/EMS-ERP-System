@@ -54,6 +54,15 @@ class ProcurementError(StrEnum):
     # The workflow has no step for this order, and nobody approves it by leaving it out (SoD-05).
     ORDER_NEEDS_APPROVER = "procurement.order_needs_approver"
 
+    # Goods come for an order that the supplier has, until all of it came or it was closed.
+    ORDER_NOT_OPEN = "procurement.order_not_open"
+    # More than is still expected. What came too much is ordered first, or refused.
+    EXCEEDS_ORDER = "procurement.exceeds_order"
+    # Goods in another currency are worth what that day's rate says, and it isn't known.
+    RATE_UNKNOWN = "procurement.rate_unknown"
+    # More than the receipt brought, less what was inspected or went back already.
+    EXCEEDS_RECEIPT = "procurement.exceeds_receipt"
+
 
 _STATUSES: Final = {ProcurementError.OWN_REQUEST: 403, ProcurementError.NOT_OWN_REQUEST: 403}
 

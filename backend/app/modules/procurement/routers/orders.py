@@ -87,7 +87,8 @@ def _committed_for(
 async def get_commitments(
     desk: QuotedPrices, conditions: Annotated[list[ColumnElement[bool]], Depends(_committed_for)]
 ) -> CommitmentRead:
-    """What approved orders commit to and isn't received yet. The department, the warehouse, and
+    """What approved orders commit to and isn't received yet. An order's delivery cost is in it
+    until all of the order came. The department, the warehouse, and
     the source are those that the purchase request is for."""
     sums = await committed_by_currency(desk.session, desk.organization_id, conditions)
     return CommitmentRead(items=[Money(amount=amount, currency=code) for code, amount in sums])
