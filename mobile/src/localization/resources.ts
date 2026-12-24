@@ -16,6 +16,7 @@ import arInventory from './locales/ar/inventory.json';
 import arLeave from './locales/ar/leave.json';
 import arNotifications from './locales/ar/notifications.json';
 import arOrganizations from './locales/ar/organizations.json';
+import arProcurement from './locales/ar/procurement.json';
 import arSales from './locales/ar/sales.json';
 import arSearch from './locales/ar/search.json';
 import arSettings from './locales/ar/settings.json';
@@ -42,6 +43,7 @@ import enInventory from './locales/en/inventory.json';
 import enLeave from './locales/en/leave.json';
 import enNotifications from './locales/en/notifications.json';
 import enOrganizations from './locales/en/organizations.json';
+import enProcurement from './locales/en/procurement.json';
 import enSales from './locales/en/sales.json';
 import enSearch from './locales/en/search.json';
 import enSettings from './locales/en/settings.json';
@@ -80,6 +82,7 @@ export const resources = {
       leave: enLeave,
       notifications: enNotifications,
       organizations: enOrganizations,
+      procurement: enProcurement,
       sales: enSales,
       search: enSearch,
       settings: enSettings,
@@ -110,6 +113,7 @@ export const resources = {
       leave: arLeave,
       notifications: arNotifications,
       organizations: arOrganizations,
+      procurement: arProcurement,
       sales: arSales,
       search: arSearch,
       settings: arSettings,

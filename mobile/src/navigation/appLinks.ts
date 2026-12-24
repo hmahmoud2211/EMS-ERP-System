@@ -102,6 +102,23 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/inventory/products/${ID}$`),
     route: (productId) => ({ pathname: ROUTES.product, params: { productId } }),
   },
+  // A purchase request somebody was asked to approve, and the suppliers, purchase requests, and
+  // requests for quotation that a search found.
+  {
+    pattern: new RegExp(`^/procurement/suppliers/${ID}$`),
+    route: (supplierId) => ({ pathname: ROUTES.supplier, params: { supplierId } }),
+  },
+  {
+    pattern: new RegExp(`^/procurement/requests/${ID}$`),
+    route: (purchaseRequestId) => ({
+      pathname: ROUTES.purchaseRequest,
+      params: { purchaseRequestId },
+    }),
+  },
+  {
+    pattern: new RegExp(`^/procurement/rfqs/${ID}$`),
+    route: (rfqId) => ({ pathname: ROUTES.rfq, params: { rfqId } }),
+  },
   // A day of one's own that was closed without a check-out.
   { pattern: /^\/attendance$/, route: () => ROUTES.attendance },
   { pattern: /^\/calendar$/, route: () => ROUTES.calendar },

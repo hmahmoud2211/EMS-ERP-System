@@ -233,6 +233,18 @@ export const MODULES: readonly ModuleEntry[] = [
     placement: 'work',
   },
   {
+    id: 'procurement',
+    titleKey: 'modules.procurement.title',
+    aboutKey: 'modules.procurement.about',
+    icon: 'cart-outline',
+    route: ROUTES.procurement,
+    entryPermissions: ['procurement.view'],
+    featureFlag: 'module.procurement',
+    category: 'operations',
+    order: 10,
+    placement: 'work',
+  },
+  {
     id: 'inventory',
     titleKey: 'modules.inventory.title',
     aboutKey: 'modules.inventory.about',

@@ -105,6 +105,24 @@ describe('links from the API', () => {
     });
   });
 
+  it('opens what is purchased, and the suppliers, from a search or an approval', () => {
+    const routes = [
+      ['suppliers', 'procurement.supplier', '/procurement/suppliers/[supplierId]', 'supplierId'],
+      [
+        'requests',
+        'procurement.purchase_request',
+        '/procurement/requests/[purchaseRequestId]',
+        'purchaseRequestId',
+      ],
+      ['rfqs', 'procurement.rfq', '/procurement/rfqs/[rfqId]', 'rfqId'],
+    ] as const;
+    for (const [path, record, pathname, param] of routes) {
+      const route = { pathname, params: { [param]: ID } };
+      expect(appLinkRoute(`/procurement/${path}/${ID}`)).toEqual(route);
+      expect(recordRoute(record, ID)).toEqual(route);
+    }
+  });
+
   it.each([
     null,
     undefined,
@@ -132,6 +150,8 @@ describe('links from the API', () => {
     `/contract-variations/${ID}/edit`,
     '/inventory/scan',
     `/inventory/products/${ID}/edit`,
+    '/procurement/bank-accounts',
+    `/procurement/rfqs/${ID}/compare`,
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });
