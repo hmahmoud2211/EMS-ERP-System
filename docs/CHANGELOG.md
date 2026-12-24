@@ -2,6 +2,18 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-24: suppliers' invoices
+
+The eleventh item of Phase 6 (P6-11, D-171), in the API. Their screens come with P6-13.
+
+- **Suppliers' invoices,** entered once: the same number of a supplier is refused, however it is spelled.
+- **Compared with the order and with what came.** One that says the same may be paid. One that bills more, costs more, or has no order waits for somebody who had no part in it.
+- **How far an invoice may differ** is the organization's to choose, and nothing until it does.
+- **Freight, customs, and other charges** are spread over the goods they were paid for, by value or by quantity. The stock is worth that much more, and it can be undone.
+- **Orders** say what was billed, and become `billed`. One with an invoice is neither changed nor cancelled.
+- **New permissions:** `procurement.supplier_invoices.view`, `procurement.supplier_invoices.manage`, and `procurement.match_exceptions.approve`.
+- **After pulling:** `uv run alembic upgrade head`.
+
 ## 2026-12-24: goods receipts
 
 The tenth item of Phase 6 (P6-10, D-170), in the API. Their screens come with P6-13.

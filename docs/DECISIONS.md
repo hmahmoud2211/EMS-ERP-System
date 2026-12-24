@@ -3264,6 +3264,52 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** the screens and the seed's receipts (P6-13); invoices, matching, and landed costs (P6-11); posting to the ledger of accounts (Phase 7); the event for assets that are delivered, which comes with the module that listens to it (Phase 8); goods delivered straight to a project (P6-15).
 
+### D-171 · 2026-12-24 · Accepted — Suppliers' invoices, the three-way match, and landed costs (P6-11)
+
+**Context.** What a supplier bills is owed only if it was ordered and came, and never twice (B9). Somebody has to decide on what doesn't match, and not one of those who ordered it (SoD-05). Freight and customs are part of what goods cost, but are known only after the goods came in.
+
+**An invoice**
+
+- It is the supplier's paper, entered once (`SI-2026-00001`) with the supplier's own number. There is no draft and no edit: a mistake is cancelled, with a reason, and entered anew.
+- **The same one can't be entered twice** (`409 duplicate_record`): the supplier's number is unique for the supplier, whatever its spaces, its capitals, or the script of its digits. A rejected invoice keeps its number, and only a cancelled one gives it up. This is a database rule. Entering also needs an `Idempotency-Key`.
+- It is for one order that the supplier has or had, in the order's currency, with goods of its lines and charges (`delivery`, `customs`, `insurance`, `handling`, `other`). Without an order it bills charges alone, such as a customs broker's.
+- **Its tax and its total are the paper's.** No tax rate is known, worked out, or matched. The total has to be the sum of the lines and the tax, but for the paper's own rounding: one smallest unit of the currency for each line and one for the tax. The difference is kept as `rounding`.
+- It is due as it says, or else as the order's payment terms say.
+
+**The match** is made when an invoice is entered, and again when asked (`match`), such as once the goods came. These are problems:
+
+| Problem | When |
+|---|---|
+| `quantity_over_received` | With the order's other invoices, it bills more than came and didn't go back |
+| `price_over_order` | A price is above the order's |
+| `delivery_over_order` | With the other invoices, the delivery costs more than the order says |
+| `charge_not_ordered` | A charge that the order says nothing of |
+| `no_order` | It is for no order, so nobody approved the purchase |
+
+- Less, or cheaper, is no problem.
+- **The tolerances** are the organization's (`/procurement-settings`): a percentage for quantities, and one for prices and the delivery. **Both are zero until it chooses:** none is invented. **For the owner to set.**
+- Without a problem the invoice is `matched` and may be paid. With one it is an `exception`, and says what it billed and what was expected.
+
+**An exception** is accepted (`approved`), or `rejected` with a note, by a holder of `procurement.match_exceptions.approve` **with no part in it** (`403 procurement.involved`): not who entered the invoice, made or approved the order, took any step in the order's approval or acted for somebody there, or revised it. Who sent the order to the supplier, selected its quotation, asked for the goods, or received them isn't counted: the requirements name the order alone. **The owner may widen it.** The database also refuses a decision by whoever entered the invoice. The same permission changes the tolerances.
+
+**What becomes of the order**
+
+- Each line says how much accepted invoices bill. An order that came in full and is billed in full is `billed`, and `received` again when an invoice is cancelled.
+- An order with an invoice that stands (`matched`, `exception`, or `approved`) is neither revised nor cancelled (`409 procurement.already_invoiced`), as the invoice was compared with it.
+
+**Landed costs**
+
+- `spread-charges` puts all the charges of an invoice that may be paid over the goods of receipts, by their value or their quantity: the order's own receipts, or any for an invoice without an order. The shares add up to exactly the charges, at the exchange rate of the invoice's day. Without a rate it is refused.
+- What went back to the supplier takes no share. What is kept in stock is worth that much more. **What has left the stock already takes its part with it:** the weighted average doesn't know which receipt an item came with, so a share goes to as much of the product as is still there, up to what the receipt brought. The rest is a variance outside the stock's value, as is the share of goods that aren't kept in stock. **The accountant decides** how it is posted.
+- It is done once for an invoice. `undo-spread` takes it back from what is still in stock, and cancelling the invoice does so by itself.
+- An order's delivery isn't added to its goods by itself: it is spread from the invoice that bills it.
+
+**Who sees it.** Everything about an invoice is an amount, so every permission here needs an organization-wide grant. `procurement.supplier_invoices.view` is new to the catalogue: the matrix lets the accountant see suppliers' invoices, and nothing else let them without the suppliers' prices. The audit trail keeps no amount.
+
+**In other modules:** `inventory` gets `StockCosts`, which adds a later cost to what is in stock and takes it back, in a ledger that is only added to (`stock_revaluations`). `approvals` gets `acted_on`: who took a step in a record's approval, and for whom.
+
+**Not in this item:** the screens and the seed's invoices (P6-13); posting to the ledger of accounts, payments, and suppliers' credit notes (Phase 7); goods delivered straight to a project (P6-15).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

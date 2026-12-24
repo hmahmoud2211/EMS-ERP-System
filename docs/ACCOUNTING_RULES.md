@@ -142,7 +142,7 @@ Requirements §13 asks for "budget, committed and actual" without counting anyth
 
 When a purchase-order line is received, its committed amount drops by exactly the received value, and the actual cost rises by the same amount. Tests assert that `budget − committed − actual` reconciles to the remaining budget at every step of Workflow B.
 
-**As built (P6-09, D-169):** an order commits to the total of its last approved revision, with its delivery and before tax, in its own currency, until it is cancelled. **With receipts (P6-10, D-170)** it falls by exactly the price of what came, and rises again by what goes back. The delivery stays committed until all of the order came, and an order that is received or closed commits to nothing.
+**As built (P6-09, D-169):** an order commits to the total of its last approved revision, with its delivery and before tax, in its own currency, until it is cancelled. **With receipts (P6-10, D-170)** it falls by exactly the price of what came, and rises again by what goes back. The delivery stays committed until all of the order came, and an order that is received, billed, or closed commits to nothing.
 
 ## 7. Multi-Currency
 
@@ -191,6 +191,7 @@ When a purchase-order line is received, its committed amount drops by exactly th
 | Project revenue recognition | **Billing-based.** Revenue is recognized when a milestone is invoiced. Percentage-of-completion is only added if the accountant requires it. |
 | Inventory valuation | **Weighted average cost** per product and organization, chosen by the owner on 2026-12-24 (Q-002) and built in P6-02 (D-162). Where an approved exception let stock go below zero, what comes in next covers it, and the difference between the two costs is a variance outside the stock's value (P6-03, D-163); it has no posting here yet. All of it still needs the accountant's validation before Phase 7 posts it. FIFO is configurable later if required. |
 | Goods returned to a supplier | They leave stock at the average cost, and the receipt keeps what they cost when they came (P6-10, D-170). How the difference is posted is **the accountant's decision**, before Phase 7 posts returns |
+| Freight, customs, and other landed costs | They are spread over what a receipt brought, by value or quantity, and raise the average cost of what is still in stock. The share of what had left the stock, or never was in it, is a variance outside the stock's value (P6-11, D-171). How it is posted is **the accountant's decision**, before Phase 7 posts suppliers' invoices |
 | Depreciation | Straight-line per asset category, with a configurable useful life |
 | Retention | A separate `retention_receivable` account, released by a later invoice or adjustment |
 | Unrealized FX revaluation | Monthly, with automatic reversal |

@@ -2072,7 +2072,7 @@ erDiagram
 - Purchase order line ↔ goods receipt line ↔ supplier invoice line, compared within tolerances.
 - Exceptions require `procurement.match_exceptions.approve`.
 
-**Duplicate supplier invoices** are blocked by `uq_supplier_invoices` on `(organization_id, supplier_id, supplier_invoice_no)`.
+**Duplicate supplier invoices** are blocked by `uq_supplier_invoices_supplier_number` on `(organization_id, supplier_id, number_key)`, except for cancelled ones. `number_key` is the supplier's number without spaces, capitals, or differences of script.
 
 **Suppliers as built (P6-06, D-166; migration `3053f03e132d`):**
 
@@ -2128,6 +2128,18 @@ That orders stay within what was approved is held by the service, with the purch
 | `purchase_return_lines` | `purchase_return_id`, `position`, `goods_receipt_line_id`, `quantity`, `location_id`, `serial_numbers` (JSON) | A quantity above zero |
 
 The orders get `purchase_order_lines.received_quantity`, between zero and what was ordered, and `purchase_orders.closed_at` and `close_reason`, exactly for a closed one. A partly received order commits to no more than its total, and a received or closed one to nothing. The audit trail records a receipt's costs as `"[REDACTED]"`.
+
+**Suppliers' invoices as built (P6-11, D-171; migration `bdaf7aed0daa`):**
+
+| Table | Columns beyond the usual ones | Rules the database holds |
+|---|---|---|
+| `supplier_invoices` | `number`, `supplier_id`, `supplier_invoice_no`, `number_key` (computed), `purchase_order_id`, `invoice_date`, `due_date`, `currency_code`, `lines_total`, `tax_total`, `rounding`, `total` (all `numeric(19,4)`), `note`, `status` (`matched`, `exception`, `approved`, `rejected`, `cancelled`), `problems` (JSON), `entered_by_id`, `decided_by_id`, `decided_at`, `decision_note`, `cancelled_at`, `cancel_reason`, `search_text`, `version` | Number unique in the organization, and the supplier's once for the supplier; **the decider isn't who entered it** (SoD-05); accepted and rejected by somebody; an exception has problems and a matched one none; the total adds up; nothing below zero; not due before its date; cancelled with a time and a reason |
+| `supplier_invoice_lines` | `supplier_invoice_id`, `position`, `purchase_order_line_id`, `quantity`, `unit_price`, `charge_kind` (`delivery`, `customs`, `insurance`, `handling`, `other`), `description`, `amount` | Either goods, with a quantity and a price, or a charge |
+| `landed_costs` | `supplier_invoice_id`, `basis` (`value`, `quantity`), `exchange_rate numeric(18,8)`, `amount`, `spread_by_id`, `undone_at`, `undone_by_id` | One in force for an invoice (`uq_landed_costs_spread_once`); an amount above zero |
+| `landed_cost_lines` | `landed_cost_id`, `goods_receipt_line_id`, `amount`, `stock_value` | A receipt's line once; the stock takes no more than the share |
+| `procurement_settings` | `quantity_tolerance_percent`, `price_tolerance_percent` (`numeric(5,2)`) | One row for an organization; 0 to 100 |
+
+`purchase_orders.status` gets `billed`, which commits to nothing. The audit trail records every amount, and the problems, as `"[REDACTED]"`.
 
 ## 20. Inventory (Phase 6)
 
@@ -2210,6 +2222,8 @@ It also changes the tables of P6-02:
 - The kind `supplier_return`, for an operation with a source and for moves that leave a bin.
 - `serial_numbers.status` gets `sent_back`.
 - `product_costs` may be below zero, with a value of the same sign.
+
+**Costs that come later as built (P6-11, D-171; migration `bdaf7aed0daa`):** `stock_revaluations` (`product_id`, `quantity`, `value`, `variance`, `currency_code`, `source_type`, `source_id`, `reverses_id`). **Append-only,** by trigger. `value` is what the stock is worth more, `variance` the part of what had left it, and `quantity` how much was there to carry it. One is taken back once. What a product's stock is worth is the sum of its moves and of these.
 
 ## 21. Maintenance and Field Service (Phase 8)
 
@@ -2334,7 +2348,8 @@ erDiagram
 | Documents | `draft`, `in_review`, `returned`, `approved`, `rejected`, `archived` |
 | Journal entries | `draft`, `posted`, `reversed` |
 | Accounting periods | `open`, `locked`, `closed` |
-| Purchase orders | As built (D-169, D-170): `draft`, `in_review`, `returned`, `rejected`, `approved`, `sent`, `partially_received`, `received`, `closed`, `cancelled`. With invoices (P6-11): `billed` |
+| Purchase orders | As built (D-169 to D-171): `draft`, `in_review`, `returned`, `rejected`, `approved`, `sent`, `partially_received`, `received`, `billed`, `closed`, `cancelled` |
+| Suppliers' invoices | As built (D-171): `matched`, `exception`, `approved`, `rejected`, `cancelled` |
 | Service tickets | `open`, `assigned`, `in_progress`, `waiting_for_parts`, `resolved`, `customer_verification`, `closed` (requirements §17) |
 | Opportunities | Stage (configurable) plus outcome `open`, `won`, `lost` |
 | Projects | `planning`, `active`, `on_hold`, `completed`, `closed`, `cancelled` |
