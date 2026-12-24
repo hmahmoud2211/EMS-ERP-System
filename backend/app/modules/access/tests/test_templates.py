@@ -56,6 +56,7 @@ STAFF_ADMIN: Final = (
 ATTENDANCE_VIEW: Final = "attendance.view"
 ATTENDANCE_RECORDS: Final = "attendance.records.manage"
 LEAVE_VIEWS: Final = ("leave.view", "leave.calendar.view")
+INVENTORY_VIEW: Final = "inventory.view"
 LEAVE_REQUESTS: Final = "leave.requests.manage"
 TIMESHEETS_VIEW: Final = "timesheets.view"
 SERVICES_VIEW: Final = "employee_services.view"
@@ -141,6 +142,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             TIMESHEETS_VIEW,
             ANNOUNCES,
             CRM_VIEW,
+            INVENTORY_VIEW,
             *SALES_COSTS,
             *TENDERS_DECIDE,
             *DEALS_COSTS,
@@ -168,6 +170,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             TIMESHEETS_VIEW,
             ANNOUNCES,
             CRM_VIEW,
+            INVENTORY_VIEW,
             *SALES_COSTS,
             *TENDERS_DECIDE,
             *DEALS_COSTS,
@@ -193,6 +196,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             TIMESHEETS_VIEW,
             ANNOUNCES,
             CRM_VIEW,
+            INVENTORY_VIEW,
             SALES_VIEW,
             TENDERS_VIEW,
             DEALS_VIEW,
@@ -289,6 +293,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *FINANCE_VIEWS,
             *LEDGER_WRITES,
             CRM_VIEW,
+            INVENTORY_VIEW,
             *SALES_COSTS,
             TENDERS_VIEW,
             *DEALS_COSTS,
@@ -308,6 +313,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *FINANCE_VIEWS,
             *LEDGER_WRITES,
             CRM_VIEW,
+            INVENTORY_VIEW,
             SALES_VIEW,
             DEALS_VIEW,
         ),
@@ -320,6 +326,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "users.view",
             "organizations.view",
             *DOCUMENT_WRITES,
+            INVENTORY_VIEW,
             *CRM_WRITES,
             "crm.delete",
             "crm.pipeline.manage",
@@ -335,6 +342,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
         "internal",
         {
             **OWN_DOCUMENTS,
+            **at(ORG, INVENTORY_VIEW),
             **at("own", *CRM_WRITES, CRM_ACTIVITIES, *SALES_WRITES, DEALS_VIEW),
             **at("team", *TENDERS_WRITES),
         },
@@ -353,16 +361,31 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "procurement_manager": (
         False,
         "internal",
-        at(ORG, "organizations.view", *DOCUMENT_WRITES, DEALS_VIEW),
+        at(ORG, "organizations.view", *DOCUMENT_WRITES, DEALS_VIEW, INVENTORY_VIEW),
     ),
-    "purchasing_officer": (False, "internal", at(ORG, "organizations.view", *DOCUMENT_WRITES)),
-    "warehouse_manager": (False, "internal", at("branch", "organizations.view", *DOCUMENT_WRITES)),
+    "purchasing_officer": (
+        False,
+        "internal",
+        at(ORG, "organizations.view", *DOCUMENT_WRITES, INVENTORY_VIEW),
+    ),
+    "warehouse_manager": (
+        False,
+        "internal",
+        {
+            **at("branch", "organizations.view", *DOCUMENT_WRITES, INVENTORY_VIEW),
+            **at(ORG, "inventory.products.manage"),
+        },
+    ),
     "warehouse_keeper": (
         False,
         "internal",
-        at("branch", "organizations.view", "documents.view", "documents.create"),
+        at("branch", "organizations.view", "documents.view", "documents.create", INVENTORY_VIEW),
     ),
-    "maintenance_engineer": (False, "internal", {**ADDS_OWN_DOCUMENTS, **at("own", CRM_VIEW)}),
+    "maintenance_engineer": (
+        False,
+        "internal",
+        {**ADDS_OWN_DOCUMENTS, **at("own", CRM_VIEW, INVENTORY_VIEW)},
+    ),
     "it_admin": (
         True,
         "internal",
@@ -421,6 +444,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "documents.restricted.view",
             *FINANCE_VIEWS,
             CRM_VIEW,
+            INVENTORY_VIEW,
             *SALES_COSTS,
             TENDERS_VIEW,
             *DEALS_COSTS,

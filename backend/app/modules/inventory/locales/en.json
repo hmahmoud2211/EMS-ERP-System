@@ -1,0 +1,18 @@
+{
+  "permissions": {
+    "inventory": {
+      "view": "View products and what is in stock",
+      "products": {
+        "manage": "Set up products, categories, manufacturers, and units"
+      }
+    }
+  },
+  "errors": {
+    "inventory": {
+      "hierarchy_cycle": "A category can't be under itself.",
+      "parent_inactive": "The category above this one is out of use. Activate it first.",
+      "active_dependents": "Categories under this one are still in use.",
+      "serial_needs_whole_unit": "Something with serial numbers is counted one by one. Choose a unit without decimal places."
+    }
+  }
+}
