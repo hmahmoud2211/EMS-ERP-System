@@ -8,9 +8,11 @@ import httpx
 
 from app.modules.inventory.tests.stocked import assert_reconciled
 from app.modules.inventory.tests.support import (
+    ADJUSTMENTS,
     ISSUES,
     PRODUCTS,
     RECEIPTS,
+    RESERVATIONS,
     RETURNS,
     STOCK,
     TRANSFERS,
@@ -72,6 +74,27 @@ class Floor:
         amount: str = response.json()["average_cost"]["amount"]
         return amount
 
+    async def act(self, url: str, action: str, caller: Caller | None = None, **body: Any) -> Any:
+        """On the record at the URL, at its version now."""
+        by = caller or self.caller
+        record = await self.client.get(url, headers=by.headers)
+        payload = {"version": record.json()["version"]} | body
+        return await self.post(f"{url}/actions/{action}", payload, by)
+
+    async def reserve(self, product_id: uuid.UUID, quantity: str, **values: Any) -> Any:
+        body = self.line(product_id, quantity, note="Synthetic") | values
+        return await self.post(RESERVATIONS, body)
+
+    async def adjust(self, reason: str, *lines: dict[str, Any], **values: Any) -> Any:
+        return await self.post(ADJUSTMENTS, self.body(*lines, reason=reason, **values))
+
+    async def stock_of(self, product_id: uuid.UUID) -> dict[str, Any]:
+        response = await self.client.get(
+            f"{PRODUCTS}/{product_id}/stock", headers=self.caller.headers
+        )
+        stock: dict[str, Any] = response.json()
+        return stock
+
     async def reconciled(self) -> None:
         await assert_reconciled(self.stockroom.session, self.stockroom.organization_id)
 
@@ -81,4 +104,11 @@ def done(response: httpx.Response) -> dict[str, Any]:
     assert response.status_code == 201, response.text
     [move] = response.json()["moves"]
     result: dict[str, Any] = move
+    return result
+
+
+def made(response: httpx.Response) -> dict[str, Any]:
+    """A record that was created, or acted on."""
+    assert response.status_code in {200, 201}, response.text
+    result: dict[str, Any] = response.json()
     return result

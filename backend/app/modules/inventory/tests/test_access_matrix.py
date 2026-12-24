@@ -13,6 +13,7 @@ from app.modules.inventory.permissions import PRODUCTS_MANAGE, VIEW
 from app.modules.inventory.routers import ROUTERS
 from app.modules.inventory.tests.endpoints import (
     ENDPOINTS,
+    OWN_ONLY,
     InventoryEndpoint,
     InventoryRecords,
     inventory_records,
@@ -32,7 +33,10 @@ from tests.support.http import module_client
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
 # What belongs to a warehouse. How much of a product there is, is told of the reached ones only.
-STOCK_RECORDS = {"warehouse", "location", "operation", "serial"}
+STOCK_RECORDS = {
+    *("warehouse", "location", "operation", "serial"),
+    *("reservation", "adjustment", "exception", "count", "rule"),
+}
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 
 
@@ -43,7 +47,7 @@ async def records(stockroom: Stockroom) -> InventoryRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 55
+    assert len(ENDPOINTS) == 85
 
 
 @each_endpoint
@@ -73,7 +77,10 @@ async def test_the_rule_is_enough(
 ) -> None:
     caller = stockroom.caller(await stockroom.person(), endpoint.permission)
     response = await send(client, endpoint, caller.headers, records)
-    assert response.status_code in {200, 201, 204}, response.text
+    if endpoint.path in OWN_ONLY:
+        assert error_code(response) == (403, "inventory.not_own_request")
+    else:
+        assert response.status_code in {200, 201, 204}, response.text
 
 
 @each_endpoint

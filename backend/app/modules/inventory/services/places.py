@@ -79,6 +79,9 @@ class StockNames:
             for each in locations.values()
         }
 
+    async def lots(self, ids: set[uuid.UUID | None]) -> dict[uuid.UUID, Lot]:
+        return await self._named(Lot, ids)
+
     async def warehouses(self, ids: set[uuid.UUID | None]) -> dict[Any, WarehouseSummary]:
         warehouses = await self._named(Warehouse, ids)
         return {each.id: WarehouseSummary.model_validate(each) for each in warehouses.values()}

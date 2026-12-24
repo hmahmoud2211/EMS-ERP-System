@@ -1,6 +1,7 @@
 """Module error codes (API_CONVENTIONS §7), translated in `locales/<locale>.json`."""
 
 from enum import StrEnum
+from typing import Final
 
 from app.core.exceptions import AppError, ErrorDetail
 
@@ -29,6 +30,20 @@ class InventoryError(StrEnum):
     # More would come back than the issue took.
     RETURN_EXCEEDS_ISSUE = "inventory.return_exceeds_issue"
 
+    # Somebody else decides on what one asked for (SoD-08), and only whoever asked withdraws it.
+    OWN_REQUEST = "inventory.own_request"
+    NOT_OWN_REQUEST = "inventory.not_own_request"
+    # The organization doesn't let stock go below zero, whoever approves.
+    NEGATIVE_STOCK_OFF = "inventory.negative_stock_off"
+    # An exception stays while the bin is below zero.
+    STILL_NEGATIVE = "inventory.still_negative"
+    # One count of a warehouse at a time, until its differences are decided on.
+    COUNT_IN_PROGRESS = "inventory.count_in_progress"
+    COUNT_INCOMPLETE = "inventory.count_incomplete"
+
+
+_STATUSES: Final = {InventoryError.OWN_REQUEST: 403, InventoryError.NOT_OWN_REQUEST: 403}
+
 
 def inventory_error(code: InventoryError, *details: ErrorDetail) -> AppError:
-    return AppError(code, status_code=409, details=list(details))
+    return AppError(code, status_code=_STATUSES.get(code, 409), details=list(details))

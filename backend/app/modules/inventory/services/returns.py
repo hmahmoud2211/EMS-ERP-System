@@ -22,7 +22,8 @@ from app.modules.inventory.models import (
 from app.modules.inventory.repositories.reach import StockReach
 from app.modules.inventory.repositories.stock import StockRepository
 from app.modules.inventory.schemas.operations import ReturnLine, StockReturnCreate
-from app.modules.inventory.services.ledger import Item, StockLedger
+from app.modules.inventory.services.bins import Item
+from app.modules.inventory.services.ledger import StockLedger
 from app.modules.inventory.services.lines import Bin, Line, LineChecks
 from app.modules.inventory.services.operations import check_warehouse
 from app.modules.inventory.services.tracked import places

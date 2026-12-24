@@ -43,18 +43,26 @@ class StockOperation(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampM
     # Of a transfer only, and the same one when it is between two bins.
     to_warehouse_id: Mapped[uuid.UUID | None]
     note: Mapped[str | None] = mapped_column(String(NOTE_MAX_LENGTH))
+    # The adjustment that was approved.
+    adjustment_id: Mapped[uuid.UUID | None]
 
     __table_args__ = (
         same_organization("warehouse_id", "warehouses"),
         same_organization("to_warehouse_id", "warehouses"),
         UniqueConstraint("organization_id", "id"),
+        same_organization("adjustment_id", "stock_adjustments"),
         UniqueConstraint("organization_id", "number"),
+        # An adjustment is carried out once.
+        UniqueConstraint("organization_id", "adjustment_id"),
         Index(None, "organization_id", "created_at"),
         Index(None, "organization_id", "warehouse_id"),
         Index(None, "organization_id", "to_warehouse_id"),
         enum_check("kind", MoveKind),
         CheckConstraint(
             "(to_warehouse_id IS NOT NULL) = (kind = 'transfer')", name="transfer_has_two_ends"
+        ),
+        CheckConstraint(
+            "(adjustment_id IS NOT NULL) = (kind = 'adjustment')", name="adjustment_was_approved"
         ),
     )
 
@@ -72,7 +80,9 @@ class StockMove(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin,
     """One product, lot, or item going from one place to another."""
 
     __tablename__ = "stock_moves"
-    __audit__ = AuditPolicy("inventory.stock_move", redacted=frozenset({"unit_cost", "value"}))
+    __audit__ = AuditPolicy(
+        "inventory.stock_move", redacted=frozenset({"unit_cost", "value", "cost_variance"})
+    )
 
     operation_id: Mapped[uuid.UUID]
     position: Mapped[int] = mapped_column(SmallInteger)
@@ -85,9 +95,14 @@ class StockMove(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin,
     to_location_id: Mapped[uuid.UUID | None]
     # The issue whose items came back.
     returned_move_id: Mapped[uuid.UUID | None]
+    # Of an issue: what it was kept for.
+    reservation_id: Mapped[uuid.UUID | None]
     unit_cost: Mapped[Decimal] = mapped_column(AMOUNT)
     # What the move adds to the stock's value or takes from it. A transfer changes nothing.
     value: Mapped[Decimal] = mapped_column(AMOUNT)
+    # What came in covers stock that went out below zero at another cost: the difference, which
+    # isn't part of what is in stock. It may be less than zero.
+    cost_variance: Mapped[Decimal] = mapped_column(AMOUNT, server_default="0")
     currency_code: Mapped[str] = mapped_column(CHAR(3), ForeignKey("currencies.code"))
 
     __table_args__ = (
@@ -96,6 +111,7 @@ class StockMove(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin,
         same_organization("lot_id", "lots"),
         same_organization("serial_id", "serial_numbers"),
         same_organization("returned_move_id", "stock_moves"),
+        same_organization("reservation_id", "stock_reservations"),
         _location("from_location_id"),
         _location("to_location_id"),
         UniqueConstraint("organization_id", "id"),
@@ -107,18 +123,28 @@ class StockMove(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin,
         Index(None, "organization_id", "from_location_id"),
         Index(None, "organization_id", "to_location_id"),
         Index(None, "organization_id", "returned_move_id"),
+        Index(None, "organization_id", "reservation_id"),
         enum_check("kind", MoveKind),
         CheckConstraint("position > 0", name="position_positive"),
         CheckConstraint("quantity > 0", name="quantity_positive"),
         CheckConstraint("serial_id IS NULL OR quantity = 1", name="serial_is_one"),
         CheckConstraint("unit_cost >= 0 AND value >= 0", name="cost_never_negative"),
         CheckConstraint(
-            "(from_location_id IS NOT NULL) = (kind IN ('issue', 'transfer'))", name="leaves"
+            "kind = 'adjustment'"
+            " OR (from_location_id IS NOT NULL) = (kind IN ('issue', 'transfer'))",
+            name="leaves",
         ),
         CheckConstraint(
-            "(to_location_id IS NOT NULL) = (kind IN ('receipt', 'transfer', 'return'))",
+            "kind = 'adjustment'"
+            " OR (to_location_id IS NOT NULL) = (kind IN ('receipt', 'transfer', 'return'))",
             name="arrives",
         ),
+        CheckConstraint(
+            "kind <> 'adjustment' OR num_nonnulls(from_location_id, to_location_id) = 1",
+            name="adjusts_one_end",
+        ),
+        CheckConstraint("reservation_id IS NULL OR kind = 'issue'", name="reserved_for_an_issue"),
+        CheckConstraint("cost_variance = 0 OR to_location_id IS NOT NULL", name="variance_arrives"),
         CheckConstraint("from_location_id <> to_location_id", name="goes_somewhere"),
         CheckConstraint(
             "(returned_move_id IS NOT NULL) = (kind = 'return')", name="returns_an_issue"

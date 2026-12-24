@@ -20,12 +20,21 @@ from app.core.permissions import AccessContext
 from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff
 from app.modules.inventory.models import ProductCost, StockMove, StockOperation
+from app.modules.inventory.schemas.adjustments import StockAdjustmentCreate
+from app.modules.inventory.schemas.counts import InventoryCountCreate
 from app.modules.inventory.schemas.operations import StockReturnCreate, StockTransferCreate
+from app.modules.inventory.schemas.requests import ApproveRequest
+from app.modules.inventory.schemas.reservations import StockReservationCreate
+from app.modules.inventory.services.adjustments import AdjustmentService
+from app.modules.inventory.services.counts import CountService
 from app.modules.inventory.services.operations import StockOperations
+from app.modules.inventory.services.reservations import ReservationService
 from app.modules.inventory.services.returns import StockReturns
 from app.modules.inventory.services.warehouses import StorageLocationService
 from app.modules.inventory.tests.stocked import access, assert_reconciled, issue, receipt
 from app.modules.inventory.tests.support import Stockroom
+from app.shared.registries import ModuleRegistry
+from app.shared.services.configuration import Configuration
 from tests.support.access import GrantTable
 from tests.support.database import DatabaseUrls
 from tests.support.purge import purge
@@ -47,6 +56,7 @@ def empty_ledger(database: DatabaseUrls, organization_id: uuid.UUID) -> None:
 class Race:
     sessions: async_sessionmaker[AsyncSession]
     caller: AccessContext
+    approver: AccessContext
     warehouse_id: uuid.UUID
     here: uuid.UUID
     there: uuid.UUID
@@ -83,6 +93,35 @@ class Race:
         async with self.sessions() as session:
             return await StockReturns(session, self.caller).give_back(payload)
 
+    async def reserve(self, quantity: int) -> uuid.UUID:
+        line = self.line(self.products[0], quantity, note="Synthetic")
+        payload = StockReservationCreate.model_validate(line)
+        async with self.sessions() as session:
+            service = ReservationService(session, self.caller)
+            return (await service.create(payload, ModuleRegistry(), Configuration({}))).id
+
+    async def release(self, reservation_id: uuid.UUID) -> None:
+        async with self.sessions() as session:
+            await ReservationService(session, self.caller).release(reservation_id, 1)
+
+    async def lose(self, quantity: int) -> uuid.UUID:
+        """Asked for, and waiting."""
+        line = self.line(self.products[0], -quantity)
+        body = {"warehouse_id": self.warehouse_id, "reason": "loss", "lines": [line]}
+        async with self.sessions() as session:
+            payload = StockAdjustmentCreate.model_validate(body)
+            return (await AdjustmentService(session, self.caller).create(payload)).id
+
+    async def approve(self, adjustment_id: uuid.UUID) -> None:
+        async with self.sessions() as session:
+            service = AdjustmentService(session, self.approver)
+            await service.approve(adjustment_id, ApproveRequest(version=1))
+
+    async def count(self) -> None:
+        async with self.sessions() as session:
+            payload = InventoryCountCreate(warehouse_id=self.warehouse_id)
+            await CountService(session, self.caller).create(payload)
+
     async def on_hand(self) -> list[Decimal]:
         async with self.sessions() as session:
             await assert_reconciled(session, self.caller.organization_id)
@@ -99,11 +138,12 @@ async def race(db_engine: AsyncEngine, test_database: DatabaseUrls) -> AsyncIter
     async with sessions() as setup:
         org = await factories.organization_with_access(setup)
         stockroom = Stockroom(setup, Staff(setup, factories, org), GrantTable())
-        person = await stockroom.person()
+        person, other = await stockroom.person(), await stockroom.person()
         warehouse_id = await stockroom.warehouse()
         race = Race(
             sessions,
             access(org.organization_id, person.user_id),
+            access(org.organization_id, other.user_id),
             warehouse_id,
             await stockroom.location(warehouse_id),
             await stockroom.location(warehouse_id),
@@ -114,7 +154,7 @@ async def race(db_engine: AsyncEngine, test_database: DatabaseUrls) -> AsyncIter
         yield race
     finally:
         empty_ledger(test_database, org.organization_id)
-        await purge(sessions, org.organization_id, [org.user_id, person.user_id])
+        await purge(sessions, org.organization_id, [org.user_id, person.user_id, other.user_id])
 
 
 async def outcomes(*attempts: Coroutine[Any, Any, Any]) -> list[str]:
@@ -198,3 +238,35 @@ async def test_nothing_arrives_in_a_bin_that_goes_out_of_use(race: Race) -> None
 
     result = await outcomes(close(), race.receive(race.line(first, 1, unit_cost=Decimal(1))))
     assert result in (["done", "inventory.holds_stock"], ["done", "validation_error"])
+
+
+async def test_what_is_free_is_reserved_or_issued_once(race: Race) -> None:
+    first, _ = race.products
+    await race.receive(race.line(first, 3, unit_cost=Decimal(1)))
+    attempts = [race.reserve(2), race.reserve(2), race.issue(race.line(first, 2))]
+    assert await outcomes(*attempts) == ["done", "insufficient_stock", "insufficient_stock"]
+    await race.on_hand()
+
+
+async def test_a_reservation_is_issued_or_released(race: Race) -> None:
+    first, _ = race.products
+    await race.receive(race.line(first, 2, unit_cost=Decimal(1)))
+    reservation_id = await race.reserve(2)
+    line = race.line(first, 2, reservation_id=reservation_id)
+    result = await outcomes(race.issue(line), race.issue(line), race.release(reservation_id))
+    assert result.count("done") == 1
+    await race.on_hand()
+
+
+async def test_an_adjustment_is_carried_out_once(race: Race) -> None:
+    first, _ = race.products
+    await race.receive(race.line(first, 9, unit_cost=Decimal(1)))
+    adjustment_id = await race.lose(2)
+    result = await outcomes(*[race.approve(adjustment_id) for _ in range(3)])
+    assert result == ["done", "version_conflict", "version_conflict"]
+    assert await race.on_hand() == [7]
+
+
+async def test_two_counts_of_a_warehouse_never_begin_together(race: Race) -> None:
+    result = await outcomes(*[race.count() for _ in range(3)])
+    assert result == ["done", *["inventory.count_in_progress"] * 2]

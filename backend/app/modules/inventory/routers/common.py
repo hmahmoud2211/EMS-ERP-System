@@ -19,3 +19,13 @@ CanManageWarehouses = Annotated[
     AccessContext, Depends(require_permission(permissions.WAREHOUSES_MANAGE))
 ]
 CanMoveStock = Annotated[AccessContext, Depends(require_permission(permissions.MOVES_CREATE))]
+CanReserveStock = Annotated[
+    AccessContext, Depends(require_permission(permissions.RESERVATIONS_MANAGE))
+]
+CanCountStock = Annotated[AccessContext, Depends(require_permission(permissions.COUNTS_MANAGE))]
+CanApproveAdjustments = Annotated[
+    AccessContext, Depends(require_permission(permissions.ADJUSTMENTS_APPROVE))
+]
+CanApproveNegativeStock = Annotated[
+    AccessContext, Depends(require_permission(permissions.NEGATIVE_STOCK_APPROVE))
+]

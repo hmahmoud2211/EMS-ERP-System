@@ -19,7 +19,7 @@ from app.modules.inventory.models import (
     UnitOfMeasure,
     Warehouse,
 )
-from app.modules.inventory.permissions import PERMISSIONS
+from app.modules.inventory.permissions import NEGATIVE_STOCK_FLAG, PERMISSIONS
 from app.shared.registries import ModuleRegistry
 from app.shared.services.configuration import FeatureFlagDefinition
 from app.shared.services.scope import DataScope, Reach
@@ -46,12 +46,18 @@ STOCK: Final = "/api/v1/stock"
 MOVES: Final = "/api/v1/stock-moves"
 LOTS: Final = "/api/v1/lots"
 SERIALS: Final = "/api/v1/serial-numbers"
+RESERVATIONS: Final = "/api/v1/stock-reservations"
+ADJUSTMENTS: Final = "/api/v1/stock-adjustments"
+EXCEPTIONS: Final = "/api/v1/negative-stock-exceptions"
+COUNTS: Final = "/api/v1/inventory-counts"
+REORDER_RULES: Final = "/api/v1/reorder-rules"
 
 
 def switched_on(registry: ModuleRegistry) -> None:
-    """The module's flag starts off until Phase 6 passes its gate."""
-    flag = FeatureFlagDefinition("module.inventory", default=True)
-    registry.feature_flags[flag.key] = flag
+    """The module's flag starts off until Phase 6 passes its gate, and the exception to negative
+    stock until an organization turns it on."""
+    for key in ("module.inventory", NEGATIVE_STOCK_FLAG.key):
+        registry.feature_flags[key] = FeatureFlagDefinition(key, default=True)
 
 
 @dataclass

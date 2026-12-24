@@ -15,7 +15,7 @@ from app.core.exceptions import FieldErrorCode
 from app.modules.inventory.enums import SerialStatus
 from app.modules.inventory.exceptions import InventoryError, inventory_error
 from app.modules.inventory.models import Lot, SerialNumber
-from app.modules.inventory.services.ledger import Item
+from app.modules.inventory.services.bins import Item
 from app.modules.inventory.services.lines import Line, not_in_stock
 from app.shared.repositories.records import RecordRepository
 
@@ -49,7 +49,7 @@ class TrackedItems:
             return [Item(line.field, line.product_id, line.quantity)]
         lot = self.lots.get((line.product_id, line.lot_number))
         if lot is None:
-            raise not_in_stock(f"{line.field}.lot_number")
+            raise not_in_stock(line.at("lot_number"))
         return [Item(line.field, line.product_id, line.quantity, lot_id=lot.id)]
 
     def named(self, line: Line) -> list[Item]:
@@ -61,17 +61,28 @@ class TrackedItems:
         lot = self._lot(line, line.lot_number)
         return [Item(line.field, line.product_id, line.quantity, lot_id=lot.id)]
 
+    def found(self, line: Line) -> Item:
+        """What an adjustment says is there too: a lot or a serial number that may be new, or one
+        that an adjustment took out before. One that is in stock or was issued isn't found: it is
+        moved, or returned."""
+        numbers = line.serial_numbers
+        serial = self.serials.get((line.product_id, numbers[0])) if numbers else None
+        if serial is None or serial.status != SerialStatus.SCRAPPED:
+            return self.named(line)[0]
+        serial.status = SerialStatus.IN_STOCK
+        return self._one(line, serial)
+
     def _known_serial(self, line: Line, number: str, status: SerialStatus) -> Item:
         serial = self.serials.get((line.product_id, number))
         if serial is None or serial.status != SerialStatus.IN_STOCK:
-            raise not_in_stock(f"{line.field}.serial_numbers")
+            raise not_in_stock(line.at(line.serial_field))
         serial.status = status
         return self._one(line, serial)
 
     def _new_serial(self, line: Line, number: str) -> Item:
         key = line.product_id, number
         if key in self.serials:
-            field = f"{line.field}.serial_numbers"
+            field = line.at(line.serial_field)
             detail = field_detail(field, FieldErrorCode.NOT_UNIQUE, {"number": number})
             raise inventory_error(InventoryError.SERIAL_KNOWN, detail)
         serial = SerialNumber(
@@ -101,7 +112,7 @@ class TrackedItems:
         elif lot.expires_on is None:
             lot.expires_on = line.expires_on
         elif line.expires_on not in (None, lot.expires_on):
-            detail = field_detail(f"{line.field}.expires_on", FieldErrorCode.INCORRECT)
+            detail = field_detail(line.at("expires_on"), FieldErrorCode.INCORRECT)
             raise inventory_error(InventoryError.LOT_EXPIRY_DIFFERS, detail)
         return lot
 

@@ -385,6 +385,10 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
                 "inventory.warehouses.manage",
                 "inventory.moves.create",
                 STOCK_COSTS,
+                "inventory.reservations.manage",
+                "inventory.counts.manage",
+                "inventory.adjustments.approve",
+                "inventory.negative_stock.approve",
             ),
             **at(ORG, "inventory.products.manage"),
         },
@@ -399,6 +403,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "documents.create",
             INVENTORY_VIEW,
             "inventory.moves.create",
+            "inventory.counts.manage",
         ),
     ),
     "maintenance_engineer": (

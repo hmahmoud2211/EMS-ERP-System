@@ -49,6 +49,7 @@ async def move_items(names: StockNames, moves: Sequence[StockMove]) -> list[Stoc
             from_location=places.get(each.from_location_id),
             to_location=places.get(each.to_location_id),
             returned_move_id=each.returned_move_id,
+            reservation_id=each.reservation_id,
             created_at=each.created_at,
         )
         for each in moves
@@ -88,6 +89,7 @@ class OperationViews:
                 returned_quantity=returned.get(move.id, Decimal(0)),
                 unit_cost=Money(amount=move.unit_cost, currency=move.currency_code),
                 value=Money(amount=move.value, currency=move.currency_code),
+                cost_variance=Money(amount=move.cost_variance, currency=move.currency_code),
             )
             reads.append(read if costs else without(read, MOVE_COST_FIELDS))
         [row] = await self._rows([operation])
@@ -113,6 +115,7 @@ class OperationViews:
                 "warehouse": warehouses[each.warehouse_id],
                 "to_warehouse": warehouses.get(each.to_warehouse_id),
                 "note": each.note,
+                "adjustment_id": each.adjustment_id,
                 "created_by": authors.get(each.created_by_id) if each.created_by_id else None,
                 "created_at": each.created_at,
             }

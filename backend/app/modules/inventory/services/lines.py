@@ -33,6 +33,8 @@ class Bin:
     warehouse_id: uuid.UUID
     # Whether something comes in, which needs a bin in use.
     arrives: bool
+    # Whether what is taken is to be used, which nothing in a bin for damaged stock is.
+    to_use: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +47,13 @@ class Line:
     bins: Sequence[Bin]
     # Of a receipt's lot.
     expires_on: date | None = None
+    # What the request calls them.
+    quantity_field: str = "quantity"
+    serial_field: str = "serial_numbers"
+
+    def at(self, name: str) -> str:
+        """The path of one of its fields. A request for one place has no lines."""
+        return f"{self.field}.{name}" if self.field else name
 
 
 class LineChecks:
@@ -66,11 +75,11 @@ class LineChecks:
         )
         for line in lines:
             product = products.get(line.product_id)
-            field = f"{line.field}.product_id"
+            field = line.at("product_id")
             if product is None or (new and product.status != RecordStatus.ACTIVE):
                 self.references.check(field, product)
             elif product.kind == ProductKind.SERVICE:
-                self._wrong(field, FieldErrorCode.INVALID_CHOICE, "service_not_stocked")
+                self.wrong(field, FieldErrorCode.INVALID_CHOICE, "service_not_stocked")
             else:
                 self._check_tracking(line, product.tracking)
                 self.check_quantity(line, units[product.unit_id].decimal_places)
@@ -84,41 +93,44 @@ class LineChecks:
         for line in lines:
             for named in line.bins:
                 known = bins.get(named.id)
-                field = f"{line.field}.{named.field}"
+                field = line.at(named.field)
                 if known is None or known.warehouse_id != named.warehouse_id:
-                    self._wrong(field, FieldErrorCode.INVALID_REFERENCE)
-                elif named.arrives:
+                    self.wrong(field, FieldErrorCode.INVALID_REFERENCE)
+                    continue
+                if named.arrives:
                     self.references.check(field, known)
+                if named.to_use and known.holds_damaged:
+                    self.wrong(field, FieldErrorCode.INVALID_CHOICE, "damaged_stock")
             if len(line.bins) > 1 and len({each.id for each in line.bins}) == 1:
-                field = f"{line.field}.{line.bins[-1].field}"
-                self._wrong(field, FieldErrorCode.INVALID_CHOICE, "same_location")
+                field = line.at(line.bins[-1].field)
+                self.wrong(field, FieldErrorCode.INVALID_CHOICE, "same_location")
 
     def check_quantity(self, line: Line, decimal_places: int) -> None:
         if rounded(line.quantity, decimal_places) != line.quantity:
-            self._wrong(f"{line.field}.quantity", FieldErrorCode.INVALID_FORMAT, "too_fine")
+            self.wrong(line.at(line.quantity_field), FieldErrorCode.INVALID_FORMAT, "too_fine")
 
     def raise_if_any(self, lines: Collection[Line]) -> None:
         if sum(max(1, len(line.serial_numbers)) for line in lines) > MAX_MOVES:
-            self._wrong("lines", FieldErrorCode.TOO_LONG)
+            self.wrong("lines", FieldErrorCode.TOO_LONG)
         self.references.raise_if_any()
 
     def _check_tracking(self, line: Line, tracking: str) -> None:
-        lot, serials = f"{line.field}.lot_number", f"{line.field}.serial_numbers"
+        lot, serials = line.at("lot_number"), line.at(line.serial_field)
         if tracking == Tracking.LOT and line.lot_number is None:
-            self._wrong(lot, FieldErrorCode.REQUIRED, "needs_lot")
+            self.wrong(lot, FieldErrorCode.REQUIRED, "needs_lot")
         if tracking != Tracking.LOT and line.lot_number is not None:
-            self._wrong(lot, FieldErrorCode.INVALID_CHOICE, "not_tracked_so")
+            self.wrong(lot, FieldErrorCode.INVALID_CHOICE, "not_tracked_so")
         if tracking != Tracking.LOT and line.expires_on is not None:
-            self._wrong(f"{line.field}.expires_on", FieldErrorCode.INVALID_CHOICE, "not_tracked_so")
+            self.wrong(line.at("expires_on"), FieldErrorCode.INVALID_CHOICE, "not_tracked_so")
         if tracking != Tracking.SERIAL and line.serial_numbers:
-            self._wrong(serials, FieldErrorCode.INVALID_CHOICE, "not_tracked_so")
+            self.wrong(serials, FieldErrorCode.INVALID_CHOICE, "not_tracked_so")
         if tracking == Tracking.SERIAL and (
             len(set(line.serial_numbers)) != len(line.serial_numbers)
             or len(line.serial_numbers) != line.quantity
         ):
-            self._wrong(serials, FieldErrorCode.REQUIRED, "needs_serials")
+            self.wrong(serials, FieldErrorCode.REQUIRED, "needs_serials")
 
-    def _wrong(self, field: str, code: FieldErrorCode, message: str | None = None) -> None:
+    def wrong(self, field: str, code: FieldErrorCode, message: str | None = None) -> None:
         key = f"errors.inventory.{message}" if message else None
         self.references.details.append(field_detail(field, code, message_key=key))
 

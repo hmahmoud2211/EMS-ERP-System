@@ -76,6 +76,10 @@ class StockQuant(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
     lot_id: Mapped[uuid.UUID | None]
     serial_id: Mapped[uuid.UUID | None]
     quantity: Mapped[Decimal] = mapped_column(QUANTITY)
+    # Of the active reservations. Nothing else takes it.
+    reserved_quantity: Mapped[Decimal] = mapped_column(QUANTITY, server_default="0")
+    # How far below zero an approved exception lets it go.
+    negative_limit: Mapped[Decimal] = mapped_column(QUANTITY, server_default="0")
 
     __table_args__ = (
         same_organization("product_id", "products"),
@@ -97,8 +101,13 @@ class StockQuant(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
             postgresql_where=text("quantity > 0"),
         ),
         Index(None, "organization_id", "location_id"),
-        CheckConstraint("quantity >= 0", name="never_negative"),
-        CheckConstraint("serial_id IS NULL OR quantity <= 1", name="serial_is_one"),
+        CheckConstraint("negative_limit >= 0", name="limit_not_negative"),
+        CheckConstraint("quantity >= -negative_limit", name="never_negative"),
+        CheckConstraint(
+            "reserved_quantity >= 0 AND reserved_quantity <= greatest(quantity, 0)",
+            name="reserved_is_there",
+        ),
+        CheckConstraint("serial_id IS NULL OR quantity IN (0, 1)", name="serial_is_one"),
     )
 
 
@@ -123,8 +132,11 @@ class ProductCost(UuidPrimaryKeyMixin, TenantMixin, TimestampMixin, Base):
         same_organization("product_id", "products"),
         UniqueConstraint("organization_id", "id"),
         UniqueConstraint("organization_id", "product_id"),
-        CheckConstraint("quantity >= 0", name="quantity_never_negative"),
-        CheckConstraint("value >= 0", name="value_never_negative"),
-        CheckConstraint("quantity > 0 OR value = 0", name="nothing_is_worth_nothing"),
+        # Below zero only while an approved exception lets a bin be (D-163).
+        CheckConstraint(
+            "CASE WHEN quantity > 0 THEN value >= 0 WHEN quantity < 0 THEN value <= 0"
+            " ELSE value = 0 END",
+            name="value_goes_with_quantity",
+        ),
         CheckConstraint("average_cost >= 0", name="average_never_negative"),
     )

@@ -21,7 +21,7 @@ from app.modules.inventory.models import (
     StorageLocation,
 )
 from app.modules.inventory.repositories.reach import StockReach
-from app.modules.inventory.repositories.stock import StockRepository
+from app.modules.inventory.repositories.stock import Held, StockRepository
 from app.modules.inventory.schemas.moves import (
     STOCK_COST_FIELDS,
     ProductStockRead,
@@ -55,7 +55,7 @@ class StockReader:
         # Joined for the filters and the order: a bin's warehouse, and a product's number.
         statement = (
             self._records(StockQuant)
-            .scoped(StockQuant.quantity > 0, self.reach.in_location(StockQuant.location_id))
+            .scoped(StockQuant.quantity != 0, self.reach.in_location(StockQuant.location_id))
             .join(StorageLocation, StorageLocation.id == StockQuant.location_id)
             .join(Product, Product.id == StockQuant.product_id)
         )
@@ -67,6 +67,7 @@ class StockReader:
                 id=each.id,
                 **self.names.of(each),
                 quantity=each.quantity,
+                reserved_quantity=each.reserved_quantity,
                 location=places[each.location_id],
                 updated_at=each.updated_at,
             )
@@ -79,17 +80,17 @@ class StockReader:
         stock = StockRepository(self.session, self.organization_id)
         reached = self.reach.in_location(StockQuant.location_id)
         held = await stock.by_warehouse(product_id, reached)
-        warehouses = await self.names.warehouses({warehouse_id for warehouse_id, _ in held})
+        warehouses = await self.names.warehouses({each.warehouse_id for each in held})
         cost = await self._records(ProductCost).one(ProductCost.product_id == product_id)
         rows = [
-            WarehouseStock(warehouse=warehouses[warehouse_id], quantity=quantity)
-            for warehouse_id, quantity in held
+            WarehouseStock(warehouse=warehouses[each.warehouse_id], **_totals([each]))
+            for each in held
         ]
         read = ProductStockRead(
             unit=(await self.names.products({product.id}))[product.id].unit,
-            quantity=sum((row.quantity for row in rows), Decimal(0)),
             warehouses=sorted(rows, key=lambda row: row.warehouse.code),
             average_cost=money(cost.average_cost, cost.currency_code) if cost else None,
+            **_totals(held),
         )
         return read if await sees_average_costs(self.access) else without(read, STOCK_COST_FIELDS)
 
@@ -143,3 +144,15 @@ class StockReader:
 
     def _records(self, model: Any) -> RecordRepository[Any]:
         return RecordRepository(self.session, model, self.organization_id)
+
+
+def _totals(held: Sequence[Held]) -> dict[str, Decimal]:
+    quantity = sum((each.quantity for each in held), Decimal(0))
+    reserved = sum((each.reserved for each in held), Decimal(0))
+    damaged = sum((each.damaged for each in held), Decimal(0))
+    return {
+        "quantity": quantity,
+        "reserved_quantity": reserved,
+        "damaged_quantity": damaged,
+        "available_quantity": quantity - reserved - damaged,
+    }

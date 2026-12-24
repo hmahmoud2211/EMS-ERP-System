@@ -13,6 +13,18 @@
       },
       "valuation": {
         "view": "View what stock cost"
+      },
+      "reservations": {
+        "manage": "Reserve stock, and release it"
+      },
+      "counts": {
+        "manage": "Count stock"
+      },
+      "adjustments": {
+        "approve": "Approve other people's stock adjustments"
+      },
+      "negative_stock": {
+        "approve": "Approve exceptions that let stock go below zero"
       }
     }
   },
@@ -24,7 +36,7 @@
       "serial_needs_whole_unit": "Something with serial numbers is counted one by one. Choose a unit without decimal places.",
       "product_has_moved": "This product has already been in stock, so its unit and its tracking can't change any more.",
       "branch_inactive": "The warehouse's branch is out of use. Activate it first.",
-      "holds_stock": "There is still stock here. Move it first.",
+      "holds_stock": "There is still stock here, or an open exception to negative stock. Clear it first.",
       "serial_known": "This serial number was already received. Use a return if it was issued.",
       "lot_expiry_differs": "This lot is already known with another expiry date.",
       "cost_unknown": "This product has no cost yet. Its first receipt must state one.",
@@ -34,7 +46,21 @@
       "needs_serials": "This product is tracked by serial number. Enter as many different numbers as the quantity.",
       "not_tracked_so": "This product isn't tracked this way.",
       "too_fine": "This product's unit doesn't have that many decimal places.",
-      "same_location": "Choose another bin than the one it leaves."
+      "same_location": "Choose another bin than the one it leaves.",
+      "own_request": "You asked for this yourself, so somebody else has to decide on it.",
+      "not_own_request": "Only the person who asked for this can withdraw it.",
+      "negative_stock_off": "Your organization doesn't let stock go below zero.",
+      "still_negative": "This stock is still below zero. Put it right first.",
+      "count_in_progress": "This warehouse is already being counted, or the last count's adjustment is still waiting for approval.",
+      "count_incomplete": "Some lines aren't counted yet.",
+      "damaged_stock": "What is in this bin is damaged. It can't be issued or reserved.",
+      "reservation_differs": "This reservation doesn't cover this line.",
+      "serial_not_below_zero": "Something with serial numbers can't go below zero.",
+      "only_a_count": "Only a count gives this reason.",
+      "no_difference": "Enter how much more or less there is.",
+      "wrong_way": "This reason doesn't go with the sign of the quantity.",
+      "cost_of_a_loss": "Only what was found can state a cost.",
+      "point_below_minimum": "The reorder point can't be below the minimum."
     }
   }
 }

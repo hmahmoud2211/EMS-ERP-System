@@ -2,19 +2,41 @@
 
 import uuid
 from collections.abc import Collection, Sequence
+from dataclasses import dataclass
 from decimal import Decimal
-from typing import Any
+from typing import Any, NamedTuple
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.inventory.models import (
+    Lot,
     ProductCost,
+    SerialNumber,
     StockMove,
     StockQuant,
     StorageLocation,
 )
+
+
+@dataclass(frozen=True, slots=True)
+class Held:
+    """Of a product, in one warehouse."""
+
+    warehouse_id: uuid.UUID
+    quantity: Decimal
+    reserved: Decimal
+    damaged: Decimal
+
+
+class Label(NamedTuple):
+    """A place, as people see it: a product in a bin, with the numbers on its label."""
+
+    product_id: uuid.UUID
+    location_id: uuid.UUID
+    lot_number: str | None
+    serial_number: str | None
 
 
 class StockRepository:
@@ -87,33 +109,63 @@ class StockRepository:
         return dict(rows.all())
 
     async def holds_stock(self, *conditions: Any) -> bool:
-        """Whether any bin that matches has something in it."""
+        """Whether any bin that matches has something in it, or may go below zero."""
         statement = (
             select(StockQuant.id)
             .join(StorageLocation, StorageLocation.id == StockQuant.location_id)
             .where(
                 StockQuant.organization_id == self.organization_id,
-                StockQuant.quantity > 0,
+                or_(StockQuant.quantity != 0, StockQuant.negative_limit > 0),
                 *conditions,
             )
             .limit(1)
         )
         return await self.session.scalar(statement) is not None
 
-    async def by_warehouse(
-        self, product_id: uuid.UUID, *conditions: Any
-    ) -> list[tuple[uuid.UUID, Decimal]]:
-        """How much of the product is in each warehouse that has some."""
+    async def by_warehouse(self, product_id: uuid.UUID, *conditions: Any) -> list[Held]:
+        """How much of the product is in each warehouse that has some, or owes some."""
         statement = (
-            select(StorageLocation.warehouse_id, func.sum(StockQuant.quantity))
+            select(
+                StorageLocation.warehouse_id,
+                func.sum(StockQuant.quantity),
+                func.sum(StockQuant.reserved_quantity),
+                func.coalesce(
+                    func.sum(StockQuant.quantity).filter(StorageLocation.holds_damaged), 0
+                ),
+            )
             .join(StorageLocation, StorageLocation.id == StockQuant.location_id)
             .where(
                 StockQuant.organization_id == self.organization_id,
                 StockQuant.product_id == product_id,
-                StockQuant.quantity > 0,
+                StockQuant.quantity != 0,
                 *conditions,
             )
             .group_by(StorageLocation.warehouse_id)
         )
         rows: Any = await self.session.execute(statement)
-        return [(warehouse_id, quantity) for warehouse_id, quantity in rows]
+        return [Held(*row) for row in rows]
+
+    async def labelled(
+        self, location_ids: Collection[uuid.UUID], product_ids: Collection[uuid.UUID] | None = None
+    ) -> dict[Label, Decimal]:
+        """What is in the bins, by the lots and serial numbers on the labels."""
+        statement = (
+            select(
+                StockQuant.product_id,
+                StockQuant.location_id,
+                Lot.number,
+                SerialNumber.number,
+                StockQuant.quantity,
+            )
+            .outerjoin(Lot, Lot.id == StockQuant.lot_id)
+            .outerjoin(SerialNumber, SerialNumber.id == StockQuant.serial_id)
+            .where(
+                StockQuant.organization_id == self.organization_id,
+                StockQuant.location_id.in_(location_ids),
+                StockQuant.quantity != 0,
+            )
+        )
+        if product_ids is not None:
+            statement = statement.where(StockQuant.product_id.in_(product_ids))
+        rows: Any = await self.session.execute(statement)
+        return {Label(*place): quantity for *place, quantity in rows}

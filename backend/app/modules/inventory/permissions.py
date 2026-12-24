@@ -24,13 +24,28 @@ MOVES_CREATE: Final = "inventory.moves.create"
 # What stock cost. Without it, costs are left out, and a receipt can't state one.
 VALUATION_VIEW: Final = "inventory.valuation.view"
 
+# Keeping stock for something, and letting it go.
+RESERVATIONS_MANAGE: Final = "inventory.reservations.manage"
+COUNTS_MANAGE: Final = "inventory.counts.manage"
+# What somebody else asked for (SoD-08). Whoever moves stock may ask.
+ADJUSTMENTS_APPROVE: Final = "inventory.adjustments.approve"
+NEGATIVE_STOCK_APPROVE: Final = "inventory.negative_stock.approve"
+
 PERMISSIONS: Final = (
     PermissionDefinition(VIEW),
     PermissionDefinition(PRODUCTS_MANAGE),
     PermissionDefinition(WAREHOUSES_MANAGE),
     PermissionDefinition(MOVES_CREATE),
     PermissionDefinition(VALUATION_VIEW, sensitive=True),
+    PermissionDefinition(RESERVATIONS_MANAGE),
+    PermissionDefinition(COUNTS_MANAGE),
+    PermissionDefinition(ADJUSTMENTS_APPROVE, sensitive=True),
+    PermissionDefinition(NEGATIVE_STOCK_APPROVE, sensitive=True),
 )
 
 # Off until the owner signs Phase 6 off (MODULE_REGISTRY §5).
 MODULE_FLAG: Final = FeatureFlagDefinition("module.inventory", default=False)
+# Off unless the organization turns it on: whether an approved exception lets stock go below zero.
+NEGATIVE_STOCK_FLAG: Final = FeatureFlagDefinition(
+    "inventory.negative_stock_exceptions", default=False
+)

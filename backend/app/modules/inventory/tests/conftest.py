@@ -61,6 +61,12 @@ async def manager(stockroom: Stockroom) -> Caller:
 
 
 @pytest.fixture
+async def approver(stockroom: Stockroom) -> Caller:
+    """Somebody else who may do everything, and so decides on what the manager asks for."""
+    return stockroom.caller(await stockroom.person(), *ALL_PERMISSIONS)
+
+
+@pytest.fixture
 async def reader(stockroom: Stockroom) -> Caller:
     """Who sees the catalogue, and changes nothing."""
     return stockroom.caller(await stockroom.person(), VIEW)

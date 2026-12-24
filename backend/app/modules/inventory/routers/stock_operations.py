@@ -11,6 +11,7 @@ from fastapi import APIRouter, Depends, Request, Response, status
 
 from app.core.database import DbSession
 from app.core.idempotency import require_idempotency_key
+from app.modules.inventory.permissions import NEGATIVE_STOCK_FLAG
 from app.modules.inventory.repositories.stock_specs import OPERATION_SPEC
 from app.modules.inventory.routers.common import CONFLICT_RESPONSES, TAGS, CanMoveStock, CanView
 from app.modules.inventory.schemas.operations import (
@@ -26,6 +27,7 @@ from app.modules.inventory.services.operations import StockOperations
 from app.modules.inventory.services.returns import StockReturns
 from app.shared.http import set_location
 from app.shared.schemas.pagination import ListResponse
+from app.shared.services.configuration import get_configuration
 from app.shared.services.query import ListQuery, ListQueryDependency
 
 router = APIRouter(tags=TAGS)
@@ -86,8 +88,11 @@ async def create_stock_issue(
     response: Response,
 ) -> StockOperationRead:
     """Stock taken out to be used, at its average cost. `409 insufficient_stock` when a bin has
-    less."""
-    operation = await StockOperations(session, access).issue(payload)
+    less that isn't reserved. A line that names a reservation takes from it."""
+    current = await get_configuration(request).for_organization(session, access.organization_id)
+    operation = await StockOperations(session, access).issue(
+        payload, below_zero=current.flag(NEGATIVE_STOCK_FLAG.key)
+    )
     set_location(request, response, "inventory_get_stock_operation", operation_id=operation.id)
     return await OperationViews(session, access).read(operation)
 

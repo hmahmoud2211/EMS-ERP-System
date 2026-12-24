@@ -6,15 +6,12 @@ warehouses, the bins, the products, what the products cost, and what is in the b
 
 import uuid
 from collections.abc import Sequence
-from decimal import Decimal
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.error_handlers import field_detail
-from app.core.exceptions import AppError, ErrorCode, FieldErrorCode
+from app.core.exceptions import AppError, ErrorCode
 from app.core.permissions import AccessContext
 from app.modules.inventory.enums import MoveKind, SerialStatus
-from app.modules.inventory.exceptions import InventoryError, inventory_error
 from app.modules.inventory.models import StockOperation, Warehouse
 from app.modules.inventory.repositories.reach import StockReach
 from app.modules.inventory.schemas.operations import (
@@ -28,6 +25,7 @@ from app.modules.inventory.schemas.operations import (
 from app.modules.inventory.services.access import sees_costs
 from app.modules.inventory.services.ledger import StockLedger
 from app.modules.inventory.services.lines import Bin, Line, LineChecks
+from app.modules.inventory.services.reserved import ReservedStock
 from app.modules.inventory.services.tracked import TrackedItems, places
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.records import ReferenceCheck
@@ -57,24 +55,38 @@ class StockOperations:
         items = [self.tracked.named(line) for line in lines]
         await self.ledger.load([each for some in items for each in some], places(lines))
         for request, line, some in zip(payload.lines, lines, items, strict=True):
-            unit_cost = self._unit_cost(line, request.unit_cost)
+            unit_cost = self.ledger.unit_cost(line.field, line.product_id, request.unit_cost)
             for item in some:
                 self.ledger.receive(item, request.location_id, unit_cost)
         return await self._close(MoveKind.RECEIPT, warehouse_id, payload.note)
 
-    async def issue(self, payload: StockIssueCreate) -> StockOperation:
+    async def issue(self, payload: StockIssueCreate, *, below_zero: bool = False) -> StockOperation:
+        """`below_zero`: whether the organization lets approved exceptions do so."""
         warehouse_id = payload.warehouse_id
         await self._check_warehouse("warehouse_id", warehouse_id, arrives=False)
         lines = [
-            _line(number, each, Bin("location_id", each.location_id, warehouse_id, arrives=False))
+            _line(
+                number,
+                each,
+                Bin("location_id", each.location_id, warehouse_id, arrives=False, to_use=True),
+            )
             for number, each in enumerate(payload.lines)
         ]
         await self._open(lines)
+        kept = ReservedStock(self.session, self.organization_id)
+        await kept.lock({each.reservation_id for each in payload.lines if each.reservation_id})
         items = [self.tracked.known(line, SerialStatus.ISSUED) for line in lines]
         await self.ledger.load([each for some in items for each in some], places(lines))
         for request, some in zip(payload.lines, items, strict=True):
+            if request.reservation_id is not None:
+                kept.consume(self.ledger.bins, request.reservation_id, some, request.location_id)
             for item in some:
-                self.ledger.issue(item, request.location_id)
+                self.ledger.issue(
+                    item,
+                    request.location_id,
+                    reservation_id=request.reservation_id,
+                    below_zero=below_zero,
+                )
         return await self._close(MoveKind.ISSUE, warehouse_id, payload.note)
 
     async def transfer(self, payload: StockTransferCreate) -> StockOperation:
@@ -108,16 +120,6 @@ class StockOperations:
         self.checks.raise_if_any(lines)
         await self.ledger.open({line.product_id for line in lines})
         await self.tracked.load(lines)
-
-    def _unit_cost(self, line: Line, stated: Decimal | None) -> Decimal:
-        """What the receipt says, or the average: also of what an earlier line brought in."""
-        unit_cost = stated
-        if unit_cost is None:
-            unit_cost = self.ledger.costs[line.product_id].average_cost
-        if unit_cost is None:
-            detail = field_detail(f"{line.field}.unit_cost", FieldErrorCode.REQUIRED)
-            raise inventory_error(InventoryError.COST_UNKNOWN, detail)
-        return unit_cost
 
     async def _close(
         self,

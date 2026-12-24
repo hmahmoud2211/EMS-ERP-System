@@ -14,7 +14,7 @@ from app.shared.schemas.base import ResponseSchema
 from app.shared.schemas.money import Money, PlainDecimal
 
 # Left out without `inventory.valuation.view`.
-MOVE_COST_FIELDS: Final = frozenset({"unit_cost", "value"})
+MOVE_COST_FIELDS: Final = frozenset({"unit_cost", "value", "cost_variance"})
 STOCK_COST_FIELDS: Final = frozenset({"average_cost"})
 
 
@@ -54,6 +54,7 @@ class StockMoveListItem(_Stocked):
     from_location: StockPlace | None
     to_location: StockPlace | None
     returned_move_id: uuid.UUID | None = Field(description="Of a return: the issue's move")
+    reservation_id: uuid.UUID | None = Field(description="Of an issue: what it was kept for")
     created_at: datetime
 
 
@@ -61,25 +62,35 @@ class StockMoveRead(StockMoveListItem):
     returned_quantity: PlainDecimal = Field(description="Of an issue: how much came back since")
     unit_cost: Money
     value: Money
+    cost_variance: Money = Field(
+        description="Of what came in: how much more it cost than what went out below zero before "
+        "it came, which it covers"
+    )
 
 
 class StockOnHand(_Stocked):
     """What is in one bin, of one lot or serial number where the product has them."""
 
     location: StockPlace
+    reserved_quantity: PlainDecimal
     updated_at: datetime
 
 
-class WarehouseStock(ResponseSchema):
-    warehouse: WarehouseSummary
+class _Totals(ResponseSchema):
     quantity: PlainDecimal
+    reserved_quantity: PlainDecimal
+    damaged_quantity: PlainDecimal
+    available_quantity: PlainDecimal = Field(description="Neither reserved nor damaged")
 
 
-class ProductStockRead(ResponseSchema):
+class WarehouseStock(_Totals):
+    warehouse: WarehouseSummary
+
+
+class ProductStockRead(_Totals):
     """In the warehouses that the caller's grant reaches."""
 
     unit: UnitSummary
-    quantity: PlainDecimal
     warehouses: list[WarehouseStock]
     average_cost: Money | None = Field(
         description="In the whole organization. Null until something came in"

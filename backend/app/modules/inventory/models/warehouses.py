@@ -39,6 +39,9 @@ class StorageLocation(
     __audit__ = AuditPolicy("inventory.storage_location")
 
     warehouse_id: Mapped[uuid.UUID]
+    # What is in it can't be used: it is neither issued nor reserved. It never changes, so moving
+    # stock into such a bin is what says that it is damaged.
+    holds_damaged: Mapped[bool] = mapped_column(server_default="false")
     code: Mapped[str] = mapped_column(String(20))
     name_en: Mapped[str | None] = mapped_column(String(200))
     name_ar: Mapped[str | None] = mapped_column(String(200))

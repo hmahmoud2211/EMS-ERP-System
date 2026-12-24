@@ -29,16 +29,28 @@ def fits(cost: ProductCost, quantity: Decimal, value: Decimal) -> bool:
     return cost.quantity + quantity < QUANTITY_LIMIT and cost.value + value < VALUE_LIMIT
 
 
-def add(cost: ProductCost, quantity: Decimal, value: Decimal) -> None:
-    """What comes in moves the average."""
+def add(cost: ProductCost, quantity: Decimal, value: Decimal, minor_units: int) -> Decimal:
+    """What comes in moves the average. Returns its variance: where stock was below zero, what
+    comes in first covers what went out before it came, and that went out at another cost. The
+    difference is no part of what is in stock, or a few items left would carry all of it."""
+    variance = Decimal(0)
+    if cost.quantity < 0:
+        covered = min(quantity, -cost.quantity)
+        owed = share_of(-cost.value, covered, -cost.quantity, minor_units)
+        variance = share_of(value, covered, quantity, minor_units) - owed
     cost.quantity += quantity
-    cost.value += value
-    cost.average_cost = rounded(cost.value / cost.quantity, COST_PLACES)
+    cost.value += value - variance
+    if cost.quantity > 0:
+        cost.average_cost = rounded(cost.value / cost.quantity, COST_PLACES)
+    return variance
 
 
 def take(cost: ProductCost, quantity: Decimal, minor_units: int) -> Decimal:
-    """What goes out leaves the average as it is. Returns what it was worth."""
-    value = share_of(cost.value, quantity, cost.quantity, minor_units)
+    """What goes out leaves the average as it is. Returns what it was worth: its share of what
+    there is, and the average for what goes below zero."""
+    there = min(quantity, max(cost.quantity, Decimal(0)))
+    value = share_of(cost.value, there, cost.quantity, minor_units) if there else Decimal(0)
+    value += rounded((quantity - there) * (cost.average_cost or 0), minor_units)
     cost.quantity -= quantity
     cost.value -= value
     return value

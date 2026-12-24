@@ -46,6 +46,9 @@ async def test_the_ledger_is_only_added_to(
         ({"from_location_id": "other"}, "ck_stock_moves_leaves"),
         ({"kind": "transfer", "from_location_id": "bin"}, "ck_stock_moves_goes_somewhere"),
         ({"kind": "return"}, "ck_stock_moves_returns_an_issue"),
+        ({"kind": "adjustment", "from_location_id": "other"}, "ck_stock_moves_adjusts_one_end"),
+        ({"kind": "adjustment", "to_location_id": None}, "ck_stock_moves_adjusts_one_end"),
+        ({"reservation_id": uuid.uuid7()}, "ck_stock_moves_reserved_for_an_issue"),
         ({"serial_id": "serial", "quantity": Decimal(2)}, "ck_stock_moves_serial_is_one"),
         ({"to_location_id": uuid.uuid7()}, "fk_stock_moves_to_location"),
     ],
@@ -79,6 +82,9 @@ async def test_quant_rules(stockroom: Stockroom, moved: Moved) -> None:
         return await violated_constraint(stockroom.session, record)
 
     assert await broken(quantity=Decimal(-1)) == "ck_stock_quants_never_negative"
+    limit = {"quantity": Decimal(-2), "negative_limit": ONE}
+    assert await broken(**limit) == "ck_stock_quants_never_negative"
+    assert await broken(reserved_quantity=Decimal(2)) == "ck_stock_quants_reserved_is_there"
     assert await broken(location_id=moved.bin_id) == "uq_stock_quants_place"
     numbered = {"serial_id": moved.serial_id}
     assert await broken(**numbered, quantity=Decimal(2)) == "ck_stock_quants_serial_is_one"
@@ -91,9 +97,10 @@ async def test_cost_rules(stockroom: Stockroom) -> None:
         record = ProductCost(**stockroom.ids(), **(defaults | values))
         return await violated_constraint(stockroom.session, record)
 
-    assert await broken(quantity=-ONE) == "ck_product_costs_quantity_never_negative"
-    assert await broken(quantity=ONE, value=-ONE) == "ck_product_costs_value_never_negative"
-    assert await broken(value=ONE) == "ck_product_costs_nothing_is_worth_nothing"
+    worth = "ck_product_costs_value_goes_with_quantity"
+    assert await broken(quantity=-ONE, value=ONE) == worth
+    assert await broken(quantity=ONE, value=-ONE) == worth
+    assert await broken(value=ONE) == worth
 
 
 async def test_only_a_transfer_has_two_ends(stockroom: Stockroom, moved: Moved) -> None:

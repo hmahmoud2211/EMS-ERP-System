@@ -11,8 +11,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.permissions import AccessContext, Grant
 from app.core.security import Principal
-from app.modules.inventory.enums import MoveKind
-from app.modules.inventory.models import ProductCost, SerialNumber, StockMove, StockQuant
+from app.modules.inventory.enums import MoveKind, ReservationStatus
+from app.modules.inventory.models import (
+    ProductCost,
+    SerialNumber,
+    StockMove,
+    StockQuant,
+    StockReservation,
+)
 from app.modules.inventory.permissions import MOVES_CREATE
 from app.modules.inventory.schemas.operations import StockIssueCreate, StockReceiptCreate
 from app.modules.inventory.services.operations import StockOperations
@@ -84,7 +90,8 @@ async def move_stock(stockroom: Stockroom) -> Moved:
 
 
 async def assert_reconciled(session: AsyncSession, organization_id: uuid.UUID) -> None:
-    """What is on hand, and what it is worth, is the sum of the moves (BUSINESS_WORKFLOWS §12)."""
+    """What is on hand, and what it is worth, is the sum of the moves (BUSINESS_WORKFLOWS §12), and
+    what is reserved is the sum of the active reservations."""
     moves = (
         await session.execute(select(StockMove).where(StockMove.organization_id == organization_id))
     ).scalars()
@@ -98,14 +105,26 @@ async def assert_reconciled(session: AsyncSession, organization_id: uuid.UUID) -
                 held[key] += sign * move.quantity
                 quantity[move.product_id] += sign * move.quantity
         if move.kind != MoveKind.TRANSFER:
-            sign = -1 if move.kind == MoveKind.ISSUE else 1
-            value[move.product_id] += sign * move.value
+            came_in = move.to_location_id is not None
+            worth = move.value - move.cost_variance if came_in else -move.value
+            value[move.product_id] += worth
+    kept: dict[tuple[Any, ...], Decimal] = defaultdict(Decimal)
+    active = select(StockReservation).where(
+        StockReservation.organization_id == organization_id,
+        StockReservation.status == ReservationStatus.ACTIVE,
+    )
+    fresh = active.execution_options(populate_existing=True)
+    for each in (await session.execute(fresh)).scalars():
+        key = each.product_id, each.location_id, each.lot_id, each.serial_id
+        kept[key] += each.quantity - each.issued_quantity
     mine = StockQuant.organization_id == organization_id
     quants = select(StockQuant).where(mine).execution_options(populate_existing=True)
     for quant in (await session.execute(quants)).scalars():
         key = quant.product_id, quant.location_id, quant.lot_id, quant.serial_id
-        assert held.pop(key) == quant.quantity
+        assert held.pop(key, Decimal(0)) == quant.quantity
+        assert kept.pop(key, Decimal(0)) == quant.reserved_quantity
     assert not held
+    assert not kept
     of_it = ProductCost.organization_id == organization_id
     costs = select(ProductCost).where(of_it).execution_options(populate_existing=True)
     for cost in (await session.execute(costs)).scalars():

@@ -53,6 +53,10 @@ class StorageLocationCreate(RequestSchema):
     code: Code = Field(description="As on its label, unique in the warehouse")
     name_en: Name | None = None
     name_ar: Name | None = None
+    holds_damaged: bool = Field(
+        default=False,
+        description="What is in it can't be used: neither issued nor reserved. It never changes",
+    )
 
 
 class StorageLocationUpdate(UpdateSchema):
@@ -68,6 +72,7 @@ class StorageLocationSummary(ResponseSchema):
     code: str
     name_en: str | None
     name_ar: str | None
+    holds_damaged: bool
 
 
 class StorageLocationRead(StorageLocationSummary):

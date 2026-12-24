@@ -6933,7 +6933,7 @@ export interface paths {
         /**
          * Inventory Create Stock Issue
          * @description Stock taken out to be used, at its average cost. `409 insufficient_stock` when a bin has
-         *     less.
+         *     less that isn't reserved. A line that names a reservation takes from it.
          */
         post: operations["inventory_create_stock_issue"];
         delete?: never;
@@ -7096,6 +7096,452 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-reservations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inventory List Reservations
+         * @description The newest first, in the warehouses that the caller's grant reaches.
+         */
+        get: operations["inventory_list_reservations"];
+        put?: never;
+        /**
+         * Inventory Create Reservation
+         * @description Some of what a bin has, which only an issue that names the reservation takes. `409
+         *     insufficient_stock` when less of it is free.
+         */
+        post: operations["inventory_create_reservation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-reservations/{reservation_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory Get Reservation */
+        get: operations["inventory_get_reservation"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-reservations/{reservation_id}/actions/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Release Reservation
+         * @description Frees what wasn't issued of it.
+         */
+        post: operations["inventory_release_reservation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-adjustments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inventory List Adjustments
+         * @description The newest first. `status=pending` are those that wait for somebody.
+         */
+        get: operations["inventory_list_adjustments"];
+        put?: never;
+        /**
+         * Inventory Create Adjustment
+         * @description No stock moves until somebody else approves it. What the ledger couldn't take as it is now
+         *     is refused already.
+         */
+        post: operations["inventory_create_adjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-adjustments/{adjustment_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory Get Adjustment */
+        get: operations["inventory_get_adjustment"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-adjustments/{adjustment_id}/actions/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Approve Adjustment
+         * @description Moves the stock. `403 inventory.own_request` for whoever asked for it.
+         */
+        post: operations["inventory_approve_adjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-adjustments/{adjustment_id}/actions/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Reject Adjustment
+         * @description With a note, for whoever asked for it.
+         */
+        post: operations["inventory_reject_adjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/stock-adjustments/{adjustment_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Cancel Adjustment
+         * @description By whoever asked for it, while nobody has decided.
+         */
+        post: operations["inventory_cancel_adjustment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negative-stock-exceptions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory List Negative Stock Exceptions */
+        get: operations["inventory_list_negative_stock_exceptions"];
+        put?: never;
+        /**
+         * Inventory Create Negative Stock Exception
+         * @description It holds nothing until somebody else approves it. One at a time for a product in a bin.
+         */
+        post: operations["inventory_create_negative_stock_exception"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negative-stock-exceptions/{exception_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory Get Negative Stock Exception */
+        get: operations["inventory_get_negative_stock_exception"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negative-stock-exceptions/{exception_id}/actions/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Approve Negative Stock Exception
+         * @description From now on, issues may take the bin as far below zero as it says.
+         */
+        post: operations["inventory_approve_negative_stock_exception"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negative-stock-exceptions/{exception_id}/actions/reject": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Reject Negative Stock Exception
+         * @description With a note, for whoever asked for it.
+         */
+        post: operations["inventory_reject_negative_stock_exception"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negative-stock-exceptions/{exception_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Cancel Negative Stock Exception
+         * @description By whoever asked for it, while nobody has decided.
+         */
+        post: operations["inventory_cancel_negative_stock_exception"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/negative-stock-exceptions/{exception_id}/actions/close": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Close Negative Stock Exception
+         * @description Ends an approved one. `409 inventory.still_negative` while the bin is below zero.
+         */
+        post: operations["inventory_close_negative_stock_exception"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory-counts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory List Counts */
+        get: operations["inventory_list_counts"];
+        put?: never;
+        /**
+         * Inventory Create Count
+         * @description With a line for everything that should be there. `409 inventory.count_in_progress` while
+         *     the warehouse has another, or while the last one's differences wait for a decision.
+         */
+        post: operations["inventory_create_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory-counts/{count_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory Get Count */
+        get: operations["inventory_get_count"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory-counts/{count_id}/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inventory List Count Lines
+         * @description Bin by bin. What the ledger expects shows once the count isn't open any more.
+         */
+        get: operations["inventory_list_count_lines"];
+        /**
+         * Inventory Put Count Lines
+         * @description What was seen, also where nothing was expected. Several people may count at once.
+         */
+        put: operations["inventory_put_count_lines"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory-counts/{count_id}/actions/complete": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Complete Count
+         * @description `409 inventory.count_incomplete` while a line isn't counted. The differences become an
+         *     adjustment, which somebody else approves.
+         */
+        post: operations["inventory_complete_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/inventory-counts/{count_id}/actions/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Cancel Count
+         * @description Nothing comes of it.
+         */
+        post: operations["inventory_cancel_count"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reorder-rules": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory List Reorder Rules */
+        get: operations["inventory_list_reorder_rules"];
+        put?: never;
+        /**
+         * Inventory Create Reorder Rule
+         * @description One for a product in a warehouse.
+         */
+        post: operations["inventory_create_reorder_rule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reorder-rules/due": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Inventory List Due Reorder Rules
+         * @description What to order now: what is available is at the reorder point, or below it.
+         */
+        get: operations["inventory_list_due_reorder_rules"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/reorder-rules/{rule_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inventory Get Reorder Rule */
+        get: operations["inventory_get_reorder_rule"];
+        put?: never;
+        post?: never;
+        /** Inventory Delete Reorder Rule */
+        delete: operations["inventory_delete_reorder_rule"];
+        options?: never;
+        head?: never;
+        /** Inventory Update Reorder Rule */
+        patch: operations["inventory_update_reorder_rule"];
         trace?: never;
     };
     "/api/v1/customers": {
@@ -9154,6 +9600,31 @@ export interface components {
          * @enum {string}
          */
         ActorType: "user" | "anonymous" | "system";
+        /** AdjustmentLine */
+        AdjustmentLine: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Location Id
+             * Format: uuid
+             */
+            location_id: string;
+            quantity: components["schemas"]["Difference"];
+            /** @description Of a product tracked by lot, and only then */
+            lot_number?: components["schemas"]["LabelNumber"] | null;
+            /** @description Of a product tracked by serial number: one item for each line */
+            serial_number?: components["schemas"]["LabelNumber"] | null;
+            /** @description Of what was found, in the organization's base currency. Needs `inventory.valuation.view`. Without it, it comes in at its average cost */
+            unit_cost?: components["schemas"]["UnitCost"] | null;
+        };
+        /**
+         * AdjustmentReason
+         * @enum {string}
+         */
+        AdjustmentReason: "count" | "damage" | "loss" | "found" | "correction";
         /** AllOf */
         "AllOf-Input": {
             /** All */
@@ -9394,6 +9865,15 @@ export interface components {
             submitted_at: string;
             /** Completed At */
             completed_at: string | null;
+        };
+        /** ApproveRequest */
+        ApproveRequest: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            note?: components["schemas"]["OperationNote"] | null;
         };
         /**
          * AssignmentCreate
@@ -11137,6 +11617,78 @@ export interface components {
             /** Parent Id */
             parent_id?: string | null;
         };
+        /** CountAdjustment */
+        CountAdjustment: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            status: components["schemas"]["StockRequestStatus"];
+        };
+        /** CountLineRead */
+        CountLineRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["StockedProduct"];
+            location: components["schemas"]["StockPlace"];
+            /** Lot Number */
+            lot_number: string | null;
+            /** Serial Number */
+            serial_number: string | null;
+            /** Counted Quantity */
+            counted_quantity: string | null;
+            /** Counted At */
+            counted_at: string | null;
+            /**
+             * Expected Quantity
+             * @description What the ledger said at that moment. Null while the count is open, so that nobody counts to it
+             */
+            expected_quantity: string | null;
+        };
+        /**
+         * CountLinesPut
+         * @description What was seen. A place that was counted before is counted again, and one that isn't on the
+         *     count yet is added to it.
+         */
+        CountLinesPut: {
+            /** Lines */
+            lines: components["schemas"]["CountedLine"][];
+        };
+        /** CountLinesRead */
+        CountLinesRead: {
+            /** Lines */
+            lines: components["schemas"]["CountLineRead"][];
+        };
+        /**
+         * CountStatus
+         * @enum {string}
+         */
+        CountStatus: "open" | "completed" | "cancelled";
+        /** CountedLine */
+        CountedLine: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Location Id
+             * Format: uuid
+             * @description Any bin of the warehouse
+             */
+            location_id: string;
+            lot_number?: components["schemas"]["LabelNumber"] | null;
+            serial_number?: components["schemas"]["LabelNumber"] | null;
+            counted_quantity: components["schemas"]["CountedQuantity"];
+        };
+        /** @example 1250.50 */
+        CountedQuantity: string;
         /** CrmEntrySummary */
         CrmEntrySummary: {
             /**
@@ -12064,6 +12616,8 @@ export interface components {
             /** Cost Center Id */
             cost_center_id?: string | null;
         };
+        /** @example 1250.50 */
+        Difference: string;
         /** DirectoryEntry */
         DirectoryEntry: {
             /**
@@ -14316,6 +14870,74 @@ export interface components {
             /** Completed At */
             completed_at: string | null;
         };
+        /** InventoryCountCreate */
+        InventoryCountCreate: {
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /**
+             * Location Ids
+             * @description Empty for the whole warehouse
+             */
+            location_ids?: string[];
+            note?: components["schemas"]["OperationNote"] | null;
+        };
+        /** InventoryCountListItem */
+        InventoryCountListItem: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            warehouse: components["schemas"]["WarehouseSummary"];
+            status: components["schemas"]["CountStatus"];
+            /** Note */
+            note: string | null;
+            created_by: components["schemas"]["UserSummary"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** Version */
+            version: number;
+        };
+        /** InventoryCountRead */
+        InventoryCountRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            warehouse: components["schemas"]["WarehouseSummary"];
+            status: components["schemas"]["CountStatus"];
+            /** Note */
+            note: string | null;
+            created_by: components["schemas"]["UserSummary"] | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Completed At */
+            completed_at: string | null;
+            /** Version */
+            version: number;
+            /** Line Count */
+            line_count: number;
+            /** Counted Line Count */
+            counted_line_count: number;
+            /** @description Of its differences, for somebody else to approve. Null without any */
+            adjustment: components["schemas"]["CountAdjustment"] | null;
+        };
         /** IssueLine */
         IssueLine: {
             /**
@@ -14336,6 +14958,11 @@ export interface components {
              * Format: uuid
              */
             location_id: string;
+            /**
+             * Reservation Id
+             * @description What was kept for it: of this product, in this bin
+             */
+            reservation_id?: string | null;
         };
         Issuer: string;
         /**
@@ -15953,6 +16580,12 @@ export interface components {
             items: components["schemas"]["CostCenterRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[CountLineRead] */
+        ListResponse_CountLineRead_: {
+            /** Items */
+            items: components["schemas"]["CountLineRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[CustomerContractListItem] */
         ListResponse_CustomerContractListItem_: {
             /** Items */
@@ -16073,6 +16706,12 @@ export interface components {
             items: components["schemas"]["InstanceSummary"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[InventoryCountListItem] */
+        ListResponse_InventoryCountListItem_: {
+            /** Items */
+            items: components["schemas"]["InventoryCountListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[JobPositionRead] */
         ListResponse_JobPositionRead_: {
             /** Items */
@@ -16151,6 +16790,12 @@ export interface components {
             items: components["schemas"]["ManufacturerRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[NegativeStockExceptionRead] */
+        ListResponse_NegativeStockExceptionRead_: {
+            /** Items */
+            items: components["schemas"]["NegativeStockExceptionRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[NotificationRead] */
         ListResponse_NotificationRead_: {
             /** Items */
@@ -16217,6 +16862,12 @@ export interface components {
             items: components["schemas"]["RatingRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[ReorderRuleRead] */
+        ListResponse_ReorderRuleRead_: {
+            /** Items */
+            items: components["schemas"]["ReorderRuleRead"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[RequestTypeRead] */
         ListResponse_RequestTypeRead_: {
             /** Items */
@@ -16271,6 +16922,12 @@ export interface components {
             items: components["schemas"]["SkillRead"][];
             page: components["schemas"]["PageInfo"];
         };
+        /** ListResponse[StockAdjustmentListItem] */
+        ListResponse_StockAdjustmentListItem_: {
+            /** Items */
+            items: components["schemas"]["StockAdjustmentListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
         /** ListResponse[StockMoveListItem] */
         ListResponse_StockMoveListItem_: {
             /** Items */
@@ -16287,6 +16944,12 @@ export interface components {
         ListResponse_StockOperationListItem_: {
             /** Items */
             items: components["schemas"]["StockOperationListItem"][];
+            page: components["schemas"]["PageInfo"];
+        };
+        /** ListResponse[StockReservationRead] */
+        ListResponse_StockReservationRead_: {
+            /** Items */
+            items: components["schemas"]["StockReservationRead"][];
             page: components["schemas"]["PageInfo"];
         };
         /** ListResponse[StorageLocationRead] */
@@ -16786,7 +17449,7 @@ export interface components {
          * MoveKind
          * @enum {string}
          */
-        MoveKind: "receipt" | "issue" | "transfer" | "return";
+        MoveKind: "receipt" | "issue" | "transfer" | "return" | "adjustment";
         /** MultiSelectField */
         MultiSelectField: {
             /**
@@ -16819,6 +17482,55 @@ export interface components {
         NationalIdRead: {
             /** National Id */
             national_id: string | null;
+        };
+        /**
+         * NegativeStockExceptionCreate
+         * @description How far below zero issues may take a product in one bin. Never one with serial numbers.
+         */
+        NegativeStockExceptionCreate: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Location Id
+             * Format: uuid
+             */
+            location_id: string;
+            /** @description Of a product tracked by lot, and only then */
+            lot_number?: components["schemas"]["LabelNumber"] | null;
+            quantity: components["schemas"]["StockQuantity"];
+            reason: components["schemas"]["OperationNote"];
+        };
+        /** NegativeStockExceptionRead */
+        NegativeStockExceptionRead: {
+            status: components["schemas"]["StockRequestStatus"];
+            requested_by: components["schemas"]["UserSummary"] | null;
+            decided_by: components["schemas"]["UserSummary"] | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["StockedProduct"];
+            lot: components["schemas"]["LotSummary"] | null;
+            location: components["schemas"]["StockPlace"];
+            /** Quantity */
+            quantity: string;
+            /** Reason */
+            reason: string;
         };
         /**
          * NextNumber
@@ -18094,9 +18806,18 @@ export interface components {
          * @description In the warehouses that the caller's grant reaches.
          */
         ProductStockRead: {
-            unit: components["schemas"]["UnitSummary"];
             /** Quantity */
             quantity: string;
+            /** Reserved Quantity */
+            reserved_quantity: string;
+            /** Damaged Quantity */
+            damaged_quantity: string;
+            /**
+             * Available Quantity
+             * @description Neither reserved nor damaged
+             */
+            available_quantity: string;
+            unit: components["schemas"]["UnitSummary"];
             /** Warehouses */
             warehouses: components["schemas"]["WarehouseStock"][];
             /** @description In the whole organization. Null until something came in */
@@ -18674,6 +19395,16 @@ export interface components {
             /** Refresh Token */
             refresh_token: string;
         };
+        /** RejectRequest */
+        RejectRequest: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            /** @description Why, for whoever asked */
+            note: components["schemas"]["OperationNote"];
+        };
         /**
          * Relationship
          * @description Who an emergency contact is to the employee.
@@ -18684,6 +19415,77 @@ export interface components {
         /** @example 15 */
         RemindMinutes: number;
         Reminder: number;
+        /** ReorderRuleCreate */
+        ReorderRuleCreate: {
+            /**
+             * Product Id
+             * Format: uuid
+             * @description It never changes
+             */
+            product_id: string;
+            /**
+             * Warehouse Id
+             * Format: uuid
+             * @description It never changes
+             */
+            warehouse_id: string;
+            minimum_quantity: components["schemas"]["CountedQuantity"];
+            /** @description At least the minimum */
+            reorder_point: components["schemas"]["CountedQuantity"];
+            /** @description How much to order */
+            reorder_quantity?: components["schemas"]["StockQuantity"] | null;
+        };
+        /** ReorderRuleRead */
+        ReorderRuleRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["StockedProduct"];
+            warehouse: components["schemas"]["WarehouseSummary"];
+            /** Minimum Quantity */
+            minimum_quantity: string;
+            /** Reorder Point */
+            reorder_point: string;
+            /** Reorder Quantity */
+            reorder_quantity: string | null;
+            /**
+             * Available Quantity
+             * @description In the warehouse now, neither reserved nor damaged
+             */
+            available_quantity: string;
+            /**
+             * Is Due
+             * @description The available quantity is at the reorder point, or below
+             */
+            is_due: boolean;
+            /** Below Minimum */
+            below_minimum: boolean;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
+        };
+        /** ReorderRuleUpdate */
+        ReorderRuleUpdate: {
+            /**
+             * Version
+             * @description The version the client last read (D-030)
+             */
+            version: number;
+            minimum_quantity?: components["schemas"]["CountedQuantity"] | null;
+            reorder_point?: components["schemas"]["CountedQuantity"] | null;
+            reorder_quantity?: components["schemas"]["StockQuantity"] | null;
+        };
         /**
          * ReportingLine
          * @description `managers` runs up the chain, nearest first, and stops at the first one who isn't active.
@@ -18843,6 +19645,11 @@ export interface components {
             /** Active */
             active?: boolean | null;
         };
+        /**
+         * ReservationStatus
+         * @enum {string}
+         */
+        ReservationStatus: "active" | "consumed" | "released";
         /**
          * ResetPolicy
          * @enum {string}
@@ -19536,7 +20343,7 @@ export interface components {
          * @description Where one numbered item is. Installation, warranty, and repair come with maintenance.
          * @enum {string}
          */
-        SerialStatus: "in_stock" | "issued";
+        SerialStatus: "in_stock" | "issued" | "scrapped";
         /** SerialSummary */
         SerialSummary: {
             /**
@@ -20153,6 +20960,104 @@ export interface components {
             /** Steps */
             steps: components["schemas"]["StepWrite"][];
         };
+        /** StockAdjustmentCreate */
+        StockAdjustmentCreate: {
+            /**
+             * Warehouse Id
+             * Format: uuid
+             */
+            warehouse_id: string;
+            /** @description `damage` and `loss` only take out, `found` only brings in, and a count alone gives `count` */
+            reason: components["schemas"]["AdjustmentReason"];
+            note?: components["schemas"]["OperationNote"] | null;
+            /** Lines */
+            lines: components["schemas"]["AdjustmentLine"][];
+        };
+        /** StockAdjustmentLineRead */
+        StockAdjustmentLineRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["StockedProduct"];
+            location: components["schemas"]["StockPlace"];
+            /** Lot Number */
+            lot_number: string | null;
+            /** Serial Number */
+            serial_number: string | null;
+            /** Quantity */
+            quantity: string;
+            /** @description Null where the average cost is taken */
+            unit_cost: components["schemas"]["Money"] | null;
+        };
+        /** StockAdjustmentListItem */
+        StockAdjustmentListItem: {
+            status: components["schemas"]["StockRequestStatus"];
+            requested_by: components["schemas"]["UserSummary"] | null;
+            decided_by: components["schemas"]["UserSummary"] | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            warehouse: components["schemas"]["WarehouseSummary"];
+            reason: components["schemas"]["AdjustmentReason"];
+            /** Note */
+            note: string | null;
+            /** Count Id */
+            count_id: string | null;
+        };
+        /** StockAdjustmentRead */
+        StockAdjustmentRead: {
+            status: components["schemas"]["StockRequestStatus"];
+            requested_by: components["schemas"]["UserSummary"] | null;
+            decided_by: components["schemas"]["UserSummary"] | null;
+            /** Decided At */
+            decided_at: string | null;
+            /** Decision Note */
+            decision_note: string | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            warehouse: components["schemas"]["WarehouseSummary"];
+            reason: components["schemas"]["AdjustmentReason"];
+            /** Note */
+            note: string | null;
+            /** Count Id */
+            count_id: string | null;
+            /** Lines */
+            lines: components["schemas"]["StockAdjustmentLineRead"][];
+            /**
+             * Operation Id
+             * @description What carried it out, once approved
+             */
+            operation_id: string | null;
+        };
         /** StockIssueCreate */
         StockIssueCreate: {
             /**
@@ -20192,6 +21097,11 @@ export interface components {
              */
             returned_move_id: string | null;
             /**
+             * Reservation Id
+             * @description Of an issue: what it was kept for
+             */
+            reservation_id: string | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -20225,6 +21135,11 @@ export interface components {
              */
             returned_move_id: string | null;
             /**
+             * Reservation Id
+             * @description Of an issue: what it was kept for
+             */
+            reservation_id: string | null;
+            /**
              * Created At
              * Format: date-time
              */
@@ -20236,6 +21151,8 @@ export interface components {
             returned_quantity: string;
             unit_cost: components["schemas"]["Money"];
             value: components["schemas"]["Money"];
+            /** @description Of what came in: how much more it cost than what went out below zero before it came, which it covers */
+            cost_variance: components["schemas"]["Money"];
         };
         /**
          * StockOnHand
@@ -20253,6 +21170,8 @@ export interface components {
             /** Quantity */
             quantity: string;
             location: components["schemas"]["StockPlace"];
+            /** Reserved Quantity */
+            reserved_quantity: string;
             /**
              * Updated At
              * Format: date-time
@@ -20273,6 +21192,11 @@ export interface components {
             to_warehouse: components["schemas"]["WarehouseSummary"] | null;
             /** Note */
             note: string | null;
+            /**
+             * Adjustment Id
+             * @description Of an adjustment: what was approved
+             */
+            adjustment_id: string | null;
             created_by: components["schemas"]["UserSummary"] | null;
             /**
              * Created At
@@ -20294,6 +21218,11 @@ export interface components {
             to_warehouse: components["schemas"]["WarehouseSummary"] | null;
             /** Note */
             note: string | null;
+            /**
+             * Adjustment Id
+             * @description Of an adjustment: what was approved
+             */
+            adjustment_id: string | null;
             created_by: components["schemas"]["UserSummary"] | null;
             /**
              * Created At
@@ -20319,6 +21248,8 @@ export interface components {
             name_en: string | null;
             /** Name Ar */
             name_ar: string | null;
+            /** Holds Damaged */
+            holds_damaged: boolean;
             warehouse: components["schemas"]["WarehouseSummary"];
         };
         /** @example 1250.50 */
@@ -20338,6 +21269,66 @@ export interface components {
             lines: components["schemas"]["ReceiptLine"][];
         };
         /**
+         * StockRequestStatus
+         * @description Of what somebody else has to approve.
+         * @enum {string}
+         */
+        StockRequestStatus: "pending" | "approved" | "rejected" | "cancelled" | "closed";
+        /**
+         * StockReservationCreate
+         * @description Some of what is in one bin. It names the record it is for, or says so in the note.
+         */
+        StockReservationCreate: {
+            /**
+             * Product Id
+             * Format: uuid
+             */
+            product_id: string;
+            /**
+             * Location Id
+             * Format: uuid
+             */
+            location_id: string;
+            quantity: components["schemas"]["StockQuantity"];
+            /** @description Of a product tracked by lot, and only then */
+            lot_number?: components["schemas"]["LabelNumber"] | null;
+            /** @description Of a product tracked by serial number, and only then */
+            serial_number?: components["schemas"]["LabelNumber"] | null;
+            source?: components["schemas"]["StockSourceRef"] | null;
+            note?: components["schemas"]["OperationNote"] | null;
+        };
+        /** StockReservationRead */
+        StockReservationRead: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            product: components["schemas"]["StockedProduct"];
+            lot: components["schemas"]["LotSummary"] | null;
+            serial: components["schemas"]["SerialSummary"] | null;
+            location: components["schemas"]["StockPlace"];
+            /** Quantity */
+            quantity: string;
+            /**
+             * Issued Quantity
+             * @description How much of it was issued to what it is for
+             */
+            issued_quantity: string;
+            status: components["schemas"]["ReservationStatus"];
+            source: components["schemas"]["StockSourceRead"] | null;
+            /** Note */
+            note: string | null;
+            created_by: components["schemas"]["UserSummary"] | null;
+            /** Version */
+            version: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /**
          * StockReturnCreate
          * @description `warehouse_id` is where it comes back to, which may be another than the one it left.
          */
@@ -20350,6 +21341,26 @@ export interface components {
             note?: components["schemas"]["OperationNote"] | null;
             /** Lines */
             lines: components["schemas"]["ReturnLine"][];
+        };
+        /** StockSourceRead */
+        StockSourceRead: {
+            /** Type */
+            type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+        };
+        /** StockSourceRef */
+        StockSourceRef: {
+            /** @description Such as `projects.project` */
+            type: components["schemas"]["RecordType"];
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
         };
         /**
          * StockTransferCreate
@@ -20403,6 +21414,12 @@ export interface components {
             name_en?: string | null;
             /** Name Ar */
             name_ar?: string | null;
+            /**
+             * Holds Damaged
+             * @description What is in it can't be used: neither issued nor reserved. It never changes
+             * @default false
+             */
+            holds_damaged: boolean;
         };
         /** StorageLocationRead */
         StorageLocationRead: {
@@ -20417,6 +21434,8 @@ export interface components {
             name_en: string | null;
             /** Name Ar */
             name_ar: string | null;
+            /** Holds Damaged */
+            holds_damaged: boolean;
             warehouse: components["schemas"]["WarehouseSummary"];
             status: components["schemas"]["RecordStatus"];
             /** Version */
@@ -21963,9 +22982,18 @@ export interface components {
         };
         /** WarehouseStock */
         WarehouseStock: {
-            warehouse: components["schemas"]["WarehouseSummary"];
             /** Quantity */
             quantity: string;
+            /** Reserved Quantity */
+            reserved_quantity: string;
+            /** Damaged Quantity */
+            damaged_quantity: string;
+            /**
+             * Available Quantity
+             * @description Neither reserved nor damaged
+             */
+            available_quantity: string;
+            warehouse: components["schemas"]["WarehouseSummary"];
         };
         /** WarehouseSummary */
         WarehouseSummary: {
@@ -65903,9 +66931,9 @@ export interface operations {
                 /** @description Free-text search */
                 q?: string;
                 /** @description Filter: kind eq */
-                kind?: ("receipt" | "issue" | "transfer" | "return")[];
+                kind?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
                 /** @description Filter: kind ne */
-                kind__ne?: ("receipt" | "issue" | "transfer" | "return")[];
+                kind__ne?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
                 /** @description Filter: warehouse_id eq */
                 warehouse_id?: string[];
                 /** @description Filter: warehouse_id ne */
@@ -66641,9 +67669,9 @@ export interface operations {
                 /** @description Comma-separated; prefix '-' for descending. Allowed: created_at */
                 sort?: string;
                 /** @description Filter: kind eq */
-                kind?: ("receipt" | "issue" | "transfer" | "return")[];
+                kind?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
                 /** @description Filter: kind ne */
-                kind__ne?: ("receipt" | "issue" | "transfer" | "return")[];
+                kind__ne?: ("receipt" | "issue" | "transfer" | "return" | "adjustment")[];
                 /** @description Filter: product_id eq */
                 product_id?: string[];
                 /** @description Filter: product_id ne */
@@ -66893,9 +67921,9 @@ export interface operations {
                 /** @description Filter: product_id ne */
                 product_id__ne?: string[];
                 /** @description Filter: status eq */
-                status?: ("in_stock" | "issued")[];
+                status?: ("in_stock" | "issued" | "scrapped")[];
                 /** @description Filter: status ne */
-                status__ne?: ("in_stock" | "issued")[];
+                status__ne?: ("in_stock" | "issued" | "scrapped")[];
             };
             header?: {
                 /** @description The active organization (API_CONVENTIONS §8) */
@@ -67023,6 +68051,2762 @@ export interface operations {
             };
             /** @description Not Found */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list_reservations: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("active" | "consumed" | "released")[];
+                /** @description Filter: status ne */
+                status__ne?: ("active" | "consumed" | "released")[];
+                /** @description Filter: product_id eq */
+                product_id?: string[];
+                /** @description Filter: product_id ne */
+                product_id__ne?: string[];
+                /** @description Filter: location_id eq */
+                location_id?: string[];
+                /** @description Filter: location_id ne */
+                location_id__ne?: string[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+                /** @description Filter: source_type eq */
+                source_type?: string[];
+                /** @description Filter: source_type isnull */
+                source_type__isnull?: boolean;
+                /** @description Filter: source_type ne */
+                source_type__ne?: string[];
+                /** @description Filter: source_id eq */
+                source_id?: string[];
+                /** @description Filter: source_id isnull */
+                source_id__isnull?: boolean;
+                /** @description Filter: source_id ne */
+                source_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_StockReservationRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_create_reservation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockReservationCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReservationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_get_reservation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReservationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_release_reservation: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                reservation_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockReservationRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list_adjustments: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, number */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("pending" | "approved" | "rejected" | "cancelled" | "closed")[];
+                /** @description Filter: status ne */
+                status__ne?: ("pending" | "approved" | "rejected" | "cancelled" | "closed")[];
+                /** @description Filter: reason eq */
+                reason?: ("count" | "damage" | "loss" | "found" | "correction")[];
+                /** @description Filter: reason ne */
+                reason__ne?: ("count" | "damage" | "loss" | "found" | "correction")[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+                /** @description Filter: requested_by_id eq */
+                requested_by_id?: string[];
+                /** @description Filter: requested_by_id ne */
+                requested_by_id__ne?: string[];
+                /** @description Filter: count_id eq */
+                count_id?: string[];
+                /** @description Filter: count_id isnull */
+                count_id__isnull?: boolean;
+                /** @description Filter: count_id ne */
+                count_id__ne?: string[];
+                /** @description Filter: created_at eq */
+                created_at?: string[];
+                /** @description Filter: created_at gt */
+                created_at__gt?: string;
+                /** @description Filter: created_at gte */
+                created_at__gte?: string;
+                /** @description Filter: created_at lt */
+                created_at__lt?: string;
+                /** @description Filter: created_at lte */
+                created_at__lte?: string;
+                /** @description Filter: created_at ne */
+                created_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_StockAdjustmentListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_create_adjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockAdjustmentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_get_adjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                adjustment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_approve_adjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                adjustment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_reject_adjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                adjustment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_cancel_adjustment: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                adjustment_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockAdjustmentRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list_negative_stock_exceptions: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("pending" | "approved" | "rejected" | "cancelled" | "closed")[];
+                /** @description Filter: status ne */
+                status__ne?: ("pending" | "approved" | "rejected" | "cancelled" | "closed")[];
+                /** @description Filter: product_id eq */
+                product_id?: string[];
+                /** @description Filter: product_id ne */
+                product_id__ne?: string[];
+                /** @description Filter: location_id eq */
+                location_id?: string[];
+                /** @description Filter: location_id ne */
+                location_id__ne?: string[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_NegativeStockExceptionRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_create_negative_stock_exception: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NegativeStockExceptionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegativeStockExceptionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_get_negative_stock_exception: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegativeStockExceptionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_approve_negative_stock_exception: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ApproveRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegativeStockExceptionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_reject_negative_stock_exception: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RejectRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegativeStockExceptionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_cancel_negative_stock_exception: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegativeStockExceptionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_close_negative_stock_exception: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                exception_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NegativeStockExceptionRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list_counts: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: created_at, number */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: status eq */
+                status?: ("open" | "completed" | "cancelled")[];
+                /** @description Filter: status ne */
+                status__ne?: ("open" | "completed" | "cancelled")[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_InventoryCountListItem_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_create_count: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InventoryCountCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryCountRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_get_count: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryCountRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list_count_lines: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: location_code, product_number */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
+                /** @description Filter: location_id eq */
+                location_id?: string[];
+                /** @description Filter: location_id ne */
+                location_id__ne?: string[];
+                /** @description Filter: product_id eq */
+                product_id?: string[];
+                /** @description Filter: product_id ne */
+                product_id__ne?: string[];
+                /** @description Filter: counted_at eq */
+                counted_at?: string[];
+                /** @description Filter: counted_at gt */
+                counted_at__gt?: string;
+                /** @description Filter: counted_at gte */
+                counted_at__gte?: string;
+                /** @description Filter: counted_at isnull */
+                counted_at__isnull?: boolean;
+                /** @description Filter: counted_at lt */
+                counted_at__lt?: string;
+                /** @description Filter: counted_at lte */
+                counted_at__lte?: string;
+                /** @description Filter: counted_at ne */
+                counted_at__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_CountLineRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_put_count_lines: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CountLinesPut"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CountLinesRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_complete_count: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryCountRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_cancel_count: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                count_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActionRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InventoryCountRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list_reorder_rules: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: product_number */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: product_id eq */
+                product_id?: string[];
+                /** @description Filter: product_id ne */
+                product_id__ne?: string[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_ReorderRuleRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_create_reorder_rule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRuleCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderRuleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_list_due_reorder_rules: {
+        parameters: {
+            query?: {
+                /** @description Page size */
+                limit?: number;
+                /** @description Opaque value from page.next_cursor */
+                cursor?: string;
+                /** @description Comma-separated; prefix '-' for descending. Allowed: product_number */
+                sort?: string;
+                /** @description Free-text search */
+                q?: string;
+                /** @description Filter: product_id eq */
+                product_id?: string[];
+                /** @description Filter: product_id ne */
+                product_id__ne?: string[];
+                /** @description Filter: warehouse_id eq */
+                warehouse_id?: string[];
+                /** @description Filter: warehouse_id ne */
+                warehouse_id__ne?: string[];
+            };
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ListResponse_ReorderRuleRead_"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_get_reorder_rule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderRuleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_delete_reorder_rule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_update_reorder_rule: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path: {
+                rule_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRuleUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReorderRuleRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -68,6 +68,9 @@ class ReceiptLine(_Line):
 
 class IssueLine(_Line):
     location_id: uuid.UUID
+    reservation_id: uuid.UUID | None = Field(
+        default=None, description="What was kept for it: of this product, in this bin"
+    )
 
 
 class TransferLine(_Line):
@@ -118,6 +121,7 @@ class StockOperationListItem(ResponseSchema):
     warehouse: WarehouseSummary
     to_warehouse: WarehouseSummary | None
     note: str | None
+    adjustment_id: uuid.UUID | None = Field(description="Of an adjustment: what was approved")
     created_by: UserSummary | None
     created_at: datetime
 

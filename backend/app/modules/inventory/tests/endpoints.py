@@ -1,14 +1,18 @@
 """Every endpoint of the module, with its access rule and a valid request for it (D-057)."""
 
 import uuid
-from dataclasses import dataclass, fields
+from dataclasses import asdict, dataclass, fields
 from typing import Any, Final
 
 from app.modules.inventory import permissions
+from app.modules.inventory.tests.controlled import control_stock
 from app.modules.inventory.tests.stocked import move_stock
 from app.modules.inventory.tests.support import (
+    ADJUSTMENTS,
     BY_BARCODE,
     CATEGORIES,
+    COUNTS,
+    EXCEPTIONS,
     ISSUES,
     LOCATIONS,
     LOTS,
@@ -17,6 +21,8 @@ from app.modules.inventory.tests.support import (
     OPERATIONS,
     PRODUCTS,
     RECEIPTS,
+    REORDER_RULES,
+    RESERVATIONS,
     RETURNS,
     SERIALS,
     STOCK,
@@ -53,6 +59,13 @@ class InventoryRecords:
     operation_id: uuid.UUID
     issued_move_id: uuid.UUID
     serial_id: uuid.UUID
+    reservation_id: uuid.UUID
+    adjustment_id: uuid.UUID
+    exception_id: uuid.UUID
+    approved_exception_id: uuid.UUID
+    count_id: uuid.UUID
+    counted_bin_id: uuid.UUID
+    rule_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -68,6 +81,7 @@ async def inventory_records(stockroom: Stockroom) -> InventoryRecords:
     """None of the lists' entries is in use, so each can be deleted."""
     warehouse_id = await stockroom.warehouse()
     moved = await move_stock(stockroom)
+    controlled = await control_stock(stockroom, moved)
     return InventoryRecords(
         product_id=await stockroom.product(barcode=BARCODE),
         idle_product_id=await stockroom.product(status="inactive"),
@@ -89,6 +103,7 @@ async def inventory_records(stockroom: Stockroom) -> InventoryRecords:
         operation_id=moved.issue_id,
         issued_move_id=moved.issued_move_id,
         serial_id=moved.serial_id,
+        **asdict(controlled),
     )
 
 
@@ -148,6 +163,52 @@ def _return(records: InventoryRecords) -> dict[str, Any]:
     return _operation(records, move_id=records.issued_move_id, location_id=records.bin_id)
 
 
+def _place(records: InventoryRecords, **values: Any) -> dict[str, Any]:
+    product, place = str(records.stocked_product_id), str(records.bin_id)
+    return {"product_id": product, "location_id": place, "quantity": "1"} | values
+
+
+def _reservation(records: InventoryRecords) -> dict[str, Any]:
+    return _place(records, note="Synthetic")
+
+
+def _adjustment(records: InventoryRecords) -> dict[str, Any]:
+    lines = [_place(records, quantity="-1")]
+    return {"warehouse_id": str(records.busy_warehouse_id), "reason": "loss", "lines": lines}
+
+
+def _exception(records: InventoryRecords) -> dict[str, Any]:
+    return _place(records, location_id=str(records.location_id), reason="Synthetic")
+
+
+def _count(records: InventoryRecords) -> dict[str, Any]:
+    return {"warehouse_id": str(records.warehouse_id)}
+
+
+def _counted(records: InventoryRecords) -> dict[str, Any]:
+    line = _place(records, location_id=str(records.counted_bin_id), counted_quantity="2")
+    del line["quantity"]
+    return {"lines": [line]}
+
+
+def _rule(records: InventoryRecords) -> dict[str, Any]:
+    product, warehouse = str(records.stocked_product_id), str(records.warehouse_id)
+    points = {"minimum_quantity": "1", "reorder_point": "2"}
+    return {"product_id": product, "warehouse_id": warehouse} | points
+
+
+def _point(_: InventoryRecords) -> dict[str, Any]:
+    return {"version": 1, "reorder_point": "50"}
+
+
+def _again(_: InventoryRecords) -> dict[str, Any]:
+    return {"version": 2}
+
+
+def _rejection(_: InventoryRecords) -> dict[str, Any]:
+    return {"version": 1, "note": "Synthetic"}
+
+
 def _of(
     path: str, resource: str, new: Any, manage: str = permissions.PRODUCTS_MANAGE
 ) -> tuple[InventoryEndpoint, ...]:
@@ -164,6 +225,32 @@ def _of(
     )
 
 
+def _records(
+    path: str, resource: str, new: Any, permission: str, keyed: bool
+) -> tuple[InventoryEndpoint, ...]:
+    """What everything that is asked for, or planned, has."""
+    return (
+        Endpoint("GET", path, permissions.VIEW, resource),
+        Endpoint("POST", path, permission, resource, new, keyed=keyed),
+        Endpoint("GET", f"{path}/{{id}}", permissions.VIEW, resource),
+    )
+
+
+def _action(
+    path: str,
+    name: str,
+    permission: str,
+    resource: str,
+    body: Any = _version,
+    *,
+    keyed: bool = False,
+) -> InventoryEndpoint:
+    url = f"{path}/{{id}}/actions/{name}"
+    return Endpoint("POST", url, permission, resource, body, keyed=keyed)
+
+
+# Whoever asked withdraws it, and nobody else, whatever they may do.
+OWN_ONLY: Final = {f"{path}/{{id}}/actions/cancel" for path in (ADJUSTMENTS, EXCEPTIONS)}
 ENDPOINTS: Final[tuple[InventoryEndpoint, ...]] = (
     *_of(PRODUCTS, "product", _product),
     Endpoint("GET", BY_BARCODE, permissions.VIEW, "product", query=f"code={BARCODE}"),
@@ -184,4 +271,24 @@ ENDPOINTS: Final[tuple[InventoryEndpoint, ...]] = (
     Endpoint("GET", LOTS, permissions.VIEW, "serial"),
     Endpoint("GET", SERIALS, permissions.VIEW, "serial"),
     Endpoint("GET", f"{SERIALS}/{{id}}", permissions.VIEW, "serial"),
+    *_records(RESERVATIONS, "reservation", _reservation, permissions.RESERVATIONS_MANAGE, True),
+    _action(RESERVATIONS, "release", permissions.RESERVATIONS_MANAGE, "reservation"),
+    *_records(ADJUSTMENTS, "adjustment", _adjustment, permissions.MOVES_CREATE, True),
+    _action(ADJUSTMENTS, "approve", permissions.ADJUSTMENTS_APPROVE, "adjustment", keyed=True),
+    _action(ADJUSTMENTS, "reject", permissions.ADJUSTMENTS_APPROVE, "adjustment", _rejection),
+    _action(ADJUSTMENTS, "cancel", permissions.MOVES_CREATE, "adjustment"),
+    *_records(EXCEPTIONS, "exception", _exception, permissions.MOVES_CREATE, False),
+    _action(EXCEPTIONS, "approve", permissions.NEGATIVE_STOCK_APPROVE, "exception"),
+    _action(EXCEPTIONS, "reject", permissions.NEGATIVE_STOCK_APPROVE, "exception", _rejection),
+    _action(EXCEPTIONS, "cancel", permissions.MOVES_CREATE, "exception"),
+    _action(EXCEPTIONS, "close", permissions.NEGATIVE_STOCK_APPROVE, "approved_exception", _again),
+    *_records(COUNTS, "count", _count, permissions.COUNTS_MANAGE, False),
+    Endpoint("GET", f"{COUNTS}/{{id}}/lines", permissions.VIEW, "count"),
+    Endpoint("PUT", f"{COUNTS}/{{id}}/lines", permissions.COUNTS_MANAGE, "count", _counted),
+    _action(COUNTS, "complete", permissions.COUNTS_MANAGE, "count"),
+    _action(COUNTS, "cancel", permissions.COUNTS_MANAGE, "count"),
+    *_records(REORDER_RULES, "rule", _rule, permissions.WAREHOUSES_MANAGE, False),
+    Endpoint("GET", f"{REORDER_RULES}/due", permissions.VIEW, "rule"),
+    Endpoint("PATCH", f"{REORDER_RULES}/{{id}}", permissions.WAREHOUSES_MANAGE, "rule", _point),
+    Endpoint("DELETE", f"{REORDER_RULES}/{{id}}", permissions.WAREHOUSES_MANAGE, "rule"),
 )
