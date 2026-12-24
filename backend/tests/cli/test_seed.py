@@ -78,6 +78,13 @@ from app.modules.employees.models import (
 from app.modules.employees.services.sealed import ACCOUNT_NUMBER, NATIONAL_ID
 from app.modules.finance.enums import AccountRole
 from app.modules.finance.models import Account, AccountRoleMapping, FiscalYear, Journal
+from app.modules.inventory.enums import ProductKind, Tracking
+from app.modules.inventory.models import (
+    Manufacturer,
+    Product,
+    ProductCategory,
+    ProductSpecification,
+)
 from app.modules.leave.models import LEAVE_REQUEST, LeavePolicy, LeavePolicyStep, LeaveType
 from app.modules.organizations.models import (
     Branch,
@@ -154,6 +161,8 @@ EXPECTED = {
     ContractMilestone: 2,
     ContractGuarantee: 1,
     ContractVariation: 1,
+    Manufacturer: 2,
+    Product: 9,
     CostCenter: 5,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -163,7 +172,7 @@ EXPECTED = {
 
 LABELLED: tuple[Any, ...] = (
     *(CostCenter, BusinessLocation, Account, Journal, EmploymentType, Skill),
-    *(Shift, WorkSchedule, LeaveType, ActivityCode),
+    *(Shift, WorkSchedule, LeaveType, ActivityCode, Manufacturer),
     *(FormDefinition, WorkflowDefinition, RequestType),
 )
 
@@ -502,6 +511,35 @@ async def test_the_sales_team_has_tenders_to_prepare_and_one_handed_in(
         DeadlineKind.BID_OPENING: 1,
     }
     assert all(due_at > datetime.now(UTC) for _, due_at in found)
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_catalogue_has_products_of_every_kind(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """Named and labelled as synthetic, with barcodes to scan that no real product has."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    statement = select(Product).where(Product.organization_id == organization_id)
+    products = list((await db_session.execute(statement)).scalars())
+    assert {product.kind for product in products} == set(ProductKind)
+    assert {product.tracking for product in products} == set(Tracking)
+    for product in products:
+        assert product.name_en is not None
+        assert product.name_en.startswith("Synthetic")
+        assert product.barcode is None or product.barcode.startswith("2")
+        assert (product.barcode is None) == (product.kind == ProductKind.SERVICE)
+    values = (
+        select(ProductSpecification.number_value, ProductSpecification.yes_no_value)
+        .where(ProductSpecification.organization_id == organization_id)
+        .where(ProductSpecification.label_en.in_(["Lowest temperature", "Shielded"]))
+        .order_by(ProductSpecification.label_en)
+    )
+    assert list(await db_session.execute(values)) == [(-20, None), (None, True)]
+    under = select(ProductCategory.code).where(
+        ProductCategory.organization_id == organization_id, ProductCategory.parent_id.is_not(None)
+    )
+    assert set((await db_session.execute(under)).scalars()) == {"SYN-LEVEL", "SYN-CABLE"}
 
 
 @pytest.mark.usefixtures("bootstrapped")
