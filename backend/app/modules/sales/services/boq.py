@@ -11,6 +11,7 @@ from decimal import Decimal
 from typing import Any, Final
 
 from app.core.exceptions import AppError, ErrorCode
+from app.modules.inventory.interface import check_product
 from app.modules.sales import permissions
 from app.modules.sales.exceptions import SalesError, sales_error
 from app.modules.sales.models import Quotation, QuotationLine, QuotationRevision, QuotationSection
@@ -102,6 +103,7 @@ class BoqService:
             raise sales_error(SalesError.BOQ_FULL)
         if not any(section.id == payload.section_id for section in sections):
             raise invalid("section_id")
+        await self._check_product(payload.product_id)
         values = payload.model_dump(exclude={"position"})
         line = QuotationLine(
             id=uuid.uuid7(),
@@ -127,6 +129,8 @@ class BoqService:
         sections, lines = await self.revisions.bill(revision.id)
         line = _one(lines, line_id)
         ensure_version(line.version, payload.version)
+        if changes.get("product_id", line.product_id) != line.product_id:
+            await self._check_product(changes["product_id"])
         left = line.section_id
         section_id = changes.pop("section_id", left)
         position = changes.pop("position", None)
@@ -156,6 +160,11 @@ class BoqService:
     async def _open(self, quotation_id: uuid.UUID) -> tuple[Quotation, QuotationRevision]:
         quotation = await self.desk.to_change(quotation_id, permissions.UPDATE)
         return quotation, await self.revisions.editable(quotation)
+
+    async def _check_product(self, product_id: uuid.UUID | None) -> None:
+        """One newly chosen is in use. A line keeps the one it has."""
+        if product_id is not None:
+            await check_product(self.session, self.organization_id, "product_id", product_id)
 
     async def _check_cost(self, quotation: Quotation, fields: Any) -> None:
         if "unit_cost" in fields and not await self.desk.may(permissions.COST_VIEW, quotation.id):

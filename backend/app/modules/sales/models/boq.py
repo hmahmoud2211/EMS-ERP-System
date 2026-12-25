@@ -1,6 +1,7 @@
 """The bill of quantities of a revision: sections, and lines in them (DATABASE_SCHEMA §17, D-126).
 
-A line is described by hand until the product catalogue comes (Phase 6).
+A line may name a product of the catalogue, and says in its own words what the customer reads
+(D-174).
 """
 
 import uuid
@@ -72,6 +73,8 @@ class QuotationLine(
     # From 1 within its section.
     position: Mapped[int] = mapped_column(SmallInteger)
     kind: Mapped[str] = mapped_column(String(20))
+    # The product of the catalogue that is offered. None: described by hand.
+    product_id: Mapped[uuid.UUID | None]
     description: Mapped[str] = mapped_column(String(DESCRIPTION_MAX_LENGTH))
     # As the customer counts it, such as "pcs", "m", or "lot".
     unit: Mapped[str] = mapped_column(String(UNIT_MAX_LENGTH))
@@ -93,8 +96,10 @@ class QuotationLine(
             ],
             ondelete="CASCADE",
         ),
+        same_organization("product_id", "products"),
         UniqueConstraint("organization_id", "id"),
         Index(None, "organization_id", "revision_id", "section_id", "position"),
+        Index(None, "organization_id", "product_id"),
         enum_check("kind", LineKind),
         CheckConstraint("position >= 1", name="position_positive"),
         CheckConstraint("quantity > 0", name="quantity_positive"),

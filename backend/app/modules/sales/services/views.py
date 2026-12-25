@@ -12,6 +12,7 @@ from typing import Any
 
 from app.modules.approvals.interface import RecordApproval, current_approval
 from app.modules.crm.interface import parties
+from app.modules.inventory.interface import ProductSummary, product_summaries
 from app.modules.sales import permissions
 from app.modules.sales.enums import RevisionStatus
 from app.modules.sales.models import QUOTATION, Quotation, QuotationLine, QuotationRevision
@@ -32,6 +33,7 @@ from app.shared.services.masking import without
 from app.shared.services.records import found
 
 ZERO = Decimal(0)
+_LINE_FIELDS = LineRead.model_fields.keys() - {"product"}
 
 
 class QuotationViews:
@@ -109,8 +111,14 @@ class QuotationViews:
     async def revision(self, revision: QuotationRevision, *, costs: bool) -> RevisionRead:
         sections, lines = await self.revisions.bill(revision.id)
         by_section: dict[uuid.UUID, list[LineRead]] = defaultdict(list)
+        products = await product_summaries(
+            self.session,
+            self.desk.organization_id,
+            {line.product_id for line in lines if line.product_id is not None},
+        )
         for line in lines:
-            by_section[line.section_id].append(_line(line, costs=costs))
+            product = None if line.product_id is None else products[line.product_id]
+            by_section[line.section_id].append(_line(line, product, costs=costs))
         named = await parties(
             self.session, self.desk.registry, self.desk.caller, (), contacts=[revision.contact_id]
         )
@@ -150,8 +158,9 @@ class QuotationViews:
         return await user_summaries(self.session, wanted)
 
 
-def _line(line: QuotationLine, *, costs: bool) -> LineRead:
-    read = LineRead.model_validate(line)
+def _line(line: QuotationLine, product: ProductSummary | None, *, costs: bool) -> LineRead:
+    values = {name: getattr(line, name) for name in _LINE_FIELDS}
+    read = LineRead(product=product, **values)
     return read if costs else without(read, COST_FIELDS)
 
 

@@ -6450,6 +6450,47 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/product-imports/actions/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Check Import
+         * @description What is wrong with the file, row by row. Nothing is written.
+         */
+        post: operations["inventory_check_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/product-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Inventory Import Products
+         * @description Adds every product in the file, or nothing: `409 inventory.import_has_problems` when the
+         *     check would find anything. The file is deleted after it.
+         */
+        post: operations["inventory_import_products"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/product-categories": {
         parameters: {
             query?: never;
@@ -7662,6 +7703,48 @@ export interface paths {
          * @description Takes it off the approved list, or says that it isn't put on it, and why.
          */
         post: operations["procurement_refuse_supplier"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-imports/actions/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Check Import
+         * @description What is wrong with the file, row by row. Nothing is written.
+         */
+        post: operations["procurement_check_import"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/supplier-imports": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Procurement Import Suppliers
+         * @description Adds every supplier and contact in the file, or nothing: `409
+         *     procurement.import_has_problems` when the check would find anything. They aren't on the
+         *     approved list yet. The file is deleted after it.
+         */
+        post: operations["procurement_import_suppliers"];
         delete?: never;
         options?: never;
         head?: never;
@@ -18219,6 +18302,11 @@ export interface components {
              */
             section_id: string;
             kind: components["schemas"]["LineKind"];
+            /**
+             * Product Id
+             * @description One of the catalogue. The description and the unit stay the line's
+             */
+            product_id?: string | null;
             description: components["schemas"]["app__modules__sales__schemas__boq__Description"];
             unit: components["schemas"]["Unit"];
             quantity: components["schemas"]["Quantity"];
@@ -18250,6 +18338,7 @@ export interface components {
             /** Position */
             position: number;
             kind: components["schemas"]["LineKind"];
+            product: components["schemas"]["ProductSummary"] | null;
             /** Description */
             description: string;
             /** Unit */
@@ -18280,6 +18369,8 @@ export interface components {
             /** Section Id */
             section_id?: string | null;
             kind?: components["schemas"]["LineKind"] | null;
+            /** Product Id */
+            product_id?: string | null;
             description?: components["schemas"]["app__modules__sales__schemas__boq__Description"] | null;
             unit?: components["schemas"]["Unit"] | null;
             quantity?: components["schemas"]["Quantity"] | null;
@@ -20603,6 +20694,12 @@ export interface components {
             parent_id?: string | null;
         };
         /**
+         * ProductColumn
+         * @description In the order the app suggests them.
+         * @enum {string}
+         */
+        ProductColumn: "kind" | "name_en" | "name_ar" | "category" | "unit" | "manufacturer" | "brand" | "model_number" | "part_number" | "barcode" | "tracking" | "description";
+        /**
          * ProductCreate
          * @description At least one name is required.
          */
@@ -20644,6 +20741,61 @@ export interface components {
             specifications?: components["schemas"]["Specifications"];
         };
         ProductDescription: string;
+        /** ProductImportCheck */
+        ProductImportCheck: {
+            /** Products */
+            products: number;
+            /**
+             * Issue Count
+             * @description Zero: the file can be imported
+             */
+            issue_count: number;
+            /**
+             * Issues
+             * @description The first hundred, by row
+             */
+            issues: components["schemas"]["ProductImportIssue"][];
+        };
+        /** ProductImportIssue */
+        ProductImportIssue: {
+            /**
+             * Line
+             * @description The row of the sheet, where the headings are row 1. Null: the whole file
+             */
+            line: number | null;
+            /**
+             * Column
+             * @description The heading. One that isn't known is as the file has it
+             */
+            column: components["schemas"]["ProductColumn"] | string | null;
+            /**
+             * Code
+             * @description A field code, one of `imports.*`, or one of the module's own
+             */
+            code: string;
+            /**
+             * Message
+             * @description In the language of the request, for whoever filled it in
+             */
+            message: string;
+        };
+        /**
+         * ProductImportRead
+         * @description What the file has, whether or not it can be imported.
+         */
+        ProductImportRead: {
+            /** Products */
+            products: number;
+        };
+        /** ProductImportRequest */
+        ProductImportRequest: {
+            /**
+             * File Id
+             * Format: uuid
+             * @description The caller's upload for `inventory.import`, a CSV file
+             */
+            file_id: string;
+        };
         /**
          * ProductKind
          * @enum {string}
@@ -20756,6 +20908,21 @@ export interface components {
             warehouses: components["schemas"]["WarehouseStock"][];
             /** @description In the whole organization. Null until something came in */
             average_cost: components["schemas"]["Money"] | null;
+        };
+        /** ProductSummary */
+        ProductSummary: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Number */
+            number: string;
+            kind: components["schemas"]["ProductKind"];
+            /** Name En */
+            name_en: string | null;
+            /** Name Ar */
+            name_ar: string | null;
         };
         /** ProductUpdate */
         ProductUpdate: {
@@ -24692,6 +24859,12 @@ export interface components {
             /** Name Ar */
             name_ar?: string | null;
         };
+        /**
+         * SupplierColumn
+         * @description In the order the app suggests them.
+         * @enum {string}
+         */
+        SupplierColumn: "supplier_ref" | "name_en" | "name_ar" | "categories" | "tax_registration_no" | "commercial_registration_no" | "email" | "phone" | "website" | "country" | "city" | "address" | "currency" | "payment_terms_days" | "payment_terms_note" | "lead_time_days" | "notes" | "allow_same_name" | "contact_name" | "contact_job_title" | "contact_email" | "contact_phone" | "contact_mobile";
         /** SupplierContactCreate */
         SupplierContactCreate: {
             /** Name */
@@ -24872,6 +25045,65 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+        };
+        /** SupplierImportCheck */
+        SupplierImportCheck: {
+            /** Suppliers */
+            suppliers: number;
+            /** Contacts */
+            contacts: number;
+            /**
+             * Issue Count
+             * @description Zero: the file can be imported
+             */
+            issue_count: number;
+            /**
+             * Issues
+             * @description The first hundred, by row
+             */
+            issues: components["schemas"]["SupplierImportIssue"][];
+        };
+        /** SupplierImportIssue */
+        SupplierImportIssue: {
+            /**
+             * Line
+             * @description The row of the sheet, where the headings are row 1. Null: the whole file
+             */
+            line: number | null;
+            /**
+             * Column
+             * @description The heading. One that isn't known is as the file has it
+             */
+            column: components["schemas"]["SupplierColumn"] | string | null;
+            /**
+             * Code
+             * @description A field code, one of `imports.*`, or one of the module's own
+             */
+            code: string;
+            /**
+             * Message
+             * @description In the language of the request, for whoever filled it in
+             */
+            message: string;
+        };
+        /**
+         * SupplierImportRead
+         * @description What the file has, whether or not it can be imported.
+         */
+        SupplierImportRead: {
+            /** Suppliers */
+            suppliers: number;
+            /** Contacts */
+            contacts: number;
+        };
+        /** SupplierImportRequest */
+        SupplierImportRequest: {
+            /**
+             * File Id
+             * Format: uuid
+             * @description The caller's upload for `procurement.import`, a CSV file
+             */
+            file_id: string;
         };
         /** SupplierInvoiceCancel */
         SupplierInvoiceCancel: {
@@ -67905,6 +68137,186 @@ export interface operations {
             };
         };
     };
+    inventory_check_import: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImportCheck"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    inventory_import_products: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProductImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProductImportRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     inventory_list_product_categories: {
         parameters: {
             query?: {
@@ -74424,6 +74836,8 @@ export interface operations {
                 sort?: string;
                 /** @description Free-text search */
                 q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
                 /** @description Filter: product_id eq */
                 product_id?: string[];
                 /** @description Filter: product_id ne */
@@ -74608,6 +75022,8 @@ export interface operations {
                 sort?: string;
                 /** @description Free-text search */
                 q?: string;
+                /** @description Include page.total */
+                include_total?: boolean;
                 /** @description Filter: product_id eq */
                 product_id?: string[];
                 /** @description Filter: product_id ne */
@@ -75703,6 +76119,186 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SupplierRead"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_check_import: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierImportCheck"];
+                };
+            };
+            /** @description Bad Request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unauthorized */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Forbidden */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not Found */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unprocessable Content */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal Server Error */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procurement_import_suppliers: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The active organization (API_CONVENTIONS §8) */
+                "X-Organization-ID"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierImportRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierImportRead"];
                 };
             };
             /** @description Bad Request */

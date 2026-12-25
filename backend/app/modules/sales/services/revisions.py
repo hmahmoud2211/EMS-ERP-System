@@ -36,6 +36,7 @@ _SECTION: Final = ("position", "title")
 _LINE: Final = (
     "position",
     "kind",
+    "product_id",
     "description",
     "unit",
     "quantity",

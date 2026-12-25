@@ -10,6 +10,7 @@ from typing import Annotated, ClassVar
 
 from pydantic import Field, StringConstraints
 
+from app.modules.inventory.interface import ProductSummary
 from app.modules.sales.enums import LineKind
 from app.modules.sales.models.boq import DESCRIPTION_MAX_LENGTH, UNIT_MAX_LENGTH
 from app.shared.schemas.base import RequestSchema, ResponseSchema, UpdateSchema
@@ -43,6 +44,10 @@ class SectionUpdate(UpdateSchema):
 class LineCreate(RequestSchema):
     section_id: uuid.UUID
     kind: LineKind
+    product_id: uuid.UUID | None = Field(
+        default=None,
+        description="One of the catalogue. The description and the unit stay the line's",
+    )
     description: Description
     unit: Unit
     quantity: Quantity
@@ -62,6 +67,7 @@ class LineUpdate(UpdateSchema):
 
     section_id: uuid.UUID | None = None
     kind: LineKind | None = None
+    product_id: uuid.UUID | None = None
     description: Description | None = None
     unit: Unit | None = None
     quantity: Quantity | None = None
@@ -77,6 +83,7 @@ class LineRead(ResponseSchema):
     section_id: uuid.UUID
     position: int
     kind: LineKind
+    product: ProductSummary | None
     description: str
     unit: str
     quantity: PlainDecimal

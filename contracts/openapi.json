@@ -67412,6 +67412,260 @@
         "x-idempotency": "optional"
       }
     },
+    "/api/v1/product-imports/actions/check": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Inventory Check Import",
+        "description": "What is wrong with the file, row by row. Nothing is written.",
+        "operationId": "inventory_check_import",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "inventory.products.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/product-imports": {
+      "post": {
+        "tags": [
+          "inventory"
+        ],
+        "summary": "Inventory Import Products",
+        "description": "Adds every product in the file, or nothing: `409 inventory.import_has_problems` when the\ncheck would find anything. The file is deleted after it.",
+        "operationId": "inventory_import_products",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductImportRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "inventory.products.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
     "/api/v1/product-categories": {
       "get": {
         "tags": [
@@ -78845,6 +79099,16 @@
             "description": "Free-text search"
           },
           {
+            "name": "include_total",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include page.total"
+          },
+          {
             "name": "product_id",
             "in": "query",
             "required": false,
@@ -79176,6 +79440,16 @@
               "maxLength": 100
             },
             "description": "Free-text search"
+          },
+          {
+            "name": "include_total",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Include page.total"
           },
           {
             "name": "product_id",
@@ -81062,6 +81336,260 @@
         },
         "x-permissions": [
           "procurement.suppliers.approve"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/supplier-imports/actions/check": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Check Import",
+        "description": "What is wrong with the file, row by row. Nothing is written.",
+        "operationId": "procurement_check_import",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierImportCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.suppliers.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/supplier-imports": {
+      "post": {
+        "tags": [
+          "procurement"
+        ],
+        "summary": "Procurement Import Suppliers",
+        "description": "Adds every supplier and contact in the file, or nothing: `409\nprocurement.import_has_problems` when the check would find anything. They aren't on the\napproved list yet. The file is deleted after it.",
+        "operationId": "procurement_import_suppliers",
+        "parameters": [
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SupplierImportRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SupplierImportRead"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "procurement.suppliers.manage"
         ],
         "x-idempotency": "optional"
       }
@@ -134687,6 +135215,19 @@
           "kind": {
             "$ref": "#/components/schemas/LineKind"
           },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id",
+            "description": "One of the catalogue. The description and the unit stay the line's"
+          },
           "description": {
             "$ref": "#/components/schemas/app__modules__sales__schemas__boq__Description"
           },
@@ -134772,6 +135313,16 @@
           "kind": {
             "$ref": "#/components/schemas/LineKind"
           },
+          "product": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "description": {
             "type": "string",
             "title": "Description"
@@ -134825,6 +135376,7 @@
           "section_id",
           "position",
           "kind",
+          "product",
           "description",
           "unit",
           "quantity",
@@ -134863,6 +135415,18 @@
                 "type": "null"
               }
             ]
+          },
+          "product_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Product Id"
           },
           "description": {
             "anyOf": [
@@ -142068,6 +142632,25 @@
         "title": "ProductCategoryUpdate",
         "description": "Another `parent_id` moves the category with everything under it."
       },
+      "ProductColumn": {
+        "type": "string",
+        "enum": [
+          "kind",
+          "name_en",
+          "name_ar",
+          "category",
+          "unit",
+          "manufacturer",
+          "brand",
+          "model_number",
+          "part_number",
+          "barcode",
+          "tracking",
+          "description"
+        ],
+        "title": "ProductColumn",
+        "description": "In the order the app suggests them."
+      },
       "ProductCreate": {
         "properties": {
           "name_en": {
@@ -142205,6 +142788,113 @@
         "type": "string",
         "maxLength": 4000,
         "minLength": 1
+      },
+      "ProductImportCheck": {
+        "properties": {
+          "products": {
+            "type": "integer",
+            "title": "Products"
+          },
+          "issue_count": {
+            "type": "integer",
+            "title": "Issue Count",
+            "description": "Zero: the file can be imported"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/ProductImportIssue"
+            },
+            "type": "array",
+            "title": "Issues",
+            "description": "The first hundred, by row"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products",
+          "issue_count",
+          "issues"
+        ],
+        "title": "ProductImportCheck"
+      },
+      "ProductImportIssue": {
+        "properties": {
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line",
+            "description": "The row of the sheet, where the headings are row 1. Null: the whole file"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProductColumn"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column",
+            "description": "The heading. One that isn't known is as the file has it"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "A field code, one of `imports.*`, or one of the module's own"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "In the language of the request, for whoever filled it in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "column",
+          "code",
+          "message"
+        ],
+        "title": "ProductImportIssue"
+      },
+      "ProductImportRead": {
+        "properties": {
+          "products": {
+            "type": "integer",
+            "title": "Products"
+          }
+        },
+        "type": "object",
+        "required": [
+          "products"
+        ],
+        "title": "ProductImportRead",
+        "description": "What the file has, whether or not it can be imported."
+      },
+      "ProductImportRequest": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "File Id",
+            "description": "The caller's upload for `inventory.import`, a CSV file"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "ProductImportRequest"
       },
       "ProductKind": {
         "type": "string",
@@ -142572,6 +143262,53 @@
         ],
         "title": "ProductStockRead",
         "description": "In the warehouses that the caller's grant reaches."
+      },
+      "ProductSummary": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/ProductKind"
+          },
+          "name_en": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name En"
+          },
+          "name_ar": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ar"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "number",
+          "kind",
+          "name_en",
+          "name_ar"
+        ],
+        "title": "ProductSummary"
       },
       "ProductUpdate": {
         "properties": {
@@ -154316,6 +155053,36 @@
         ],
         "title": "SupplierCategoryUpdate"
       },
+      "SupplierColumn": {
+        "type": "string",
+        "enum": [
+          "supplier_ref",
+          "name_en",
+          "name_ar",
+          "categories",
+          "tax_registration_no",
+          "commercial_registration_no",
+          "email",
+          "phone",
+          "website",
+          "country",
+          "city",
+          "address",
+          "currency",
+          "payment_terms_days",
+          "payment_terms_note",
+          "lead_time_days",
+          "notes",
+          "allow_same_name",
+          "contact_name",
+          "contact_job_title",
+          "contact_email",
+          "contact_phone",
+          "contact_mobile"
+        ],
+        "title": "SupplierColumn",
+        "description": "In the order the app suggests them."
+      },
       "SupplierContactCreate": {
         "properties": {
           "name": {
@@ -154928,6 +155695,123 @@
           "created_at"
         ],
         "title": "SupplierEvaluationRead"
+      },
+      "SupplierImportCheck": {
+        "properties": {
+          "suppliers": {
+            "type": "integer",
+            "title": "Suppliers"
+          },
+          "contacts": {
+            "type": "integer",
+            "title": "Contacts"
+          },
+          "issue_count": {
+            "type": "integer",
+            "title": "Issue Count",
+            "description": "Zero: the file can be imported"
+          },
+          "issues": {
+            "items": {
+              "$ref": "#/components/schemas/SupplierImportIssue"
+            },
+            "type": "array",
+            "title": "Issues",
+            "description": "The first hundred, by row"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suppliers",
+          "contacts",
+          "issue_count",
+          "issues"
+        ],
+        "title": "SupplierImportCheck"
+      },
+      "SupplierImportIssue": {
+        "properties": {
+          "line": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Line",
+            "description": "The row of the sheet, where the headings are row 1. Null: the whole file"
+          },
+          "column": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SupplierColumn"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Column",
+            "description": "The heading. One that isn't known is as the file has it"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code",
+            "description": "A field code, one of `imports.*`, or one of the module's own"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message",
+            "description": "In the language of the request, for whoever filled it in"
+          }
+        },
+        "type": "object",
+        "required": [
+          "line",
+          "column",
+          "code",
+          "message"
+        ],
+        "title": "SupplierImportIssue"
+      },
+      "SupplierImportRead": {
+        "properties": {
+          "suppliers": {
+            "type": "integer",
+            "title": "Suppliers"
+          },
+          "contacts": {
+            "type": "integer",
+            "title": "Contacts"
+          }
+        },
+        "type": "object",
+        "required": [
+          "suppliers",
+          "contacts"
+        ],
+        "title": "SupplierImportRead",
+        "description": "What the file has, whether or not it can be imported."
+      },
+      "SupplierImportRequest": {
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "File Id",
+            "description": "The caller's upload for `procurement.import`, a CSV file"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file_id"
+        ],
+        "title": "SupplierImportRequest"
       },
       "SupplierInvoiceCancel": {
         "properties": {
