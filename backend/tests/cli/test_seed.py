@@ -677,12 +677,12 @@ async def test_sealed_numbers_need_a_key_that_outlives_the_run(
     box = secret_box_for(settings)
     details, accounts = await all_of(PersonalDetails), await all_of(BankAccount)
     assert {record.has_national_id for record in details} == {with_key}
-    assert len(accounts) == (12 if with_key else 0)
+    assert len(accounts) == (len(PEOPLE) if with_key else 0)
     if with_key:
         ids = {NATIONAL_ID.open(box, each.employee_id, each.national_id_sealed) for each in details}
-        assert ids == {f"SYN{n:07d}" for n in range(1, 13)}
+        assert ids == {f"SYN{n:07d}" for n in range(1, len(PEOPLE) + 1)}
         numbers = {ACCOUNT_NUMBER.open(box, each.id, each.number_sealed) for each in accounts}
-        assert numbers == {f"SYN{n:010d}" for n in range(1, 13)}
+        assert numbers == {f"SYN{n:010d}" for n in range(1, len(PEOPLE) + 1)}
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -712,7 +712,7 @@ async def test_a_second_run_changes_nothing_and_asks_for_no_password(
 
     assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
     assert [await seeded(db_session, model) for model in EXPECTED] == counts
-    assert sum((await demo_assignments(db_session)).values()) == 11
+    assert sum((await demo_assignments(db_session)).values()) == 13
 
 
 @pytest.mark.usefixtures("bootstrapped")
