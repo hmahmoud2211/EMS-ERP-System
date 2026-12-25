@@ -41,6 +41,22 @@ export function resourceQueries<ListItem, Read>(
         enabled,
       });
     },
+    /** How many match `filters`, or null where the API doesn't say: one row and `page.total`
+     * (API_CONVENTIONS §5). Kept fresh with the lists. */
+    useCount(enabled = true, filters: ListFilters = {}) {
+      return useQuery({
+        queryKey: [...keys.lists(), 'count', filters],
+        queryFn: async ({ signal }) => {
+          const { page } = await api.list(
+            '',
+            { signal },
+            { ...filters, limit: 1, include_total: true },
+          );
+          return page.total ?? null;
+        },
+        enabled,
+      });
+    },
     useOne(id: string | null | undefined, enabled = true) {
       return useQuery({
         queryKey: keys.detail(id ?? ''),

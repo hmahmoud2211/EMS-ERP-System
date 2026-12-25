@@ -11,6 +11,7 @@ export {
   toApiError,
 } from './errors';
 export { IDEMPOTENCY_HEADER, idempotencyHeaders, newIdempotencyKey } from './idempotency';
+export { type FileImportApi, fileImportApi } from './fileImportApi';
 export { type FileRead, filesApi, type LocalFile, type UploadOptions } from './files';
 export {
   createLiveConnection,

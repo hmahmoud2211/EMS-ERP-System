@@ -72,6 +72,7 @@ export {
   walkFields,
 } from './dynamic-form';
 export { FileRow, type FileRowProps } from './FileRow';
+export { FileImportScreen, type FileImportScreenProps } from './FileImportScreen';
 export { FilterBar, type FilterBarProps } from './FilterBar';
 export { FilterChip, type FilterChipProps } from './FilterChip';
 export { FormCheckbox, type FormCheckboxProps } from './FormCheckbox';
