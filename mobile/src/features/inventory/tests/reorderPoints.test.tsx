@@ -32,15 +32,17 @@ const LIST = '/inventory/reorder-points';
 
 describe('the reorder points', () => {
   it('say what is free, when to order, and what has run low', async () => {
+    const plenty = reorderRule({ id: 'rr-3', available_quantity: '90', is_due: false });
     const low = reorderRule({ id: 'rr-2', available_quantity: '5', below_minimum: true });
     answerStock({
-      [`get ${RULES}`]: page([reorderRule(), low]),
+      [`get ${RULES}`]: page([reorderRule(), low, plenty]),
       [`get ${DUE}`]: page([low]),
     });
     await startApp('/inventory');
     await press('Reorder points');
     expect(await screen.findByText('Main Store · Free to use: 40 M')).toBeOnTheScreen();
-    expect(screen.getAllByText('Order again at 50 M · Order 200 M')).toHaveLength(2);
+    expect(screen.getAllByText('Order 200 M')).toHaveLength(2);
+    expect(screen.getByText('Order again at 50 M · Order 200 M')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: To order again')).toBeOnTheScreen();
     expect(screen.getByLabelText('Status: Below the minimum')).toBeOnTheScreen();
     expect(requestsTo('get', DUE)).toHaveLength(0);

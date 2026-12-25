@@ -48,18 +48,20 @@ export function useReorderPointsScreen() {
     row: (rule: ReorderRuleRead) => {
       const { unit } = rule.product;
       const free = text.quantity(rule.available_quantity, unit);
-      const point = text.quantity(rule.reorder_point, unit);
-      const order = rule.reorder_quantity && text.quantity(rule.reorder_quantity, unit);
+      const point = t('inventory.reorder.point', {
+        quantity: text.quantity(rule.reorder_point, unit),
+      });
+      const order =
+        rule.reorder_quantity &&
+        t('inventory.reorder.order', { quantity: text.quantity(rule.reorder_quantity, unit) });
       return {
         title: text.named(rule.product),
         subtitle: joinDetails([
           text.named(rule.warehouse),
           t('inventory.reorder.free', { quantity: free }),
         ]),
-        meta: joinDetails([
-          t('inventory.reorder.point', { quantity: point }),
-          order && t('inventory.reorder.order', { quantity: order }),
-        ]),
+        // Once it is due, how much to order is what matters, and the badge leaves room for one.
+        meta: rule.is_due ? order || point : joinDetails([point, order]),
         due: rule.is_due,
         belowMinimum: rule.below_minimum,
         onPress: manages

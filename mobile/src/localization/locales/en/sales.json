@@ -120,7 +120,7 @@
       "unitCost": "Unit cost",
       "unitCostHelper": "What it costs: never shown to the customer.",
       "product": "Product",
-      "productHelper": "From the catalogue. It fills in the description and the unit, which you can change.",
+      "productHelper": "From the catalogue. It fills in the description and the unit where they are empty.",
       "noProduct": "No product of the catalogue"
     }
   },
