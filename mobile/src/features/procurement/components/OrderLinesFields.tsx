@@ -16,12 +16,11 @@ export function OrderLinesFields({
   control,
   lines,
   problem,
-  title,
-}: Pick<OrderFieldsProps, 'control' | 'lines' | 'problem' | 'title'>) {
+}: Pick<OrderFieldsProps, 'control' | 'lines' | 'problem'>) {
   const { t } = useTranslation();
   if (lines.length === 0) return null;
   return (
-    <FormSection title={title}>
+    <FormSection title={t('procurement.orders.lines')}>
       <AppText variant="caption" tone="secondary">
         {t('procurement.orders.linesHelper')}
       </AppText>

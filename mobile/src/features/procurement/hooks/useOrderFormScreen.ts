@@ -1,7 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo } from 'react';
 import { useFormState, useWatch } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
 import { useCurrencyChoice } from '@/features/settings';
@@ -41,7 +40,6 @@ function afterSave(order: PurchaseOrderRead, created: boolean) {
 /** Ordering what an approved purchase request needs, without a quotation, or changing an order
  * until it is approved (D-169). After that only how it comes changes here. */
 export function useOrderFormScreen() {
-  const { t } = useTranslation();
   // Nobody orders without prices.
   const sees = usePermissions().can(SEE_PRICES);
   const { purchaseRequestId, purchaseOrderId = '' } = useLocalSearchParams<{
@@ -114,7 +112,6 @@ export function useOrderFormScreen() {
       currencies: useCurrencyChoice(screen.allowed && !editing, request?.currency_code),
       onSupplier: () => setValue('contact_id', ''),
       problem: errors.lines?.root?.message ?? errors.lines?.message,
-      title: t('procurement.orders.lines'),
     },
   };
 }
