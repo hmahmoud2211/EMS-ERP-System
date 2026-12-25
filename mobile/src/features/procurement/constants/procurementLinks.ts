@@ -103,4 +103,12 @@ export const PROCUREMENT_LINKS: readonly HubLink[] = [
     icon: 'shape-outline',
     permissions: ['procurement.suppliers.manage'],
   },
+  {
+    key: 'import',
+    group: 'procurement.hub.suppliers',
+    title: 'procurement.import.title',
+    route: ROUTES.importSuppliers,
+    icon: 'upload-outline',
+    permissions: ['procurement.suppliers.manage'],
+  },
 ];

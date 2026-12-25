@@ -383,5 +383,56 @@
       "complete": "Count completed",
       "cancel": "Count cancelled"
     }
+  },
+  "import": {
+    "title": "Import products",
+    "intro": "Add many products to the catalogue at once from a CSV file, such as those of another system. The file is checked first, and nothing is added while it has a problem.",
+    "prepareMessage": "In the first row, write the headings. Below it, each product has a row, up to 500. Categories, units, and manufacturers are written by their codes, and have to be in the app already. Specifications are added on the product's own page. Save the file as “CSV UTF-8”.",
+    "counts": "Products: {{products}}.",
+    "problemsMessage": "Correct them in the file, then remove it here and add it again. If something is missing in the app, such as a category or a unit, add it and check again.",
+    "confirmTitle": "Import the products?",
+    "confirmMessage": "Products: {{products}}. Afterwards each one is changed on its own page.",
+    "done": "Products imported",
+    "columns": {
+      "kind": "equipment, spare_part, consumable, or service.",
+      "name_en": "The name in English. One of the two names is enough.",
+      "name_ar": "The name in Arabic.",
+      "category": "The code of its category.",
+      "unit": "The code of the unit it is counted in, such as PCS.",
+      "manufacturer": "The code of its manufacturer.",
+      "brand": "The brand on it.",
+      "model_number": "The model number.",
+      "part_number": "The manufacturer's part number.",
+      "barcode": "The number under its bars. Format this column as text, or a spreadsheet rounds long numbers.",
+      "tracking": "none, lot, or serial: how each item in stock is told from the others. Empty: none.",
+      "description": "Anything else to know."
+    }
+  },
+  "reorder": {
+    "title": "Reorder points",
+    "new": "New reorder point",
+    "edit": "Edit reorder point",
+    "empty": "No reorder points yet",
+    "show": "Which products",
+    "due": "To order again",
+    "belowMinimum": "Below the minimum",
+    "free": "Free to use: {{quantity}}",
+    "point": "Order again at {{quantity}}",
+    "order": "Order {{quantity}}",
+    "locked": "Which product, and in which warehouse, can't change. Delete this one and add another.",
+    "deleteMessage": "Nobody is told any more when this product runs low in this warehouse.",
+    "pointProblem": "This can't be less than the minimum.",
+    "widget": "Products to order again",
+    "fields": {
+      "product": "Product",
+      "minimum": "Minimum",
+      "minimumHelper": "What should always be there.",
+      "point": "Order again at",
+      "pointHelper": "When what is free to use falls to this, or below, it is time to order. In the product's unit: {{unit}}.",
+      "pointHelperPlain": "When what is free to use falls to this, or below, it is time to order.",
+      "quantity": "How much to order",
+      "quantityHelper": "A reminder for whoever orders. Nothing is ordered by itself."
+    },
+    "levelProblem": "Enter a number, zero or more, with at most 4 decimals."
   }
 }

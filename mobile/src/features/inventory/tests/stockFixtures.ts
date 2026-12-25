@@ -2,7 +2,13 @@ import { page } from '@tests/utils/fixtures';
 import type { MockAnswer } from '@tests/utils/mockTransport';
 
 import type { ProductRead } from '../api/catalogueApi';
-import type { AdjustmentRead, CountLine, CountRead, ReservationRead } from '../api/stockControlApi';
+import type {
+  AdjustmentRead,
+  CountLine,
+  CountRead,
+  ReorderRuleRead,
+  ReservationRead,
+} from '../api/stockControlApi';
 import type {
   BinRead,
   MoveListItem,
@@ -259,6 +265,22 @@ export const serial = (overrides: Partial<SerialRead> = {}): SerialRead => ({
   ...overrides,
 });
 
+export const reorderRule = (overrides: Partial<ReorderRuleRead> = {}): ReorderRuleRead => ({
+  id: 'rr-1',
+  product: stocked(CABLE),
+  warehouse: A1.warehouse,
+  minimum_quantity: '20.0000',
+  reorder_point: '50.0000',
+  reorder_quantity: '200.0000',
+  available_quantity: '40',
+  is_due: true,
+  below_minimum: false,
+  version: 3,
+  created_at: AT,
+  updated_at: AT,
+  ...overrides,
+});
+
 /** What the stock's screens usually read. */
 export const STOCK_ROUTES: Record<string, MockAnswer> = {
   'get /products': page([TRANSMITTER, CABLE, GREASE]),
@@ -278,5 +300,8 @@ export const STOCK_ROUTES: Record<string, MockAnswer> = {
   'get /inventory-counts': page([count()]),
   'get /inventory-counts/c-1': ok(count()),
   'get /inventory-counts/c-1/lines': page([CABLE_LINE, TRANSMITTER_LINE]),
+  'get /reorder-rules': page([reorderRule()]),
+  'get /reorder-rules/rr-1': ok(reorderRule()),
+  'get /reorder-rules/due': page([reorderRule()]),
   'get /branches': page([STORE.branch]),
 };

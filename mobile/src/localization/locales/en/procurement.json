@@ -711,5 +711,46 @@
     "priceHelper": "Delivery cost too. It holds for invoices compared from now on.",
     "problem": "Enter a percentage from 0 to 100, with 2 decimals at most.",
     "saved": "The tolerances are saved"
+  },
+  "import": {
+    "title": "Import suppliers",
+    "intro": "Add many suppliers and their contacts at once from a CSV file, such as those of another system. The file is checked first, and nothing is added while it has a problem. They come in as not reviewed: purchase orders go only to those approved afterwards.",
+    "prepareMessage": "In the first row, write the headings. Below it, each contact has a row, up to 500; a supplier with nobody to talk to yet has a row of its own. Rows with the same supplier_ref are one supplier, whose details go on its first row. Bank accounts are never in the file: they are added one by one and approved by somebody else. Save the file as “CSV UTF-8”.",
+    "contactColumns": "Any of these in a row adds a contact. The first of each supplier is the primary one:",
+    "counts": "Suppliers: {{suppliers}}. Contacts: {{contacts}}.",
+    "problemsMessage": "Correct them in the file, then remove it here and add it again. If something is missing in the app, such as a category, add it and check again.",
+    "confirmTitle": "Import the suppliers?",
+    "confirmMessage": "Suppliers: {{suppliers}}. Contacts: {{contacts}}. Afterwards each one is changed on its own page.",
+    "done": "Suppliers imported",
+    "columns": {
+      "supplier_ref": "The file's own name for the supplier, such as S-1. Rows with the same one are the same supplier.",
+      "name_en": "The name in English. One of the two names is enough.",
+      "name_ar": "The name in Arabic.",
+      "categories": "The codes of what it supplies, with commas between them.",
+      "tax_registration_no": "The tax registration number.",
+      "commercial_registration_no": "The commercial registration number.",
+      "email": "The supplier's email.",
+      "phone": "The supplier's phone.",
+      "website": "The website, such as https://example.com.",
+      "country": "The two-letter country code, such as EG.",
+      "city": "The city.",
+      "address": "The address.",
+      "currency": "Its usual currency, by the three-letter code, such as EGP.",
+      "payment_terms_days": "How many days after its invoice it is paid.",
+      "payment_terms_note": "The payment terms in words.",
+      "lead_time_days": "How many days it usually takes to deliver.",
+      "notes": "Anything else to know.",
+      "allow_same_name": "yes when another supplier has the same name and they are two different suppliers.",
+      "contact_name": "The contact's name.",
+      "contact_job_title": "The contact's job title.",
+      "contact_email": "The contact's email.",
+      "contact_phone": "The contact's phone.",
+      "contact_mobile": "The contact's mobile."
+    }
+  },
+  "widgets": {
+    "coming": "Orders on the way",
+    "committed": "Still committed: {{amount}}",
+    "exceptions": "Invoices that don't match"
   }
 }

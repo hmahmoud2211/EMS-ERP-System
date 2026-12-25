@@ -20,6 +20,13 @@ export const purchaseOrdersApi = resourceApi<
   Schema<'PurchaseOrderUpdate'>
 >('/purchase-orders');
 
+/** What approved orders commit to and isn't received yet (D-169). */
+export async function fetchCommitments(signal?: AbortSignal): Promise<Schema<'CommitmentRead'>> {
+  const url = '/purchase-orders/commitments';
+  const { data } = await apiClient.get<Schema<'CommitmentRead'>>(url, { signal });
+  return data;
+}
+
 /** What came (D-170). What was written down stays: goods that weren't there go back. */
 export const goodsReceiptsApi = {
   ...resourceApi<GoodsReceiptListItem, GoodsReceiptRead, Schema<'GoodsReceiptCreate'>, never>(

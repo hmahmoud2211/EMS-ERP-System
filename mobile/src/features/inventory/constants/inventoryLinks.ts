@@ -47,6 +47,14 @@ export const INVENTORY_LINKS: readonly HubLink[] = [
     permissions: VIEW,
   },
   {
+    key: 'reorder',
+    group: 'inventory.hub.stock',
+    title: 'inventory.reorder.title',
+    route: ROUTES.reorderPoints,
+    icon: 'cart-arrow-down',
+    permissions: VIEW,
+  },
+  {
     key: 'serials',
     group: 'inventory.hub.stock',
     title: 'inventory.serials.title',
@@ -108,6 +116,14 @@ export const INVENTORY_LINKS: readonly HubLink[] = [
     title: 'inventory.units.title',
     route: ROUTES.units,
     icon: 'ruler',
+    permissions: MANAGE,
+  },
+  {
+    key: 'import',
+    group: 'inventory.hub.setUp',
+    title: 'inventory.import.title',
+    route: ROUTES.importProducts,
+    icon: 'upload-outline',
     permissions: MANAGE,
   },
 ];

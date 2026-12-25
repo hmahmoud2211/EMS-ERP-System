@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 
 import { ROUTES } from '@/config/routes';
@@ -13,42 +13,48 @@ import { useOrderRow } from './useOrderRow';
 import { ORDER, purchaseOrders, SEE_PRICES, VIEW } from './useProcurementQueries';
 import { useSupplierFilter } from './useSupplierFilter';
 
-/** What suppliers are asked to deliver, as far as the user's grant reaches (D-169). */
+/** What suppliers are asked to deliver, as far as the user's grant reaches (D-169); a link may open
+ * it on one of the chips. */
 export function usePurchaseOrdersScreen() {
   const { t } = useTranslation();
   const status = useLifecycleLabel();
   const { can } = usePermissions();
   const allowed = can(VIEW);
+  const { show } = useLocalSearchParams<{ show?: string }>();
   const search = useListSearch();
   const supplier = useSupplierFilter(allowed);
-  const view = useViewFilter(t('procurement.orders.show'), [
-    {
-      value: 'preparing',
-      label: t('procurement.requests.preparing'),
-      filters: { status: ['draft', 'returned'] },
-    },
-    { value: 'in_review', label: status('in_review'), filters: { status: 'in_review' } },
-    {
-      value: 'approved',
-      label: t('procurement.orders.toSend'),
-      filters: { status: 'approved' },
-    },
-    {
-      value: 'coming',
-      label: t('procurement.orders.coming'),
-      filters: { status: [...ORDER_OPEN] },
-    },
-    {
-      value: 'came',
-      label: t('procurement.orders.over'),
-      filters: { status: ['received', 'billed', 'closed'] },
-    },
-    {
-      value: 'dead',
-      label: t('procurement.requests.over'),
-      filters: { status: ['rejected', 'cancelled'] },
-    },
-  ]);
+  const view = useViewFilter(
+    t('procurement.orders.show'),
+    [
+      {
+        value: 'preparing',
+        label: t('procurement.requests.preparing'),
+        filters: { status: ['draft', 'returned'] },
+      },
+      { value: 'in_review', label: status('in_review'), filters: { status: 'in_review' } },
+      {
+        value: 'approved',
+        label: t('procurement.orders.toSend'),
+        filters: { status: 'approved' },
+      },
+      {
+        value: 'coming',
+        label: t('procurement.orders.coming'),
+        filters: { status: [...ORDER_OPEN] },
+      },
+      {
+        value: 'came',
+        label: t('procurement.orders.over'),
+        filters: { status: ['received', 'billed', 'closed'] },
+      },
+      {
+        value: 'dead',
+        label: t('procurement.requests.over'),
+        filters: { status: ['rejected', 'cancelled'] },
+      },
+    ],
+    show,
+  );
   const { sort, filters } = useListSort([
     { key: 'newest', label: 'sort.newest' },
     { key: 'expected', label: 'procurement.orders.sortExpected', sort: 'expected_on' },

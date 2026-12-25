@@ -31,10 +31,12 @@ export function useStockText() {
   return useMemo(() => {
     // A name in Arabic reads the same for any number; a code does in English. A sign stays before
     // its number.
+    const unitName = (unit: UnitName) =>
+      language === 'ar' ? (unit.name_ar ?? unit.code) : unit.code;
     const counted = (number: string, unit: UnitName) =>
       language === 'ar'
-        ? isolateRtl(`${isolateLtr(number)} ${unit.name_ar ?? unit.code}`)
-        : `${number} ${unit.code}`;
+        ? isolateRtl(`${isolateLtr(number)} ${unitName(unit)}`)
+        : `${number} ${unitName(unit)}`;
     const quantity = (amount: string, unit: UnitName) =>
       counted(format.decimal(plainDecimal(amount)), unit);
     const named = (record: Named) => name(record.name_en, record.name_ar);
@@ -45,6 +47,7 @@ export function useStockText() {
     return {
       named,
       quantity,
+      unit: unitName,
       /** How much more or less, with its sign. */
       difference: (amount: string, unit: UnitName) => {
         const number = format.decimal(plainDecimal(amount));

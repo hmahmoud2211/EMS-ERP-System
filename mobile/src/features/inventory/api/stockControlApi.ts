@@ -19,6 +19,7 @@ export type CountListItem = Schema<'InventoryCountListItem'>;
 export type CountRead = Schema<'InventoryCountRead'>;
 export type CountLine = Schema<'CountLineRead'>;
 export type CountedLine = Schema<'CountedLine'>;
+export type ReorderRuleRead = Schema<'ReorderRuleRead'>;
 
 export const reservationsApi = resourceApi<
   ReservationRead,
@@ -52,6 +53,18 @@ export const countsApi = {
     await apiClient.put(countLinesPath(countId), { lines });
   },
 };
+
+/** When a product is ordered again, for each warehouse (D-163). */
+export const reorderRulesApi = resourceApi<
+  ReorderRuleRead,
+  ReorderRuleRead,
+  Schema<'ReorderRuleCreate'>,
+  Schema<'ReorderRuleUpdate'>
+>('/reorder-rules');
+/** Those of them to order now: only a list. */
+export const dueRulesApi = resourceApi<ReorderRuleRead, ReorderRuleRead, never, never>(
+  '/reorder-rules/due',
+);
 
 /** Where what was counted is sent, now or once there is a connection (D-165). */
 export const countLinesPath = (countId: string) =>

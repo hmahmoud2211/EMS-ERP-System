@@ -49,6 +49,7 @@ export const APP_ICONS = [
   'calendar-week-outline',
   'camera-outline',
   'cancel',
+  'cart-arrow-down',
   'cart-outline',
   'cash-multiple',
   'cellphone',
