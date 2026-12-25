@@ -11,7 +11,8 @@ import { useApiForm } from '@/validation/useApiForm';
 
 import { rfqsApi } from '../api/purchasingApi';
 import { type AskValues, createAskSchema } from '../schemas/requestSchemas';
-import { AFTER_RFQ_CHANGE, MANAGE_RFQS, useSupplierContactsQuery } from './useProcurementQueries';
+import { useContactOptions } from './useContactOptions';
+import { AFTER_RFQ_CHANGE, MANAGE_RFQS } from './useProcurementQueries';
 import { useProcurementSources } from './useProcurementSources';
 
 const START: AskValues = { supplier_id: null, contact_id: '' };
@@ -33,7 +34,7 @@ export function useAskSupplierScreen() {
   });
   const { control, setValue } = form;
   const supplierId = useWatch({ control, name: 'supplier_id' });
-  const contacts = useSupplierContactsQuery(supplierId).data ?? [];
+  const contacts = useContactOptions(supplierId);
   const save = submitWith(async (values) => {
     await mutation.mutateAsync({
       supplier_id: values.supplier_id ?? '',
@@ -56,15 +57,6 @@ export function useAskSupplierScreen() {
     suppliers: useProcurementSources().suppliers,
     /** A contact is one supplier's. */
     onSupplier: () => setValue('contact_id', ''),
-    contacts: [
-      { value: '', label: t('procurement.rfqs.ask.anyone') },
-      ...contacts
-        .filter(({ active }) => active)
-        .map(({ id, name, job_title: job }) => ({
-          value: id,
-          label: name,
-          description: job ?? undefined,
-        })),
-    ],
+    contacts,
   };
 }

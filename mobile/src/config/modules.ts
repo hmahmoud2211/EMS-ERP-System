@@ -238,7 +238,7 @@ export const MODULES: readonly ModuleEntry[] = [
     aboutKey: 'modules.procurement.about',
     icon: 'cart-outline',
     route: ROUTES.procurement,
-    entryPermissions: ['procurement.view'],
+    entryPermissions: ['procurement.view', 'procurement.supplier_invoices.view'],
     featureFlag: 'module.procurement',
     category: 'operations',
     order: 10,

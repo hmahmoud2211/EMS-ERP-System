@@ -1,8 +1,10 @@
 {
   "hub": {
-    "intro": "What is asked for, what suppliers quote, and who the suppliers are.",
+    "intro": "What is asked for, ordered, received, and billed, and who the suppliers are.",
     "buying": "Purchasing",
-    "suppliers": "Suppliers"
+    "suppliers": "Suppliers",
+    "goods": "Goods",
+    "bills": "Suppliers' invoices"
   },
   "money": {
     "decimalProblem": "Enter an amount of 0 or more, with 4 decimals at most.",
@@ -227,7 +229,8 @@
       "edit": "Edit the request",
       "askQuotations": "Ask suppliers for quotations",
       "rfqs": "Its requests for quotation",
-      "cancel": "Cancel the request"
+      "cancel": "Cancel the request",
+      "order": "Order it"
     },
     "cancelTitle": "Cancel this purchase request?",
     "cancelMessage": "It was approved and isn't needed any more. Nothing can be ordered for it.",
@@ -299,7 +302,8 @@
       "send": "Mark as sent",
       "compare": "Compare the quotations",
       "request": "Open the purchase request",
-      "cancel": "Cancel"
+      "cancel": "Cancel",
+      "order": "Make the purchase order"
     },
     "sendTitle": "Have the suppliers been asked?",
     "sendMessage": "The system sends them nothing: send it yourself, such as by email. From then on their quotations can be written down.",
@@ -376,5 +380,336 @@
     "selection": "Selected supplier",
     "by": "Selected by",
     "at": "Selected on"
+  },
+  "orders": {
+    "title": "Purchase orders",
+    "one": "Purchase order",
+    "new": "New purchase order",
+    "edit": "Edit purchase order",
+    "empty": "No purchase orders yet",
+    "show": "Which orders",
+    "toSend": "To send",
+    "coming": "On the way",
+    "over": "Received or closed",
+    "expected": "Expected {{date}}",
+    "sortExpected": "Expected soonest",
+    "which": "Which purchase order?",
+    "direct": "Without quotations. An order from a selected quotation is made on its request for quotation.",
+    "fields": {
+      "number": "Number",
+      "title": "Title",
+      "supplier": "Supplier",
+      "request": "Purchase request",
+      "currency": "Currency",
+      "warehouse": "Delivered to warehouse",
+      "warehouseHelper": "Whoever works in it then sees the order.",
+      "address": "Delivery address",
+      "deliveryTerms": "Delivery terms",
+      "deliveryTermsHelper": "Such as an Incoterm.",
+      "contact": "Contact at the supplier",
+      "expectedOn": "Expected on",
+      "shipping": "How it is shipped",
+      "tracking": "Tracking number",
+      "notes": "Notes to the supplier",
+      "committed": "Still committed",
+      "basis": "Prices",
+      "madeBy": "Made by",
+      "approvedAt": "Approved",
+      "sentAt": "Sent"
+    },
+    "basis": {
+      "quoted": "As the selected quotation",
+      "above_quotation": "Above the selected quotation",
+      "unquoted": "Without a quotation"
+    },
+    "lines": "What is ordered",
+    "linesHelper": "Leave a quantity empty for what isn't ordered here.",
+    "needed": "Needed: {{quantity}}",
+    "ordered": "Ordered: {{quantity}}",
+    "came": "Came: {{quantity}}",
+    "billed": "Billed: {{quantity}}",
+    "quantityOf": "Quantity to order: {{what}}",
+    "lineDay": "Expected on, if on another day",
+    "nothing": "Order at least one thing.",
+    "onlyLeft": "Only {{quantity}} of it isn't ordered yet.",
+    "delivery": "Delivery",
+    "payment": "Costs and payment",
+    "terms": "Delivery and payment",
+    "onlyDetails": "It is approved: only how it comes changes here. For anything else, open it for changes and have it approved again.",
+    "revisions": "Earlier revisions",
+    "revision": "Revision {{number}}",
+    "reason": "Reason",
+    "actions": {
+      "edit": "Edit the order",
+      "send": "Mark as sent",
+      "receive": "Receive goods",
+      "bill": "Enter its invoice",
+      "details": "Change how it comes",
+      "revise": "Open for changes",
+      "request": "Open the purchase request",
+      "close": "Close the order",
+      "cancel": "Cancel the order"
+    },
+    "send": {
+      "title": "Does the supplier have it?",
+      "message": "The system sends them nothing: send it yourself, such as by email. From then on goods can be received.",
+      "done": "Marked as sent"
+    },
+    "revise": {
+      "title": "Open this order for changes?",
+      "message": "What was approved is kept, and the changed order needs approval again.",
+      "done": "The order is open for changes"
+    },
+    "close": {
+      "title": "Close this order?",
+      "message": "Nothing more is expected of it. What didn't come may be ordered again.",
+      "done": "The order is closed"
+    },
+    "cancel": {
+      "title": "Cancel this order?",
+      "message": "Nothing came of it yet. Tell the supplier yourself if they have it.",
+      "done": "The order is cancelled"
+    },
+    "deleteMessage": "The draft and its lines are removed. This can't be undone.",
+    "fromQuotation": {
+      "title": "Order from {{name}}?",
+      "message": "A draft is made with the quotation's prices and terms, for all that isn't ordered yet. You can change it before it goes for approval.",
+      "confirm": "Make the order",
+      "done": "The draft is made"
+    }
+  },
+  "receipts": {
+    "title": "Goods receipts",
+    "one": "Goods receipt",
+    "new": "Receive goods",
+    "save": "Receive",
+    "done": "Received",
+    "none": "Nothing received yet",
+    "search": "Search by number or delivery note",
+    "sortReceived": "Received latest",
+    "whichOrder": "Those that suppliers have, and that aren't received in full.",
+    "notOpen": "Nothing to receive",
+    "notOpenMessage": "Goods are received for an order that the supplier has and that isn't received in full.",
+    "fields": {
+      "number": "Number",
+      "order": "Purchase order",
+      "receivedOn": "Received on",
+      "receivedBy": "Received by",
+      "deliveryNote": "Delivery note",
+      "deliveryNoteHelper": "The supplier's number on it.",
+      "note": "Note"
+    },
+    "bin": "Put into bin",
+    "binHelper": "For everything that names no bin of its own.",
+    "ownBin": "Only if it goes somewhere else than the rest.",
+    "lines": "What came",
+    "what": "What it is",
+    "left": "Expected: {{quantity}}",
+    "all": "All of it",
+    "allOf": "All of it: {{what}}",
+    "notCounted": "Not counted",
+    "onlyLeft": "Only {{quantity}} is still expected.",
+    "onlyThere": "Only {{quantity}} is left of it.",
+    "nothing": "Say how much of something came.",
+    "scan": "Scan a product",
+    "notOrdered": "Nothing more of {{product}} is expected on this order.",
+    "accepted": "Accepted: {{quantity}}",
+    "rejected": "Rejected: {{quantity}}",
+    "returned": "Sent back: {{quantity}}",
+    "inspections": "Inspections",
+    "allGood": "Nothing wrong was found",
+    "found": "{{what}}: {{finding}}",
+    "actions": {
+      "inspect": "Inspect the goods",
+      "return": "Send goods back",
+      "order": "Open the purchase order"
+    }
+  },
+  "sendingBack": {
+    "title": {
+      "inspection": "Inspection",
+      "return": "Send goods back"
+    },
+    "save": {
+      "inspection": "Save the inspection",
+      "return": "Send back"
+    },
+    "done": {
+      "inspection": "The inspection is saved",
+      "return": "The goods went back"
+    },
+    "intro": {
+      "inspection": "What is rejected leaves the stock at once and goes back to the supplier.",
+      "return": "What goes back leaves the stock at once, and the order expects it again."
+    },
+    "day": {
+      "inspection": "Inspected on",
+      "return": "Sent back on"
+    },
+    "left": {
+      "inspection": "To inspect: {{quantity}}",
+      "return": "Kept: {{quantity}}"
+    },
+    "all": {
+      "inspection": "All of it is good",
+      "return": "All of it"
+    },
+    "allOf": {
+      "inspection": "All of it is good: {{what}}",
+      "return": "All of it: {{what}}"
+    },
+    "none": {
+      "inspection": "Everything is inspected",
+      "return": "Everything went back"
+    },
+    "nothing": {
+      "inspection": "Say of something how much is good or rejected.",
+      "return": "Say how much of something goes back."
+    },
+    "accepted": "Accepted",
+    "acceptedOf": "Accepted: {{what}}",
+    "rejected": "Rejected",
+    "back": "Goes back",
+    "of": "{{label}}: {{what}}",
+    "finding": "What is wrong with it",
+    "warehouse": "Where the goods are now",
+    "bin": "Taken from bin"
+  },
+  "returns": {
+    "title": "Returns to suppliers",
+    "one": "Return to a supplier",
+    "none": "Nothing went back",
+    "noneMessage": "Goods are sent back from the receipt that they came with.",
+    "search": "Search by number",
+    "lines": "What went back",
+    "openReceipt": "Open the goods receipt",
+    "fields": {
+      "reason": "Why",
+      "returnedOn": "Sent back on",
+      "returnedBy": "Sent back by",
+      "from": "From warehouse"
+    },
+    "reasons": {
+      "rejected": "Rejected at inspection",
+      "damaged": "Damaged",
+      "wrong_item": "Not what was ordered",
+      "not_needed": "Not needed",
+      "correction": "The receipt was wrong"
+    }
+  },
+  "invoices": {
+    "title": "Suppliers' invoices",
+    "one": "Supplier's invoice",
+    "new": "Enter an invoice",
+    "save": "Enter and compare",
+    "none": "No invoices yet",
+    "exceptions": "Match exceptions",
+    "search": "Search by the supplier's number or ours",
+    "sortDue": "Due soonest",
+    "sortDated": "Latest invoice date",
+    "dueOn": "Due {{date}}",
+    "whichOrder": "Those that suppliers have, or had.",
+    "chargesOnly": "An invoice for no order",
+    "notSent": "The supplier doesn't have this order",
+    "notSentMessage": "An invoice is entered for an order that was sent.",
+    "fields": {
+      "number": "Our number",
+      "supplier": "Supplier",
+      "supplierNo": "The supplier's number",
+      "supplierNoHelper": "As it stands on the paper. It can be entered once.",
+      "invoiceDate": "Invoice date",
+      "dueDate": "Due on",
+      "dueDateHelper": "Empty: as the order's payment terms say.",
+      "amount": "Amount before tax",
+      "tax": "Tax",
+      "taxHelper": "As the paper says; 0 if it has none.",
+      "total": "Total with tax",
+      "totalHelper": "As the paper says. It has to come to the lines, the charges, and the tax.",
+      "rounding": "Rounding",
+      "enteredBy": "Entered by"
+    },
+    "goods": "Goods billed",
+    "goodsHelper": "It starts with what came and isn't billed yet, at the order's prices. Correct it to what the paper says, and leave a quantity empty for what isn't on it.",
+    "quantityOf": "Quantity billed: {{what}}",
+    "orderedAt": "Ordered at {{price}}",
+    "chargesTitle": "Other charges",
+    "charge": "What for",
+    "charges": {
+      "delivery": "Delivery",
+      "customs": "Customs",
+      "insurance": "Insurance",
+      "handling": "Handling",
+      "other": "Other"
+    },
+    "totals": "Totals on the paper",
+    "nothing": "Enter what is billed: goods, or a charge.",
+    "totalProblem": "The lines, the charges, and the tax don't come to this total. Check each against the paper.",
+    "entered": {
+      "matched": "It matches the order and what came",
+      "exception": "It doesn't match, and waits for a decision"
+    },
+    "problemsTitle": "What doesn't match",
+    "problems": {
+      "quantity_over_received": "{{what}}: {{billed}} billed, {{expected}} came.",
+      "price_over_order": "{{what}}: {{billed}} each, ordered at {{expected}}.",
+      "delivery_over_order": "Delivery: {{billed}} billed, {{expected}} ordered.",
+      "charge_not_ordered": "Charges of {{billed}} that the order says nothing of.",
+      "no_order": "It is for no purchase order, so nobody approved the purchase."
+    },
+    "involved": "You entered this invoice or had a part in its order, so somebody else accepts or rejects it.",
+    "actions": {
+      "match": "Compare again",
+      "approve": "Accept as it is",
+      "reject": "Reject",
+      "spread": "Spread the charges over goods",
+      "undo": "Take the charges off the goods",
+      "order": "Open the purchase order",
+      "cancel": "Cancel the invoice"
+    },
+    "matchDone": "Compared again",
+    "approve": {
+      "title": "Accept this invoice as it is?",
+      "message": "It may then be paid, though it doesn't match.",
+      "done": "The invoice is accepted"
+    },
+    "reject": {
+      "title": "Reject this invoice?",
+      "message": "Nothing is owed for it. Tell the supplier yourself.",
+      "done": "The invoice is rejected"
+    },
+    "cancel": {
+      "title": "Cancel this invoice?",
+      "message": "For one entered by mistake. Its number may be entered again.",
+      "done": "The invoice is cancelled"
+    },
+    "undo": {
+      "title": "Take the charges off the goods?",
+      "message": "What is still in stock is worth what it was before.",
+      "done": "The charges are off the goods"
+    },
+    "landed": {
+      "title": "Charges over goods",
+      "by": {
+        "value": "By value",
+        "quantity": "By quantity"
+      },
+      "basis": "Spread",
+      "over": "Goods receipts",
+      "overHelper": "What the charges were paid for.",
+      "save": "Spread",
+      "done": "The charges are spread",
+      "stock": "Added to the stock: {{amount}}",
+      "notStocked": "Not kept in stock"
+    }
+  },
+  "tolerances": {
+    "title": "Match tolerances",
+    "intro": "How far an invoice may go over the order and still match. Anything further waits for a decision.",
+    "quantity": "Quantity over what came (%)",
+    "quantityHelper": "0: not at all.",
+    "price": "Price over the order's (%)",
+    "priceHelper": "Delivery cost too. It holds for invoices compared from now on.",
+    "problem": "Enter a percentage from 0 to 100, with 2 decimals at most.",
+    "saved": "The tolerances are saved"
   }
 }

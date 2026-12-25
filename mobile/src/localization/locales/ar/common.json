@@ -593,7 +593,7 @@
     },
     "procurement": {
       "title": "المشتريات",
-      "about": "الموردون وطلبات الشراء وعروض الأسعار"
+      "about": "الموردون وأوامر الشراء والاستلام والفواتير"
     }
   },
   "values": {
@@ -646,7 +646,12 @@
     "completed": "مكتمل",
     "terminated": "مفسوخ",
     "consumed": "صُرف",
-    "released": "مُفرج عنه"
+    "released": "مُفرج عنه",
+    "partially_received": "استُلم جزئيًا",
+    "received": "استُلم",
+    "billed": "فُوتر",
+    "matched": "مطابقة",
+    "exception": "غير مطابقة"
   },
   "files": {
     "add": "إضافة ملف",

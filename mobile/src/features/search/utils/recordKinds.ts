@@ -20,6 +20,9 @@ export const RECORD_KINDS = {
   'procurement.supplier': { module: 'procurement', icon: 'truck-outline' },
   'procurement.purchase_request': { module: 'procurement', icon: 'cart-outline' },
   'procurement.rfq': { module: 'procurement', icon: 'email-outline' },
+  'procurement.purchase_order': { module: 'procurement', icon: 'clipboard-list-outline' },
+  'procurement.goods_receipt': { module: 'procurement', icon: 'package-variant-closed' },
+  'procurement.supplier_invoice': { module: 'procurement', icon: 'file-document-outline' },
 } as const satisfies Record<string, RecordKind>;
 
 export type RecordKindId = keyof typeof RECORD_KINDS;

@@ -115,6 +115,24 @@ describe('links from the API', () => {
         'purchaseRequestId',
       ],
       ['rfqs', 'procurement.rfq', '/procurement/rfqs/[rfqId]', 'rfqId'],
+      [
+        'orders',
+        'procurement.purchase_order',
+        '/procurement/orders/[purchaseOrderId]',
+        'purchaseOrderId',
+      ],
+      [
+        'receipts',
+        'procurement.goods_receipt',
+        '/procurement/receipts/[goodsReceiptId]',
+        'goodsReceiptId',
+      ],
+      [
+        'invoices',
+        'procurement.supplier_invoice',
+        '/procurement/invoices/[supplierInvoiceId]',
+        'supplierInvoiceId',
+      ],
     ] as const;
     for (const [path, record, pathname, param] of routes) {
       const route = { pathname, params: { [param]: ID } };
@@ -152,6 +170,8 @@ describe('links from the API', () => {
     `/inventory/products/${ID}/edit`,
     '/procurement/bank-accounts',
     `/procurement/rfqs/${ID}/compare`,
+    `/procurement/orders/${ID}/edit`,
+    '/procurement/tolerances',
   ])('opens nothing for %s', (link) => {
     expect(appLinkRoute(link)).toBeNull();
   });

@@ -593,7 +593,7 @@
     },
     "procurement": {
       "title": "Purchasing",
-      "about": "Suppliers, purchase requests, and quotations"
+      "about": "Suppliers, purchase orders, receipts, and invoices"
     }
   },
   "values": {
@@ -646,7 +646,12 @@
     "completed": "Completed",
     "terminated": "Terminated",
     "consumed": "Issued",
-    "released": "Released"
+    "released": "Released",
+    "partially_received": "Received in part",
+    "received": "Received",
+    "billed": "Billed",
+    "matched": "Matches",
+    "exception": "Doesn't match"
   },
   "files": {
     "add": "Add a file",

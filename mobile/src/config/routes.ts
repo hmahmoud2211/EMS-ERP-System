@@ -280,6 +280,24 @@ export const ROUTES = {
   newSupplierQuotation: '/procurement/rfqs/[rfqId]/quotations/new',
   supplierQuotation: '/procurement/quotations/[quotationId]',
   editSupplierQuotation: '/procurement/quotations/[quotationId]/edit',
+  // A new order names the `purchaseRequestId` it is for, and a new receipt or invoice the
+  // `purchaseOrderId`, or they ask for it. The invoices open on one `status` where a link says so.
+  purchaseOrders: '/procurement/orders',
+  newPurchaseOrder: '/procurement/orders/new',
+  purchaseOrder: '/procurement/orders/[purchaseOrderId]',
+  editPurchaseOrder: '/procurement/orders/[purchaseOrderId]/edit',
+  goodsReceipts: '/procurement/receipts',
+  newGoodsReceipt: '/procurement/receipts/new',
+  goodsReceipt: '/procurement/receipts/[goodsReceiptId]',
+  inspectGoods: '/procurement/receipts/[goodsReceiptId]/inspect',
+  returnGoods: '/procurement/receipts/[goodsReceiptId]/return',
+  purchaseReturns: '/procurement/returns',
+  purchaseReturn: '/procurement/returns/[purchaseReturnId]',
+  supplierInvoices: '/procurement/invoices',
+  newSupplierInvoice: '/procurement/invoices/new',
+  supplierInvoice: '/procurement/invoices/[supplierInvoiceId]',
+  spreadCharges: '/procurement/invoices/[supplierInvoiceId]/spread',
+  matchTolerances: '/procurement/tolerances',
   // Contracts (SCREEN_INVENTORY §4): from Work, from notifications, from a search, and from an
   // accepted quotation or a won tender, whose id a new one is made from (`quotationId`,
   // `tenderId`). `step` says whether one is signed, completed, or terminated.

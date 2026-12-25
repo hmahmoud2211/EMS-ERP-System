@@ -38,6 +38,12 @@ export function recordRoute(entityType: string, id: string): Href | null {
       return { pathname: ROUTES.purchaseRequest, params: { purchaseRequestId: id } };
     case 'procurement.rfq':
       return { pathname: ROUTES.rfq, params: { rfqId: id } };
+    case 'procurement.purchase_order':
+      return { pathname: ROUTES.purchaseOrder, params: { purchaseOrderId: id } };
+    case 'procurement.goods_receipt':
+      return { pathname: ROUTES.goodsReceipt, params: { goodsReceiptId: id } };
+    case 'procurement.supplier_invoice':
+      return { pathname: ROUTES.supplierInvoice, params: { supplierInvoiceId: id } };
     default:
       return null;
   }

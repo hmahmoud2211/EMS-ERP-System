@@ -11,7 +11,14 @@ import {
   purchaseRequestsApi,
   type RfqListItem,
 } from '../api/purchasingApi';
-import { AFTER_REQUEST_CHANGE, purchaseRequests, rfqs, VIEW } from './useProcurementQueries';
+import { useOrderRow } from './useOrderRow';
+import {
+  AFTER_REQUEST_CHANGE,
+  purchaseOrders,
+  purchaseRequests,
+  rfqs,
+  VIEW,
+} from './useProcurementQueries';
 import { useProcurementText } from './useProcurementText';
 import { usePurchaseRequestActions } from './usePurchaseRequestActions';
 
@@ -60,6 +67,11 @@ export function usePurchaseRequestScreen() {
         ]),
         onPress: () => router.push({ pathname: ROUTES.rfq, params: { rfqId: id } }),
       }),
+    },
+    /** What of it is ordered. */
+    orders: {
+      query: purchaseOrders.useList('', asked, { purchase_request_id: purchaseRequestId }),
+      row: useOrderRow(),
     },
     outcome: { ...outcome, more: items },
     types,

@@ -2,7 +2,10 @@ import { useQuery } from '@tanstack/react-query';
 
 import { resourceQueries, useInfiniteListQuery } from '@/api';
 import { AFTER_APPROVAL_ACTION } from '@/features/approvals';
+import { AFTER_STOCK_CHANGE } from '@/features/inventory';
 
+import { supplierInvoicesApi } from '../api/invoicesApi';
+import { goodsReceiptsApi, purchaseOrdersApi, purchaseReturnsApi } from '../api/orderingApi';
 import { purchaseRequestsApi, rfqsApi, supplierQuotationsApi } from '../api/purchasingApi';
 import {
   evaluationsApi,
@@ -22,6 +25,12 @@ export const MANAGE_BANK_DETAILS = 'procurement.bank_details.manage';
 export const ASK = 'procurement.requests.create';
 export const MANAGE_RFQS = 'procurement.rfqs.manage';
 export const COMPARE = 'procurement.quotations.compare';
+export const ORDER = 'procurement.orders.create';
+export const RECEIVE = 'procurement.receipts.create';
+export const INSPECT = 'procurement.inspections.record';
+export const SEE_INVOICES = 'procurement.supplier_invoices.view';
+export const MANAGE_INVOICES = 'procurement.supplier_invoices.manage';
+export const DECIDE = 'procurement.match_exceptions.approve';
 
 export const suppliers = resourceQueries('suppliers', suppliersApi, { counted: true });
 export const supplierCategories = resourceQueries('supplier-categories', supplierCategoriesApi);
@@ -32,6 +41,14 @@ export const purchaseRequests = resourceQueries('purchase-requests', purchaseReq
 });
 export const rfqs = resourceQueries('rfqs', rfqsApi, { counted: true });
 export const supplierQuotations = resourceQueries('supplier-quotations', supplierQuotationsApi);
+export const purchaseOrders = resourceQueries('purchase-orders', purchaseOrdersApi, {
+  counted: true,
+});
+export const goodsReceipts = resourceQueries('goods-receipts', goodsReceiptsApi);
+export const purchaseReturns = resourceQueries('purchase-returns', purchaseReturnsApi);
+export const supplierInvoices = resourceQueries('supplier-invoices', supplierInvoicesApi, {
+  counted: true,
+});
 
 /** What a supplier's change shows in: whatever names it. */
 export const AFTER_SUPPLIER_CHANGE = [
@@ -48,6 +65,16 @@ export const AFTER_REQUEST_CHANGE = [
 ];
 /** The comparison is under its request for quotation's keys. */
 export const AFTER_RFQ_CHANGE = [rfqs.keys.all, supplierQuotations.keys.all];
+export const AFTER_ORDER_CHANGE = [purchaseOrders.keys.all, ...AFTER_APPROVAL_ACTION];
+/** An invoice says what came of its order, and an order what was billed. */
+export const AFTER_INVOICE_CHANGE = [supplierInvoices.keys.all, purchaseOrders.keys.all];
+/** What comes and what goes back: the order expects less or more, and so does the stock. */
+export const AFTER_RECEIPT_CHANGE = [
+  goodsReceipts.keys.all,
+  purchaseReturns.keys.all,
+  ...AFTER_INVOICE_CHANGE,
+  ...AFTER_STOCK_CHANGE,
+];
 
 const contactsQuery = (supplierId: string) => ({
   queryKey: [...suppliers.keys.detail(supplierId), 'contacts'],

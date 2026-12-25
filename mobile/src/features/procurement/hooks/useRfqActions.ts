@@ -9,6 +9,7 @@ import { goBack } from '@/navigation/goBack';
 
 import { type RfqRead, rfqsApi } from '../api/purchasingApi';
 import { RFQ_OPEN } from '../constants/procurement';
+import { useOrderSelected } from './useOrderSelected';
 import { AFTER_RFQ_CHANGE } from './useProcurementQueries';
 import { useReasonSheet } from './useReasonSheet';
 
@@ -25,6 +26,7 @@ export function useRfqActions(rfq: RfqRead | undefined) {
     ({ id, version }: Sent, headers) => rfqsApi.act(id, 'send', { version }, headers),
     AFTER_RFQ_CHANGE,
   );
+  const order = useOrderSelected(rfq);
   const cancel = useReasonSheet<Sent>({
     send: ({ id, version }, reason, headers) =>
       rfqsApi.act(id, 'cancel', { version, reason }, headers),
@@ -59,6 +61,7 @@ export function useRfqActions(rfq: RfqRead | undefined) {
       onPress: open({ pathname: ROUTES.compareQuotations, params }),
     });
   }
+  items.push(...order);
   if (manages && status === 'draft') {
     items.push({
       key: 'send',
