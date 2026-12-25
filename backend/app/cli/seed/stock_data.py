@@ -63,3 +63,11 @@ WENT_OUT: Final = (
 WENT_TO_BRANCH: Final = (Stock(CABLE, 120, "MAIN"), Stock(FAN, 3, "SYN-A2"))
 RESERVED: Final = Stock(FAN, 2, "SYN-A2")
 BROKEN: Final = Stock(FAN, -1, "SYN-A2")
+
+# When to order again in the main store: (product, minimum, reorder point, how much). There is
+# plenty of the cable; the others have run low, one below its minimum.
+REORDERED: Final = (
+    (CABLE, 100, 150, 300),
+    (CLEANER, 10, 30, 24),
+    (TRANSMITTER, 3, 4, 5),
+)

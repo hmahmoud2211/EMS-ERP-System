@@ -22,6 +22,7 @@ from app.cli.seed.stock_data import (
     KEPT,
     MAIN_STORE,
     OPENING,
+    REORDERED,
     RESERVED,
     SITE_VISIT,
     TO_BRANCH,
@@ -35,6 +36,7 @@ from app.modules.inventory import permissions
 from app.modules.inventory.enums import AdjustmentReason
 from app.modules.inventory.models import (
     InventoryCount,
+    ReorderRule,
     StockAdjustment,
     StockOperation,
     StockReservation,
@@ -48,11 +50,13 @@ from app.modules.inventory.schemas.operations import (
     StockReceiptCreate,
     StockTransferCreate,
 )
+from app.modules.inventory.schemas.reorder import ReorderRuleCreate
 from app.modules.inventory.schemas.reservations import StockReservationCreate
 from app.modules.inventory.schemas.warehouses import StorageLocationCreate, WarehouseCreate
 from app.modules.inventory.services.adjustments import AdjustmentService
 from app.modules.inventory.services.counts import CountService
 from app.modules.inventory.services.operations import StockOperations
+from app.modules.inventory.services.reorder import ReorderRules
 from app.modules.inventory.services.reservations import ReservationService
 from app.modules.inventory.services.warehouses import StorageLocationService, WarehouseService
 from app.shared.services.configuration import Configuration
@@ -79,6 +83,26 @@ async def seed_stock(seeding: Seeding) -> None:
     body = InventoryCountCreate(warehouse_id=seeding.ids[MAIN_STORE], note=COUNT)
     count = partial(CountService(seeding.session, keeper).create, body)
     await seeding.ensure("inventory counts", COUNT, InventoryCount, count, by="note")
+    await _reorder_points(seeding, keeper)
+
+
+async def _reorder_points(seeding: Seeding, keeper: AccessContext) -> None:
+    """A rule has no name of its own: the product and the warehouse tell whether it is there."""
+    warehouse_id = seeding.ids[MAIN_STORE]
+    statement = select(ReorderRule.product_id).where(ReorderRule.warehouse_id == warehouse_id)
+    there = set((await seeding.session.execute(statement)).scalars())
+    for product, minimum, point, quantity in REORDERED:
+        if seeding.ids[product] in there:
+            continue
+        payload = ReorderRuleCreate(
+            product_id=seeding.ids[product],
+            warehouse_id=warehouse_id,
+            minimum_quantity=Decimal(minimum),
+            reorder_point=Decimal(point),
+            reorder_quantity=Decimal(quantity),
+        )
+        await ReorderRules(seeding.session, keeper).create(payload)
+        seeding.created["reorder points"] += 1
 
 
 async def _warehouses(seeding: Seeding, keeper: AccessContext) -> None:
