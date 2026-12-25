@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 
 import { useStockText } from '@/features/inventory';
 import { isolateLtr, joinDetails } from '@/localization';
-import { isZeroDecimal } from '@/utils/decimals';
+import { isZeroDecimal, subtractDecimals } from '@/utils/decimals';
 
 import type { GoodsReceiptLineRead } from '../api/orderingApi';
 import { useProcurementText } from './useProcurementText';
@@ -37,10 +37,12 @@ export function useReceiptLineText() {
         const some = (quantity: string, key: 'accepted' | 'rejected' | 'returned') =>
           !isZeroDecimal(quantity) &&
           t(`procurement.receipts.${key}`, { quantity: text.quantity(quantity, line.unit) });
+        // What is rejected goes back at once, so it is told again only when more did.
+        const more = subtractDecimals(line.returned_quantity, line.rejected_quantity) ?? '0';
         return joinDetails([
           some(line.accepted_quantity, 'accepted'),
           some(line.rejected_quantity, 'rejected'),
-          some(line.returned_quantity, 'returned'),
+          !isZeroDecimal(more) && some(line.returned_quantity, 'returned'),
         ]);
       },
     };

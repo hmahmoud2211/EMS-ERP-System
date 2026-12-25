@@ -168,7 +168,12 @@ describe('what came', () => {
   });
 
   it('shows what was found, and offers nothing more to inspect', async () => {
-    const lines = receipt().lines.map((line) => ({ ...line, accepted_quantity: line.quantity }));
+    const lines = receipt().lines.map((line, index) => ({
+      ...line,
+      accepted_quantity: index === 0 ? '3.0000' : '2.0000',
+      rejected_quantity: index === 0 ? '1.0000' : '0.0000',
+      returned_quantity: '1.0000',
+    }));
     const inspection = {
       id: 'qi-1',
       inspected_on: '2026-12-24',
@@ -191,6 +196,9 @@ describe('what came', () => {
     });
     await startApp(PAGE);
     expect(await screen.findByText('Pressure sensor: Cracked')).toBeOnTheScreen();
+    // The rejected one went back. The other line's was good, and went back later.
+    expect(screen.getByText('Accepted: 3 PCS · Rejected: 1 PCS')).toBeOnTheScreen();
+    expect(screen.getByText('Accepted: 2 PCS · Sent back: 1 PCS')).toBeOnTheScreen();
     expect(hidden('Inspect the goods')).toBe(true);
     expect(hidden('Send goods back')).toBe(false);
   });
