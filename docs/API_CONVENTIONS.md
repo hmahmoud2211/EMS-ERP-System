@@ -383,7 +383,7 @@ Files never pass through the API as base64 or multipart in normal flows. The API
 
 Every item is still permission-checked and audit-logged individually.
 
-**Importing records from a file** (D-112, D-132: `POST /api/v1/employee-imports`, `POST /api/v1/customer-imports`)
+**Importing records from a file** (D-112, D-132, D-174: `POST /api/v1/employee-imports`, `/customer-imports`, `/product-imports`, `/supplier-imports`)
 
 - The file is uploaded first, for a purpose of its own (§11), and the body has its `file_id`. Only the caller's own upload is taken.
 - `POST …/actions/check` answers `200` with what the file has, `issue_count`, and the first hundred `issues`. Each has `line` (the row of the sheet), `column`, `code`, and a localized `message`. A problem any import may have has an `imports.*` code, such as `imports.not_a_date`; the rest are the module's. Nothing is written.

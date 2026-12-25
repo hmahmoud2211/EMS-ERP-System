@@ -38,7 +38,7 @@ Since the redesign (D-116) the floating navigation shows four destinations over 
 
 | Screen | Route | Type | Phase-1 behaviour |
 |---|---|---|---|
-| Home | `/home` | S | A greeting; an overview card with the day and up to a few figures of the user's role, one for each list they may see; checking in and out; the quick actions; the permitted widgets: one's week, leave, and hours with their charts, where the team stands today, who is away, the open pipeline and one's follow-ups, the quotations awaiting the customer's answer (D-132), the orders waiting for one's department, announcements, and the account's security; then what happened last (D-111, D-118). A notice while the role needs MFA (D-083). |
+| Home | `/home` | S | A greeting; an overview card with the day and up to a few figures of the user's role, one for each list they may see; checking in and out; the quick actions; the permitted widgets: one's week, leave, and hours with their charts, where the team stands today, who is away, the open pipeline and one's follow-ups, the quotations awaiting the customer's answer (D-132), what is to order again, the orders on the way, and the invoices that don't match (D-174), the orders waiting for one's department, announcements, and the account's security; then what happened last (D-111, D-118). A notice while the role needs MFA (D-083). |
 | Modules | `/work` | S | Every module the user can open, from the registry, grouped by category and with a search: those they work in, their workspace, and administration. |
 | Requests | `/requests` | S | Joined in Phase 2 (§3). Shown while `module.approvals` is on and the user may open it. |
 | Notifications | `/notifications` | L | Joined in Phase 2 (§3). Shown while `module.notifications` is on. |
@@ -376,6 +376,7 @@ The catalogue is the whole organization's (D-161). Changing it takes `inventory.
 | **The barcode scanner**: the camera, or the barcode typed; the product found opens, and one that is missing can be added | `/inventory/scan` | S | `inventory.view` |
 | Categories, as an outline, and one of them | `/inventory/categories`, `/new`, `/[categoryId]` | L, F | `inventory.products.manage` |
 | Manufacturers, and one of them | `/inventory/manufacturers`, `/new`, `/[manufacturerId]` | L, F | `inventory.products.manage` |
+| Importing products from a file (P6-14, D-174) | `/inventory/products/import` | F | `inventory.products.manage` |
 | Units of measure, and one of them | `/inventory/units`, `/new`, `/[unitId]` | L, F | `inventory.products.manage` |
 
 The scanner is a quick action too, and the search opens products.
@@ -397,6 +398,7 @@ A branch's grant reaches the branch's own warehouses (D-162). All of these can b
 | Counts, and a new one | `/inventory/counts`, `/new` | L, F | `inventory.counts.manage` |
 | **A count**, also without a network: its lines, searched or scanned, each counted in a sheet | `/inventory/counts/[countId]` | S | `inventory.counts.manage` |
 | Something found that isn't on the count | `/inventory/counts/[countId]/add` | F | `inventory.counts.manage` |
+| Reorder points, or only what is to order again (`?show=due`), and one of them (P6-14, D-174) | `/inventory/reorder-points`, `/new`, `/[ruleId]` | L, F | `inventory.warehouses.manage` |
 | Warehouses, one with its bins, and their forms | `/inventory/warehouses`, `/new`, `/[warehouseId]`, `/[warehouseId]/edit`, `/[warehouseId]/bins/new`, `/[warehouseId]/bins/[binId]` | L, D, F | `inventory.warehouses.manage` |
 
 ### Procurement, first part (`procurement`, P6-12, D-172)
@@ -409,6 +411,7 @@ Suppliers are the whole organization's (D-166). Purchase requests are seen as fa
 | Suppliers, by approval and category, and searched | `/procurement/suppliers` | L | `procurement.view` |
 | A supplier: how to reach it, its people, its terms, how it did, its documents, and approving, refusing, or archiving it | `/procurement/suppliers/[supplierId]` | D | `procurement.view` |
 | New supplier, an existing one, somebody to talk to there, and how it did | `/procurement/suppliers/new`, `/[supplierId]/edit`, `/[supplierId]/contacts/new`, `/contacts/[contactId]`, `/[supplierId]/evaluations/new` | F | `procurement.suppliers.manage` |
+| Importing suppliers and their contacts from a file (P6-14, D-174) | `/procurement/suppliers/import` | F | `procurement.suppliers.manage` |
 | Supplier categories, and one of them | `/procurement/categories`, `/new`, `/[categoryId]` | L, F | `procurement.suppliers.manage` |
 | Price list, of all suppliers or one, and a price | `/procurement/prices`, `/new`, `/[priceId]` | L, F | `procurement.prices.view`; changing it also `procurement.suppliers.manage` |
 | Suppliers' bank accounts, those waiting first; one of them, its number shown on request, and deciding on it; a new one | `/procurement/bank-accounts`, `/[accountId]`, `/new` | L, D, F | `procurement.bank_details.manage` |
@@ -441,7 +444,7 @@ The search opens suppliers, purchase requests, and requests for quotation, and a
 
 The search opens orders, receipts, and invoices, and an approval opens its order.
 
-**Phase 6 so far:** 85 new route files.
+**Phase 6 so far:** 90 new route files.
 
 ### To Come
 

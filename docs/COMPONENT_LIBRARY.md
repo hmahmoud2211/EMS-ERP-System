@@ -722,6 +722,12 @@ It asks the screen to scroll with `useBringIntoView` (`@/hooks/useBringIntoView`
 
 `usePickFiles(limit)` (`@/hooks/usePickFiles`) picks from one place and says with a toast when that didn't work. Both ways use it.
 
+### FileImportScreen
+
+**Purpose:** many records at once from a CSV file (P6-14, D-174): what importing does, how to write the file, the file, and what its check found. The employees, customers, products, and suppliers use it.
+
+It takes what `useImportScreen(options)` (`@/hooks/useImportScreen`) returns. A module gives the hook its API (`fileImportApi(path)` of `@/api`), upload purpose, grant, columns, and words. The hook shares the headings, asks before importing, and opens the list afterwards.
+
 ### ImportColumnsCard and ImportCheckCard
 
 **Purpose:** a file to import (D-112, D-132). `ImportColumnsCard` says how to prepare it, shares the headings, and explains each column on demand, the needed ones marked. `ImportCheckCard` shows the check of the file: loading, its error with Retry, "No problems found" with what it holds, or the problems with their row and column, the first hundred, and "Check again".
@@ -731,7 +737,7 @@ It asks the screen to scroll with `useBringIntoView` (`@/hooks/useBringIntoView`
 | `message`, `groups`, `required`, `describe`, `onShare` | `ImportColumnsCard` | `groups` of `{ title?, columns }`; `describe(column)` is its explanation |
 | `check`, `ready`, `advice` | `ImportCheckCard` | The check's query; `ready(check)` says what the file holds; `advice`, how to put problems right |
 
-`useFileImport(options)` (`@/hooks/useFileImport`) holds the file's field, checks it once it is uploaded (only again when asked), and imports it once confirmed, checking again when the API says something changed (`hasProblems`). The employees and the customers use it.
+`useFileImport(options)` (`@/hooks/useFileImport`) holds the file's field, checks it once it is uploaded (only again when asked), and imports it once confirmed, checking again when the API says something changed (`hasProblems`). `useImportScreen` uses it.
 
 ### CodeAndNames
 
@@ -1199,7 +1205,7 @@ These live in `@/permissions`, not here, because they read the session (D-080):
 ## Related: Data and Theme Helpers (D-084)
 
 - **`resourceApi(path, sort)`** (`@/api`) gives a resource's `list`, `get`, `create`, `update`, `remove`, and `act` (`POST /{id}/actions/{action}` with the version).
-- **`resourceQueries(name, api)`** gives its query keys, `useList`, `useOne`, and a `RecordSource` for `RecordPicker`.
+- **`resourceQueries(name, api)`** gives its query keys, `useList`, `useOne`, `useCount` (how many match, for a figure; the API has to allow `include_total`), and a `RecordSource` for `RecordPicker`.
 - **`fetchAllPages`** follows the cursor for a list wanted whole, such as the permission catalogue.
 - **`useStepUpMutation(send, refreshKeys)`** (`@/hooks/useStepUpMutation`) runs an administrator's change through step-up, then refreshes the queries it touches, whether it worked or failed.
 - **`useModuleTitle()`** (`@/hooks/useModuleTitle`) names a module from `modules.<id>.title`, or shows its id.

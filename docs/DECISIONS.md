@@ -3061,7 +3061,7 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **The seed** has two warehouses with their bins, an opening receipt, an issue, a transfer, a reservation, an adjustment that waits, and an open count of the main store. The synthetic automation lead is the warehouse keeper, and the engineering manager the warehouse manager.
 
-**Not in this item:** screens for reorder points and for the exceptions to negative stock. Both have their API (D-163), but neither the backlog nor SCREEN_INVENTORY lists a screen for them, so they need a place in the backlog. A real source for a reservation or an issue comes with projects (P6-15).
+**Not in this item:** screens for reorder points and for the exceptions to negative stock. Both have their API (D-163), but neither the backlog nor SCREEN_INVENTORY lists a screen for them, so they need a place in the backlog. *(Reorder points got theirs with P6-14, D-174.)* A real source for a reservation or an issue comes with projects (P6-15).
 
 ### D-166 · 2026-12-24 · Accepted — Suppliers, their prices, and bank accounts a second person confirms (P6-06)
 
@@ -3373,6 +3373,40 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 **The seed's purchases.** Three suppliers, three purchase requests, two quotations and a selection, an order received in part with a broken piece sent back, an invoice that matches, and one that waits for the finance manager. A second order and a request wait for approval. A procurement manager and a purchasing officer were added, so that nobody approves their own. No tax is made up. The seed also gives purchase requests and orders an approval by the direct manager, in the synthetic organization only.
 
 **Not in this item:** a printed order; a reminder of orders that are late; suppliers' credit notes and payments (Phase 7).
+
+### D-174 · 2026-12-25 · Accepted — Importing products and suppliers, the catalogue on a quotation, reorder points, and the stock and purchasing figures on Home (P6-14)
+
+**Context.** The last item of Phase 6 that doesn't wait for Phase 5. EMS has products and suppliers already (Q-013), a quotation's lines were described by hand until there was a catalogue, and Home said nothing of stock or purchasing.
+
+**Importing products and suppliers**
+
+- **Both use the shared import** (D-112, D-132): a CSV file, checked before anything is written, all of it or nothing, at most 500 rows. What a file of parties with their contacts needs (rows with the same reference, the first contact as the primary one) moved from the CRM's import into the shared one, which suppliers use too.
+- **A product has a row.** Its category, unit, and manufacturer are named by their codes, and have to be there already. Specifications aren't in the file: they are typed values that belong on the form.
+- **A barcode or part number that a spreadsheet rounded is refused** (`6.22E+12`), as it would be the wrong number for good.
+- **Suppliers come in unreviewed.** The approved list stays a decision made one by one. Several categories go in one cell, by their codes.
+- **There is no column for a bank account.** Somebody else has to approve each one (SoD-09), and a file would go around that.
+- They take `inventory.products.manage` and `procurement.suppliers.manage`, each organization-wide, as on the forms. Every record goes through the same service as the form, with its rules and its audit.
+- **In the app the four imports share one screen** (`FileImportScreen`, `useImportScreen`, `fileImportApi`). Each module gives only its columns and words.
+
+**A quotation's line may name a product**
+
+- `quotation_lines.product_id` is optional: labor, engineering, and special work are still described by hand.
+- Choosing a product fills in the description and the unit, and never over something that was typed. **The price and the cost are never filled in:** what the stock cost or a supplier asked isn't what this customer is quoted, and not everybody who quotes may see it.
+- The line keeps its own words. A product renamed later doesn't change what a customer was offered. A new revision keeps the product.
+- The customer's PDF doesn't show the product's number.
+- The picker shows to whoever has `inventory.view` with the module on. Somebody else may still change the line, and it keeps its product.
+
+**Reorder points have screens.** D-165 left them without a place. The figure on Home counts them, and would always have been zero if nobody could enter one. So the list and the form are here, on the API of D-163. Reading takes `inventory.view`, and changing `inventory.warehouses.manage`. Nothing is ordered by itself. The exceptions to negative stock still have no screen.
+
+**Home** gets three figures, each counted by the API and opening its list on the same records:
+
+- **Products to order again,** for whoever sees at least a branch's stock. A narrower grant reaches no warehouse, so it would always say none, and the figure is left out (`reachesBranch` in the widget's requirement).
+- **Orders on the way** (sent, or received in part), with what is still committed for whoever has `procurement.prices.view`. The amount is of every approved order, so it also has those that aren't sent yet.
+- **Invoices that don't match,** for whoever decides on them.
+
+**The seed** has three reorder points in the main store, two of which have run low.
+
+**Not in this item:** opening stock from a file (a receipt does it today), prices from a file, and making a purchase request out of what is to order again. EMS's own files are still to be seen (Q-013).
 
 ## Open — Technical (decide when first needed; no owner input needed)
 

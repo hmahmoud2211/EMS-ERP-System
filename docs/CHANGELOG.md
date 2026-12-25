@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-25: importing products and suppliers, and the stock and purchasing figures
+
+The fourteenth item of Phase 6 (P6-14, D-174). The `inventory` and `procurement` modules are off by default until Phase 6 is signed off.
+
+- **Products and suppliers from a file:** a CSV file is checked first, row by row, and imported whole or not at all. Suppliers come in unreviewed, and bank accounts are never in the file.
+- **A quotation's line may name a product of the catalogue,** which fills in its description and unit. The price and the cost stay with whoever quotes. Migration `95a2ec6f84b2`.
+- **Reorder points** in the app: how little of a product a warehouse may have before it is ordered again, and what has run low.
+- **Home** shows how many products to order again, the orders on the way with what is committed, and the invoices that don't match.
+- **The synthetic organization** has reorder points. Run `uv run python -m app.cli seed` again to add them.
+- **Shared:** the app's four imports use one screen.
+
 ## 2026-12-25: the other procurement screens
 
 The thirteenth item of Phase 6 (P6-13, D-173). The `procurement` module is off by default until Phase 6 is signed off.
