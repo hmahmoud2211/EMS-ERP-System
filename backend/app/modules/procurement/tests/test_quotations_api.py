@@ -207,9 +207,10 @@ async def test_one_is_selected_with_who_and_why(
     seen = await reader.get(url)
     assert made(seen)["selection"]["supplier"]["id"] == str(suppliers[1])
     assert "7.77" not in seen.text
-    events = select(AuditEvent).where(AuditEvent.action == "procurement.supplier_selected")
+    events = select(AuditEvent).where(
+        AuditEvent.action == "procurement.supplier_selected", AuditEvent.entity_id == rfq_id
+    )
     [event] = (await office.session.execute(events)).scalars().all()
-    assert event.entity_id == rfq_id
     assert event.details is not None
     assert event.details["quotation_id"] == str(dearer)
     locked = await api.patch(f"{QUOTATIONS}/{dearer}", version=1, delivery_cost="1")
@@ -236,7 +237,9 @@ async def test_another_is_selected_in_place_of_the_first(
     assert again["status"] == "closed"
     assert again["selection"]["quotation_id"] == second
     assert again["selection"]["selected_by"]["id"] == str(other.caller.user_id)
-    events = select(AuditEvent).where(AuditEvent.action == "procurement.supplier_selected")
+    events = select(AuditEvent).where(
+        AuditEvent.action == "procurement.supplier_selected", AuditEvent.entity_id == rfq_id
+    )
     recorded = (await office.session.execute(events)).scalars().all()
     assert {(each.details or {})["quotation_id"] for each in recorded} == {first, second}
 
