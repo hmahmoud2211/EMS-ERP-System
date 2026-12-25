@@ -6,7 +6,6 @@ from typing import Any
 import httpx
 import pytest
 
-from app.modules.inventory.models import Product
 from app.modules.inventory.tests.support import Stockroom
 from app.modules.sales.models import QuotationLine
 from app.modules.sales.tests.support import QUOTATIONS, Quoting, act
@@ -52,9 +51,7 @@ async def test_a_line_names_its_product_and_keeps_its_own_words(
     assert (named["description"], named["unit"]) == ("Synthetic sensor", "pcs")
 
     # Out of use since then, it stays on the line, whose price may still change.
-    product = await stockroom.reload(Product, product_id)
-    product.status = "inactive"
-    await stockroom.session.commit()
+    await stockroom.retire(product_id)
     url = f"{QUOTATIONS}/{quotation_id}/lines/{named['id']}"
     change = {"version": named["version"], "product_id": str(product_id), "unit_price": "5"}
     changed = await client.patch(url, json=change, headers=manager.headers)

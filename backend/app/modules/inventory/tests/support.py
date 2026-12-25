@@ -171,6 +171,11 @@ class Stockroom:
             "unit_id": str(await self.unit()),
         } | values
 
+    async def retire(self, product_id: uuid.UUID) -> None:
+        """Out of use, as somebody deactivates it."""
+        (await self.reload(Product, product_id)).status = "inactive"
+        await self.session.commit()
+
     async def reload[RecordT](self, model: type[RecordT], record_id: uuid.UUID) -> RecordT:
         return await self.session.get_one(model, record_id, populate_existing=True)
 

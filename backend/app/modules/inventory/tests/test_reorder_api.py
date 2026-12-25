@@ -43,6 +43,22 @@ async def test_what_is_due_is_what_can_be_used(floor: Floor) -> None:
     assert sorted(item["available_quantity"] for item in await due(floor)) == ["0", "1.0000"]
 
 
+async def test_how_many_are_due_is_counted(floor: Floor) -> None:
+    """Home shows the number alone (D-174)."""
+    full = await floor.stockroom.product()
+    done(await floor.receive(full, "9", unit_cost="1"))
+    made(await rule(floor, full))
+    for _ in range(2):
+        made(await rule(floor, await floor.stockroom.product()))
+    response = await floor.client.get(
+        f"{REORDER_RULES}/due",
+        params={"limit": 1, "include_total": True},
+        headers=floor.caller.headers,
+    )
+    found = made(response)
+    assert (len(found["items"]), found["page"]["total"]) == (1, 2)
+
+
 async def test_the_rules_of_a_rule(floor: Floor) -> None:
     product_id = await floor.stockroom.product()
     low = await rule(floor, product_id, reorder_point="1")
