@@ -114,4 +114,5 @@ REORDER_SPEC: Final = QuerySpec(
     ),
     sorts=(SortField("product_number", Product.number, _STRING),),
     search_columns=(Product.number, Product.name_en, Product.name_ar, Product.part_number),
+    allow_total=True,
 )

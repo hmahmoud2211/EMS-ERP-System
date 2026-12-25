@@ -73,6 +73,11 @@ class ProductService:
         return found(await self.products.one(Product.barcode == barcode))
 
     async def create(self, payload: ProductCreate) -> Product:
+        product = await self.add(payload)
+        return await self._committed(product.id)
+
+    async def add(self, payload: ProductCreate) -> Product:
+        """In the caller's transaction."""
         organization_wide_scope(self.access)
         values = payload.model_dump(exclude={"specifications"})
         ensure_named(values, *NAMES)
@@ -90,7 +95,7 @@ class ProductService:
             self.session.add(product)
             await self.session.flush()
             await keep_specifications(self.session, product, payload.specifications)
-        return await self._committed(product.id)
+        return product
 
     async def update(self, product_id: uuid.UUID, payload: ProductUpdate) -> Product:
         product = await self._to_change(product_id)

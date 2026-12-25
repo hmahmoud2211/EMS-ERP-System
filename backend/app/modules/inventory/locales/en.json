@@ -60,7 +60,15 @@
       "no_difference": "Enter how much more or less there is.",
       "wrong_way": "This reason doesn't go with the sign of the quantity.",
       "cost_of_a_loss": "Only what was found can state a cost.",
-      "point_below_minimum": "The reorder point can't be below the minimum."
+      "point_below_minimum": "The reorder point can't be below the minimum.",
+      "import_has_problems": "The file has problems, so nothing was imported. Check it again to see them.",
+      "import": {
+        "too_large": "The file is too large. Import at most {max} products at a time.",
+        "no_products": "The file has no products. The first row is for the headings, and each product has a row below it.",
+        "too_many_rows": "The file has more than {max} products. Split it.",
+        "no_name": "Enter the product's name, in English or in Arabic.",
+        "rounded_number": "The spreadsheet rounded this number, so its last digits are lost. Make the column text, and enter the number again."
+      }
     }
   }
 }

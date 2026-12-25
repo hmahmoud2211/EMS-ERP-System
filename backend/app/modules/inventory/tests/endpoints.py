@@ -34,6 +34,9 @@ from app.modules.inventory.tests.support import (
 from tests.support.api import MEMBER, Endpoint
 
 BARCODE: Final = "SYN-0001"
+PRODUCT_IMPORTS: Final = "/api/v1/product-imports"
+# What the import endpoints are given: the test that expects them to succeed uploads it first.
+IMPORT_FILE_ID: Final = uuid.uuid7()
 
 
 @dataclass(frozen=True)
@@ -112,6 +115,10 @@ type InventoryEndpoint = Endpoint[InventoryRecords]
 
 def _version(_: InventoryRecords) -> dict[str, Any]:
     return {"version": 1}
+
+
+def _import_file(_: InventoryRecords) -> dict[str, Any]:
+    return {"file_id": str(IMPORT_FILE_ID)}
 
 
 def _entry(_: InventoryRecords) -> dict[str, Any]:
@@ -258,6 +265,14 @@ OWN_ONLY: Final = {f"{path}/{{id}}/actions/cancel" for path in (ADJUSTMENTS, EXC
 ENDPOINTS: Final[tuple[InventoryEndpoint, ...]] = (
     *_of(PRODUCTS, "product", _product),
     Endpoint("GET", BY_BARCODE, permissions.VIEW, "product", query=f"code={BARCODE}"),
+    Endpoint(
+        "POST",
+        f"{PRODUCT_IMPORTS}/actions/check",
+        permissions.PRODUCTS_MANAGE,
+        "product",
+        _import_file,
+    ),
+    Endpoint("POST", PRODUCT_IMPORTS, permissions.PRODUCTS_MANAGE, "product", _import_file),
     *_of(CATEGORIES, "category", _entry),
     *_of(MANUFACTURERS, "manufacturer", _entry),
     *_of(UNITS, "unit", _entry, view=MEMBER),

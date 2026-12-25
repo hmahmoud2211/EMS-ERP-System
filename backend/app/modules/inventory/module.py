@@ -9,6 +9,7 @@ from app.modules.inventory.permissions import (
 from app.modules.inventory.repositories.usage import USAGE_CHECKS
 from app.modules.inventory.routers import ROUTERS
 from app.modules.inventory.services.documents import LINK_TARGET
+from app.modules.inventory.services.imports.service import IMPORT
 from app.modules.inventory.services.numbers import (
     ADJUSTMENT_NUMBERS,
     COUNT_NUMBERS,
@@ -29,6 +30,7 @@ def register(registry: ModuleRegistry) -> None:
     registry.search.add_sources(MODULE_ID, SOURCE)
     registry.add_organization_setup(set_up_catalogue)
     registry.document_links.add_targets(MODULE_ID, LINK_TARGET)
+    registry.files.add_purposes(MODULE_ID, IMPORT)
     for router in ROUTERS:
         registry.add_router(router)
     # A branch stays active while one of its warehouses is.

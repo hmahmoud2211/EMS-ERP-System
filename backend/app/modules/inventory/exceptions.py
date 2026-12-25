@@ -39,6 +39,8 @@ class InventoryError(StrEnum):
     # One count of a warehouse at a time, until its differences are decided on.
     COUNT_IN_PROGRESS = "inventory.count_in_progress"
     COUNT_INCOMPLETE = "inventory.count_incomplete"
+    # The check of the file found something wrong: nothing was imported.
+    IMPORT_HAS_PROBLEMS = "inventory.import_has_problems"
 
 
 _STATUSES: Final = {InventoryError.OWN_REQUEST: 403, InventoryError.NOT_OWN_REQUEST: 403}

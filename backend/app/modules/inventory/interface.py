@@ -3,11 +3,12 @@
 Purchasing names the products of the catalogue (D-166, D-167):
 
 - `check_product`: one in use, which stays so until the caller's transaction ends, or `422` for the
-  field that names it;
+  field that names it. A quotation's line names one too (D-174);
 - `check_items`: the same for the lines of a request, and the units of what isn't in the
   catalogue;
 - `named_products`: how products show on others' records, with the unit they are counted in, and
   `named_units`, the units alone;
+- `product_summaries`: only their number, kind, and names;
 - `PurchasedStock`: stock that comes in with a goods receipt, and goes back to its supplier, in
   the caller's transaction (D-170);
 - `StockCosts`: costs that become known after goods came in, such as customs, which make what is
@@ -45,6 +46,7 @@ __all__ = [
     "BoughtGoods",
     "Goods",
     "NamedProduct",
+    "ProductSummary",
     "PurchasedStock",
     "Source",
     "StockCosts",
@@ -60,6 +62,7 @@ __all__ = [
     "named_products",
     "named_units",
     "named_warehouses",
+    "product_summaries",
 ]
 
 
@@ -90,6 +93,14 @@ async def named_products(
         )
         for product in products.values()
     }
+
+
+async def product_summaries(
+    session: AsyncSession, organization_id: uuid.UUID, product_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, ProductSummary]:
+    """By id, those out of use too."""
+    products = await RecordRepository(session, Product, organization_id).among(product_ids)
+    return {each.id: ProductSummary.model_validate(each) for each in products.values()}
 
 
 async def named_units(

@@ -4,6 +4,7 @@ from app.modules.inventory.routers import (
     adjustments,
     categories,
     counts,
+    imports,
     manufacturers,
     negative_stock,
     products,
@@ -18,6 +19,7 @@ from app.modules.inventory.routers import (
 
 ROUTERS = (
     products.router,
+    imports.router,
     categories.router,
     manufacturers.router,
     units.router,
