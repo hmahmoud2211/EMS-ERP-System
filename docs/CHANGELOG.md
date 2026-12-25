@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-25: the other procurement screens
+
+The thirteenth item of Phase 6 (P6-13, D-173). The `procurement` module is off by default until Phase 6 is signed off.
+
+- **Purchase orders** in the app: from a selected quotation or an approved request, through approval, to the supplier, with what came and what was billed.
+- **Goods receipts:** what came is counted or scanned, with its lots and serial numbers, and put into bins.
+- **Inspections and returns:** what is rejected goes back to the supplier and leaves the stock at once.
+- **Suppliers' invoices:** entered as the paper says and compared with the order and what came. One that doesn't match says why, and is accepted or rejected by somebody who had no part in the purchase. Freight and customs are spread over the goods.
+- **Match tolerances** are set in the app.
+- **The synthetic organization** has a procurement manager, a purchasing officer, and purchases at every step. Run `uv run python -m app.cli seed` again to add them.
+
 ## 2026-12-24: the first procurement screens
 
 The twelfth item of Phase 6 (P6-12, D-172). The `procurement` module is off by default until Phase 6 is signed off.

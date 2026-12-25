@@ -423,7 +423,25 @@ Suppliers are the whole organization's (D-166). Purchase requests are seen as fa
 
 The search opens suppliers, purchase requests, and requests for quotation, and an approval opens its purchase request.
 
-**Phase 6 so far:** 69 new route files.
+### Procurement, second part (`procurement`, P6-13, D-173)
+
+| Screen | Route | Pattern | Permission |
+|---|---|---|---|
+| Purchase orders, by where they stand and supplier | `/procurement/orders` | L | `procurement.view` |
+| An order: its lines with what came and was billed, its approval, its receipts, invoices, and earlier revisions | `/procurement/orders/[purchaseOrderId]` | D | `procurement.view`, and its approvers while they decide; amounts need `procurement.prices.view` |
+| New order for an approved request, and an existing one | `/procurement/orders/new`, `/[purchaseOrderId]/edit` | F | `procurement.orders.create` and `procurement.prices.view` |
+| Goods receipts, and one with its inspections and returns | `/procurement/receipts`, `/[goodsReceiptId]` | L, D | `procurement.view` |
+| **Receiving goods**, counted or scanned | `/procurement/receipts/new` | S | `procurement.receipts.create` |
+| Inspecting a receipt | `/procurement/receipts/[goodsReceiptId]/inspect` | F | `procurement.inspections.record` |
+| Sending goods back | `/procurement/receipts/[goodsReceiptId]/return` | F | `procurement.receipts.create` |
+| Returns to suppliers, and one of them | `/procurement/returns`, `/[purchaseReturnId]` | L, D | `procurement.view` |
+| Suppliers' invoices, or only those that don't match, and one with what doesn't match and the decision | `/procurement/invoices`, `/[supplierInvoiceId]` | L, D | `procurement.supplier_invoices.view`; deciding `procurement.match_exceptions.approve` |
+| Entering an invoice, and spreading its charges over the goods | `/procurement/invoices/new`, `/[supplierInvoiceId]/spread` | F | `procurement.supplier_invoices.manage` |
+| How far an invoice may differ | `/procurement/tolerances` | F | `procurement.supplier_invoices.view`; changing it `procurement.match_exceptions.approve` |
+
+The search opens orders, receipts, and invoices, and an approval opens its order.
+
+**Phase 6 so far:** 85 new route files.
 
 ### To Come
 
@@ -433,7 +451,6 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 |---|---|---|---|---|
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
 | 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
-| 6 | `procurement` | Purchase orders, **goods receipt** (S, barcode scan), quality inspection, supplier invoices and match exceptions | Approval (G) | — |
 | 7 | `finance` | Customer invoices, supplier invoices, payments (prepare and authorize), bank accounts, **bank reconciliation** (S, see §6), expense claims (self and review), budgets, financial reports viewer, fixed assets | Approval (G) | — |
 | 7 | `payroll` | Payroll runs (L, D), **run review** (S), my payslips with screenshot protection, compensation (restricted), loans and advances, payroll rules admin | Approval (G) | **Never** (restricted data) |
 | 8 | `maintenance` | Tickets (L, D, F), **work order execution** (S: checklist, parts, hours, photos), **signature capture** (S), service report, installed equipment, service contracts and SLAs, preventive plans | Approval, documents | Work orders, checklists, photos, signatures |

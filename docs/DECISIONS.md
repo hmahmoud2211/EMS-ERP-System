@@ -3342,6 +3342,38 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Not in this item:** purchase orders, receipts, and invoices, and the seed's suppliers and purchases, which come together (P6-13); taking a quoted price over into the price list; a notice that a bank account waits.
 
+### D-173 · 2026-12-25 · Accepted — The other procurement screens: orders, receipts, inspections, returns, and suppliers' invoices, with the seed's purchases (P6-13)
+
+**Context.** The APIs are P6-09 to P6-11 (D-169 to D-171). The screens follow their rules, and hide what the API would refuse.
+
+**Purchase orders**
+
+- An order from a selected quotation is made on its request for quotation, as a draft with all that isn't ordered yet, and then changed or sent for approval. One without a quotation is made for an approved purchase request. Its prices start empty: what a request expected isn't what a supplier agreed to.
+- Making and changing an order needs `procurement.prices.view` in the app: nobody orders without prices.
+- Once an order is approved, the form shows only how it comes. Anything else takes "Open for changes", with why, and a new approval.
+- "Mark as sent" says that the ERP sends nothing to the supplier.
+
+**Receiving**
+
+- **Quantities start empty.** Whoever receives counts what is there, and doesn't confirm what was ordered. "All of it" fills one line at a time.
+- Scanning a product opens its line; its serial numbers are scanned one by one. A product that isn't expected on the order says so.
+- One bin is chosen for the whole delivery, and a line may name another. The same thing can be on several lines, for another lot or bin.
+- An inspection and a return share one form. Both say how much of what came goes back, and from which bin.
+- The cost of what came isn't shown: it is in the organization's currency, and the API gives it without its code.
+
+**Suppliers' invoices**
+
+- The form starts with what came and isn't billed yet, at the order's prices, to be corrected to what the paper says. **The total is typed, not calculated,** so that a line read wrongly shows.
+- The tax is typed too. None is proposed (ACCOUNTING_RULES).
+- What doesn't match is told in sentences. Whoever had a part in the purchase is told why they can't decide.
+- The tolerances are read by whoever sees invoices, and set by whoever decides on exceptions.
+
+**The API** changed in one place: a named product says how it is tracked, so that receiving asks for a lot or serial numbers without `inventory.view`. Choosing the warehouse and the bin still needs it, which the default roles that receive have.
+
+**The seed's purchases.** Three suppliers, three purchase requests, two quotations and a selection, an order received in part with a broken piece sent back, an invoice that matches, and one that waits for the finance manager. A second order and a request wait for approval. A procurement manager and a purchasing officer were added, so that nobody approves their own. No tax is made up. The seed also gives purchase requests and orders an approval by the direct manager, in the synthetic organization only.
+
+**Not in this item:** a printed order; a reminder of orders that are late; suppliers' credit notes and payments (Phase 7).
+
 ## Open — Technical (decide when first needed; no owner input needed)
 
 | Topic | Proposal | When |

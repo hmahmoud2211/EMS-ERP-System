@@ -146,7 +146,7 @@ Session protection lives in `app/(protected)/_layout.tsx`, so the tabs are alway
 
 | id | Title key | Icon | Route | Entry permission | Flag | Category / placement | Phase |
 |---|---|---|---|---|---|---|---|
-| `procurement` | `modules.procurement.title` | `cart-outline` | `/procurement` | `procurement.view` | `module.procurement` | operations / work | 6 |
+| `procurement` | `modules.procurement.title` | `cart-outline` | `/procurement` | `procurement.view`, `procurement.supplier_invoices.view` | `module.procurement` | operations / work | 6 |
 | `inventory` | `modules.inventory.title` | `warehouse` | `/inventory` | `inventory.view` | `module.inventory` | operations / work | 6 |
 | `maintenance` | `modules.maintenance.title` | `wrench-outline` | `/maintenance` | `maintenance.view` | `module.maintenance` | operations / work | 8 |
 | `assets` | `modules.assets.title` | `laptop` | `/assets` | `assets.view` | `module.assets` | operations / work | 8 |
