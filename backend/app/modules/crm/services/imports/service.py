@@ -6,45 +6,41 @@ import them, and is their account manager.
 """
 
 import uuid
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Final
 
-from app.core.exceptions import AppError
 from app.integrations.object_storage import ObjectStorage
 from app.modules.crm.exceptions import CrmError, crm_error
 from app.modules.crm.models.customers import Customer
 from app.modules.crm.permissions import MODULE_ID
+from app.modules.crm.schemas.contacts import ContactCreate
+from app.modules.crm.schemas.customers import CustomerCreate
 from app.modules.crm.services.access import CrmDesk
 from app.modules.crm.services.contacts import ContactService
 from app.modules.crm.services.customers import CustomerService
-from app.modules.crm.services.imports.columns import CONTACT_FIELDS, CUSTOMER_FIELDS
 from app.modules.crm.services.imports.problems import ImportProblem
 from app.modules.crm.services.imports.references import find_references
-from app.modules.crm.services.imports.rows import RULES, Entry, Sheet, read_rows
+from app.modules.crm.services.imports.rows import CUSTOMERS, RULES, Sheet
 from app.shared.models.files import StoredFile
 from app.shared.services.files.kinds import CSV, FilePurpose
 from app.shared.services.files.reading import done_with
-from app.shared.services.imports.problems import MAX_ISSUES, Issue
-from app.shared.services.imports.uploads import ImportFile, by_row, read_upload, rehearse
+from app.shared.services.imports.parties import PartyAdder, read_parties
+from app.shared.services.imports.uploads import (
+    ImportFile,
+    ImportFindings,
+    by_row,
+    read_upload,
+    rehearse,
+)
 
 IMPORT: Final = FilePurpose(f"{MODULE_ID}.import", (CSV,))
 FILE: Final = ImportFile(IMPORT, RULES, too_large=ImportProblem.TOO_LARGE)
 
 
 @dataclass(frozen=True, slots=True)
-class ImportOutcome:
+class ImportOutcome(ImportFindings):
     customers: int = 0
     contacts: int = 0
-    # By row.
-    all_issues: list[Issue] = field(default_factory=list)
-
-    @property
-    def issue_count(self) -> int:
-        return len(self.all_issues)
-
-    @property
-    def issues(self) -> list[Issue]:
-        return self.all_issues[:MAX_ISSUES]
 
 
 class CustomerImportService:
@@ -77,38 +73,19 @@ class CustomerImportService:
         if not sheet.rows:
             return ImportOutcome(all_issues=list(sheet.issues))
         references = await find_references(self.session, self.desk.organization_id, sheet.rows)
-        entries = read_rows(sheet.rows, references)
-        added: dict[str, Customer | None] = {}
+        entries = read_parties(sheet.rows, CUSTOMERS, references)
+        adder = PartyAdder(self.session, CUSTOMERS, self._add_customer, self._add_contact)
         for entry in entries:
-            await self._add_entry(entry, added)
+            await adder.add(entry)
         return ImportOutcome(
             customers=sum(entry.first for entry in entries),
             contacts=sum(entry.contact is not None for entry in entries),
             all_issues=by_row(entry.issues for entry in entries),
         )
 
-    async def _add_entry(self, entry: Entry, added: dict[str, Customer | None]) -> None:
-        """A customer whose own row has a problem gets none of its contacts, so that the problem
-        is reported once."""
-        if entry.ref is None:
-            return
-        if entry.first:
-            added[entry.ref] = await self._add_customer(entry)
-        customer = added.get(entry.ref)
-        if customer is None or entry.contact is None:
-            return
-        try:
-            async with self.session.begin_nested():
-                await self.contacts.add(customer, entry.contact)
-        except AppError as error:
-            entry.issues.add_error(error, CONTACT_FIELDS)
+    async def _add_customer(self, payload: CustomerCreate) -> uuid.UUID:
+        return (await self.customers.add(payload)).id
 
-    async def _add_customer(self, entry: Entry) -> Customer | None:
-        if entry.customer is None:
-            return None
-        try:
-            async with self.session.begin_nested():
-                return await self.customers.add(entry.customer)
-        except AppError as error:
-            entry.issues.add_error(error, CUSTOMER_FIELDS)
-            return None
+    async def _add_contact(self, customer_id: uuid.UUID, payload: ContactCreate) -> object:
+        customer = await self.session.get_one(Customer, customer_id)
+        return await self.contacts.add(customer, payload)

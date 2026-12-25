@@ -15,6 +15,8 @@ from typing import Any, Final
 from app.shared.services.imports.problems import ImportProblem
 
 _DATE: Final = re.compile(r"(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})")
+# Of either keyboard.
+_BETWEEN: Final = re.compile(r"[,;،؛]")
 _YES: Final = frozenset({"yes", "y", "true", "1", "نعم"})
 _NO: Final = frozenset({"no", "n", "false", "0", "لا"})
 
@@ -66,9 +68,20 @@ def as_code(cell: str) -> str:
     return cell.upper()
 
 
+def as_codes(cell: str) -> list[str]:
+    """Several in one cell, separated by commas or semicolons, each once."""
+    codes = (as_code(code.strip()) for code in _BETWEEN.split(cell))
+    return list(dict.fromkeys(code for code in codes if code))
+
+
 def as_word(cell: str) -> str:
     """A choice such as a kind, in the lower case the API takes."""
     return cell.casefold()
+
+
+def as_choice(cell: str) -> str:
+    """A choice of several words, such as `spare_part`, written with spaces or dashes too."""
+    return "_".join(cell.casefold().replace("-", " ").replace("_", " ").split())
 
 
 @dataclass(frozen=True, slots=True)
@@ -76,7 +89,8 @@ class Column:
     # The request field that its cells fill.
     field: str
     read: Callable[[str], Any] = as_written
-    # Whose code, or name, it holds; the field then takes the record's id.
+    # Whose code, or name, it holds; the field then takes the record's id. When several are read
+    # from one cell, the field takes a list of ids.
     names: type[Any] | None = None
     # What is wrong when the organization has no such record.
     unknown: StrEnum = ImportProblem.UNKNOWN_CODE

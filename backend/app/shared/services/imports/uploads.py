@@ -6,7 +6,7 @@ and the file can't bring in what the form would refuse. The import is all or not
 
 import uuid
 from collections.abc import Awaitable, Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -15,7 +15,7 @@ from app.integrations.object_storage import ObjectStorage
 from app.shared.models.files import StoredFile
 from app.shared.services.files.kinds import FilePurpose
 from app.shared.services.files.reading import own_upload, read_bytes
-from app.shared.services.imports.problems import Issue, Issues
+from app.shared.services.imports.problems import MAX_ISSUES, Issue, Issues
 from app.shared.services.imports.sheet import MAX_BYTES, Sheet, SheetRules, read_sheet
 
 
@@ -27,6 +27,22 @@ class ImportFile[ColumnT: StrEnum]:
     rules: SheetRules[ColumnT]
     # In the module's own words, with the most rows as `max`.
     too_large: StrEnum
+
+
+@dataclass(frozen=True, slots=True)
+class ImportFindings:
+    """What a file came to. A module's own adds how many records it has."""
+
+    # By row.
+    all_issues: list[Issue] = field(default_factory=list)
+
+    @property
+    def issue_count(self) -> int:
+        return len(self.all_issues)
+
+    @property
+    def issues(self) -> list[Issue]:
+        return self.all_issues[:MAX_ISSUES]
 
 
 async def read_upload[ColumnT: StrEnum](

@@ -13,7 +13,6 @@ from app.shared.services.imports.cells import (
     Column,
     as_code,
     as_word,
-    by_field,
     digits,
     read_yes_or_no,
 )
@@ -76,7 +75,3 @@ CONTACT_COLUMNS: Final[Mapping[CustomerColumn, Column]] = {
     CustomerColumn.CONTACT_PHONE: Column("phone", digits),
     CustomerColumn.CONTACT_MOBILE: Column("mobile", digits),
 }
-
-# Where the services' problems go. A name already kept is the English name's, or the Arabic's.
-CUSTOMER_FIELDS: Final = {**by_field(CUSTOMER_COLUMNS), "name": CustomerColumn.NAME_EN.value}
-CONTACT_FIELDS: Final = by_field(CONTACT_COLUMNS)

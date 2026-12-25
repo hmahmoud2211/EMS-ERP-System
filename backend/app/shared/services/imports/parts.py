@@ -47,7 +47,9 @@ def _value(cell: str, column: Column, references: References) -> object:
     value = column.read(cell)
     if column.names is None:
         return value
-    record_id = references.get(column.names, {}).get(value)
-    if record_id is None:
+    known = references.get(column.names, {})
+    wanted = value if isinstance(value, list) else [value]
+    ids = [known[name] for name in wanted if name in known]
+    if len(ids) < len(wanted):
         raise CellError(column.unknown)
-    return record_id
+    return ids if isinstance(value, list) else ids[0]

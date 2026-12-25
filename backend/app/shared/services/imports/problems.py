@@ -48,6 +48,11 @@ class Issue:
     message: str
 
 
+def _heading(field: str, columns: Mapping[str, str]) -> str:
+    """Of one of several in a cell, such as `category_ids.1`, the cell's."""
+    return columns.get(field) or columns.get(field.partition(".")[0], field)
+
+
 @dataclass
 class Issues:
     """Those of one row, or of the file when there is no line."""
@@ -60,7 +65,7 @@ class Issues:
 
     def add_details(self, details: list[ErrorDetail], columns: Mapping[str, str]) -> None:
         for detail in details:
-            self._add(columns.get(detail.field, detail.field), detail.code, detail.message)
+            self._add(_heading(detail.field, columns), detail.code, detail.message)
 
     def add_error(self, error: AppError, columns: Mapping[str, str]) -> None:
         """What a service refused. A module's own error says what is wrong better than the codes of
@@ -69,7 +74,7 @@ class Issues:
             self.add_details(error.details, columns)
             return
         message = translate(f"errors.{error.code}", locale_var.get())
-        names = [columns.get(detail.field, detail.field) for detail in error.details]
+        names = [_heading(detail.field, columns) for detail in error.details]
         for name in names or (None,):
             self._add(name, error.code, message)
 
