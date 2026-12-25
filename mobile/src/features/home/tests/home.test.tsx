@@ -157,6 +157,77 @@ describe('Home', () => {
   });
 });
 
+describe('the stock and purchasing figures', () => {
+  const ALL = {
+    'inventory.view': 'branch',
+    'procurement.view': 'organization',
+    'procurement.prices.view': 'organization',
+    'procurement.supplier_invoices.view': 'organization',
+    'procurement.match_exceptions.approve': 'organization',
+  };
+  const modules = ['inventory', 'procurement'];
+  const sums = [
+    { amount: '125000.00', currency: 'EGP' },
+    { amount: '900.00', currency: 'USD' },
+  ];
+  const answer = (permissions: Record<string, string>) =>
+    answerApi(
+      apiWith({
+        '/me/bootstrap': bootstrapWith({ permissions, modules }),
+        '/me/sessions': SESSIONS,
+        '/reorder-rules/due': counted(4),
+        '/purchase-orders': counted(7),
+        '/purchase-orders/commitments': { status: 200, data: { items: sums } },
+        '/supplier-invoices': counted(3),
+        '/warehouses': counted(0),
+        '/suppliers': counted(0),
+      }),
+    );
+  /** A card once it has its figure, which is read out after its name. */
+  const figure = (name: string, text?: string) =>
+    screen.findByRole('button', {
+      name,
+      ...(text ? { value: { text: new RegExp(`^${text}`) } } : {}),
+    });
+
+  it('count what is low, coming, and in question, and open the lists on it', async () => {
+    answer(ALL);
+    const router = await startApp('/home');
+    expect(await figure('Products to order again', '4')).toBeOnTheScreen();
+    expect(sentTo('/reorder-rules/due')[0]?.params).toMatchObject({
+      limit: 1,
+      include_total: true,
+    });
+    expect(await screen.findByText(/^Still committed: EGP.125,000\.00 · /)).toBeOnTheScreen();
+    expect(sentTo('/purchase-orders')[0]?.params).toMatchObject({
+      status: ['sent', 'partially_received'],
+      limit: 1,
+    });
+    await fireEvent.press(await figure('Orders on the way'));
+    await waitFor(() => expect(router.getPathname()).toBe('/procurement/orders'));
+    expect(await screen.findByRole('radio', { name: /On the way$/ })).toBeChecked();
+
+    await act(() => appRouter.back());
+    await fireEvent.press(await figure("Invoices that don't match"));
+    await waitFor(() => expect(router.getPathname()).toBe('/procurement/invoices'));
+    await act(() => appRouter.back());
+    await fireEvent.press(await figure('Products to order again'));
+    await waitFor(() => expect(router.getPathname()).toBe('/inventory/reorder-points'));
+    expect(await screen.findByRole('radio', { name: /To order again$/ })).toBeChecked();
+  });
+
+  it('leave out amounts, and what the user has no part in', async () => {
+    // An engineer's own grant reaches no warehouse, so its figure would always be none.
+    answer({ 'inventory.view': 'own', 'procurement.view': 'own' });
+    await startApp('/home');
+    expect(await figure('Orders on the way', '7')).toBeOnTheScreen();
+    expect(screen.queryByText('Products to order again')).toBeNull();
+    expect(screen.queryByText("Invoices that don't match")).toBeNull();
+    expect(sentTo('/purchase-orders/commitments')).toHaveLength(0);
+    expect(sentTo('/reorder-rules/due')).toHaveLength(0);
+  });
+});
+
 describe('canShowEntry', () => {
   const access = {
     modules: ['users'],

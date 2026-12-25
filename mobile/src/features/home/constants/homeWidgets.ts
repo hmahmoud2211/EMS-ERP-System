@@ -4,7 +4,9 @@ import { HoursWidget, TeamWidget } from '@/features/attendance';
 import { AnnouncementsWidget } from '@/features/communication';
 import { FollowUpsWidget, PipelineWidget } from '@/features/crm';
 import { OpenOrdersWidget } from '@/features/employee-services';
+import { DueProductsWidget } from '@/features/inventory';
 import { AwayWidget, LeaveWidget } from '@/features/leave';
+import { InvoiceExceptionsWidget, OrdersComingWidget } from '@/features/procurement';
 import { QuotationsWidget } from '@/features/sales';
 import { TimesheetWidget } from '@/features/timesheets';
 import type { EntryRequirement } from '@/permissions';
@@ -39,6 +41,26 @@ export const HOME_WIDGETS: readonly HomeWidget[] = [
     id: 'quotations',
     requires: { module: 'sales', permissions: { permission: 'sales.view' } },
     Component: QuotationsWidget,
+  },
+  {
+    id: 'due-products',
+    requires: { module: 'inventory', reachesBranch: 'inventory.view' },
+    Component: DueProductsWidget,
+  },
+  {
+    id: 'purchase-orders',
+    requires: { module: 'procurement', permissions: { permission: 'procurement.view' } },
+    Component: OrdersComingWidget,
+  },
+  {
+    id: 'invoice-exceptions',
+    requires: {
+      module: 'procurement',
+      permissions: {
+        allOf: ['procurement.supplier_invoices.view', 'procurement.match_exceptions.approve'],
+      },
+    },
+    Component: InvoiceExceptionsWidget,
   },
   {
     id: 'hours',
