@@ -1,6 +1,12 @@
-export { itemOf } from './hooks/useStockSources';
+export { LabelFields } from './components/LabelFields';
+export { ScanButton } from './components/ScanButton';
+export { itemOf, useStockSources } from './hooks/useStockSources';
+export { useProductScan } from './hooks/useProductScan';
 export { usePurchasedSources } from './hooks/usePurchasedSources';
+export { AFTER_STOCK_CHANGE } from './hooks/useStockQueries';
 export { useStockText } from './hooks/useStockText';
+export { checkLabels } from './schemas/lineChecks';
+export { serialsIn } from './utils/serials';
 export { AdjustmentFormScreen } from './screens/AdjustmentFormScreen';
 export { AdjustmentScreen } from './screens/AdjustmentScreen';
 export { AdjustmentsScreen } from './screens/AdjustmentsScreen';
