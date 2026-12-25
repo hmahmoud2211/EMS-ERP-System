@@ -599,6 +599,7 @@
 | | **App:** the two imports, reorder points with their form, a line's product, and three figures on Home. The four imports share one screen |
 | | **Seed:** three reorder points |
 | | **Docs:** DECISIONS D-174; PROJECT_CONTEXT Q-013; API_CONVENTIONS; ARCHITECTURE; DATABASE_SCHEMA; PERMISSIONS; SECURITY; SCREEN_INVENTORY; COMPONENT_LIBRARY; DEVELOPMENT_ROADMAP; CHANGELOG |
+| 2026-12-25 | `feature/catalogue-imports` is in `main`, and pushed to GitHub, at the owner's request. |
 
 ## Modules
 
@@ -812,6 +813,6 @@ Last full run 2026-12-23, for the Phase 4 gate, all locally (CI has not run on G
 
 ## Next Recommended Task
 
-**Phase 6 (Procurement and Inventory): nothing more can be built before Phase 5.** P6-01 to P6-14 are done, the last on `feature/catalogue-imports`, which waits for the owner to have it merged. P6-15 (projects as a source) needs Phase 5's projects, and P6-16 (the gate) needs Phase 5 signed off (DEVELOPMENT_ROADMAP §7a). If a migration of Phase 5 reaches `main` before this branch, point `95a2ec6f84b2` at the new head; one that comes after follows `95a2ec6f84b2` (D-160).
+**Phase 6 (Procurement and Inventory): nothing more can be built before Phase 5.** P6-01 to P6-14 are done, all in `main`. P6-15 (projects as a source) needs Phase 5's projects, and P6-16 (the gate) needs Phase 5 signed off (DEVELOPMENT_ROADMAP §7a). A migration of Phase 5 follows `95a2ec6f84b2` (D-160).
 
 **Phase 5 (Projects), by the teammate: write its prioritized backlog** in DEVELOPMENT_ROADMAP, from its scope and acceptance criteria in §8 (contract → project → budget → milestones, variations through Workflow G, budget against committed and actual, offline site reports with photos, versioned engineering-document approvals), as each earlier phase's backlog was written. Then P5-01.
