@@ -13,6 +13,8 @@ class ProcurementError(StrEnum):
     SUPPLIER_INACTIVE = "procurement.supplier_inactive"
     # One supplier has as many contacts, prices for a product, or accounts as it can.
     LIST_FULL = "procurement.list_full"
+    # The check of the file found something wrong: nothing was imported.
+    IMPORT_HAS_PROBLEMS = "procurement.import_has_problems"
     # The same product, currency, and quantity has another price on some of these days.
     PRICE_OVERLAPS = "procurement.price_overlaps"
 

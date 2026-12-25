@@ -48,6 +48,10 @@ from app.modules.procurement.tests.support import (
 )
 from tests.support.api import MEMBER, Endpoint
 
+SUPPLIER_IMPORTS: Final = "/api/v1/supplier-imports"
+# What the import endpoints are given: the test that expects them to succeed uploads it first.
+IMPORT_FILE_ID: Final = uuid.uuid7()
+
 
 @dataclass(frozen=True)
 class ProcurementRecords:
@@ -193,6 +197,10 @@ def _version(_: ProcurementRecords) -> dict[str, Any]:
 
 def _noted(_: ProcurementRecords) -> dict[str, Any]:
     return {"version": 1, "note": "Synthetic"}
+
+
+def _import_file(_: ProcurementRecords) -> dict[str, Any]:
+    return {"file_id": str(IMPORT_FILE_ID)}
 
 
 def _named(_: ProcurementRecords) -> dict[str, Any]:
@@ -342,6 +350,14 @@ _EVALUATIONS: Final = f"{SUPPLIERS}/{{parent}}/evaluations"
 SUPPLIER_ENDPOINTS: Final[tuple[ProcurementEndpoint, ...]] = (
     Endpoint("GET", SUPPLIERS, VIEW, "supplier"),
     Endpoint("POST", SUPPLIERS, SUPPLIERS_MANAGE, "supplier", _named),
+    Endpoint(
+        "POST",
+        f"{SUPPLIER_IMPORTS}/actions/check",
+        SUPPLIERS_MANAGE,
+        "supplier",
+        _import_file,
+    ),
+    Endpoint("POST", SUPPLIER_IMPORTS, SUPPLIERS_MANAGE, "supplier", _import_file),
     Endpoint("GET", _SUPPLIER, VIEW, "supplier"),
     Endpoint("PATCH", _SUPPLIER, SUPPLIERS_MANAGE, "supplier", _renamed),
     Endpoint("DELETE", _SUPPLIER, SUPPLIERS_MANAGE, "supplier"),

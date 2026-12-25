@@ -32,6 +32,12 @@ class SupplierContactService:
     async def create(
         self, supplier_id: uuid.UUID, payload: SupplierContactCreate
     ) -> SupplierContact:
+        contact = await self.add(supplier_id, payload)
+        await self.session.commit()
+        return found(await self.contacts.get(contact.id))
+
+    async def add(self, supplier_id: uuid.UUID, payload: SupplierContactCreate) -> SupplierContact:
+        """In the caller's transaction."""
         await self.desk.to_change(supplier_id)
         if len(await self._of(supplier_id)) >= MAX_CONTACTS:
             raise procurement_error(ProcurementError.LIST_FULL)
@@ -44,8 +50,8 @@ class SupplierContactService:
             **payload.model_dump(),
         )
         self.session.add(contact)
-        await self.session.commit()
-        return found(await self.contacts.get(contact.id))
+        await self.session.flush()
+        return contact
 
     async def update(
         self, supplier_id: uuid.UUID, contact_id: uuid.UUID, payload: SupplierContactUpdate

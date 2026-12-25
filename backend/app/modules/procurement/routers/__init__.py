@@ -4,6 +4,7 @@ from app.modules.procurement.routers import (
     bank_accounts,
     categories,
     contacts,
+    imports,
     invoice_actions,
     invoices,
     order_actions,
@@ -20,6 +21,7 @@ from app.modules.procurement.routers import (
 
 ROUTERS = (
     suppliers.router,
+    imports.router,
     contacts.router,
     categories.router,
     prices.router,

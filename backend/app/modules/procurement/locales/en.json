@@ -73,7 +73,17 @@
       "invoice_not_payable": "This invoice hasn't been accepted, or was cancelled.",
       "no_charges": "This invoice has no charges to spread.",
       "charges_spread": "The charges of this invoice are spread already. Undo that first.",
-      "charges_not_spread": "The charges of this invoice aren't spread over any goods."
+      "charges_not_spread": "The charges of this invoice aren't spread over any goods.",
+      "import_has_problems": "The file has problems, so nothing was imported. Check it again to see them.",
+      "import": {
+        "too_large": "The file is too large. Import at most {max} contacts at a time.",
+        "no_suppliers": "The file has no suppliers. The first row is for the headings, and each contact has a row below it.",
+        "too_many_rows": "The file has more than {max} rows. Split it by supplier.",
+        "no_reference": "Enter the supplier's reference: rows with the same one are the same supplier.",
+        "no_name": "Enter the supplier's name, in English or in Arabic.",
+        "details_on_later_row": "The supplier's details go on its first row, row {line}.",
+        "no_contact": "This row adds nothing: enter a contact, or remove it."
+      }
     }
   }
 }

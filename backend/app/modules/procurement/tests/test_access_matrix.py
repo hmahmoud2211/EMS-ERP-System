@@ -7,18 +7,22 @@ import uuid
 
 import httpx
 import pytest
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import Settings
+from app.integrations.object_storage import ObjectStorage
 from app.modules.procurement.permissions import VIEW
 from app.modules.procurement.routers import ROUTERS
 from app.modules.procurement.tests.endpoints import (
     ENDPOINTS,
+    IMPORT_FILE_ID,
     INVOICE_ENDPOINTS,
     NEEDS_AN_APPROVAL,
     ORDER_ENDPOINTS,
     OWN_ONLY,
     RFQ_ENDPOINTS,
     SUPPLIER_ENDPOINTS,
+    SUPPLIER_IMPORTS,
     ProcurementEndpoint,
     ProcurementRecords,
     placeholder_records,
@@ -34,6 +38,7 @@ from app.shared.services.scope import DataScope
 from tests.support.access import TEST_USER_HEADER, Caller, GrantTable
 from tests.support.api import MEMBER, declared_routes, endpoint_id, error_code, send
 from tests.support.http import module_client
+from tests.support.imports import as_csv, upload_csv
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
 PROTECTED = [endpoint for endpoint in ENDPOINTS if endpoint.permission != MEMBER]
@@ -48,7 +53,7 @@ async def records(office: PurchasingOffice) -> ProcurementRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 91
+    assert len(ENDPOINTS) == 93
 
 
 @each_endpoint
@@ -72,6 +77,8 @@ async def test_requires_an_active_organization(
 @each_endpoint
 async def test_the_rule_is_enough(
     client: httpx.AsyncClient,
+    db_session: AsyncSession,
+    storage: ObjectStorage,
     office: PurchasingOffice,
     records: ProcurementRecords,
     endpoint: ProcurementEndpoint,
@@ -79,6 +86,10 @@ async def test_the_rule_is_enough(
     # A member reads a request or an order with a view of it, or as its approver.
     code = VIEW if endpoint.permission == MEMBER else endpoint.permission
     caller = office.caller(await office.person(), code)
+    if endpoint.path.startswith(SUPPLIER_IMPORTS):
+        content = as_csv({"supplier_ref": "S1", "name_en": "Synthetic import"})
+        purpose = "procurement.import"
+        await upload_csv(db_session, storage, caller, content, purpose, id=IMPORT_FILE_ID)
     response = await send(client, endpoint, caller.headers, records)
     if endpoint.path in NEEDS_AN_APPROVAL:
         assert error_code(response) == (409, "invalid_state_transition")
