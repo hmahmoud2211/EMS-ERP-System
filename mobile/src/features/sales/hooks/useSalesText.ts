@@ -25,6 +25,8 @@ export function useSalesText() {
     () => ({
       customer: (customer: CustomerSummary) =>
         name(customer.name_en, customer.name_ar) || customer.number,
+      product: (product: NonNullable<LineRead['product']>) =>
+        name(product.name_en, product.name_ar) || product.number,
       kind: (kind: LineKind) => t(KIND_LABELS[kind]),
       /** "12 m × EGP 150.00". */
       measure: (line: LineRead, currency: string) =>

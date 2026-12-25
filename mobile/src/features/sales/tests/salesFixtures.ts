@@ -27,7 +27,7 @@ const WATER = {
   name_ar: 'مياه الدلتا',
 };
 
-const MODULES = ['sales', 'crm', 'approvals', 'employees', 'settings', 'contracts'];
+const MODULES = ['sales', 'crm', 'approvals', 'employees', 'settings', 'contracts', 'inventory'];
 
 /** Over the organization's quotations, with their costs. */
 export const MANAGER: Record<string, string> = {
@@ -63,11 +63,41 @@ export function seller(permissions: Record<string, string> = MANAGER): MockAnswe
   };
 }
 
+/** What a line may name of the catalogue. */
+export const FLOW_METER = {
+  id: 'p-1',
+  number: 'PRD-00001',
+  kind: 'equipment' as const,
+  name_en: 'Flow meter',
+  name_ar: null,
+};
+const inUnit = (code: string) => ({ id: `u-${code}`, code, name_en: code, name_ar: null });
+export const PRODUCTS = [
+  {
+    ...FLOW_METER,
+    brand: 'Synthetic',
+    model_number: 'FM-10',
+    part_number: null,
+    unit: inUnit('PCS'),
+  },
+  {
+    ...FLOW_METER,
+    id: 'p-2',
+    number: 'PRD-00002',
+    name_en: 'Signal cable',
+    brand: null,
+    model_number: null,
+    part_number: null,
+    unit: inUnit('M'),
+  },
+];
+
 export const line = (overrides: Partial<LineRead> = {}): LineRead => ({
   id: 'ln-1',
   section_id: 'sc-1',
   position: 1,
   kind: 'equipment',
+  product: null,
   description: 'Level transmitter',
   unit: 'pcs',
   quantity: '4.0000',

@@ -16,12 +16,14 @@ import {
 import { createLineSchema, type LineValues } from '../schemas/salesSchemas';
 import { emptyLine, type LineBody, toLineBody, toLineValues } from '../utils/salesValues';
 import { partOf, useBillPositions } from './useBillPositions';
+import { useCatalogueSource, useFillIn } from './useLineProduct';
 import { AFTER_QUOTATION_CHANGE, quotations, UPDATE, useLineQuery } from './useSalesQueries';
 import { KIND_LABELS, useSalesText } from './useSalesText';
 
 const FIELDS: readonly (keyof LineValues)[] = [
   'section_id',
   'kind',
+  'product_id',
   'description',
   'unit',
   'quantity',
@@ -47,6 +49,7 @@ export function useLineFormScreen() {
   }>();
   const quotation = quotations.useOne(quotationId, can(UPDATE)).data;
   const costs = quotation?.can_see_costs === true;
+  const catalogue = useCatalogueSource();
   const { form, record, editing, screen } = useRecordForm({
     param: 'lineId',
     permissions: { create: UPDATE, update: UPDATE },
@@ -65,7 +68,7 @@ export function useLineFormScreen() {
     schema: createLineSchema,
     empty: useMemo(() => emptyLine(sectionId), [sectionId]),
     toValues: toLineValues,
-    toBody: (values) => toLineBody(values, costs),
+    toBody: (values) => toLineBody(values, { costs, catalogue: catalogue !== null }),
     apiFields: FIELDS,
     titles: {
       create: 'sales.lines.new',
@@ -74,6 +77,7 @@ export function useLineFormScreen() {
       saved: 'records.done.saved',
     },
   });
+  const fillIn = useFillIn(form);
   const sections = quotation?.revision.sections ?? [];
   const actions = useDeleteAction({
     send: async (id) => {
@@ -90,6 +94,11 @@ export function useLineFormScreen() {
     screen: { ...screen, actions },
     fields: {
       control: form.control,
+      product: catalogue && {
+        source: catalogue,
+        valueLabel: record?.product ? text.product(record.product) : undefined,
+        onChosen: fillIn,
+      },
       costs,
       currency: quotation?.revision.currency_code ?? '',
       kinds: (Object.keys(KIND_LABELS) as LineKind[]).map((kind) => ({

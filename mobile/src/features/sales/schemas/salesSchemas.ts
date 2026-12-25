@@ -81,6 +81,8 @@ export function createLineSchema(t: TFunction) {
       'shipping_customs',
       'other',
     ]),
+    /** Of the catalogue; null for a line that is written by hand. */
+    product_id: z.string().nullable(),
     description: requiredText(t, DESCRIPTION_MAX),
     unit: requiredText(t, UNIT_MAX),
     quantity: z.string().refine(isQuantity, t('sales.validation.quantity')),

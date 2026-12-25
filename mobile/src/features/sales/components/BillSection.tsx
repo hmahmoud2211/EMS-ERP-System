@@ -36,7 +36,11 @@ export function BillSection({ section, currency, costs, editing }: BillSectionPr
         <ListItem
           key={line.id}
           title={line.description}
-          subtitle={joinDetails([text.kind(line.kind), text.measure(line, currency)])}
+          subtitle={joinDetails([
+            text.kind(line.kind),
+            line.product?.number,
+            text.measure(line, currency),
+          ])}
           meta={costs ? costOf(line) : undefined}
           value={money(line.amount)}
           icon={null}

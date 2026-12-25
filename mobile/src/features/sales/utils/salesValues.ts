@@ -75,6 +75,7 @@ export type QuotationBody = ReturnType<typeof toQuotationBody>;
 export const emptyLine = (sectionId: string): LineValues => ({
   section_id: sectionId,
   kind: 'equipment',
+  product_id: null,
   description: '',
   unit: '',
   quantity: '',
@@ -86,6 +87,7 @@ export const emptyLine = (sectionId: string): LineValues => ({
 export const toLineValues = (line: LineRead): LineValues => ({
   section_id: line.section_id,
   kind: line.kind,
+  product_id: line.product?.id ?? null,
   description: line.description,
   unit: line.unit,
   quantity: plainDecimal(line.quantity),
@@ -94,10 +96,17 @@ export const toLineValues = (line: LineRead): LineValues => ({
   position: String(line.position),
 });
 
-/** A cost goes only from whoever sees costs: the API refuses it from anybody else. */
-export const toLineBody = (values: LineValues, costs: boolean) => ({
+/** What of a line its author may see. */
+export interface LineReach {
+  costs: boolean;
+  catalogue: boolean;
+}
+/** A cost goes only from whoever sees costs: the API refuses it from anybody else. A product goes
+ * only from whoever sees the catalogue; the line keeps the one it has otherwise. */
+export const toLineBody = (values: LineValues, { costs, catalogue }: LineReach) => ({
   section_id: values.section_id,
   kind: values.kind,
+  ...(catalogue ? { product_id: values.product_id } : {}),
   description: values.description,
   unit: values.unit,
   quantity: normalDecimal(values.quantity),

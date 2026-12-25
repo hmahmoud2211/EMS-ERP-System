@@ -1,12 +1,23 @@
 import { resetApp, SAVED_SESSION, settleApp, startApp } from '@tests/utils/appRouter';
 import { confirmWith } from '@tests/utils/confirm';
+import { page } from '@tests/utils/fixtures';
 import { requestsTo } from '@tests/utils/mockApi';
 import { fireEvent, screen, waitFor } from 'expo-router/testing-library';
 
 import { saveSession } from '@/storage/sessionStorage';
 
 import { answerSales, press, sent, type } from './salesApp';
-import { added, ENGINEER, line, NOW, ok, quotation, section } from './salesFixtures';
+import {
+  added,
+  ENGINEER,
+  FLOW_METER,
+  line,
+  NOW,
+  ok,
+  PRODUCTS,
+  quotation,
+  section,
+} from './salesFixtures';
 
 jest.mock('@/api/client', () =>
   jest.requireActual<typeof import('@tests/utils/mockApi')>('@tests/utils/mockApi').mockApiModule(),
@@ -143,6 +154,70 @@ describe('a line', () => {
     await press('Save');
     await waitFor(() => expect(requestsTo('post', `${ONE}/lines`)).toHaveLength(1));
     expect(sent('post', `${ONE}/lines`)).not.toHaveProperty('unit_cost');
+  });
+
+  describe('of the catalogue', () => {
+    const READS = { ...ENGINEER, 'inventory.view': 'own' };
+
+    it('takes the description and unit of the product, over nothing that was typed', async () => {
+      answerSales({ [`post ${ONE}/lines`]: ok(added2), 'get /products': page(PRODUCTS) }, READS);
+      await startApp('/sales/q-1/lines/new?sectionId=sc-1');
+      await choose(/^Product/, /^Flow meter/);
+      expect(await screen.findByLabelText(/^Description/)).toHaveDisplayValue(
+        'Flow meter · Synthetic · FM-10',
+      );
+      expect(screen.getByLabelText('Unit, required')).toHaveDisplayValue('PCS');
+      // Another one takes its place, except where the author wrote.
+      await type('Unit, required', 'set');
+      await choose(/^Product/, /^Signal cable/);
+      await waitFor(() =>
+        expect(screen.getByLabelText(/^Description/)).toHaveDisplayValue('Signal cable'),
+      );
+      expect(screen.getByLabelText('Unit, required')).toHaveDisplayValue('set');
+      expect(screen.getByLabelText(/^Unit price/)).toHaveDisplayValue('');
+      await type(/^Quantity/, '2');
+      await type(/^Unit price/, '1500');
+      await press('Save');
+      await waitFor(() => expect(requestsTo('post', `${ONE}/lines`)).toHaveLength(1));
+      expect(sent('post', `${ONE}/lines`)).toMatchObject({
+        product_id: 'p-2',
+        description: 'Signal cable',
+        unit: 'set',
+      });
+    });
+
+    const named = quotation(
+      {},
+      { sections: [section({ lines: [line({ product: FLOW_METER })] })] },
+    );
+
+    it('is named on the bill, and may be taken off its line', async () => {
+      answerSales(
+        {
+          [`get ${ONE}`]: ok(named),
+          [`patch ${ONE}/lines/ln-1`]: ok(named),
+          'get /products': page(PRODUCTS),
+        },
+        READS,
+      );
+      await startApp('/sales/q-1');
+      expect(await screen.findByText(/Equipment · PRD-00001 · /)).toBeOnTheScreen();
+      await press(/^Level transmitter/);
+      await choose(/^Product: Flow meter/, 'None');
+      await press('Save');
+      await waitFor(() => expect(requestsTo('patch', `${ONE}/lines/ln-1`)).toHaveLength(1));
+      expect(sent('patch', `${ONE}/lines/ln-1`)).toMatchObject({ product_id: null });
+    });
+
+    it('stays on the line that somebody without the catalogue changes', async () => {
+      answerSales({ [`get ${ONE}`]: ok(named), [`patch ${ONE}/lines/ln-1`]: ok(named) }, ENGINEER);
+      await startApp('/sales/q-1/lines/ln-1');
+      expect(await screen.findByLabelText(/^Description/)).toHaveDisplayValue('Level transmitter');
+      expect(screen.queryByRole('button', { name: /^Product/ })).toBeNull();
+      await press('Save');
+      await waitFor(() => expect(requestsTo('patch', `${ONE}/lines/ln-1`)).toHaveLength(1));
+      expect(sent('patch', `${ONE}/lines/ln-1`)).not.toHaveProperty('product_id');
+    });
   });
 
   it('an edited one may move to another section', async () => {

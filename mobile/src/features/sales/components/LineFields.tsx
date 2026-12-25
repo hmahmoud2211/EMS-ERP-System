@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { FormSection, FormSelect, FormTextField } from '@/components';
+import { FormRecordPicker, FormSection, FormSelect, FormTextField } from '@/components';
 
 import type { LineFieldsProps } from '../hooks/useLineFormScreen';
 
@@ -18,6 +18,17 @@ export function LineFields({ control, costs, currency, ...props }: LineFieldsPro
           options={props.kinds}
           required
         />
+        {props.product && (
+          <FormRecordPicker
+            control={control}
+            name="product_id"
+            label={t('sales.lines.fields.product')}
+            helper={t('sales.lines.fields.productHelper')}
+            placeholder={t('sales.lines.fields.noProduct')}
+            clearable
+            {...props.product}
+          />
+        )}
         <FormTextField
           control={control}
           name="description"
