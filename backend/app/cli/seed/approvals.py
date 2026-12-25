@@ -1,6 +1,6 @@
 """Synthetic approvals (D-089): a direct manager decides on what their people ask for in Phase 3's
-modules, and on their quotations (D-126), contracts, and variations (D-130). Nobody can ask for any
-of it without a request type."""
+modules, and on their quotations (D-126), contracts, variations (D-130), purchase requests (D-167),
+and purchase orders (D-169). Nobody can ask for any of it without a request type."""
 
 import uuid
 from functools import partial
@@ -21,6 +21,7 @@ from app.modules.approvals.services.workflows import WorkflowService
 from app.modules.attendance.models import CORRECTION, OVERTIME
 from app.modules.contracts.models import CONTRACT, VARIATION
 from app.modules.leave.models import LEAVE_REQUEST
+from app.modules.procurement.models import PURCHASE_ORDER, PURCHASE_REQUEST
 from app.modules.sales.models import QUOTATION
 from app.modules.timesheets.models import TIMESHEET
 
@@ -62,6 +63,20 @@ APPROVED_BY_THE_MANAGER: Final = (
         "Synthetic variation order",
         "أمر تغييري تجريبي",
         "file-replace-outline",
+    ),
+    (
+        "synthetic_purchase_request",
+        PURCHASE_REQUEST,
+        "Synthetic purchase request",
+        "طلب شراء تجريبي",
+        "cart-outline",
+    ),
+    (
+        "synthetic_purchase_order",
+        PURCHASE_ORDER,
+        "Synthetic purchase order",
+        "أمر شراء تجريبي",
+        "clipboard-list-outline",
     ),
 )
 

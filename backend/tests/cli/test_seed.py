@@ -103,6 +103,20 @@ from app.modules.organizations.models import (
     Organization,
     Team,
 )
+from app.modules.procurement.models import (
+    PURCHASE_ORDER,
+    PURCHASE_REQUEST,
+    GoodsReceipt,
+    PurchaseOrder,
+    PurchaseRequest,
+    PurchaseReturn,
+    QualityInspection,
+    Rfq,
+    Supplier,
+    SupplierContact,
+    SupplierInvoice,
+    SupplierQuotation,
+)
 from app.modules.sales.enums import RevisionStatus
 from app.modules.sales.models import (
     QUOTATION,
@@ -126,15 +140,15 @@ SEED_PASSWORD = "pewter-orchard-73-kite"
 EXPECTED = {
     Organization: 1,
     Branch: 2,
-    Department: 8,
+    Department: 9,
     Team: 2,
-    JobPosition: 11,
+    JobPosition: 13,
     BusinessLocation: 1,
-    Employee: 12,
+    Employee: 14,
     EmploymentType: 3,
-    EmploymentContract: 12,
-    PersonalDetails: 12,
-    EmergencyContact: 12,
+    EmploymentContract: 14,
+    PersonalDetails: 14,
+    EmergencyContact: 14,
     Skill: 5,
     EmployeeSkill: 7,
     Qualification: 4,
@@ -149,8 +163,8 @@ EXPECTED = {
     LeavePolicyStep: 3,
     ActivityCode: 5,
     FormDefinition: 3,
-    WorkflowDefinition: 10,
-    RequestType: 10,
+    WorkflowDefinition: 12,
+    RequestType: 12,
     EmployeeService: 3,
     Announcement: 1,
     CustomerSegment: 3,
@@ -173,10 +187,20 @@ EXPECTED = {
     Product: 9,
     Warehouse: 2,
     StorageLocation: 5,
-    StockOperation: 3,
+    StockOperation: 5,
     StockReservation: 1,
     StockAdjustment: 1,
     InventoryCount: 1,
+    Supplier: 3,
+    SupplierContact: 3,
+    PurchaseRequest: 3,
+    Rfq: 1,
+    SupplierQuotation: 2,
+    PurchaseOrder: 2,
+    GoodsReceipt: 1,
+    QualityInspection: 1,
+    PurchaseReturn: 1,
+    SupplierInvoice: 2,
     CostCenter: 5,
     Account: 39,
     AccountRoleMapping: len(AccountRole),
@@ -257,6 +281,8 @@ async def test_builds_the_synthetic_organization(
             "it_admin": 1,
             "sales_manager": 1,
             "sales_engineer": 1,
+            "procurement_manager": 1,
+            "purchasing_officer": 1,
         }
     )
     accounts = (
@@ -326,13 +352,22 @@ async def test_every_record_is_labelled_synthetic(
             ContractGuarantee.note,
         ),
         *(ContractVariation.title, ContractVariation.description),
-        *(StockOperation.note, StockReservation.note),
+        StockReservation.note,
         *(StockAdjustment.note, InventoryCount.note),
+        *(Supplier.name_en, SupplierContact.name, PurchaseRequest.title, PurchaseRequest.reason),
+        *(Rfq.title, PurchaseOrder.title, GoodsReceipt.note, PurchaseReturn.note),
     ):
         of_demo = select(column).where(column.class_.organization_id == organization_id)
         for name in (await db_session.execute(of_demo)).scalars():
             assert name is not None
             assert "Synthetic" in name, name
+    # What a goods receipt or a return moved has no note: the document has it.
+    moved = select(StockOperation.note).where(
+        StockOperation.organization_id == organization_id, StockOperation.note.is_not(None)
+    )
+    notes = list((await db_session.execute(moved)).scalars())
+    assert len(notes) == 3
+    assert all("Synthetic" in note for note in notes if note)
     assert EMAIL_DOMAIN.endswith(".example")
     organization = await db_session.get(Organization, organization_id)
     assert organization is not None
@@ -554,6 +589,44 @@ async def test_the_stock_waits_for_the_manager_and_a_count(
         .where(InventoryCount.organization_id == organization_id)
     )
     assert list(await db_session.execute(counted)) == [("SYN-WH1", "SYN-HQ")]
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_the_purchases_wait_for_whoever_decides_on_them(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """One order was received in part, with a broken piece sent back, and billed twice: right, and
+    for more than came. A request and an order wait for the manager of whoever made them."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    await assert_reconciled(db_session, organization_id)
+
+    async def found(*columns: Any) -> list[Any]:
+        statement = select(*columns).where(columns[0].class_.organization_id == organization_id)
+        return sorted(tuple(row) for row in await db_session.execute(statement))
+
+    assert await found(PurchaseRequest.status) == [("approved",), ("approved",), ("in_review",)]
+    assert await found(PurchaseOrder.status) == [("in_review",), ("partially_received",)]
+    assert await found(SupplierInvoice.supplier_invoice_no, SupplierInvoice.status) == [
+        ("SYN-INV-NILE-1", "matched"),
+        ("SYN-INV-NILE-2", "exception"),
+    ]
+    # No tax is made up.
+    assert {tax for (tax,) in await found(SupplierInvoice.tax_total)} == {0}
+    waiting = (
+        select(WorkflowInstance.entity_type, User.email)
+        .join(WorkflowTask, WorkflowTask.workflow_instance_id == WorkflowInstance.id)
+        .join(User, User.id == WorkflowTask.assignee_user_id)
+        .where(
+            WorkflowInstance.organization_id == organization_id,
+            WorkflowInstance.entity_type.in_([PURCHASE_REQUEST, PURCHASE_ORDER]),
+            WorkflowTask.status == TaskStatus.PENDING,
+        )
+    )
+    assert sorted(await db_session.execute(waiting)) == [
+        (PURCHASE_ORDER, f"procurement.manager@{EMAIL_DOMAIN}"),
+        (PURCHASE_REQUEST, f"engineering.manager@{EMAIL_DOMAIN}"),
+    ]
 
 
 @pytest.mark.usefixtures("bootstrapped")

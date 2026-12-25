@@ -97,7 +97,7 @@ async def _personal_details(
         return
     settings = seeding.runtime.settings
     details: dict[str, Any] = {
-        "date_of_birth": date(1980 + number, number, 10),
+        "date_of_birth": date(1980 + number, (number - 1) % 12 + 1, 10),
         "gender": Gender.FEMALE if number % 2 else Gender.MALE,
         "marital_status": MaritalStatus.MARRIED if number % 3 else MaritalStatus.SINGLE,
         "nationality_code": "EG",

@@ -38,6 +38,7 @@ DEPARTMENTS: Final = (
     ("SYN-OPS", "Synthetic Field Operations", "العمليات الميدانية التجريبية", "SYN-ALX", None),
     ("SYN-IT", "Synthetic Information Technology", "تقنية المعلومات التجريبية", "SYN-HQ", None),
     ("SYN-SALES", "Synthetic Sales", "المبيعات التجريبية", "SYN-HQ", None),
+    ("SYN-PRC", "Synthetic Procurement", "المشتريات التجريبية", "SYN-HQ", None),
 )
 # A client's plant, of no branch. Its coordinates are round numbers, not those of any real site.
 LOCATION: Final = {
@@ -66,6 +67,8 @@ POSITIONS: Final = (
     ("SYN-ITA", "Synthetic IT Administrator", "مسؤول تقنية معلومات تجريبي", "SYN-IT"),
     ("SYN-SALM", "Synthetic Sales Manager", "مدير مبيعات تجريبي", "SYN-SALES"),
     ("SYN-SALE", "Synthetic Sales Engineer", "مهندس مبيعات تجريبي", "SYN-SALES"),
+    ("SYN-PRCM", "Synthetic Procurement Manager", "مدير مشتريات تجريبي", "SYN-PRC"),
+    ("SYN-PRCO", "Synthetic Purchasing Officer", "مسؤول مشتريات تجريبي", "SYN-PRC"),
 )
 # The only work calendar, so the default one. Its week is an example, not a rule: the organization
 # sets its own, and enters the holidays (A-003).
@@ -261,5 +264,29 @@ PEOPLE: Final = (
         "SYN-SALE",
         manager="SYN-E011",
         roles=(Role("sales_engineer"),),
+    ),
+    Person(
+        "SYN-E013",
+        "procurement.manager",
+        "Synthetic Procurement Manager",
+        "مدير مشتريات تجريبي",
+        "SYN-HQ",
+        "SYN-PRC",
+        "SYN-PRCM",
+        manager="SYN-E001",
+        head=True,
+        roles=(Role("procurement_manager"),),
+    ),
+    # Who makes an order doesn't approve it (SoD-05).
+    Person(
+        "SYN-E014",
+        "purchasing.officer",
+        "Synthetic Purchasing Officer",
+        "مسؤول مشتريات تجريبي",
+        "SYN-HQ",
+        "SYN-PRC",
+        "SYN-PRCO",
+        manager="SYN-E013",
+        roles=(Role("purchasing_officer"),),
     ),
 )
