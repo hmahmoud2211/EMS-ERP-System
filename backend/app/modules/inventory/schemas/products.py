@@ -119,6 +119,10 @@ class NamedProduct(ProductSummary):
     """As another module's record names it."""
 
     unit: UnitSummary
+    tracking: Tracking = Field(
+        description="Whether its stock is told apart by lot or serial numbers, which who receives "
+        "it is asked for"
+    )
 
 
 class ProductListItem(ProductSummary):

@@ -24,6 +24,7 @@ from typing import Any
 from sqlalchemy import ColumnElement
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.inventory.enums import Tracking
 from app.modules.inventory.models import Product, UnitOfMeasure, Warehouse
 from app.modules.inventory.repositories.reach import StockReach
 from app.modules.inventory.schemas.catalogs import UnitSummary
@@ -85,6 +86,7 @@ async def named_products(
         product.id: NamedProduct(
             **ProductSummary.model_validate(product).model_dump(),
             unit=UnitSummary.model_validate(units[product.unit_id]),
+            tracking=Tracking(product.tracking),
         )
         for product in products.values()
     }

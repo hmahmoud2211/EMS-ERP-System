@@ -19386,6 +19386,8 @@ export interface components {
             /** Name Ar */
             name_ar: string | null;
             unit: components["schemas"]["UnitSummary"];
+            /** @description Whether its stock is told apart by lot or serial numbers, which who receives it is asked for */
+            tracking: components["schemas"]["Tracking"];
         };
         /** NationalIdRead */
         NationalIdRead: {

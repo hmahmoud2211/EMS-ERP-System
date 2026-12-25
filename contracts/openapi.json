@@ -138300,6 +138300,10 @@
           },
           "unit": {
             "$ref": "#/components/schemas/UnitSummary"
+          },
+          "tracking": {
+            "$ref": "#/components/schemas/Tracking",
+            "description": "Whether its stock is told apart by lot or serial numbers, which who receives it is asked for"
           }
         },
         "type": "object",
@@ -138309,7 +138313,8 @@
           "kind",
           "name_en",
           "name_ar",
-          "unit"
+          "unit",
+          "tracking"
         ],
         "title": "NamedProduct",
         "description": "As another module's record names it."
