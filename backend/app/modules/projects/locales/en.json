@@ -1,0 +1,42 @@
+{
+  "permissions": {
+    "projects": {
+      "view": "View projects and who works on them",
+      "create": "Start projects from signed contracts",
+      "update": "Change projects, their manager, progress, and documents, and start, hold, complete, close, or cancel them",
+      "delete": "Delete projects still in planning",
+      "members": {
+        "manage": "Choose who works on projects"
+      },
+      "costs": {
+        "view": "See what projects are worth and what they cost"
+      },
+      "categories": {
+        "manage": "Set up the types of projects"
+      }
+    }
+  },
+  "errors": {
+    "projects": {
+      "contract_has_project": "This contract already has a project.",
+      "project_over": "This project was closed or cancelled, so it no longer changes.",
+      "project_kept": "This project is kept: it has started, or it has documents.",
+      "already_member": "This person already works on the project.",
+      "team_full": "This project has as many members as it can have."
+    }
+  },
+  "notifications": {
+    "projects": {
+      "project_assigned": {
+        "title": "New project",
+        "body": "You manage this project from now on: {name}.",
+        "preview": "You have a new project to manage"
+      },
+      "member_added": {
+        "title": "Added to a project",
+        "body": "You now work on this project: {name}.",
+        "preview": "You were added to a project"
+      }
+    }
+  }
+}

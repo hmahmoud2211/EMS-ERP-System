@@ -758,6 +758,7 @@ async def test_the_people_get_their_roles_access(
         "documents.view": DataScope.ORGANIZATION,
         "employees.directory.view": DataScope.ORGANIZATION,
         "organizations.view": DataScope.ORGANIZATION,
+        "projects.view": DataScope.PROJECT,
     }
 
 

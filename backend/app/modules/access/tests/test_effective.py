@@ -89,6 +89,8 @@ async def test_an_employee_holds_the_employee_template(
         "documents.view": DataScope.ORGANIZATION,
         "calendar.view": DataScope.ORGANIZATION,
         "communication.announcements.view": DataScope.ORGANIZATION,
+        # Those they manage or are a member of (D-135).
+        "projects.view": DataScope.PROJECT,
     }
 
 
