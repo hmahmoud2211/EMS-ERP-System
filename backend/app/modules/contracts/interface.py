@@ -4,6 +4,7 @@ A project carries out a signed contract (BUSINESS_WORKFLOWS A8, D-135):
 
 - `signed`: an active contract the caller sees, or None;
 - `contracts_of`: how contracts show on others' records, whoever's, with their value today;
+- `billing_milestones`: what a contract bills and when (D-136). An amendment may take one off;
 - `owned_among`: a query condition, the contracts that the accounts of a reach look after.
 """
 
@@ -20,13 +21,20 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.permissions import Caller
 from app.modules.contracts import permissions
 from app.modules.contracts.enums import ContractStatus
-from app.modules.contracts.models import Contract
+from app.modules.contracts.models import Contract, ContractMilestone
 from app.modules.contracts.services.access import ContractDesk
 from app.shared.registries import ModuleRegistry
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.scope import Reach
 
-__all__ = ["ContractTerms", "contracts_of", "owned_among", "signed"]
+__all__ = [
+    "BillingMilestone",
+    "ContractTerms",
+    "billing_milestones",
+    "contracts_of",
+    "owned_among",
+    "signed",
+]
 
 
 @dataclass(frozen=True)
@@ -61,6 +69,27 @@ async def contracts_of(
 ) -> dict[uuid.UUID, ContractTerms]:
     found = await RecordRepository(session, Contract, organization_id).among(contract_ids)
     return {each.id: _terms(each) for each in found.values()}
+
+
+@dataclass(frozen=True)
+class BillingMilestone:
+    """`amount` is in the contract's currency, before tax."""
+
+    id: uuid.UUID
+    title: str
+    due_on: date | None
+    amount: Decimal
+
+
+async def billing_milestones(
+    session: AsyncSession, organization_id: uuid.UUID, contract_id: uuid.UUID
+) -> list[BillingMilestone]:
+    """In the contract's order."""
+    found = await RecordRepository(session, ContractMilestone, organization_id).all(
+        ContractMilestone.contract_id == contract_id,
+        order_by=(ContractMilestone.position, ContractMilestone.id),
+    )
+    return [BillingMilestone(each.id, each.title, each.due_on, each.amount) for each in found]
 
 
 def owned_among(organization_id: uuid.UUID, reach: Reach, contract_id: Any) -> ColumnElement[bool]:
