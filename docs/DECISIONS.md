@@ -2903,6 +2903,24 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Where the work stands** stays in IMPLEMENTATION_STATUS and the git history, never in the folder or in memory.
 - Nothing here is part of the product, and no check or limit applies to it beyond the secret scan.
 
+### D-135 · 2026-12-27 · Accepted — Projects, and the `project` data scope (P5-01)
+
+**Context.** Workflow A8 starts a project from a signed contract. PERMISSIONS §3 has had a `project` scope since Phase 1, which reached nothing without projects.
+
+- **A project starts from an active contract that the caller sees,** and takes its customer, and by default its title and dates. A contract has one project: the service says `409 projects.contract_has_project`, and a unique constraint decides a race (Q-025's default). A project without a contract isn't possible yet: **the owner decides.**
+- **What it is worth is read from the contract, not copied,** since amendments change it. `projects.costs.view` shows it; without that, the field is left out.
+- **Its analytic account** is made with it, follows its name, and goes out of use when the project is closed, cancelled, or deleted.
+- **States:** `planning → active ⇄ on_hold`, `active → completed → closed`, and `cancelled` from the first three. On hold and cancelled say why. Completing makes the progress 100, and nothing else does. Closed and cancelled are final: neither the project nor its members change (`409 projects.project_over`).
+- **Deleting** is for one still in planning without documents, a mistake. Its contract can then start another.
+- **Members are employees,** not accounts: somebody without an account can work on a project. At most 200.
+- **The `project` scope** reaches the caller's own records, and the projects they manage or are a member of. `projects` registers the query (`project_reach`), as `employees` registers placements, so `access` doesn't import it. It adds `project_ids` to `Reach`, which other modules can match (P6-15).
+- **Role assignments over one project** stay refused until P5-04: until then, members say who works on a project.
+- **A narrower grant** reaches a project by its members, its manager, its department, or its branch. Whoever looks after the contract also sees its project, but doesn't change it by that.
+- **Handing a project over** follows the rule of D-122: a project manager, whose grant is their own projects', can't give one to somebody else. An organization-wide grant can.
+- **The role matrix is followed carefully:** the engineers get to see projects now, and to change tasks when there are tasks (P5-02). Only `super_admin` deletes projects and sets up their types by default. `projects.categories.manage` is new.
+- **An organization starts with** the eleven types of requirements §13, also the organizations there were before.
+- **The module is off by default** until Phase 5 is signed off. Migration `6c7c59af59f8`.
+
 ### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
 
 **Context.** The gate rule says that no phase starts before the one before it is signed off (DEVELOPMENT_ROADMAP, requirements §38 rule 22). The owner asked to start Phase 6 while a teammate starts Phase 5. That is the owner's explicit change of the rule (Rule §0), for these two phases only.

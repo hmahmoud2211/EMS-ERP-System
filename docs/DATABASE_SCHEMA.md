@@ -2030,6 +2030,18 @@ erDiagram
 | `project_tasks` | WBS link, assignees, planned and actual hours, priority, status, dates. Dependencies are acyclic, checked in the service. |
 | Engineering documents | Submittals, shop and as-built drawings, RFIs, inspections, FAT/SAT, commissioning, punch lists, and handover all link to `documents`, carry their own approval or status lifecycle, and are versioned through `document_versions` |
 
+### Projects as built (P5-01, D-135, migration `6c7c59af59f8`)
+
+All three have the usual tenant, authorship, timestamp, and version columns. The rest of the diagram is proposed.
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `project_categories` | `code`, `name_en`, `name_ar`, `status` | Unique code; one name at least |
+| `projects` | `number` (`PRJ-2026-00001`), `name`, `description`, `contract_id`, `customer_id`, `category_id`, `manager_user_id`, `department_id`, `branch_id`, `location`, `priority`, `starts_on`, `due_on`, `completion_percent`, `status`, `started_on`, `completed_on`, `closed_on`, `cancelled_on`, `status_reason`, `analytic_account_id`, `search_text` | Unique number, and **unique contract**; every reference in the same organization; each status has its days, and on hold and cancelled their reason; completed is 100 percent; the plan starts before it is due |
+| `project_members` | `project_id` (deleted with it), `employee_id`, `role` | An employee once for each project |
+
+The contract's value isn't a column: it is read from the contract, which amendments change.
+
 ## 19. Procurement (Phase 6)
 
 ```mermaid

@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-27: projects, the first item of Phase 5
+
+The first item of Phase 5 (P5-01, D-135), API only: the screens come with P5-04. The `projects` module is off by default until Phase 5 is signed off.
+
+- **Projects** start once from a signed contract, with a type, a manager, a department, a plan, progress, members, and documents. They go from planning to closed, on hold, or cancelled. Migration `6c7c59af59f8`.
+- **The `project` data scope works:** somebody reaches the projects they manage or are a member of. Every employee sees theirs.
+- **The ledger** gets an analytic account for each project.
+- **Notices:** whoever is made a project's manager, or added to one, is told.
+- **The backlog of Phase 5** is in DEVELOPMENT_ROADMAP §7b.
+
 ## 2026-12-25: importing products and suppliers, and the stock and purchasing figures
 
 The fourteenth item of Phase 6 (P6-14, D-174). The `inventory` and `procurement` modules are off by default until Phase 6 is signed off.
