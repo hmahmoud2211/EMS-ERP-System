@@ -51,7 +51,14 @@ async def effective_access(
     if not member and not await organization_exists(session, organization_id):
         return EffectiveAccess()
 
-    anchors = Anchors(session, organization_id, user_id, placement, placements)
+    anchors = Anchors(
+        session,
+        organization_id,
+        user_id,
+        placement,
+        placements,
+        project_reach=registry.project_reach,
+    )
     template_scopes = template.scopes if template is not None else {}
     permissions: dict[str, DataScope] = {}
     for code in sorted(grants.by_permission.keys() | template_scopes.keys()):

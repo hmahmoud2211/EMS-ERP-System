@@ -7,7 +7,7 @@ from typing import Final
 class AssignmentScope(StrEnum):
     """Where a role assignment applies. It narrows the data scopes its role grants (PERMISSIONS §3).
 
-    `project` scopes need the `projects` module (Phase 5); until then they can't be assigned.
+    `project` can't be assigned yet: who works on a project is said by its members (D-135).
     """
 
     ORGANIZATION = "organization"

@@ -4,8 +4,9 @@ An OrgScope comes from the caller's AccessContext, never from the request body o
 Filters chosen by the client can only narrow it (API_CONVENTIONS §6).
 
 A grant narrower than the organization carries a Reach: the branches, departments, employees, and
-accounts it covers (PERMISSIONS §3, D-072). Each module matches the anchors it has columns for; a
-record is in reach when it matches any of them. A narrow scope without a reach covers nothing.
+accounts it covers (PERMISSIONS §3, D-072), and the projects (D-135). Each module matches the
+anchors it has columns for; a record is in reach when it matches any of them. A narrow
+scope without a reach covers nothing.
 """
 
 import uuid
@@ -46,6 +47,7 @@ class Reach:
     department_paths: frozenset[str] = field(default_factory=frozenset)
     employee_ids: frozenset[uuid.UUID] = field(default_factory=frozenset)
     user_ids: frozenset[uuid.UUID] = field(default_factory=frozenset)
+    project_ids: frozenset[uuid.UUID] = field(default_factory=frozenset)
 
     def __or__(self, other: Reach) -> Reach:
         return Reach(
@@ -53,6 +55,7 @@ class Reach:
             self.department_paths | other.department_paths,
             self.employee_ids | other.employee_ids,
             self.user_ids | other.user_ids,
+            self.project_ids | other.project_ids,
         )
 
     def in_branches(self, column: Any) -> ColumnElement[bool]:
@@ -70,6 +73,9 @@ class Reach:
 
     def among_users(self, column: Any) -> ColumnElement[bool]:
         return _among(column, self.user_ids)
+
+    def among_projects(self, column: Any) -> ColumnElement[bool]:
+        return _among(column, self.project_ids)
 
 
 def _among(column: Any, ids: frozenset[uuid.UUID]) -> ColumnElement[bool]:

@@ -8,8 +8,10 @@ Each grant is a role's data scope under one assignment:
   branch, their department's subtree, their team (themselves, their reports, the team they lead),
   or their own records.
 - The widest scope wins. Narrow grants add their anchors together, so the reach is their union.
+- `project` reaches the user's own records and the projects they work on, which the projects module
+  tells (D-135).
 - A grant that has nothing to anchor to, such as `department` for someone with no employee record,
-  or `project` before the projects module exists, reaches nothing.
+  or `project` without the projects module, reaches nothing.
 """
 
 import uuid
@@ -21,6 +23,7 @@ from app.core.permissions import Grant
 from app.modules.access.enums import AssignmentScope
 from app.modules.access.repositories.grants import department_path
 from app.shared.services.placement import Placement, PlacementProvider
+from app.shared.services.project_reach import ProjectReach
 from app.shared.services.scope import SCOPE_ORDER, DataScope, Reach, widest
 
 _CAPS: Final = {
@@ -41,12 +44,16 @@ class Anchors:
         user_id: uuid.UUID,
         placement: Placement | None,
         placements: PlacementProvider | None,
+        *,
+        project_reach: ProjectReach | None = None,
     ) -> None:
         self.session = session
         self.organization_id = organization_id
         self.user_id = user_id
         self.placement = placement
         self.placements = placements
+        self.project_reach = project_reach
+        self._projects: Reach | None = None
         self._paths: dict[uuid.UUID, str | None] = {}
         self._team: frozenset[uuid.UUID] | None = None
 
@@ -60,6 +67,13 @@ class Anchors:
         if self._team is None:
             self._team = await placements.team(self.session, placement)
         return Reach(employee_ids=self._team)
+
+    async def projects(self) -> Reach | None:
+        """None without the projects module."""
+        if self._projects is None and self.project_reach is not None:
+            ids = await self.project_reach(self.session, self.organization_id, self.user_id)
+            self._projects = Reach(project_ids=ids)
+        return self._projects
 
 
 class GrantBuilder:
@@ -98,13 +112,16 @@ class GrantBuilder:
         if cap is DataScope.DEPARTMENT:
             path = await self.anchors.department_path(scope_id)
             return Reach(department_paths=frozenset({path})) if path is not None else None
-        return None  # `project`: the projects module registers a provider in Phase 5.
+        return None  # `project`: such assignments are refused so far (`AssignmentService`).
 
     async def _own(self, scope: DataScope) -> Reach | None:
         """The user's own anchor for a scope, from their placement."""
         if scope in _ORGANIZATION_WIDE:
             return Reach()
         mine = Reach(user_ids=frozenset({self.user_id}))
+        if scope is DataScope.PROJECT:
+            projects = await self.anchors.projects()
+            return None if projects is None else mine | projects
         placement = self.placement
         if placement is None:
             return mine if scope is DataScope.OWN else None
