@@ -106,7 +106,11 @@ class Project(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, V
         same_organization("category_id", "project_categories"),
         same_organization("department_id", "departments"),
         same_organization("branch_id", "branches"),
-        same_organization("analytic_account_id", "analytic_accounts"),
+        same_organization(
+            "analytic_account_id",
+            "analytic_accounts",
+            name="fk_projects_analytic_account_id_analytic_accounts",
+        ),
         UniqueConstraint("organization_id", "number"),
         UniqueConstraint("organization_id", "id"),
         # One project for each contract (A8, Q-025).

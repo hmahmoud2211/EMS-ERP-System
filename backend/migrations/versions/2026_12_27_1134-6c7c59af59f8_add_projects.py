@@ -313,7 +313,7 @@ def upgrade() -> None:
         sa.ForeignKeyConstraint(
             ["organization_id", "analytic_account_id"],
             ["analytic_accounts.organization_id", "analytic_accounts.id"],
-            name=op.f("fk_projects_organization_id_analytic_account_id_analytic_accounts"),
+            name="fk_projects_analytic_account_id_analytic_accounts",
         ),
         sa.ForeignKeyConstraint(
             ["organization_id", "branch_id"],
