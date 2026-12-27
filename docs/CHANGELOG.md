@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-27: the budget of a project
+
+The third item of Phase 5 (P5-03, D-137), API only: the screens come with P5-12. The `projects` module is off by default until Phase 5 is signed off.
+
+- **A budget by cost type,** approved through the organization's own workflow, and changed only by another revision, which says why.
+- **Budget against spending:** what was ordered, what came, what the ledger posted, and what is left. Each amount is counted once.
+- **Workflows can name the project's manager** as an approver.
+- **For purchases,** the answer whether a project's budget covers an amount. They ask it from P6-15 on.
+- **Permissions:** `projects.budgets.view` and `projects.budgets.manage`. Migration `37a6806f7c42`.
+
 ## 2026-12-27: the plan of a project
 
 The second item of Phase 5 (P5-02, D-136), API only: the screens come with later items. The `projects` module is off by default until Phase 5 is signed off.

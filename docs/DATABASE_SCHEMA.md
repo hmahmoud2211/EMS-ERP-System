@@ -2009,7 +2009,7 @@ erDiagram
   wbs_elements ||--o{ project_tasks : contains
   project_tasks ||--o{ task_dependencies : "depends on"
   projects ||--o{ project_milestones : has
-  projects ||--|| project_budgets : "approved budget"
+  projects ||--o{ project_budgets : "budgeted by"
   project_budgets ||--|{ project_budget_lines : "by cost type"
   projects ||--o{ site_reports : reports
   projects ||--o{ project_risks : tracks
@@ -2032,7 +2032,7 @@ erDiagram
 
 ### Projects as built (P5-01, D-135, migration `6c7c59af59f8`)
 
-All three have the usual tenant, authorship, timestamp, and version columns. The plan follows below; the rest of the diagram is proposed.
+All three have the usual tenant, authorship, timestamp, and version columns. The plan and the budget follow below; the rest of the diagram is proposed.
 
 | Table | Columns | Constraints |
 |---|---|---|
@@ -2053,6 +2053,17 @@ All five go with their project when it is deleted, and have the usual tenant, au
 | `task_assignees` | `task_id`, `employee_id` | An employee once for each task |
 | `task_dependencies` | `task_id`, `depends_on_id` | Once for each pair, and never itself; loops are checked in the service, under the project's lock |
 | `project_milestones` | `project_id`, `name`, `due_on`, `reached_on`, `contract_milestone_id` | A payment of the contract has one milestone at most; if the payment is deleted, the milestone stays without it |
+
+### The budget as built (P5-03, D-137, migration `37a6806f7c42`)
+
+Both have the usual tenant, authorship, and timestamp columns, and go with their project or budget. `project_budgets` has a version too.
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `project_budgets` | `project_id`, `revision_no`, `reason`, `currency_code`, `total numeric(19,4)`, `status`, `submitted_at`, `approved_at` | Revision unique in the project; **one approved and one open for each project** (partial unique indexes); the total above zero; approved and superseded ones have their time |
+| `project_budget_lines` | `budget_id`, `position`, `cost_type`, `description`, `amount numeric(19,4)` | Position unique in the budget; a known cost type; the amount above zero |
+
+What was committed, received, and posted isn't kept: it is read from purchase orders and the ledger.
 
 ## 19. Procurement (Phase 6)
 

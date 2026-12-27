@@ -2937,6 +2937,38 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Names in the API:** the schemas are `ProjectTask…`, since `approvals` has `Task…`, and two of one name would rename the app's types.
 - Migration `fef38186b837`.
 
+### D-137 · 2026-12-27 · Accepted — The budget of a project (P5-03)
+
+**Context.** Workflow A9 approves a project's budget. ACCOUNTING_RULES §6 asks for budget, committed, and actual without counting anything twice, and purchases ask a `budget_provider` (B2, D-167).
+
+**The budget**
+
+- **By cost type:** material, labor, transport, subcontractor, and miscellaneous (requirements §13). A budget has 1 to 200 lines, each with a type, an amount, and a description if wanted.
+- **In the organization's base currency,** as the ledger is, whatever the contract's.
+- **It is approved in revisions.** One stands and one at most is being prepared, which the database enforces too. An approved one never changes: the next takes its place in the transaction that approves it, and says why. Earlier ones are kept.
+- **States:** `draft → in_review → approved, rejected, or returned`; `returned → in_review`; `in_review` or `returned → draft` (withdrawn); `approved → superseded`.
+- **A project whose budget was sent for approval isn't deleted.** A draft goes with its project.
+
+**Its approval**
+
+- Through the engine, with a request type that the organization sets up. **No amount comes with the system: the owner sets them.** A step may test the total, how much the budget changes, and whether it is a revision.
+- Neither whoever sends it nor whoever wrote it approves it (SoD-01). Its approvers read it while they decide, without a permission.
+- **No `projects.budgets.approve`:** approving is the workflow's, as for contracts (D-130). The new permissions are `projects.budgets.view` (sensitive), for those who see costs, and `projects.budgets.manage`, for the project manager.
+- **The resolver `projects.project_manager`** finds the manager of a budget's project. Timesheets (P5-06) and purchase requests (P6-15) are added to it with their items.
+
+**What was spent**
+
+- **Committed:** approved orders for the project, for what is still to come. **Actual:** the costs that the ledger posted on the project's analytic account, which are expenses and work in progress.
+- **Received** is a third figure, for what came and isn't in the ledger. Postings from purchases come with Phase 7: until then a delivery would leave `committed` and appear nowhere, and money already spent would look free. **Phase 7 has to take out of it what it posts.**
+- `remaining = budget − committed − received − actual`. It may be below zero.
+- **No exchange rate is guessed.** While an order's currency has no rate today, committed, received, and remaining are unknown, and the answer names the currency.
+- **Only totals are compared, not cost types:** neither an order nor a ledger account says which cost type it is. Matching them needs a rule from the accountant.
+- **The budget provider** (`services/spending.py`) answers within, over, or not known, without the orders of the request that asks. It is registered when projects become a source of purchases (P6-15). Until then no order is for a project, and the figures from orders stay zero.
+- `procurement` gets an `interface.py` with `ordered_for`, and `finance` offers `analytic_costs`.
+- Migration `37a6806f7c42`.
+
+**Not in this item:** reservations and issues of stock for a project (P6-15, which also decides how they and `received` avoid counting the same goods twice), the budget after a variation (P5-08), and the screens (P5-12).
+
 ### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
 
 **Context.** The gate rule says that no phase starts before the one before it is signed off (DEVELOPMENT_ROADMAP, requirements §38 rule 22). The owner asked to start Phase 6 while a teammate starts Phase 5. That is the owner's explicit change of the rule (Rule §0), for these two phases only.
