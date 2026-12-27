@@ -50,8 +50,9 @@ async def list_projects(
 async def create_project(
     payload: ProjectCreate, desk: CreateDesk, request: Request, response: Response
 ) -> ProjectRead:
-    """In planning, from a signed contract the caller sees: each has one project at most
-    (`409 projects.contract_has_project`). Its analytic account is made with it."""
+    """In planning, from a signed contract the caller sees, which has one project at most
+    (`409 projects.contract_has_project`), or without a contract, with a name of its own.
+    Its analytic account is made with it."""
     project = await ProjectService(desk).create(payload)
     set_location(request, response, "projects_get_project", project_id=project.id)
     return await ProjectViews(desk).read(project)

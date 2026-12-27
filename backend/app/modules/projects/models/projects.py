@@ -8,7 +8,6 @@ from sqlalchemy import (
     CheckConstraint,
     ForeignKey,
     Index,
-    SmallInteger,
     String,
     Text,
     UniqueConstraint,
@@ -23,7 +22,6 @@ from app.shared.models.authorship import AuthoredMixin
 from app.shared.models.base import Base, TimestampMixin, UuidPrimaryKeyMixin, VersionMixin
 from app.shared.models.columns import (
     any_present,
-    between,
     enum_check,
     same_organization,
     search_column,
@@ -40,7 +38,6 @@ LOCATION_MAX_LENGTH: Final = 300
 DESCRIPTION_MAX_LENGTH: Final = 4000
 REASON_MAX_LENGTH: Final = 1000
 ROLE_MAX_LENGTH: Final = 100
-COMPLETION: Final = (0, 100)
 MAX_MEMBERS: Final = 200
 
 
@@ -66,8 +63,9 @@ class ProjectCategory(
 
 
 class Project(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, VersionMixin, Base):
-    """What carries out a signed contract. The customer is the contract's; the value isn't copied,
-    since amendments change it."""
+    """What carries out a signed contract, or work without one, such as internal work (D-138). A
+    contract's customer is its project's; the value isn't copied, since amendments change it. Its
+    progress isn't kept: it is worked out from its tasks."""
 
     __tablename__ = "projects"
     __audit__ = AuditPolicy(PROJECT)
@@ -75,8 +73,8 @@ class Project(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, V
     number: Mapped[str] = mapped_column(String(40))
     name: Mapped[str] = mapped_column(String(NAME_MAX_LENGTH))
     description: Mapped[str | None] = mapped_column(Text)
-    contract_id: Mapped[uuid.UUID]
-    customer_id: Mapped[uuid.UUID]
+    contract_id: Mapped[uuid.UUID | None]
+    customer_id: Mapped[uuid.UUID | None]
     category_id: Mapped[uuid.UUID]
     manager_user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey(User.id))
     # Whose work it is: the scope of a grant reaches the projects of its departments and branches.
@@ -87,7 +85,6 @@ class Project(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, V
     # As planned.
     starts_on: Mapped[date | None]
     due_on: Mapped[date | None]
-    completion_percent: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     status: Mapped[str] = mapped_column(String(20), server_default=ProjectStatus.PLANNING.value)
     # As it happened.
     started_on: Mapped[date | None]
@@ -124,7 +121,9 @@ class Project(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, V
         search_index(),
         enum_check("status", ProjectStatus),
         enum_check("priority", ProjectPriority),
-        between("completion_percent", COMPLETION),
+        CheckConstraint(
+            "contract_id IS NULL OR customer_id IS NOT NULL", name="contract_has_customer"
+        ),
         CheckConstraint(
             f"char_length(description) <= {DESCRIPTION_MAX_LENGTH}", name="description_length"
         ),
@@ -136,10 +135,6 @@ class Project(UuidPrimaryKeyMixin, TenantMixin, AuthoredMixin, TimestampMixin, V
         CheckConstraint(
             "(status IN ('completed', 'closed')) = (completed_on IS NOT NULL)",
             name="completed_has_day",
-        ),
-        CheckConstraint(
-            "status NOT IN ('completed', 'closed') OR completion_percent = 100",
-            name="completed_is_whole",
         ),
         CheckConstraint("(status = 'closed') = (closed_on IS NOT NULL)", name="closed_has_day"),
         CheckConstraint(

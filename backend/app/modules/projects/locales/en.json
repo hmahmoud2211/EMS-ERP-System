@@ -2,8 +2,8 @@
   "permissions": {
     "projects": {
       "view": "View projects and who works on them",
-      "create": "Start projects from signed contracts",
-      "update": "Change projects, their manager, progress, and documents, and start, hold, complete, close, or cancel them",
+      "create": "Start projects, from signed contracts or without one",
+      "update": "Change projects, their manager, and documents, and start, hold, complete, close, or cancel them",
       "delete": "Delete projects still in planning",
       "members": {
         "manage": "Choose who works on projects"

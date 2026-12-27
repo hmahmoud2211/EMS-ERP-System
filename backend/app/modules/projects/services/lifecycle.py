@@ -37,7 +37,6 @@ class ProjectLifecycle:
     async def complete(self, project_id: uuid.UUID, payload: ProjectOnDay) -> Project:
         project, status = await self._moving(project_id, payload, "complete")
         project.completed_on = day_of(payload.on, project.started_on)
-        project.completion_percent = 100
         return await self._moved(project, status)
 
     async def close(self, project_id: uuid.UUID, payload: ProjectOnDay) -> Project:

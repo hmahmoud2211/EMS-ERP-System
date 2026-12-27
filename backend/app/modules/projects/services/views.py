@@ -15,6 +15,7 @@ from app.modules.organizations.interface import (
 from app.modules.projects import permissions
 from app.modules.projects.enums import OVER, UNFINISHED, ProjectPriority, ProjectStatus
 from app.modules.projects.models import Project, ProjectCategory
+from app.modules.projects.repositories.planning import tasks_done
 from app.modules.projects.schemas.categories import ProjectCategorySummary
 from app.modules.projects.schemas.projects import (
     COST_FIELDS,
@@ -49,6 +50,7 @@ class ProjectViews:
         categories = await RecordRepository(
             self.session, ProjectCategory, desk.organization_id
         ).among({each.category_id for each in projects})
+        done = await tasks_done(self.session, desk.organization_id, {each.id for each in projects})
         return [
             ProjectListItem(
                 id=project.id,
@@ -56,8 +58,8 @@ class ProjectViews:
                 name=project.name,
                 status=ProjectStatus(project.status),
                 priority=ProjectPriority(project.priority),
-                completion_percent=project.completion_percent,
-                customer=named.customers[project.customer_id],
+                completion_percent=_percent(project, *done.get(project.id, (0, 0))),
+                customer=named.customers.get(project.customer_id),
                 category=ProjectCategorySummary.model_validate(categories[project.category_id]),
                 manager=managers.get(project.manager_user_id),
                 starts_on=project.starts_on,
@@ -73,8 +75,9 @@ class ProjectViews:
     async def read(self, project: Project) -> ProjectRead:
         desk, organization_id = self.desk, self.desk.organization_id
         [item] = await self.list_items([project])
-        contracts = await contracts_of(self.session, organization_id, {project.contract_id})
-        contract = contracts[project.contract_id]
+        contract_ids = {project.contract_id} if project.contract_id is not None else set()
+        contracts = await contracts_of(self.session, organization_id, contract_ids)
+        contract = next(iter(contracts.values()), None)
         departments = await find_all(
             self.session, organization_id, Department, {project.department_id}
         )
@@ -86,7 +89,9 @@ class ProjectViews:
         read = ProjectRead(
             **item.model_dump(),
             description=project.description,
-            contract=ProjectContract(id=contract.id, number=contract.number, title=contract.title),
+            contract=ProjectContract(id=contract.id, number=contract.number, title=contract.title)
+            if contract
+            else None,
             department=DepartmentSummary.model_validate(departments[project.department_id]),
             branch=BranchSummary.model_validate(branch) if branch is not None else None,
             location=project.location,
@@ -96,7 +101,9 @@ class ProjectViews:
             cancelled_on=project.cancelled_on,
             status_reason=project.status_reason,
             member_count=await member_count(desk, project.id),
-            contract_value=Money(amount=contract.value, currency=contract.currency_code),
+            contract_value=Money(amount=contract.value, currency=contract.currency_code)
+            if contract
+            else None,
             can_update=is_open and await desk.may(permissions.UPDATE, project.id),
             can_delete=await self._deletable(project),
             can_manage_members=is_open and await desk.may(permissions.MEMBERS_MANAGE, project.id),
@@ -110,6 +117,13 @@ class ProjectViews:
         if not await self.desk.may(permissions.DELETE, project.id):
             return False
         return await deletable(self.session, project)
+
+
+def _percent(project: Project, done: int, counted: int) -> int:
+    """Rounded down, so it is 100 only when everything is done. A completed project is whole."""
+    if project.completed_on is not None:
+        return 100
+    return done * 100 // counted if counted else 0
 
 
 def _overdue(project: Project) -> bool:

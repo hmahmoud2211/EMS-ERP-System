@@ -1,5 +1,5 @@
-"""Projects (D-135, BUSINESS_WORKFLOWS A8): starting one from a signed contract, once, changing it
-until it is over, and deleting one still in planning."""
+"""Projects (D-135, D-138, BUSINESS_WORKFLOWS A8): starting one from a signed contract, once, or
+without one, changing it until it is over, and deleting one still in planning."""
 
 import uuid
 from typing import Any, Final
@@ -7,11 +7,12 @@ from typing import Any, Final
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import FieldErrorCode
-from app.modules.contracts.interface import signed
+from app.modules.contracts.interface import ContractTerms, signed
+from app.modules.crm.interface import check_customer
 from app.modules.documents.interface import has_documents
 from app.modules.organizations.interface import Branch, Department, find_all
 from app.modules.projects import permissions
-from app.modules.projects.enums import UNFINISHED, ProjectBudgetStatus, ProjectStatus
+from app.modules.projects.enums import ProjectBudgetStatus, ProjectStatus
 from app.modules.projects.events import PROJECT_CREATED, ProjectCreated
 from app.modules.projects.exceptions import ProjectError, project_error
 from app.modules.projects.models import PROJECT, Project, ProjectBudget, ProjectCategory
@@ -39,19 +40,17 @@ class ProjectService:
 
     async def create(self, payload: ProjectCreate) -> Project:
         desk = self.desk
-        contract = await signed(self.session, desk.registry, desk.caller, payload.contract_id)
-        if contract is None:
-            raise invalid("contract_id")
-        if await desk.projects.any(Project.contract_id == contract.id):
-            raise project_error(ProjectError.CONTRACT_HAS_PROJECT)
+        contract = await self._contract(payload)
+        name = payload.name or (contract.title if contract else None)
+        if name is None:
+            raise invalid("name", FieldErrorCode.REQUIRED)
         manager = payload.manager_user_id or desk.user_id
         await check_manager(desk, permissions.CREATE, manager)
         place = await self._checked_place(payload.model_dump(include=set(_PLACE)), _PLACE)
-        starts_on = payload.starts_on or contract.starts_on
-        due_on = payload.due_on or contract.ends_on
+        starts_on = payload.starts_on or (contract.starts_on if contract else None)
+        due_on = payload.due_on or (contract.ends_on if contract else None)
         check_plan(starts_on, due_on)
         project_id = uuid.uuid7()
-        name = payload.name or contract.title
         number = await next_number(self.session, self.organization_id)
         account_id = await open_account(
             self.session, self.organization_id, project_id, number, name
@@ -62,8 +61,8 @@ class ProjectService:
             number=number,
             name=name,
             description=payload.description,
-            contract_id=contract.id,
-            customer_id=contract.customer_id,
+            contract_id=payload.contract_id,
+            customer_id=contract.customer_id if contract else payload.customer_id,
             manager_user_id=manager,
             location=payload.location,
             priority=payload.priority,
@@ -78,7 +77,7 @@ class ProjectService:
         await emit(
             self.session,
             PROJECT_CREATED,
-            ProjectCreated(project_id=project.id, contract_id=contract.id),
+            ProjectCreated(project_id=project.id, contract_id=project.contract_id),
             aggregate_id=project.id,
             organization_id=self.organization_id,
         )
@@ -94,8 +93,6 @@ class ProjectService:
             for name, value in payload.changes().items()
             if value != getattr(project, name)
         }
-        if "completion_percent" in changes and not _below_whole(project, changes):
-            raise invalid("completion_percent", FieldErrorCode.OUT_OF_RANGE)
         check_plan(*merged(project, changes, "starts_on", "due_on").values())
         if changes.keys() & set(_PLACE):
             place = merged(project, changes, *_PLACE)
@@ -124,6 +121,22 @@ class ProjectService:
         await self.session.commit()
         await self.session.refresh(project)
         return project
+
+    async def _contract(self, payload: ProjectCreate) -> ContractTerms | None:
+        """What it carries out, which no other project does. Without one it may name a customer."""
+        desk = self.desk
+        if payload.contract_id is None:
+            if payload.customer_id is not None:
+                await check_customer(self.session, desk.registry, desk.caller, payload.customer_id)
+            return None
+        if payload.customer_id is not None:
+            raise invalid("customer_id")
+        contract = await signed(self.session, desk.registry, desk.caller, payload.contract_id)
+        if contract is None:
+            raise invalid("contract_id")
+        if await desk.projects.any(Project.contract_id == contract.id):
+            raise project_error(ProjectError.CONTRACT_HAS_PROJECT)
+        return contract
 
     async def _checked_place(self, place: dict[str, Any], new: tuple[str, ...]) -> dict[str, Any]:
         """Its type, department, and branch, those newly named in use. A department limited to a
@@ -160,8 +173,3 @@ async def deletable(session: AsyncSession, project: Project) -> bool:
     ):
         return False
     return not await has_documents(session, project.organization_id, PROJECT, project.id)
-
-
-def _below_whole(project: Project, changes: dict[str, Any]) -> bool:
-    """Whole means completed, and only `complete` says so."""
-    return project.status in UNFINISHED and changes["completion_percent"] < 100

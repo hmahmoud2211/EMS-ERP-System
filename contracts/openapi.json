@@ -113687,6 +113687,15 @@
             "explode": true
           },
           {
+            "name": "customer_id__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter: customer_id isnull"
+          },
+          {
             "name": "customer_id__ne",
             "in": "query",
             "required": false,
@@ -113715,6 +113724,15 @@
             "description": "Filter: contract_id eq",
             "style": "form",
             "explode": true
+          },
+          {
+            "name": "contract_id__isnull",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Filter: contract_id isnull"
           },
           {
             "name": "contract_id__ne",
@@ -114140,7 +114158,7 @@
           "projects"
         ],
         "summary": "Projects Create Project",
-        "description": "In planning, from a signed contract the caller sees: each has one project at most\n(`409 projects.contract_has_project`). Its analytic account is made with it.",
+        "description": "In planning, from a signed contract the caller sees, which has one project at most\n(`409 projects.contract_has_project`), or without a contract, with a name of its own.\nIts analytic account is made with it.",
         "operationId": "projects_create_project",
         "parameters": [
           {
@@ -152561,9 +152579,29 @@
       "ProjectCreate": {
         "properties": {
           "contract_id": {
-            "type": "string",
-            "format": "uuid",
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Contract Id"
+          },
+          "customer_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Customer Id",
+            "description": "Only without a contract, and then optional: a contract says whose it is"
           },
           "category_id": {
             "type": "string",
@@ -152600,7 +152638,7 @@
               }
             ],
             "title": "Name",
-            "description": "By default the contract's title"
+            "description": "By default the contract's title: required without one"
           },
           "description": {
             "anyOf": [
@@ -152672,12 +152710,11 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "contract_id",
           "category_id",
           "department_id"
         ],
         "title": "ProjectCreate",
-        "description": "From a contract that is signed and running, once (`409 projects.contract_has_project`). The\ncustomer is the contract's."
+        "description": "From a contract that is signed and running, once (`409 projects.contract_has_project`), or\nwithout one, such as internal work."
       },
       "ProjectDescription": {
         "type": "string",
@@ -152727,10 +152764,18 @@
           },
           "completion_percent": {
             "type": "integer",
-            "title": "Completion Percent"
+            "title": "Completion Percent",
+            "description": "The share of its tasks that are done, rounded down, or 100 once completed"
           },
           "customer": {
-            "$ref": "#/components/schemas/CustomerSummary"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "category": {
             "$ref": "#/components/schemas/ProjectCategorySummary"
@@ -153161,10 +153206,18 @@
           },
           "completion_percent": {
             "type": "integer",
-            "title": "Completion Percent"
+            "title": "Completion Percent",
+            "description": "The share of its tasks that are done, rounded down, or 100 once completed"
           },
           "customer": {
-            "$ref": "#/components/schemas/CustomerSummary"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CustomerSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "category": {
             "$ref": "#/components/schemas/ProjectCategorySummary"
@@ -153234,7 +153287,14 @@
             "title": "Description"
           },
           "contract": {
-            "$ref": "#/components/schemas/ProjectContract"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectContract"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "department": {
             "$ref": "#/components/schemas/DepartmentSummary"
@@ -153332,7 +153392,7 @@
                 "type": "null"
               }
             ],
-            "description": "Before tax, with the contract's amendments so far"
+            "description": "Before tax, with the contract's amendments so far. Null without one"
           },
           "can_update": {
             "type": "boolean",
@@ -154173,20 +154233,6 @@
               }
             ],
             "title": "Due On"
-          },
-          "completion_percent": {
-            "anyOf": [
-              {
-                "type": "integer",
-                "maximum": 100.0,
-                "minimum": 0.0
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Completion Percent",
-            "description": "Below 100: completing it makes it 100"
           }
         },
         "additionalProperties": false,

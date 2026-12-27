@@ -1,5 +1,5 @@
-"""Projects over the API (D-135, BUSINESS_WORKFLOWS A8): started once from a signed contract,
-changed until they are over, and deleted only in planning."""
+"""Projects over the API (D-135, D-138, BUSINESS_WORKFLOWS A8): started once from a signed
+contract, or without one, changed until they are over, and deleted only in planning."""
 
 import uuid
 from datetime import timedelta
@@ -129,21 +129,18 @@ async def test_changes_with_its_account_until_it_is_over(
     url = f"{PROJECTS}/{project_id}"
     changed = await client.patch(
         url,
-        json={"version": 1, "name": "Synthetic new name", "completion_percent": 40},
+        json={"version": 1, "name": "Synthetic new name"},
         headers=manager.headers,
     )
     assert changed.status_code == 200, changed.text
-    assert (changed.json()["name"], changed.json()["completion_percent"]) == (
-        "Synthetic new name",
-        40,
-    )
+    assert changed.json()["name"] == "Synthetic new name"
     assert (await delivery.account(project_id))[1] == "Synthetic new name"
     stale = await client.patch(url, json={"version": 1, "name": "Late"}, headers=manager.headers)
     assert error_code(stale) == (409, "version_conflict")
-    whole = await client.patch(
-        url, json={"version": 2, "completion_percent": 100}, headers=manager.headers
+    entered = await client.patch(
+        url, json={"version": 2, "completion_percent": 40}, headers=manager.headers
     )
-    assert field_errors(whole) == {("completion_percent", "out_of_range")}
+    assert field_errors(entered) == {("completion_percent", "unknown_field")}
     for status in (ProjectStatus.CLOSED, ProjectStatus.CANCELLED):
         over = await delivery.project(owner, status)
         response = await client.patch(
@@ -189,6 +186,7 @@ async def test_deletes_only_one_in_planning_without_documents(
         kept = await client.delete(f"{PROJECTS}/{project_id}", headers=manager.headers)
         assert error_code(kept) == (409, "projects.project_kept")
     contract_id = (await delivery.reload(planned)).contract_id
+    assert contract_id is not None
     gone = await client.delete(f"{PROJECTS}/{planned}", headers=manager.headers)
     assert gone.status_code == 204, gone.text
     assert not (await delivery.account(planned))[2]

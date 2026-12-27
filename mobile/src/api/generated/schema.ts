@@ -10687,8 +10687,9 @@ export interface paths {
         put?: never;
         /**
          * Projects Create Project
-         * @description In planning, from a signed contract the caller sees: each has one project at most
-         *     (`409 projects.contract_has_project`). Its analytic account is made with it.
+         * @description In planning, from a signed contract the caller sees, which has one project at most
+         *     (`409 projects.contract_has_project`), or without a contract, with a name of its own.
+         *     Its analytic account is made with it.
          */
         post: operations["projects_create_project"];
         delete?: never;
@@ -21990,15 +21991,17 @@ export interface components {
         };
         /**
          * ProjectCreate
-         * @description From a contract that is signed and running, once (`409 projects.contract_has_project`). The
-         *     customer is the contract's.
+         * @description From a contract that is signed and running, once (`409 projects.contract_has_project`), or
+         *     without one, such as internal work.
          */
         ProjectCreate: {
+            /** Contract Id */
+            contract_id?: string | null;
             /**
-             * Contract Id
-             * Format: uuid
+             * Customer Id
+             * @description Only without a contract, and then optional: a contract says whose it is
              */
-            contract_id: string;
+            customer_id?: string | null;
             /**
              * Category Id
              * Format: uuid
@@ -22016,7 +22019,7 @@ export interface components {
             branch_id?: string | null;
             /**
              * Name
-             * @description By default the contract's title
+             * @description By default the contract's title: required without one
              */
             name?: string | null;
             description?: components["schemas"]["ProjectDescription"] | null;
@@ -22063,9 +22066,12 @@ export interface components {
             name: string;
             status: components["schemas"]["ProjectStatus"];
             priority: components["schemas"]["ProjectPriority"];
-            /** Completion Percent */
+            /**
+             * Completion Percent
+             * @description The share of its tasks that are done, rounded down, or 100 once completed
+             */
             completion_percent: number;
-            customer: components["schemas"]["CustomerSummary"];
+            customer: components["schemas"]["CustomerSummary"] | null;
             category: components["schemas"]["ProjectCategorySummary"];
             manager: components["schemas"]["UserSummary"] | null;
             /** Starts On */
@@ -22232,9 +22238,12 @@ export interface components {
             name: string;
             status: components["schemas"]["ProjectStatus"];
             priority: components["schemas"]["ProjectPriority"];
-            /** Completion Percent */
+            /**
+             * Completion Percent
+             * @description The share of its tasks that are done, rounded down, or 100 once completed
+             */
             completion_percent: number;
-            customer: components["schemas"]["CustomerSummary"];
+            customer: components["schemas"]["CustomerSummary"] | null;
             category: components["schemas"]["ProjectCategorySummary"];
             manager: components["schemas"]["UserSummary"] | null;
             /** Starts On */
@@ -22260,7 +22269,7 @@ export interface components {
             updated_at: string;
             /** Description */
             description: string | null;
-            contract: components["schemas"]["ProjectContract"];
+            contract: components["schemas"]["ProjectContract"] | null;
             department: components["schemas"]["DepartmentSummary"];
             branch: components["schemas"]["BranchSummary"] | null;
             /** Location */
@@ -22277,7 +22286,7 @@ export interface components {
             status_reason: string | null;
             /** Member Count */
             member_count: number;
-            /** @description Before tax, with the contract's amendments so far */
+            /** @description Before tax, with the contract's amendments so far. Null without one */
             contract_value?: components["schemas"]["Money"] | null;
             /** Can Update */
             can_update: boolean;
@@ -22520,11 +22529,6 @@ export interface components {
             starts_on?: string | null;
             /** Due On */
             due_on?: string | null;
-            /**
-             * Completion Percent
-             * @description Below 100: completing it makes it 100
-             */
-            completion_percent?: number | null;
         };
         PurchaseLineText: string;
         /** PurchaseOrderCancel */
@@ -96657,10 +96661,14 @@ export interface operations {
                 category_id__ne?: string[];
                 /** @description Filter: customer_id eq */
                 customer_id?: string[];
+                /** @description Filter: customer_id isnull */
+                customer_id__isnull?: boolean;
                 /** @description Filter: customer_id ne */
                 customer_id__ne?: string[];
                 /** @description Filter: contract_id eq */
                 contract_id?: string[];
+                /** @description Filter: contract_id isnull */
+                contract_id__isnull?: boolean;
                 /** @description Filter: contract_id ne */
                 contract_id__ne?: string[];
                 /** @description Filter: manager_user_id eq */

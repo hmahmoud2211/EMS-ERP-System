@@ -9,10 +9,10 @@ from app.shared.services.outbox import EventType
 
 
 class ProjectCreated(BaseModel):
-    """From a signed contract (BUSINESS_WORKFLOWS A8)."""
+    """From a signed contract (BUSINESS_WORKFLOWS A8), or without one (D-138)."""
 
     project_id: uuid.UUID
-    contract_id: uuid.UUID
+    contract_id: uuid.UUID | None
 
 
 class ProjectAssigned(BaseModel):

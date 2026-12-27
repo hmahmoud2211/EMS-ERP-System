@@ -5,7 +5,7 @@ import uuid
 from collections.abc import Sequence
 from typing import Final
 
-from app.modules.contracts.interface import billing_milestones, contracts_of
+from app.modules.contracts.interface import BillingMilestone, billing_milestones, contracts_of
 from app.modules.projects import permissions
 from app.modules.projects.exceptions import ProjectError, project_error
 from app.modules.projects.models import Project, ProjectMilestone
@@ -119,11 +119,17 @@ class MilestoneService:
     async def _check_payment(self, project: Project, payment_id: uuid.UUID | None) -> None:
         if payment_id is None:
             return
-        payments = await billing_milestones(
-            self.session, project.organization_id, project.contract_id
-        )
-        if payment_id not in {each.id for each in payments}:
+        if payment_id not in {each.id for each, _ in await self._payments(project)}:
             raise invalid("contract_milestone_id")
+
+    async def _payments(self, project: Project) -> Sequence[tuple[BillingMilestone, str]]:
+        """What the contract bills, with its currency. Nothing without a contract."""
+        organization_id, contract_id = project.organization_id, project.contract_id
+        if contract_id is None:
+            return []
+        contract = (await contracts_of(self.session, organization_id, {contract_id}))[contract_id]
+        payments = await billing_milestones(self.session, organization_id, contract_id)
+        return [(each, contract.currency_code) for each in payments]
 
     async def _of(self, project: Project) -> Sequence[ProjectMilestone]:
         return await self.milestones.all(
@@ -136,13 +142,9 @@ class MilestoneService:
         return await self._read(project)
 
     async def _read(self, project: Project) -> ProjectMilestones:
-        organization_id, contract_id = project.organization_id, project.contract_id
         costs = await self.desk.may(permissions.COSTS_VIEW, project.id)
-        currency = (await contracts_of(self.session, organization_id, {contract_id}))[
-            contract_id
-        ].currency_code
         payments = []
-        for each in await billing_milestones(self.session, organization_id, contract_id):
+        for each, currency in await self._payments(project):
             amount = {"amount": Money(amount=each.amount, currency=currency)} if costs else {}
             payments.append(
                 ContractPayment(id=each.id, title=each.title, due_on=each.due_on, **amount)

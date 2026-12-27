@@ -1,4 +1,4 @@
-"""Schemas for projects (D-135, BUSINESS_WORKFLOWS A8 and §9)."""
+"""Schemas for projects (D-135, D-138, BUSINESS_WORKFLOWS A8 and §9)."""
 
 import uuid
 from datetime import date, datetime
@@ -25,16 +25,22 @@ type ProjectReason = Annotated[
 
 
 class ProjectCreate(RequestSchema):
-    """From a contract that is signed and running, once (`409 projects.contract_has_project`). The
-    customer is the contract's."""
+    """From a contract that is signed and running, once (`409 projects.contract_has_project`), or
+    without one, such as internal work."""
 
-    contract_id: uuid.UUID
+    contract_id: uuid.UUID | None = None
+    customer_id: uuid.UUID | None = Field(
+        default=None,
+        description="Only without a contract, and then optional: a contract says whose it is",
+    )
     category_id: uuid.UUID
     department_id: uuid.UUID
     branch_id: uuid.UUID | None = Field(
         default=None, description="By default the department's, if it is limited to one"
     )
-    name: Name | None = Field(default=None, description="By default the contract's title")
+    name: Name | None = Field(
+        default=None, description="By default the contract's title: required without one"
+    )
     description: ProjectDescription | None = None
     manager_user_id: uuid.UUID | None = Field(default=None, description="By default the caller")
     location: Address | None = None
@@ -53,7 +59,6 @@ class ProjectUpdate(UpdateSchema):
             "department_id",
             "manager_user_id",
             "priority",
-            "completion_percent",
         }
     )
 
@@ -67,12 +72,6 @@ class ProjectUpdate(UpdateSchema):
     priority: ProjectPriority | None = None
     starts_on: Day | None = None
     due_on: Day | None = None
-    completion_percent: int | None = Field(
-        default=None,
-        ge=0,
-        le=100,
-        description="Below 100: completing it makes it 100",
-    )
 
 
 class ProjectOnDay(ActionRequest):
@@ -95,8 +94,10 @@ class ProjectListItem(ResponseSchema):
     name: str
     status: ProjectStatus
     priority: ProjectPriority
-    completion_percent: int
-    customer: CustomerSummary
+    completion_percent: int = Field(
+        description="The share of its tasks that are done, rounded down, or 100 once completed"
+    )
+    customer: CustomerSummary | None
     category: ProjectCategorySummary
     manager: UserSummary | None
     starts_on: date | None
@@ -115,7 +116,7 @@ class ProjectContract(ResponseSchema):
 
 class ProjectRead(ProjectListItem):
     description: str | None
-    contract: ProjectContract
+    contract: ProjectContract | None
     department: DepartmentSummary
     branch: BranchSummary | None
     location: str | None
@@ -127,7 +128,8 @@ class ProjectRead(ProjectListItem):
     member_count: int
     # Left out without `projects.costs.view`.
     contract_value: Money | None = Field(
-        default=None, description="Before tax, with the contract's amendments so far"
+        default=None,
+        description="Before tax, with the contract's amendments so far. Null without one",
     )
     can_update: bool
     can_delete: bool

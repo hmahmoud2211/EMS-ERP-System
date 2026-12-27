@@ -6,8 +6,9 @@ from collections.abc import Collection
 
 from sqlalchemy import Select, exists, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import aliased
 
-from app.modules.projects.enums import FINISHED
+from app.modules.projects.enums import FINISHED, ProjectTaskStatus
 from app.modules.projects.models import Project, ProjectTask, TaskAssignee, TaskDependency
 
 type Links = dict[uuid.UUID, set[uuid.UUID]]
@@ -61,6 +62,37 @@ async def last_task(session: AsyncSession, project: Project) -> tuple[int, int]:
     )
     count, highest = (await session.execute(statement)).one()
     return count, highest
+
+
+async def tasks_done(
+    session: AsyncSession, organization_id: uuid.UUID, project_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, tuple[int, int]]:
+    """How many tasks of each project are done, and how many count. A cancelled one doesn't, and
+    one with subtasks counts by them."""
+    subtask = aliased(ProjectTask)
+    split = exists().where(
+        subtask.organization_id == organization_id,
+        subtask.parent_id == ProjectTask.id,
+        subtask.status != ProjectTaskStatus.CANCELLED,
+    )
+    statement = (
+        select(
+            ProjectTask.project_id,
+            func.count().filter(ProjectTask.status == ProjectTaskStatus.DONE),
+            func.count(),
+        )
+        .where(
+            ProjectTask.organization_id == organization_id,
+            ProjectTask.project_id.in_(project_ids),
+            ProjectTask.status != ProjectTaskStatus.CANCELLED,
+            ~split,
+        )
+        .group_by(ProjectTask.project_id)
+    )
+    return {
+        project_id: (done, counted)
+        for project_id, done, counted in await session.execute(statement)
+    }
 
 
 async def assignees_of(

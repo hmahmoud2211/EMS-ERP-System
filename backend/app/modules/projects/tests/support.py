@@ -129,16 +129,16 @@ class Delivery:
         **values: Any,
     ) -> uuid.UUID:
         """From a new signed contract, of the manager's unless said otherwise, due in a year, with
-        the days its status needs."""
-        contract_id = await self.signed(contract_owner or manager)
-        contract = await self.contracting.reload(contract_id)
+        the days its status needs. `contract_id=None` makes one without a contract."""
+        if "contract_id" not in values:
+            contract_id = await self.signed(contract_owner or manager)
+            contract = await self.contracting.reload(contract_id)
+            values |= {"contract_id": contract_id, "customer_id": contract.customer_id}
         ids = self.office.ids()
         number = f"PRJ-TEST-{uuid.uuid7().hex[-8:].upper()}"
         defaults: dict[str, Any] = {
             "number": number,
             "name": "Synthetic BMS project",
-            "contract_id": contract_id,
-            "customer_id": contract.customer_id,
             "category_id": await self.category(),
             "department_id": self.department_id,
             "branch_id": self.branch_id,
@@ -146,7 +146,6 @@ class Delivery:
             "due_on": today() + timedelta(days=365),
             "started_on": today() - timedelta(days=5) if status in _STARTED else None,
             "completed_on": today() - timedelta(days=1) if status in _COMPLETED else None,
-            "completion_percent": 100 if status in _COMPLETED else 0,
             "closed_on": today() if status == ProjectStatus.CLOSED else None,
             "cancelled_on": today() if status == ProjectStatus.CANCELLED else None,
             "status_reason": "Synthetic reason" if status in _STOPPED else None,
