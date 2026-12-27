@@ -2002,7 +2002,7 @@ The file is in `stored_files`, the revision's own (entity type `sales.quotation_
 
 ```mermaid
 erDiagram
-  contracts ||--o{ projects : delivers
+  contracts |o--o| projects : "delivered by"
   projects }o--|| project_categories : "typed"
   projects ||--o{ project_members : staffed_by
   projects ||--o{ wbs_elements : structured_by
@@ -2037,7 +2037,7 @@ All three have the usual tenant, authorship, timestamp, and version columns. The
 | Table | Columns | Constraints |
 |---|---|---|
 | `project_categories` | `code`, `name_en`, `name_ar`, `status` | Unique code; one name at least |
-| `projects` | `number` (`PRJ-2026-00001`), `name`, `description`, `contract_id`, `customer_id`, `category_id`, `manager_user_id`, `department_id`, `branch_id`, `location`, `priority`, `starts_on`, `due_on`, `completion_percent`, `status`, `started_on`, `completed_on`, `closed_on`, `cancelled_on`, `status_reason`, `analytic_account_id`, `search_text` | Unique number, and **unique contract**; every reference in the same organization; each status has its days, and on hold and cancelled their reason; completed is 100 percent; the plan starts before it is due |
+| `projects` | `number` (`PRJ-2026-00001`), `name`, `description`, `contract_id` and `customer_id` (both optional; a contract needs its customer, D-138), `category_id`, `manager_user_id`, `department_id`, `branch_id`, `location`, `priority`, `starts_on`, `due_on`, `status`, `started_on`, `completed_on`, `closed_on`, `cancelled_on`, `status_reason`, `analytic_account_id`, `search_text` | Unique number, and **unique contract**; every reference in the same organization; each status has its days, and on hold and cancelled their reason; the plan starts before it is due |
 | `project_members` | `project_id` (deleted with it), `employee_id`, `role` | An employee once for each project |
 
 The contract's value isn't a column: it is read from the contract, which amendments change.

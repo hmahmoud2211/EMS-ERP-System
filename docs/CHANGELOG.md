@@ -2,6 +2,15 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-27: projects without a contract, and progress from tasks
+
+The owner's answers to the open questions of Phase 5 (D-138), API only.
+
+- **A project can start without a contract,** such as internal work, with or without a customer.
+- **A contract has one project,** for good.
+- **A project's progress is worked out** from the tasks that are done. It is no longer entered.
+- Migration `60799572a8c6`, which removes the progress that was entered.
+
 ## 2026-12-27: the budget of a project
 
 The third item of Phase 5 (P5-03, D-137), API only: the screens come with P5-12. The `projects` module is off by default until Phase 5 is signed off.

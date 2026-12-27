@@ -286,7 +286,7 @@ Started on 2026-12-27, beside Phase 6 (D-160): the rules for working side by sid
 - [ ] The module definition of done (§2) holds.
 - [ ] The owner has signed off.
 
-**Needs the owner's answer:** whether a project may exist without a contract, such as internal work, and whether one contract may have several (Q-025; one is built). Who approves a budget, and above which amount, is configured and never invented.
+**Answered by the owner (2026-12-27, D-138):** a project may exist without a contract, a contract has one project, and progress is worked out from finished tasks. Who approves a budget, and above which amount, is configured and never invented.
 
 **Not in this phase:** purchases, reservations, and issues for a project (P6-15), customer invoices for the milestones (Phase 7), maintenance after the handover (Phase 8), and what a customer sees in the portal (Phase 9).
 

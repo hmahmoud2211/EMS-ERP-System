@@ -2907,10 +2907,10 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 
 **Context.** Workflow A8 starts a project from a signed contract. PERMISSIONS §3 has had a `project` scope since Phase 1, which reached nothing without projects.
 
-- **A project starts from an active contract that the caller sees,** and takes its customer, and by default its title and dates. A contract has one project: the service says `409 projects.contract_has_project`, and a unique constraint decides a race (Q-025's default). A project without a contract isn't possible yet: **the owner decides.**
+- **A project starts from an active contract that the caller sees,** and takes its customer, and by default its title and dates. A contract has one project: the service says `409 projects.contract_has_project`, and a unique constraint decides a race (Q-025's default). A project without a contract came with D-138.
 - **What it is worth is read from the contract, not copied,** since amendments change it. `projects.costs.view` shows it; without that, the field is left out.
 - **Its analytic account** is made with it, follows its name, and goes out of use when the project is closed, cancelled, or deleted.
-- **States:** `planning → active ⇄ on_hold`, `active → completed → closed`, and `cancelled` from the first three. On hold and cancelled say why. Completing makes the progress 100, and nothing else does. Closed and cancelled are final: neither the project nor its members change (`409 projects.project_over`).
+- **States:** `planning → active ⇄ on_hold`, `active → completed → closed`, and `cancelled` from the first three. On hold and cancelled say why. Completing makes the progress 100. Closed and cancelled are final: neither the project nor its members change (`409 projects.project_over`).
 - **Deleting** is for one still in planning without documents, a mistake. Its contract can then start another.
 - **Members are employees,** not accounts: somebody without an account can work on a project. At most 200.
 - **The `project` scope** reaches the caller's own records, and the projects they manage or are a member of. `projects` registers the query (`project_reach`), as `employees` registers placements, so `access` doesn't import it. It adds `project_ids` to `Reach`, which other modules can match (P6-15).
@@ -2933,7 +2933,7 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Who plans, and who works:** `projects.tasks.manage` plans, and is given to the project manager and the project engineer over their projects. Whoever a task is given to moves it on with `projects.view` alone; they can't change its plan or cancel it.
 - **Only members get tasks,** at most 20 for each task, and they are told. A member with unfinished tasks stays a member (`409 projects.member_has_tasks`).
 - **Milestones are the project's own.** One may stand for a payment of the contract, and a payment for one milestone at most. **Reaching it bills nothing:** invoices come with Phase 7. If an amendment takes the payment off the contract, the milestone stays without it. The payments' amounts need `projects.costs.view`.
-- **The project's progress stays what its manager enters.** Working it out from tasks would need a rule about their weight, which nobody has given. Actual hours come from timesheets (P5-06).
+- **The project's progress** was what its manager entered until D-138, which works it out from the tasks. Actual hours come from timesheets (P5-06).
 - **Names in the API:** the schemas are `ProjectTask…`, since `approvals` has `Task…`, and two of one name would rename the app's types.
 - Migration `fef38186b837`.
 
@@ -2968,6 +2968,18 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - Migration `37a6806f7c42`.
 
 **Not in this item:** reservations and issues of stock for a project (P6-15, which also decides how they and `received` avoid counting the same goods twice), the budget after a variation (P5-08), and the screens (P5-12).
+
+### D-138 · 2026-12-27 · Accepted — Projects without a contract, one project for each contract, and progress from tasks
+
+**Context.** The owner answered the three questions that P5-01 and P5-02 left open (Q-025 among them): a project may exist without a contract; a contract doesn't have several projects; and the progress is worked out from the finished tasks.
+
+- **Without a contract:** such as internal work. It needs a name, may name a customer that the caller sees, and has no value and no payments for its milestones. Everything else is the same: its plan, members, budget, and analytic account. `projects.create` is enough to start one, as for the others.
+- **With a contract** nothing changes: the customer is the contract's, and naming one is refused. The database keeps a contract with its customer.
+- **One project for each contract is final,** no longer a default: there is no setting for several.
+- **The progress is the share of the tasks that are done.** The owner gave no weights, so each task counts the same. A cancelled task doesn't count. A task with subtasks counts by them, so no work counts twice. It is rounded down, so 100 means that everything is done, and it is 0 without tasks. A completed project is 100, whatever its tasks say.
+- **Nobody enters it any more,** and it isn't stored: it is counted when a project is read, with one query for each page, so it can't differ from the tasks. The column goes with what managers had entered.
+- **Not possible yet:** giving a project its contract after it was started. If work often starts before the contract is signed, that is a small addition.
+- Migration `60799572a8c6`.
 
 ### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
 

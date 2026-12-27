@@ -108,7 +108,7 @@ The ERP must serve:
 | Q-022 | App distribution channel (private App Store / Managed Google Play), minimum supported app version, company or personal devices (MDM) | Decide before the first release | 11 |
 | Q-023 | Certificate pinning and jailbreak/root detection? | Evaluate in Phase 11 | 11 |
 | Q-024 | Budget for an independent penetration test before production? | Recommended | 11 |
-| Q-025 | Can one contract produce several projects? | One project per contract, configurable | 4 |
+| Q-025 | Can one contract produce several projects? | **Answered by the owner (2026-12-27, D-138): no.** One project per contract. A project may also have no contract | 4 |
 | Q-026 | Hijri dates needed? In Arabic customer documents, show the ISO currency code or a local symbol (ج.م)? | Gregorian only; ISO code | 4 |
 | Q-027 | Tablet support priority? Should charts mirror in RTL? | **Accepted:** phone first, layouts that still work on tablets; charts are not mirrored in RTL | 1 · **default accepted 2026-12-14** |
 | Q-028 | Is an external crash-reporting or monitoring service acceptable, or self-hosted only? | Self-hosted only | 11 |
