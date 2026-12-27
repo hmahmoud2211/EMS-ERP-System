@@ -10,12 +10,15 @@ from typing import Any, Final
 from app.modules.approvals.tests.support import Person
 from app.modules.projects import permissions
 from app.modules.projects.enums import ProjectStatus
-from app.modules.projects.tests.support import CATEGORIES, PROJECTS, Delivery
+from app.modules.projects.tests.support import CATEGORIES, PROJECTS, TASKS, Delivery, today
 from tests.support.api import Endpoint
 
 ITEM: Final = f"{PROJECTS}/{{id}}"
 ACTIONS: Final = f"{ITEM}/actions"
 MEMBER: Final = f"{PROJECTS}/{{parent}}/members/{{id}}"
+ELEMENT: Final = f"{PROJECTS}/{{parent}}/wbs/{{id}}"
+MILESTONE: Final = f"{PROJECTS}/{{parent}}/milestones/{{id}}"
+TASK: Final = f"{TASKS}/{{id}}"
 CATEGORY: Final = f"{CATEGORIES}/{{id}}"
 
 
@@ -32,6 +35,13 @@ class ProjectRecords:
     held_id: uuid.UUID
     completed_id: uuid.UUID
     member_id: uuid.UUID
+    element_id: uuid.UUID
+    milestone_id: uuid.UUID
+    reached_id: uuid.UUID
+    todo_id: uuid.UUID
+    doing_id: uuid.UUID
+    blocked_id: uuid.UUID
+    done_id: uuid.UUID
 
     def id_of(self, resource: str) -> uuid.UUID:
         value: uuid.UUID = getattr(self, f"{resource}_id")
@@ -45,8 +55,9 @@ def placeholder_records() -> ProjectRecords:
 
 async def project_records(delivery: Delivery, manager: Person) -> ProjectRecords:
     """A signed contract without a project, types of projects, and the manager's projects as far as
-    each action needs, the one in planning with a member."""
+    each action needs: the one in planning with a member and a plan, the active one with tasks."""
     planning_id = await delivery.project(manager)
+    active_id = await delivery.project(manager, ProjectStatus.ACTIVE)
     return ProjectRecords(
         contract_id=await delivery.signed(manager),
         department_id=delivery.department_id,
@@ -55,10 +66,17 @@ async def project_records(delivery: Delivery, manager: Person) -> ProjectRecords
         unused_id=await delivery.category(),
         inactive_id=await delivery.category(status="inactive"),
         planning_id=planning_id,
-        active_id=await delivery.project(manager, ProjectStatus.ACTIVE),
+        active_id=active_id,
         held_id=await delivery.project(manager, ProjectStatus.ON_HOLD),
         completed_id=await delivery.project(manager, ProjectStatus.COMPLETED),
         member_id=await delivery.member(planning_id, await delivery.person()),
+        element_id=await delivery.element(planning_id),
+        milestone_id=await delivery.milestone(planning_id),
+        reached_id=await delivery.milestone(planning_id, reached_on=today()),
+        todo_id=await delivery.task(active_id),
+        doing_id=await delivery.task(active_id, "in_progress"),
+        blocked_id=await delivery.task(active_id, "blocked"),
+        done_id=await delivery.task(active_id, "done"),
     )
 
 
@@ -110,6 +128,54 @@ OF_PROJECTS: Final[tuple[ProjectEndpoint, ...]] = (
     ),
     Endpoint("DELETE", MEMBER, _MEMBERS, "member", parent="planning"),
 )
+_PLAN = permissions.TASKS_MANAGE
+OF_PLAN: Final[tuple[ProjectEndpoint, ...]] = (
+    Endpoint("GET", f"{ITEM}/wbs", _VIEW, "planning"),
+    Endpoint("POST", f"{ITEM}/wbs", _PLAN, "planning", lambda _: {"name": "Synthetic wiring"}),
+    Endpoint(
+        "PATCH",
+        ELEMENT,
+        _PLAN,
+        "element",
+        lambda _: {"version": 1, "name": "Renamed"},
+        parent="planning",
+    ),
+    Endpoint("DELETE", ELEMENT, _PLAN, "element", parent="planning"),
+    Endpoint("GET", TASKS, _VIEW, "todo"),
+    Endpoint("GET", f"{TASKS}/mine", _VIEW, "todo"),
+    Endpoint("POST", f"{ITEM}/tasks", _PLAN, "planning", lambda _: {"title": "Synthetic wiring"}),
+    Endpoint("GET", TASK, _VIEW, "todo"),
+    Endpoint("PATCH", TASK, _PLAN, "todo", lambda _: {"version": 1, "title": "Renamed"}),
+    Endpoint("DELETE", TASK, _PLAN, "todo"),
+    Endpoint("POST", f"{TASK}/actions/cancel", _PLAN, "todo", _reason),
+    Endpoint("GET", f"{ITEM}/milestones", _VIEW, "planning"),
+    Endpoint(
+        "POST",
+        f"{ITEM}/milestones",
+        _PLAN,
+        "planning",
+        lambda _: {"name": "Synthetic delivery", "due_on": "2030-01-31"},
+    ),
+    Endpoint(
+        "PATCH",
+        MILESTONE,
+        _PLAN,
+        "milestone",
+        lambda _: {"version": 1, "name": "Renamed"},
+        parent="planning",
+    ),
+    Endpoint("DELETE", MILESTONE, _PLAN, "milestone", parent="planning"),
+    Endpoint("POST", f"{MILESTONE}/actions/reach", _PLAN, "milestone", _version, parent="planning"),
+    Endpoint("POST", f"{MILESTONE}/actions/reopen", _PLAN, "reached", _version, parent="planning"),
+)
+# Open to whoever sees the project, and then only for whoever the task is given to or plans it.
+OF_WORK: Final[tuple[ProjectEndpoint, ...]] = (
+    Endpoint("POST", f"{TASK}/actions/start", _VIEW, "todo", _version),
+    Endpoint("POST", f"{TASK}/actions/block", _VIEW, "doing", _reason),
+    Endpoint("POST", f"{TASK}/actions/unblock", _VIEW, "blocked", _version),
+    Endpoint("POST", f"{TASK}/actions/complete", _VIEW, "doing", _version),
+    Endpoint("POST", f"{TASK}/actions/reopen", _VIEW, "done", _version),
+)
 OF_CATEGORIES: Final[tuple[ProjectEndpoint, ...]] = (
     Endpoint("GET", CATEGORIES, _VIEW, "category"),
     Endpoint(
@@ -127,4 +193,4 @@ OF_CATEGORIES: Final[tuple[ProjectEndpoint, ...]] = (
     Endpoint("POST", f"{CATEGORY}/actions/activate", _CATEGORIES, "inactive", _version),
     Endpoint("POST", f"{CATEGORY}/actions/deactivate", _CATEGORIES, "category", _version),
 )
-ENDPOINTS: Final = (*OF_PROJECTS, *OF_CATEGORIES)
+ENDPOINTS: Final = (*OF_PROJECTS, *OF_PLAN, *OF_WORK, *OF_CATEGORIES)

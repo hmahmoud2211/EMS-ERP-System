@@ -3,8 +3,8 @@
 from typing import Final
 
 from app.modules.organizations.interface import RecordStatus
-from app.modules.projects.enums import ProjectPriority, ProjectStatus
-from app.modules.projects.models import Project, ProjectCategory
+from app.modules.projects.enums import ProjectPriority, ProjectStatus, ProjectTaskStatus
+from app.modules.projects.models import Project, ProjectCategory, ProjectTask
 from app.shared.services.query import FieldType, FilterField, QuerySpec, SortField
 
 _UUID, _DATE, _DATETIME = FieldType.UUID, FieldType.DATE, FieldType.DATETIME
@@ -46,5 +46,28 @@ PROJECT_SPEC: Final = QuerySpec(
         SortField("due_on", Project.due_on, _DATE, nullable=True),
     ),
     search_columns=(Project.number, Project.name, Project.location),
+    allow_total=True,
+)
+
+TASK_SPEC: Final = QuerySpec(
+    tiebreaker=ProjectTask.id,
+    default_sort=("due_on",),
+    filters=(
+        FilterField("project_id", ProjectTask.project_id, _UUID),
+        FilterField("element_id", ProjectTask.element_id, _UUID, nullable=True),
+        FilterField("parent_id", ProjectTask.parent_id, _UUID, nullable=True),
+        FilterField("status", ProjectTask.status, _CHOICE, choices=tuple(ProjectTaskStatus)),
+        FilterField("priority", ProjectTask.priority, _CHOICE, choices=tuple(ProjectPriority)),
+        FilterField("starts_on", ProjectTask.starts_on, _DATE, nullable=True),
+        FilterField("due_on", ProjectTask.due_on, _DATE, nullable=True),
+    ),
+    sorts=(
+        SortField("task_no", ProjectTask.task_no, FieldType.INTEGER),
+        SortField("title", ProjectTask.title, _STRING),
+        SortField("starts_on", ProjectTask.starts_on, _DATE, nullable=True),
+        SortField("due_on", ProjectTask.due_on, _DATE, nullable=True),
+        SortField("updated_at", ProjectTask.updated_at, _DATETIME),
+    ),
+    search_columns=(ProjectTask.title,),
     allow_total=True,
 )

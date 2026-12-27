@@ -28,7 +28,14 @@ class MemberAdded(BaseModel):
     added_by_id: uuid.UUID
 
 
+class TaskAssigned(BaseModel):
+    task_id: uuid.UUID
+    employee_id: uuid.UUID
+    assigned_by_id: uuid.UUID
+
+
 PROJECT_CREATED: Final = EventType("projects.project.created", ProjectCreated)
 PROJECT_ASSIGNED: Final = EventType("projects.project.assigned", ProjectAssigned)
 MEMBER_ADDED: Final = EventType("projects.member.added", MemberAdded)
-EVENT_TYPES: Final = (PROJECT_CREATED, PROJECT_ASSIGNED, MEMBER_ADDED)
+TASK_ASSIGNED: Final = EventType("projects.task.assigned", TaskAssigned)
+EVENT_TYPES: Final = (PROJECT_CREATED, PROJECT_ASSIGNED, MEMBER_ADDED, TASK_ASSIGNED)

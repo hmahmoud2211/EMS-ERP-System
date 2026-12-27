@@ -8,6 +8,9 @@
       "members": {
         "manage": "Choose who works on projects"
       },
+      "tasks": {
+        "manage": "Plan projects: their structure, tasks, and milestones"
+      },
       "costs": {
         "view": "See what projects are worth and what they cost"
       },
@@ -22,7 +25,17 @@
       "project_over": "This project was closed or cancelled, so it no longer changes.",
       "project_kept": "This project is kept: it has started, or it has documents.",
       "already_member": "This person already works on the project.",
-      "team_full": "This project has as many members as it can have."
+      "team_full": "This project has as many members as it can have.",
+      "member_has_tasks": "This person still has unfinished tasks in the project. Give them to somebody else first.",
+      "plan_full": "This project's plan has as many of these as it can have.",
+      "wbs_too_deep": "The work breakdown structure can't go any deeper.",
+      "project_not_active": "Tasks start once the project is active.",
+      "task_finished": "This task is done or cancelled, so it no longer changes.",
+      "task_waits": "This task depends on others that aren't finished yet.",
+      "task_loop": "These tasks would wait for each other.",
+      "subtasks_open": "Some subtasks aren't finished yet.",
+      "task_kept": "This task is kept: it was started, or other tasks belong to it or depend on it.",
+      "milestone_reached": "This milestone was reached, so it no longer changes."
     }
   },
   "notifications": {
@@ -36,6 +49,11 @@
         "title": "Added to a project",
         "body": "You now work on this project: {name}.",
         "preview": "You were added to a project"
+      },
+      "task_assigned": {
+        "title": "New task",
+        "body": "This task was given to you: {name}.",
+        "preview": "You have a new task"
       }
     }
   }

@@ -10,11 +10,13 @@ import uuid
 import httpx
 import pytest
 
-from app.modules.projects.permissions import VIEW
+from app.modules.projects.permissions import TASKS_MANAGE, VIEW
 from app.modules.projects.routers import ROUTERS
 from app.modules.projects.tests.endpoints import (
     ENDPOINTS,
+    OF_PLAN,
     OF_PROJECTS,
+    OF_WORK,
     ProjectEndpoint,
     ProjectRecords,
     placeholder_records,
@@ -25,8 +27,8 @@ from tests.support.access import TEST_USER_HEADER, Caller
 from tests.support.api import declared_routes, endpoint_id, error_code, send
 
 ON_RECORDS = [endpoint for endpoint in ENDPOINTS if endpoint.kind == "record"]
-ON_PROJECTS = [endpoint for endpoint in OF_PROJECTS if endpoint.kind == "record"]
-CHANGES = [endpoint for endpoint in ON_PROJECTS if endpoint.permission != VIEW]
+ON_PROJECTS = [e for e in (*OF_PROJECTS, *OF_PLAN, *OF_WORK) if e.kind == "record"]
+CHANGES = [e for e in ON_PROJECTS if e.permission != VIEW] + [*OF_WORK]
 each_endpoint = pytest.mark.parametrize("endpoint", ENDPOINTS, ids=endpoint_id)
 
 
@@ -37,7 +39,7 @@ async def records(delivery: Delivery) -> ProjectRecords:
 
 def test_the_matrix_covers_every_route_with_the_rule_it_declares() -> None:
     assert {e.route: e.permission for e in ENDPOINTS} == declared_routes(ROUTERS)
-    assert len(ENDPOINTS) == 22
+    assert len(ENDPOINTS) == 44
 
 
 @each_endpoint
@@ -66,7 +68,8 @@ async def test_the_permission_and_projects_view_are_enough(
     endpoint: ProjectEndpoint,
 ) -> None:
     person = await delivery.person()
-    caller = delivery.caller(person, VIEW, endpoint.permission, "contracts.view")
+    codes = {VIEW, TASKS_MANAGE if endpoint in OF_WORK else endpoint.permission}
+    caller = delivery.caller(person, *codes, "contracts.view")
     response = await send(client, endpoint, caller.headers, records)
     assert response.status_code in {200, 201, 204}, response.text
 
@@ -131,6 +134,7 @@ async def test_seeing_a_project_is_not_enough_to_change_it(
 ) -> None:
     person = await delivery.person()
     delivery.caller(person, VIEW)
-    caller = delivery.caller(person, endpoint.permission, over=works_on(person))
+    needed = TASKS_MANAGE if endpoint in OF_WORK else endpoint.permission
+    caller = delivery.caller(person, needed, over=works_on(person))
     response = await send(client, endpoint, caller.headers, records)
     assert error_code(response) == (403, "permission_denied")

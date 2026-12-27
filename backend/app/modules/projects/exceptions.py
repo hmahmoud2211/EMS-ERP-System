@@ -14,6 +14,23 @@ class ProjectError(StrEnum):
     PROJECT_KEPT = "projects.project_kept"
     ALREADY_MEMBER = "projects.already_member"
     TEAM_FULL = "projects.team_full"
+    # Unfinished tasks are given to somebody else first.
+    MEMBER_HAS_TASKS = "projects.member_has_tasks"
+    # As many parts, tasks, or milestones as a project can have.
+    PLAN_FULL = "projects.plan_full"
+    WBS_TOO_DEEP = "projects.wbs_too_deep"
+    # Work starts when the project does.
+    PROJECT_NOT_ACTIVE = "projects.project_not_active"
+    # Done or cancelled.
+    TASK_FINISHED = "projects.task_finished"
+    # What it depends on isn't finished.
+    TASK_WAITS = "projects.task_waits"
+    # Tasks would wait for each other.
+    TASK_LOOP = "projects.task_loop"
+    SUBTASKS_OPEN = "projects.subtasks_open"
+    # It was started, or others belong to it or depend on it.
+    TASK_KEPT = "projects.task_kept"
+    MILESTONE_REACHED = "projects.milestone_reached"
 
 
 def project_error(code: ProjectError) -> AppError:

@@ -38,6 +38,31 @@ PROJECT: Final = StateMachine(
     ),
 )
 
+
+class ProjectTaskStatus(StrEnum):
+    TODO = "todo"
+    IN_PROGRESS = "in_progress"
+    # Something is in its way, and it says what.
+    BLOCKED = "blocked"
+    DONE = "done"
+    CANCELLED = "cancelled"
+
+
+TASK: Final = StateMachine(
+    Transition("start", {ProjectTaskStatus.TODO}, ProjectTaskStatus.IN_PROGRESS),
+    Transition("block", {ProjectTaskStatus.IN_PROGRESS}, ProjectTaskStatus.BLOCKED),
+    Transition("unblock", {ProjectTaskStatus.BLOCKED}, ProjectTaskStatus.IN_PROGRESS),
+    Transition("complete", {ProjectTaskStatus.IN_PROGRESS}, ProjectTaskStatus.DONE),
+    Transition("reopen", {ProjectTaskStatus.DONE}, ProjectTaskStatus.IN_PROGRESS),
+    Transition(
+        "cancel",
+        {ProjectTaskStatus.TODO, ProjectTaskStatus.IN_PROGRESS, ProjectTaskStatus.BLOCKED},
+        ProjectTaskStatus.CANCELLED,
+    ),
+)
+# Nothing waits for these any more.
+FINISHED: Final = frozenset({ProjectTaskStatus.DONE, ProjectTaskStatus.CANCELLED})
+
 # Still to be done: late once its planned completion has passed.
 UNFINISHED: Final = frozenset({ProjectStatus.PLANNING, ProjectStatus.ACTIVE, ProjectStatus.ON_HOLD})
 # Over: neither it nor its members change, and nothing more is counted by its analytic account.

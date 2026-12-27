@@ -100,6 +100,7 @@ class ProjectViews:
             can_update=is_open and await desk.may(permissions.UPDATE, project.id),
             can_delete=await self._deletable(project),
             can_manage_members=is_open and await desk.may(permissions.MEMBERS_MANAGE, project.id),
+            can_plan=is_open and await desk.may(permissions.TASKS_MANAGE, project.id),
             can_see_costs=costs,
         )
         return read if costs else without(read, COST_FIELDS)

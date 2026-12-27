@@ -112,6 +112,7 @@ PROJECTS_RUN: Final = (
     "projects.create",
     "projects.update",
     "projects.members.manage",
+    "projects.tasks.manage",
 )
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
@@ -408,7 +409,11 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             **at("project", *PROJECTS_RUN),
         },
     ),
-    "project_engineer": (False, "internal", {**OWN_DOCUMENTS, **at("project", PROJECTS_VIEW)}),
+    "project_engineer": (
+        False,
+        "internal",
+        {**OWN_DOCUMENTS, **at("project", PROJECTS_VIEW, "projects.tasks.manage")},
+    ),
     "site_engineer": (False, "internal", {**ADDS_OWN_DOCUMENTS, **at("project", PROJECTS_VIEW)}),
     "procurement_manager": (
         False,

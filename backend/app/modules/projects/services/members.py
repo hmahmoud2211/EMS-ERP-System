@@ -12,6 +12,7 @@ from app.modules.projects.events import MEMBER_ADDED, MemberAdded
 from app.modules.projects.exceptions import ProjectError, project_error
 from app.modules.projects.models import Project, ProjectMember
 from app.modules.projects.models.projects import MAX_MEMBERS
+from app.modules.projects.repositories.planning import has_unfinished_tasks
 from app.modules.projects.schemas.members import (
     ProjectMemberAdd,
     ProjectMemberRead,
@@ -81,7 +82,10 @@ class MemberService:
 
     async def remove(self, project_id: uuid.UUID, member_id: uuid.UUID) -> ProjectMembers:
         project = await self._changing(project_id)
-        await self.session.delete(await self._member(project, member_id))
+        member = await self._member(project, member_id)
+        if await has_unfinished_tasks(self.session, project, member.employee_id):
+            raise project_error(ProjectError.MEMBER_HAS_TASKS)
+        await self.session.delete(member)
         await self.session.commit()
         return await self._members(project)
 

@@ -10,10 +10,19 @@ from app.modules.employees.interface import employee_account
 from app.modules.projects.events import (
     MEMBER_ADDED,
     PROJECT_ASSIGNED,
+    TASK_ASSIGNED,
     MemberAdded,
     ProjectAssigned,
+    TaskAssigned,
 )
-from app.modules.projects.models import PROJECT, Project, ProjectMember
+from app.modules.projects.models import (
+    PROJECT,
+    PROJECT_TASK,
+    Project,
+    ProjectMember,
+    ProjectTask,
+    TaskAssignee,
+)
 from app.shared.repositories.records import RecordRepository
 from app.shared.services.notification_types import NotificationMessage, NotificationType
 from app.shared.services.outbox import Event
@@ -58,7 +67,30 @@ async def added(session: AsyncSession, event: Event[MemberAdded]) -> Notificatio
     return None if user_id is None else _tell(user_id, project)
 
 
+async def task_given(
+    session: AsyncSession, event: Event[TaskAssigned]
+) -> NotificationMessage | None:
+    """Unless it was taken back since, or they took it themselves."""
+    organization_id, payload = event.organization_id, event.payload
+    if organization_id is None:
+        return None
+    task = await RecordRepository(session, ProjectTask, organization_id).get(payload.task_id)
+    still_theirs = await RecordRepository(session, TaskAssignee, organization_id).any(
+        TaskAssignee.task_id == payload.task_id, TaskAssignee.employee_id == payload.employee_id
+    )
+    user_id = await employee_account(session, organization_id, payload.employee_id)
+    if task is None or not still_theirs or user_id is None or user_id == payload.assigned_by_id:
+        return None
+    return NotificationMessage(
+        recipient_user_ids=frozenset({user_id}),
+        entity_type=PROJECT_TASK,
+        entity_id=task.id,
+        params={"name": task.title},
+    )
+
+
 NOTIFICATION_TYPES: Final = (
     NotificationType("projects.project_assigned", PROJECT_ASSIGNED, assigned, _LINK),
     NotificationType("projects.member_added", MEMBER_ADDED, added, _LINK),
+    NotificationType("projects.task_assigned", TASK_ASSIGNED, task_given, "/projects/tasks/{id}"),
 )

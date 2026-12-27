@@ -52,4 +52,5 @@ async def update_member(
 async def remove_member(
     project_id: uuid.UUID, member_id: uuid.UUID, desk: MembersDesk
 ) -> ProjectMembers:
+    """`409 projects.member_has_tasks` while they have unfinished tasks there."""
     return await MemberService(desk).remove(project_id, member_id)

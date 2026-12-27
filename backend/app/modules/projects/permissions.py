@@ -19,6 +19,9 @@ UPDATE: Final = "projects.update"
 # One still in planning, such as one made by mistake.
 DELETE: Final = "projects.delete"
 MEMBERS_MANAGE: Final = "projects.members.manage"
+# The plan: the work breakdown structure, tasks, and milestones (D-136). Whoever a task is given to
+# moves it on without this.
+TASKS_MANAGE: Final = "projects.tasks.manage"
 # What its contract is worth and, from P5-03 on, what it costs.
 COSTS_VIEW: Final = "projects.costs.view"
 # The organization's list of project types.
@@ -30,6 +33,7 @@ PERMISSIONS: Final = (
     PermissionDefinition(UPDATE),
     PermissionDefinition(DELETE),
     PermissionDefinition(MEMBERS_MANAGE),
+    PermissionDefinition(TASKS_MANAGE),
     PermissionDefinition(COSTS_VIEW, sensitive=True),
     PermissionDefinition(CATEGORIES_MANAGE),
 )

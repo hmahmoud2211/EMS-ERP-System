@@ -20,6 +20,7 @@ OPTIONS: Final[dict[str, Any]] = {
     "responses": CONFLICT_RESPONSES,
 }
 ITEM: Final = "/projects/{project_id}"
+TASK: Final = "/project-tasks/{task_id}"
 
 CanView = Annotated[AccessContext, Depends(require_permission(permissions.VIEW))]
 CanManageCategories = Annotated[
@@ -43,4 +44,5 @@ ViewDesk = Annotated[ProjectDesk, Depends(_desk(permissions.VIEW))]
 CreateDesk = Annotated[ProjectDesk, Depends(_desk(permissions.CREATE))]
 UpdateDesk = Annotated[ProjectDesk, Depends(_desk(permissions.UPDATE))]
 DeleteDesk = Annotated[ProjectDesk, Depends(_desk(permissions.DELETE))]
+PlanDesk = Annotated[ProjectDesk, Depends(_desk(permissions.TASKS_MANAGE))]
 MembersDesk = Annotated[ProjectDesk, Depends(_desk(permissions.MEMBERS_MANAGE))]

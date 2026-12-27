@@ -11,7 +11,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Any, Final
 
 import httpx
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.approvals.tests.support import Person
@@ -20,7 +20,17 @@ from app.modules.contracts.tests.support import Contracting
 from app.modules.crm.tests.support import SalesOffice
 from app.modules.finance.interface import SourceRef, keep_analytic_account
 from app.modules.projects.enums import ProjectStatus
-from app.modules.projects.models import PROJECT, Project, ProjectCategory, ProjectMember
+from app.modules.projects.models import (
+    PROJECT,
+    Project,
+    ProjectCategory,
+    ProjectMember,
+    ProjectMilestone,
+    ProjectTask,
+    TaskAssignee,
+    TaskDependency,
+    WbsElement,
+)
 from app.modules.projects.permissions import MODULE_FLAG, PERMISSIONS
 from app.shared.models.base import Base
 from app.shared.registries import ModuleRegistry
@@ -31,6 +41,7 @@ from tests.support.access import Caller
 MODULES: Final = (*CONTRACT_MODULES, "projects")
 ALL_PERMISSIONS: Final = tuple(definition.code for definition in PERMISSIONS)
 PROJECTS: Final = "/api/v1/projects"
+TASKS: Final = "/api/v1/project-tasks"
 CATEGORIES: Final = "/api/v1/project-categories"
 
 _STARTED: Final = frozenset({"active", "on_hold", "completed", "closed"})
@@ -160,6 +171,59 @@ class Delivery:
             )
         )
 
+    async def element(self, project_id: uuid.UUID, **values: Any) -> uuid.UUID:
+        defaults: dict[str, Any] = {"name": "Synthetic part", "position": 1}
+        return await self.office.add(
+            WbsElement(**self.office.ids(), project_id=project_id, **(defaults | values))
+        )
+
+    async def task(
+        self,
+        project_id: uuid.UUID,
+        status: str = "todo",
+        *,
+        given_to: tuple[Person, ...] = (),
+        after: tuple[uuid.UUID, ...] = (),
+        **values: Any,
+    ) -> uuid.UUID:
+        """With the days its status needs, given to these people once they have finished `after`."""
+        started = status in {"in_progress", "blocked", "done"}
+        defaults: dict[str, Any] = {
+            "task_no": await self._next_task_no(project_id),
+            "title": "Synthetic task",
+            "started_on": today() - timedelta(days=2) if started else None,
+            "completed_on": today() if status == "done" else None,
+            "status_reason": "Synthetic reason" if status in {"blocked", "cancelled"} else None,
+        }
+        task_id = await self.office.add(
+            ProjectTask(
+                **self.office.ids(), project_id=project_id, status=status, **(defaults | values)
+            )
+        )
+        for person in given_to:
+            ids = self.office.ids()
+            await self.office.add(
+                TaskAssignee(**ids, task_id=task_id, employee_id=person.employee_id)
+            )
+        for other_id in after:
+            await self.office.add(
+                TaskDependency(**self.office.ids(), task_id=task_id, depends_on_id=other_id)
+            )
+        return task_id
+
+    async def _next_task_no(self, project_id: uuid.UUID) -> int:
+        highest = select(func.max(ProjectTask.task_no)).where(ProjectTask.project_id == project_id)
+        return (await self.session.scalar(highest) or 0) + 1
+
+    async def milestone(self, project_id: uuid.UUID, **values: Any) -> uuid.UUID:
+        defaults: dict[str, Any] = {
+            "name": "Synthetic milestone",
+            "due_on": today() + timedelta(days=30),
+        }
+        return await self.office.add(
+            ProjectMilestone(**self.office.ids(), project_id=project_id, **(defaults | values))
+        )
+
     async def reload(self, project_id: uuid.UUID) -> Project:
         statement = (
             select(Project)
@@ -192,4 +256,17 @@ async def act(
         f"{PROJECTS}/{project_id}/actions/{action}",
         headers=caller.headers,
         json={"version": version} | body,
+    )
+
+
+async def move(
+    client: httpx.AsyncClient, caller: Caller, task_id: uuid.UUID, action: str, **body: Any
+) -> httpx.Response:
+    """An action on the task, at the version the caller sees."""
+    read = await client.get(f"{TASKS}/{task_id}", headers=caller.headers)
+    assert read.status_code == 200, read.text
+    return await client.post(
+        f"{TASKS}/{task_id}/actions/{action}",
+        headers=caller.headers,
+        json={"version": read.json()["version"]} | body,
     )
