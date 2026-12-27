@@ -2921,6 +2921,22 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **An organization starts with** the eleven types of requirements §13, also the organizations there were before.
 - **The module is off by default** until Phase 5 is signed off. Migration `6c7c59af59f8`.
 
+### D-136 · 2026-12-27 · Accepted — The plan of a project (P5-02)
+
+**Context.** Requirements §13 ask for a work breakdown structure, tasks with dependencies, and milestones. Workflow A10 already gives the contract its billing milestones (P4-09).
+
+- **The structure (WBS)** is a tree of named parts. Their codes, such as `1.2.1`, are worked out from where each stands, not kept, so a move never leaves a wrong one. At most 500 parts, 6 deep. Only an empty part is removed.
+- **Tasks** are numbered within their project, at most 2,000. A task may have **subtasks, one level**, which stand in the structure where their task does.
+- **Dependencies** say what has to be finished before a task starts. **They never form a loop** (`409 projects.task_loop`). The check counts subtasks too, because a task is done only after them.
+- **Every change to a plan locks the project,** so two changes at once, each fine alone, can't close a loop together or take one number twice.
+- **States:** `todo → in_progress ⇄ blocked`, `in_progress → done`, `done → in_progress` (reopened), and `cancelled` from the first three. Blocked and cancelled say why. A task starts only in an active project and once what it depends on is done or cancelled. It is done or cancelled only after its subtasks are.
+- **Who plans, and who works:** `projects.tasks.manage` plans, and is given to the project manager and the project engineer over their projects. Whoever a task is given to moves it on with `projects.view` alone; they can't change its plan or cancel it.
+- **Only members get tasks,** at most 20 for each task, and they are told. A member with unfinished tasks stays a member (`409 projects.member_has_tasks`).
+- **Milestones are the project's own.** One may stand for a payment of the contract, and a payment for one milestone at most. **Reaching it bills nothing:** invoices come with Phase 7. If an amendment takes the payment off the contract, the milestone stays without it. The payments' amounts need `projects.costs.view`.
+- **The project's progress stays what its manager enters.** Working it out from tasks would need a rule about their weight, which nobody has given. Actual hours come from timesheets (P5-06).
+- **Names in the API:** the schemas are `ProjectTask…`, since `approvals` has `Task…`, and two of one name would rename the app's types.
+- Migration `fef38186b837`.
+
 ### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
 
 **Context.** The gate rule says that no phase starts before the one before it is signed off (DEVELOPMENT_ROADMAP, requirements §38 rule 22). The owner asked to start Phase 6 while a teammate starts Phase 5. That is the owner's explicit change of the rule (Rule §0), for these two phases only.

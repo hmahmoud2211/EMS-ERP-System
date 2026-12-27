@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-27: the plan of a project
+
+The second item of Phase 5 (P5-02, D-136), API only: the screens come with later items. The `projects` module is off by default until Phase 5 is signed off.
+
+- **The work breakdown structure:** the parts of a project's work, in order, with their codes.
+- **Tasks and subtasks** with days, planned hours, a priority, and the members they are given to, who are told and move their own tasks on.
+- **Dependencies** between tasks, which never form a loop. A task starts once what it depends on is finished.
+- **Milestones** of the project, which can stand for a payment of the contract. Reaching one bills nothing yet.
+- **Project managers and project engineers** plan the tasks of their projects. Migration `fef38186b837`.
+
 ## 2026-12-27: projects, the first item of Phase 5
 
 The first item of Phase 5 (P5-01, D-135), API only: the screens come with P5-04. The `projects` module is off by default until Phase 5 is signed off.

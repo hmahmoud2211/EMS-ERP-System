@@ -2032,7 +2032,7 @@ erDiagram
 
 ### Projects as built (P5-01, D-135, migration `6c7c59af59f8`)
 
-All three have the usual tenant, authorship, timestamp, and version columns. The rest of the diagram is proposed.
+All three have the usual tenant, authorship, timestamp, and version columns. The plan follows below; the rest of the diagram is proposed.
 
 | Table | Columns | Constraints |
 |---|---|---|
@@ -2041,6 +2041,18 @@ All three have the usual tenant, authorship, timestamp, and version columns. The
 | `project_members` | `project_id` (deleted with it), `employee_id`, `role` | An employee once for each project |
 
 The contract's value isn't a column: it is read from the contract, which amendments change.
+
+### The plan as built (P5-02, D-136, migration `fef38186b837`)
+
+All five go with their project when it is deleted, and have the usual tenant, authorship, and timestamp columns. `wbs_elements`, `project_tasks`, and `project_milestones` have a version too.
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `wbs_elements` | `project_id`, `parent_id`, `position`, `name` | The code isn't a column: it follows from the place |
+| `project_tasks` | `project_id`, `task_no`, `element_id`, `parent_id`, `title`, `description`, `priority`, `starts_on`, `due_on`, `planned_hours`, `status`, `started_on`, `completed_on`, `status_reason` | Number unique in the project; a subtask has no element; the plan's days in order; each status has its day, and blocked and cancelled their reason |
+| `task_assignees` | `task_id`, `employee_id` | An employee once for each task |
+| `task_dependencies` | `task_id`, `depends_on_id` | Once for each pair, and never itself; loops are checked in the service, under the project's lock |
+| `project_milestones` | `project_id`, `name`, `due_on`, `reached_on`, `contract_milestone_id` | A payment of the contract has one milestone at most; if the payment is deleted, the milestone stays without it |
 
 ## 19. Procurement (Phase 6)
 
