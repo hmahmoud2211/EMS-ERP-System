@@ -119659,6 +119659,1017 @@
         ],
         "x-idempotency": "optional"
       }
+    },
+    "/api/v1/projects/{project_id}/budget": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects Get Budget",
+        "description": "The approved budget against what was committed, received, and posted.",
+        "operationId": "projects_get_budget",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudgetStanding"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "projects.budgets.view"
+        ]
+      }
+    },
+    "/api/v1/projects/{project_id}/budgets": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects List Budgets",
+        "description": "Its revisions, the last one first.",
+        "operationId": "projects_list_budgets",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectBudgetRead"
+                  },
+                  "title": "Response Projects List Budgets"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-permissions": [
+          "projects.budgets.view"
+        ]
+      },
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects Create Budget",
+        "description": "A draft, one at a time (`409 projects.budget_in_preparation`).",
+        "operationId": "projects_create_budget",
+        "parameters": [
+          {
+            "name": "project_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Project Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectBudgetCreate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudgetDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "projects.budgets.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/project-budgets/{budget_id}": {
+      "get": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects Get Budget Revision",
+        "description": "Also for its approvers, while they decide.",
+        "operationId": "projects_get_budget_revision",
+        "parameters": [
+          {
+            "name": "budget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Budget Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudgetDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          }
+        },
+        "x-access": "member",
+        "x-module": "projects"
+      },
+      "patch": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects Update Budget",
+        "description": "While it is a draft or returned (`409 projects.budget_locked`).",
+        "operationId": "projects_update_budget",
+        "parameters": [
+          {
+            "name": "budget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Budget Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectBudgetUpdate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudgetDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "projects.budgets.manage"
+        ]
+      },
+      "delete": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects Delete Budget",
+        "description": "A draft.",
+        "operationId": "projects_delete_budget",
+        "parameters": [
+          {
+            "name": "budget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Budget Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "projects.budgets.manage"
+        ]
+      }
+    },
+    "/api/v1/project-budgets/{budget_id}/actions/submit": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects Submit Budget",
+        "description": "For approval, through the organization's workflow for project budgets. Neither whoever\nsends it nor whoever wrote it approves it.",
+        "operationId": "projects_submit_budget",
+        "parameters": [
+          {
+            "name": "budget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Budget Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectBudgetSubmit"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudgetDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "projects.budgets.manage"
+        ],
+        "x-idempotency": "optional"
+      }
+    },
+    "/api/v1/project-budgets/{budget_id}/actions/withdraw": {
+      "post": {
+        "tags": [
+          "projects"
+        ],
+        "summary": "Projects Withdraw Budget",
+        "description": "Out of its approval: a draft again.",
+        "operationId": "projects_withdraw_budget",
+        "parameters": [
+          {
+            "name": "budget_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Budget Id"
+            }
+          },
+          {
+            "name": "X-Organization-ID",
+            "in": "header",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "The active organization (API_CONVENTIONS §8)",
+              "title": "X-Organization-Id"
+            },
+            "description": "The active organization (API_CONVENTIONS §8)"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectBudgetWithdraw"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjectBudgetDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Bad Request"
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unauthorized"
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Forbidden"
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Not Found"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Unprocessable Content"
+          },
+          "500": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Internal Server Error"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            },
+            "description": "Conflict"
+          }
+        },
+        "x-permissions": [
+          "projects.budgets.manage"
+        ],
+        "x-idempotency": "optional"
+      }
     }
   },
   "components": {
@@ -124084,6 +125095,13 @@
         "title": "BrandingUpdate",
         "description": "`null` keeps the app's default colour."
       },
+      "BudgetAmount": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+        "examples": [
+          "1250.50"
+        ]
+      },
       "BudgetCheck": {
         "type": "string",
         "enum": [
@@ -124093,6 +125111,19 @@
         ],
         "title": "BudgetCheck",
         "description": "What the budget of the record a request is for said."
+      },
+      "BudgetLines": {
+        "items": {
+          "$ref": "#/components/schemas/ProjectBudgetLineInput"
+        },
+        "type": "array",
+        "maxItems": 200,
+        "minItems": 1
+      },
+      "BudgetReason": {
+        "type": "string",
+        "maxLength": 1000,
+        "minLength": 1
       },
       "BusinessLocationCreate": {
         "properties": {
@@ -127622,6 +128653,34 @@
           "version"
         ],
         "title": "CostCenterUpdate"
+      },
+      "CostType": {
+        "type": "string",
+        "enum": [
+          "material",
+          "labor",
+          "transport",
+          "subcontractor",
+          "miscellaneous"
+        ],
+        "title": "CostType",
+        "description": "What a budget is for (requirements §13)."
+      },
+      "CostTypeTotal": {
+        "properties": {
+          "cost_type": {
+            "$ref": "#/components/schemas/CostType"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "type": "object",
+        "required": [
+          "cost_type",
+          "amount"
+        ],
+        "title": "CostTypeTotal"
       },
       "CountAdjustment": {
         "properties": {
@@ -150738,6 +151797,504 @@
         ],
         "title": "ProductUpdate"
       },
+      "ProjectBudgetCreate": {
+        "properties": {
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetReason"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Why it changes. Required once a budget was approved"
+          },
+          "lines": {
+            "$ref": "#/components/schemas/BudgetLines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "lines"
+        ],
+        "title": "ProjectBudgetCreate"
+      },
+      "ProjectBudgetDetail": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_no": {
+            "type": "integer",
+            "title": "Revision No"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectBudgetStatus"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "by_type": {
+            "items": {
+              "$ref": "#/components/schemas/CostTypeTotal"
+            },
+            "type": "array",
+            "title": "By Type"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "project_number": {
+            "type": "string",
+            "title": "Project Number"
+          },
+          "project_name": {
+            "type": "string",
+            "title": "Project Name"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/ProjectBudgetLineRead"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RecordApproval"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Its latest, whatever became of it"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage",
+            "description": "Changing and sending it, until the project is over"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "revision_no",
+          "status",
+          "reason",
+          "total",
+          "by_type",
+          "submitted_at",
+          "approved_at",
+          "version",
+          "created_at",
+          "project_number",
+          "project_name",
+          "lines",
+          "approval",
+          "can_manage"
+        ],
+        "title": "ProjectBudgetDetail",
+        "description": "One revision, as its page and its approvers read it."
+      },
+      "ProjectBudgetLineInput": {
+        "properties": {
+          "cost_type": {
+            "$ref": "#/components/schemas/CostType"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 200,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/BudgetAmount",
+            "description": "In the organization's base currency"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "cost_type",
+          "amount"
+        ],
+        "title": "ProjectBudgetLineInput"
+      },
+      "ProjectBudgetLineRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "cost_type": {
+            "$ref": "#/components/schemas/CostType"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "cost_type",
+          "description",
+          "amount"
+        ],
+        "title": "ProjectBudgetLineRead"
+      },
+      "ProjectBudgetRead": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Project Id"
+          },
+          "revision_no": {
+            "type": "integer",
+            "title": "Revision No"
+          },
+          "status": {
+            "$ref": "#/components/schemas/ProjectBudgetStatus"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "by_type": {
+            "items": {
+              "$ref": "#/components/schemas/CostTypeTotal"
+            },
+            "type": "array",
+            "title": "By Type"
+          },
+          "submitted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Submitted At"
+          },
+          "approved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Approved At"
+          },
+          "version": {
+            "type": "integer",
+            "title": "Version"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "project_id",
+          "revision_no",
+          "status",
+          "reason",
+          "total",
+          "by_type",
+          "submitted_at",
+          "approved_at",
+          "version",
+          "created_at"
+        ],
+        "title": "ProjectBudgetRead"
+      },
+      "ProjectBudgetStanding": {
+        "properties": {
+          "approved": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectBudgetRead"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "in_preparation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ProjectBudgetRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A draft, in review, or returned revision"
+          },
+          "committed": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Ordered and still to come"
+          },
+          "received": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Came, and not posted to the ledger yet"
+          },
+          "actual": {
+            "$ref": "#/components/schemas/Money",
+            "description": "Posted to the ledger as the project's costs"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Money"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Below zero once it is overspent"
+          },
+          "missing_rates": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing Rates",
+            "description": "Currencies of its orders without an exchange rate today"
+          },
+          "can_manage": {
+            "type": "boolean",
+            "title": "Can Manage"
+          }
+        },
+        "type": "object",
+        "required": [
+          "approved",
+          "in_preparation",
+          "committed",
+          "received",
+          "actual",
+          "remaining",
+          "missing_rates",
+          "can_manage"
+        ],
+        "title": "ProjectBudgetStanding",
+        "description": "The budget against what was spent, in the organization's base currency. Nothing is counted\ntwice: an order's price is committed until it comes, then received, and actual once the ledger\nhas it. `committed`, `received`, and `remaining` are null while an exchange rate is missing."
+      },
+      "ProjectBudgetStatus": {
+        "type": "string",
+        "enum": [
+          "draft",
+          "in_review",
+          "returned",
+          "rejected",
+          "approved",
+          "superseded"
+        ],
+        "title": "ProjectBudgetStatus",
+        "description": "Where a revision of a budget stands (BUSINESS_WORKFLOWS §9)."
+      },
+      "ProjectBudgetSubmit": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          },
+          "request_type_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Request Type Id",
+            "description": "One of the organization's for budgets, if it has several"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "ProjectBudgetSubmit"
+      },
+      "ProjectBudgetUpdate": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "lines": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetLines"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "ProjectBudgetUpdate",
+        "description": "While it is a draft, or returned. `lines` replaces all of them."
+      },
+      "ProjectBudgetWithdraw": {
+        "properties": {
+          "version": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Version",
+            "description": "The version the client last read (D-030)"
+          },
+          "comment": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BudgetReason"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "version"
+        ],
+        "title": "ProjectBudgetWithdraw"
+      },
       "ProjectCancel": {
         "properties": {
           "version": {
@@ -151793,6 +153350,10 @@
             "type": "boolean",
             "title": "Can Plan"
           },
+          "can_see_budget": {
+            "type": "boolean",
+            "title": "Can See Budget"
+          },
           "can_see_costs": {
             "type": "boolean",
             "title": "Can See Costs"
@@ -151830,6 +153391,7 @@
           "can_delete",
           "can_manage_members",
           "can_plan",
+          "can_see_budget",
           "can_see_costs"
         ],
         "title": "ProjectRead"

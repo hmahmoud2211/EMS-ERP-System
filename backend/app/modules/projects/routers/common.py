@@ -7,7 +7,7 @@ from fastapi import Depends, Request
 
 from app.core.database import DbSession
 from app.core.exceptions import error_responses
-from app.core.permissions import AccessContext, require_permission
+from app.core.permissions import AccessContext, Member, require_membership, require_permission
 from app.modules.projects import permissions
 from app.modules.projects.services.access import ProjectDesk
 from app.shared.registries import get_registry
@@ -40,9 +40,21 @@ def _desk(permission: str) -> Callable[..., Awaitable[ProjectDesk]]:
     return open_desk
 
 
+async def _reader_desk(
+    session: DbSession,
+    member: Annotated[Member, Depends(require_membership(permissions.MODULE_ID))],
+    request: Request,
+) -> ProjectDesk:
+    return ProjectDesk(session, get_registry(request.app), member)
+
+
+# Approvers read a budget without a permission: its own rules decide (`services/budget_access`).
+ReadDesk = Annotated[ProjectDesk, Depends(_reader_desk)]
 ViewDesk = Annotated[ProjectDesk, Depends(_desk(permissions.VIEW))]
 CreateDesk = Annotated[ProjectDesk, Depends(_desk(permissions.CREATE))]
 UpdateDesk = Annotated[ProjectDesk, Depends(_desk(permissions.UPDATE))]
 DeleteDesk = Annotated[ProjectDesk, Depends(_desk(permissions.DELETE))]
 PlanDesk = Annotated[ProjectDesk, Depends(_desk(permissions.TASKS_MANAGE))]
+BudgetsViewDesk = Annotated[ProjectDesk, Depends(_desk(permissions.BUDGETS_VIEW))]
+BudgetsDesk = Annotated[ProjectDesk, Depends(_desk(permissions.BUDGETS_MANAGE))]
 MembersDesk = Annotated[ProjectDesk, Depends(_desk(permissions.MEMBERS_MANAGE))]

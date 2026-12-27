@@ -4,11 +4,13 @@ from app.modules.projects.events import EVENT_TYPES
 from app.modules.projects.permissions import MODULE_FLAG, MODULE_ID, PERMISSIONS
 from app.modules.projects.repositories.usage import USAGE_CHECKS
 from app.modules.projects.routers import ROUTERS
+from app.modules.projects.services.budget_approval import APPROVABLE_BUDGET
 from app.modules.projects.services.categories import set_up_categories
 from app.modules.projects.services.documents import link_targets
 from app.modules.projects.services.notices import NOTIFICATION_TYPES
 from app.modules.projects.services.numbers import DOCUMENT_TYPES
 from app.modules.projects.services.reach import projects_of
+from app.modules.projects.services.resolvers import PROJECT_MANAGER
 from app.modules.projects.services.search import SOURCES
 from app.shared.registries import ModuleRegistry
 
@@ -20,6 +22,8 @@ def register(registry: ModuleRegistry) -> None:
         registry.numbering.add(MODULE_ID, document_type)
     registry.events.add_types(MODULE_ID, *EVENT_TYPES)
     registry.add_notification_types(MODULE_ID, *NOTIFICATION_TYPES)
+    registry.approvals.add_types(MODULE_ID, APPROVABLE_BUDGET)
+    registry.approvals.add_resolvers(MODULE_ID, PROJECT_MANAGER)
     registry.search.add_sources(MODULE_ID, *SOURCES)
     registry.set_project_reach(projects_of)
     registry.add_organization_setup(set_up_categories)

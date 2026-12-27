@@ -22,7 +22,11 @@ MEMBERS_MANAGE: Final = "projects.members.manage"
 # The plan: the work breakdown structure, tasks, and milestones (D-136). Whoever a task is given to
 # moves it on without this.
 TASKS_MANAGE: Final = "projects.tasks.manage"
-# What its contract is worth and, from P5-03 on, what it costs.
+# Its budget, against what was committed and spent (D-137).
+BUDGETS_VIEW: Final = "projects.budgets.view"
+# Preparing one and sending it for approval. Approving is the workflow's: no permission grants it.
+BUDGETS_MANAGE: Final = "projects.budgets.manage"
+# What its contract is worth.
 COSTS_VIEW: Final = "projects.costs.view"
 # The organization's list of project types.
 CATEGORIES_MANAGE: Final = "projects.categories.manage"
@@ -34,6 +38,8 @@ PERMISSIONS: Final = (
     PermissionDefinition(DELETE),
     PermissionDefinition(MEMBERS_MANAGE),
     PermissionDefinition(TASKS_MANAGE),
+    PermissionDefinition(BUDGETS_VIEW, sensitive=True),
+    PermissionDefinition(BUDGETS_MANAGE),
     PermissionDefinition(COSTS_VIEW, sensitive=True),
     PermissionDefinition(CATEGORIES_MANAGE),
 )

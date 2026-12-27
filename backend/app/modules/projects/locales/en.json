@@ -11,6 +11,10 @@
       "tasks": {
         "manage": "Plan projects: their structure, tasks, and milestones"
       },
+      "budgets": {
+        "view": "View projects' budgets, and what was committed and spent of them",
+        "manage": "Prepare projects' budgets and send them for approval"
+      },
       "costs": {
         "view": "See what projects are worth and what they cost"
       },
@@ -23,7 +27,7 @@
     "projects": {
       "contract_has_project": "This contract already has a project.",
       "project_over": "This project was closed or cancelled, so it no longer changes.",
-      "project_kept": "This project is kept: it has started, or it has documents.",
+      "project_kept": "This project is kept: it has started, it has documents, or its budget was sent for approval.",
       "already_member": "This person already works on the project.",
       "team_full": "This project has as many members as it can have.",
       "member_has_tasks": "This person still has unfinished tasks in the project. Give them to somebody else first.",
@@ -35,7 +39,10 @@
       "task_loop": "These tasks would wait for each other.",
       "subtasks_open": "Some subtasks aren't finished yet.",
       "task_kept": "This task is kept: it was started, or other tasks belong to it or depend on it.",
-      "milestone_reached": "This milestone was reached, so it no longer changes."
+      "milestone_reached": "This milestone was reached, so it no longer changes.",
+      "budget_in_preparation": "Another revision of this budget is being prepared or reviewed.",
+      "budget_locked": "This budget was sent for approval or decided, so it no longer changes.",
+      "budget_approval_unavailable": "There is no way to approve project budgets yet. Ask an administrator to set one up."
     }
   },
   "notifications": {

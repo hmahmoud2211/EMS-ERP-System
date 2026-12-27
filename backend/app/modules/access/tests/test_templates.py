@@ -106,13 +106,14 @@ DEALS_ALL: Final = (
 )
 # Projects, as in PERMISSIONS §6.3 (D-135). At the `project` scope: those somebody works on.
 PROJECTS_VIEW: Final = "projects.view"
-PROJECTS_COSTS: Final = (PROJECTS_VIEW, "projects.costs.view")
+PROJECTS_COSTS: Final = (PROJECTS_VIEW, "projects.costs.view", "projects.budgets.view")
 PROJECTS_RUN: Final = (
     *PROJECTS_COSTS,
     "projects.create",
     "projects.update",
     "projects.members.manage",
     "projects.tasks.manage",
+    "projects.budgets.manage",
 )
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"

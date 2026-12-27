@@ -8,13 +8,15 @@ others. Everything is synthetic.
 import uuid
 from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
+from decimal import Decimal
 from typing import Any, Final
 
 import httpx
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.approvals.tests.support import Person
+from app.modules.approvals.tests.requests import request_type
+from app.modules.approvals.tests.support import Person, published_workflow, user_step
 from app.modules.contracts.tests.support import MODULES as CONTRACT_MODULES
 from app.modules.contracts.tests.support import Contracting
 from app.modules.crm.tests.support import SalesOffice
@@ -22,7 +24,10 @@ from app.modules.finance.interface import SourceRef, keep_analytic_account
 from app.modules.projects.enums import ProjectStatus
 from app.modules.projects.models import (
     PROJECT,
+    PROJECT_BUDGET,
     Project,
+    ProjectBudget,
+    ProjectBudgetLine,
     ProjectCategory,
     ProjectMember,
     ProjectMilestone,
@@ -42,6 +47,7 @@ MODULES: Final = (*CONTRACT_MODULES, "projects")
 ALL_PERMISSIONS: Final = tuple(definition.code for definition in PERMISSIONS)
 PROJECTS: Final = "/api/v1/projects"
 TASKS: Final = "/api/v1/project-tasks"
+BUDGETS: Final = "/api/v1/project-budgets"
 CATEGORIES: Final = "/api/v1/project-categories"
 
 _STARTED: Final = frozenset({"active", "on_hold", "completed", "closed"})
@@ -223,6 +229,53 @@ class Delivery:
         return await self.office.add(
             ProjectMilestone(**self.office.ids(), project_id=project_id, **(defaults | values))
         )
+
+    async def budget(
+        self,
+        project_id: uuid.UUID,
+        status: str = "draft",
+        amounts: tuple[tuple[str, str], ...] = (("material", "600.00"), ("labor", "400.00")),
+        **values: Any,
+    ) -> uuid.UUID:
+        """A revision, with a line for each cost type and amount."""
+        now = datetime.now(UTC)
+        ids = self.office.ids()
+        defaults: dict[str, Any] = {
+            "revision_no": 1,
+            "currency_code": "EGP",
+            "total": sum(Decimal(amount) for _, amount in amounts),
+            "submitted_at": None if status == "draft" else now,
+            "approved_at": now if status in {"approved", "superseded"} else None,
+        }
+        await self.office.add(
+            ProjectBudget(**ids, project_id=project_id, status=status, **(defaults | values))
+        )
+        for position, (cost_type, amount) in enumerate(amounts, start=1):
+            await self.office.add(
+                ProjectBudgetLine(
+                    **self.office.ids(),
+                    budget_id=ids["id"],
+                    position=position,
+                    cost_type=cost_type,
+                    amount=Decimal(amount),
+                )
+            )
+        return ids["id"]
+
+    async def budgets_approved_by(self, *steps: Person | dict[str, Any]) -> None:
+        """The organization's request type for project budgets: a step for each approver, or as
+        written."""
+        written = [
+            user_step(order, each) if isinstance(each, Person) else each
+            for order, each in enumerate(steps, start=1)
+        ]
+        workflow_id = await published_workflow(
+            self.session, self.organization_id, written, entity_type=PROJECT_BUDGET
+        )
+        await request_type(
+            self.session, self.organization_id, workflow_id, None, entity_type=PROJECT_BUDGET
+        )
+        await self.session.commit()
 
     async def reload(self, project_id: uuid.UUID) -> Project:
         statement = (

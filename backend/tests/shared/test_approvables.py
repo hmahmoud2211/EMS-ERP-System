@@ -99,6 +99,7 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
         "department_head",
         "direct_manager",
         "manager_level",
+        "projects.project_manager",
         "role_in_scope",
         "specific_user",
     }
@@ -106,7 +107,7 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
     assert jobs == {"approvals.escalate_overdue"}
     assert registry.scheduled_jobs["approvals.escalate_overdue"].every == timedelta(minutes=15)
     # Its own generic requests (D-090), documents (D-092), attendance's requests (D-104), leave
-    # (D-107), timesheets (D-109), and quotations (D-126).
+    # (D-107), timesheets (D-109), quotations (D-126), and project budgets (D-137).
     assert set(registry.approvals.types) == {
         "approvals.generic_request",
         "attendance.correction",
@@ -117,6 +118,7 @@ def test_the_installed_engine_registers_its_resolvers_and_job() -> None:
         "procurement.purchase_request",
         "documents.document",
         "leave.request",
+        "projects.budget",
         "sales.quotation",
         "timesheets.timesheet",
     }

@@ -133,6 +133,7 @@ class ProjectRead(ProjectListItem):
     can_delete: bool
     can_manage_members: bool
     can_plan: bool
+    can_see_budget: bool
     can_see_costs: bool
 
 

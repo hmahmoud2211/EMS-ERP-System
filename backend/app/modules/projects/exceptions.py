@@ -10,7 +10,7 @@ class ProjectError(StrEnum):
     CONTRACT_HAS_PROJECT = "projects.contract_has_project"
     # Closed or cancelled.
     PROJECT_OVER = "projects.project_over"
-    # Only one in planning, and without documents, is deleted.
+    # Only one in planning, without documents or a budget that was sent, is deleted.
     PROJECT_KEPT = "projects.project_kept"
     ALREADY_MEMBER = "projects.already_member"
     TEAM_FULL = "projects.team_full"
@@ -31,6 +31,12 @@ class ProjectError(StrEnum):
     # It was started, or others belong to it or depend on it.
     TASK_KEPT = "projects.task_kept"
     MILESTONE_REACHED = "projects.milestone_reached"
+    # Another revision is being prepared or reviewed.
+    BUDGET_IN_PREPARATION = "projects.budget_in_preparation"
+    # In review, or decided.
+    BUDGET_LOCKED = "projects.budget_locked"
+    # The organization has no request type for budgets.
+    BUDGET_APPROVAL_UNAVAILABLE = "projects.budget_approval_unavailable"
 
 
 def project_error(code: ProjectError) -> AppError:

@@ -5,7 +5,6 @@ from collections.abc import Collection
 
 from app.modules.contracts.interface import contracts_of
 from app.modules.crm.interface import parties
-from app.modules.documents.interface import has_documents
 from app.modules.organizations.interface import (
     Branch,
     BranchSummary,
@@ -15,7 +14,7 @@ from app.modules.organizations.interface import (
 )
 from app.modules.projects import permissions
 from app.modules.projects.enums import OVER, UNFINISHED, ProjectPriority, ProjectStatus
-from app.modules.projects.models import PROJECT, Project, ProjectCategory
+from app.modules.projects.models import Project, ProjectCategory
 from app.modules.projects.schemas.categories import ProjectCategorySummary
 from app.modules.projects.schemas.projects import (
     COST_FIELDS,
@@ -26,6 +25,7 @@ from app.modules.projects.schemas.projects import (
 from app.modules.projects.services.access import ProjectDesk
 from app.modules.projects.services.checks import today
 from app.modules.projects.services.members import member_count
+from app.modules.projects.services.projects import deletable
 from app.modules.users.interface import user_summaries
 from app.shared.repositories.records import RecordRepository
 from app.shared.schemas.money import Money
@@ -101,16 +101,15 @@ class ProjectViews:
             can_delete=await self._deletable(project),
             can_manage_members=is_open and await desk.may(permissions.MEMBERS_MANAGE, project.id),
             can_plan=is_open and await desk.may(permissions.TASKS_MANAGE, project.id),
+            can_see_budget=await desk.may(permissions.BUDGETS_VIEW, project.id),
             can_see_costs=costs,
         )
         return read if costs else without(read, COST_FIELDS)
 
     async def _deletable(self, project: Project) -> bool:
-        if project.status != ProjectStatus.PLANNING:
-            return False
         if not await self.desk.may(permissions.DELETE, project.id):
             return False
-        return not await has_documents(self.session, self.desk.organization_id, PROJECT, project.id)
+        return await deletable(self.session, project)
 
 
 def _overdue(project: Project) -> bool:

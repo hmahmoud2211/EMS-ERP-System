@@ -2,6 +2,7 @@
 
 from app.modules.projects.routers import (
     actions,
+    budgets,
     categories,
     members,
     milestones,
@@ -20,4 +21,5 @@ ROUTERS = (
     tasks.router,
     task_actions.router,
     milestones.router,
+    budgets.router,
 )

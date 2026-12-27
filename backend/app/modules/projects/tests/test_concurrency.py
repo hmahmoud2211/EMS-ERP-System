@@ -8,6 +8,7 @@ import asyncio
 import uuid
 from collections.abc import AsyncIterator, Awaitable, Callable
 from dataclasses import dataclass
+from decimal import Decimal
 from typing import Any
 
 import pytest
@@ -22,11 +23,15 @@ from app.modules.access.tests.factories import AccessFactories
 from app.modules.approvals.tests.support import Staff
 from app.modules.contracts.tests.support import Contracting
 from app.modules.crm.tests.support import SalesOffice
+from app.modules.projects.enums import CostType
 from app.modules.projects.models import Project, ProjectTask
 from app.modules.projects.permissions import CREATE
+from app.modules.projects.schemas.budgets import ProjectBudgetCreate, ProjectBudgetLineInput
 from app.modules.projects.schemas.projects import ProjectCreate
 from app.modules.projects.schemas.tasks import ProjectTaskCreate, ProjectTaskUpdate
 from app.modules.projects.services.access import ProjectDesk
+from app.modules.projects.services.budget_access import BudgetDesk
+from app.modules.projects.services.budgets import BudgetService
 from app.modules.projects.services.projects import ProjectService
 from app.modules.projects.services.task_access import TaskDesk
 from app.modules.projects.services.tasks import TaskService
@@ -53,6 +58,13 @@ class Race:
         async with self.sessions() as session:
             service = ProjectService(ProjectDesk(session, self.registry, self.caller))
             return await _outcome(service.create(ProjectCreate.model_validate(self.body)))
+
+    async def budget(self) -> str:
+        async with self.sessions() as session:
+            desk = BudgetDesk(ProjectDesk(session, self.registry, self.caller))
+            line = ProjectBudgetLineInput(cost_type=CostType.MATERIAL, amount=Decimal(100))
+            payload = ProjectBudgetCreate(lines=[line])
+            return await _outcome(BudgetService(desk).create(self.project_id, payload))
 
     async def plan(self, change: Callable[[TaskService], Awaitable[object]]) -> str:
         async with self.sessions() as session:
@@ -123,3 +135,8 @@ async def test_tasks_added_at_once_have_numbers_of_their_own(race: Race) -> None
     async with race.sessions() as session:
         numbers = select(ProjectTask.task_no).where(ProjectTask.project_id == race.project_id)
         assert sorted((await session.scalars(numbers)).all()) == [1, 2, 3, 4, 5, 6]
+
+
+async def test_one_budget_is_prepared_at_a_time(race: Race) -> None:
+    outcomes = sorted(await asyncio.gather(race.budget(), race.budget()))
+    assert outcomes == ["done", "projects.budget_in_preparation"]

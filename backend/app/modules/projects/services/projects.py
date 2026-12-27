@@ -4,15 +4,17 @@ until it is over, and deleting one still in planning."""
 import uuid
 from typing import Any, Final
 
+from sqlalchemy.ext.asyncio import AsyncSession
+
 from app.core.exceptions import FieldErrorCode
 from app.modules.contracts.interface import signed
 from app.modules.documents.interface import has_documents
 from app.modules.organizations.interface import Branch, Department, find_all
 from app.modules.projects import permissions
-from app.modules.projects.enums import UNFINISHED, ProjectStatus
+from app.modules.projects.enums import UNFINISHED, ProjectBudgetStatus, ProjectStatus
 from app.modules.projects.events import PROJECT_CREATED, ProjectCreated
 from app.modules.projects.exceptions import ProjectError, project_error
-from app.modules.projects.models import PROJECT, Project, ProjectCategory
+from app.modules.projects.models import PROJECT, Project, ProjectBudget, ProjectCategory
 from app.modules.projects.schemas.projects import ProjectCreate, ProjectUpdate
 from app.modules.projects.services.access import ProjectDesk, check_not_over
 from app.modules.projects.services.checks import check_plan, invalid
@@ -109,12 +111,10 @@ class ProjectService:
         return await self.committed(project)
 
     async def delete(self, project_id: uuid.UUID) -> None:
-        """One still in planning that keeps no documents, with its members. Its contract may
-        start another."""
+        """One still in planning that keeps no documents and never sent a budget for approval, with
+        its members and its plan. Its contract may start another."""
         project = await self.desk.to_change(project_id, permissions.DELETE)
-        if project.status != ProjectStatus.PLANNING or await has_documents(
-            self.session, self.organization_id, PROJECT, project.id
-        ):
+        if not await deletable(self.session, project):
             raise project_error(ProjectError.PROJECT_KEPT)
         await retire_account(self.session, project)
         await self.session.delete(project)
@@ -150,6 +150,16 @@ class ProjectService:
         if limited_to is not None and branch_id != limited_to:
             raise invalid("branch_id")
         return place | {"branch_id": branch_id}
+
+
+async def deletable(session: AsyncSession, project: Project) -> bool:
+    if project.status != ProjectStatus.PLANNING:
+        return False
+    if await RecordRepository(session, ProjectBudget, project.organization_id).any(
+        ProjectBudget.project_id == project.id, ProjectBudget.status != ProjectBudgetStatus.DRAFT
+    ):
+        return False
+    return not await has_documents(session, project.organization_id, PROJECT, project.id)
 
 
 def _below_whole(project: Project, changes: dict[str, Any]) -> bool:
