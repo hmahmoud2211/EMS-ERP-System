@@ -102,6 +102,11 @@ const LINKS: readonly { pattern: RegExp; route: (id: string) => Href }[] = [
     pattern: new RegExp(`^/projects/${ID}$`),
     route: (projectId) => ({ pathname: ROUTES.project, params: { projectId } }),
   },
+  // A task that was given to somebody.
+  {
+    pattern: new RegExp(`^/projects/tasks/${ID}$`),
+    route: (taskId) => ({ pathname: ROUTES.projectTask, params: { taskId } }),
+  },
   // A product that a search found.
   {
     pattern: new RegExp(`^/inventory/products/${ID}$`),

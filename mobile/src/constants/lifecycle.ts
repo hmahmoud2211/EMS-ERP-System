@@ -32,6 +32,8 @@ export const LIFECYCLE = {
   locked: { tone: 'neutral', icon: 'lock-outline' },
   closed: { tone: 'neutral', icon: 'archive-outline' },
   in_progress: { tone: 'info', icon: 'update' },
+  todo: { tone: 'neutral', icon: 'checkbox-blank-outline' },
+  blocked: { tone: 'danger', icon: 'alert-circle-outline' },
   done: { tone: 'success', icon: 'check-circle-outline' },
   declined: { tone: 'danger', icon: 'close-circle-outline' },
   withdrawn: { tone: 'neutral', icon: 'undo-variant' },

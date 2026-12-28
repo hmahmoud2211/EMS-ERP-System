@@ -55,6 +55,7 @@ export const APP_ICONS = [
   'cellphone',
   'chart-bar',
   'chart-box-outline',
+  'chart-gantt',
   'chart-tree',
   'check',
   'check-all',

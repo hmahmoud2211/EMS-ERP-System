@@ -631,6 +631,8 @@
     "locked": "Locked",
     "closed": "Closed",
     "in_progress": "In progress",
+    "todo": "To do",
+    "blocked": "Blocked",
     "done": "Done",
     "declined": "Declined",
     "withdrawn": "Withdrawn",

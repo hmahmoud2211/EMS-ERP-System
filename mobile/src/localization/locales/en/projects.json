@@ -107,5 +107,118 @@
     "edit": "Edit the type of project",
     "search": "Search by name or code",
     "empty": "No types of projects"
+  },
+  "plans": {
+    "title": "Plan",
+    "open": "Tasks, timeline, and milestones",
+    "tabs": {
+      "list": "Tasks",
+      "board": "Board",
+      "timeline": "Timeline",
+      "milestones": "Milestones"
+    }
+  },
+  "tasks": {
+    "one": "Task",
+    "mine": "My tasks",
+    "new": "New task",
+    "newSubtask": "New subtask",
+    "edit": "Change the task",
+    "number": "Task {{no}}",
+    "search": "Search by title",
+    "empty": "No tasks yet",
+    "none": "None",
+    "noneOfMine": "No tasks were given to you",
+    "nobody": "Nobody yet",
+    "open": "Left to do",
+    "hours": "{{hours}} h",
+    "noPart": "None",
+    "when": "When",
+    "move": "Move the task",
+    "moveCard": "Move {{title}}",
+    "showAll": "Show all {{count}}",
+    "subtasks": "Subtasks",
+    "subtaskOf": "Subtask of",
+    "dependsOn": "Waits for",
+    "neededBy": "Waiting for it",
+    "deleteMessage": "Nobody has started it, and no other task waits for it.",
+    "actions": {
+      "edit": "Change the task",
+      "start": "Start",
+      "complete": "Record as done",
+      "block": "Something is in its way",
+      "unblock": "It can go on",
+      "reopen": "Reopen",
+      "cancel": "Cancel the task"
+    },
+    "steps": {
+      "start": "Work on it begins. The project must be active, and what the task waits for finished.",
+      "complete": "The work is done. Its subtasks must be finished first.",
+      "block": "Work on it stops until this is out of the way.",
+      "cancel": "It won't be done, and counts for nothing in the project's progress."
+    },
+    "done": {
+      "created": "Task added",
+      "started": "Started",
+      "completed": "Recorded as done",
+      "blocked": "Recorded as blocked",
+      "unblocked": "It goes on",
+      "reopened": "Reopened",
+      "cancelled": "Task cancelled"
+    },
+    "fields": {
+      "title": "What is to be done",
+      "assignees": "Given to",
+      "assigneesHelper": "Members of the project. They are told, and can move the task on.",
+      "part": "Part of the work",
+      "plannedHours": "Planned hours",
+      "dependsOnHelper": "Tasks that must be finished before this one starts.",
+      "inTheWay": "What is in its way"
+    }
+  },
+  "timeline": {
+    "about": "The full width is {{days}}. The line is today.",
+    "days": "{{from}} to {{to}}",
+    "noDays": "No days planned",
+    "empty": "Nothing is planned yet",
+    "milestone": "Milestone: {{name}}",
+    "up": "Back to the level above"
+  },
+  "milestones": {
+    "title": "Milestones",
+    "empty": "No milestones yet",
+    "new": "New milestone",
+    "edit": "The milestone",
+    "dueOn": "Due on",
+    "payment": "Payment of the contract",
+    "noPayment": "None",
+    "payments": "Payments of the contract",
+    "reachedOn": "Reached on {{day}}",
+    "waitsFor": "Waits for: {{name}}",
+    "deleteMessage": "The contract's payments stay as they are.",
+    "reach": "Record as reached",
+    "reachTitle": "Reached today?",
+    "reachMessage": "It changes no more after this, unless it is reopened. No invoice is made by it.",
+    "reachDone": "Recorded as reached",
+    "reopen": "Reopen",
+    "reopenTitle": "Wasn't it reached?",
+    "reopenMessage": "It waits to be reached again.",
+    "reopenDone": "Reopened"
+  },
+  "structure": {
+    "title": "Parts of the work",
+    "new": "New part",
+    "edit": "The part",
+    "search": "Search by name or code",
+    "empty": "The work has no parts yet",
+    "under": "Under",
+    "top": "At the top",
+    "position": "Place among those beside it",
+    "positionHelper": "Empty: the last.",
+    "deleteMessage": "Only a part without tasks or parts of its own can be deleted."
+  },
+  "validation": {
+    "atMost": "Choose {{max}} at most",
+    "hours": "Enter hours above zero, with up to 2 decimal places"
   }
 }

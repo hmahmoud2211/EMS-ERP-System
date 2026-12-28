@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 
-import { FilterBar, LifecycleBadge, ListItem, ListScreen } from '@/components';
+import { FilterBar, LifecycleBadge, ListGroup, ListItem, ListScreen } from '@/components';
 
 import { useProjectsScreen } from '../hooks/useProjectsScreen';
 
@@ -18,7 +18,14 @@ export function ProjectsScreen() {
       sort={screen.sort}
       filtered={screen.filtered}
       onClearFilters={screen.clear}
-      header={<FilterBar {...screen.filter} />}
+      header={
+        <>
+          <ListGroup>
+            <ListItem {...screen.ownTasks} icon="clipboard-check-outline" />
+          </ListGroup>
+          <FilterBar {...screen.filter} />
+        </>
+      }
       keyExtractor={(project) => project.id}
       renderItem={(project) => {
         const { status, ...row } = screen.row(project);

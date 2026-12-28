@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { AccessDeniedScreen, ActionList, QueryState, ScreenContainer } from '@/components';
 import { RecordDocuments } from '@/features/documents';
 
+import { PlanLinks } from '../components/PlanLinks';
 import { ProjectCard } from '../components/ProjectCard';
 import { ProjectDetails } from '../components/ProjectDetails';
 import { ProjectMembers } from '../components/ProjectMembers';
@@ -28,6 +29,7 @@ export function ProjectScreen() {
       <ProjectCard project={project} />
       <ActionList title={t('actions.title')} items={actions} />
       <ProjectDetails project={project} />
+      <PlanLinks projectId={project.id} />
       <ProjectMembers {...members} />
       <RecordDocuments record={{ type: PROJECT, id: project.id, canChange: project.can_update }} />
     </ScreenContainer>

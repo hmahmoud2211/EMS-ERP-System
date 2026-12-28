@@ -4,7 +4,7 @@ import { z } from 'zod';
 import { requiredChoice, requireOrder } from '@/validation/choices';
 import { codeField, optionalText, requiredText, requireOneName } from '@/validation/fields';
 
-import { PRIORITIES, type ProjectStep, STEP_LOOKS } from '../constants/projectLooks';
+import { PRIORITIES, type StepLook } from '../constants/projectLooks';
 
 // The API's limits (`app.modules.projects.schemas`), so most mistakes show before sending.
 const NAME_MAX = 200;
@@ -57,8 +57,7 @@ export function createStartSchema(t: TFunction) {
 export type StartValues = z.infer<ReturnType<typeof createStartSchema>>;
 
 /** The day a step happened on, and why, for the steps that ask for them. */
-export function createStepSchema(t: TFunction, step: ProjectStep) {
-  const look = STEP_LOOKS[step];
+export function createStepSchema(t: TFunction, look: Pick<StepLook, 'day' | 'reason'>) {
   return z.object({
     on: look.day ? requiredChoice(t) : day,
     reason: look.reason ? requiredText(t, REASON_MAX) : optionalText(t, REASON_MAX),

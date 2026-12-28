@@ -69,6 +69,10 @@ export function useProjectsScreen() {
       status: project.status,
       onPress: () => router.push({ pathname: ROUTES.project, params: { projectId: project.id } }),
     }),
+    ownTasks: {
+      title: t('projects.tasks.mine'),
+      onPress: () => router.push(ROUTES.ownProjectTasks),
+    },
     create: can(CREATE)
       ? { label: t('projects.new'), onPress: () => router.push(ROUTES.newProject) }
       : null,

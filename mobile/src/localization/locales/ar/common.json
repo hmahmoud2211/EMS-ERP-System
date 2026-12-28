@@ -631,6 +631,8 @@
     "locked": "مقفل",
     "closed": "مغلقة نهائيًا",
     "in_progress": "قيد التنفيذ",
+    "todo": "لم تبدأ",
+    "blocked": "معاقة",
     "done": "تم",
     "declined": "رُفض التنفيذ",
     "withdrawn": "مسحوب",

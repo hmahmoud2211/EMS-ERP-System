@@ -56,6 +56,13 @@ describe('links from the API', () => {
     });
   });
 
+  it('opens a task that was given to somebody', () => {
+    expect(appLinkRoute(`/projects/tasks/${ID}`)).toEqual({
+      pathname: '/projects/tasks/[taskId]',
+      params: { taskId: ID },
+    });
+  });
+
   it("opens one's own timesheet, from what became of it", () => {
     expect(appLinkRoute(`/timesheets/${ID}`)).toEqual({
       pathname: '/timesheets/[timesheetId]',

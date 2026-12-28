@@ -332,6 +332,19 @@ export const ROUTES = {
   projectStep: '/projects/[projectId]/step',
   newProjectMember: '/projects/[projectId]/members/new',
   projectMember: '/projects/[projectId]/members/[memberId]',
+  // Its plan: a task is read on its own, as a notification opens it. A new one may be a subtask
+  // (`parentId`), and `step` says whether one is started, blocked, done, or cancelled.
+  projectPlan: '/projects/[projectId]/plan',
+  newProjectTask: '/projects/[projectId]/tasks/new',
+  newProjectMilestone: '/projects/[projectId]/milestones/new',
+  projectMilestone: '/projects/[projectId]/milestones/[milestoneId]',
+  projectStructure: '/projects/[projectId]/structure',
+  newProjectPart: '/projects/[projectId]/structure/new',
+  projectPart: '/projects/[projectId]/structure/[partId]',
+  ownProjectTasks: '/projects/tasks',
+  projectTask: '/projects/tasks/[taskId]',
+  editProjectTask: '/projects/tasks/[taskId]/edit',
+  projectTaskStep: '/projects/tasks/[taskId]/step',
   // Announcements: from More, from Home, and from notifications.
   announcements: '/communication',
   newAnnouncement: '/communication/new',
