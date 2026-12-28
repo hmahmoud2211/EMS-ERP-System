@@ -2002,14 +2002,14 @@ The file is in `stored_files`, the revision's own (entity type `sales.quotation_
 
 ```mermaid
 erDiagram
-  contracts ||--o{ projects : delivers
+  contracts |o--o| projects : "delivered by"
   projects }o--|| project_categories : "typed"
   projects ||--o{ project_members : staffed_by
   projects ||--o{ wbs_elements : structured_by
   wbs_elements ||--o{ project_tasks : contains
   project_tasks ||--o{ task_dependencies : "depends on"
   projects ||--o{ project_milestones : has
-  projects ||--|| project_budgets : "approved budget"
+  projects ||--o{ project_budgets : "budgeted by"
   project_budgets ||--|{ project_budget_lines : "by cost type"
   projects ||--o{ site_reports : reports
   projects ||--o{ project_risks : tracks
@@ -2029,6 +2029,41 @@ erDiagram
 | `project_budget_lines` | Cost types: material, labor, transport, subcontractor, miscellaneous. Shows **budget vs committed vs actual** with no double counting (ACCOUNTING_RULES §6). |
 | `project_tasks` | WBS link, assignees, planned and actual hours, priority, status, dates. Dependencies are acyclic, checked in the service. |
 | Engineering documents | Submittals, shop and as-built drawings, RFIs, inspections, FAT/SAT, commissioning, punch lists, and handover all link to `documents`, carry their own approval or status lifecycle, and are versioned through `document_versions` |
+
+### Projects as built (P5-01, D-135, migration `6c7c59af59f8`)
+
+All three have the usual tenant, authorship, timestamp, and version columns. The plan and the budget follow below; the rest of the diagram is proposed.
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `project_categories` | `code`, `name_en`, `name_ar`, `status` | Unique code; one name at least |
+| `projects` | `number` (`PRJ-2026-00001`), `name`, `description`, `contract_id` and `customer_id` (both optional; a contract needs its customer, D-138), `category_id`, `manager_user_id`, `department_id`, `branch_id`, `location`, `priority`, `starts_on`, `due_on`, `status`, `started_on`, `completed_on`, `closed_on`, `cancelled_on`, `status_reason`, `analytic_account_id`, `search_text` | Unique number, and **unique contract**; every reference in the same organization; each status has its days, and on hold and cancelled their reason; the plan starts before it is due |
+| `project_members` | `project_id` (deleted with it), `employee_id`, `role` | An employee once for each project |
+
+The contract's value isn't a column: it is read from the contract, which amendments change.
+
+### The plan as built (P5-02, D-136, migration `fef38186b837`)
+
+All five go with their project when it is deleted, and have the usual tenant, authorship, and timestamp columns. `wbs_elements`, `project_tasks`, and `project_milestones` have a version too.
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `wbs_elements` | `project_id`, `parent_id`, `position`, `name` | The code isn't a column: it follows from the place |
+| `project_tasks` | `project_id`, `task_no`, `element_id`, `parent_id`, `title`, `description`, `priority`, `starts_on`, `due_on`, `planned_hours`, `status`, `started_on`, `completed_on`, `status_reason` | Number unique in the project; a subtask has no element; the plan's days in order; each status has its day, and blocked and cancelled their reason |
+| `task_assignees` | `task_id`, `employee_id` | An employee once for each task |
+| `task_dependencies` | `task_id`, `depends_on_id` | Once for each pair, and never itself; loops are checked in the service, under the project's lock |
+| `project_milestones` | `project_id`, `name`, `due_on`, `reached_on`, `contract_milestone_id` | A payment of the contract has one milestone at most; if the payment is deleted, the milestone stays without it |
+
+### The budget as built (P5-03, D-137, migration `37a6806f7c42`)
+
+Both have the usual tenant, authorship, and timestamp columns, and go with their project or budget. `project_budgets` has a version too.
+
+| Table | Columns | Constraints |
+|---|---|---|
+| `project_budgets` | `project_id`, `revision_no`, `reason`, `currency_code`, `total numeric(19,4)`, `status`, `submitted_at`, `approved_at` | Revision unique in the project; **one approved and one open for each project** (partial unique indexes); the total above zero; approved and superseded ones have their time |
+| `project_budget_lines` | `budget_id`, `position`, `cost_type`, `description`, `amount numeric(19,4)` | Position unique in the budget; a known cost type; the amount above zero |
+
+What was committed, received, and posted isn't kept: it is read from purchase orders and the ledger.
 
 ## 19. Procurement (Phase 6)
 

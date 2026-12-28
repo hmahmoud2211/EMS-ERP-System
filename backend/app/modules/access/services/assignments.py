@@ -8,8 +8,8 @@ narrow `access.assignments.view` grant shows the assignments of the accounts in 
   `super_admin`, `it_admin`, and `auditor` templates and their copies, and any role that can
   change roles or assignments, so a copy can't dodge the rule.
 - A role that grants `all` scope reaches every organization, so granting it needs `all` as well.
-- The account's type must be the role's. A branch or department must belong to the active
-  organization; project scopes wait for the projects module.
+- The account's type must be the role's. A branch, department, or project must belong to the active
+  organization, and be in use: a project, neither closed nor cancelled (D-139).
 """
 
 import uuid
@@ -34,6 +34,7 @@ from app.shared.models.audit import SecurityEventType
 from app.shared.services.audit import record_security_event
 from app.shared.services.integrity import guarded_write
 from app.shared.services.membership import Memberships
+from app.shared.services.project_reach import ProjectStanding
 from app.shared.services.query import ListQuery, Page
 from app.shared.services.records import found, record_scope
 from app.shared.services.scope import DataScope, OrgScope
@@ -52,10 +53,15 @@ _PLACES: Final = {AssignmentScope.BRANCH: Branch, AssignmentScope.DEPARTMENT: De
 
 class AssignmentService:
     def __init__(
-        self, session: AsyncSession, access: AccessContext, memberships: Memberships
+        self,
+        session: AsyncSession,
+        access: AccessContext,
+        memberships: Memberships,
+        project_standing: ProjectStanding | None = None,
     ) -> None:
         self.session = session
         self.access = access
+        self.project_standing = project_standing
         self.scope = record_scope(access)
         visible = None
         if self.scope.narrow_reach is not None:
@@ -116,7 +122,7 @@ class AssignmentService:
 
     async def _place_problems(self, payload: AssignmentCreate) -> list[ErrorDetail]:
         if payload.scope_type is AssignmentScope.PROJECT:
-            raise access_error(AccessError.SCOPE_NOT_SUPPORTED)
+            return await self._project_problems(payload.scope_id)
         model = _PLACES.get(payload.scope_type)
         if model is None or payload.scope_id is None:
             return []
@@ -128,13 +134,25 @@ class AssignmentService:
             return [field_detail("scope_id", FieldErrorCode.INACTIVE_REFERENCE)]
         return []
 
+    async def _project_problems(self, project_id: uuid.UUID | None) -> list[ErrorDetail]:
+        if self.project_standing is None:
+            raise access_error(AccessError.SCOPE_NOT_SUPPORTED)
+        if project_id is None:
+            return []
+        organization_id = self.access.organization_id
+        goes_on = await self.project_standing(self.session, organization_id, project_id)
+        if goes_on is None:
+            return [field_detail("scope_id", FieldErrorCode.INVALID_REFERENCE)]
+        return [] if goes_on else [field_detail("scope_id", FieldErrorCode.INACTIVE_REFERENCE)]
+
     async def _committed(self, assignment_id: uuid.UUID) -> RoleAssignment:
         await self.session.commit()
         return await self.get(assignment_id)
 
 
 def _shape_problems(payload: AssignmentCreate) -> list[ErrorDetail]:
-    """`scope_id` is given for a branch or department, and only then; the dates are in order."""
+    """`scope_id` is given for a branch, department, or project, and only then; the dates are in
+    order."""
     details: list[ErrorDetail] = []
     whole = payload.scope_type is AssignmentScope.ORGANIZATION
     if whole and payload.scope_id is not None:

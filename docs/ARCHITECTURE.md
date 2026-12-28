@@ -192,6 +192,7 @@ Lower layers must never import higher ones. To make that possible, the kernel in
 | `session_revoker`     | the function that ends a user's sessions (registered by `auth`, D-063) | `users`: suspension and password change |
 | `permission_resolver` | the function that turns role assignments into a grant (registered by `access`) | `require_permission` |
 | `placement_provider` | the user's employee placement: branch, department path, team, reports (registered by `employees`, D-072) | the `access` resolver (data scopes), `users` narrow reads |
+| `project_reach` | the projects somebody manages or is a member of (registered by `projects`, D-135) | the `access` resolver (the `project` scope) |
 | `membership_queries` | who belongs to which organization: current employees and live role assignments (added by `employees` and `access`, D-072) | `users` (`MembershipsDependency`) |
 | `dashboard_widgets`   | widget types and their data providers                                                                             | `dashboard`        |
 | `search`              | its searchable record types (`SearchSource`): the app route, the statement its own list runs for the caller, and how a record shows (D-094) | `search`           |

@@ -11,7 +11,9 @@
   everyone who works in a department, or in the organization (D-111).
 - `login_account`: the account behind an employee code, and the employee's organization, so
   `auth` can sign people in with it where the organization allows it.
-- `employee_names`: several employees' names, whatever their status, for records that name them.
+- `employee_names`: several employees' names, whatever their status, for records that name them;
+  `employee_summaries`: the same with their codes (D-135).
+- `employees_with_account`: the employee record of an account, for another module's query (D-135).
 - `active_employee_ids`: which of some employees are active in the organization, for the
   employee fields of dynamic forms (D-090).
 - `employees_in` and `of_employees_in`: the employees a scope reaches, with where they work and
@@ -29,7 +31,7 @@ import uuid
 from collections.abc import Collection
 from dataclasses import dataclass
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.employees.enums import CURRENT_STATUSES, EmployeeStatus
@@ -67,8 +69,10 @@ __all__ = [
     "employed_page",
     "employee_account",
     "employee_names",
+    "employee_summaries",
     "employee_text",
     "employees_in",
+    "employees_with_account",
     "get_placement",
     "login_account",
     "manager_accounts",
@@ -211,6 +215,28 @@ async def employee_names(
     )
     rows = await session.execute(statement)
     return {row.id: EmployeeName(row.full_name_en, row.full_name_ar) for row in rows}
+
+
+async def employee_summaries(
+    session: AsyncSession, organization_id: uuid.UUID, employee_ids: Collection[uuid.UUID]
+) -> dict[uuid.UUID, EmployeeSummary]:
+    """How the organization's employees among `employee_ids` show, former ones included."""
+    if not employee_ids:
+        return {}
+    statement = select(Employee).where(
+        Employee.organization_id == organization_id, Employee.id.in_(employee_ids)
+    )
+    found = (await session.execute(statement)).scalars()
+    return {each.id: EmployeeSummary.model_validate(each) for each in found}
+
+
+def employees_with_account(organization_id: uuid.UUID, user_id: uuid.UUID) -> Select[uuid.UUID]:
+    """The ids of the current employee record of an account, for another module's query."""
+    return select(Employee.id).where(
+        Employee.organization_id == organization_id,
+        Employee.user_id == user_id,
+        Employee.status.in_(CURRENT_STATUSES),
+    )
 
 
 async def login_account(session: AsyncSession, employee_code: str) -> EmployeeLogin | None:

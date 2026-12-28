@@ -158,7 +158,7 @@ PEOPLE: Final = (
         team="SYN-SCADA",
         manager="SYN-E002",
         lead=True,
-        roles=(Role("warehouse_keeper"),),
+        roles=(Role("warehouse_keeper"), Role("project_manager")),
     ),
     Person(
         "SYN-E004",

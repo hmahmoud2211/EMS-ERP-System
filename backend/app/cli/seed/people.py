@@ -84,21 +84,38 @@ async def _employee(seeding: Seeding, person: Person, user_id: uuid.UUID) -> Non
 
 
 async def _assign(seeding: Seeding, user_id: uuid.UUID, role: Role) -> None:
-    role_id = await template_role_id(seeding.session, role.template)
+    if role.department is None:
+        await assign_role(seeding, user_id, role.template)
+    else:
+        over = (AssignmentScope.DEPARTMENT, seeding.ids[role.department])
+        await assign_role(seeding, user_id, role.template, *over)
+
+
+async def assign_role(
+    seeding: Seeding,
+    user_id: uuid.UUID,
+    template: str,
+    scope_type: AssignmentScope = AssignmentScope.ORGANIZATION,
+    scope_id: uuid.UUID | None = None,
+) -> None:
+    """Unless they already hold it there."""
+    role_id = await template_role_id(seeding.session, template)
     if role_id is None:
-        msg = f"The template {role.template} is missing; run the migrations."
+        msg = f"The template {template} is missing; run the migrations."
         raise CliError(msg)
-    scope_id = seeding.ids[role.department] if role.department else None
     if await live_assignment_exists(
         seeding.session, user_id, role_id, seeding.organization_id, scope_id
     ):
         return
-    scope_type = AssignmentScope.DEPARTMENT if role.department else AssignmentScope.ORGANIZATION
     payload = AssignmentCreate(
         user_id=user_id, role_id=role_id, scope_type=scope_type, scope_id=scope_id
     )
+    runtime = seeding.runtime
     service = AssignmentService(
-        seeding.session, seeding.access(ASSIGNMENTS_MANAGE), seeding.runtime.memberships
+        seeding.session,
+        seeding.access(ASSIGNMENTS_MANAGE),
+        runtime.memberships,
+        runtime.registry.project_standing,
     )
     await service.create(payload)
     seeding.created["role assignments"] += 1

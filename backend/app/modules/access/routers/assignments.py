@@ -17,6 +17,7 @@ from app.modules.access.routers.common import (
 from app.modules.access.schemas.assignments import AssignmentCreate, AssignmentRead
 from app.modules.access.services.assignments import AssignmentService
 from app.shared.http import set_location
+from app.shared.registries import get_registry
 from app.shared.schemas.pagination import ListResponse
 from app.shared.services.membership import MembershipsDependency
 from app.shared.services.query import ListQuery, ListQueryDependency
@@ -67,7 +68,8 @@ async def create_role_assignment(
     response: Response,
 ) -> AssignmentRead:
     """Never to yourself; platform administration roles only by a super admin (SoD-06)."""
-    assignment = await AssignmentService(session, access, memberships).create(payload)
+    standing = get_registry(request.app).project_standing
+    assignment = await AssignmentService(session, access, memberships, standing).create(payload)
     set_location(request, response, "access_get_role_assignment", assignment_id=assignment.id)
     return AssignmentRead.model_validate(assignment)
 

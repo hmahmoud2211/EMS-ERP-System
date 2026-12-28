@@ -384,6 +384,14 @@ class PurchasingOffice(Stockroom):
         )
         return ids["id"]
 
+    async def finish(self, order_id: uuid.UUID, status: str) -> None:
+        """An order that nothing more is expected of: `received`, `billed`, or `closed`."""
+        order = await self.reload(PurchaseOrder, order_id)
+        order.status, order.committed_total = status, None
+        if status == "closed":
+            order.closed_at, order.close_reason = datetime.now(UTC), "Synthetic reason"
+        await self.session.commit()
+
     async def invoice(
         self, supplier_id: uuid.UUID, by: uuid.UUID, charge: int = 10, **values: Any
     ) -> uuid.UUID:

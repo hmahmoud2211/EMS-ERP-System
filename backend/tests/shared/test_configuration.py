@@ -69,6 +69,8 @@ def test_the_installed_modules_declare_their_flags() -> None:
         "module.sales": True,
         "module.tenders": True,
         "module.contracts": True,
+        # Off until Phase 5 passes its gate.
+        "module.projects": False,
         # Off until Phase 6 passes its gate.
         "module.inventory": False,
         "inventory.negative_stock_exceptions": False,

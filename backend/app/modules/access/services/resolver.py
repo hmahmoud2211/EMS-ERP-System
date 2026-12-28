@@ -94,7 +94,14 @@ class AccessResolver:
         ):
             raise AppError(ErrorCode.MFA_ENROLLMENT_REQUIRED)
 
-        anchors = Anchors(session, organization_id, user_id, placement, placements)
+        anchors = Anchors(
+            session,
+            organization_id,
+            user_id,
+            placement,
+            placements,
+            project_reach=self.registry.project_reach,
+        )
         builder = GrantBuilder(anchors)
         template_scope = template.data_scope if template is not None else None
         await add_grants(builder, organization_id, assigned, template_scope)

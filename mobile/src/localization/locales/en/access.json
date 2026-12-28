@@ -61,6 +61,7 @@
     },
     "branch": "Branch",
     "department": "Department",
+    "project": "Project",
     "since": "Since {{date}}",
     "until": "Until {{date}}",
     "ended": "Ended",

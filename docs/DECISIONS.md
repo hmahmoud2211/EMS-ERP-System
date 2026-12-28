@@ -953,7 +953,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
   | Item | Arrives with |
   |---|---|
-  | `project` assignment scopes and the `project` data scope | The projects module (Phase 5). Until then they are refused (`422 access.scope_not_supported`). |
+  | `project` assignment scopes and the `project` data scope | The projects module (Phase 5). Done: the data scope with D-135, the assignments with D-139. |
   | Caching resolved grants | When measurements show the need. The resolver runs a few indexed queries per check. |
   | The organization's stricter MFA policy | Settings (P1-14). Done: D-074. |
   | Security events for role changes | `audit` (P1-13). Done: D-073. |
@@ -2902,6 +2902,112 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **The walk-through kit** (`.claude/walk/`): the Phase 4 scripts, cleaned up, with paths worked out from where they live. A run's passwords, authenticator secrets, pictures, and logs stay in `~/.cache/ems-erp-gate`, readable by the owner only; nothing secret is in the repository. `phase4/` is the example a later gate copies.
 - **Where the work stands** stays in IMPLEMENTATION_STATUS and the git history, never in the folder or in memory.
 - Nothing here is part of the product, and no check or limit applies to it beyond the secret scan.
+
+### D-135 · 2026-12-27 · Accepted — Projects, and the `project` data scope (P5-01)
+
+**Context.** Workflow A8 starts a project from a signed contract. PERMISSIONS §3 has had a `project` scope since Phase 1, which reached nothing without projects.
+
+- **A project starts from an active contract that the caller sees,** and takes its customer, and by default its title and dates. A contract has one project: the service says `409 projects.contract_has_project`, and a unique constraint decides a race (Q-025's default). A project without a contract came with D-138.
+- **What it is worth is read from the contract, not copied,** since amendments change it. `projects.costs.view` shows it; without that, the field is left out.
+- **Its analytic account** is made with it, follows its name, and goes out of use when the project is closed, cancelled, or deleted.
+- **States:** `planning → active ⇄ on_hold`, `active → completed → closed`, and `cancelled` from the first three. On hold and cancelled say why. Completing makes the progress 100. Closed and cancelled are final: neither the project nor its members change (`409 projects.project_over`).
+- **Deleting** is for one still in planning without documents, a mistake. Its contract can then start another.
+- **Members are employees,** not accounts: somebody without an account can work on a project. At most 200.
+- **The `project` scope** reaches the caller's own records, and the projects they manage or are a member of. `projects` registers the query (`project_reach`), as `employees` registers placements, so `access` doesn't import it. It adds `project_ids` to `Reach`, which other modules can match (P6-15).
+- **Role assignments over one project** stay refused until P5-04: until then, members say who works on a project.
+- **A narrower grant** reaches a project by its members, its manager, its department, or its branch. Whoever looks after the contract also sees its project, but doesn't change it by that.
+- **Handing a project over** follows the rule of D-122: a project manager, whose grant is their own projects', can't give one to somebody else. An organization-wide grant can.
+- **The role matrix is followed carefully:** the engineers get to see projects now, and to change tasks when there are tasks (P5-02). Only `super_admin` deletes projects and sets up their types by default. `projects.categories.manage` is new.
+- **An organization starts with** the eleven types of requirements §13, also the organizations there were before.
+- **The module is off by default** until Phase 5 is signed off. Migration `6c7c59af59f8`.
+
+### D-136 · 2026-12-27 · Accepted — The plan of a project (P5-02)
+
+**Context.** Requirements §13 ask for a work breakdown structure, tasks with dependencies, and milestones. Workflow A10 already gives the contract its billing milestones (P4-09).
+
+- **The structure (WBS)** is a tree of named parts. Their codes, such as `1.2.1`, are worked out from where each stands, not kept, so a move never leaves a wrong one. At most 500 parts, 6 deep. Only an empty part is removed.
+- **Tasks** are numbered within their project, at most 2,000. A task may have **subtasks, one level**, which stand in the structure where their task does.
+- **Dependencies** say what has to be finished before a task starts. **They never form a loop** (`409 projects.task_loop`). The check counts subtasks too, because a task is done only after them.
+- **Every change to a plan locks the project,** so two changes at once, each fine alone, can't close a loop together or take one number twice.
+- **States:** `todo → in_progress ⇄ blocked`, `in_progress → done`, `done → in_progress` (reopened), and `cancelled` from the first three. Blocked and cancelled say why. A task starts only in an active project and once what it depends on is done or cancelled. It is done or cancelled only after its subtasks are.
+- **Who plans, and who works:** `projects.tasks.manage` plans, and is given to the project manager and the project engineer over their projects. Whoever a task is given to moves it on with `projects.view` alone; they can't change its plan or cancel it.
+- **Only members get tasks,** at most 20 for each task, and they are told. A member with unfinished tasks stays a member (`409 projects.member_has_tasks`).
+- **Milestones are the project's own.** One may stand for a payment of the contract, and a payment for one milestone at most. **Reaching it bills nothing:** invoices come with Phase 7. If an amendment takes the payment off the contract, the milestone stays without it. The payments' amounts need `projects.costs.view`.
+- **The project's progress** was what its manager entered until D-138, which works it out from the tasks. Actual hours come from timesheets (P5-06).
+- **Names in the API:** the schemas are `ProjectTask…`, since `approvals` has `Task…`, and two of one name would rename the app's types.
+- Migration `fef38186b837`.
+
+### D-137 · 2026-12-27 · Accepted — The budget of a project (P5-03)
+
+**Context.** Workflow A9 approves a project's budget. ACCOUNTING_RULES §6 asks for budget, committed, and actual without counting anything twice, and purchases ask a `budget_provider` (B2, D-167).
+
+**The budget**
+
+- **By cost type:** material, labor, transport, subcontractor, and miscellaneous (requirements §13). A budget has 1 to 200 lines, each with a type, an amount, and a description if wanted.
+- **In the organization's base currency,** as the ledger is, whatever the contract's.
+- **It is approved in revisions.** One stands and one at most is being prepared, which the database enforces too. An approved one never changes: the next takes its place in the transaction that approves it, and says why. Earlier ones are kept.
+- **States:** `draft → in_review → approved, rejected, or returned`; `returned → in_review`; `in_review` or `returned → draft` (withdrawn); `approved → superseded`.
+- **A project whose budget was sent for approval isn't deleted.** A draft goes with its project.
+
+**Its approval**
+
+- Through the engine, with a request type that the organization sets up. **No amount comes with the system: the owner sets them.** A step may test the total, how much the budget changes, and whether it is a revision.
+- Neither whoever sends it nor whoever wrote it approves it (SoD-01). Its approvers read it while they decide, without a permission.
+- **No `projects.budgets.approve`:** approving is the workflow's, as for contracts (D-130). The new permissions are `projects.budgets.view` (sensitive), for those who see costs, and `projects.budgets.manage`, for the project manager.
+- **The resolver `projects.project_manager`** finds the manager of a budget's project. Timesheets (P5-06) and purchase requests (P6-15) are added to it with their items.
+
+**What was spent**
+
+- **Committed:** approved orders for the project, for what is still to come. **Actual:** the costs that the ledger posted on the project's analytic account, which are expenses and work in progress.
+- **Received** is a third figure, for what came and isn't in the ledger. Postings from purchases come with Phase 7: until then a delivery would leave `committed` and appear nowhere, and money already spent would look free. **Phase 7 has to take out of it what it posts.**
+- `remaining = budget − committed − received − actual`. It may be below zero.
+- **No exchange rate is guessed.** While an order's currency has no rate today, committed, received, and remaining are unknown, and the answer names the currency.
+- **Only totals are compared, not cost types:** neither an order nor a ledger account says which cost type it is. Matching them needs a rule from the accountant.
+- **The budget provider** (`services/spending.py`) answers within, over, or not known, without the orders of the request that asks. It is registered when projects become a source of purchases (P6-15). Until then no order is for a project, and the figures from orders stay zero.
+- `procurement` gets an `interface.py` with `ordered_for`, and `finance` offers `analytic_costs`.
+- Migration `37a6806f7c42`.
+
+**Not in this item:** reservations and issues of stock for a project (P6-15, which also decides how they and `received` avoid counting the same goods twice), the budget after a variation (P5-08), and the screens (P5-12).
+
+### D-138 · 2026-12-27 · Accepted — Projects without a contract, one project for each contract, and progress from tasks
+
+**Context.** The owner answered the three questions that P5-01 and P5-02 left open (Q-025 among them): a project may exist without a contract; a contract doesn't have several projects; and the progress is worked out from the finished tasks.
+
+- **Without a contract:** such as internal work. It needs a name, may name a customer that the caller sees, and has no value and no payments for its milestones. Everything else is the same: its plan, members, budget, and analytic account. `projects.create` is enough to start one, as for the others.
+- **With a contract** nothing changes: the customer is the contract's, and naming one is refused. The database keeps a contract with its customer.
+- **One project for each contract is final,** no longer a default: there is no setting for several.
+- **The progress is the share of the tasks that are done.** The owner gave no weights, so each task counts the same. A cancelled task doesn't count. A task with subtasks counts by them, so no work counts twice. It is rounded down, so 100 means that everything is done, and it is 0 without tasks. A completed project is 100, whatever its tasks say.
+- **Nobody enters it any more,** and it isn't stored: it is counted when a project is read, with one query for each page, so it can't differ from the tasks. The column goes with what managers had entered.
+- **Not possible yet:** giving a project its contract after it was started. If work often starts before the contract is signed, that is a small addition.
+- Migration `60799572a8c6`.
+
+### D-139 · 2026-12-28 · Accepted — The project screens, and roles over one project
+
+**Context.** P5-04 brings projects into the app: the list, a project with its members and documents, starting one, and the types of projects. It also ends what D-072 left refused, a role given over one project.
+
+- **A role over one project reaches that project alone:** not the others its holder manages or works on, nor their own records. The `access` module asks the projects module whether a project is there and still goes on: an unknown one is refused with `invalid_reference`, and a closed or cancelled one with `inactive_reference`. Without the projects module it stays `422 access.scope_not_supported`.
+- **What such a role doesn't do:** its holder starts no projects by it, and can't put somebody else in charge of theirs. For the app, though, they hold the grant, so "New project" shows and the API refuses it. That is accepted for now: roles over one project are meant for running or reading it.
+- **In the app** the place "One project" is offered to whoever sees projects, while the organization uses them.
+- **Starting a project** is one form with a choice: from a signed contract, or without one (D-138). A contract that already has a project says so and opens it. An active contract offers "Start its project", through a shared hook, as `contracts` may not reach `projects` (Rule §7).
+- **Moving a project on** is one form with the day, the reason, or both, as for contracts (D-131). Resuming asks for nothing, so it is a plain action. The progress is shown, never entered.
+- **The types of projects** are in the organization's settings, under "Projects".
+- **Links to a task or a budget** in notifications open nothing in the app until their screens come (P5-05, P5-12).
+- **The seed** has two projects, one from its signed contract and one without, with members, tasks, and a milestone. One engineer holds a role over the first.
+- No migration.
+
+### D-140 · 2026-12-28 · Accepted — The planning screens
+
+**Context.** P5-05 brings a project's plan (D-136) into the app: its tasks in a list and on a board, one's own tasks, the milestones, the timeline, and the parts of the work. The API has all of it, so nothing changes there.
+
+- **One page for the plan,** with four tabs: tasks, board, timeline, and milestones. The parts of the work have a page of their own, as an outline.
+- **The board** has a column for each status except cancelled, with the first ten tasks and the way to the rest, which the list shows. A card moves by a button, not by dragging, as opportunities do. Only whoever plans the project has the button there: the list doesn't say which tasks are the reader's own, so they move those from the task's page.
+- **The timeline** is read only, one level of the work at a time (SCREEN_INVENTORY §6). A part spans the tasks in it. Everything shares one width, from the first day to the last of what shows, with a line for today. Subtasks and cancelled tasks are left out, and what has no days says so. Each row also has its days in words, so nothing is told by the bar alone.
+- **A task has a page of its own,** `/projects/tasks/[taskId]`, not under its project, as a notification opens it.
+- **The steps of a project and of a task** share one form for the day or the reason. Going on after a block and reopening ask for nothing, so they are plain actions.
+- **Whoever left the project keeps their tasks,** as the API has it. The task's form still lists them, so that a change to the others doesn't drop them unseen.
+- **Reaching a milestone** is recorded for today, and changes nothing in the contract: billing comes with Phase 7.
+- **Assigned tasks offline** come with the offline work of P5-07, not here.
+- No migration.
 
 ### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
 

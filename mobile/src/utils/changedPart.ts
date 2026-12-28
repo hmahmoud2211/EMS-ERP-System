@@ -1,7 +1,7 @@
 /**
- * The part of a contract that a change made or changed. A milestone's or a guarantee's change
- * answers with the whole contract (D-130): the part is the one of that id, or, when it was just
- * added, the one the contract didn't have before.
+ * The part of a record that a change made or changed, where the API answers with all of them, such
+ * as a contract's milestones (D-130) or a project's members (D-135): the part is the one of that
+ * id, or, when it was just added, the one that wasn't there before.
  */
 export function changedPart<Part extends { id: string }>(
   parts: readonly Part[],
@@ -11,7 +11,7 @@ export function changedPart<Part extends { id: string }>(
   const known = new Set(before.map((each) => each.id));
   const found = parts.find((each) => (id === undefined ? !known.has(each.id) : each.id === id));
   if (found === undefined) {
-    throw new Error('The contract came back without the part that was changed.');
+    throw new Error('The record came back without the part that was changed.');
   }
   return found;
 }

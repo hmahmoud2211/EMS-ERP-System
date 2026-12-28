@@ -322,6 +322,29 @@ export const ROUTES = {
   variation: '/contracts/variations/[variationId]',
   editVariation: '/contracts/variations/[variationId]/edit',
   variationAnswer: '/contracts/variations/[variationId]/answer',
+  // Projects (SCREEN_INVENTORY §5): from Work, from notifications, from a search, and from an
+  // active contract, whose id a new one is started from (`contractId`). `step` says whether one
+  // is started, held, completed, closed, or cancelled.
+  projects: '/projects',
+  newProject: '/projects/new',
+  project: '/projects/[projectId]',
+  editProject: '/projects/[projectId]/edit',
+  projectStep: '/projects/[projectId]/step',
+  newProjectMember: '/projects/[projectId]/members/new',
+  projectMember: '/projects/[projectId]/members/[memberId]',
+  // Its plan: a task is read on its own, as a notification opens it. A new one may be a subtask
+  // (`parentId`), and `step` says whether one is started, blocked, done, or cancelled.
+  projectPlan: '/projects/[projectId]/plan',
+  newProjectTask: '/projects/[projectId]/tasks/new',
+  newProjectMilestone: '/projects/[projectId]/milestones/new',
+  projectMilestone: '/projects/[projectId]/milestones/[milestoneId]',
+  projectStructure: '/projects/[projectId]/structure',
+  newProjectPart: '/projects/[projectId]/structure/new',
+  projectPart: '/projects/[projectId]/structure/[partId]',
+  ownProjectTasks: '/projects/tasks',
+  projectTask: '/projects/tasks/[taskId]',
+  editProjectTask: '/projects/tasks/[taskId]/edit',
+  projectTaskStep: '/projects/tasks/[taskId]/step',
   // Announcements: from More, from Home, and from notifications.
   announcements: '/communication',
   newAnnouncement: '/communication/new',
@@ -415,6 +438,10 @@ export const ROUTES = {
   skills: '/admin/settings/skills',
   newSkill: '/admin/settings/skills/new',
   skill: '/admin/settings/skills/[skillId]',
+  // What projects are sorted by, such as "BMS installation".
+  projectCategories: '/admin/settings/project-categories',
+  newProjectCategory: '/admin/settings/project-categories/new',
+  projectCategory: '/admin/settings/project-categories/[categoryId]',
   // Work calendars and their holidays, which attendance and leave count by.
   workCalendars: '/admin/calendars',
   newWorkCalendar: '/admin/calendars/new',

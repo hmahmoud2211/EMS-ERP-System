@@ -7,7 +7,7 @@
       "system_role": "The super admin role can't be changed or deleted.",
       "template_role": "Role templates can't be deleted. Create a custom role instead.",
       "user_type_mismatch": "This role is for a different type of account.",
-      "scope_not_supported": "Project-scoped roles become available with the projects module."
+      "scope_not_supported": "Roles over one project need the projects module."
     }
   },
   "permissions": {

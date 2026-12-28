@@ -587,6 +587,10 @@
       "title": "Contracts",
       "about": "Contracts, their milestones, guarantees, and variation orders"
     },
+    "projects": {
+      "title": "Projects",
+      "about": "Projects, who works on them, and how far they are"
+    },
     "inventory": {
       "title": "Inventory",
       "about": "Products, spare parts, and how they are set up"
@@ -627,6 +631,8 @@
     "locked": "Locked",
     "closed": "Closed",
     "in_progress": "In progress",
+    "todo": "To do",
+    "blocked": "Blocked",
     "done": "Done",
     "declined": "Declined",
     "withdrawn": "Withdrawn",
@@ -643,6 +649,8 @@
     "expired": "Expired",
     "superseded": "Superseded",
     "active": "Active",
+    "planning": "In planning",
+    "on_hold": "On hold",
     "completed": "Completed",
     "terminated": "Terminated",
     "consumed": "Issued",

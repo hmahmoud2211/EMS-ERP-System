@@ -256,6 +256,40 @@ Built at the same time as Phase 5, by somebody else (D-160). Its number stays 7a
 | IMPLEMENTATION_STATUS, CHANGELOG | Each phase writes its own entries. Keep both. |
 | Changes to a shared service or component | Small, on a branch of their own, merged first. |
 
+## 7b. Phase 5: Engineering Projects (prioritized backlog)
+
+Started on 2026-12-27, beside Phase 6 (D-160): the rules for working side by side are in §7a. Its number stays 7b so that §8 and §9 keep theirs.
+
+| # | Priority | Item |
+|---|---|---|
+| P5-01 | Must | Projects, API: a project started once from a signed contract (A8), with its type, manager, department and branch, plan, progress, members, documents, and analytic account; its states from planning to closed; who sees which through the `project` scope. **Done** (2026-12-27) |
+| P5-02 | Must | Planning, API: the work breakdown structure, tasks and subtasks with their assignees and planned hours, dependencies that never form a loop, and the project's milestones beside the contract's (A10). **Done** (2026-12-27) |
+| P5-03 | Must | Budgets, API: a budget by cost type, its revisions, approval through the engine (A9) with the resolver `projects.project_manager`, and budget against committed and actual without double counting (ACCOUNTING_RULES §6). With it, the `budget_provider` that P6-15 needs. **Done** (2026-12-27) |
+| P5-04 | Must | Project screens: the list, the project with its members and documents, starting one from its contract, and the types of projects. With them, role assignments over one project, and the seed's projects. **Done** (2026-12-28) |
+| P5-05 | Must | Planning screens: the task list and board, one's own tasks, milestones, and the timeline. **Done** (2026-12-28) |
+| P5-06 | Must | Timesheets and projects: project and task on a timesheet's line, checked against the member's projects, and the hours spent (Q-015). |
+| P5-07 | Must | Site reports, API and screens: the day's work, people, equipment, and photos, written offline and sent later, with conflicts handled. |
+| P5-08 | Must | Risks, issues, and change requests, and Workflow G: an accepted variation (`contracts.contract.amended`) revises the project's budget once. Meetings with their actions. |
+| P5-09 | Must | Engineering documents, API: submittals, material approvals, shop and as-built drawings, RFIs, and site instructions, each version with its own approval. |
+| P5-10 | Must | Completion, API: inspections, FAT and SAT, commissioning, punch lists, handover, and the warranty. |
+| P5-11 | Must | The screens of P5-08 to P5-10. |
+| P5-12 | Should | Budget screens, who is planned where, and the projects' figures on Home. |
+| P5-13 | Must | Phase gate: Workflow A from the contract to the milestones (A8 to A10) and Workflow G, end to end, the full suites, screenshots (EN/AR × light/dark), docs. |
+
+**Phase 5 acceptance criteria**
+
+- [ ] Contract → project → budget → milestones works (A8 to A10).
+- [ ] An accepted variation revises the budget once, also when its event arrives twice (Workflow G).
+- [ ] Budget, committed, and actual reconcile (ACCOUNTING_RULES §6).
+- [ ] Site reports with photos are written offline and sync, with conflicts handled.
+- [ ] Approvals of engineering documents are versioned.
+- [ ] The module definition of done (§2) holds.
+- [ ] The owner has signed off.
+
+**Answered by the owner (2026-12-27, D-138):** a project may exist without a contract, a contract has one project, and progress is worked out from finished tasks. Who approves a budget, and above which amount, is configured and never invented.
+
+**Not in this phase:** purchases, reservations, and issues for a project (P6-15), customer invoices for the milestones (Phase 7), maintenance after the handover (Phase 8), and what a customer sees in the portal (Phase 9).
+
 ## 8. Phases 5–11: Scope and Acceptance Criteria
 
 | Phase | Acceptance criteria (in addition to the module definition of done for every module) |

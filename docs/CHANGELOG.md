@@ -2,6 +2,66 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-28: the planning screens
+
+The fifth item of Phase 5 (P5-05, D-140), in the app only. The `projects` module is off by default until Phase 5 is signed off.
+
+- **A project's plan:** its tasks in a list and on a board by status, a timeline, and the milestones beside the contract's payments.
+- **A task** with its people, days, hours, subtasks, and what it waits for. Whoever it is given to starts it, says what is in its way, and records it as done.
+- **My tasks,** over every project.
+- **The parts of the work** as an outline.
+- A notification about a task opens it.
+
+## 2026-12-28: the project screens
+
+The fourth item of Phase 5 (P5-04, D-139). The `projects` module is off by default until Phase 5 is signed off.
+
+- **Projects in the app:** the list with its views and search, and a project with its progress, details, members, and documents.
+- **Starting one** from a signed contract, whose page offers it, or without a contract. A contract that already has a project opens it.
+- **Moving it on:** started, on hold, resumed, completed, closed, or cancelled, with the day and the reason.
+- **The types of projects** in the organization's settings.
+- **A role over one project,** in the API and in the app.
+- **The seed** has two synthetic projects.
+
+## 2026-12-27: projects without a contract, and progress from tasks
+
+The owner's answers to the open questions of Phase 5 (D-138), API only.
+
+- **A project can start without a contract,** such as internal work, with or without a customer.
+- **A contract has one project,** for good.
+- **A project's progress is worked out** from the tasks that are done. It is no longer entered.
+- Migration `60799572a8c6`, which removes the progress that was entered.
+
+## 2026-12-27: the budget of a project
+
+The third item of Phase 5 (P5-03, D-137), API only: the screens come with P5-12. The `projects` module is off by default until Phase 5 is signed off.
+
+- **A budget by cost type,** approved through the organization's own workflow, and changed only by another revision, which says why.
+- **Budget against spending:** what was ordered, what came, what the ledger posted, and what is left. Each amount is counted once.
+- **Workflows can name the project's manager** as an approver.
+- **For purchases,** the answer whether a project's budget covers an amount. They ask it from P6-15 on.
+- **Permissions:** `projects.budgets.view` and `projects.budgets.manage`. Migration `37a6806f7c42`.
+
+## 2026-12-27: the plan of a project
+
+The second item of Phase 5 (P5-02, D-136), API only: the screens come with later items. The `projects` module is off by default until Phase 5 is signed off.
+
+- **The work breakdown structure:** the parts of a project's work, in order, with their codes.
+- **Tasks and subtasks** with days, planned hours, a priority, and the members they are given to, who are told and move their own tasks on.
+- **Dependencies** between tasks, which never form a loop. A task starts once what it depends on is finished.
+- **Milestones** of the project, which can stand for a payment of the contract. Reaching one bills nothing yet.
+- **Project managers and project engineers** plan the tasks of their projects. Migration `fef38186b837`.
+
+## 2026-12-27: projects, the first item of Phase 5
+
+The first item of Phase 5 (P5-01, D-135), API only: the screens come with P5-04. The `projects` module is off by default until Phase 5 is signed off.
+
+- **Projects** start once from a signed contract, with a type, a manager, a department, a plan, progress, members, and documents. They go from planning to closed, on hold, or cancelled. Migration `6c7c59af59f8`.
+- **The `project` data scope works:** somebody reaches the projects they manage or are a member of. Every employee sees theirs.
+- **The ledger** gets an analytic account for each project.
+- **Notices:** whoever is made a project's manager, or added to one, is told.
+- **The backlog of Phase 5** is in DEVELOPMENT_ROADMAP §7b.
+
 ## 2026-12-25: importing products and suppliers, and the stock and purchasing figures
 
 The fourteenth item of Phase 6 (P6-14, D-174). The `inventory` and `procurement` modules are off by default until Phase 6 is signed off.

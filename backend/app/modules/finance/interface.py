@@ -6,6 +6,7 @@
 - `debit` and `credit`: the lines. `AccountRole` names an account by what it is for, never by code.
 - `keep_analytic_account` and `keep_partner`: what a module's project or customer is to the ledger.
   Call them when it is created and whenever its name or status changes; lines name the ids.
+- `analytic_costs`: what the ledger has posted as costs of an analytic account (D-137).
 - `rates_to_base`: a day's exchange rates, for comparing amounts without posting them.
 """
 
@@ -18,6 +19,7 @@ from typing import TypedDict, Unpack
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.finance.enums import AccountRole, PartnerKind
+from app.modules.finance.repositories.costs import analytic_costs
 from app.modules.finance.services import dimensions
 from app.modules.finance.services.base_rates import BaseRates, rates_to_base
 from app.modules.finance.services.source_postings import (
@@ -37,6 +39,7 @@ __all__ = [
     "PartnerKind",
     "PostingLine",
     "SourceRef",
+    "analytic_costs",
     "credit",
     "debit",
     "keep_analytic_account",

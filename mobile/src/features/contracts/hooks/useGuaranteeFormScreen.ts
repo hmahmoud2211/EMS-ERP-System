@@ -8,11 +8,11 @@ import { useDeleteAction } from '@/hooks/useDeleteAction';
 import { useRecordAction } from '@/hooks/useRecordAction';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { goBack } from '@/navigation/goBack';
+import { changedPart } from '@/utils/changedPart';
 
 import { contractsApi, type GuaranteeCreate, type GuaranteeRead } from '../api/contractsApi';
 import { GUARANTEE_KIND_LABELS, GUARANTEE_KINDS } from '../constants/contractLooks';
 import { createGuaranteeSchema, type GuaranteeValues } from '../schemas/contractSchemas';
-import { changedPart } from '../utils/contractParts';
 import { emptyGuarantee, toGuaranteeBody, toGuaranteeValues } from '../utils/contractValues';
 import { AFTER_CONTRACT_CHANGE, contracts, UPDATE, useGuaranteeQuery } from './useContractQueries';
 

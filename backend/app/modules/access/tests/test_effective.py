@@ -89,6 +89,8 @@ async def test_an_employee_holds_the_employee_template(
         "documents.view": DataScope.ORGANIZATION,
         "calendar.view": DataScope.ORGANIZATION,
         "communication.announcements.view": DataScope.ORGANIZATION,
+        # Those they manage or are a member of (D-135).
+        "projects.view": DataScope.PROJECT,
     }
 
 
@@ -123,6 +125,23 @@ async def test_narrow_and_capped_assignments_match(
     )
     held = await assert_parity(db_session, registry, layout.user_id, organization_id)
     assert {VIEW, USERS, "access.roles.view", "employees.update"} <= held.keys()
+
+
+async def test_a_role_over_one_project_matches(
+    db_session: AsyncSession, registry: ModuleRegistry, factories: AccessFactories, layout: Layout
+) -> None:
+    """Capped at the project; a narrower scope, such as one's own records, stays as it is."""
+    await give(
+        db_session,
+        factories,
+        layout.user_id,
+        layout.organization_id,
+        {"projects.update": DataScope.ORGANIZATION, USERS: DataScope.OWN},
+        scope_type=AssignmentScope.PROJECT,
+        scope_id=uuid.uuid7(),
+    )
+    held = await assert_parity(db_session, registry, layout.user_id, layout.organization_id)
+    assert (held["projects.update"], held[USERS]) == (DataScope.PROJECT, DataScope.OWN)
 
 
 async def test_scopes_with_nothing_to_anchor_to_match(

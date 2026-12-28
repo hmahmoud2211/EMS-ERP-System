@@ -103,6 +103,51 @@ describe('an account’s roles', () => {
     });
   });
 
+  it('gives a role over one project, and names the project', async () => {
+    const PUMPS = { id: 'pumps', number: 'PRJ-2026-00001', name: 'Pumps (synthetic)' };
+    const bootstrap = adminBootstrap(
+      {
+        'access.assignments.view': 'organization',
+        'access.assignments.manage': 'organization',
+        'access.roles.view': 'organization',
+        'projects.view': 'organization',
+      },
+      ['projects'],
+    );
+    answerApi(
+      apiRoutes(
+        {
+          'get /role-assignments': page([
+            assignment('a1', { scope_type: 'project', scope_id: 'pumps' }),
+          ]),
+          'get /projects/pumps': { status: 200, data: PUMPS },
+          'get /projects': page([PUMPS]),
+          'get /roles': page([SITE]),
+          'post /role-assignments': { status: 201, data: assignment('new') },
+        },
+        { '/me/bootstrap': bootstrap },
+      ),
+    );
+    await startApp(URL);
+    expect(await screen.findByText('Pumps (synthetic)')).toBeOnTheScreen();
+    const press = async (name: string | RegExp) =>
+      fireEvent.press(await screen.findByRole('button', { name }));
+    await press('Assign role');
+    await press('Role, required: Not chosen');
+    await press(/^Site_engineer(?!.*Pumps)/);
+    await press('Where it applies: The whole organization');
+    await press('One project');
+    await press('Project, required: Not chosen');
+    await press(/^Pumps/);
+    await press('Assign');
+    await waitFor(() => expect(requestsTo('post', '/role-assignments')).toHaveLength(1));
+    expect(JSON.parse(String(requestsTo('post', '/role-assignments')[0]?.data))).toMatchObject({
+      role_id: SITE.id,
+      scope_type: 'project',
+      scope_id: 'pumps',
+    });
+  });
+
   it('says when the account has no role, and offers only viewing without manage', async () => {
     answerApi(rolesOfDana([], adminBootstrap({ 'access.assignments.view': 'organization' })));
     await startApp(URL);

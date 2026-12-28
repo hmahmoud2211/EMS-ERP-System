@@ -20,6 +20,7 @@ import {
   contract,
   ENGINEER,
   listed,
+  MANAGER,
   milestone,
   NOW,
   ok,
@@ -103,6 +104,15 @@ describe('one contract', () => {
     await startApp(ONE);
     expect(await screen.findByText('Pump station SCADA')).toBeOnTheScreen();
     expect(offered(...ACTIONS)).toEqual(names);
+  });
+
+  it('starts its project once it is signed, for whoever may start one', async () => {
+    const grants = { ...MANAGER, 'projects.create': 'organization' };
+    answerContracts({ [`get ${ONE}`]: ok(contract(ACTIVE)) }, grants);
+    const router = await startApp(ONE);
+    await press('Start its project');
+    await waitFor(() => expect(router.getPathname()).toBe('/projects/new'));
+    expect(router.getSearchParams()).toMatchObject({ contractId: 'k-1' });
   });
 
   it('shows its terms, milestones, and guarantees, and its figures', async () => {

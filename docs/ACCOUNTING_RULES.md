@@ -144,6 +144,8 @@ When a purchase-order line is received, its committed amount drops by exactly th
 
 **As built (P6-09, D-169):** an order commits to the total of its last approved revision, with its delivery and before tax, in its own currency, until it is cancelled. **With receipts (P6-10, D-170)** it falls by exactly the price of what came, and rises again by what goes back. The delivery stays committed until all of the order came, and an order that is received, billed, or closed commits to nothing.
 
+**Projects, as built (P5-03, D-137):** a project's remaining budget is `budget − committed − received − actual`. *Received* is what came for the project and isn't posted yet. It is there because postings from purchases come with Phase 7; without it, a delivery would leave *committed* before it reaches *actual*. **When Phase 7 posts a receipt or a supplier's invoice to a project, it takes that amount out of *received* in the same transaction.** *Actual* counts expenses and work in progress on the project's analytic account.
+
 ## 7. Multi-Currency
 
 - **Base currency:** each organization has one (default **EGP**). Transactions may be in any active currency (EGP, SAR, OMR, USD, EUR, plus configured ones).

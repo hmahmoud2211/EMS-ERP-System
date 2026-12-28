@@ -118,6 +118,8 @@ from app.modules.procurement.models import (
     SupplierInvoice,
     SupplierQuotation,
 )
+from app.modules.projects.enums import ProjectStatus
+from app.modules.projects.models import Project, ProjectMember, ProjectMilestone, ProjectTask
 from app.modules.sales.enums import RevisionStatus
 from app.modules.sales.models import (
     QUOTATION,
@@ -184,6 +186,10 @@ EXPECTED = {
     ContractMilestone: 2,
     ContractGuarantee: 1,
     ContractVariation: 1,
+    Project: 2,
+    ProjectMember: 2,
+    ProjectTask: 3,
+    ProjectMilestone: 1,
     Manufacturer: 2,
     Product: 9,
     Warehouse: 2,
@@ -285,6 +291,9 @@ async def test_builds_the_synthetic_organization(
             "sales_engineer": 1,
             "procurement_manager": 1,
             "purchasing_officer": 1,
+            "project_manager": 1,
+            # Over one project (D-139).
+            "project_engineer": 1,
         }
     )
     accounts = (
@@ -354,6 +363,7 @@ async def test_every_record_is_labelled_synthetic(
             ContractGuarantee.note,
         ),
         *(ContractVariation.title, ContractVariation.description),
+        *(Project.name, ProjectMember.role, ProjectTask.title, ProjectMilestone.name),
         StockReservation.note,
         *(StockAdjustment.note, InventoryCount.note),
         *(Supplier.name_en, SupplierContact.name, PurchaseRequest.title, PurchaseRequest.reason),
@@ -714,7 +724,7 @@ async def test_a_second_run_changes_nothing_and_asks_for_no_password(
 
     assert message.startswith("Synthetic organization SYN-DEMO is complete. Nothing changed.")
     assert [await seeded(db_session, model) for model in EXPECTED] == counts
-    assert sum((await demo_assignments(db_session)).values()) == 13
+    assert sum((await demo_assignments(db_session)).values()) == 15
 
 
 @pytest.mark.usefixtures("bootstrapped")
@@ -758,6 +768,7 @@ async def test_the_people_get_their_roles_access(
         "documents.view": DataScope.ORGANIZATION,
         "employees.directory.view": DataScope.ORGANIZATION,
         "organizations.view": DataScope.ORGANIZATION,
+        "projects.view": DataScope.PROJECT,
     }
 
 
@@ -799,3 +810,20 @@ async def test_the_accepted_quotation_became_a_signed_contract(
     assert sum((await db_session.execute(milestones)).scalars()) == contract.value
     variation = select(ContractVariation.status).where(ContractVariation.contract_id == contract.id)
     assert (await db_session.execute(variation)).scalar_one() == VariationStatus.DRAFT
+
+
+@pytest.mark.usefixtures("bootstrapped")
+async def test_one_project_carries_out_the_contract_and_one_has_none(
+    runtime: Runtime, db_session: AsyncSession
+) -> None:
+    """The first under way, the second in planning. The engineer has a role over the first alone."""
+    await seed(runtime, given(EMS_SEED_PASSWORD=SEED_PASSWORD))
+    organization_id = await demo_id(db_session)
+    statement = select(Project).where(Project.organization_id == organization_id)
+    projects = {each.status: each for each in (await db_session.scalars(statement)).all()}
+    delivery, research = projects[ProjectStatus.ACTIVE], projects[ProjectStatus.PLANNING]
+    assert (delivery.contract_id is not None, research.contract_id) == (True, None)
+    over = select(RoleAssignment.scope_id).where(
+        RoleAssignment.organization_id == organization_id, RoleAssignment.scope_type == "project"
+    )
+    assert (await db_session.scalars(over)).all() == [delivery.id]

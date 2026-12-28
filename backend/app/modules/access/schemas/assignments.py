@@ -9,9 +9,9 @@ from app.shared.schemas.base import RequestSchema, ResponseSchema
 
 
 class AssignmentCreate(RequestSchema):
-    """Gives `user_id` the role in the active organization, or in one of its branches or
-    departments (`scope_id`, required for those and only for those). Validity dates are
-    inclusive and in UTC."""
+    """Gives `user_id` the role in the active organization, or in one of its branches,
+    departments, or projects (`scope_id`, required for those and only for those). Validity dates
+    are inclusive and in UTC."""
 
     user_id: uuid.UUID
     role_id: uuid.UUID

@@ -36,6 +36,7 @@ if TYPE_CHECKING:
     from app.shared.services.configuration import ConfigurationReader, FeatureFlagDefinition
     from app.shared.services.membership import MembershipQuery
     from app.shared.services.placement import PlacementProvider
+    from app.shared.services.project_reach import ProjectReach, ProjectStanding
     from app.shared.services.usage import UsageCheck
 
 type ReadinessCheck = Callable[[AppResources], Awaitable[None]]
@@ -65,6 +66,10 @@ class ModuleRegistry:
     usage_checks: dict[str, list[UsageCheck]] = field(default_factory=dict)
     # Set by `employees`: the caller's placement, for the data scopes (D-072).
     placement_provider: PlacementProvider | None = None
+    # Set by `projects`: the projects somebody works on, for the `project` scope (D-135).
+    project_reach: ProjectReach | None = None
+    # Set with it: whether a role can be assigned over a project (D-139).
+    project_standing: ProjectStanding | None = None
     # Added by `employees` and `access`: who belongs to which organization (D-072).
     membership_queries: list[MembershipQuery] = field(default_factory=list)
     # Declared by each module, with their defaults (D-074).
@@ -174,6 +179,13 @@ class ModuleRegistry:
             msg = "A placement provider is already registered"
             raise RegistryError(msg)
         self.placement_provider = provider
+
+    def set_project_reach(self, reach: ProjectReach, standing: ProjectStanding) -> None:
+        if self.project_reach is not None:
+            msg = "A project reach is already registered"
+            raise RegistryError(msg)
+        self.project_reach = reach
+        self.project_standing = standing
 
     def add_membership_query(self, query: MembershipQuery) -> None:
         if query in self.membership_queries:

@@ -446,6 +446,29 @@ The search opens orders, receipts, and invoices, and an approval opens its order
 
 **Phase 6 so far:** 90 new route files.
 
+### Projects (`projects`, P5-04 and P5-05, D-139, D-140)
+
+Off by default until Phase 5 is signed off.
+
+| Screen | Route | Type | Permission |
+|---|---|---|---|
+| Projects: managed by me, in planning, under way, completed, and closed or cancelled, the newest first | `/projects` | L | `projects.view` |
+| A project: its progress, what may be done next, its details, its contract's value with `projects.costs.view`, its members, and its documents | `/projects/[projectId]` | D | `projects.view`; the API decides |
+| New project, from a signed contract, which the contract's page names (`?contractId=`), or without one; a contract that has a project says so and opens it | `/projects/new` | F | `projects.create` |
+| Its details, until it is closed or cancelled | `/projects/[projectId]/edit` | F | `projects.update` |
+| Started, held, completed, closed, or cancelled: the day, and why | `/projects/[projectId]/step?step=` | F | `projects.update` |
+| A member and what they do in it, or removing them | `/projects/[projectId]/members/new`, `/[memberId]` | F | `projects.members.manage` |
+| Its plan, in tabs: the tasks, the **board** by status, the **timeline** one level at a time, and the milestones beside the contract's payments | `/projects/[projectId]/plan` | S | `projects.view` |
+| My tasks, those left to do or done, over every project | `/projects/tasks` | L | `projects.view` |
+| A task: its details, what may be done next, its subtasks, and what it waits for | `/projects/tasks/[taskId]` | D | `projects.view`; the API decides |
+| Started, blocked, done, or cancelled: the day, or why | `/projects/tasks/[taskId]/step?step=` | F | Whom it is given to, or `projects.tasks.manage`, which alone cancels |
+| A task or a subtask (`?parentId=`) | `/projects/[projectId]/tasks/new`, `/projects/tasks/[taskId]/edit` | F | `projects.tasks.manage` |
+| A milestone, and recording it as reached | `/projects/[projectId]/milestones/new`, `/[milestoneId]` | F | `projects.tasks.manage` |
+| The parts of the work, as an outline | `/projects/[projectId]/structure` (`/new`, `/[partId]`) | L, F | `projects.view` / `projects.tasks.manage` |
+| Types of projects | `/admin/settings/project-categories` (`/new`, `/[categoryId]`) | L, F | `projects.view` / `projects.categories.manage` |
+
+An active contract offers "Start its project" on its page, with `projects.create`. An account's roles (`/admin/users/[userId]/roles`) can be given over one project.
+
 ### To Come
 
 The "Generic reuse" column lists the parts each module gets from shared screens (G): requests, approvals, documents, and dynamic forms.
@@ -453,7 +476,7 @@ The "Generic reuse" column lists the parts each module gets from shared screens 
 | Phase | Module | Specialized and pattern screens | Generic reuse | Offline |
 |---|---|---|---|---|
 | 4 | `contracts` | Contracts list and detail, amendments, **variation orders** (S), milestones, guarantees | Approval (G) | — |
-| 5 | `projects` | Projects list and detail hub, WBS and task tree, task detail and form, **Kanban** (S), **timeline** (S: simplified Gantt, see §6), milestones, budget (budget, committed, actual), team, risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
+| 5 | `projects` | Budget (budget, committed, actual), risks and issues, change requests, engineering documents (submittals, RFIs, inspections, FAT/SAT, punch list, handover), **site report** (S, photos) | Documents, approval | Assigned tasks, site reports, photos |
 | 7 | `finance` | Customer invoices, supplier invoices, payments (prepare and authorize), bank accounts, **bank reconciliation** (S, see §6), expense claims (self and review), budgets, financial reports viewer, fixed assets | Approval (G) | — |
 | 7 | `payroll` | Payroll runs (L, D), **run review** (S), my payslips with screenshot protection, compensation (restricted), loans and advances, payroll rules admin | Approval (G) | **Never** (restricted data) |
 | 8 | `maintenance` | Tickets (L, D, F), **work order execution** (S: checklist, parts, hours, photos), **signature capture** (S), service report, installed equipment, service contracts and SLAs, preventive plans | Approval, documents | Work orders, checklists, photos, signatures |

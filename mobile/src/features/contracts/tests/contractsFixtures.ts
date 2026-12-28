@@ -28,7 +28,16 @@ const WATER = {
   name_ar: 'مياه الدلتا',
 };
 
-const MODULES = ['contracts', 'sales', 'tenders', 'crm', 'approvals', 'employees', 'documents'];
+const MODULES = [
+  'contracts',
+  'sales',
+  'tenders',
+  'crm',
+  'approvals',
+  'employees',
+  'documents',
+  'projects',
+];
 
 /** Over the organization's contracts, with their figures: the sales manager (PERMISSIONS §6.3). */
 export const MANAGER: Record<string, string> = {

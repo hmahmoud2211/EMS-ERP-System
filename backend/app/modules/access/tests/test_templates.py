@@ -104,6 +104,17 @@ DEALS_ALL: Final = (
     "contracts.variations.manage",
     "contracts.amendments.manage",
 )
+# Projects, as in PERMISSIONS §6.3 (D-135). At the `project` scope: those somebody works on.
+PROJECTS_VIEW: Final = "projects.view"
+PROJECTS_COSTS: Final = (PROJECTS_VIEW, "projects.costs.view", "projects.budgets.view")
+PROJECTS_RUN: Final = (
+    *PROJECTS_COSTS,
+    "projects.create",
+    "projects.update",
+    "projects.members.manage",
+    "projects.tasks.manage",
+    "projects.budgets.manage",
+)
 CONTRACTS_VIEW: Final = "employees.contracts.view"
 CONTRACTS_MANAGE: Final = "employees.contracts.manage"
 RESTRICTED_PROFILE_VIEWS: Final = (
@@ -129,7 +140,7 @@ def at(scope: str, *codes: str) -> dict[str, str]:
 
 
 VIEWS_STRUCTURE: Final = at(ORG, "organizations.view")
-# Project roles reach their own documents until projects exist (Phase 5).
+# Project roles reach their own documents.
 OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", *DOCUMENT_WRITES)}
 ADDS_OWN_DOCUMENTS: Final = {**VIEWS_STRUCTURE, **at("own", "documents.view", "documents.create")}
 
@@ -166,6 +177,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *SALES_COSTS,
             *TENDERS_DECIDE,
             *DEALS_COSTS,
+            *PROJECTS_COSTS,
             "audit.view",
             "approvals.requests.view",
             "approvals.workflows.view",
@@ -199,6 +211,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *SALES_COSTS,
             *TENDERS_DECIDE,
             *DEALS_COSTS,
+            *PROJECTS_COSTS,
             "audit.view",
             "settings.view",
             "approvals.requests.view",
@@ -227,6 +240,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             SALES_VIEW,
             TENDERS_VIEW,
             DEALS_VIEW,
+            PROJECTS_VIEW,
             "approvals.requests.view",
             *DOCUMENT_WRITES,
             CONFIDENTIAL,
@@ -330,6 +344,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *SALES_COSTS,
             TENDERS_VIEW,
             *DEALS_COSTS,
+            *PROJECTS_COSTS,
             "finance.accounts.manage",
             "finance.fiscal_years.manage",
             "finance.periods.lock",
@@ -352,6 +367,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             STOCK_COSTS,
             SALES_VIEW,
             DEALS_VIEW,
+            *PROJECTS_COSTS,
         ),
     ),
     "sales_manager": (
@@ -371,6 +387,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "sales.delete",
             *TENDERS_ALL,
             *DEALS_ALL,
+            PROJECTS_VIEW,
         ),
     ),
     "sales_engineer": (
@@ -379,7 +396,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
         {
             **OWN_DOCUMENTS,
             **at(ORG, INVENTORY_VIEW),
-            **at("own", *CRM_WRITES, CRM_ACTIVITIES, *SALES_WRITES, DEALS_VIEW),
+            **at("own", *CRM_WRITES, CRM_ACTIVITIES, *SALES_WRITES, DEALS_VIEW, PROJECTS_VIEW),
             **at("team", *TENDERS_WRITES),
         },
     ),
@@ -390,10 +407,15 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             **OWN_DOCUMENTS,
             **at("own", "calendar.events.create"),
             **at(ORG, CRM_VIEW, SALES_VIEW, DEALS_VIEW),
+            **at("project", *PROJECTS_RUN),
         },
     ),
-    "project_engineer": (False, "internal", OWN_DOCUMENTS),
-    "site_engineer": (False, "internal", ADDS_OWN_DOCUMENTS),
+    "project_engineer": (
+        False,
+        "internal",
+        {**OWN_DOCUMENTS, **at("project", PROJECTS_VIEW, "projects.tasks.manage")},
+    ),
+    "site_engineer": (False, "internal", {**ADDS_OWN_DOCUMENTS, **at("project", PROJECTS_VIEW)}),
     "procurement_manager": (
         False,
         "internal",
@@ -402,6 +424,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "organizations.view",
             *DOCUMENT_WRITES,
             DEALS_VIEW,
+            PROJECTS_VIEW,
             INVENTORY_VIEW,
             PROCUREMENT_VIEW,
             SEES_INVOICES,
@@ -427,6 +450,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             "organizations.view",
             *DOCUMENT_WRITES,
             INVENTORY_VIEW,
+            PROJECTS_VIEW,
             PROCUREMENT_VIEW,
             SEES_INVOICES,
             ENTERS_INVOICES,
@@ -447,6 +471,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
                 *DOCUMENT_WRITES,
                 INVENTORY_VIEW,
                 PROCUREMENT_VIEW,
+                PROJECTS_VIEW,
                 ASKS_FOR_PURCHASES,
                 "inventory.warehouses.manage",
                 "inventory.moves.create",
@@ -482,6 +507,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
         {
             **ADDS_OWN_DOCUMENTS,
             **at("own", CRM_VIEW, INVENTORY_VIEW, PROCUREMENT_VIEW, ASKS_FOR_PURCHASES),
+            **at("project", PROJECTS_VIEW),
         },
     ),
     "it_admin": (
@@ -510,14 +536,17 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
     "employee": (
         False,
         "internal",
-        at(
-            ORG,
-            "organizations.view",
-            "employees.directory.view",
-            "approvals.tasks.act",
-            "approvals.requests.create",
-            "documents.view",
-        ),
+        {
+            **at(
+                ORG,
+                "organizations.view",
+                "employees.directory.view",
+                "approvals.tasks.act",
+                "approvals.requests.create",
+                "documents.view",
+            ),
+            **at("project", PROJECTS_VIEW),
+        },
     ),
     "auditor": (
         True,
@@ -552,6 +581,7 @@ EXPECTED: Final[dict[str, tuple[bool, str, dict[str, str]]]] = {
             *SALES_COSTS,
             TENDERS_VIEW,
             *DEALS_COSTS,
+            *PROJECTS_COSTS,
         ),
     ),
     "external_customer": (False, "external_customer", {}),
