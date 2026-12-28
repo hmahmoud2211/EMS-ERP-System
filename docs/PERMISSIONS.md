@@ -70,7 +70,7 @@ A role assignment's scope **narrows** the scope its permissions grant. For examp
   - An assignment to a branch or department caps its role's scopes at that place.
   - A narrower scope, or one with no cap, is anchored to the user's own employee record: their branch, their department's subtree, their team, or themselves.
   - Narrow grants add their reaches together. A scope with nothing to anchor to, such as `team` for someone with no employee record, is no grant at all.
-  - `project` reaches the user's own records, and the projects they manage or are a member of (P5-01, D-135). Role assignments over one project wait for P5-04.
+  - `project` reaches the user's own records, and the projects they manage or are a member of (P5-01, D-135). A role given over one project reaches that project alone (P5-04, D-139).
 - **Reads and changes:**
   - Reads (`*.view`) accept a narrow grant, and lists and records are filtered to its reach. Anything outside it is `404`.
   - Every other action changes the organization's records, so it needs an `organization` or `all` grant (`403 permission_denied` otherwise).

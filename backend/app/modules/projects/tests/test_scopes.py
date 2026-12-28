@@ -7,7 +7,7 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.access.enums import AssignmentScope
+from app.modules.access.interface import AssignmentScope
 from app.modules.access.tests.factories import assign, template_id
 from app.modules.approvals.tests.support import Person
 from app.modules.organizations.interface import Department

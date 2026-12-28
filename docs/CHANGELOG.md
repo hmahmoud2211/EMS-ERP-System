@@ -2,6 +2,17 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-28: the project screens
+
+The fourth item of Phase 5 (P5-04, D-139). The `projects` module is off by default until Phase 5 is signed off.
+
+- **Projects in the app:** the list with its views and search, and a project with its progress, details, members, and documents.
+- **Starting one** from a signed contract, whose page offers it, or without a contract. A contract that already has a project opens it.
+- **Moving it on:** started, on hold, resumed, completed, closed, or cancelled, with the day and the reason.
+- **The types of projects** in the organization's settings.
+- **A role over one project,** in the API and in the app.
+- **The seed** has two synthetic projects.
+
 ## 2026-12-27: projects without a contract, and progress from tasks
 
 The owner's answers to the open questions of Phase 5 (D-138), API only.

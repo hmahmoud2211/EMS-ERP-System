@@ -953,7 +953,7 @@ This file records technical decisions, interpretations of the rules, and owner-a
 
   | Item | Arrives with |
   |---|---|
-  | `project` assignment scopes and the `project` data scope | The projects module (Phase 5). Until then they are refused (`422 access.scope_not_supported`). |
+  | `project` assignment scopes and the `project` data scope | The projects module (Phase 5). Done: the data scope with D-135, the assignments with D-139. |
   | Caching resolved grants | When measurements show the need. The resolver runs a few indexed queries per check. |
   | The organization's stricter MFA policy | Settings (P1-14). Done: D-074. |
   | Security events for role changes | `audit` (P1-13). Done: D-073. |
@@ -2980,6 +2980,20 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **Nobody enters it any more,** and it isn't stored: it is counted when a project is read, with one query for each page, so it can't differ from the tasks. The column goes with what managers had entered.
 - **Not possible yet:** giving a project its contract after it was started. If work often starts before the contract is signed, that is a small addition.
 - Migration `60799572a8c6`.
+
+### D-139 · 2026-12-28 · Accepted — The project screens, and roles over one project
+
+**Context.** P5-04 brings projects into the app: the list, a project with its members and documents, starting one, and the types of projects. It also ends what D-072 left refused, a role given over one project.
+
+- **A role over one project reaches that project alone:** not the others its holder manages or works on, nor their own records. The `access` module asks the projects module whether a project is there and still goes on: an unknown one is refused with `invalid_reference`, and a closed or cancelled one with `inactive_reference`. Without the projects module it stays `422 access.scope_not_supported`.
+- **What such a role doesn't do:** its holder starts no projects by it, and can't put somebody else in charge of theirs. For the app, though, they hold the grant, so "New project" shows and the API refuses it. That is accepted for now: roles over one project are meant for running or reading it.
+- **In the app** the place "One project" is offered to whoever sees projects, while the organization uses them.
+- **Starting a project** is one form with a choice: from a signed contract, or without one (D-138). A contract that already has a project says so and opens it. An active contract offers "Start its project", through a shared hook, as `contracts` may not reach `projects` (Rule §7).
+- **Moving a project on** is one form with the day, the reason, or both, as for contracts (D-131). Resuming asks for nothing, so it is a plain action. The progress is shown, never entered.
+- **The types of projects** are in the organization's settings, under "Projects".
+- **Links to a task or a budget** in notifications open nothing in the app until their screens come (P5-05, P5-12).
+- **The seed** has two projects, one from its signed contract and one without, with members, tasks, and a milestone. One engineer holds a role over the first.
+- No migration.
 
 ### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
 

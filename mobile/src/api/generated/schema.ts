@@ -12061,7 +12061,7 @@ export interface components {
         };
         /**
          * AssignmentScope
-         * @description Where a role assignment applies. It narrows the data scopes its role grants (PERMISSIONS §3).
+         * @description Where a role assignment applies. It narrows the scopes its role grants (PERMISSIONS §3).
          * @enum {string}
          */
         AssignmentScope: "organization" | "branch" | "department" | "project";
