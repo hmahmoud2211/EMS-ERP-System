@@ -322,6 +322,16 @@ export const ROUTES = {
   variation: '/contracts/variations/[variationId]',
   editVariation: '/contracts/variations/[variationId]/edit',
   variationAnswer: '/contracts/variations/[variationId]/answer',
+  // Projects (SCREEN_INVENTORY §5): from Work, from notifications, from a search, and from an
+  // active contract, whose id a new one is started from (`contractId`). `step` says whether one
+  // is started, held, completed, closed, or cancelled.
+  projects: '/projects',
+  newProject: '/projects/new',
+  project: '/projects/[projectId]',
+  editProject: '/projects/[projectId]/edit',
+  projectStep: '/projects/[projectId]/step',
+  newProjectMember: '/projects/[projectId]/members/new',
+  projectMember: '/projects/[projectId]/members/[memberId]',
   // Announcements: from More, from Home, and from notifications.
   announcements: '/communication',
   newAnnouncement: '/communication/new',
@@ -415,6 +425,10 @@ export const ROUTES = {
   skills: '/admin/settings/skills',
   newSkill: '/admin/settings/skills/new',
   skill: '/admin/settings/skills/[skillId]',
+  // What projects are sorted by, such as "BMS installation".
+  projectCategories: '/admin/settings/project-categories',
+  newProjectCategory: '/admin/settings/project-categories/new',
+  projectCategory: '/admin/settings/project-categories/[categoryId]',
   // Work calendars and their holidays, which attendance and leave count by.
   workCalendars: '/admin/calendars',
   newWorkCalendar: '/admin/calendars/new',

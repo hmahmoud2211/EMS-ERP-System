@@ -67,6 +67,7 @@ export const APP_ICONS = [
   'chevron-left',
   'chevron-right',
   'clipboard-check-outline',
+  'clipboard-flow-outline',
   'clipboard-list-outline',
   'clipboard-text-clock-outline',
   'clipboard-text-outline',

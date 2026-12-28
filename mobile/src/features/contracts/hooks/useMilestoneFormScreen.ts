@@ -4,10 +4,10 @@ import { useTranslation } from 'react-i18next';
 import { useDeleteAction } from '@/hooks/useDeleteAction';
 import { useRecordForm } from '@/hooks/useRecordForm';
 import { goBack } from '@/navigation/goBack';
+import { changedPart } from '@/utils/changedPart';
 
 import { contractsApi, type MilestoneCreate } from '../api/contractsApi';
 import { createMilestoneSchema, type MilestoneValues } from '../schemas/contractSchemas';
-import { changedPart } from '../utils/contractParts';
 import { EMPTY_MILESTONE, toMilestoneBody, toMilestoneValues } from '../utils/contractValues';
 import { AFTER_CONTRACT_CHANGE, contracts, UPDATE, useMilestoneQuery } from './useContractQueries';
 

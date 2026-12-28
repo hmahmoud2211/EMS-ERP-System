@@ -1,0 +1,111 @@
+{
+  "title": "Projects",
+  "one": "Project",
+  "new": "New project",
+  "edit": "Change the project",
+  "details": "Details",
+  "plan": "When and where",
+  "noContract": "Without a contract",
+  "percent": "{{value}}%",
+  "progressHelper": "The share of its tasks that are done.",
+  "reason": "Why: {{reason}}",
+  "deleteMessage": "It is still in planning and has no documents. Its members and its plan go with it, and its contract may start another project.",
+  "list": {
+    "search": "Search by number or name",
+    "empty": "No projects yet",
+    "show": "Show",
+    "mine": "Managed by me",
+    "underWay": "Under way",
+    "over": "Closed or cancelled",
+    "progress": "{{percent}} done",
+    "due": "Due {{day}}",
+    "late": "Late: was due {{day}}"
+  },
+  "start": {
+    "about": "A project begins in planning. From a contract, it takes the customer, the name, and the days, and one contract has one project.",
+    "from": "Started from",
+    "contract": "A signed contract",
+    "none": "No contract, such as internal work",
+    "startedTitle": "Already has a project",
+    "started": "{{number}} carries out this contract. A contract has one project at most.",
+    "open": "Open the project"
+  },
+  "actions": {
+    "begin": "Start its project",
+    "edit": "Change the details",
+    "start": "Record as started",
+    "hold": "Put on hold",
+    "resume": "Resume",
+    "complete": "Record as completed",
+    "close": "Close",
+    "cancel": "Cancel the project",
+    "contract": "Open the contract"
+  },
+  "steps": {
+    "start": "Work begins: its tasks can be started from now on.",
+    "hold": "Work stops for now. It can be resumed at any time.",
+    "complete": "The work is done, and its progress becomes 100%. What is left is paperwork, such as the handover.",
+    "close": "Nothing is left to do. A closed project changes no more.",
+    "cancel": "It ends before it is done. A cancelled project changes no more."
+  },
+  "done": {
+    "created": "Project created",
+    "started": "Recorded as started",
+    "held": "Put on hold",
+    "resumed": "Resumed",
+    "completed": "Recorded as completed",
+    "closed": "Closed",
+    "cancelled": "Cancelled"
+  },
+  "priorities": {
+    "low": "Low",
+    "normal": "Normal",
+    "high": "High",
+    "urgent": "Urgent"
+  },
+  "fields": {
+    "name": "Name",
+    "nameHelper": "By default, the contract's title.",
+    "number": "Number",
+    "customer": "Customer",
+    "customerHelper": "Empty for internal work.",
+    "contract": "Contract",
+    "contractValue": "Contract value before tax",
+    "category": "Type",
+    "priority": "Priority",
+    "manager": "Project manager",
+    "managerHelper": "Empty: you manage it.",
+    "managerStays": "Empty: the manager stays the same.",
+    "department": "Department",
+    "branch": "Branch",
+    "branchHelper": "By default the department's, if it belongs to one.",
+    "location": "Site or address",
+    "description": "Description",
+    "startsOn": "Planned start",
+    "dueOn": "Planned completion",
+    "daysHelper": "Empty days are taken from the contract.",
+    "startedOn": "Started on",
+    "completedOn": "Completed on",
+    "closedOn": "Closed on",
+    "cancelledOn": "Cancelled on",
+    "reason": "Why"
+  },
+  "members": {
+    "title": "Members",
+    "empty": "Nobody was added yet",
+    "new": "New member",
+    "edit": "The member",
+    "added": "Added to the project",
+    "employee": "Employee",
+    "role": "What they do in it",
+    "roleHelper": "Such as \"Site engineer\".",
+    "removeMessage": "They no longer work on the project. Their unfinished tasks in it must be given to somebody else first."
+  },
+  "categories": {
+    "title": "Types of projects",
+    "new": "New type of project",
+    "edit": "Edit the type of project",
+    "search": "Search by name or code",
+    "empty": "No types of projects"
+  }
+}

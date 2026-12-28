@@ -1,3 +1,4 @@
+export { useActiveContractSource, useContractName } from './hooks/useContractSource';
 export { ContractConvertScreen } from './screens/ContractConvertScreen';
 export { ContractFormScreen } from './screens/ContractFormScreen';
 export { ContractScreen } from './screens/ContractScreen';

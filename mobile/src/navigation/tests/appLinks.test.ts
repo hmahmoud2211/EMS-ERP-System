@@ -166,6 +166,8 @@ describe('links from the API', () => {
     `/tenders/${ID}/offers`,
     `/contracts/${ID}/variations`,
     `/contract-variations/${ID}/edit`,
+    `/projects/${ID}/edit`,
+    '/projects/new',
     '/inventory/scan',
     `/inventory/products/${ID}/edit`,
     '/procurement/bank-accounts',
@@ -206,6 +208,10 @@ describe('the record a request is about', () => {
     expect(recordRoute('contracts.variation', ID)).toEqual({
       pathname: '/contracts/variations/[variationId]',
       params: { variationId: ID },
+    });
+    expect(recordRoute('projects.project', ID)).toEqual({
+      pathname: '/projects/[projectId]',
+      params: { projectId: ID },
     });
     expect(recordRoute('synthetic.thing', ID)).toBeNull();
   });

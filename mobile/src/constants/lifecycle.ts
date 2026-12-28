@@ -48,6 +48,8 @@ export const LIFECYCLE = {
   expired: { tone: 'neutral', icon: 'timer-sand-complete' },
   superseded: { tone: 'neutral', icon: 'file-replace-outline' },
   active: { tone: 'success', icon: 'play-circle-outline' },
+  planning: { tone: 'info', icon: 'clipboard-text-outline' },
+  on_hold: { tone: 'warning', icon: 'pause-circle-outline' },
   completed: { tone: 'success', icon: 'check-all' },
   terminated: { tone: 'danger', icon: 'cancel' },
   consumed: { tone: 'success', icon: 'check-all' },

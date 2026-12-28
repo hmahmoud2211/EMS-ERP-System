@@ -9,17 +9,14 @@ import {
   FormRecordPicker,
   FormSelect,
 } from '@/components';
-import { useBranchSource, useDepartmentSource } from '@/features/organizations';
 import { isStepUpCancelled } from '@/hooks/useStepUp';
 import { createStyles } from '@/theme';
 import { useApiForm } from '@/validation/useApiForm';
 
 import { useRoleSource } from '../hooks/useAccessQueries';
-import {
-  ASSIGNMENT_PLACES,
-  type AssignRoleValues,
-  createAssignRoleSchema,
-} from '../schemas/assignRoleSchema';
+import { useAssignmentPlaces } from '../hooks/useAssignmentPlaces';
+import { type AssignRoleValues, createAssignRoleSchema } from '../schemas/assignRoleSchema';
+import { PlacePicker } from './PlacePicker';
 
 const EMPTY: AssignRoleValues = { role_id: null, scope_type: 'organization', scope_id: null };
 
@@ -30,13 +27,12 @@ export interface AssignRoleSheetProps {
   onAssign: (values: AssignRoleValues) => Promise<void>;
 }
 
-/** A role for the account, here or in one branch or department (`AssignmentCreate`). */
+/** A role for the account, here, or in one branch, department, or project (`AssignmentCreate`). */
 export function AssignRoleSheet({ visible, onClose, onAssign }: AssignRoleSheetProps) {
   const { t } = useTranslation();
   const styles = useStyles();
   const roles = useRoleSource();
-  const branches = useBranchSource();
-  const departments = useDepartmentSource();
+  const places = useAssignmentPlaces();
   const { form, formError, submitWith } = useApiForm({
     schema: createAssignRoleSchema,
     defaultValues: EMPTY,
@@ -64,29 +60,12 @@ export function AssignRoleSheet({ visible, onClose, onAssign }: AssignRoleSheetP
           control={control}
           name="scope_type"
           label={t('access.assignments.where')}
-          options={ASSIGNMENT_PLACES.map((value) => ({
+          options={places.map((value) => ({
             value,
             label: t(`access.assignments.places.${value}`),
           }))}
         />
-        {place === 'branch' && (
-          <FormRecordPicker
-            control={control}
-            name="scope_id"
-            label={t('access.assignments.branch')}
-            source={branches}
-            required
-          />
-        )}
-        {place === 'department' && (
-          <FormRecordPicker
-            control={control}
-            name="scope_id"
-            label={t('access.assignments.department')}
-            source={departments}
-            required
-          />
-        )}
+        <PlacePicker control={control} place={place} />
         {formError ? <FormErrorMessage message={formError} /> : null}
         <AppButton
           label={t('access.assignments.submit')}

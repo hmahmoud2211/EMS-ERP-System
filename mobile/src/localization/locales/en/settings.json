@@ -4,7 +4,8 @@
     "general": "General",
     "documents": "Numbering and documents",
     "requests": "Requests and approvals",
-    "people": "People"
+    "people": "People",
+    "projects": "Projects"
   },
   "modules": {
     "title": "Modules",

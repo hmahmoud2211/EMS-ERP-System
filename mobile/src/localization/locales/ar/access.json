@@ -61,6 +61,7 @@
     },
     "branch": "الفرع",
     "department": "الإدارة",
+    "project": "المشروع",
     "since": "منذ {{date}}",
     "until": "حتى {{date}}",
     "ended": "منتهٍ",

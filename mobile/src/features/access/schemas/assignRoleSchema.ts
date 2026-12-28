@@ -3,9 +3,9 @@ import { z } from 'zod';
 
 import { requiredChoice } from '@/validation/choices';
 
-// Projects arrive in Phase 4; until then a role applies to the organization, a branch, or a
-// department (`AssignmentScope`).
-export const ASSIGNMENT_PLACES = ['organization', 'branch', 'department'] as const;
+/** Where a role may apply (`AssignmentScope`): over one project it reaches that project alone
+ * (D-139). */
+export const ASSIGNMENT_PLACES = ['organization', 'branch', 'department', 'project'] as const;
 
 /** `AssignmentCreate`, less the account: the role, and where it applies. */
 export function createAssignRoleSchema(t: TFunction) {

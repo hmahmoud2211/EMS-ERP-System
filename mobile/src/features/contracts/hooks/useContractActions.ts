@@ -6,6 +6,7 @@ import type { ActionItem, SheetChoice } from '@/components';
 import { ROUTES } from '@/config/routes';
 import { useRequestTypeChoice } from '@/features/approvals';
 import { useDeleteAction } from '@/hooks/useDeleteAction';
+import { useProjectOffer } from '@/hooks/useProjectOffer';
 import { useRecordAction } from '@/hooks/useRecordAction';
 import { goBack } from '@/navigation/goBack';
 import { usePermissions } from '@/permissions';
@@ -22,12 +23,13 @@ interface Submit {
 
 /**
  * What the user may do with a contract besides its approval (D-130): change its terms and send it
- * for approval, sign it, complete it, or terminate it, open what it was made from, and delete one
- * never approved.
+ * for approval, sign it, complete it, or terminate it, start the project that carries it out, open what it was made
+ * from, and delete one never approved.
  */
 export function useContractActions(contract: ContractRead | undefined) {
   const { t } = useTranslation();
   const { can, moduleOn } = usePermissions();
+  const projectOffer = useProjectOffer();
   const [choosing, setChoosing] = useState(false);
   const { run } = useRecordAction(
     ({ id, ...body }: Submit, headers) => contractsApi.act(id, 'submit', body, headers),
@@ -83,6 +85,7 @@ export function useContractActions(contract: ContractRead | undefined) {
       onPress: () => router.push({ pathname: ROUTES.contractStep, params: { ...params, step } }),
     });
   }
+  if (status === 'active') items.push(...projectOffer(id));
   if (source.quotation_id && moduleOn('sales') && can('sales.view')) {
     const quotationId = source.quotation_id;
     items.push({
