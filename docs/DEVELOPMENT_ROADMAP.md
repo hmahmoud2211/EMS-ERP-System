@@ -266,7 +266,7 @@ Started on 2026-12-27, beside Phase 6 (D-160): the rules for working side by sid
 | P5-02 | Must | Planning, API: the work breakdown structure, tasks and subtasks with their assignees and planned hours, dependencies that never form a loop, and the project's milestones beside the contract's (A10). **Done** (2026-12-27) |
 | P5-03 | Must | Budgets, API: a budget by cost type, its revisions, approval through the engine (A9) with the resolver `projects.project_manager`, and budget against committed and actual without double counting (ACCOUNTING_RULES §6). With it, the `budget_provider` that P6-15 needs. **Done** (2026-12-27) |
 | P5-04 | Must | Project screens: the list, the project with its members and documents, starting one from its contract, and the types of projects. With them, role assignments over one project, and the seed's projects. **Done** (2026-12-28) |
-| P5-05 | Must | Planning screens: the task list and board, one's own tasks, milestones, and the timeline. |
+| P5-05 | Must | Planning screens: the task list and board, one's own tasks, milestones, and the timeline. **Done** (2026-12-28) |
 | P5-06 | Must | Timesheets and projects: project and task on a timesheet's line, checked against the member's projects, and the hours spent (Q-015). |
 | P5-07 | Must | Site reports, API and screens: the day's work, people, equipment, and photos, written offline and sent later, with conflicts handled. |
 | P5-08 | Must | Risks, issues, and change requests, and Workflow G: an accepted variation (`contracts.contract.amended`) revises the project's budget once. Meetings with their actions. |

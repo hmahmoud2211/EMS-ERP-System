@@ -2995,6 +2995,20 @@ The owner asked for a complete redesign of the app's look and feel: the quality 
 - **The seed** has two projects, one from its signed contract and one without, with members, tasks, and a milestone. One engineer holds a role over the first.
 - No migration.
 
+### D-140 · 2026-12-28 · Accepted — The planning screens
+
+**Context.** P5-05 brings a project's plan (D-136) into the app: its tasks in a list and on a board, one's own tasks, the milestones, the timeline, and the parts of the work. The API has all of it, so nothing changes there.
+
+- **One page for the plan,** with four tabs: tasks, board, timeline, and milestones. The parts of the work have a page of their own, as an outline.
+- **The board** has a column for each status except cancelled, with the first ten tasks and the way to the rest, which the list shows. A card moves by a button, not by dragging, as opportunities do. Only whoever plans the project has the button there: the list doesn't say which tasks are the reader's own, so they move those from the task's page.
+- **The timeline** is read only, one level of the work at a time (SCREEN_INVENTORY §6). A part spans the tasks in it. Everything shares one width, from the first day to the last of what shows, with a line for today. Subtasks and cancelled tasks are left out, and what has no days says so. Each row also has its days in words, so nothing is told by the bar alone.
+- **A task has a page of its own,** `/projects/tasks/[taskId]`, not under its project, as a notification opens it.
+- **The steps of a project and of a task** share one form for the day or the reason. Going on after a block and reopening ask for nothing, so they are plain actions.
+- **Whoever left the project keeps their tasks,** as the API has it. The task's form still lists them, so that a change to the others doesn't drop them unseen.
+- **Reaching a milestone** is recorded for today, and changes nothing in the contract: billing comes with Phase 7.
+- **Assigned tasks offline** come with the offline work of P5-07, not here.
+- No migration.
+
 ### D-160 · 2026-12-24 · Accepted — Phase 6 is built beside Phase 5
 
 **Context.** The gate rule says that no phase starts before the one before it is signed off (DEVELOPMENT_ROADMAP, requirements §38 rule 22). The owner asked to start Phase 6 while a teammate starts Phase 5. That is the owner's explicit change of the rule (Rule §0), for these two phases only.

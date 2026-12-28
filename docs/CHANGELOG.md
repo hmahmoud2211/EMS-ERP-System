@@ -2,6 +2,16 @@
 
 All notable changes to this project are recorded here. Dates are in ISO format. Newest entries come first.
 
+## 2026-12-28: the planning screens
+
+The fifth item of Phase 5 (P5-05, D-140), in the app only. The `projects` module is off by default until Phase 5 is signed off.
+
+- **A project's plan:** its tasks in a list and on a board by status, a timeline, and the milestones beside the contract's payments.
+- **A task** with its people, days, hours, subtasks, and what it waits for. Whoever it is given to starts it, says what is in its way, and records it as done.
+- **My tasks,** over every project.
+- **The parts of the work** as an outline.
+- A notification about a task opens it.
+
 ## 2026-12-28: the project screens
 
 The fourth item of Phase 5 (P5-04, D-139). The `projects` module is off by default until Phase 5 is signed off.
