@@ -7,9 +7,11 @@ import httpx
 import pytest
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.access.enums import AssignmentScope
 from app.modules.access.tests.factories import assign, template_id
 from app.modules.approvals.tests.support import Person
 from app.modules.organizations.interface import Department
+from app.modules.projects.enums import ProjectStatus
 from app.modules.projects.permissions import COSTS_VIEW, CREATE, UPDATE, VIEW
 from app.modules.projects.tests.support import PROJECTS, Delivery, works_on
 from app.shared.services.scope import Reach
@@ -120,3 +122,59 @@ async def test_the_project_manager_role_changes_what_it_works_on(
     assert response.status_code == (200 if manages else 404), response.text
     if manages:
         assert response.json()["contract_value"]["amount"] == "1000.0000"
+
+
+async def test_a_role_over_one_project_reaches_that_one_alone(
+    resolving_client: httpx.AsyncClient, db_session: AsyncSession, delivery: Delivery
+) -> None:
+    """Whoever works on it. They start no project by it, nor hand it over (D-139)."""
+    person, colleague = await delivery.person(), await delivery.person()
+    project_id = await delivery.project(colleague)
+    other = await delivery.project(colleague)
+    await delivery.member(other, person)
+    role_id = await template_id(db_session, "project_manager")
+    over = (AssignmentScope.PROJECT, project_id)
+    await assign(db_session, person.user_id, role_id, delivery.organization_id, *over)
+    await db_session.commit()
+    caller = Caller(person.user_id, delivery.organization_id)
+    # The other one as its member, which changes nothing there.
+    assert await _listed(resolving_client, caller) == {project_id, other}
+    for each, expected in ((project_id, 200), (other, 403)):
+        changed = await resolving_client.patch(
+            f"{PROJECTS}/{each}", json={"version": 1, "name": "Mine"}, headers=caller.headers
+        )
+        assert changed.status_code == expected, changed.text
+    body = await delivery.body(uuid.uuid7(), name="Synthetic side project")
+    del body["contract_id"]
+    started = await resolving_client.post(PROJECTS, json=body, headers=caller.headers)
+    assert field_errors(started) == {("manager_user_id", "invalid_reference")}
+
+
+async def test_a_role_is_assigned_over_a_project_that_goes_on(
+    client: httpx.AsyncClient, db_session: AsyncSession, delivery: Delivery, elsewhere: Delivery
+) -> None:
+    person, colleague = await delivery.person(), await delivery.person()
+    admin = delivery.caller(person, "access.assignments.manage")
+    role_id = await template_id(db_session, "project_engineer")
+
+    async def assigned(project_id: uuid.UUID | None) -> httpx.Response:
+        body = {
+            "user_id": str(colleague.user_id),
+            "role_id": str(role_id),
+            "scope_type": "project",
+            "scope_id": str(project_id) if project_id else None,
+        }
+        return await client.post("/api/v1/role-assignments", json=body, headers=admin.headers)
+
+    given = await assigned(await delivery.project(person, ProjectStatus.ACTIVE))
+    assert given.status_code == 201, given.text
+    assert given.json()["scope_type"] == "project"
+    closed = await delivery.project(person, ProjectStatus.CLOSED)
+    foreign = await elsewhere.project(await elsewhere.person())
+    for project_id, code in (
+        (None, "required"),
+        (closed, "inactive_reference"),
+        (foreign, "invalid_reference"),
+        (uuid.uuid7(), "invalid_reference"),
+    ):
+        assert field_errors(await assigned(project_id)) == {("scope_id", code)}

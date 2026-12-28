@@ -5,10 +5,7 @@ from typing import Final
 
 
 class AssignmentScope(StrEnum):
-    """Where a role assignment applies. It narrows the data scopes its role grants (PERMISSIONS §3).
-
-    `project` can't be assigned yet: who works on a project is said by its members (D-135).
-    """
+    """Where a role assignment applies. It narrows the scopes its role grants (PERMISSIONS §3)."""
 
     ORGANIZATION = "organization"
     BRANCH = "branch"

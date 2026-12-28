@@ -136,7 +136,7 @@ async def test_the_account_type_must_be_the_roles(
     assert error_code(response) == (422, "access.user_type_mismatch")
 
 
-async def test_project_scopes_wait_for_the_projects_module(
+async def test_project_scopes_need_the_projects_module(
     client: httpx.AsyncClient, admin: Caller, org_a: AccessRecords
 ) -> None:
     response = await create(client, admin, org_a, scope_type="project", scope_id=uuid.uuid7())

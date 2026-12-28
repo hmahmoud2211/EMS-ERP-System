@@ -11998,9 +11998,9 @@ export interface components {
         Assignees: string[];
         /**
          * AssignmentCreate
-         * @description Gives `user_id` the role in the active organization, or in one of its branches or
-         *     departments (`scope_id`, required for those and only for those). Validity dates are
-         *     inclusive and in UTC.
+         * @description Gives `user_id` the role in the active organization, or in one of its branches,
+         *     departments, or projects (`scope_id`, required for those and only for those). Validity dates
+         *     are inclusive and in UTC.
          */
         AssignmentCreate: {
             /**
@@ -12062,8 +12062,6 @@ export interface components {
         /**
          * AssignmentScope
          * @description Where a role assignment applies. It narrows the data scopes its role grants (PERMISSIONS §3).
-         *
-         *     `project` can't be assigned yet: who works on a project is said by its members (D-135).
          * @enum {string}
          */
         AssignmentScope: "organization" | "branch" | "department" | "project";

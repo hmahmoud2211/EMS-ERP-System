@@ -122957,7 +122957,7 @@
           "role_id"
         ],
         "title": "AssignmentCreate",
-        "description": "Gives `user_id` the role in the active organization, or in one of its branches or\ndepartments (`scope_id`, required for those and only for those). Validity dates are\ninclusive and in UTC."
+        "description": "Gives `user_id` the role in the active organization, or in one of its branches,\ndepartments, or projects (`scope_id`, required for those and only for those). Validity dates\nare inclusive and in UTC."
       },
       "AssignmentRead": {
         "properties": {
@@ -123086,7 +123086,7 @@
           "project"
         ],
         "title": "AssignmentScope",
-        "description": "Where a role assignment applies. It narrows the data scopes its role grants (PERMISSIONS §3).\n\n`project` can't be assigned yet: who works on a project is said by its members (D-135)."
+        "description": "Where a role assignment applies. It narrows the data scopes its role grants (PERMISSIONS §3)."
       },
       "Attachments": {
         "items": {

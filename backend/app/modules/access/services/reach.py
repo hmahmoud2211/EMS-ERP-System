@@ -2,8 +2,9 @@
 
 Each grant is a role's data scope under one assignment:
 
-- An assignment to a branch or a department caps the scope there: `department_manager` assigned to
-  the Automation department sees that department's subtree, even with a wider role scope.
+- An assignment to a branch, a department, or a project caps the scope there: `department_manager`
+  assigned to the Automation department sees that department's subtree, even with a wider role
+  scope. One over a project reaches that project, and not the others the user works on (D-139).
 - Below the cap, or without one, a narrow scope is anchored to the user's own placement: their
   branch, their department's subtree, their team (themselves, their reports, the team they lead),
   or their own records.
@@ -112,7 +113,9 @@ class GrantBuilder:
         if cap is DataScope.DEPARTMENT:
             path = await self.anchors.department_path(scope_id)
             return Reach(department_paths=frozenset({path})) if path is not None else None
-        return None  # `project`: such assignments are refused so far (`AssignmentService`).
+        if self.anchors.project_reach is None:
+            return None  # Without the projects module.
+        return Reach(project_ids=frozenset({scope_id}))
 
     async def _own(self, scope: DataScope) -> Reach | None:
         """The user's own anchor for a scope, from their placement."""
